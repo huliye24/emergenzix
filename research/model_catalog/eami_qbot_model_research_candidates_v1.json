@@ -1,0 +1,46 @@
+{
+  "catalog_id": "eami-qbot-model-research-candidates",
+  "version": "1.0.0",
+  "source_repository": "https://github.com/UFund-Me/Qbot",
+  "inspected_commit": "f0425ae4ae8bd02b79656b8f7039f4cd6874095e",
+  "candidates": [
+    {
+      "candidate_id": "qbot-lstm-reference",
+      "version": "1.0.0",
+      "model_family": "LSTM_TIME_SERIES",
+      "status": "REIMPLEMENTATION_REQUIRED",
+      "implementation_ref": "NO_RUNTIME_IMPORT",
+      "intended_layer": "MODEL_RESEARCH",
+      "upstream_sources": ["https://github.com/UFund-Me/Qbot/blob/f0425ae4ae8bd02b79656b8f7039f4cd6874095e/qbot/strategies/lstm_strategy_bt.py"],
+      "known_limitations": ["stock-oriented Tushare example", "no Emergenzix feature contract", "no immutable artifact lineage", "must be compared with existing Qlib LSTM"],
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "candidate_id": "qbot-rl-reference",
+      "version": "1.0.0",
+      "model_family": "REINFORCEMENT_LEARNING",
+      "status": "SOURCE_REFERENCE_ONLY",
+      "implementation_ref": "NO_RUNTIME_IMPORT",
+      "intended_layer": "MODEL_RESEARCH",
+      "upstream_sources": ["https://github.com/UFund-Me/Qbot/blob/f0425ae4ae8bd02b79656b8f7039f4cd6874095e/qbot/strategies/rl_strategy_bt.py"],
+      "known_limitations": ["model is not initialized in the example", "order state is incomplete", "action and reward contracts are unspecified", "must use the isolated FinRL PAPER research boundary"],
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "candidate_id": "qbot-qlib-routing-reference",
+      "version": "1.0.0",
+      "model_family": "QLIB_RESEARCH_WORKFLOW",
+      "status": "MAPPED_TO_EXISTING_RESEARCH_RUNTIME",
+      "implementation_ref": "emergenzix_api.qlib_gpu_train",
+      "intended_layer": "MODEL_RESEARCH",
+      "upstream_sources": ["https://github.com/UFund-Me/Qbot/blob/f0425ae4ae8bd02b79656b8f7039f4cd6874095e/README.md", "https://github.com/microsoft/qlib"],
+      "known_limitations": ["Qbot contributes no trusted artifact to the existing runtime", "existing Emergenzix Qlib models remain unpromoted research evidence", "training and inference require immutable input assets"],
+      "automatic_promotion": false,
+      "order_permission": false
+    }
+  ],
+  "automatic_promotion": false,
+  "order_permission": false
+}

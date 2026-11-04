@@ -118,12 +118,19 @@ class ComposableStrategyRegistry:
         payload = json.loads(source.read_text(encoding="utf-8"))
         if not isinstance(payload, dict):
             raise ComposableStrategyError("catalog must contain one JSON object")
+        catalog_kind = payload.get("catalog_kind", "STRATEGY_CATALOG")
+        if catalog_kind not in {"STRATEGY_CATALOG", "COMPONENT_EXTENSION"}:
+            raise ComposableStrategyError("invalid catalog_kind")
         components = payload.get("components")
         compositions = payload.get("compositions")
         if not isinstance(components, list) or not components:
             raise ComposableStrategyError("catalog must contain components")
-        if not isinstance(compositions, list) or not compositions:
+        if not isinstance(compositions, list):
             raise ComposableStrategyError("catalog must contain compositions")
+        if not compositions and catalog_kind != "COMPONENT_EXTENSION":
+            raise ComposableStrategyError(
+                "strategy catalog must contain compositions"
+            )
         if payload.get("automatic_promotion") is not False:
             raise ComposableStrategyError("catalog must disable automatic promotion")
         if payload.get("order_permission") is not False:

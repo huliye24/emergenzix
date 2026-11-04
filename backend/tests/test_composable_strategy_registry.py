@@ -23,6 +23,12 @@ EXTENSION = (
     / "strategy_catalog"
     / "eami_composable_strategy_genome_institutional_v1_1.json"
 )
+QBOT_EXTENSION = (
+    Path(__file__).parents[2]
+    / "research"
+    / "strategy_catalog"
+    / "eami_composable_strategy_genome_qbot_v1_2.json"
+)
 
 
 def test_catalog_registers_immutable_components_and_compositions(tmp_path):
@@ -113,3 +119,39 @@ def test_institutional_extension_adds_eami_and_research_definitions(tmp_path):
     assert all(item["implementation_ref"] == "RESEARCH_DEFINITION_ONLY" for item in definitions)
     assert all(item["order_permission"] is False for item in definitions)
     assert registry.verify() == {"ok": True, "failures": []}
+
+
+def test_qbot_extension_adds_definitions_without_fake_compositions(tmp_path):
+    registry = ComposableStrategyRegistry(tmp_path / "memory")
+    registry.register_catalog(CATALOG)
+    registry.register_catalog(EXTENSION)
+    result = registry.register_catalog(QBOT_EXTENSION)
+
+    assert result["components"] == 5
+    assert result["compositions"] == 0
+    assert len(registry.list_components()) == 30
+    assert len(registry.list_compositions()) == 8
+    qbot_components = [
+        registry.get_component(component_id, "1.0.0")["payload"]
+        for component_id in (
+            "entry-pair-spread-zscore-definition",
+            "state-arbr-sentiment-proxy-definition",
+            "state-ssa-trend-filter-definition",
+            "entry-adx-macd-confirmation-definition",
+            "state-sma-rsi-regime-filter-definition",
+        )
+    ]
+    assert all(item["status"] == "RESEARCH_DEFINITION" for item in qbot_components)
+    assert all(item["implementation_ref"] == "RESEARCH_DEFINITION_ONLY" for item in qbot_components)
+    assert all(item["order_permission"] is False for item in qbot_components)
+    assert registry.verify() == {"ok": True, "failures": []}
+
+
+def test_empty_compositions_require_explicit_component_extension(tmp_path):
+    payload = json.loads(QBOT_EXTENSION.read_text(encoding="utf-8"))
+    payload.pop("catalog_kind")
+    unsafe = tmp_path / "unsafe-empty-compositions.json"
+    unsafe.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ComposableStrategyError, match="must contain compositions"):
+        ComposableStrategyRegistry(tmp_path / "memory").register_catalog(unsafe)

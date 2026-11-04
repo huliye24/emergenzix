@@ -1,0 +1,87 @@
+{
+  "catalog_id": "eami-composable-strategy-genome-qbot-extension",
+  "version": "1.2.0",
+  "catalog_kind": "COMPONENT_EXTENSION",
+  "requires_catalog": "eami-composable-strategy-genome@1.0.0",
+  "upstream": {
+    "repository": "https://github.com/UFund-Me/Qbot",
+    "inspected_commit": "f0425ae4ae8bd02b79656b8f7039f4cd6874095e",
+    "license_status": "CONFLICTING_REPOSITORY_SIGNALS_NO_CODE_COPIED",
+    "absorption_method": "INDEPENDENT_CONCEPT_REIMPLEMENTATION_REQUIRED"
+  },
+  "components": [
+    {
+      "component_id": "entry-pair-spread-zscore-definition",
+      "version": "1.0.0",
+      "component_type": "ENTRY_EXIT",
+      "title": "配对价差 Z-score 均值回归原子",
+      "interface_version": "entry-exit/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "cointegrated_pair_spread_zscore", "entry_threshold": "TO_BE_VALIDATED", "exit_threshold": "TO_BE_VALIDATED"},
+      "compatibility": {"requires": ["two_synchronized_assets", "causal_hedge_ratio", "transaction_cost_model"], "single_asset_compatible": false},
+      "research_sources": ["https://github.com/UFund-Me/Qbot/blob/f0425ae4ae8bd02b79656b8f7039f4cd6874095e/docs/02-%E7%BB%8F%E5%85%B8%E7%AD%96%E7%95%A5/01-%E8%82%A1%E7%A5%A8/%E9%87%8F%E5%8C%96%E4%B8%89-%E9%85%8D%E5%AF%B9%E4%BA%A4%E6%98%93.md"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "state-arbr-sentiment-proxy-definition",
+      "version": "1.0.0",
+      "component_type": "MARKET_STATE",
+      "title": "ARBR 多空情绪代理状态原子",
+      "interface_version": "market-state/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "arbr_ohlc_proxy", "window": 26, "interpretation": "PRICE_DERIVED_PROXY_NOT_ORDER_FLOW"},
+      "compatibility": {"bar_model": "completed_ohlcv", "requires": ["open", "high", "low", "previous_close"]},
+      "research_sources": ["https://github.com/UFund-Me/Qbot/blob/f0425ae4ae8bd02b79656b8f7039f4cd6874095e/qbot/strategies/arbr_strategy.py"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "state-ssa-trend-filter-definition",
+      "version": "1.0.0",
+      "component_type": "MARKET_STATE",
+      "title": "SSA 奇异谱趋势过滤原子",
+      "interface_version": "market-state/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "singular_spectrum_analysis", "causal_window": "TO_BE_VALIDATED", "not_sparrow_search_algorithm": true},
+      "compatibility": {"bar_model": "completed_ohlcv", "requires": ["causal_price_window", "svd"]},
+      "research_sources": ["https://github.com/UFund-Me/Qbot/blob/f0425ae4ae8bd02b79656b8f7039f4cd6874095e/qbot/strategies/ssa_strategy_bt.py"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "entry-adx-macd-confirmation-definition",
+      "version": "1.0.0",
+      "component_type": "ENTRY_EXIT",
+      "title": "ADX 与 MACD 趋势确认原子",
+      "interface_version": "entry-exit/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "ema_alignment_adx_macd_confirmation", "parameters": {"ema": [13, 55, 89], "adx_window": 14, "macd": [12, 26, 9]}, "exit_logic": "TO_BE_DESIGNED"},
+      "compatibility": {"bar_model": "completed_ohlcv_next_open", "requires": ["EMA", "ADX", "MACD", "cost_model"]},
+      "research_sources": ["https://github.com/UFund-Me/Qbot/blob/f0425ae4ae8bd02b79656b8f7039f4cd6874095e/qbot/strategies/adx_strategy.py"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "state-sma-rsi-regime-filter-definition",
+      "version": "1.0.0",
+      "component_type": "MARKET_STATE",
+      "title": "SMA 与 RSI 市场状态过滤原子",
+      "interface_version": "market-state/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "sma_rsi_joint_regime_filter", "sma_window": 15, "rsi_window": 14, "thresholds": "TO_BE_VALIDATED"},
+      "compatibility": {"bar_model": "completed_ohlcv", "requires": ["SMA", "RSI"]},
+      "research_sources": ["https://github.com/UFund-Me/Qbot/blob/f0425ae4ae8bd02b79656b8f7039f4cd6874095e/qbot/strategies/multi_strategy_bt.py"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    }
+  ],
+  "compositions": [],
+  "automatic_promotion": false,
+  "order_permission": false
+}
