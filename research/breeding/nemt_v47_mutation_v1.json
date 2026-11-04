@@ -1,3 +1,5 @@
 {
-  "variant": "v47_hybrid"
+  "variant": "v47_hybrid",
+  "add": "conditional_atr_trailing",
+  "pyramiding_gate": "parent_consensus_required"
 }

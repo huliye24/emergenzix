@@ -1,0 +1,57 @@
+{
+  "member_id": "nemt-v47-atr-trailing-hybrid",
+  "population_id": "nemt-v4-execution-family",
+  "generation": 1,
+  "strategy_id": "nemt-v47-atr-trailing-hybrid",
+  "strategy_version": "0.1.0-proposal",
+  "parent_member_ids": [
+    "nemt-v4b-root-1",
+    "nemt-v4c-root-1"
+  ],
+  "random_seed": 20262130,
+  "genome": {
+    "add": "conditional_atr_trailing",
+    "variant": "v47_hybrid",
+    "pyramiding_gate": "parent_consensus_required"
+  },
+  "action_space": {
+    "add_fraction": [
+      0,
+      0.5
+    ],
+    "direction": [
+      -1,
+      1
+    ],
+    "trailing_stop_atr": [
+      0.5,
+      5
+    ]
+  },
+  "mutation": {
+    "operator": "TWO_PARENT_CROSSOVER",
+    "source": "nemt-v4b-root-1 x nemt-v4c-root-1",
+    "gene_provenance": {
+      "add": "EXPLICIT_MUTATION",
+      "variant": "EXPLICIT_MUTATION",
+      "pyramiding_gate": "EXPLICIT_MUTATION"
+    },
+    "changed_genes": [
+      "add",
+      "pyramiding_gate",
+      "variant"
+    ]
+  },
+  "target_regimes": {
+    "states": [
+      "DISORDER",
+      "TREND",
+      "VOLATILITY_EXPANSION"
+    ]
+  },
+  "created_by": "eami-breeding-engine",
+  "review_required": true,
+  "automatic_promotion": false,
+  "order_permission": false,
+  "proposal_sha256": "6e792f22fa6f38c9adf4ac9f64ee7383e90a53391c708e00c5f4c2237c0a71f7"
+}
