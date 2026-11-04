@@ -1,0 +1,14 @@
+{
+  "algorithm": "PPO",
+  "container_image": "emergenzix/finrl:7e98df4",
+  "cpu_limit": 3,
+  "dataset": "synthetic_single_asset_15m_192_steps",
+  "finrl_commit": "7e98df461cbc7772f16a545a2f13b521e5d0b8f4",
+  "initial_cash": 10000,
+  "memory_limit": "10g",
+  "network": "none",
+  "pytorch_base_digest": "sha256:c8268a92a69bd500f8be0e665b2630ee006dadaf7bfbc24249141b15ff622755",
+  "read_only_root": true,
+  "seed": 20261104,
+  "timesteps": 256
+}
