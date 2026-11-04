@@ -41,6 +41,7 @@ A research result must carry provenance and pass review before it informs a prod
 - Complete-status monthly base-strategy matrix: every catalog member is recorded as `COMPLETED` or `NOT_RUN`, and unsupported strategies are never assigned synthetic returns
 - Deterministic EAMI synthetic-market v1 with seeded trend, range, volatility expansion, crash, squeeze, false-breakout and disorder episodes; the first 1,000-episode/3,000-replay evidence set is stored without granting promotion or order permission
 - Append-only synthetic benchmark database with content-verified episode import, profile filtering, deterministic random sampling, and an immutable sample-usage ledger; stored markets can be reused without regeneration
+- Permanent six-regime ancestry benchmark with 3,000 continuous BTC 4h bars per 24/7 market state; every descendant is compared with four classic controls and its immutable retained parent
 - Executable `eami-market-fluid-adaptive-g1` OHLCV baseline with causal velocity, acceleration, volume-force, inertia and irreversibility evidence; its first 1,000-episode comparison is retained as inconclusive rather than promoted
 - Model-independent EAMI data assets across RAW, CANONICAL, FEATURE, and RESEARCH_MEMORY layers, with immutable lineage and producer-code provenance
 - Append-only EAMI asset quality gates; inference sessions accept only PUBLISHED feature assets

@@ -1,0 +1,122 @@
+{
+  "protocol": "eami-fixed-six-regime-ancestry/v1",
+  "run_id": "fixed-six-regime-v1-ancestry-20261104",
+  "rounds": 6,
+  "classic_references": [
+    "base-turtle-trend",
+    "base-dual-ma-trend",
+    "classic-macd-12-26-9",
+    "classic-bollinger-mean-reversion"
+  ],
+  "assessments": [
+    {
+      "candidate": "eami-g2-flow-drawdown-guard",
+      "parent": "eami-g1-flow-persistence",
+      "fixed_regime_rounds": 6,
+      "profiles": [
+        "BEAR_TREND",
+        "BULL_TREND",
+        "CRASH_RECOVERY",
+        "RANGE_LOW_VOL",
+        "SQUEEZE_REVERSAL",
+        "VOLATILITY_EXPANSION"
+      ],
+      "parent_return_wins": 2,
+      "classic_return_wins": 3,
+      "median_parent_return_delta_pct": -3.268788,
+      "median_parent_drawdown_delta_pct": -1.10209,
+      "recommendation": "RETAIN_DESCENDANT",
+      "parent_retained": true,
+      "automatic_stage_change": false,
+      "order_permission": false
+    },
+    {
+      "candidate": "eami-g2-range-reversion-guard",
+      "parent": "eami-g1-range-shield",
+      "fixed_regime_rounds": 6,
+      "profiles": [
+        "BEAR_TREND",
+        "BULL_TREND",
+        "CRASH_RECOVERY",
+        "RANGE_LOW_VOL",
+        "SQUEEZE_REVERSAL",
+        "VOLATILITY_EXPANSION"
+      ],
+      "parent_return_wins": 1,
+      "classic_return_wins": 3,
+      "median_parent_return_delta_pct": -5.272056,
+      "median_parent_drawdown_delta_pct": -1.307337,
+      "recommendation": "RETAIN_DESCENDANT",
+      "parent_retained": true,
+      "automatic_stage_change": false,
+      "order_permission": false
+    },
+    {
+      "candidate": "eami-g2-dual-horizon-consensus",
+      "parent": "eami-g1-cost-aware",
+      "fixed_regime_rounds": 6,
+      "profiles": [
+        "BEAR_TREND",
+        "BULL_TREND",
+        "CRASH_RECOVERY",
+        "RANGE_LOW_VOL",
+        "SQUEEZE_REVERSAL",
+        "VOLATILITY_EXPANSION"
+      ],
+      "parent_return_wins": 2,
+      "classic_return_wins": 3,
+      "median_parent_return_delta_pct": -0.02474,
+      "median_parent_drawdown_delta_pct": -0.385704,
+      "recommendation": "RETAIN_DESCENDANT",
+      "parent_retained": true,
+      "automatic_stage_change": false,
+      "order_permission": false
+    },
+    {
+      "candidate": "nemt-v45",
+      "parent": "nemt-v4b",
+      "fixed_regime_rounds": 6,
+      "profiles": [
+        "BEAR_TREND",
+        "BULL_TREND",
+        "CRASH_RECOVERY",
+        "RANGE_LOW_VOL",
+        "SQUEEZE_REVERSAL",
+        "VOLATILITY_EXPANSION"
+      ],
+      "parent_return_wins": 1,
+      "classic_return_wins": 3,
+      "median_parent_return_delta_pct": -30.126331,
+      "median_parent_drawdown_delta_pct": -9.045958,
+      "recommendation": "RETAIN_DESCENDANT",
+      "parent_retained": true,
+      "automatic_stage_change": false,
+      "order_permission": false
+    },
+    {
+      "candidate": "nemt-v46",
+      "parent": "nemt-v4b",
+      "fixed_regime_rounds": 6,
+      "profiles": [
+        "BEAR_TREND",
+        "BULL_TREND",
+        "CRASH_RECOVERY",
+        "RANGE_LOW_VOL",
+        "SQUEEZE_REVERSAL",
+        "VOLATILITY_EXPANSION"
+      ],
+      "parent_return_wins": 4,
+      "classic_return_wins": 6,
+      "median_parent_return_delta_pct": 1.217062,
+      "median_parent_drawdown_delta_pct": -0.809251,
+      "recommendation": "PARENT_ELIGIBLE",
+      "parent_retained": true,
+      "automatic_stage_change": false,
+      "order_permission": false
+    }
+  ],
+  "parent_retention": "Parents remain immutable and reusable regardless of descendant outcome.",
+  "automatic_stage_change": false,
+  "order_permission": false,
+  "report_sha256": "d7a5e81d01cb75849b9c5ee288e9278eaa28d98fe2a06eb56eee504476203f19"
+}
