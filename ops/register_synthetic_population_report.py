@@ -21,13 +21,14 @@ def main() -> int:
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--engine-version", required=True)
+    parser.add_argument("--run-label", default="synthetic-v1-1000")
     args = parser.parse_args()
     summary = json.loads(args.summary.read_text(encoding="utf-8"))
     memory = ResearchMemory(args.root)
     records = []
     for strategy_id, metrics in summary["strategies"].items():
         records.append(memory.record_simulation(
-            run_id=f"synthetic-v1-1000-{strategy_id}",
+            run_id=f"{args.run_label}-{strategy_id}",
             run_kind="SYNTHETIC_MARKET_STRESS",
             engine="EAMI Synthetic Market Generator",
             engine_version=args.engine_version,

@@ -1,0 +1,33 @@
+{
+  "evaluation_id": "eami-g1-synthetic-v1-1000-eval-1",
+  "member_id": "eami-market-fluid-adaptive-g1-root-1",
+  "run_id": "synthetic-v1-1000-g1-eami-market-fluid-adaptive-g1",
+  "training_window": {
+    "kind": "SYNTHETIC_FIXED_SEEDS",
+    "seed_start": 20261104,
+    "seed_end": 20262103,
+    "episodes": 1000,
+    "bars_per_episode": 186
+  },
+  "oos_results": {
+    "profitable_rate_pct": 58.7,
+    "mean_return_pct": 1.510759,
+    "median_return_pct": 0.66195,
+    "p05_return_pct": -3.141855,
+    "worst_return_pct": -7.454819
+  },
+  "novelty_metrics": {
+    "directional_baseline_difference": "bidirectional target-position policy with market-fluid components",
+    "median_return_above_three_long_only_baselines": true,
+    "tail_loss_below_three_long_only_baselines": true
+  },
+  "risk_metrics": {
+    "mean_max_drawdown_pct": 1.922039,
+    "worst_max_drawdown_pct": 8.951507,
+    "range_mean_return_pct": -2.835,
+    "range_profitable_rate_pct": 0.0,
+    "mean_monthly_fees_usdt_by_profile_range": [96.33, 127.81]
+  },
+  "outcome": "INCONCLUSIVE",
+  "notes": "Synthetic G1 evidence reveals lower tail risk and positive median return, but the uncalibrated generator, high turnover and complete failure in RANGE prohibit promotion."
+}
