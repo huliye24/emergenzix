@@ -1,0 +1,82 @@
+# NEMT v4.6 质量门控
+
+> 本文件由策略事实源确定性生成。原始 JSON 是机器事实，Markdown 是可阅读、可索引、可同步的长期说明书。禁止从本文直接取得下单权限。
+
+## 身份与安全边界
+
+- 策略 ID：`nemt-v46`
+- 版本：`1.0.0`
+- 生命周期状态：RESEARCH_CANDIDATE
+- 实现状态：UNSPECIFIED
+- 自动晋级：禁止
+- 订单权限：禁止
+- 默认执行边界：研究/PAPER；未知状态必须失败关闭
+
+## 核心假说
+
+- 仅在方向状态质量足够高时允许 ATR 加仓，可以减少低质量状态下的风险扩张。
+
+## 适用市场状态
+
+- 当前定义尚未提供；必须在后续实验中补充，不能自行假定。
+
+## 数据与特征输入
+
+- 当前定义尚未提供；必须在后续实验中补充，不能自行假定。
+
+## 规则、参数与计算
+
+### 来源定义 1
+
+```json
+{
+  "add_quality_threshold": 0.75,
+  "parent": "nemt-v4b",
+  "variant": "v46"
+}
+```
+
+## 风险、缺陷与失效方式
+
+- 当前定义尚未提供；必须在后续实验中补充，不能自行假定。
+
+## 父系与代际关系
+
+- nemt-v4b
+
+## 证据与验证状态
+
+- 本文件不代表盈利能力已得到证明。
+- 回测、仿真、失败记录、PAPER 结果和样本外评价应保存在实验账本，而不是覆盖本策略版本。
+- 参数、输入、动作空间或执行语义发生实质变化时必须建立新版本。
+
+## 来源与内容指纹
+
+- `research/strategy_catalog/eami_evolution_generation2_roster_v1.json` · CATALOG_DEFINITION · SHA-256 `f2de100b5dd69b5810a35d975cbf20e3d79c0f44d867db6e441a5e99fca91b90`
+
+## 完整机器可读定义
+
+### 定义 1：CATALOG_DEFINITION
+
+```json
+{
+  "automatic_promotion": false,
+  "hypothesis": "仅在方向状态质量足够高时允许 ATR 加仓，可以减少低质量状态下的风险扩张。",
+  "order_permission": false,
+  "rules": {
+    "add_quality_threshold": 0.75,
+    "parent": "nemt-v4b",
+    "variant": "v46"
+  },
+  "status": "RESEARCH_CANDIDATE",
+  "strategy_id": "nemt-v46",
+  "title": "NEMT v4.6 质量门控",
+  "version": "1.0.0"
+}
+```
+
+## 持续扩展槽位
+
+后续版本应按实际证据逐步补充：数学定义、特征契约、训练参数、动作空间、仓位管理、保护性退出、费用与滑点、资金费率、异常状态、数据血缘、实验索引、失败案例、状态适用性、解释方法和退役原因。
+
+本文档只积累知识，不授予 PAPER、TESTNET 或 LIVE 订单权限。

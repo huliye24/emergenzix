@@ -1,0 +1,358 @@
+{
+  "automatic_promotion": false,
+  "documents": [
+    {
+      "path": "base-adx-directional-trend__1.0.0.md",
+      "sha256": "28c8ec0c0ecedf48a2d998cd5eae2c86390e6ffc3827be1e7def6424c0790b1d",
+      "source_count": 1,
+      "strategy_id": "base-adx-directional-trend",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-atr-expansion-breakout__1.0.0.md",
+      "sha256": "fa47307ff8d0c5c94b3502d86b030420c89b85197ef57f5afe62a96685d4e1d3",
+      "source_count": 1,
+      "strategy_id": "base-atr-expansion-breakout",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-basis-convergence__1.0.0.md",
+      "sha256": "2124c0923719fb1d4ea36355c1fa487f3e49dba0d75a3888b9de20ae94254898",
+      "source_count": 1,
+      "strategy_id": "base-basis-convergence",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-bollinger-mean-reversion__1.0.0.md",
+      "sha256": "fe466fe838a14c8d4e873df6a18be4f9397ae00bedb8fb7aeb4ad8413bbf1ff4",
+      "source_count": 1,
+      "strategy_id": "base-bollinger-mean-reversion",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-bollinger-squeeze-breakout__1.0.0.md",
+      "sha256": "14d9e4fd1e6cf02e1cef0a938819be649d4ce5f6877307a65fb83974e44d34fd",
+      "source_count": 1,
+      "strategy_id": "base-bollinger-squeeze-breakout",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-cross-sectional-momentum__1.0.0.md",
+      "sha256": "cf6929c7036005c179a6c14fe5b16dd9556ee6c2a1772c41399ab1dc9905421d",
+      "source_count": 1,
+      "strategy_id": "base-cross-sectional-momentum",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-cumulative-volume-delta__1.0.0.md",
+      "sha256": "95cadf65c941c986a56a147f0d58b1b279044478928563f4e462c3b8032e53b2",
+      "source_count": 1,
+      "strategy_id": "base-cumulative-volume-delta",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-depth-imbalance__1.0.0.md",
+      "sha256": "924099487f83dd63379549180910047e846789c222dc4851ed479c6806a7d333",
+      "source_count": 1,
+      "strategy_id": "base-depth-imbalance",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-diverse-ensemble__1.0.0.md",
+      "sha256": "e4372b17315450d9dc207a42a6546b3c6a0a87f1ca67643a844f8874f3f9d85d",
+      "source_count": 1,
+      "strategy_id": "base-diverse-ensemble",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-donchian-breakout__1.0.0.md",
+      "sha256": "d60507ff66f714a79977496e3e88b02e8566af89e095f5b2e0e09b30fd4c796b",
+      "source_count": 1,
+      "strategy_id": "base-donchian-breakout",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-dual-ma-trend__1.0.0.md",
+      "sha256": "b6e573593793d6d080e1197357cb0b3ae60765741d2e1cd2b0841782028e20b8",
+      "source_count": 2,
+      "strategy_id": "base-dual-ma-trend",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-funding-rate-contrarian__1.0.0.md",
+      "sha256": "39c86130b43fb77fb317cc89de797a6ed908ea0576789757cb2a463afd787f2c",
+      "source_count": 1,
+      "strategy_id": "base-funding-rate-contrarian",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-liquidation-exhaustion__1.0.0.md",
+      "sha256": "68c282cb8ab46297da3d3229340a4ee5de804a6b46f3d4849acf5cd21ff95bb2",
+      "source_count": 1,
+      "strategy_id": "base-liquidation-exhaustion",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-liquidity-absorption__1.0.0.md",
+      "sha256": "96f871a8ee5da770bec5335314fe6889b205915e89ec1addd6cfa47e7855f685",
+      "source_count": 1,
+      "strategy_id": "base-liquidity-absorption",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-liquidity-vacuum__1.0.0.md",
+      "sha256": "3eb2c80313d8297681f1b5d96b0bfe51bd5feea1ae0ce42598f0ba6725d3d947",
+      "source_count": 1,
+      "strategy_id": "base-liquidity-vacuum",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-multi-timeframe-router__1.0.0.md",
+      "sha256": "e4c28679b15f736da8f3739ede598d16ea1003cdf1892ce0dce1061ee0988f1f",
+      "source_count": 1,
+      "strategy_id": "base-multi-timeframe-router",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-open-interest-confirmation__1.0.0.md",
+      "sha256": "f3dcd2ca21115b78abcb3ffaebc65f37cababfb1b11deca100995303fe36f42d",
+      "source_count": 1,
+      "strategy_id": "base-open-interest-confirmation",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-order-flow-imbalance__1.0.0.md",
+      "sha256": "c31fd0103a11b7b5e01e0cfe7cda839354547d68f246564ef8885546d7d5fd6f",
+      "source_count": 1,
+      "strategy_id": "base-order-flow-imbalance",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-pyramiding-position__1.0.0.md",
+      "sha256": "7375f073ba5ca5b770690b77818f68b2693ab17bbd7a06eae78c7c555dd39563",
+      "source_count": 1,
+      "strategy_id": "base-pyramiding-position",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-return-zscore-reversion__1.0.0.md",
+      "sha256": "dba73a5378f4ef753bb161706eb576fe5bbdc0dee97e3c04763d66b7c4f3a3cc",
+      "source_count": 1,
+      "strategy_id": "base-return-zscore-reversion",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-rsi-reversion__1.0.0.md",
+      "sha256": "6d5217f8dde1ddc72b222d9215b6488c81acaa3bfcaf578d3b3ee80d7a97f72d",
+      "source_count": 1,
+      "strategy_id": "base-rsi-reversion",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-short-squeeze-momentum__1.0.0.md",
+      "sha256": "d47dd12e313c10cbfc468321435482a9c80ce4c590673e865a060915e8860c48",
+      "source_count": 1,
+      "strategy_id": "base-short-squeeze-momentum",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-statistical-pairs__1.0.0.md",
+      "sha256": "8e72a7604d94d0d59882511886b13d4a60615f717cbe6a3fdcffb924d20fb9ff",
+      "source_count": 1,
+      "strategy_id": "base-statistical-pairs",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-stochastic-reversion__1.0.0.md",
+      "sha256": "d04c77cccb09e6d1be2f8443b674d4af5dee5a694597c7cd40c71a6209aeebf6",
+      "source_count": 1,
+      "strategy_id": "base-stochastic-reversion",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-time-series-momentum__1.0.0.md",
+      "sha256": "9e84117a03dd8577805de763ddf8e77abf3617a17791c8820430e9dacca11073",
+      "source_count": 1,
+      "strategy_id": "base-time-series-momentum",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-triple-ema-alignment__1.0.0.md",
+      "sha256": "0b49d40c05371e695bec02327f79f8b77aba458c52002d440a09a3d35b041dc7",
+      "source_count": 1,
+      "strategy_id": "base-triple-ema-alignment",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-turtle-trend__1.0.0.md",
+      "sha256": "85c421b0d25443caf88dfe0851e6b9b6dd9e9dc7839d6cf2564893adc0d4f233",
+      "source_count": 2,
+      "strategy_id": "base-turtle-trend",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-volatility-targeting__1.0.0.md",
+      "sha256": "431a7cbc7eb4d923ca90ff9500deac3ddd2018357cd78064d98f62447f73c322",
+      "source_count": 1,
+      "strategy_id": "base-volatility-targeting",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-volume-confirmed-breakout__1.0.0.md",
+      "sha256": "a415ab1ab212a4d557eda1b94f20e046f44c98242940a7c837ffa19a28d86e0f",
+      "source_count": 1,
+      "strategy_id": "base-volume-confirmed-breakout",
+      "version": "1.0.0"
+    },
+    {
+      "path": "base-vwap-reversion__1.0.0.md",
+      "sha256": "295e31effac8679bbabf0f050c5ecd7fc2ebd7bbf6009166a621d131bbb11235",
+      "source_count": 1,
+      "strategy_id": "base-vwap-reversion",
+      "version": "1.0.0"
+    },
+    {
+      "path": "classic-bollinger-mean-reversion__1.0.0.md",
+      "sha256": "de8164e89eb1d20990650cdc6999b4ccf66bb39ea04d3a41f4ba6e47255725f4",
+      "source_count": 2,
+      "strategy_id": "classic-bollinger-mean-reversion",
+      "version": "1.0.0"
+    },
+    {
+      "path": "classic-macd-12-26-9__1.0.0.md",
+      "sha256": "c97a409c78d6cb64aeaf71cde73c840b6bc69f40149d97572e11f3534f20c92c",
+      "source_count": 2,
+      "strategy_id": "classic-macd-12-26-9",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-g1-cost-aware__1.0.0.md",
+      "sha256": "02134838f1431f2bc88e3d6c0b05632066aa9c160bc8f8d54528b7828a0f7f5e",
+      "source_count": 1,
+      "strategy_id": "eami-g1-cost-aware",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-g1-flow-persistence__1.0.0.md",
+      "sha256": "9163ca5f0dc02a433d63a048220f8d88fd71b73b998038eb265b2e4d6cc9e6eb",
+      "source_count": 1,
+      "strategy_id": "eami-g1-flow-persistence",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-g1-range-shield__1.0.0.md",
+      "sha256": "16b65059dc6727ec98b3122d4a7e92add7a015edf4213001b85eb1b94bbad587",
+      "source_count": 1,
+      "strategy_id": "eami-g1-range-shield",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-g1-regime-router__1.0.0.md",
+      "sha256": "6a750aecda06c72e104fbb479899ab790f395323068e185abe0564c7e7bf66b8",
+      "source_count": 1,
+      "strategy_id": "eami-g1-regime-router",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-g2-dual-horizon-consensus__1.0.0.md",
+      "sha256": "5aae45a15d750fb8961217f836b466a2d7ab2dffe3837a7541a52c551129c389",
+      "source_count": 1,
+      "strategy_id": "eami-g2-dual-horizon-consensus",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-g2-flow-drawdown-guard__1.0.0.md",
+      "sha256": "ee58ae6b7a1865db1a10b4d00b49e777c9711b1f8426e4e4f4ec865cae55ae0a",
+      "source_count": 1,
+      "strategy_id": "eami-g2-flow-drawdown-guard",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-g2-range-reversion-guard__1.0.0.md",
+      "sha256": "d388a6e4820c1ff39b0ec82e036524e6c7de593a6d7ffffd40fc7fb2b9064a1d",
+      "source_count": 1,
+      "strategy_id": "eami-g2-range-reversion-guard",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-market-fluid-adaptive-g1__1.0.0.md",
+      "sha256": "a41ba312bb7a44e5c75d34d77f2397c7d1b5420854c794f264cba41bb33f54b4",
+      "source_count": 2,
+      "strategy_id": "eami-market-fluid-adaptive-g1",
+      "version": "1.0.0"
+    },
+    {
+      "path": "eami-pyramiding__1.0.0.md",
+      "sha256": "a049678c829a9c9d64f7ac9e346eeae959abdc613c2a51051ab4843693eb7d34",
+      "source_count": 1,
+      "strategy_id": "eami-pyramiding",
+      "version": "1.0.0"
+    },
+    {
+      "path": "nemt-v41__1.0.0.md",
+      "sha256": "c1d4dea5fd41866f52b8a393cb7b4711b84bad45a770eb0002e5aa6525f43bfb",
+      "source_count": 1,
+      "strategy_id": "nemt-v41",
+      "version": "1.0.0"
+    },
+    {
+      "path": "nemt-v42__1.0.0.md",
+      "sha256": "70c0e476ca8ecef33698eabc7a4f625c75d1643c60d91d9348abc97b3dd74dc5",
+      "source_count": 1,
+      "strategy_id": "nemt-v42",
+      "version": "1.0.0"
+    },
+    {
+      "path": "nemt-v43__1.0.0.md",
+      "sha256": "8939d214e1a0a4f5253e6585c9cfbb6f3c3221a5f8dfb8f9c81a93fbeba474fc",
+      "source_count": 1,
+      "strategy_id": "nemt-v43",
+      "version": "1.0.0"
+    },
+    {
+      "path": "nemt-v45__1.0.0.md",
+      "sha256": "9f0d258239c8b835a5913177bf944f891eb32cb2a6538e00cfb31c6f3364bc4d",
+      "source_count": 1,
+      "strategy_id": "nemt-v45",
+      "version": "1.0.0"
+    },
+    {
+      "path": "nemt-v46__1.0.0.md",
+      "sha256": "1d65eeeb3709a85e916a710f7892907f1f24a6bd6527af2d6d6e80be1e8a3361",
+      "source_count": 1,
+      "strategy_id": "nemt-v46",
+      "version": "1.0.0"
+    },
+    {
+      "path": "nemt-v47-atr-trailing-hybrid__0.1.0-proposal.md",
+      "sha256": "a1dcff38b7a6e58a481b2c07aadba7d9d1fd7ccad64fb477f82ff9c73fa81dfa",
+      "source_count": 1,
+      "strategy_id": "nemt-v47-atr-trailing-hybrid",
+      "version": "0.1.0-proposal"
+    },
+    {
+      "path": "nemt-v4a__1.0.0.md",
+      "sha256": "47b45840f58c1e5bf424b5bb09e018ab0a302facf7189917f4e1d2ee50728db5",
+      "source_count": 1,
+      "strategy_id": "nemt-v4a",
+      "version": "1.0.0"
+    },
+    {
+      "path": "nemt-v4b__1.0.0.md",
+      "sha256": "331e193de60f0e44f5c5bb3728601cd463fb50d949e3306afbc5ca0afb4b426f",
+      "source_count": 2,
+      "strategy_id": "nemt-v4b",
+      "version": "1.0.0"
+    },
+    {
+      "path": "nemt-v4c__1.0.0.md",
+      "sha256": "21ed42d03151c8f016f29fe48f022236880a8db75ae1fe87c24627e3ebfeec93",
+      "source_count": 2,
+      "strategy_id": "nemt-v4c",
+      "version": "1.0.0"
+    }
+  ],
+  "order_permission": false,
+  "schema_version": "strategy-markdown-manifest/v1",
+  "strategy_count": 50
+}

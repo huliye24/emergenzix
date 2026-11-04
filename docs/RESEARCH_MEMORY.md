@@ -13,6 +13,8 @@ Emergenzix keeps strategy knowledge and simulation evidence separately from mode
 
 The ledger installs SQLite triggers that reject updates and deletes. Reusing a strategy version or run ID with different evidence is rejected. `verify` recalculates strategy, report and external artifact hashes.
 
+Every source-controlled strategy version also has a deterministic Chinese Markdown manual. The format, generator, local path, and cloud checksum boundary are documented in [Strategy Markdown Library](STRATEGY_MARKDOWN_LIBRARY.md).
+
 The first strategy knowledge file is [`eami_pyramiding_v1.json`](../research/strategies/eami_pyramiding_v1.json). It distinguishes implemented baseline rules from actions that are still planned for learning.
 
 ## CLI
