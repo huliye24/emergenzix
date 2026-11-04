@@ -23,6 +23,9 @@ from .eami_protective_exit import (
 )
 
 
+FOUR_HOURS_NS = 4 * 60 * 60 * 1_000_000_000
+
+
 @dataclass(frozen=True)
 class PaperConfig:
     initial_cash: float = 10_000.0
@@ -168,7 +171,8 @@ def run_paper_replay(
         decision_at = pd.Timestamp(item["decision_at"]).as_unit("ns")
         if decision_at.tzinfo is None:
             raise ValueError("prediction timestamp must be timezone-aware")
-        execution_at = decision_at.tz_convert("UTC") + pd.Timedelta("4h")
+        utc_decision = decision_at.tz_convert("UTC")
+        execution_at = pd.Timestamp(utc_decision.value + FOUR_HOURS_NS, tz="UTC")
         if execution_at not in candles.index:
             raise ValueError(f"missing execution candle at {execution_at.isoformat()}")
         candle = candles.loc[execution_at]

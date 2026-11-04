@@ -23,6 +23,7 @@ from .eami_protective_exit import (
 
 
 POLICY_VERSION = "eami-protection-policy-v1"
+FOUR_HOURS_NS = 4 * 60 * 60 * 1_000_000_000
 
 
 def candidate_actions() -> tuple[ProtectionAction, ...]:
@@ -57,7 +58,7 @@ def evaluate_action(
             continue
         direction = 1 if predicted > 0 else -1
         decision_at = pd.Timestamp(record["decision_at"]).as_unit("ns")
-        execution_at = decision_at + pd.Timedelta("4h")
+        execution_at = pd.Timestamp(decision_at.value + FOUR_HOURS_NS, tz="UTC")
         if execution_at not in candles.index:
             raise ValueError("policy record has no following execution candle")
         candle = candles.loc[execution_at]
