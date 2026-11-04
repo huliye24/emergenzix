@@ -30,6 +30,7 @@ WINDOW_SECONDS = 15 * 60
 WINDOW_MS = WINDOW_SECONDS * 1000
 FINALIZATION_GRACE_SECONDS = 2
 STREAM_SUFFIXES = ("trade", "forceOrder")
+WS_SUBSCRIBE_URL = "wss://fstream.binance.com/ws"
 
 
 def combined_stream_url(symbols: Iterable[str]) -> str:
@@ -39,6 +40,18 @@ def combined_stream_url(symbols: Iterable[str]) -> str:
         for suffix in STREAM_SUFFIXES
     )
     return f"{WS_BASE}?streams={'/'.join(streams)}"
+
+
+def subscription_request(symbols: Iterable[str]) -> dict[str, Any]:
+    return {
+        "method": "SUBSCRIBE",
+        "params": [
+            f"{symbol.lower()}@{suffix}"
+            for symbol in normalize_symbols(symbols)
+            for suffix in STREAM_SUFFIXES
+        ],
+        "id": 1,
+    }
 
 
 def window_start_ms(event_at_ms: int) -> int:
@@ -267,14 +280,28 @@ async def collect_forever(*, root: Path, symbols: Iterable[str]) -> None:
             while True:
                 try:
                     async with connect(
-                        combined_stream_url(selected),
+                        WS_SUBSCRIBE_URL,
                         ping_interval=180,
                         ping_timeout=600,
                         max_queue=8192,
                     ) as websocket:
+                        await websocket.send(json.dumps(subscription_request(selected)))
+                        confirmation = json.loads(
+                            await asyncio.wait_for(websocket.recv(), timeout=10)
+                        )
+                        if confirmation != {"result": None, "id": 1}:
+                            raise ValueError(
+                                f"unexpected subscription response: {confirmation!r}"
+                            )
                         async for raw in websocket:
-                            message = json.loads(raw)
-                            book.accept(str(message["stream"]), message["data"])
+                            payload = json.loads(raw)
+                            event_type = str(payload.get("e", ""))
+                            symbol = str(
+                                payload.get("s") or payload.get("o", {}).get("s")
+                            ).lower()
+                            if event_type not in STREAM_SUFFIXES or not symbol:
+                                continue
+                            book.accept(f"{symbol}@{event_type}", payload)
                 except asyncio.CancelledError:
                     raise
                 except Exception as exc:

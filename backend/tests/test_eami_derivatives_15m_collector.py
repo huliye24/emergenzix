@@ -3,16 +3,18 @@ from decimal import Decimal
 from emergenzix_api.eami_derivatives_15m_collector import (
     FlowWindow,
     WindowBook,
-    combined_stream_url,
+    subscription_request,
     summarize_depth,
     window_start_ms,
 )
 
 
 def test_stream_only_receives_trade_flow_and_liquidations():
-    assert combined_stream_url(["BTCUSDT"]).endswith(
-        "streams=btcusdt@trade/btcusdt@forceOrder"
-    )
+    assert subscription_request(["BTCUSDT"]) == {
+        "method": "SUBSCRIBE",
+        "params": ["btcusdt@trade", "btcusdt@forceOrder"],
+        "id": 1,
+    }
 
 
 def test_trade_flow_is_aggregated_by_aggressor_side():
