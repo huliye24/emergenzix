@@ -23,6 +23,7 @@ from .qlib_gpu_train import FrameDataset, _configure_torch
 
 SEED = 20261104
 SEQUENCE_LENGTH = 12
+TRAIN_BATCH_SIZE = 16
 MODEL_NAMES = ("transformer", "lstm", "alstm")
 MODEL_FEATURES = (
     "log_return_1",
@@ -148,7 +149,10 @@ def prepare_fluid_frames(
 def _model(name: str):
     common = {
         "d_feat": len(MODEL_FEATURES),
-        "batch_size": 128,
+        # A seven-day 4h validation window has about 42 samples.  Qlib drops
+        # incomplete batches during evaluation, so the batch must remain below
+        # that boundary or no best validation checkpoint can be selected.
+        "batch_size": TRAIN_BATCH_SIZE,
         "n_epochs": 30,
         "lr": 0.001,
         "early_stop": 5,

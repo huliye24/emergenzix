@@ -8,6 +8,7 @@ from emergenzix_api.eami_market_fluid_features import FEATURE_VERSION
 from emergenzix_api.eami_market_fluid_train import (
     MODEL_FEATURES,
     SEQUENCE_LENGTH,
+    TRAIN_BATCH_SIZE,
     prepare_fluid_frames,
 )
 
@@ -70,3 +71,7 @@ def test_rejects_timestamp_gap(tmp_path):
     pq.write_table(table, path)
     with pytest.raises(ValueError, match="timestamp gap"):
         prepare_fluid_frames(path)
+
+
+def test_batch_size_fits_seven_day_4h_validation_window():
+    assert TRAIN_BATCH_SIZE < 7 * 6
