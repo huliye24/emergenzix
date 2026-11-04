@@ -1,0 +1,23 @@
+[Unit]
+Description=Emergenzix top-100 USD-M 15-minute history backfill
+After=network-online.target mihomo.service
+Wants=network-online.target mihomo.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/emergenzix-derivatives/current
+Environment=PYTHONUNBUFFERED=1
+Environment=HTTP_PROXY=http://127.0.0.1:7890
+Environment=HTTPS_PROXY=http://127.0.0.1:7890
+Environment=NO_PROXY=127.0.0.1,localhost
+ExecStart=/opt/emergenzix-derivatives/venv/bin/python -m emergenzix_api.eami_futures_history --root /var/lib/emergenzix/futures-history-15m --top-n 100
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/emergenzix/futures-history-15m
+UMask=0077
+TimeoutStartSec=infinity
