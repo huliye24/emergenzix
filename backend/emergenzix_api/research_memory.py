@@ -213,6 +213,13 @@ class ResearchMemory:
             raise ResearchMemoryError("strategy file must contain one JSON object")
         return self._register_strategy_payload(payload)
 
+    def register_strategy_payload(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Register one in-memory strategy definition using the same immutable gate."""
+        self.initialize()
+        if not isinstance(payload, dict):
+            raise ResearchMemoryError("strategy payload must be one JSON object")
+        return self._register_strategy_payload(payload)
+
     def _register_strategy_payload(self, payload: dict[str, Any]) -> dict[str, Any]:
         for field in ("strategy_id", "version", "title", "status", "hypothesis", "rules"):
             if not payload.get(field):
