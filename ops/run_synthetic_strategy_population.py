@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Generate synthetic episodes and replay executable EAMI base strategies."""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import statistics
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT / "backend"))
+
+from emergenzix_api.backtesting import (  # noqa: E402
+    run_donchian_breakout, run_sma_crossover, run_turtle_breakout,
+)
+from emergenzix_api.synthetic_market import PROFILES, generate_episode  # noqa: E402
+
+
+def _writer(path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = path.open("wb")
+    zipped = gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0)
+    return raw, zipped, io.TextIOWrapper(zipped, encoding="utf-8", newline="\n")
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _bars(episode):
+    from datetime import datetime
+    return [SimpleNamespace(
+        timestamp=datetime.fromisoformat(item["timestamp"]),
+        open=item["open"], high=item["high"], low=item["low"],
+        close=item["close"], volume=item["volume"],
+    ) for item in episode["bars"]]
+
+
+def _run(strategy_id, bars, warmup, initial_cash):
+    common = dict(initial_cash=initial_cash, fee_bps=10.0, slippage_bps=5.0, evaluation_start_index=warmup)
+    if strategy_id == "base-turtle-trend":
+        return run_turtle_breakout(bars, entry_window=20, exit_window=10, atr_window=20, risk_fraction=0.01, max_units=4, **common)
+    if strategy_id == "base-dual-ma-trend":
+        return run_sma_crossover(bars, fast_window=20, slow_window=50, **common)
+    return run_donchian_breakout(bars, entry_window=20, exit_window=10, **common)
+
+
+def _aggregate(rows):
+    returns = [row["metrics"]["total_return_pct"] for row in rows]
+    drawdowns = [row["metrics"]["max_drawdown_pct"] for row in rows]
+    ordered = sorted(returns)
+    return {
+        "episodes": len(rows),
+        "profitable_episodes": sum(value > 0 for value in returns),
+        "profitable_rate_pct": round(100 * sum(value > 0 for value in returns) / len(rows), 6),
+        "mean_return_pct": round(statistics.fmean(returns), 6),
+        "median_return_pct": round(statistics.median(returns), 6),
+        "p05_return_pct": round(ordered[max(0, int(len(ordered) * 0.05) - 1)], 6),
+        "worst_return_pct": round(min(returns), 6),
+        "best_return_pct": round(max(returns), 6),
+        "mean_max_drawdown_pct": round(statistics.fmean(drawdowns), 6),
+        "worst_max_drawdown_pct": round(max(drawdowns), 6),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--episodes", type=int, default=1000)
+    parser.add_argument("--seed-base", type=int, default=20261104)
+    parser.add_argument("--initial-cash", type=float, default=10_000.0)
+    parser.add_argument("--dataset-output", type=Path, required=True)
+    parser.add_argument("--results-output", type=Path, required=True)
+    parser.add_argument("--summary-output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.episodes < len(PROFILES):
+        raise ValueError(f"episodes must be at least {len(PROFILES)}")
+    strategy_ids = ("base-turtle-trend", "base-dual-ma-trend", "base-donchian-breakout")
+    all_rows = {strategy_id: [] for strategy_id in strategy_ids}
+    profile_counts = {profile: 0 for profile in PROFILES}
+    dataset_handles = _writer(args.dataset_output)
+    result_handles = _writer(args.results_output)
+    try:
+        dataset_stream, result_stream = dataset_handles[2], result_handles[2]
+        for episode_index in range(args.episodes):
+            seed = args.seed_base + episode_index
+            episode = generate_episode(episode_index=episode_index, seed=seed)
+            profile_counts[episode["profile"]] += 1
+            dataset_stream.write(json.dumps(episode, separators=(",", ":")) + "\n")
+            bars = _bars(episode)
+            for strategy_id in strategy_ids:
+                metrics = _run(strategy_id, bars, episode["warmup_bars"], args.initial_cash)
+                outcome = "SUCCESS" if metrics["total_return_pct"] > 0 else ("FAILURE" if metrics["total_return_pct"] < 0 else "INCONCLUSIVE")
+                row = {
+                    "episode_index": episode_index, "seed": seed,
+                    "profile": episode["profile"], "episode_sha256": episode["episode_sha256"],
+                    "strategy_id": strategy_id, "outcome": outcome, "metrics": metrics,
+                }
+                all_rows[strategy_id].append(row)
+                result_stream.write(json.dumps(row, separators=(",", ":")) + "\n")
+    finally:
+        for handles in (dataset_handles, result_handles):
+            handles[2].close()
+            handles[1].close()
+            handles[0].close()
+
+    summary = {
+        "protocol": "eami-synthetic-strategy-population/v1",
+        "mode": "BACKTEST_ONLY", "episodes": args.episodes,
+        "seed_base": args.seed_base, "seed_end": args.seed_base + args.episodes - 1,
+        "initial_cash": args.initial_cash, "timeframe": "4h",
+        "warmup_bars_per_episode": 60, "evaluation_bars_per_episode": 186,
+        "profile_counts": profile_counts, "strategy_runs": args.episodes * len(strategy_ids),
+        "strategies": {strategy_id: _aggregate(rows) for strategy_id, rows in all_rows.items()},
+        "dataset_file": args.dataset_output.name, "dataset_sha256": _sha256(args.dataset_output),
+        "results_file": args.results_output.name, "results_sha256": _sha256(args.results_output),
+        "order_permission": False, "automatic_promotion": False,
+    }
+    summary["summary_sha256"] = hashlib.sha256(json.dumps(summary, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    args.summary_output.parent.mkdir(parents=True, exist_ok=True)
+    args.summary_output.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
