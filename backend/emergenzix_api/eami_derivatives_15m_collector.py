@@ -54,8 +54,8 @@ def subscription_request(symbols: Iterable[str]) -> dict[str, Any]:
     }
 
 
-def window_start_ms(event_at_ms: int) -> int:
-    return event_at_ms - event_at_ms % WINDOW_MS
+def window_start_ms(event_at_ms: int, interval_ms: int = WINDOW_MS) -> int:
+    return event_at_ms - event_at_ms % interval_ms
 
 
 @dataclass
@@ -64,6 +64,7 @@ class FlowWindow:
     start_ms: int
     capture_started_ms: int
     complete_capture: bool
+    window_ms: int = WINDOW_MS
     connection_failures: int = 0
     trade_events: int = 0
     active_buy_base: Decimal = Decimal("0")
@@ -80,7 +81,7 @@ class FlowWindow:
 
     @property
     def end_ms(self) -> int:
-        return self.start_ms + WINDOW_MS
+        return self.start_ms + self.window_ms
 
     def accept(self, stream: str, payload: dict[str, Any]) -> None:
         if stream.endswith("@trade"):
@@ -136,9 +137,16 @@ class FlowWindow:
 
 
 class WindowBook:
-    def __init__(self, symbols: tuple[str, ...], started_at_ms: int):
+    def __init__(
+        self,
+        symbols: tuple[str, ...],
+        started_at_ms: int,
+        *,
+        window_ms: int = WINDOW_MS,
+    ):
         self.symbols = symbols
         self.started_at_ms = started_at_ms
+        self.window_ms = window_ms
         self.windows: dict[tuple[str, int], FlowWindow] = {}
         self.finalized_through: dict[str, int] = {symbol: 0 for symbol in symbols}
 
@@ -151,19 +159,20 @@ class WindowBook:
                 start_ms=start_ms,
                 capture_started_ms=capture_started,
                 complete_capture=capture_started <= start_ms + 2_000,
+                window_ms=self.window_ms,
             )
         return self.windows[key]
 
     def accept(self, stream: str, payload: dict[str, Any]) -> None:
         symbol = str(payload.get("s") or payload.get("o", {}).get("s")).upper()
         event_at = int(payload.get("T") or payload.get("E") or time.time() * 1000)
-        start = window_start_ms(event_at)
+        start = window_start_ms(event_at, self.window_ms)
         if start <= self.finalized_through.get(symbol, 0):
             return
         self.get(symbol, start).accept(stream, payload)
 
     def mark_current_incomplete(self, at_ms: int) -> None:
-        start = window_start_ms(at_ms)
+        start = window_start_ms(at_ms, self.window_ms)
         for symbol in self.symbols:
             self.get(symbol, start).mark_connection_failure()
 
