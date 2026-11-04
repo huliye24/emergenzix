@@ -94,6 +94,55 @@ def _run_cost_stress(
     raise ValueError("The selected strategy type is not supported by the gate engine")
 
 
+def apply_gate_to_strategy(
+    connection: sqlite3.Connection, gate: dict[str, Any]
+) -> None:
+    """Apply a newly inserted gate unless a strictly newer result exists."""
+
+    newer = connection.execute(
+        """
+        SELECT 1
+        FROM strategy_gate_results
+        WHERE strategy_id = ? AND evaluated_at > ?
+        LIMIT 1
+        """,
+        (gate["strategy_id"], gate["evaluated_at"]),
+    ).fetchone()
+    if newer is not None or gate["verdict"] == "INCONCLUSIVE":
+        return
+
+    if gate["verdict"] == "PASS":
+        connection.execute(
+            """
+            UPDATE strategies
+            SET status = 'validated', retired_at = NULL, retire_reason = NULL,
+                updated_at = ?
+            WHERE id = ?
+            """,
+            (gate["evaluated_at"], gate["strategy_id"]),
+        )
+        return
+
+    if gate["verdict"] == "FAIL":
+        connection.execute(
+            """
+            UPDATE strategies
+            SET status = 'retired', retired_at = ?, retire_reason = ?,
+                updated_at = ?
+            WHERE id = ?
+            """,
+            (
+                gate["evaluated_at"],
+                gate["failure_reason"],
+                gate["evaluated_at"],
+                gate["strategy_id"],
+            ),
+        )
+        return
+
+    raise ValueError(f"Unsupported gate verdict: {gate['verdict']}")
+
+
 @router.post("/api/v1/strategy-gates", status_code=status.HTTP_201_CREATED)
 def create_strategy_gate(
     payload: StrategyGateCreate, request: Request, response: Response
@@ -211,6 +260,16 @@ def create_strategy_gate(
                     _canonical_json(metrics),
                     evaluated_at,
                 ),
+            )
+            apply_gate_to_strategy(
+                connection,
+                {
+                    "id": gate_id,
+                    "strategy_id": validation["strategy_id"],
+                    "verdict": evaluation["verdict"],
+                    "failure_reason": evaluation["failure_reason"],
+                    "evaluated_at": evaluated_at,
+                },
             )
         except sqlite3.IntegrityError:
             existing = connection.execute(
