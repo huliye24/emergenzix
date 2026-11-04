@@ -29,7 +29,7 @@ from .eami_derivatives_collector import (
 WINDOW_SECONDS = 15 * 60
 WINDOW_MS = WINDOW_SECONDS * 1000
 FINALIZATION_GRACE_SECONDS = 2
-STREAM_SUFFIXES = ("aggTrade", "forceOrder")
+STREAM_SUFFIXES = ("trade", "forceOrder")
 
 
 def combined_stream_url(symbols: Iterable[str]) -> str:
@@ -52,7 +52,7 @@ class FlowWindow:
     capture_started_ms: int
     complete_capture: bool
     connection_failures: int = 0
-    aggregate_trade_events: int = 0
+    trade_events: int = 0
     active_buy_base: Decimal = Decimal("0")
     active_buy_quote: Decimal = Decimal("0")
     active_sell_base: Decimal = Decimal("0")
@@ -70,7 +70,7 @@ class FlowWindow:
         return self.start_ms + WINDOW_MS
 
     def accept(self, stream: str, payload: dict[str, Any]) -> None:
-        if stream.endswith("@aggTrade"):
+        if stream.endswith("@trade"):
             self._accept_trade(payload)
         elif stream.endswith("@forceOrder"):
             self._accept_liquidation(payload["o"])
@@ -79,7 +79,7 @@ class FlowWindow:
         price = Decimal(str(payload["p"]))
         quantity = Decimal(str(payload["q"]))
         quote = price * quantity
-        self.aggregate_trade_events += 1
+        self.trade_events += 1
         if bool(payload["m"]):
             self.active_sell_base += quantity
             self.active_sell_quote += quote

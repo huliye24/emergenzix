@@ -11,14 +11,14 @@ from emergenzix_api.eami_derivatives_15m_collector import (
 
 def test_stream_only_receives_trade_flow_and_liquidations():
     assert combined_stream_url(["BTCUSDT"]).endswith(
-        "streams=btcusdt@aggTrade/btcusdt@forceOrder"
+        "streams=btcusdt@trade/btcusdt@forceOrder"
     )
 
 
 def test_trade_flow_is_aggregated_by_aggressor_side():
     window = FlowWindow("BTCUSDT", 0, 0, True)
-    window.accept("btcusdt@aggTrade", {"p": "100", "q": "2", "m": False})
-    window.accept("btcusdt@aggTrade", {"p": "110", "q": "1", "m": True})
+    window.accept("btcusdt@trade", {"p": "100", "q": "2", "m": False})
+    window.accept("btcusdt@trade", {"p": "110", "q": "1", "m": True})
     payload = window.payload()
     assert payload["active_buy_quote"] == "200"
     assert payload["active_sell_quote"] == "110"
