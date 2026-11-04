@@ -1,0 +1,1255 @@
+{
+  "protocol": "eami-synthetic-competition-scenario-matrix/v1",
+  "source_summary_sha256": "b00996b2774f4a7ef03f6b267b1a7627e760667f676c3f1526a974e76d68fdcc",
+  "records": 30000,
+  "strategies": 15,
+  "scenario_matrix": {
+    "base-turtle-trend": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 4.504505,
+        "mean_return_pct": -4.357158,
+        "median_return_pct": -3.065961,
+        "worst_return_pct": -25.772073,
+        "mean_max_drawdown_pct": 5.492417,
+        "worst_max_drawdown_pct": 30.975063
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 28.378378,
+        "mean_return_pct": -3.917321,
+        "median_return_pct": -5.706752,
+        "worst_return_pct": -25.530935,
+        "mean_max_drawdown_pct": 13.949387,
+        "worst_max_drawdown_pct": 31.337886
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 29.279279,
+        "mean_return_pct": -2.417615,
+        "median_return_pct": -2.118335,
+        "worst_return_pct": -13.905954,
+        "mean_max_drawdown_pct": 11.74571,
+        "worst_max_drawdown_pct": 20.372346
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 23.766816,
+        "mean_return_pct": -3.763046,
+        "median_return_pct": -3.654947,
+        "worst_return_pct": -19.868545,
+        "mean_max_drawdown_pct": 9.251863,
+        "worst_max_drawdown_pct": 20.131369
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 3.153153,
+        "mean_return_pct": -4.20945,
+        "median_return_pct": -4.081893,
+        "worst_return_pct": -13.180369,
+        "mean_max_drawdown_pct": 5.237475,
+        "worst_max_drawdown_pct": 13.233408
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 100.0,
+        "mean_return_pct": 156.987681,
+        "median_return_pct": 150.214976,
+        "worst_return_pct": 11.994988,
+        "mean_max_drawdown_pct": 7.626734,
+        "worst_max_drawdown_pct": 18.972656
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 25.675676,
+        "mean_return_pct": -2.721286,
+        "median_return_pct": -2.90986,
+        "worst_return_pct": -17.449606,
+        "mean_max_drawdown_pct": 7.957651,
+        "worst_max_drawdown_pct": 17.504639
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 33.183857,
+        "mean_return_pct": -2.075031,
+        "median_return_pct": -2.131877,
+        "worst_return_pct": -16.454165,
+        "mean_max_drawdown_pct": 7.87713,
+        "worst_max_drawdown_pct": 16.496665
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 44.594595,
+        "mean_return_pct": 2.513346,
+        "median_return_pct": -2.637409,
+        "worst_return_pct": -28.807914,
+        "mean_max_drawdown_pct": 15.221445,
+        "worst_max_drawdown_pct": 30.782477
+      }
+    },
+    "base-dual-ma-trend": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 4.504505,
+        "mean_return_pct": -4.588487,
+        "median_return_pct": -1.667728,
+        "worst_return_pct": -38.552059,
+        "mean_max_drawdown_pct": 5.636612,
+        "worst_max_drawdown_pct": 39.740586
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 27.477477,
+        "mean_return_pct": -7.169704,
+        "median_return_pct": -7.419261,
+        "worst_return_pct": -44.363723,
+        "mean_max_drawdown_pct": 20.518055,
+        "worst_max_drawdown_pct": 50.334491
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 21.171171,
+        "mean_return_pct": -1.761845,
+        "median_return_pct": -1.838824,
+        "worst_return_pct": -21.439759,
+        "mean_max_drawdown_pct": 4.384187,
+        "worst_max_drawdown_pct": 34.582599
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 26.457399,
+        "mean_return_pct": -4.897315,
+        "median_return_pct": -4.660427,
+        "worst_return_pct": -26.95469,
+        "mean_max_drawdown_pct": 12.451172,
+        "worst_max_drawdown_pct": 28.400807
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 4.504505,
+        "mean_return_pct": -3.819778,
+        "median_return_pct": -3.884908,
+        "worst_return_pct": -9.387809,
+        "mean_max_drawdown_pct": 5.539141,
+        "worst_max_drawdown_pct": 10.961204
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 68.018018,
+        "mean_return_pct": 82.007486,
+        "median_return_pct": 31.251049,
+        "worst_return_pct": -4.40373,
+        "mean_max_drawdown_pct": 4.553541,
+        "worst_max_drawdown_pct": 19.137229
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 21.621622,
+        "mean_return_pct": -4.482999,
+        "median_return_pct": -4.872824,
+        "worst_return_pct": -20.691168,
+        "mean_max_drawdown_pct": 10.499948,
+        "worst_max_drawdown_pct": 21.384539
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 26.008969,
+        "mean_return_pct": -3.019667,
+        "median_return_pct": -3.761375,
+        "worst_return_pct": -20.293865,
+        "mean_max_drawdown_pct": 9.758837,
+        "worst_max_drawdown_pct": 20.476243
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 39.63964,
+        "mean_return_pct": -0.863226,
+        "median_return_pct": -4.795872,
+        "worst_return_pct": -53.524033,
+        "mean_max_drawdown_pct": 24.139587,
+        "worst_max_drawdown_pct": 54.146459
+      }
+    },
+    "classic-macd-12-26-9": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 1.801802,
+        "mean_return_pct": -34.63924,
+        "median_return_pct": -36.846772,
+        "worst_return_pct": -66.072663,
+        "mean_max_drawdown_pct": 37.820885,
+        "worst_max_drawdown_pct": 67.490817
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 49.54955,
+        "mean_return_pct": 1.087199,
+        "median_return_pct": -0.134415,
+        "worst_return_pct": -36.573116,
+        "mean_max_drawdown_pct": 19.441612,
+        "worst_max_drawdown_pct": 42.559648
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 92.792793,
+        "mean_return_pct": 7.315712,
+        "median_return_pct": 6.927066,
+        "worst_return_pct": -5.013549,
+        "mean_max_drawdown_pct": 8.581533,
+        "worst_max_drawdown_pct": 18.416825
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 45.73991,
+        "mean_return_pct": -0.68318,
+        "median_return_pct": -1.010417,
+        "worst_return_pct": -34.956243,
+        "mean_max_drawdown_pct": 11.627546,
+        "worst_max_drawdown_pct": 34.956243
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 3.153153,
+        "mean_return_pct": -6.847721,
+        "median_return_pct": -6.528619,
+        "worst_return_pct": -17.35422,
+        "mean_max_drawdown_pct": 8.505802,
+        "worst_max_drawdown_pct": 17.924601
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 100.0,
+        "mean_return_pct": 116.277583,
+        "median_return_pct": 112.120804,
+        "worst_return_pct": 2.237717,
+        "mean_max_drawdown_pct": 6.769887,
+        "worst_max_drawdown_pct": 20.354016
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 50.45045,
+        "mean_return_pct": -0.551662,
+        "median_return_pct": 0.163601,
+        "worst_return_pct": -21.067711,
+        "mean_max_drawdown_pct": 10.354525,
+        "worst_max_drawdown_pct": 25.171254
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 46.636771,
+        "mean_return_pct": -0.11757,
+        "median_return_pct": -0.599099,
+        "worst_return_pct": -15.848425,
+        "mean_max_drawdown_pct": 9.439558,
+        "worst_max_drawdown_pct": 22.628609
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 57.207207,
+        "mean_return_pct": 7.582727,
+        "median_return_pct": 4.905182,
+        "worst_return_pct": -56.663463,
+        "mean_max_drawdown_pct": 24.555788,
+        "worst_max_drawdown_pct": 59.1545
+      }
+    },
+    "classic-bollinger-mean-reversion": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 0.0,
+        "mean_return_pct": -56.117099,
+        "median_return_pct": -58.487912,
+        "worst_return_pct": -85.061672,
+        "mean_max_drawdown_pct": 57.814549,
+        "worst_max_drawdown_pct": 85.363039
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 62.612613,
+        "mean_return_pct": 3.919355,
+        "median_return_pct": 3.716235,
+        "worst_return_pct": -31.504096,
+        "mean_max_drawdown_pct": 13.391855,
+        "worst_max_drawdown_pct": 37.484087
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 24.324324,
+        "mean_return_pct": -10.475604,
+        "median_return_pct": -13.009773,
+        "worst_return_pct": -23.963609,
+        "mean_max_drawdown_pct": 15.617601,
+        "worst_max_drawdown_pct": 31.347743
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 60.089686,
+        "mean_return_pct": 1.489831,
+        "median_return_pct": 1.734552,
+        "worst_return_pct": -18.914544,
+        "mean_max_drawdown_pct": 7.690497,
+        "worst_max_drawdown_pct": 22.739219
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 88.288288,
+        "mean_return_pct": 2.451272,
+        "median_return_pct": 2.503022,
+        "worst_return_pct": -3.598845,
+        "mean_max_drawdown_pct": 1.872886,
+        "worst_max_drawdown_pct": 5.154
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 57.657658,
+        "mean_return_pct": 2.78555,
+        "median_return_pct": 1.193093,
+        "worst_return_pct": -4.645176,
+        "mean_max_drawdown_pct": 1.40029,
+        "worst_max_drawdown_pct": 15.622114
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 41.891892,
+        "mean_return_pct": -1.053452,
+        "median_return_pct": -1.050801,
+        "worst_return_pct": -19.716287,
+        "mean_max_drawdown_pct": 8.371031,
+        "worst_max_drawdown_pct": 26.007678
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 50.672646,
+        "mean_return_pct": -0.020433,
+        "median_return_pct": 0.251948,
+        "worst_return_pct": -15.564375,
+        "mean_max_drawdown_pct": 5.568852,
+        "worst_max_drawdown_pct": 17.60915
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 40.09009,
+        "mean_return_pct": -5.23372,
+        "median_return_pct": -4.150233,
+        "worst_return_pct": -63.133281,
+        "mean_max_drawdown_pct": 21.758937,
+        "worst_max_drawdown_pct": 65.988228
+      }
+    },
+    "nemt-v4a": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 86.036036,
+        "mean_return_pct": 21.268702,
+        "median_return_pct": 16.309655,
+        "worst_return_pct": -10.860619,
+        "mean_max_drawdown_pct": 6.305935,
+        "worst_max_drawdown_pct": 16.202549
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 26.576577,
+        "mean_return_pct": -6.53154,
+        "median_return_pct": -8.796726,
+        "worst_return_pct": -25.467678,
+        "mean_max_drawdown_pct": 15.598045,
+        "worst_max_drawdown_pct": 25.947535
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 40.540541,
+        "mean_return_pct": 1.33104,
+        "median_return_pct": 0.0,
+        "worst_return_pct": -8.82277,
+        "mean_max_drawdown_pct": 2.369279,
+        "worst_max_drawdown_pct": 10.304382
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 9.865471,
+        "mean_return_pct": -9.85385,
+        "median_return_pct": -11.496346,
+        "worst_return_pct": -23.351609,
+        "mean_max_drawdown_pct": 15.075706,
+        "worst_max_drawdown_pct": 26.065174
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 0.900901,
+        "mean_return_pct": -1.387346,
+        "median_return_pct": -0.451748,
+        "worst_return_pct": -7.849438,
+        "mean_max_drawdown_pct": 1.62442,
+        "worst_max_drawdown_pct": 9.615342
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 93.243243,
+        "mean_return_pct": 55.914678,
+        "median_return_pct": 36.888852,
+        "worst_return_pct": -6.738779,
+        "mean_max_drawdown_pct": 6.824016,
+        "worst_max_drawdown_pct": 19.690284
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 31.081081,
+        "mean_return_pct": -3.928175,
+        "median_return_pct": -6.600029,
+        "worst_return_pct": -23.152242,
+        "mean_max_drawdown_pct": 12.386387,
+        "worst_max_drawdown_pct": 23.10259
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 25.560538,
+        "mean_return_pct": -4.256129,
+        "median_return_pct": -5.997021,
+        "worst_return_pct": -20.138024,
+        "mean_max_drawdown_pct": 12.144892,
+        "worst_max_drawdown_pct": 21.817589
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 46.846847,
+        "mean_return_pct": 1.436242,
+        "median_return_pct": -0.872626,
+        "worst_return_pct": -25.313548,
+        "mean_max_drawdown_pct": 12.570441,
+        "worst_max_drawdown_pct": 27.428386
+      }
+    },
+    "nemt-v4b": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 86.486486,
+        "mean_return_pct": 22.64871,
+        "median_return_pct": 16.928238,
+        "worst_return_pct": -11.159093,
+        "mean_max_drawdown_pct": 6.339465,
+        "worst_max_drawdown_pct": 17.657237
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 25.225225,
+        "mean_return_pct": -6.372286,
+        "median_return_pct": -8.447019,
+        "worst_return_pct": -25.467678,
+        "mean_max_drawdown_pct": 15.712217,
+        "worst_max_drawdown_pct": 25.947535
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 40.990991,
+        "mean_return_pct": 1.32407,
+        "median_return_pct": 0.0,
+        "worst_return_pct": -8.82277,
+        "mean_max_drawdown_pct": 2.371822,
+        "worst_max_drawdown_pct": 10.304382
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 10.313901,
+        "mean_return_pct": -10.002866,
+        "median_return_pct": -11.527226,
+        "worst_return_pct": -23.808634,
+        "mean_max_drawdown_pct": 15.297088,
+        "worst_max_drawdown_pct": 27.203449
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 0.900901,
+        "mean_return_pct": -1.397685,
+        "median_return_pct": -0.376158,
+        "worst_return_pct": -9.230002,
+        "mean_max_drawdown_pct": 1.636027,
+        "worst_max_drawdown_pct": 10.96945
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 93.693694,
+        "mean_return_pct": 61.289233,
+        "median_return_pct": 41.390209,
+        "worst_return_pct": -6.864036,
+        "mean_max_drawdown_pct": 6.96719,
+        "worst_max_drawdown_pct": 20.210758
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 30.630631,
+        "mean_return_pct": -4.040406,
+        "median_return_pct": -6.471659,
+        "worst_return_pct": -23.192732,
+        "mean_max_drawdown_pct": 12.636001,
+        "worst_max_drawdown_pct": 25.017655
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 26.90583,
+        "mean_return_pct": -4.273846,
+        "median_return_pct": -6.344979,
+        "worst_return_pct": -21.400971,
+        "mean_max_drawdown_pct": 12.293078,
+        "worst_max_drawdown_pct": 21.817589
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 49.54955,
+        "mean_return_pct": 1.442066,
+        "median_return_pct": -0.211406,
+        "worst_return_pct": -25.695396,
+        "mean_max_drawdown_pct": 12.623321,
+        "worst_max_drawdown_pct": 28.634112
+      }
+    },
+    "nemt-v4c": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 86.936937,
+        "mean_return_pct": 14.285075,
+        "median_return_pct": 11.900101,
+        "worst_return_pct": -9.913613,
+        "mean_max_drawdown_pct": 4.720341,
+        "worst_max_drawdown_pct": 13.299695
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 29.72973,
+        "mean_return_pct": -5.059267,
+        "median_return_pct": -6.686666,
+        "worst_return_pct": -23.7209,
+        "mean_max_drawdown_pct": 13.099372,
+        "worst_max_drawdown_pct": 24.712222
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 44.144144,
+        "mean_return_pct": 1.195204,
+        "median_return_pct": 0.0,
+        "worst_return_pct": -8.82277,
+        "mean_max_drawdown_pct": 1.911714,
+        "worst_max_drawdown_pct": 10.304382
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 13.452915,
+        "mean_return_pct": -8.395332,
+        "median_return_pct": -9.20809,
+        "worst_return_pct": -22.689222,
+        "mean_max_drawdown_pct": 13.049203,
+        "worst_max_drawdown_pct": 23.07575
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 1.801802,
+        "mean_return_pct": -1.358186,
+        "median_return_pct": -0.215819,
+        "worst_return_pct": -7.723463,
+        "mean_max_drawdown_pct": 1.596116,
+        "worst_max_drawdown_pct": 9.49178
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 95.045045,
+        "mean_return_pct": 36.885259,
+        "median_return_pct": 25.854695,
+        "worst_return_pct": -6.890494,
+        "mean_max_drawdown_pct": 5.198311,
+        "worst_max_drawdown_pct": 15.943412
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 30.18018,
+        "mean_return_pct": -2.614296,
+        "median_return_pct": -4.182241,
+        "worst_return_pct": -21.40992,
+        "mean_max_drawdown_pct": 9.968753,
+        "worst_max_drawdown_pct": 22.557662
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 30.493274,
+        "mean_return_pct": -2.921943,
+        "median_return_pct": -3.649978,
+        "worst_return_pct": -17.783363,
+        "mean_max_drawdown_pct": 9.758297,
+        "worst_max_drawdown_pct": 19.863953
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 51.351351,
+        "mean_return_pct": 0.963292,
+        "median_return_pct": 0.182058,
+        "worst_return_pct": -23.790817,
+        "mean_max_drawdown_pct": 10.159179,
+        "worst_max_drawdown_pct": 25.833884
+      }
+    },
+    "nemt-v41": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 86.936937,
+        "mean_return_pct": 17.657164,
+        "median_return_pct": 11.911167,
+        "worst_return_pct": -9.913613,
+        "mean_max_drawdown_pct": 5.364894,
+        "worst_max_drawdown_pct": 15.017464
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 26.126126,
+        "mean_return_pct": -5.366615,
+        "median_return_pct": -6.775125,
+        "worst_return_pct": -23.7209,
+        "mean_max_drawdown_pct": 13.686007,
+        "worst_max_drawdown_pct": 24.712222
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 43.693694,
+        "mean_return_pct": 1.324818,
+        "median_return_pct": 0.0,
+        "worst_return_pct": -8.82277,
+        "mean_max_drawdown_pct": 2.174506,
+        "worst_max_drawdown_pct": 10.304382
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 11.659193,
+        "mean_return_pct": -8.539503,
+        "median_return_pct": -9.263927,
+        "worst_return_pct": -22.689222,
+        "mean_max_drawdown_pct": 13.266207,
+        "worst_max_drawdown_pct": 23.07575
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 1.801802,
+        "mean_return_pct": -1.363161,
+        "median_return_pct": -0.215819,
+        "worst_return_pct": -7.954627,
+        "mean_max_drawdown_pct": 1.601343,
+        "worst_max_drawdown_pct": 9.718515
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 95.045045,
+        "mean_return_pct": 45.202028,
+        "median_return_pct": 30.430212,
+        "worst_return_pct": -6.890494,
+        "mean_max_drawdown_pct": 5.800796,
+        "worst_max_drawdown_pct": 17.355115
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 29.279279,
+        "mean_return_pct": -2.753037,
+        "median_return_pct": -4.486332,
+        "worst_return_pct": -21.40992,
+        "mean_max_drawdown_pct": 10.374563,
+        "worst_max_drawdown_pct": 22.805095
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 28.699552,
+        "mean_return_pct": -3.052989,
+        "median_return_pct": -4.0782,
+        "worst_return_pct": -17.958838,
+        "mean_max_drawdown_pct": 10.143822,
+        "worst_max_drawdown_pct": 20.133006
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 46.846847,
+        "mean_return_pct": 1.456292,
+        "median_return_pct": -0.4563,
+        "worst_return_pct": -23.790817,
+        "mean_max_drawdown_pct": 11.209124,
+        "worst_max_drawdown_pct": 25.833884
+      }
+    },
+    "nemt-v42": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 86.936937,
+        "mean_return_pct": 14.285075,
+        "median_return_pct": 11.900101,
+        "worst_return_pct": -9.913613,
+        "mean_max_drawdown_pct": 4.720341,
+        "worst_max_drawdown_pct": 13.299695
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 29.72973,
+        "mean_return_pct": -5.059267,
+        "median_return_pct": -6.686666,
+        "worst_return_pct": -23.7209,
+        "mean_max_drawdown_pct": 13.099372,
+        "worst_max_drawdown_pct": 24.712222
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 44.144144,
+        "mean_return_pct": 1.195204,
+        "median_return_pct": 0.0,
+        "worst_return_pct": -8.82277,
+        "mean_max_drawdown_pct": 1.911714,
+        "worst_max_drawdown_pct": 10.304382
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 13.452915,
+        "mean_return_pct": -8.395332,
+        "median_return_pct": -9.20809,
+        "worst_return_pct": -22.689222,
+        "mean_max_drawdown_pct": 13.049203,
+        "worst_max_drawdown_pct": 23.07575
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 1.801802,
+        "mean_return_pct": -1.358186,
+        "median_return_pct": -0.215819,
+        "worst_return_pct": -7.723463,
+        "mean_max_drawdown_pct": 1.596116,
+        "worst_max_drawdown_pct": 9.49178
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 95.045045,
+        "mean_return_pct": 36.885259,
+        "median_return_pct": 25.854695,
+        "worst_return_pct": -6.890494,
+        "mean_max_drawdown_pct": 5.198311,
+        "worst_max_drawdown_pct": 15.943412
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 30.18018,
+        "mean_return_pct": -2.614296,
+        "median_return_pct": -4.182241,
+        "worst_return_pct": -21.40992,
+        "mean_max_drawdown_pct": 9.968753,
+        "worst_max_drawdown_pct": 22.557662
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 30.493274,
+        "mean_return_pct": -2.921943,
+        "median_return_pct": -3.649978,
+        "worst_return_pct": -17.783363,
+        "mean_max_drawdown_pct": 9.758297,
+        "worst_max_drawdown_pct": 19.863953
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 51.351351,
+        "mean_return_pct": 0.963292,
+        "median_return_pct": 0.182058,
+        "worst_return_pct": -23.790817,
+        "mean_max_drawdown_pct": 10.159179,
+        "worst_max_drawdown_pct": 25.833884
+      }
+    },
+    "nemt-v43": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 86.936937,
+        "mean_return_pct": 14.285075,
+        "median_return_pct": 11.900101,
+        "worst_return_pct": -9.913613,
+        "mean_max_drawdown_pct": 4.720341,
+        "worst_max_drawdown_pct": 13.299695
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 29.72973,
+        "mean_return_pct": -5.059267,
+        "median_return_pct": -6.686666,
+        "worst_return_pct": -23.7209,
+        "mean_max_drawdown_pct": 13.099372,
+        "worst_max_drawdown_pct": 24.712222
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 44.144144,
+        "mean_return_pct": 1.195204,
+        "median_return_pct": 0.0,
+        "worst_return_pct": -8.82277,
+        "mean_max_drawdown_pct": 1.911714,
+        "worst_max_drawdown_pct": 10.304382
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 13.452915,
+        "mean_return_pct": -8.395332,
+        "median_return_pct": -9.20809,
+        "worst_return_pct": -22.689222,
+        "mean_max_drawdown_pct": 13.049203,
+        "worst_max_drawdown_pct": 23.07575
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 1.801802,
+        "mean_return_pct": -1.358186,
+        "median_return_pct": -0.215819,
+        "worst_return_pct": -7.723463,
+        "mean_max_drawdown_pct": 1.596116,
+        "worst_max_drawdown_pct": 9.49178
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 95.045045,
+        "mean_return_pct": 36.885259,
+        "median_return_pct": 25.854695,
+        "worst_return_pct": -6.890494,
+        "mean_max_drawdown_pct": 5.198311,
+        "worst_max_drawdown_pct": 15.943412
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 30.18018,
+        "mean_return_pct": -2.614296,
+        "median_return_pct": -4.182241,
+        "worst_return_pct": -21.40992,
+        "mean_max_drawdown_pct": 9.968753,
+        "worst_max_drawdown_pct": 22.557662
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 30.493274,
+        "mean_return_pct": -2.921943,
+        "median_return_pct": -3.649978,
+        "worst_return_pct": -17.783363,
+        "mean_max_drawdown_pct": 9.758297,
+        "worst_max_drawdown_pct": 19.863953
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 51.351351,
+        "mean_return_pct": 0.963292,
+        "median_return_pct": 0.182058,
+        "worst_return_pct": -23.790817,
+        "mean_max_drawdown_pct": 10.159179,
+        "worst_max_drawdown_pct": 25.833884
+      }
+    },
+    "eami-market-fluid-adaptive-g1": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 100.0,
+        "mean_return_pct": 9.852423,
+        "median_return_pct": 8.314597,
+        "worst_return_pct": 0.173956,
+        "mean_max_drawdown_pct": 1.174632,
+        "worst_max_drawdown_pct": 3.252166
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 50.900901,
+        "mean_return_pct": 0.201741,
+        "median_return_pct": 0.066881,
+        "worst_return_pct": -5.849106,
+        "mean_max_drawdown_pct": 2.369147,
+        "worst_max_drawdown_pct": 5.849106
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 100.0,
+        "mean_return_pct": 6.990237,
+        "median_return_pct": 7.042522,
+        "worst_return_pct": 0.657833,
+        "mean_max_drawdown_pct": 2.463882,
+        "worst_max_drawdown_pct": 4.019914
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 22.421525,
+        "mean_return_pct": -0.89708,
+        "median_return_pct": -0.951795,
+        "worst_return_pct": -4.86803,
+        "mean_max_drawdown_pct": 1.984706,
+        "worst_max_drawdown_pct": 4.886125
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 0.0,
+        "mean_return_pct": -2.855598,
+        "median_return_pct": -2.808121,
+        "worst_return_pct": -4.353064,
+        "mean_max_drawdown_pct": 2.880059,
+        "worst_max_drawdown_pct": 4.353064
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 99.54955,
+        "mean_return_pct": 10.595777,
+        "median_return_pct": 9.794885,
+        "worst_return_pct": -1.967406,
+        "mean_max_drawdown_pct": 1.184865,
+        "worst_max_drawdown_pct": 3.60492
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 52.252252,
+        "mean_return_pct": 0.256918,
+        "median_return_pct": 0.030039,
+        "worst_return_pct": -2.680102,
+        "mean_max_drawdown_pct": 1.289324,
+        "worst_max_drawdown_pct": 3.380114
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 41.255605,
+        "mean_return_pct": -0.180822,
+        "median_return_pct": -0.30757,
+        "worst_return_pct": -3.086026,
+        "mean_max_drawdown_pct": 1.365892,
+        "worst_max_drawdown_pct": 3.212253
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 84.684685,
+        "mean_return_pct": 3.945774,
+        "median_return_pct": 3.756247,
+        "worst_return_pct": -4.919593,
+        "mean_max_drawdown_pct": 2.303247,
+        "worst_max_drawdown_pct": 5.449022
+      }
+    },
+    "eami-g1-range-shield": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 99.099099,
+        "mean_return_pct": 6.361506,
+        "median_return_pct": 5.076329,
+        "worst_return_pct": -0.384186,
+        "mean_max_drawdown_pct": 0.666469,
+        "worst_max_drawdown_pct": 2.880171
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 49.54955,
+        "mean_return_pct": 0.110748,
+        "median_return_pct": -0.03043,
+        "worst_return_pct": -5.033148,
+        "mean_max_drawdown_pct": 1.351207,
+        "worst_max_drawdown_pct": 5.033148
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 100.0,
+        "mean_return_pct": 4.659704,
+        "median_return_pct": 4.514871,
+        "worst_return_pct": 0.061974,
+        "mean_max_drawdown_pct": 0.898281,
+        "worst_max_drawdown_pct": 2.386947
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 31.838565,
+        "mean_return_pct": -0.272128,
+        "median_return_pct": -0.368033,
+        "worst_return_pct": -2.074327,
+        "mean_max_drawdown_pct": 0.888327,
+        "worst_max_drawdown_pct": 2.318337
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 0.0,
+        "mean_return_pct": -0.679766,
+        "median_return_pct": -0.683345,
+        "worst_return_pct": -1.457545,
+        "mean_max_drawdown_pct": 0.692665,
+        "worst_max_drawdown_pct": 1.459542
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 99.099099,
+        "mean_return_pct": 7.124902,
+        "median_return_pct": 6.566725,
+        "worst_return_pct": -0.722603,
+        "mean_max_drawdown_pct": 0.707636,
+        "worst_max_drawdown_pct": 3.520999
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 44.144144,
+        "mean_return_pct": 0.072911,
+        "median_return_pct": -0.118143,
+        "worst_return_pct": -1.425261,
+        "mean_max_drawdown_pct": 0.6724,
+        "worst_max_drawdown_pct": 1.700935
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 38.565022,
+        "mean_return_pct": -0.102465,
+        "median_return_pct": -0.205825,
+        "worst_return_pct": -1.938677,
+        "mean_max_drawdown_pct": 0.686561,
+        "worst_max_drawdown_pct": 2.072423
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 74.324324,
+        "mean_return_pct": 1.584139,
+        "median_return_pct": 1.241134,
+        "worst_return_pct": -4.185236,
+        "mean_max_drawdown_pct": 1.321912,
+        "worst_max_drawdown_pct": 4.185236
+      }
+    },
+    "eami-g1-flow-persistence": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 100.0,
+        "mean_return_pct": 13.234207,
+        "median_return_pct": 10.42215,
+        "worst_return_pct": 0.178285,
+        "mean_max_drawdown_pct": 1.262197,
+        "worst_max_drawdown_pct": 4.016226
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 50.900901,
+        "mean_return_pct": 0.241137,
+        "median_return_pct": 0.043261,
+        "worst_return_pct": -6.498927,
+        "mean_max_drawdown_pct": 2.373796,
+        "worst_max_drawdown_pct": 6.498927
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 100.0,
+        "mean_return_pct": 10.277788,
+        "median_return_pct": 10.453171,
+        "worst_return_pct": 2.54846,
+        "mean_max_drawdown_pct": 1.817808,
+        "worst_max_drawdown_pct": 2.879104
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 25.560538,
+        "mean_return_pct": -0.701007,
+        "median_return_pct": -0.883144,
+        "worst_return_pct": -4.416147,
+        "mean_max_drawdown_pct": 1.749339,
+        "worst_max_drawdown_pct": 4.416147
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 0.0,
+        "mean_return_pct": -1.646213,
+        "median_return_pct": -1.631173,
+        "worst_return_pct": -2.656978,
+        "mean_max_drawdown_pct": 1.672273,
+        "worst_max_drawdown_pct": 2.656978
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 99.54955,
+        "mean_return_pct": 15.699849,
+        "median_return_pct": 14.726318,
+        "worst_return_pct": -1.255488,
+        "mean_max_drawdown_pct": 1.279308,
+        "worst_max_drawdown_pct": 4.260022
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 45.495495,
+        "mean_return_pct": 0.096264,
+        "median_return_pct": -0.184212,
+        "worst_return_pct": -2.043809,
+        "mean_max_drawdown_pct": 1.23233,
+        "worst_max_drawdown_pct": 2.801949
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 34.977578,
+        "mean_return_pct": -0.160903,
+        "median_return_pct": -0.3342,
+        "worst_return_pct": -2.28537,
+        "mean_max_drawdown_pct": 1.259265,
+        "worst_max_drawdown_pct": 3.598948
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 76.126126,
+        "mean_return_pct": 3.538734,
+        "median_return_pct": 2.779927,
+        "worst_return_pct": -4.275777,
+        "mean_max_drawdown_pct": 2.269255,
+        "worst_max_drawdown_pct": 4.789799
+      }
+    },
+    "eami-g1-regime-router": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 97.297297,
+        "mean_return_pct": 8.363697,
+        "median_return_pct": 7.100459,
+        "worst_return_pct": -3.640628,
+        "mean_max_drawdown_pct": 1.766834,
+        "worst_max_drawdown_pct": 5.63091
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 44.144144,
+        "mean_return_pct": -0.333911,
+        "median_return_pct": -0.410504,
+        "worst_return_pct": -9.431703,
+        "mean_max_drawdown_pct": 3.036166,
+        "worst_max_drawdown_pct": 9.438781
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 100.0,
+        "mean_return_pct": 7.377291,
+        "median_return_pct": 7.424309,
+        "worst_return_pct": 0.314924,
+        "mean_max_drawdown_pct": 2.051302,
+        "worst_max_drawdown_pct": 4.29474
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 21.524664,
+        "mean_return_pct": -1.180463,
+        "median_return_pct": -1.255718,
+        "worst_return_pct": -5.237397,
+        "mean_max_drawdown_pct": 2.39018,
+        "worst_max_drawdown_pct": 5.715954
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 0.900901,
+        "mean_return_pct": -1.927398,
+        "median_return_pct": -1.959125,
+        "worst_return_pct": -4.020778,
+        "mean_max_drawdown_pct": 2.192896,
+        "worst_max_drawdown_pct": 4.074594
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 96.396396,
+        "mean_return_pct": 9.486239,
+        "median_return_pct": 9.238758,
+        "worst_return_pct": -4.025392,
+        "mean_max_drawdown_pct": 1.61154,
+        "worst_max_drawdown_pct": 5.484902
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 29.72973,
+        "mean_return_pct": -0.755698,
+        "median_return_pct": -0.850621,
+        "worst_return_pct": -5.027903,
+        "mean_max_drawdown_pct": 2.077832,
+        "worst_max_drawdown_pct": 6.228429
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 23.766816,
+        "mean_return_pct": -1.034939,
+        "median_return_pct": -1.147783,
+        "worst_return_pct": -4.673286,
+        "mean_max_drawdown_pct": 2.047094,
+        "worst_max_drawdown_pct": 5.989632
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 55.405405,
+        "mean_return_pct": 1.134187,
+        "median_return_pct": 0.638304,
+        "worst_return_pct": -9.690318,
+        "mean_max_drawdown_pct": 4.110445,
+        "worst_max_drawdown_pct": 10.939777
+      }
+    },
+    "eami-g1-cost-aware": {
+      "CRASH": {
+        "episodes": 222,
+        "profitable_rate_pct": 96.396396,
+        "mean_return_pct": 4.863074,
+        "median_return_pct": 4.094168,
+        "worst_return_pct": -1.94708,
+        "mean_max_drawdown_pct": 0.661373,
+        "worst_max_drawdown_pct": 3.070718
+      },
+      "DISORDER": {
+        "episodes": 222,
+        "profitable_rate_pct": 49.54955,
+        "mean_return_pct": 0.037417,
+        "median_return_pct": -0.025737,
+        "worst_return_pct": -3.74566,
+        "mean_max_drawdown_pct": 1.275172,
+        "worst_max_drawdown_pct": 4.690681
+      },
+      "FALSE_BREAKOUT": {
+        "episodes": 222,
+        "profitable_rate_pct": 99.54955,
+        "mean_return_pct": 4.09926,
+        "median_return_pct": 3.993956,
+        "worst_return_pct": -0.049054,
+        "mean_max_drawdown_pct": 0.613731,
+        "worst_max_drawdown_pct": 2.970655
+      },
+      "MIXED": {
+        "episodes": 223,
+        "profitable_rate_pct": 31.390135,
+        "mean_return_pct": -0.047012,
+        "median_return_pct": 0.0,
+        "worst_return_pct": -1.858476,
+        "mean_max_drawdown_pct": 0.306482,
+        "worst_max_drawdown_pct": 2.5205
+      },
+      "RANGE": {
+        "episodes": 222,
+        "profitable_rate_pct": 0.0,
+        "mean_return_pct": 0.0,
+        "median_return_pct": 0.0,
+        "worst_return_pct": 0.0,
+        "mean_max_drawdown_pct": 0.0,
+        "worst_max_drawdown_pct": 0.0
+      },
+      "SQUEEZE": {
+        "episodes": 222,
+        "profitable_rate_pct": 98.648649,
+        "mean_return_pct": 5.566904,
+        "median_return_pct": 4.970018,
+        "worst_return_pct": -2.174264,
+        "mean_max_drawdown_pct": 0.679527,
+        "worst_max_drawdown_pct": 2.800773
+      },
+      "TREND_DOWN": {
+        "episodes": 222,
+        "profitable_rate_pct": 1.351351,
+        "mean_return_pct": -0.00249,
+        "median_return_pct": 0.0,
+        "worst_return_pct": -1.37228,
+        "mean_max_drawdown_pct": 0.008041,
+        "worst_max_drawdown_pct": 1.37228
+      },
+      "TREND_UP": {
+        "episodes": 223,
+        "profitable_rate_pct": 0.0,
+        "mean_return_pct": 0.0,
+        "median_return_pct": 0.0,
+        "worst_return_pct": 0.0,
+        "mean_max_drawdown_pct": 0.0,
+        "worst_max_drawdown_pct": 0.0
+      },
+      "VOLATILITY_EXPANSION": {
+        "episodes": 222,
+        "profitable_rate_pct": 64.414414,
+        "mean_return_pct": 1.25609,
+        "median_return_pct": 0.69409,
+        "worst_return_pct": -4.042589,
+        "mean_max_drawdown_pct": 1.456908,
+        "worst_max_drawdown_pct": 4.830121
+      }
+    }
+  },
+  "automatic_promotion": false,
+  "order_permission": false
+}
