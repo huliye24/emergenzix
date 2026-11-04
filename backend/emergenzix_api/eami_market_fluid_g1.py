@@ -148,7 +148,50 @@ def _variant_target(
         if drawdown >= 0.05:
             fraction = min(fraction, 0.05)
         return math.copysign(fraction, score)
+    if variant == "flow_drawdown_guard":
+        score = feature["persistence_score"]
+        if abs(score) < 0.32 or drawdown >= 0.08:
+            return 0.0
+        fraction = 0.10 if abs(score) < 0.58 else 0.25 if abs(score) < 0.78 else 0.45
+        if confirmation < 3:
+            fraction = min(fraction, 0.10)
+        if drawdown >= 0.04 or feature["volatility"] > 0.025:
+            fraction = min(fraction, 0.10)
+        return math.copysign(fraction, score)
+    if variant == "range_reversion_guard":
+        ranging = abs(feature["irreversibility"]) < 0.22 and abs(feature["inertia"]) < 0.30
+        if ranging:
+            if feature["price_z"] <= -1.75:
+                return 0.10
+            if feature["price_z"] >= 1.75:
+                return -0.10
+            return 0.0 if abs(feature["price_z"]) < 0.45 else current_fraction
+        if abs(score) < 0.55 or confirmation < 3:
+            return 0.0
+        return math.copysign(0.10 if abs(score) < 0.75 else 0.25, score)
+    if variant == "dual_horizon_consensus":
+        persistence = feature["persistence_score"]
+        if score * persistence <= 0 or min(abs(score), abs(persistence)) < 0.35:
+            return 0.0
+        consensus = 0.5 * (score + persistence)
+        expected_move = abs(consensus) * max(feature["volatility"], 0.001)
+        if expected_move < 3.0 * round_trip_cost or drawdown >= 0.08:
+            return 0.0
+        fraction = 0.05 if abs(consensus) < 0.55 else 0.15 if abs(consensus) < 0.75 else 0.30
+        if confirmation < 3 or drawdown >= 0.04:
+            fraction = min(fraction, 0.05)
+        return math.copysign(fraction, consensus)
     raise ValueError(f"unknown EAMI G1 variant: {variant}")
+
+
+def _stop_multiple(variant: str) -> float:
+    if variant == "flow_persistence":
+        return 2.5
+    if variant == "flow_drawdown_guard":
+        return 2.2
+    if variant == "range_reversion_guard":
+        return 1.5
+    return 2.0
 
 
 def run_eami_market_fluid_g1(
@@ -175,7 +218,7 @@ def run_eami_market_fluid_g1(
         signal_index = execution_index - 1
         feature = features[signal_index]
         directional_score = (
-            feature["persistence_score"] if variant == "flow_persistence"
+            feature["persistence_score"] if variant in ("flow_persistence", "flow_drawdown_guard")
             else feature["score"]
         )
         direction = 1 if directional_score > 0 else -1 if directional_score < 0 else 0
@@ -211,7 +254,7 @@ def run_eami_market_fluid_g1(
                 position_start_equity = None
             if new_sign and new_sign != old_sign:
                 position_start_equity = cash + quantity * fill_price
-                stop_multiple = 2.5 if variant == "flow_persistence" else 2.0
+                stop_multiple = _stop_multiple(variant)
                 stop = fill_price - new_sign * stop_multiple * feature["atr"]
             elif not new_sign:
                 stop = None
@@ -237,10 +280,10 @@ def run_eami_market_fluid_g1(
                 wins += 1
             quantity, stop, position_start_equity = 0.0, None, None
         elif sign > 0:
-            multiple = 2.5 if variant == "flow_persistence" else 2.0
+            multiple = _stop_multiple(variant)
             stop = max(float(stop), float(execution.close) - multiple * feature["atr"])
         elif sign < 0:
-            multiple = 2.5 if variant == "flow_persistence" else 2.0
+            multiple = _stop_multiple(variant)
             stop = min(float(stop), float(execution.close) + multiple * feature["atr"])
 
         equity = cash + quantity * float(execution.close)
@@ -280,7 +323,7 @@ def run_eami_market_fluid_g1(
             "execution": "completed-bar signal; next-bar-open target rebalance",
             "positioning": "perpetual-like long/short target exposure capped at 50% equity",
             "variant": variant,
-            "protection": "2.5 ATR persistence stop" if variant == "flow_persistence" else "2 ATR non-widening trailing stop",
+            "protection": f"{_stop_multiple(variant)} ATR non-widening trailing stop",
             "fee_bps_per_side": fee_bps, "slippage_bps_per_side": slippage_bps,
             "missing_inputs": ["ORDER_BOOK", "OPEN_INTEREST", "FUNDING", "LIQUIDATIONS"],
             "automatic_promotion": False, "order_permission": False,

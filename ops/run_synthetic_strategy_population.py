@@ -41,6 +41,11 @@ STRATEGY_IDS = (
     "eami-g1-flow-persistence",
     "eami-g1-regime-router",
     "eami-g1-cost-aware",
+    "eami-g2-flow-drawdown-guard",
+    "eami-g2-range-reversion-guard",
+    "eami-g2-dual-horizon-consensus",
+    "nemt-v45",
+    "nemt-v46",
 )
 
 
@@ -86,6 +91,9 @@ def _run(strategy_id, bars, warmup, initial_cash):
         "eami-g1-flow-persistence": "flow_persistence",
         "eami-g1-regime-router": "regime_router",
         "eami-g1-cost-aware": "cost_aware",
+        "eami-g2-flow-drawdown-guard": "flow_drawdown_guard",
+        "eami-g2-range-reversion-guard": "range_reversion_guard",
+        "eami-g2-dual-horizon-consensus": "dual_horizon_consensus",
     }
     if strategy_id in variants:
         return run_eami_market_fluid_g1(bars, variant=variants[strategy_id], **common)
@@ -116,11 +124,14 @@ def main() -> int:
     parser.add_argument("--seed-base", type=int, default=20261104)
     parser.add_argument("--initial-cash", type=float, default=10_000.0)
     parser.add_argument("--warmup-bars", type=int, default=60)
+    parser.add_argument("--episodes-input", type=Path)
+    parser.add_argument("--input-offset", type=int, default=0)
+    parser.add_argument("--input-limit", type=int)
     parser.add_argument("--dataset-output", type=Path, required=True)
     parser.add_argument("--results-output", type=Path, required=True)
     parser.add_argument("--summary-output", type=Path, required=True)
     args = parser.parse_args()
-    if args.episodes < len(PROFILES):
+    if args.episodes_input is None and args.episodes < len(PROFILES):
         raise ValueError(f"episodes must be at least {len(PROFILES)}")
     if args.warmup_bars < 52:
         raise ValueError("warmup-bars must be at least 52")
@@ -129,18 +140,42 @@ def main() -> int:
         strategy_id: {"returns": [], "drawdowns": []}
         for strategy_id in strategy_ids
     }
-    profile_counts = {profile: 0 for profile in PROFILES}
+    profile_counts: dict[str, int] = {}
+    source_protocols: set[str] = set()
+    observed_seeds: list[int] = []
     dataset_handles = _writer(args.dataset_output)
     result_handles = _writer(args.results_output)
     try:
         dataset_stream, result_stream = dataset_handles[2], result_handles[2]
-        for episode_index in range(args.episodes):
-            seed = args.seed_base + episode_index
-            episode = generate_episode(
-                episode_index=episode_index, seed=seed,
-                warmup_bars=args.warmup_bars,
+        if args.episodes_input is None:
+            source_episodes = (
+                generate_episode(
+                    episode_index=episode_index,
+                    seed=args.seed_base + episode_index,
+                    warmup_bars=args.warmup_bars,
+                )
+                for episode_index in range(args.episodes)
             )
-            profile_counts[episode["profile"]] += 1
+        else:
+            def _input_episodes():
+                with gzip.open(args.episodes_input, "rt", encoding="utf-8") as stream:
+                    emitted = 0
+                    for source_index, line in enumerate(stream):
+                        if source_index < args.input_offset:
+                            continue
+                        if args.input_limit is not None and emitted >= args.input_limit:
+                            break
+                        emitted += 1
+                        yield json.loads(line)
+            source_episodes = _input_episodes()
+        actual_episodes = 0
+        for episode in source_episodes:
+            episode_index = int(episode["episode_index"])
+            seed = int(episode["seed"])
+            actual_episodes += 1
+            observed_seeds.append(seed)
+            source_protocols.add(str(episode["protocol"]))
+            profile_counts[episode["profile"]] = profile_counts.get(episode["profile"], 0) + 1
             dataset_stream.write(json.dumps(episode, separators=(",", ":")) + "\n")
             bars = _bars(episode)
             for strategy_id in strategy_ids:
@@ -162,11 +197,12 @@ def main() -> int:
 
     summary = {
         "protocol": "eami-synthetic-strategy-population/v1",
-        "mode": "BACKTEST_ONLY", "episodes": args.episodes,
-        "seed_base": args.seed_base, "seed_end": args.seed_base + args.episodes - 1,
+        "mode": "BACKTEST_ONLY", "episodes": actual_episodes,
+        "seed_base": min(observed_seeds), "seed_end": max(observed_seeds),
         "initial_cash": args.initial_cash, "timeframe": "4h",
         "warmup_bars_per_episode": args.warmup_bars, "evaluation_bars_per_episode": 186,
-        "profile_counts": profile_counts, "strategy_runs": args.episodes * len(strategy_ids),
+        "profile_counts": profile_counts, "strategy_runs": actual_episodes * len(strategy_ids),
+        "source_protocols": sorted(source_protocols),
         "strategy_roster": list(strategy_ids),
         "strategies": {strategy_id: _aggregate(aggregates[strategy_id]) for strategy_id in strategy_ids},
         "dataset_file": args.dataset_output.name, "dataset_sha256": _sha256(args.dataset_output),

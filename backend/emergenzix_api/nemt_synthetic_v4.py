@@ -26,7 +26,7 @@ from .nemt_strategy.trend_rollability_v43 import (
 )
 
 
-VARIANTS = ("v4a", "v4b", "v4c", "v41", "v42", "v43")
+VARIANTS = ("v4a", "v4b", "v4c", "v41", "v42", "v43", "v45", "v46")
 EPSILON = 1e-12
 
 
@@ -145,6 +145,24 @@ def run_nemt_v4_variant(
             stop_distance = 1.5 * atr
             stop_pct = stop_distance / max(open_price, EPSILON)
             notional = risk_sized_notional(equity_at_open, stop_pct, decision.leverage)
+            drawdown_at_open = max(0.0, (peak - equity_at_open) / max(peak, EPSILON))
+            if variant == "v45":
+                notional *= 0.0 if drawdown_at_open >= 0.10 else 0.5 if drawdown_at_open >= 0.05 else 1.0
+            elif variant == "v46":
+                notional *= 1.0 if _quality(state) >= 0.85 else 0.75
+            if notional <= EPSILON:
+                decision = position_controller.decide(state, 0)
+                decisions.append({
+                    "decision_at": signal_bar.timestamp.isoformat(),
+                    "execution_at": execution_bar.timestamp.isoformat(),
+                    "target": 0, "action": "RISK_BLOCKED",
+                    "features": list(_features(state)),
+                })
+                equity_curve.append({
+                    "timestamp": execution_bar.timestamp.isoformat(),
+                    "equity": round(cash, 8),
+                })
+                continue
             side = decision.target
             fill = open_price * (1.0 + slip if side > 0 else 1.0 - slip)
             opened_quantity = notional / fill
@@ -179,6 +197,17 @@ def run_nemt_v4_variant(
             pyramid_position.protective_stop = base_decision.new_stop
             if variant in ("v4a", "v4b", "v4c"):
                 add_notional, reason = base_decision.add_notional, base_decision.reason
+            elif variant == "v45":
+                add_notional, reason = (
+                    (base_decision.add_notional, base_decision.reason)
+                    if drawdown < 0.05 else (0.0, "drawdown_add_blocked")
+                )
+            elif variant == "v46":
+                add_notional, reason = (
+                    (base_decision.add_notional, base_decision.reason)
+                    if _quality(state) >= 0.75 and state.phase in ("critical_up", "critical_down")
+                    else (0.0, "quality_add_blocked")
+                )
             elif base_decision.add_index is None:
                 add_notional, reason = 0.0, "base_add_threshold_not_met"
             else:

@@ -48,3 +48,21 @@ def test_g1_uses_next_bar_for_execution():
         evaluation_start_index=60,
     )
     assert all(item["decision_at"] < item["execution_at"] for item in result["decisions"])
+
+
+def test_generation_two_variants_are_bounded_and_research_only():
+    for variant in (
+        "flow_drawdown_guard", "range_reversion_guard",
+        "dual_horizon_consensus",
+    ):
+        first = run_eami_market_fluid_g1(
+            _bars(), initial_cash=10_000, fee_bps=10, slippage_bps=5,
+            evaluation_start_index=60, variant=variant,
+        )
+        second = run_eami_market_fluid_g1(
+            _bars(), initial_cash=10_000, fee_bps=10, slippage_bps=5,
+            evaluation_start_index=60, variant=variant,
+        )
+        assert first == second
+        assert first["assumptions"]["order_permission"] is False
+        assert all(abs(item["target_fraction"]) <= 0.5 for item in first["decisions"])
