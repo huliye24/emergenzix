@@ -611,7 +611,7 @@ def create_app(
                 status_code=422,
                 detail="Strategy version does not belong to the selected strategy",
             )
-        if version["strategy_type"] != "sma_crossover":
+        if version["strategy_type"] not in {"sma_crossover", "turtle_breakout"}:
             raise HTTPException(
                 status_code=422,
                 detail="The selected strategy type is not supported by this validation engine",
@@ -648,23 +648,42 @@ def create_app(
 
         fast_window = int(version["fast_window"])
         try:
-            in_sample_run = run_sma_crossover(
-                train_bars,
-                fast_window=fast_window,
-                slow_window=slow_window,
-                initial_cash=payload.initial_cash,
-                fee_bps=payload.fee_bps,
-                slippage_bps=payload.slippage_bps,
-            )
-            out_of_sample_run = run_sma_crossover(
-                bars,
-                fast_window=fast_window,
-                slow_window=slow_window,
-                initial_cash=payload.initial_cash,
-                fee_bps=payload.fee_bps,
-                slippage_bps=payload.slippage_bps,
-                evaluation_start_index=split_index,
-            )
+            if version["strategy_type"] == "turtle_breakout":
+                in_sample_run = run_turtle_breakout(
+                    train_bars,
+                    entry_window=slow_window,
+                    exit_window=fast_window,
+                    initial_cash=payload.initial_cash,
+                    fee_bps=payload.fee_bps,
+                    slippage_bps=payload.slippage_bps,
+                )
+                out_of_sample_run = run_turtle_breakout(
+                    bars,
+                    entry_window=slow_window,
+                    exit_window=fast_window,
+                    initial_cash=payload.initial_cash,
+                    fee_bps=payload.fee_bps,
+                    slippage_bps=payload.slippage_bps,
+                    evaluation_start_index=split_index,
+                )
+            else:
+                in_sample_run = run_sma_crossover(
+                    train_bars,
+                    fast_window=fast_window,
+                    slow_window=slow_window,
+                    initial_cash=payload.initial_cash,
+                    fee_bps=payload.fee_bps,
+                    slippage_bps=payload.slippage_bps,
+                )
+                out_of_sample_run = run_sma_crossover(
+                    bars,
+                    fast_window=fast_window,
+                    slow_window=slow_window,
+                    initial_cash=payload.initial_cash,
+                    fee_bps=payload.fee_bps,
+                    slippage_bps=payload.slippage_bps,
+                    evaluation_start_index=split_index,
+                )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

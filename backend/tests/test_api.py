@@ -390,6 +390,45 @@ def test_strategy_validation_uses_chronological_holdout_and_persists_result(clie
     assert stored.json() == result
 
 
+def test_strategy_validation_supports_turtle_breakout(client):
+    response = client.post(
+        "/api/v1/strategies",
+        json={
+            "name": "Test Turtle",
+            "symbol": "BTCUSDT",
+            "strategy_type": "turtle_breakout",
+            "fast_window": 2,
+            "slow_window": 3,
+        },
+    )
+    assert response.status_code == 201, response.text
+    strategy = response.json()
+    closes = [100 + (index % 12) * 2 - (index % 5) for index in range(60)]
+    dataset = _register_quality_dataset(client, _bars(closes))
+
+    validation = client.post(
+        "/api/v1/strategy-validations",
+        json={
+            "strategy_id": strategy["id"],
+            "strategy_version_id": strategy["current_version_id"],
+            "dataset_id": dataset["id"],
+            "train_fraction": 0.7,
+        },
+    )
+
+    assert validation.status_code == 201, validation.text
+    result = validation.json()
+    required_metrics = {
+        "bars_count",
+        "total_return_pct",
+        "max_drawdown_pct",
+        "number_of_trades",
+        "win_rate_pct",
+    }
+    assert required_metrics <= result["in_sample"].keys()
+    assert required_metrics <= result["out_of_sample"].keys()
+
+
 def test_strategy_validation_rejects_too_short_holdout(client):
     strategy = _create_strategy(client)
     dataset = _register_quality_dataset(
