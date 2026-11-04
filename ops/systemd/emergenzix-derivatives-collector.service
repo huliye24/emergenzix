@@ -13,7 +13,7 @@ Environment=HTTP_PROXY=http://127.0.0.1:7890
 Environment=HTTPS_PROXY=http://127.0.0.1:7890
 Environment=WSS_PROXY=http://127.0.0.1:7890
 Environment=NO_PROXY=127.0.0.1,localhost
-ExecStart=/opt/emergenzix-derivatives/venv/bin/python -m emergenzix_api.eami_derivatives_collector --root /var/lib/emergenzix/derivatives-microstructure --symbols BTCUSDT --metrics-interval-seconds 300
+ExecStart=/opt/emergenzix-derivatives/venv/bin/python -m emergenzix_api.eami_derivatives_15m_collector --root /var/lib/emergenzix/derivatives-15m --symbols BTCUSDT
 Restart=always
 RestartSec=5
 Nice=5
@@ -21,7 +21,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/emergenzix/derivatives-microstructure
+ReadWritePaths=/var/lib/emergenzix/derivatives-15m
 UMask=0077
 
 [Install]
