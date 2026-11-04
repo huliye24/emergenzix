@@ -143,6 +143,8 @@ def main() -> int:
     profile_counts: dict[str, int] = {}
     source_protocols: set[str] = set()
     observed_seeds: list[int] = []
+    observed_warmup: set[int] = set()
+    observed_evaluation: set[int] = set()
     dataset_handles = _writer(args.dataset_output)
     result_handles = _writer(args.results_output)
     try:
@@ -174,6 +176,8 @@ def main() -> int:
             seed = int(episode["seed"])
             actual_episodes += 1
             observed_seeds.append(seed)
+            observed_warmup.add(int(episode["warmup_bars"]))
+            observed_evaluation.add(int(episode["evaluation_bars"]))
             source_protocols.add(str(episode["protocol"]))
             profile_counts[episode["profile"]] = profile_counts.get(episode["profile"], 0) + 1
             dataset_stream.write(json.dumps(episode, separators=(",", ":")) + "\n")
@@ -200,7 +204,8 @@ def main() -> int:
         "mode": "BACKTEST_ONLY", "episodes": actual_episodes,
         "seed_base": min(observed_seeds), "seed_end": max(observed_seeds),
         "initial_cash": args.initial_cash, "timeframe": "4h",
-        "warmup_bars_per_episode": args.warmup_bars, "evaluation_bars_per_episode": 186,
+        "warmup_bars_per_episode": next(iter(observed_warmup)) if len(observed_warmup) == 1 else sorted(observed_warmup),
+        "evaluation_bars_per_episode": next(iter(observed_evaluation)) if len(observed_evaluation) == 1 else sorted(observed_evaluation),
         "profile_counts": profile_counts, "strategy_runs": actual_episodes * len(strategy_ids),
         "source_protocols": sorted(source_protocols),
         "strategy_roster": list(strategy_ids),

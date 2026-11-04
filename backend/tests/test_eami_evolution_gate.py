@@ -1,4 +1,6 @@
-from emergenzix_api.eami_evolution_gate import assess_candidate
+from emergenzix_api.eami_evolution_gate import (
+    FIXED_REGIME_PROFILES, assess_candidate, assess_fixed_regime_candidate,
+)
 
 
 def _summary(child_return, parent_return, child_dd=2.0, parent_dd=2.5):
@@ -38,3 +40,23 @@ def test_gate_uses_probation_before_retirement():
     )
     assert result["recommendation"] == "PROBATION"
     assert "two consecutive" in result["rationale"]
+
+
+def test_fixed_regime_gate_keeps_parent_and_requires_classic_controls():
+    summaries = []
+    for profile in sorted(FIXED_REGIME_PROFILES):
+        summary = _summary(3, 1, 2, 2.5)
+        summary["profile_counts"] = {profile: 1}
+        summary["strategies"].update({
+            "base-turtle-trend": _summary(0, 0)["strategies"]["child"],
+            "base-dual-ma-trend": _summary(0.5, 0)["strategies"]["child"],
+            "classic-macd-12-26-9": _summary(1, 0)["strategies"]["child"],
+            "classic-bollinger-mean-reversion": _summary(-1, 0)["strategies"]["child"],
+        })
+        summaries.append(summary)
+    result = assess_fixed_regime_candidate(
+        candidate="child", parent="parent", summaries=summaries,
+    )
+    assert result["recommendation"] == "PARENT_ELIGIBLE"
+    assert result["parent_retained"] is True
+    assert result["automatic_stage_change"] is False
