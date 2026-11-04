@@ -38,6 +38,7 @@ A research result must carry provenance and pass review before it informs a prod
 - Deterministic one-strategy-one-Markdown library retaining exact machine definitions, provenance, limitations and SHA-256 manifests for local/cloud research-memory mirroring
 - Isolated, pinned FinRL GPU research image with an offline continuous-action environment and CUDA PPO smoke test; it has no broker credentials or order permission
 - Append-only EAMI strategy-population protocol for ancestry, random seeds, genomes, action spaces, mutations, regime targets, successful/failed evaluations, novelty, risk and reviewed lifecycle stages
+- Resumable Daily Evolution Loop that turns a bounded 60–120 minute research session into immutable parameter mutations, crossovers, defect repairs and exploratory child strategies before exiting
 - Immutable composable-strategy registry with 30 versioned market-state, entry/exit, sizing, pyramiding, protective-exit and execution components plus compatibility-checked strategy manifests; Qbot-derived definitions are independently reimplemented research concepts only
 - Versioned 30-family EAMI base-strategy catalog with fail-closed bulk registration; entries are research definitions and are not all executable implementations
 - Complete-status monthly base-strategy matrix: every catalog member is recorded as `COMPLETED` or `NOT_RUN`, and unsupported strategies are never assigned synthetic returns
