@@ -78,6 +78,14 @@ class SyntheticBenchmarkStore:
                 );
                 CREATE INDEX IF NOT EXISTS synthetic_episodes_profile_idx
                     ON synthetic_episodes(profile, episode_sha256);
+                CREATE TABLE IF NOT EXISTS synthetic_samples (
+                    sample_sha256 TEXT PRIMARY KEY CHECK(length(sample_sha256)=64),
+                    random_seed INTEGER NOT NULL,
+                    profiles_json TEXT NOT NULL,
+                    episode_count INTEGER NOT NULL CHECK(episode_count > 0),
+                    episode_sha256_json TEXT NOT NULL,
+                    sampled_at TEXT NOT NULL
+                );
                 CREATE TRIGGER IF NOT EXISTS synthetic_batches_no_update
                 BEFORE UPDATE ON synthetic_batches BEGIN
                     SELECT RAISE(ABORT, 'synthetic batches are immutable');
@@ -101,6 +109,14 @@ class SyntheticBenchmarkStore:
                 CREATE TRIGGER IF NOT EXISTS synthetic_batch_episodes_no_delete
                 BEFORE DELETE ON synthetic_batch_episodes BEGIN
                     SELECT RAISE(ABORT, 'synthetic batch membership is immutable');
+                END;
+                CREATE TRIGGER IF NOT EXISTS synthetic_samples_no_update
+                BEFORE UPDATE ON synthetic_samples BEGIN
+                    SELECT RAISE(ABORT, 'synthetic samples are immutable');
+                END;
+                CREATE TRIGGER IF NOT EXISTS synthetic_samples_no_delete
+                BEFORE DELETE ON synthetic_samples BEGIN
+                    SELECT RAISE(ABORT, 'synthetic samples are immutable');
                 END;
                 """
             )
@@ -188,11 +204,12 @@ class SyntheticBenchmarkStore:
         with self._connection() as connection:
             batches = connection.execute("SELECT COUNT(*) FROM synthetic_batches").fetchone()[0]
             episodes = connection.execute("SELECT COUNT(*) FROM synthetic_episodes").fetchone()[0]
+            samples = connection.execute("SELECT COUNT(*) FROM synthetic_samples").fetchone()[0]
             rows = connection.execute(
                 "SELECT profile, COUNT(*) AS count FROM synthetic_episodes GROUP BY profile ORDER BY profile"
             ).fetchall()
         return {
-            "batches": batches, "unique_episodes": episodes,
+            "batches": batches, "unique_episodes": episodes, "samples": samples,
             "profiles": {row["profile"]: row["count"] for row in rows},
         }
 
@@ -221,8 +238,26 @@ class SyntheticBenchmarkStore:
             "random_seed": random_seed, "profiles": requested_profiles,
             "episode_sha256": episode_ids,
         })).hexdigest()
+        sampled_at = datetime.now(timezone.utc).isoformat()
+        with self._connection() as connection:
+            existing = connection.execute(
+                "SELECT sampled_at FROM synthetic_samples WHERE sample_sha256=?",
+                (sample_sha,),
+            ).fetchone()
+            if existing is None:
+                connection.execute(
+                    "INSERT INTO synthetic_samples VALUES (?, ?, ?, ?, ?, ?)",
+                    (
+                        sample_sha, random_seed,
+                        json.dumps(requested_profiles, separators=(",", ":")),
+                        count, json.dumps(episode_ids, separators=(",", ":")),
+                        sampled_at,
+                    ),
+                )
+            else:
+                sampled_at = str(existing["sampled_at"])
         return {
             "random_seed": random_seed, "profiles": requested_profiles,
-            "count": count, "sample_sha256": sample_sha,
+            "count": count, "sample_sha256": sample_sha, "sampled_at": sampled_at,
             "episode_sha256": episode_ids, "episodes": episodes,
         }

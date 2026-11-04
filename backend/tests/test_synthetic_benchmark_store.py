@@ -31,6 +31,7 @@ def test_import_is_idempotent_and_sampling_is_deterministic(tmp_path):
     sample_b = store.sample(count=4, random_seed=42)
     assert sample_a == sample_b
     assert len(set(sample_a["episode_sha256"])) == 4
+    assert store.stats()["samples"] == 1
 
 
 def test_profile_filter_and_immutability(tmp_path):
@@ -43,6 +44,8 @@ def test_profile_filter_and_immutability(tmp_path):
     with store._connection() as connection:
         with pytest.raises(Exception, match="immutable"):
             connection.execute("UPDATE synthetic_episodes SET profile='X'")
+        with pytest.raises(Exception, match="immutable"):
+            connection.execute("DELETE FROM synthetic_samples")
 
 
 def test_rejects_tampered_episode(tmp_path):
