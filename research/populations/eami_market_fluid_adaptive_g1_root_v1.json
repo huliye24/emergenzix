@@ -1,0 +1,37 @@
+{
+  "member_id": "eami-market-fluid-adaptive-g1-root-1",
+  "population_id": "eami-core",
+  "generation": 0,
+  "strategy_id": "eami-market-fluid-adaptive-g1",
+  "strategy_version": "1.0.0",
+  "parent_member_ids": [],
+  "random_seed": 20261104,
+  "genome": {
+    "velocity_weight": 0.28,
+    "acceleration_weight": 0.20,
+    "volume_force_weight": 0.20,
+    "inertia_weight": 0.18,
+    "irreversibility_weight": 0.14,
+    "flat_threshold": 0.25,
+    "probe_fraction": 0.10,
+    "confirmed_fraction": 0.25,
+    "maximum_fraction": 0.50,
+    "trailing_stop_atr": 2.0
+  },
+  "action_space": {
+    "target_position": [-0.5, 0.5],
+    "probe_fraction": [0.0, 0.25],
+    "confirmation_bars": [1, 6],
+    "trailing_stop_atr": [0.5, 5.0]
+  },
+  "mutation": {
+    "operator": "ROOT",
+    "source": "human_seeded_market_fluid_baseline",
+    "changed_genes": []
+  },
+  "target_regimes": {
+    "markets": ["crypto_perpetual"],
+    "states": ["TREND", "RANGE", "VOLATILITY_EXPANSION", "CRASH", "SQUEEZE", "DISORDER"]
+  },
+  "created_by": "emergenzix-g1-bootstrap"
+}

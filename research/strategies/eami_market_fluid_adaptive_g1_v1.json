@@ -1,0 +1,49 @@
+{
+  "strategy_id": "eami-market-fluid-adaptive-g1",
+  "version": "1.0.0",
+  "title": "EAMI 市场流体自适应策略第一代",
+  "status": "RESEARCH_CANDIDATE",
+  "implementation_status": "EXECUTABLE_SYNTHETIC_BASELINE",
+  "hypothesis": "价格流速、加速度、成交量压力、方向惯性和不可逆程度的因果组合，可以在不同市场状态下形成有证据的方向与目标仓位，并通过先试仓、确认后加仓和保护性退出控制错误成本。",
+  "scope": {
+    "market": "BTCUSDT",
+    "timeframe": "4h",
+    "directions": ["LONG", "FLAT", "SHORT"],
+    "execution_mode": "PAPER_ONLY"
+  },
+  "rules": {
+    "feature_weights": {
+      "velocity": 0.28,
+      "acceleration": 0.20,
+      "volume_force": 0.20,
+      "inertia": 0.18,
+      "irreversibility": 0.14
+    },
+    "target_position_thresholds": {
+      "flat_below_score": 0.25,
+      "probe_fraction": 0.10,
+      "confirmed_fraction": 0.25,
+      "maximum_fraction": 0.50,
+      "minimum_confirmation_bars": 2,
+      "high_volatility_cap": 0.10
+    },
+    "protective_exit": "2 ATR non-widening trailing stop",
+    "execution": "completed 4h candle decision, next candle open fill",
+    "risk_invariants": [
+      "absolute target exposure cannot exceed 50% of equity",
+      "missing or future data cannot be substituted",
+      "protective stop cannot widen",
+      "model output cannot bypass the risk layer"
+    ]
+  },
+  "available_inputs": ["OHLCV"],
+  "unavailable_inputs": ["ORDER_BOOK", "OPEN_INTEREST", "FUNDING", "LIQUIDATIONS"],
+  "known_limitations": [
+    "volume direction is inferred from candle body rather than aggressor trades",
+    "weights and thresholds are frozen human-seeded G1 values, not learned parameters",
+    "perpetual funding and liquidation mechanics are not simulated",
+    "synthetic evidence cannot establish real-market profitability"
+  ],
+  "automatic_promotion": false,
+  "order_permission": false
+}

@@ -20,6 +20,7 @@ from emergenzix_api.backtesting import (  # noqa: E402
     run_donchian_breakout, run_sma_crossover, run_turtle_breakout,
 )
 from emergenzix_api.synthetic_market import PROFILES, generate_episode  # noqa: E402
+from emergenzix_api.eami_market_fluid_g1 import run_eami_market_fluid_g1  # noqa: E402
 
 
 def _writer(path: Path):
@@ -52,6 +53,8 @@ def _run(strategy_id, bars, warmup, initial_cash):
         return run_turtle_breakout(bars, entry_window=20, exit_window=10, atr_window=20, risk_fraction=0.01, max_units=4, **common)
     if strategy_id == "base-dual-ma-trend":
         return run_sma_crossover(bars, fast_window=20, slow_window=50, **common)
+    if strategy_id == "eami-market-fluid-adaptive-g1":
+        return run_eami_market_fluid_g1(bars, **common)
     return run_donchian_breakout(bars, entry_window=20, exit_window=10, **common)
 
 
@@ -84,7 +87,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.episodes < len(PROFILES):
         raise ValueError(f"episodes must be at least {len(PROFILES)}")
-    strategy_ids = ("base-turtle-trend", "base-dual-ma-trend", "base-donchian-breakout")
+    strategy_ids = (
+        "base-turtle-trend", "base-dual-ma-trend", "base-donchian-breakout",
+        "eami-market-fluid-adaptive-g1",
+    )
     all_rows = {strategy_id: [] for strategy_id in strategy_ids}
     profile_counts = {profile: 0 for profile in PROFILES}
     dataset_handles = _writer(args.dataset_output)
