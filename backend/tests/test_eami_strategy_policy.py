@@ -57,6 +57,8 @@ def test_learns_on_train_valid_only_and_writes_frozen_policy(tmp_path):
     assert result["candidate_count"] == len(candidate_actions())
     assert result["validation_finalist_count"] == 12
     assert result["selected_action"]["stop_method"] in {"ATR", "STRUCTURE"}
+    assert isinstance(result["validation_gate_passed"], bool)
+    assert isinstance(result["validation_gate_reasons"], list)
     assert result["order_permission"] is False
     assert output.is_file()
 

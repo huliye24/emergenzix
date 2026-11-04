@@ -157,12 +157,21 @@ def learn_policy(
     _, selected, train_metrics, valid_metrics = max(
         validation_scores, key=lambda item: item[0]
     )
+    validation_reasons = []
+    if float(valid_metrics["score"]) <= 0:
+        validation_reasons.append("NON_POSITIVE_RISK_ADJUSTED_SCORE")
+    if int(valid_metrics["trades"]) < 30:
+        validation_reasons.append("FEWER_THAN_30_VALIDATION_TRADES")
+    if int(valid_metrics["rejected"]) > len(segments["valid"]) / 2:
+        validation_reasons.append("MORE_THAN_HALF_VALIDATION_DECISIONS_REJECTED")
     result = {
         "policy_version": POLICY_VERSION,
         "model_key": model_key,
         "selected_action": selected.to_dict(),
         "train_metrics": train_metrics,
         "validation_metrics": valid_metrics,
+        "validation_gate_passed": not validation_reasons,
+        "validation_gate_reasons": validation_reasons,
         "candidate_count": len(training_scores),
         "validation_finalist_count": len(finalists),
         "test_predictions_read": False,
