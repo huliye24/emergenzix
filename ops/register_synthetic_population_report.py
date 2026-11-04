@@ -22,6 +22,9 @@ def main() -> int:
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--engine-version", required=True)
     parser.add_argument("--run-label", default="synthetic-v1-1000")
+    parser.add_argument("--run-kind", default="SYNTHETIC_MARKET_STRESS")
+    parser.add_argument("--engine", default="EAMI Synthetic Market Generator")
+    parser.add_argument("--notes", default="Research evidence only; no calibration or promotion claim.")
     args = parser.parse_args()
     summary = json.loads(args.summary.read_text(encoding="utf-8"))
     memory = ResearchMemory(args.root)
@@ -29,8 +32,8 @@ def main() -> int:
     for strategy_id, metrics in summary["strategies"].items():
         records.append(memory.record_simulation(
             run_id=f"{args.run_label}-{strategy_id}",
-            run_kind="SYNTHETIC_MARKET_STRESS",
-            engine="EAMI Synthetic Market Generator",
+            run_kind=args.run_kind,
+            engine=args.engine,
             engine_version=args.engine_version,
             artifact_paths=[args.summary, args.dataset, args.results],
             parameters={
@@ -42,7 +45,7 @@ def main() -> int:
                 "profile_counts": summary["profile_counts"],
             },
             metrics=metrics, status="COMPLETED",
-            notes="Synthetic stress evidence only; no calibration or promotion claim.",
+            notes=args.notes,
             strategy_id=strategy_id, strategy_version="1.0.0",
             dataset_ref=summary["dataset_sha256"],
             initial_cash=summary["initial_cash"],
