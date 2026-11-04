@@ -377,6 +377,106 @@ class Database:
                     created_at TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS gate_configs (
+                    version TEXT PRIMARY KEY,
+                    config_json TEXT NOT NULL,
+                    config_sha256 TEXT NOT NULL CHECK (length(config_sha256) = 64),
+                    created_at TEXT NOT NULL,
+                    created_by TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS strategy_gate_results (
+                    id TEXT PRIMARY KEY,
+                    strategy_id TEXT NOT NULL REFERENCES strategies(id),
+                    strategy_version_id TEXT NOT NULL REFERENCES strategy_versions(id),
+                    validation_id TEXT NOT NULL REFERENCES strategy_validations(id),
+                    dataset_id TEXT NOT NULL REFERENCES market_datasets(id),
+                    gate_config_version TEXT NOT NULL REFERENCES gate_configs(version),
+                    gate_config_sha256 TEXT NOT NULL CHECK (length(gate_config_sha256) = 64),
+                    inputs_sha256 TEXT NOT NULL CHECK (length(inputs_sha256) = 64),
+                    verdict TEXT NOT NULL CHECK (verdict IN ('PASS', 'FAIL', 'INCONCLUSIVE')),
+                    fitness REAL NOT NULL CHECK (fitness >= 0.0 AND fitness <= 1.0),
+                    failure_reason TEXT,
+                    checks_json TEXT NOT NULL,
+                    metrics_json TEXT NOT NULL,
+                    evaluated_at TEXT NOT NULL,
+                    UNIQUE (strategy_version_id, validation_id, gate_config_version),
+                    CHECK (
+                        (verdict = 'PASS' AND failure_reason IS NULL)
+                        OR (verdict != 'PASS' AND failure_reason IS NOT NULL)
+                    )
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_gate_results_strategy_time
+                    ON strategy_gate_results(strategy_id, evaluated_at DESC);
+
+                CREATE TRIGGER IF NOT EXISTS strategy_gate_results_no_update
+                BEFORE UPDATE ON strategy_gate_results
+                BEGIN
+                    SELECT RAISE(ABORT, 'gate results are immutable');
+                END;
+
+                CREATE TRIGGER IF NOT EXISTS strategy_gate_results_no_delete
+                BEFORE DELETE ON strategy_gate_results
+                BEGIN
+                    SELECT RAISE(ABORT, 'gate results are immutable');
+                END;
+
+                CREATE TABLE IF NOT EXISTS strategy_briefings (
+                    record_sha256 TEXT PRIMARY KEY CHECK (length(record_sha256) = 64),
+                    schema_version TEXT NOT NULL,
+                    generated_at TEXT NOT NULL,
+                    symbol TEXT NOT NULL,
+                    timeframe TEXT NOT NULL,
+                    completed_at TEXT NOT NULL,
+                    decision TEXT NOT NULL CHECK (decision IN ('BUY', 'HOLD', 'SELL')),
+                    payload_json TEXT NOT NULL,
+                    received_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS evolution_runs (
+                    id TEXT PRIMARY KEY,
+                    protocol TEXT NOT NULL,
+                    random_seed INTEGER NOT NULL,
+                    budget_minutes INTEGER NOT NULL CHECK (budget_minutes BETWEEN 15 AND 240),
+                    generation INTEGER NOT NULL CHECK (generation >= 0),
+                    status TEXT NOT NULL CHECK (
+                        status IN ('planned', 'running', 'completed', 'failed')
+                    ),
+                    candidates_generated INTEGER NOT NULL DEFAULT 0,
+                    candidates_passed INTEGER NOT NULL DEFAULT 0,
+                    candidates_retired INTEGER NOT NULL DEFAULT 0,
+                    candidates_inconclusive INTEGER NOT NULL DEFAULT 0,
+                    artifact_dir TEXT,
+                    report_sha256 TEXT,
+                    error_code TEXT,
+                    started_at TEXT NOT NULL,
+                    completed_at TEXT,
+                    UNIQUE (random_seed, budget_minutes)
+                );
+
+                CREATE TABLE IF NOT EXISTS strategy_neighborhood_runs (
+                    id TEXT PRIMARY KEY,
+                    strategy_id TEXT NOT NULL REFERENCES strategies(id),
+                    center_version_id TEXT NOT NULL REFERENCES strategy_versions(id),
+                    dataset_id TEXT NOT NULL REFERENCES market_datasets(id),
+                    grid_json TEXT NOT NULL,
+                    best_delta REAL NOT NULL,
+                    verdict TEXT NOT NULL CHECK (verdict IN ('RISING', 'CEILING')),
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE VIEW IF NOT EXISTS strategy_latest_gate AS
+                SELECT g.*
+                FROM strategy_gate_results AS g
+                JOIN (
+                    SELECT strategy_id, MAX(evaluated_at) AS latest
+                    FROM strategy_gate_results
+                    GROUP BY strategy_id
+                ) AS m
+                  ON m.strategy_id = g.strategy_id
+                 AND m.latest = g.evaluated_at;
+
                 CREATE TABLE IF NOT EXISTS turtle_matrix_runs (
                     id TEXT PRIMARY KEY,
                     protocol_version TEXT NOT NULL,
@@ -903,6 +1003,24 @@ class Database:
                     "TEXT REFERENCES strategy_versions(id)"
                 )
 
+            strategy_columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(strategies)")
+            }
+            strategy_column_migrations = {
+                "origin": "TEXT NOT NULL DEFAULT 'seed'",
+                "generation": "INTEGER NOT NULL DEFAULT 0",
+                "parent_strategy_ids_json": "TEXT",
+                "genome_json": "TEXT",
+                "retired_at": "TEXT",
+                "retire_reason": "TEXT",
+            }
+            for column, definition in strategy_column_migrations.items():
+                if column not in strategy_columns:
+                    connection.execute(
+                        f"ALTER TABLE strategies ADD COLUMN {column} {definition}"
+                    )
+
             paper_order_columns = {
                 row["name"]
                 for row in connection.execute("PRAGMA table_info(paper_orders)")
@@ -924,6 +1042,44 @@ class Database:
             )
 
             from datetime import datetime, timezone
+
+            gate_config = {
+                "version": "gate-v1",
+                "checks": {
+                    "oos_return_positive": True,
+                    "oos_decay_max": 0.40,
+                    "cost_stress_multiplier": 2.0,
+                    "min_oos_trades": 8,
+                    "min_oos_bars": 120,
+                    "max_oos_drawdown_pct": 25.0,
+                },
+                "fitness_weights": {
+                    "stability": 0.35,
+                    "return": 0.30,
+                    "drawdown": 0.20,
+                    "cost_survival": 0.15,
+                },
+                "hard_fail_checks": [
+                    "oos_return_positive",
+                    "cost_stress_positive",
+                    "max_oos_drawdown_pct",
+                ],
+            }
+            gate_config_json = json.dumps(
+                gate_config, sort_keys=True, separators=(",", ":")
+            )
+            gate_config_sha256 = hashlib.sha256(
+                gate_config_json.encode("utf-8")
+            ).hexdigest()
+            connection.execute(
+                """
+                INSERT OR IGNORE INTO gate_configs
+                    (version, config_json, config_sha256, created_at, created_by)
+                VALUES ('gate-v1', ?, ?, '2026-11-04T00:00:00+00:00',
+                        'system-migration')
+                """,
+                (gate_config_json, gate_config_sha256),
+            )
 
             # Backfill each legacy strategy with a stable version-1 snapshot.
             # The deterministic ID makes initialization idempotent across restarts.
