@@ -1,0 +1,72 @@
+from datetime import datetime, timedelta, timezone
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+
+from emergenzix_api.eami_market_fluid_features import FEATURE_VERSION
+from emergenzix_api.eami_market_fluid_train import (
+    MODEL_FEATURES,
+    SEQUENCE_LENGTH,
+    prepare_fluid_frames,
+)
+
+
+def _feature_asset(path, *, days=70, feature_version=FEATURE_VERSION):
+    count = days * 6
+    start = datetime(2026, 8, 1, tzinfo=timezone.utc)
+    timestamps = [start + timedelta(hours=4 * index) for index in range(count)]
+    rows = []
+    for index, timestamp in enumerate(timestamps):
+        flow = ((index % 11) - 5) / 10
+        price_return = ((index % 7) - 3) / 1000
+        rows.append({
+            "timestamp": timestamp, "quote_volume": 1_000_000 + index * 100,
+            "trade_count": 1000 + index, "log_return_1": price_return,
+            "candle_body": price_return / 2, "high_low_range": 0.01,
+            "flow_imbalance": flow,
+            "flow_velocity_quote_per_second": flow * 100,
+            "flow_acceleration_quote_per_second": ((index % 5) - 2) * 10,
+            "flow_persistence": flow * (((index - 1) % 11) - 5) / 10,
+            "impact_efficiency": price_return / flow if flow else 0.0,
+            "directional_efficiency_3": (index % 4) / 3,
+        })
+    table = pa.Table.from_pylist(rows).replace_schema_metadata({
+        b"feature_version": feature_version.encode(), b"causal": b"true",
+    })
+    pq.write_table(table, path)
+
+
+def test_prepares_train_valid_test_sequences_without_future_normalization(tmp_path):
+    path = tmp_path / "fluid.parquet"
+    _feature_asset(path)
+    frames = prepare_fluid_frames(path)
+    assert len(frames.train) > len(frames.valid) > 0
+    assert len(frames.test) > 0
+    assert frames.valid_start < frames.test_start <= frames.data_end
+    assert frames.train.index.get_level_values("datetime").max() < frames.valid_start
+    assert frames.valid.index.get_level_values("datetime").max() < frames.test_start
+    assert frames.test.shape[1] == len(MODEL_FEATURES) * SEQUENCE_LENGTH + 1
+    assert all(value == value for value in frames.feature_mean)
+
+
+def test_rejects_wrong_feature_contract(tmp_path):
+    path = tmp_path / "fluid.parquet"
+    _feature_asset(path, feature_version="wrong-version")
+    with pytest.raises(ValueError, match="version does not match"):
+        prepare_fluid_frames(path)
+
+
+def test_rejects_timestamp_gap(tmp_path):
+    import pyarrow as pa
+
+    path = tmp_path / "fluid.parquet"
+    _feature_asset(path)
+    original = pq.read_table(path)
+    table = pa.concat_tables([original.slice(0, 100), original.slice(101)])
+    table = table.replace_schema_metadata({
+        b"feature_version": FEATURE_VERSION.encode(), b"causal": b"true",
+    })
+    pq.write_table(table, path)
+    with pytest.raises(ValueError, match="timestamp gap"):
+        prepare_fluid_frames(path)

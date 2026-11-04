@@ -135,3 +135,19 @@ def test_training_registration_rejects_wrong_input_or_permission(tmp_path):
             report_path=report_path,
             code_sha256="a" * 64,
         )
+
+
+def test_training_registration_preserves_reported_feature_version(tmp_path):
+    db, input_asset, report_path = _setup(tmp_path)
+    report = json.loads(report_path.read_text())
+    report["qlib"]["feature_version"] = "eami-g1-market-fluid-v1"
+    report_path.write_text(json.dumps(report))
+
+    result = register_qlib_training_report(
+        db=db,
+        input_asset_id=input_asset["id"],
+        report_path=report_path,
+        code_sha256="a" * 64,
+    )
+
+    assert result["models"][0]["model"]["feature_version"] == "eami-g1-market-fluid-v1"

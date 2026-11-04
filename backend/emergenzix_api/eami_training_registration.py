@@ -108,7 +108,9 @@ def register_qlib_training_report(
                     "model_name": model_name,
                     "model_version": run_version,
                     "model_family": f"qlib/{name}",
-                    "feature_version": "qlib-locked-features-v1",
+                    "feature_version": qlib.get(
+                        "feature_version", "qlib-locked-features-v1"
+                    ),
                     "training_parameters": {
                         "seed": qlib.get("seed"),
                         "feature_names": qlib.get("feature_names"),
