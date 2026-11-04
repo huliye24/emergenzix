@@ -1,0 +1,68 @@
+{
+  "protocol": "eami-synthetic-strategy-population/v1",
+  "mode": "BACKTEST_ONLY",
+  "episodes": 1000,
+  "seed_base": 20261104,
+  "seed_end": 20262103,
+  "initial_cash": 10000.0,
+  "timeframe": "4h",
+  "warmup_bars_per_episode": 60,
+  "evaluation_bars_per_episode": 186,
+  "profile_counts": {
+    "MIXED": 112,
+    "TREND_UP": 111,
+    "TREND_DOWN": 111,
+    "RANGE": 111,
+    "VOLATILITY_EXPANSION": 111,
+    "CRASH": 111,
+    "SQUEEZE": 111,
+    "FALSE_BREAKOUT": 111,
+    "DISORDER": 111
+  },
+  "strategy_runs": 3000,
+  "strategies": {
+    "base-turtle-trend": {
+      "episodes": 1000,
+      "profitable_episodes": 399,
+      "profitable_rate_pct": 39.9,
+      "mean_return_pct": 10.031954,
+      "median_return_pct": -2.066656,
+      "p05_return_pct": -14.340188,
+      "worst_return_pct": -27.427731,
+      "best_return_pct": 275.220475,
+      "mean_max_drawdown_pct": 9.460108,
+      "worst_max_drawdown_pct": 31.393449
+    },
+    "base-dual-ma-trend": {
+      "episodes": 1000,
+      "profitable_episodes": 306,
+      "profitable_rate_pct": 30.6,
+      "mean_return_pct": 7.973846,
+      "median_return_pct": -4.100944,
+      "p05_return_pct": -20.605758,
+      "worst_return_pct": -39.103261,
+      "best_return_pct": 267.467924,
+      "mean_max_drawdown_pct": 13.555712,
+      "worst_max_drawdown_pct": 45.132135
+    },
+    "base-donchian-breakout": {
+      "episodes": 1000,
+      "profitable_episodes": 410,
+      "profitable_rate_pct": 41.0,
+      "mean_return_pct": 10.604093,
+      "median_return_pct": -1.777621,
+      "p05_return_pct": -16.561778,
+      "worst_return_pct": -39.028718,
+      "best_return_pct": 277.217882,
+      "mean_max_drawdown_pct": 10.581313,
+      "worst_max_drawdown_pct": 41.049885
+    }
+  },
+  "dataset_file": "episodes-1000.jsonl.gz",
+  "dataset_sha256": "f1a8bccbfbc74ec19eb6ef1725ab868969c6a540371b7b7d2ae2997f9d67545a",
+  "results_file": "strategy-results-3000.jsonl.gz",
+  "results_sha256": "0df972cce064f8e7338b639a209fbf24ecbd108515da818a1f09cefc52d492f4",
+  "order_permission": false,
+  "automatic_promotion": false,
+  "summary_sha256": "0e6faad7c6f2d1c04c48fa1cf78b45b83026948da2ecbc7eb166805050102610"
+}

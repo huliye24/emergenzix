@@ -39,6 +39,7 @@ A research result must carry provenance and pass review before it informs a prod
 - Append-only EAMI strategy-population protocol for ancestry, random seeds, genomes, action spaces, mutations, regime targets, successful/failed evaluations, novelty, risk and reviewed lifecycle stages
 - Versioned 30-family EAMI base-strategy catalog with fail-closed bulk registration; entries are research definitions and are not all executable implementations
 - Complete-status monthly base-strategy matrix: every catalog member is recorded as `COMPLETED` or `NOT_RUN`, and unsupported strategies are never assigned synthetic returns
+- Deterministic EAMI synthetic-market v1 with seeded trend, range, volatility expansion, crash, squeeze, false-breakout and disorder episodes; the first 1,000-episode/3,000-replay evidence set is stored without granting promotion or order permission
 - Model-independent EAMI data assets across RAW, CANONICAL, FEATURE, and RESEARCH_MEMORY layers, with immutable lineage and producer-code provenance
 - Append-only EAMI asset quality gates; inference sessions accept only PUBLISHED feature assets
 - Fail-closed Qlib training registration that verifies a pinned input asset and model artifacts before appending model, experiment, and output-asset records; training never promotes a model automatically
