@@ -199,6 +199,8 @@ class ResearchMemory:
                 END;
                 """
             )
+        from .composable_strategy_registry import ComposableStrategyRegistry
+        ComposableStrategyRegistry(self.root).initialize()
 
     def _connection(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.db_path)
@@ -830,6 +832,8 @@ class ResearchMemory:
             event_sha = _sha256_bytes(_canonical(record).encode("utf-8"))
             if event_sha != row["event_id"] or event_sha != row["record_sha256"]:
                 failures.append(f"population-stage-event:{row['event_id']}")
+        from .composable_strategy_registry import ComposableStrategyRegistry
+        failures.extend(ComposableStrategyRegistry(self.root).verify()["failures"])
         return {"ok": not failures, "failures": failures}
 
     @staticmethod

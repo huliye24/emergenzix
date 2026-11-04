@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .composable_strategy_registry import ComposableStrategyRegistry
 from .research_memory import ResearchMemory
 
 
@@ -27,6 +28,10 @@ def main() -> int:
     register.add_argument("--file", type=Path, required=True)
     register_catalog = subparsers.add_parser("register-catalog")
     register_catalog.add_argument("--file", type=Path, required=True)
+    register_components = subparsers.add_parser("register-component-catalog")
+    register_components.add_argument("--file", type=Path, required=True)
+    subparsers.add_parser("list-components")
+    subparsers.add_parser("list-compositions")
     subparsers.add_parser("list-strategies")
     record = subparsers.add_parser("record-simulation")
     record.add_argument("--run-id", required=True)
@@ -54,6 +59,7 @@ def main() -> int:
     subparsers.add_parser("verify")
     args = parser.parse_args()
     memory = ResearchMemory(args.root)
+    component_registry = ComposableStrategyRegistry(args.root)
     if args.command == "init":
         memory.initialize()
         result = {"root": str(memory.root), "initialized": True}
@@ -61,6 +67,12 @@ def main() -> int:
         result = memory.register_strategy(args.file)
     elif args.command == "register-catalog":
         result = memory.register_strategy_catalog(args.file)
+    elif args.command == "register-component-catalog":
+        result = component_registry.register_catalog(args.file)
+    elif args.command == "list-components":
+        result = component_registry.list_components()
+    elif args.command == "list-compositions":
+        result = component_registry.list_compositions()
     elif args.command == "list-strategies":
         result = memory.list_strategies()
     elif args.command == "record-simulation":
