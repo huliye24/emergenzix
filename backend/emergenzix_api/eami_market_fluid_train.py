@@ -188,6 +188,26 @@ def _json_safe(value: Any) -> Any:
     return value
 
 
+def prediction_records(
+    frame: pd.DataFrame, predicted_pct: Iterable[float]
+) -> list[dict[str, Any]]:
+    values = [float(value) for value in predicted_pct]
+    if len(values) != len(frame):
+        raise ValueError("prediction count does not match test frame")
+    timestamps = frame.index.get_level_values("datetime")
+    actual = frame["LABEL0"].astype(float).tolist()
+    return [
+        {
+            "decision_at": pd.Timestamp(timestamp).isoformat(),
+            "horizon": "4h",
+            "predicted_return": prediction / 100.0,
+            "actual_return": outcome / 100.0,
+            "order_permission": False,
+        }
+        for timestamp, prediction, outcome in zip(timestamps, values, actual)
+    ]
+
+
 def run_training(
     *, feature_asset: Path, output: Path, artifacts: Path,
     models: Iterable[str] = ("transformer",),
@@ -218,6 +238,7 @@ def run_training(
             "models": {},
         },
         "metrics": {},
+        "predictions": {},
         "safety": {
             "mode": "RESEARCH_ONLY", "orders_created": False,
             "automatic_strategy_promotion": False,
@@ -243,6 +264,9 @@ def run_training(
         report["metrics"][f"qlib/{name}"] = {
             "overall": summarize_predictions(actual, [v / 100.0 for v in values], round_trip_cost_bps=0.0)
         }
+        report["predictions"][f"qlib/{name}"] = prediction_records(
+            frames.test, values
+        )
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     temporary.write_text(

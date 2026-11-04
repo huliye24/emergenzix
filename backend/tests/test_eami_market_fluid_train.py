@@ -9,6 +9,7 @@ from emergenzix_api.eami_market_fluid_train import (
     MODEL_FEATURES,
     SEQUENCE_LENGTH,
     TRAIN_BATCH_SIZE,
+    prediction_records,
     prepare_fluid_frames,
 )
 
@@ -75,3 +76,21 @@ def test_rejects_timestamp_gap(tmp_path):
 
 def test_batch_size_fits_seven_day_4h_validation_window():
     assert TRAIN_BATCH_SIZE < 7 * 6
+
+
+def test_prediction_records_preserve_decision_time_and_deny_orders():
+    import pandas as pd
+
+    index = pd.MultiIndex.from_tuples(
+        [(pd.Timestamp("2026-10-01T00:00:00Z"), "btcusdt_4h")],
+        names=["datetime", "instrument"],
+    )
+    frame = pd.DataFrame({"LABEL0": [1.5]}, index=index)
+    records = prediction_records(frame, [2.0])
+    assert records == [{
+        "decision_at": "2026-10-01T00:00:00+00:00",
+        "horizon": "4h",
+        "predicted_return": 0.02,
+        "actual_return": 0.015,
+        "order_permission": False,
+    }]
