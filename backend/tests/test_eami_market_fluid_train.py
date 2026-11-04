@@ -52,6 +52,26 @@ def test_prepares_train_valid_test_sequences_without_future_normalization(tmp_pa
     assert all(value == value for value in frames.feature_mean)
 
 
+def test_supports_explicit_thirty_day_research_split(tmp_path):
+    path = tmp_path / "fluid.parquet"
+    _feature_asset(path, days=31)
+    frames = prepare_fluid_frames(
+        path, train_days=20, valid_days=5, test_days=5
+    )
+    assert frames.valid_start - frames.train_start == timedelta(days=20)
+    assert frames.test_start - frames.valid_start == timedelta(days=5)
+    assert frames.data_end - frames.test_start == timedelta(days=5) - timedelta(hours=4)
+    assert len(frames.train) > len(frames.valid) > 0
+    assert len(frames.test) == 5 * 6
+
+
+def test_rejects_non_positive_split_days(tmp_path):
+    path = tmp_path / "fluid.parquet"
+    _feature_asset(path)
+    with pytest.raises(ValueError, match="days must be positive"):
+        prepare_fluid_frames(path, train_days=0)
+
+
 def test_rejects_wrong_feature_contract(tmp_path):
     path = tmp_path / "fluid.parquet"
     _feature_asset(path, feature_version="wrong-version")

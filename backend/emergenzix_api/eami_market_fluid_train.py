@@ -24,6 +24,9 @@ from .qlib_gpu_train import FrameDataset, _configure_torch
 SEED = 20261104
 SEQUENCE_LENGTH = 12
 TRAIN_BATCH_SIZE = 16
+DEFAULT_TRAIN_DAYS = 45
+DEFAULT_VALID_DAYS = 7
+DEFAULT_TEST_DAYS = 7
 MODEL_NAMES = ("transformer", "lstm", "alstm")
 MODEL_FEATURES = (
     "log_return_1",
@@ -81,22 +84,29 @@ def _read_feature_asset(path: Path) -> pd.DataFrame:
 
 
 def prepare_fluid_frames(
-    path: Path, *, sequence_length: int = SEQUENCE_LENGTH
+    path: Path,
+    *,
+    sequence_length: int = SEQUENCE_LENGTH,
+    train_days: int = DEFAULT_TRAIN_DAYS,
+    valid_days: int = DEFAULT_VALID_DAYS,
+    test_days: int = DEFAULT_TEST_DAYS,
 ) -> PreparedFluidFrames:
     if sequence_length < 2:
         raise ValueError("sequence_length must be at least 2")
+    if min(train_days, valid_days, test_days) < 1:
+        raise ValueError("train, validation, and test days must be positive")
     source = _read_feature_asset(path)
     features = source.loc[:, MODEL_FEATURES].astype(float).replace([np.inf, -np.inf], np.nan)
     labels = source["log_return_1"].shift(-1).mul(100.0).rename("LABEL0")
     data_end = pd.Timestamp(labels.dropna().index[-1]).as_unit("ns")
-    test_start = data_end - pd.Timedelta(days=7) + pd.Timedelta(hours=4)
-    valid_start = test_start - pd.Timedelta(days=7)
-    train_start = valid_start - pd.Timedelta(days=45)
+    test_start = data_end - pd.Timedelta(days=test_days) + pd.Timedelta(hours=4)
+    valid_start = test_start - pd.Timedelta(days=valid_days)
+    train_start = valid_start - pd.Timedelta(days=train_days)
 
     train_mask = (features.index >= train_start) & (features.index < valid_start)
     train_values = features.loc[train_mask].dropna()
     if len(train_values) < sequence_length:
-        raise ValueError("feature asset does not contain the required 45-day training history")
+        raise ValueError("feature asset does not contain the required training history")
     mean = train_values.mean()
     std = train_values.std(ddof=0).replace(0.0, 1.0)
     normalized = ((features - mean) / std).clip(-10.0, 10.0)
@@ -211,12 +221,20 @@ def prediction_records(
 def run_training(
     *, feature_asset: Path, output: Path, artifacts: Path,
     models: Iterable[str] = ("transformer",),
+    train_days: int = DEFAULT_TRAIN_DAYS,
+    valid_days: int = DEFAULT_VALID_DAYS,
+    test_days: int = DEFAULT_TEST_DAYS,
 ) -> dict[str, Any]:
     selected = tuple(models)
     if not selected or any(name not in MODEL_NAMES for name in selected):
         raise ValueError(f"models must be selected from {MODEL_NAMES}")
     runtime = _configure_torch()
-    frames = prepare_fluid_frames(feature_asset)
+    frames = prepare_fluid_frames(
+        feature_asset,
+        train_days=train_days,
+        valid_days=valid_days,
+        test_days=test_days,
+    )
     artifacts.mkdir(parents=True, exist_ok=True)
     dataset = FrameDataset(frames)
     report: dict[str, Any] = {
@@ -227,6 +245,11 @@ def run_training(
             "feature_names": list(MODEL_FEATURES),
             "feature_version": FEATURE_VERSION,
             "sequence_length": SEQUENCE_LENGTH,
+            "split_days": {
+                "train": train_days,
+                "validation": valid_days,
+                "test": test_days,
+            },
             "train_start": frames.train_start.isoformat(),
             "train_end": (frames.valid_start - pd.Timedelta(hours=4)).isoformat(),
             "valid_start": frames.valid_start.isoformat(),
@@ -295,10 +318,16 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--artifacts", type=Path, required=True)
     parser.add_argument("--models", nargs="+", choices=MODEL_NAMES, default=["transformer"])
+    parser.add_argument("--train-days", type=int, default=DEFAULT_TRAIN_DAYS)
+    parser.add_argument("--valid-days", type=int, default=DEFAULT_VALID_DAYS)
+    parser.add_argument("--test-days", type=int, default=DEFAULT_TEST_DAYS)
     args = parser.parse_args()
     report = run_training(
         feature_asset=args.feature_asset, output=args.output,
         artifacts=args.artifacts, models=args.models,
+        train_days=args.train_days,
+        valid_days=args.valid_days,
+        test_days=args.test_days,
     )
     print(json.dumps({
         "output": str(args.output.resolve()),
