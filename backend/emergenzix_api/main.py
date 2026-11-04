@@ -39,6 +39,7 @@ from .market_ai import attach_deepseek_market_analysis
 from .market_ai_notifications import queue_market_ai_advisory
 from .operational_status_api import router as operational_status_router
 from .strategy_api import router as strategy_router
+from .strategy_gate_api import router as strategy_gate_router
 from .shadow_api import router as shadow_router
 from .short_shadow_api import router as short_shadow_router
 from .turtle_matrix_api import router as turtle_matrix_router
@@ -93,6 +94,7 @@ def create_app(
     app.include_router(operational_status_router)
     app.include_router(dataset_router)
     app.include_router(strategy_router)
+    app.include_router(strategy_gate_router)
     app.include_router(learning_loop_router)
     app.include_router(eami_registry_router)
     app.include_router(eami_data_assets_router)
