@@ -34,6 +34,7 @@ A research result must carry provenance and pass review before it informs a prod
 - Deterministic completed-candle scenario analysis for downside continuation, false breakdown, range, and upside reversal
 - Optional DeepSeek JSON analysis of bounded research evidence through a separately authenticated internal route; all output is advisory and every order/promotion permission is forced false by server code
 - Immutable EAMI model versions, experiment records, and append-only lifecycle events with content fingerprints; registry status never grants automatic promotion or order permission
+- Portable, append-only research memory for versioned strategy knowledge files and cross-engine simulation reports, with content hashes and cloud artifact verification
 - Model-independent EAMI data assets across RAW, CANONICAL, FEATURE, and RESEARCH_MEMORY layers, with immutable lineage and producer-code provenance
 - Append-only EAMI asset quality gates; inference sessions accept only PUBLISHED feature assets
 - Fail-closed Qlib training registration that verifies a pinned input asset and model artifacts before appending model, experiment, and output-asset records; training never promotes a model automatically

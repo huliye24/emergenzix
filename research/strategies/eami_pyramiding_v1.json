@@ -1,0 +1,50 @@
+{
+  "strategy_id": "eami-pyramiding",
+  "version": "1.0.0",
+  "title": "EAMI 试仓与金字塔加仓方法",
+  "status": "RESEARCH_CANDIDATE",
+  "hypothesis": "先用小仓位验证市场状态；只有价格和市场证据继续支持原判断时才逐级加仓，同时收紧保护性退出，可以在限制单笔风险的前提下扩大正确判断的收益。",
+  "scope": {
+    "markets": ["crypto_spot", "crypto_perpetual", "us_equities"],
+    "direction": ["LONG", "SHORT"],
+    "execution_mode": "PAPER_ONLY"
+  },
+  "rules": {
+    "entry": "方向由独立的市场状态/策略模型决定，本方法不自行产生入场方向。",
+    "probe_position": "先以风险预算内的小仓位试仓；试仓比例需要由实验学习，不能因模型输出直接绕过风险层。",
+    "add_only_to_winner": true,
+    "confirmation": "价格朝有利方向运动且市场流、状态质量与方向继续一致。",
+    "baseline_add_thresholds_r": [1.0, 2.0],
+    "baseline_add_fractions_of_initial": [0.5, 0.25],
+    "position_shape": "后一次加仓小于前一次，形成正金字塔。",
+    "protective_exit_candidates": ["ATR", "BOLLINGER", "SWING_HIGH_LOW", "SUPPORT_RESISTANCE", "TRAILING_STOP"],
+    "risk_invariants": [
+      "亏损方向不得加仓",
+      "每次加仓必须重新计算总持仓止损风险",
+      "保护性止损不得向扩大风险的方向移动",
+      "回撤、证据恶化或风险检查失败时停止加仓",
+      "模型只输出目标仓位和保护参数，风险层拥有否决权"
+    ]
+  },
+  "implemented_reference": {
+    "module": "backend/emergenzix_api/nemt_strategy/nemt_pyramiding_v4.py",
+    "capabilities": ["1R/2R递减加仓", "ATR移动止损", "盈亏平衡止损", "风险预算", "分数Kelly约束", "回撤停机"]
+  },
+  "learning_actions_planned": [
+    "试仓比例",
+    "加仓次数",
+    "加仓触发间距",
+    "每次加仓比例",
+    "ATR倍数",
+    "止盈和移动止损方法"
+  ],
+  "evidence_requirements": [
+    "固定数据资产和特征版本",
+    "记录手续费、滑点、资金费率与成交假设",
+    "保存每次目标仓位、风险否决、成交、净值和回撤",
+    "独立样本外或前向PAPER验证",
+    "失败与无效实验不得删除"
+  ],
+  "automatic_promotion": false,
+  "order_permission": false
+}
