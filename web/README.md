@@ -15,10 +15,11 @@ EMERGENZIX_API_URL=http://127.0.0.1:8000 npm run dev
 Open http://127.0.0.1:3000.
 
 The local strategy-evolution workbench is available at
-http://127.0.0.1:3000/evolution. Its first version creates and retains a fixed
-60/90/120-minute research plan for the `moodify-gpu` target. Cloud execution is
-deliberately disabled until a restricted server-side queue and GPU worker are
-connected; the browser never receives SSH keys or cloud credentials.
+http://127.0.0.1:3000/evolution. Its current UI prototype focuses on the
+population funnel, immutable strategy identity, separate simulation runs,
+evidence gates, and elimination reasons. Every displayed metric is visibly
+marked as sample UI data until a read-only research-ledger backend is connected.
+Cloud execution and human verdict controls remain disabled.
 
 On PowerShell:
 

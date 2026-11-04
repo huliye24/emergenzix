@@ -146,6 +146,79 @@ a { color: inherit; text-decoration: none; }
 .positive { color: var(--green) !important; }
 .negative { color: var(--red) !important; }
 
+.breed-shell { min-height: 100vh; background: #f6f5f1; color: #171917; font-family: Arial, "Microsoft YaHei", sans-serif; }
+.breed-topbar { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 24px; border-bottom: 1px solid #d8d7d1; background: rgba(255,255,255,.88); }
+.breed-topbar > a, .breed-topbar > div { display: flex; align-items: baseline; gap: 12px; }
+.breed-topbar strong { font-size: 15px; letter-spacing: -.02em; }
+.breed-topbar span { color: #7d807a; font-size: 11px; }
+.breed-topbar b { padding: 4px 9px; border-radius: 999px; background: #fff0d6; color: #8a5a13; font-size: 10px; }
+.breed-layout { display: grid; grid-template-columns: 164px minmax(0,1fr); min-height: calc(100vh - 62px); }
+.breed-sidebar { display: flex; flex-direction: column; justify-content: space-between; padding: 17px 11px; border-right: 1px solid #d8d7d1; background: #efeee9; }
+.breed-sidebar nav { display: grid; gap: 3px; }
+.breed-sidebar button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 9px 11px; border: 0; border-radius: 7px; background: transparent; color: #555a55; text-align: left; }
+.breed-sidebar button:hover { background: #e4e7e1; color: #17241a; }
+.breed-sidebar button.is-active { background: #dcebe0; color: #164d29; font-weight: 700; }
+.breed-sidebar button small { color: #9b9d98; font-size: 8px; }
+.breed-sidebar > div { display: grid; gap: 5px; padding: 14px 10px; border-top: 1px solid #d2d1cb; }
+.breed-sidebar > div strong { color: #31593b; font-size: 10px; }
+.breed-sidebar > div span { color: #8a8d87; font-size: 9px; }
+.breed-content { min-width: 0; padding: 18px 20px 28px; }
+.breed-sample-banner, .breed-notice { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; padding: 9px 12px; border: 1px solid #e2c98d; border-radius: 7px; background: #fff8e8; color: #755419; font-size: 10px; }
+.breed-sample-banner strong { padding: 2px 6px; border-radius: 4px; background: #f1cf7c; color: #4f3600; font-size: 9px; letter-spacing: .06em; }
+.breed-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 11px; }
+.breed-metrics article { padding: 14px 16px; border: 1px solid #e2e0da; border-radius: 11px; background: #eeede8; }
+.breed-metrics span { display: block; color: #737872; font-size: 10px; }
+.breed-metrics strong { display: block; margin-top: 3px; font-size: 25px; line-height: 1.2; font-weight: 500; letter-spacing: -.04em; }
+.breed-funnel { display: flex; align-items: stretch; gap: 7px; margin: 14px 0 18px; }
+.breed-funnel-step { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
+.breed-funnel-step article { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 11px 12px; border: 1px solid #d7d6d0; border-radius: 9px; background: #fff; }
+.breed-funnel-step article.is-terminal { border-color: #9bb5a2; background: #eef7f0; }
+.breed-funnel-step span, .breed-funnel-step small { color: #747973; font-size: 9px; }
+.breed-funnel-step strong { font-size: 19px; font-weight: 500; }
+.breed-funnel-step b { color: #9b9d98; }
+.breed-ledger, .breed-deaths, .breed-run-panel, .breed-gates { border: 1px solid #d8d7d1; border-radius: 10px; background: #fff; overflow: hidden; }
+.breed-ledger > header, .breed-deaths > header { display: flex; align-items: flex-end; justify-content: space-between; padding: 13px 14px 9px; }
+.breed-ledger header span, .breed-deaths header span, .breed-gates header > span { color: #32744a; font-size: 8px; font-weight: 800; letter-spacing: .14em; }
+.breed-ledger h2, .breed-deaths h2, .breed-gates h2 { margin: 3px 0 0; font-size: 14px; }
+.breed-ledger header small, .breed-deaths header small { color: #8b8e88; font-size: 9px; }
+.breed-table-wrap { overflow-x: auto; }
+.breed-ledger table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.breed-ledger th { padding: 8px 12px; background: #f0efeb; color: #737771; font-weight: 500; text-align: left; white-space: nowrap; }
+.breed-ledger td { padding: 10px 12px; border-top: 1px solid #e4e3de; color: #5f645e; white-space: nowrap; }
+.breed-ledger tr { cursor: pointer; }
+.breed-ledger tbody tr:hover, .breed-ledger tbody tr:focus { background: #f2f7f3; outline: none; }
+.breed-ledger td:first-child { color: #171917; }
+.breed-ledger td:first-child small { color: #70756f; }
+.breed-verdict { display: inline-flex; padding: 2px 7px; border-radius: 999px; font-size: 9px; }
+.breed-verdict.is-存活 { background: #e0f1e4; color: #1f6937; }.breed-verdict.is-观察 { background: #fff0d6; color: #8a5a13; }.breed-verdict.is-淘汰 { background: #f7dfdc; color: #9b332a; }.breed-verdict.is-上限 { background: #ddeaf5; color: #265f8f; }
+.breed-deaths { margin-top: 13px; padding-bottom: 14px; }
+.breed-deaths > div { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; padding: 0 14px; }
+.breed-deaths article p { display: flex; justify-content: space-between; margin: 0 0 5px; color: #666b65; font-size: 9px; }
+.breed-deaths article p strong { color: #232622; }
+.breed-deaths article > div { height: 5px; border-radius: 5px; background: #ebeae5; overflow: hidden; }
+.breed-deaths article i { display: block; height: 100%; border-radius: inherit; background: #bd625a; }
+.breed-archive-head { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; padding: 4px 2px; }
+.breed-archive-head button { padding: 0; border: 0; background: transparent; color: #7d817b; }
+.breed-archive-head strong { font-size: 15px; }.breed-archive-head small { margin-left: auto; color: #8c8f89; font-size: 9px; }
+.breed-stage-pill { padding: 2px 8px; border-radius: 999px; background: #dcebe0; color: #265f39; font-size: 9px; }
+.breed-archive-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(330px,.85fr); }
+.breed-run-panel { border-radius: 10px 0 0 10px; }
+.breed-run-panel > header { display: flex; justify-content: space-between; gap: 15px; padding: 14px 16px 4px; color: #5d635d; font-size: 10px; }
+.breed-run-panel > header div { display: flex; gap: 8px; }.breed-run-panel > header strong { color: #7a7e78; font-weight: 500; }.breed-run-panel > header small { color: #979a95; }
+.breed-chart { display: block; width: 100%; height: auto; padding: 0 12px; }
+.breed-chart-grid { stroke: #e4e3de; stroke-width: 1; }.breed-chart g line { stroke-width: 1; }.breed-chart g rect { opacity: .88; }.breed-chart .is-rise line { stroke: #b9473e; }.breed-chart .is-rise rect { fill: #b9473e; }.breed-chart .is-fall line { stroke: #5e8f43; }.breed-chart .is-fall rect { fill: #5e8f43; }.breed-entry { fill: #2b6f9f; }.breed-equity { fill: none; stroke: #2b6f9f; stroke-width: 2; }.breed-chart text { fill: #8c8f89; font-size: 11px; }
+.breed-chart-legend { display: flex; gap: 14px; padding: 0 16px 10px; color: #858982; font-size: 9px; }.breed-chart-legend span:last-child { margin-left: auto; }.breed-chart-legend i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 2px; }.breed-chart-legend .is-rise { background: #b9473e; }.breed-chart-legend .is-fall { background: #5e8f43; }.breed-chart-legend .is-entry { background: #2b6f9f; transform: rotate(45deg); }
+.breed-run-tabs { display: flex; gap: 4px; padding: 9px 12px; border-top: 1px solid #e3e2dc; overflow-x: auto; }.breed-run-tabs button { padding: 6px 9px; border: 0; border-radius: 6px; background: transparent; color: #757a74; white-space: nowrap; font-size: 9px; }.breed-run-tabs button.is-active { background: #efeee9; color: #1f231f; font-weight: 700; }
+.breed-run-identity { display: grid; grid-template-columns: 65px 1fr; gap: 4px 10px; padding: 10px 16px 14px; border-top: 1px solid #e3e2dc; color: #898d87; font-size: 9px; }.breed-run-identity code { color: #4d544e; overflow-wrap: anywhere; }
+.breed-gates { border-left: 0; border-radius: 0 10px 10px 0; padding: 15px 16px; }
+.breed-gates header p { margin: 4px 0 11px; color: #999c97; font-size: 9px; }
+.breed-gate-list article { display: grid; grid-template-columns: 8px 1fr auto; gap: 9px; align-items: start; padding: 11px 0; border-top: 1px solid #e2e1dc; }.breed-gate-list article > i { width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; }.breed-gate-list .is-pass > i { background: #4f925f; }.breed-gate-list .is-fail > i { background: #b9473e; }.breed-gate-list article div { display: grid; gap: 2px; }.breed-gate-list article strong { font-size: 10px; }.breed-gate-list article small { color: #858983; font-size: 9px; }.breed-gate-list article b { font-size: 9px; }.breed-gate-list .is-pass b { color: #2f7743; }.breed-gate-list .is-fail b { color: #a63f36; }
+.breed-gate-result { display: flex; justify-content: space-between; padding-top: 13px; border-top: 1px solid #d8d7d1; font-size: 10px; }.breed-gate-result span { color: #777c76; }.breed-gate-result strong { color: #8a5a13; }
+.breed-judge-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }.breed-judge-actions button { min-height: 34px; border: 1px solid #babbb6; border-radius: 5px; background: #efeee9; color: #8b8d89; cursor: not-allowed; }.breed-hard-rule { color: #8b8e89; font-size: 9px; line-height: 1.6; }
+
+@media (max-width: 900px) { .breed-layout { grid-template-columns: 1fr; }.breed-sidebar { position: static; padding: 8px 12px; border-right: 0; border-bottom: 1px solid #d8d7d1; }.breed-sidebar nav { display: flex; overflow-x: auto; }.breed-sidebar button { min-width: max-content; }.breed-sidebar > div { display: none; }.breed-content { padding: 13px; }.breed-metrics { grid-template-columns: repeat(2,1fr); }.breed-funnel { overflow-x: auto; }.breed-funnel-step { min-width: 150px; }.breed-archive-grid { grid-template-columns: 1fr; }.breed-run-panel, .breed-gates { border: 1px solid #d8d7d1; border-radius: 10px; }.breed-gates { margin-top: 10px; }.breed-deaths > div { grid-template-columns: repeat(2,1fr); }.breed-topbar > div span { display: none; } }
+@media (max-width: 560px) { .breed-topbar { align-items: flex-start; flex-direction: column; padding: 12px 14px; }.breed-topbar > a { flex-direction: column; gap: 2px; }.breed-metrics { grid-template-columns: 1fr 1fr; }.breed-ledger > header, .breed-deaths > header { align-items: flex-start; flex-direction: column; gap: 5px; }.breed-deaths > div { grid-template-columns: 1fr; }.breed-archive-head { flex-wrap: wrap; }.breed-archive-head small { width: 100%; margin-left: 0; }.breed-chart-legend span:last-child { display: none; } }
+
 .evolution-shell { width: min(1320px, 100%); margin: 0 auto; padding: 0 32px 32px; }
 .evolution-topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(126,145,166,.18); }
 .evolution-brand { display: flex; align-items: center; gap: 11px; }
