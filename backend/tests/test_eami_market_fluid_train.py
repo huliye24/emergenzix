@@ -94,3 +94,15 @@ def test_prediction_records_preserve_decision_time_and_deny_orders():
         "actual_return": 0.015,
         "order_permission": False,
     }]
+
+
+def test_prediction_records_reject_misaligned_model_output():
+    import pandas as pd
+
+    index = pd.MultiIndex.from_tuples(
+        [(pd.Timestamp("2026-10-01T00:00:00Z"), "btcusdt_4h")],
+        names=["datetime", "instrument"],
+    )
+    frame = pd.DataFrame({"LABEL0": [1.5]}, index=index)
+    with pytest.raises(ValueError, match="count does not match"):
+        prediction_records(frame, [])

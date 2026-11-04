@@ -239,6 +239,7 @@ def run_training(
         },
         "metrics": {},
         "predictions": {},
+        "policy_learning_predictions": {},
         "safety": {
             "mode": "RESEARCH_ONLY", "orders_created": False,
             "automatic_strategy_promotion": False,
@@ -267,6 +268,17 @@ def run_training(
         report["predictions"][f"qlib/{name}"] = prediction_records(
             frames.test, values
         )
+        learning_segments = {}
+        for segment_name in ("train", "valid"):
+            segment_frame = getattr(frames, segment_name)
+            segment_prediction = model.predict(dataset, segment=segment_name)
+            segment_values = np.asarray(
+                segment_prediction, dtype=float
+            ).reshape(-1).tolist()
+            learning_segments[segment_name] = prediction_records(
+                segment_frame, segment_values
+            )
+        report["policy_learning_predictions"][f"qlib/{name}"] = learning_segments
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     temporary.write_text(
