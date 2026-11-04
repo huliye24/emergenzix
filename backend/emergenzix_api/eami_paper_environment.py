@@ -11,6 +11,14 @@ from typing import Any
 
 import pandas as pd
 
+from .eami_protective_exit import (
+    propose_protection,
+    protection_candidates,
+    protective_trigger,
+    tighten_trailing_stop,
+    validate_and_size_plan,
+)
+
 
 @dataclass(frozen=True)
 class PaperConfig:
@@ -70,7 +78,7 @@ def run_paper_replay(
     if report.get("safety", {}).get("live_order_permission") is not False:
         raise ValueError("training report does not explicitly deny live orders")
     candles = pq.read_table(
-        feature_asset, columns=["timestamp", "open", "close"]
+        feature_asset, columns=["timestamp", "open", "high", "low", "close"]
     ).to_pandas()
     candles["timestamp"] = pd.to_datetime(candles["timestamp"], utc=True)
     candles = candles.set_index("timestamp").sort_index()
@@ -92,7 +100,9 @@ def run_paper_replay(
     curve: list[dict[str, Any]] = []
     decisions: list[dict[str, Any]] = []
     liquidations = 0
+    protective_exits = 0
     risk_blocked = False
+    active_plan: dict[str, Any] | None = None
 
     def equity(price: float) -> float:
         return cash + spot_qty * price + perp_qty * (price - perp_entry)
@@ -144,14 +154,36 @@ def run_paper_replay(
             raise ValueError(f"missing execution candle at {execution_at.isoformat()}")
         candle = candles.loc[execution_at]
         open_price = float(candle["open"])
+        high_price = float(candle["high"])
+        low_price = float(candle["low"])
         close_price = float(candle["close"])
-        if min(open_price, close_price) <= 0:
+        if min(open_price, high_price, low_price, close_price) <= 0:
             raise ValueError("execution prices must be positive")
 
         if perp_qty:
             funding = abs(perp_qty) * open_price * funding_rate_4h
             cash -= funding
             total_funding += funding
+
+        # A position carried from the previous bar can gap through its existing
+        # protection before the new decision is allowed to rebalance it.
+        if active_plan is not None:
+            gap = protective_trigger(
+                direction=active_plan["direction"],
+                open_price=open_price,
+                high=open_price,
+                low=open_price,
+                stop_price=active_plan["stop_price"],
+                take_profit_price=active_plan["take_profit_price"],
+            )
+            if gap is not None:
+                reason, trigger_price = gap
+                if spot_qty:
+                    trade_spot(0.0, trigger_price, execution_at, reason)
+                if perp_qty:
+                    trade_perp(0.0, trigger_price, execution_at, reason)
+                protective_exits += 1
+                active_plan = None
         marked = equity(open_price)
         current_drawdown = max(0.0, (peak - marked) / peak)
         requested_venue, requested_fraction = model_policy(
@@ -164,10 +196,40 @@ def run_paper_replay(
             approved_venue, approved_fraction = "FLAT", 0.0
             risk_reason = "MAX_DRAWDOWN"
 
+        proposed_plan = None
+        candidates = None
+        protection_record = None
+        if approved_venue != "FLAT":
+            direction = 1 if approved_fraction > 0 else -1
+            try:
+                candidates = protection_candidates(candles, decision_at=decision_at)
+                proposed_plan = propose_protection(
+                    predicted_return=float(item["predicted_return"]),
+                    direction=direction,
+                    entry_price=open_price,
+                    candidates=candidates,
+                )
+                proposed_plan, risk_sized_fraction = validate_and_size_plan(
+                    plan=proposed_plan,
+                    direction=direction,
+                    entry_price=open_price,
+                    equity=marked,
+                    maximum_target_fraction=config.maximum_target_fraction,
+                    atr=candidates.atr,
+                )
+                approved_fraction = direction * min(
+                    abs(approved_fraction), risk_sized_fraction
+                )
+            except ValueError:
+                approved_venue, approved_fraction = "FLAT", 0.0
+                risk_reason = "PROTECTION_REJECTED"
+
         if approved_venue != "SPOT" and spot_qty:
             trade_spot(0.0, open_price, execution_at, "VENUE_SWITCH_OR_FLAT")
         if approved_venue != "PERP" and perp_qty:
             trade_perp(0.0, open_price, execution_at, "VENUE_SWITCH_OR_FLAT")
+        if approved_venue == "FLAT":
+            active_plan = None
         marked = equity(open_price)
         if approved_venue == "SPOT":
             target_qty = marked * approved_fraction / _fill_price(open_price, 1.0, slippage_rate)
@@ -176,6 +238,56 @@ def run_paper_replay(
             direction = 1.0 if approved_fraction > 0 else -1.0
             target_qty = direction * marked * abs(approved_fraction) / open_price
             trade_perp(target_qty, open_price, execution_at, "MODEL_TARGET")
+
+        if approved_venue != "FLAT" and proposed_plan is not None and candidates is not None:
+            direction = 1 if approved_fraction > 0 else -1
+            stop_price = proposed_plan.stop_price
+            if active_plan is not None and active_plan["direction"] == direction:
+                stop_price = (
+                    max(stop_price, active_plan["stop_price"])
+                    if direction > 0
+                    else min(stop_price, active_plan["stop_price"])
+                )
+            active_plan = {
+                **proposed_plan.to_dict(),
+                "stop_price": stop_price,
+                "direction": direction,
+                "atr": candidates.atr,
+            }
+            protection_record = {
+                **proposed_plan.to_dict(),
+                "effective_stop_price": stop_price,
+                "candidates": candidates.__dict__,
+            }
+            trigger = protective_trigger(
+                direction=direction,
+                open_price=open_price,
+                high=high_price,
+                low=low_price,
+                stop_price=active_plan["stop_price"],
+                take_profit_price=active_plan["take_profit_price"],
+            )
+            if trigger is not None:
+                reason, trigger_price = trigger
+                protection_record["exit_trigger"] = reason
+                protection_record["exit_reference_price"] = trigger_price
+                if spot_qty:
+                    trade_spot(0.0, trigger_price, execution_at, reason)
+                if perp_qty:
+                    trade_perp(0.0, trigger_price, execution_at, reason)
+                protective_exits += 1
+                active_plan = None
+            else:
+                active_plan["stop_price"] = tighten_trailing_stop(
+                    direction=direction,
+                    current_stop=active_plan["stop_price"],
+                    close_price=close_price,
+                    atr=candidates.atr,
+                    multiplier=active_plan["trailing_atr_multiplier"],
+                )
+                protection_record["trailing_stop_after_close"] = active_plan[
+                    "stop_price"
+                ]
 
         close_equity = equity(close_price)
         maintenance = abs(perp_qty) * close_price * config.maintenance_margin_fraction
@@ -195,6 +307,7 @@ def run_paper_replay(
             "requested_venue": requested_venue, "requested_fraction": requested_fraction,
             "approved_venue": approved_venue, "approved_fraction": approved_fraction,
             "risk": risk_reason, "order_permission": "PAPER_ONLY",
+            "protection": protection_record,
         })
         curve.append({
             "timestamp": execution_at.isoformat(), "equity": close_equity,
@@ -234,6 +347,7 @@ def run_paper_replay(
             "funding_cost": total_funding,
             "fills": len(fills),
             "liquidations": liquidations,
+            "protective_exits": protective_exits,
             "decisions": len(decisions),
         },
         "decisions": decisions,

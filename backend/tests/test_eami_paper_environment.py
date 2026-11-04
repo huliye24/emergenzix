@@ -15,14 +15,27 @@ from emergenzix_api.eami_paper_environment import (
 def _assets(tmp_path, predictions):
     feature = tmp_path / "features.parquet"
     start = datetime(2026, 10, 1, tzinfo=timezone.utc)
-    times = [start + timedelta(hours=4 * index) for index in range(len(predictions) + 1)]
+    warmup = 20
+    times = [
+        start + timedelta(hours=4 * index)
+        for index in range(warmup + len(predictions) + 1)
+    ]
     prices = [100.0 + index for index in range(len(times))]
-    pq.write_table(pa.table({"timestamp": times, "open": prices, "close": [p + 0.5 for p in prices]}), feature)
+    pq.write_table(pa.table({
+        "timestamp": times,
+        "open": prices,
+        "high": [price + 1.0 for price in prices],
+        "low": [price - 1.0 for price in prices],
+        "close": [price + 0.5 for price in prices],
+    }), feature)
     report = tmp_path / "training.json"
     report.write_text(json.dumps({
         "safety": {"live_order_permission": False},
         "predictions": {"qlib/transformer": [
-            {"decision_at": times[index].isoformat(), "predicted_return": value}
+            {
+                "decision_at": times[warmup + index].isoformat(),
+                "predicted_return": value,
+            }
             for index, value in enumerate(predictions)
         ]},
     }))
@@ -74,3 +87,37 @@ def test_replay_rejects_missing_prediction_evidence(tmp_path):
             feature_asset=feature, training_report=report,
             output=tmp_path / "paper.json",
         )
+
+
+def test_replay_uses_stop_when_stop_and_target_hit_same_bar(tmp_path):
+    feature, report = _assets(tmp_path, [0.01])
+    table = pq.read_table(feature).to_pydict()
+    execution_index = 21
+    table["high"][execution_index] = 200.0
+    table["low"][execution_index] = 1.0
+    pq.write_table(pa.table(table), feature)
+
+    result = run_paper_replay(
+        feature_asset=feature, training_report=report,
+        output=tmp_path / "paper.json",
+    )
+
+    assert result["metrics"]["protective_exits"] == 1
+    assert result["decisions"][0]["protection"]["exit_trigger"] == "STOP_AND_TARGET_SAME_BAR"
+    assert any(fill["reason"] == "STOP_AND_TARGET_SAME_BAR" for fill in result["fills"])
+
+
+def test_replay_fills_gap_stop_at_next_open(tmp_path):
+    feature, report = _assets(tmp_path, [0.01, 0.0])
+    table = pq.read_table(feature).to_pydict()
+    gap_index = 22
+    for field in ("open", "high", "low", "close"):
+        table[field][gap_index] = 100.0
+    pq.write_table(pa.table(table), feature)
+
+    result = run_paper_replay(
+        feature_asset=feature, training_report=report,
+        output=tmp_path / "paper.json",
+    )
+
+    assert any(fill["reason"] == "GAP_STOP" for fill in result["fills"])
