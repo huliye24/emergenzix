@@ -37,6 +37,7 @@ A research result must carry provenance and pass review before it informs a prod
 - Portable, append-only research memory for versioned strategy knowledge files and cross-engine simulation reports, with content hashes and cloud artifact verification
 - Isolated, pinned FinRL GPU research image with an offline continuous-action environment and CUDA PPO smoke test; it has no broker credentials or order permission
 - Append-only EAMI strategy-population protocol for ancestry, random seeds, genomes, action spaces, mutations, regime targets, successful/failed evaluations, novelty, risk and reviewed lifecycle stages
+- Versioned 30-family EAMI base-strategy catalog with fail-closed bulk registration; entries are research definitions and are not all executable implementations
 - Model-independent EAMI data assets across RAW, CANONICAL, FEATURE, and RESEARCH_MEMORY layers, with immutable lineage and producer-code provenance
 - Append-only EAMI asset quality gates; inference sessions accept only PUBLISHED feature assets
 - Fail-closed Qlib training registration that verifies a pinned input asset and model artifacts before appending model, experiment, and output-asset records; training never promotes a model automatically

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from pathlib import Path
 
 import pytest
 
@@ -75,6 +76,49 @@ def test_same_strategy_version_rejects_different_content(tmp_path):
     _strategy(source, title="Changed")
     with pytest.raises(ResearchMemoryError, match="different content"):
         memory.register_strategy(source)
+
+
+def test_base_catalog_registers_30_safe_immutable_definitions(tmp_path):
+    memory = ResearchMemory(tmp_path / "memory")
+    catalog = (
+        Path(__file__).parents[2]
+        / "research"
+        / "strategy_catalog"
+        / "eami_base_strategies_v1.json"
+    )
+    first = memory.register_strategy_catalog(catalog)
+    second = memory.register_strategy_catalog(catalog)
+    assert first["strategy_count"] == 30
+    assert first["executable_count"] == 0
+    assert first["automatic_promotion"] is False
+    assert first["order_permission"] is False
+    assert len(memory.list_strategies()) == 30
+    assert [item["content_sha256"] for item in first["registered"]] == [
+        item["content_sha256"] for item in second["registered"]
+    ]
+    assert memory.verify() == {"ok": True, "failures": []}
+
+
+def test_base_catalog_rejects_unsafe_permission_and_wrong_size(tmp_path):
+    source = (
+        Path(__file__).parents[2]
+        / "research"
+        / "strategy_catalog"
+        / "eami_base_strategies_v1.json"
+    )
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    unsafe = tmp_path / "unsafe.json"
+    payload["strategies"][0]["order_permission"] = True
+    unsafe.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ResearchMemoryError, match="disable order permission"):
+        ResearchMemory(tmp_path / "unsafe-memory").register_strategy_catalog(unsafe)
+
+    payload["strategies"][0]["order_permission"] = False
+    payload["strategies"].pop()
+    short = tmp_path / "short.json"
+    short.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ResearchMemoryError, match="exactly 30"):
+        ResearchMemory(tmp_path / "short-memory").register_strategy_catalog(short)
 
 
 def test_run_id_rejects_different_evidence(tmp_path):

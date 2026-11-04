@@ -25,6 +25,8 @@ def main() -> int:
     subparsers.add_parser("init")
     register = subparsers.add_parser("register-strategy")
     register.add_argument("--file", type=Path, required=True)
+    register_catalog = subparsers.add_parser("register-catalog")
+    register_catalog.add_argument("--file", type=Path, required=True)
     subparsers.add_parser("list-strategies")
     record = subparsers.add_parser("record-simulation")
     record.add_argument("--run-id", required=True)
@@ -57,6 +59,8 @@ def main() -> int:
         result = {"root": str(memory.root), "initialized": True}
     elif args.command == "register-strategy":
         result = memory.register_strategy(args.file)
+    elif args.command == "register-catalog":
+        result = memory.register_strategy_catalog(args.file)
     elif args.command == "list-strategies":
         result = memory.list_strategies()
     elif args.command == "record-simulation":

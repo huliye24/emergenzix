@@ -31,12 +31,18 @@ Randomness must be recorded, not hidden. Candidate generation should vary seeds,
 
 The initial root member is [`eami_pyramiding_root_v1.json`](../research/populations/eami_pyramiding_root_v1.json). It is a starting genome, not a preferred or profitable strategy.
 
+The versioned base hypothesis library is defined in
+[`EAMI_BASE_STRATEGY_CATALOG_V1.md`](EAMI_BASE_STRATEGY_CATALOG_V1.md). Catalog
+registration records definitions only; it does not claim executable coverage or
+create population roots.
+
 ## CLI
 
 The research-memory CLI adds:
 
 ```bash
 python -m emergenzix_api.research_memory_cli --root PATH register-member --file MEMBER.json
+python -m emergenzix_api.research_memory_cli --root PATH register-catalog --file CATALOG.json
 python -m emergenzix_api.research_memory_cli --root PATH record-evaluation --file EVALUATION.json
 python -m emergenzix_api.research_memory_cli --root PATH transition-member --file TRANSITION.json
 python -m emergenzix_api.research_memory_cli --root PATH list-members

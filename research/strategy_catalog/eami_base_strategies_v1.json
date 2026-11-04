@@ -1,0 +1,217 @@
+{
+  "catalog_id": "eami-base-strategies",
+  "version": "1.0.0",
+  "purpose": "Thirty diverse research hypotheses for later implementation, simulation and evolution.",
+  "strategies": [
+    {
+      "strategy_id": "base-turtle-trend", "version": "1.0.0", "title": "海龟趋势跟随", "status": "RESEARCH_DEFINITION", "implementation_status": "PARTIAL_REFERENCE_EXISTS",
+      "family": "TREND", "hypothesis": "价格突破长期通道后可能因趋势惯性继续运行。",
+      "rules": {"entry": "Donchian向上或向下突破", "exit": "短周期通道或ATR保护退出", "sizing": "ATR风险单位与递减金字塔"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["TREND", "VOLATILITY_EXPANSION"], "principal_risks": ["假突破", "震荡磨损"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-dual-ma-trend", "version": "1.0.0", "title": "双均线趋势", "status": "RESEARCH_DEFINITION", "implementation_status": "PARTIAL_REFERENCE_EXISTS",
+      "family": "TREND", "hypothesis": "快慢均线关系可以压缩表达中期趋势方向。",
+      "rules": {"entry": "快线穿越慢线", "exit": "反向穿越", "sizing": "波动率调整"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["TREND"], "principal_risks": ["滞后", "频繁反转"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-triple-ema-alignment", "version": "1.0.0", "title": "三重EMA排列", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "TREND", "hypothesis": "短中长期EMA一致排列可能代表更稳定的趋势结构。",
+      "rules": {"entry": "三条EMA同向排列且斜率确认", "exit": "排列破坏", "sizing": "按排列强度分层"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["TREND"], "principal_risks": ["确认过晚", "拥挤交易"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-adx-directional-trend", "version": "1.0.0", "title": "ADX方向趋势", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "TREND", "hypothesis": "ADX强度与DI方向结合可以过滤弱趋势。",
+      "rules": {"entry": "ADX越过阈值且DI方向确认", "exit": "ADX衰减或DI反转", "sizing": "趋势强度映射"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["TREND"], "principal_risks": ["阈值敏感", "末端追入"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-time-series-momentum", "version": "1.0.0", "title": "时间序列动量", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "TREND", "hypothesis": "资产自身过去一段时间的方向在部分周期具有延续性。",
+      "rules": {"entry": "多周期收益符号与强度", "exit": "动量翻转或衰减", "sizing": "波动率标准化"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["TREND", "MACRO_TREND"], "principal_risks": ["动量崩溃", "周期选择"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-donchian-breakout", "version": "1.0.0", "title": "Donchian通道突破", "status": "RESEARCH_DEFINITION", "implementation_status": "PARTIAL_REFERENCE_EXISTS",
+      "family": "BREAKOUT", "hypothesis": "突破近期极值可能表示新的供需平衡正在形成。",
+      "rules": {"entry": "突破前序完成K线通道", "exit": "反向通道突破", "sizing": "固定风险预算"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["VOLATILITY_EXPANSION"], "principal_risks": ["假突破", "跳空"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-bollinger-squeeze-breakout", "version": "1.0.0", "title": "布林带压缩突破", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "BREAKOUT", "hypothesis": "低波动压缩后常伴随波动释放。",
+      "rules": {"entry": "带宽低分位后价格突破外轨", "exit": "回归中轨或ATR止损", "sizing": "带宽与ATR约束"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["VOLATILITY_COMPRESSION", "VOLATILITY_EXPANSION"], "principal_risks": ["方向错误", "短暂扩张"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-atr-expansion-breakout", "version": "1.0.0", "title": "ATR扩张突破", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "BREAKOUT", "hypothesis": "真实波幅突然扩张并突破结构位时可能产生持续位移。",
+      "rules": {"entry": "ATR扩张且突破近期区间", "exit": "ATR移动止损", "sizing": "风险距离反比"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["VOLATILITY_EXPANSION"], "principal_risks": ["新闻尖峰", "滑点"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-volume-confirmed-breakout", "version": "1.0.0", "title": "成交量确认突破", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "BREAKOUT", "hypothesis": "伴随异常成交量的结构突破比低成交量突破更可靠。",
+      "rules": {"entry": "价格突破且成交量超过历史分位", "exit": "突破失败或量价背离", "sizing": "成交量置信度映射"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["VOLATILITY_EXPANSION"], "principal_risks": ["刷量", "成交量口径差异"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-bollinger-mean-reversion", "version": "1.0.0", "title": "布林带均值回归", "status": "RESEARCH_DEFINITION", "implementation_status": "PARTIAL_REFERENCE_EXISTS",
+      "family": "MEAN_REVERSION", "hypothesis": "震荡状态下价格偏离统计中心后可能回归。",
+      "rules": {"entry": "触及外轨且无趋势确认", "exit": "回归中轨", "sizing": "偏离度与止损距离约束"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["RANGE"], "principal_risks": ["趋势碾压", "分布漂移"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-rsi-reversion", "version": "1.0.0", "title": "RSI极值回归", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "MEAN_REVERSION", "hypothesis": "非趋势状态下短期动量极值可能过度延伸。",
+      "rules": {"entry": "RSI极值与状态过滤", "exit": "RSI回归中性区", "sizing": "极值程度映射"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["RANGE"], "principal_risks": ["钝化", "趋势逆行"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-return-zscore-reversion", "version": "1.0.0", "title": "收益率Z分数回归", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "MEAN_REVERSION", "hypothesis": "标准化短期收益的极端值在稳定状态下可能回归。",
+      "rules": {"entry": "滚动收益Z分数越过阈值", "exit": "Z分数回到零附近", "sizing": "截断Z分数映射"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["STATIONARY_RANGE"], "principal_risks": ["非平稳", "尾部事件"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-vwap-reversion", "version": "1.0.0", "title": "VWAP偏离回归", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "MEAN_REVERSION", "hypothesis": "流动性充足时价格对成交量加权中心的过度偏离可能修复。",
+      "rules": {"entry": "价格偏离锚定VWAP超过波动阈值", "exit": "回归VWAP", "sizing": "偏离与流动性约束"},
+      "data_requirements": ["INTRADAY_OHLCV"], "target_regimes": ["LIQUID_RANGE"], "principal_risks": ["锚点选择", "趋势日"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-stochastic-reversion", "version": "1.0.0", "title": "随机指标回归", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "MEAN_REVERSION", "hypothesis": "区间市场中收盘价位于近期范围的极端位置后可能反转。",
+      "rules": {"entry": "随机指标极值交叉", "exit": "回到中性区", "sizing": "区间稳定度约束"},
+      "data_requirements": ["OHLCV"], "target_regimes": ["RANGE"], "principal_risks": ["指标钝化", "结构突破"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-order-flow-imbalance", "version": "1.0.0", "title": "订单流失衡", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "ORDER_FLOW", "hypothesis": "盘口增减与主动成交形成的OFI可描述短期价格压力。",
+      "rules": {"entry": "标准化OFI持续偏向一侧", "exit": "OFI反转或衰减", "sizing": "流动性调整OFI映射"},
+      "data_requirements": ["ORDER_BOOK", "TRADES"], "target_regimes": ["LIQUIDITY_IMBALANCE"], "principal_risks": ["撤单噪声", "延迟"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-depth-imbalance", "version": "1.0.0", "title": "盘口深度失衡", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "ORDER_FLOW", "hypothesis": "近价买卖深度的不对称可能影响下一阶段价格阻力。",
+      "rules": {"entry": "多档深度失衡并持续", "exit": "深度恢复平衡或翻转", "sizing": "深度可信度映射"},
+      "data_requirements": ["ORDER_BOOK"], "target_regimes": ["LIQUIDITY_IMBALANCE"], "principal_risks": ["挂单欺骗", "跨交易所迁移"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-cumulative-volume-delta", "version": "1.0.0", "title": "累计成交量差", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "ORDER_FLOW", "hypothesis": "主动买卖成交量的累计差可揭示隐藏的方向压力与背离。",
+      "rules": {"entry": "CVD趋势或价格背离确认", "exit": "CVD结构失效", "sizing": "成交活跃度约束"},
+      "data_requirements": ["AGGRESSOR_TRADES"], "target_regimes": ["TREND", "ABSORPTION"], "principal_risks": ["方向标记错误", "数据缺口"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-liquidity-absorption", "version": "1.0.0", "title": "流动性吸收反转", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "ORDER_FLOW", "hypothesis": "大量主动成交未能推动价格时可能存在被动吸收并引发反转。",
+      "rules": {"entry": "高主动流量但低价格冲击", "exit": "吸收位失守或目标区到达", "sizing": "吸收强度与深度约束"},
+      "data_requirements": ["ORDER_BOOK", "AGGRESSOR_TRADES"], "target_regimes": ["ABSORPTION"], "principal_risks": ["隐藏流动性不可见", "状态持续"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-liquidity-vacuum", "version": "1.0.0", "title": "流动性真空跟随", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "ORDER_FLOW", "hypothesis": "价格一侧深度突然撤退时，小规模主动流也可能造成快速位移。",
+      "rules": {"entry": "一侧深度快速消失且主动流同向", "exit": "深度补回或冲击效率下降", "sizing": "严格滑点上限"},
+      "data_requirements": ["ORDER_BOOK", "TRADES"], "target_regimes": ["LIQUIDITY_VACUUM"], "principal_risks": ["极端滑点", "假撤单"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-funding-rate-contrarian", "version": "1.0.0", "title": "资金费率拥挤反向", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "DERIVATIVES", "hypothesis": "极端资金费率可能表示单边杠杆拥挤并提高反转风险。",
+      "rules": {"entry": "资金费率极端且价格动量衰减", "exit": "资金费率正常化或价格失效", "sizing": "拥挤度与波动率约束"},
+      "data_requirements": ["FUNDING", "OHLCV"], "target_regimes": ["CROWDED"], "principal_risks": ["拥挤持续", "跨平台差异"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-open-interest-confirmation", "version": "1.0.0", "title": "持仓量确认趋势", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "DERIVATIVES", "hypothesis": "价格与未平仓量同步扩张可能代表新杠杆资金推动趋势。",
+      "rules": {"entry": "价格突破且OI同步增加", "exit": "OI下降或价格结构失效", "sizing": "OI变化质量映射"},
+      "data_requirements": ["OPEN_INTEREST", "OHLCV"], "target_regimes": ["LEVERAGED_TREND"], "principal_risks": ["OI方向不明", "挤仓反转"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-basis-convergence", "version": "1.0.0", "title": "期现基差收敛", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "DERIVATIVES", "hypothesis": "异常期现基差在交割、资金成本或套利约束变化后可能收敛。",
+      "rules": {"entry": "标准化基差偏离并满足可交易条件", "exit": "基差回归或期限到达", "sizing": "中性双腿风险预算"},
+      "data_requirements": ["SPOT_PRICE", "FUTURES_PRICE", "FUNDING"], "target_regimes": ["BASIS_DISLOCATION"], "principal_risks": ["双腿执行", "交易所风险"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-liquidation-exhaustion", "version": "1.0.0", "title": "强平耗竭反转", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "DERIVATIVES", "hypothesis": "集中强平造成的被迫成交在耗竭后可能出现价格修复。",
+      "rules": {"entry": "强平峰值后冲击效率下降", "exit": "修复目标或极值再破", "sizing": "尾部风险折扣"},
+      "data_requirements": ["LIQUIDATIONS", "TRADES", "ORDER_BOOK"], "target_regimes": ["LIQUIDATION_CASCADE"], "principal_risks": ["级联未结束", "数据不完整"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-short-squeeze-momentum", "version": "1.0.0", "title": "空头挤压动量", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "DERIVATIVES", "hypothesis": "高空头拥挤、上破与强平流结合可能形成自强化上涨。",
+      "rules": {"entry": "负资金费率或空头拥挤下向上突破", "exit": "强平流衰减或移动止损", "sizing": "挤压证据分层"},
+      "data_requirements": ["FUNDING", "OPEN_INTEREST", "LIQUIDATIONS", "OHLCV"], "target_regimes": ["SHORT_SQUEEZE"], "principal_risks": ["拥挤估计错误", "追高"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-pyramiding-position", "version": "1.0.0", "title": "试仓与正金字塔加仓", "status": "RESEARCH_DEFINITION", "implementation_status": "PARTIAL_REFERENCE_EXISTS",
+      "family": "POSITION_MANAGEMENT", "hypothesis": "先小仓验证并只向盈利方向递减加仓可扩大正确判断收益并限制初始错误。",
+      "rules": {"entry": "外部方向模型给出试仓", "exit": "保护止损或证据恶化", "sizing": "1R和2R递减加仓"},
+      "data_requirements": ["SIGNAL", "OHLCV"], "target_regimes": ["TREND"], "principal_risks": ["加仓后反转", "相关风险累积"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-volatility-targeting", "version": "1.0.0", "title": "波动率目标仓位", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "RISK_ALLOCATION", "hypothesis": "按预期波动缩放敞口可减少不同状态下风险预算漂移。",
+      "rules": {"entry": "不产生方向，仅缩放外部信号", "exit": "风险预算归零", "sizing": "目标波动率除以预测波动率"},
+      "data_requirements": ["OHLCV", "SIGNAL"], "target_regimes": ["ALL"], "principal_risks": ["波动率低估", "杠杆顺周期"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-multi-timeframe-router", "version": "1.0.0", "title": "多周期状态路由", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "REGIME_ROUTER", "hypothesis": "高周期状态决定方向许可，低周期证据决定执行时点，可减少周期冲突。",
+      "rules": {"entry": "月周日状态过滤后使用4h或15m触发", "exit": "任一关键周期状态失效", "sizing": "周期一致度映射"},
+      "data_requirements": ["MULTI_TIMEFRAME_FEATURES"], "target_regimes": ["ALL"], "principal_risks": ["信号稀疏", "周期泄漏"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-diverse-ensemble", "version": "1.0.0", "title": "异质策略集成", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "ENSEMBLE", "hypothesis": "低相关策略的受约束组合可能比单一策略更稳定。",
+      "rules": {"entry": "多个异质成员投票或分配目标仓位", "exit": "组合置信度下降", "sizing": "相关性和风险贡献约束"},
+      "data_requirements": ["MEMBER_SIGNALS", "MEMBER_EQUITY"], "target_regimes": ["ALL"], "principal_risks": ["伪多样性", "共同失效"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-cross-sectional-momentum", "version": "1.0.0", "title": "横截面相对强弱", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "CROSS_ASSET", "hypothesis": "同一市场中的相对强弱排序在部分周期具有延续性。",
+      "rules": {"entry": "做多强势组并研究性做空弱势组", "exit": "定期再平衡或排名反转", "sizing": "等风险与流动性上限"},
+      "data_requirements": ["MULTI_ASSET_OHLCV"], "target_regimes": ["DISPERSION"], "principal_risks": ["相关性跃迁", "换手成本"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    },
+    {
+      "strategy_id": "base-statistical-pairs", "version": "1.0.0", "title": "统计配对价差", "status": "RESEARCH_DEFINITION", "implementation_status": "DEFINITION_ONLY",
+      "family": "CROSS_ASSET", "hypothesis": "具有稳定经济或统计关系的资产价差在偏离后可能回归。",
+      "rules": {"entry": "通过样本外验证的价差Z分数偏离", "exit": "价差回归或关系破裂", "sizing": "对冲比率与尾部风险约束"},
+      "data_requirements": ["SYNCHRONIZED_MULTI_ASSET_PRICES"], "target_regimes": ["RELATIVE_VALUE"], "principal_risks": ["协整破裂", "数据挖掘偏差"],
+      "execution_mode": "PAPER_ONLY", "automatic_promotion": false, "order_permission": false
+    }
+  ]
+}

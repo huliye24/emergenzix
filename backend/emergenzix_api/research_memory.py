@@ -211,6 +211,9 @@ class ResearchMemory:
         payload = json.loads(source.read_text(encoding="utf-8"))
         if not isinstance(payload, dict):
             raise ResearchMemoryError("strategy file must contain one JSON object")
+        return self._register_strategy_payload(payload)
+
+    def _register_strategy_payload(self, payload: dict[str, Any]) -> dict[str, Any]:
         for field in ("strategy_id", "version", "title", "status", "hypothesis", "rules"):
             if not payload.get(field):
                 raise ResearchMemoryError(f"strategy file is missing {field}")
@@ -244,6 +247,45 @@ class ResearchMemory:
                 ),
             )
         return self.get_strategy(strategy_id, version)
+
+    def register_strategy_catalog(self, source: Path) -> dict[str, Any]:
+        """Validate and idempotently register a bounded base-strategy catalog."""
+        self.initialize()
+        payload = json.loads(source.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or not isinstance(payload.get("strategies"), list):
+            raise ResearchMemoryError("strategy catalog must contain a strategies list")
+        strategies = payload["strategies"]
+        if len(strategies) != 30:
+            raise ResearchMemoryError("base strategy catalog v1 must contain exactly 30 strategies")
+        ids: set[str] = set()
+        registered = []
+        for strategy in strategies:
+            if not isinstance(strategy, dict):
+                raise ResearchMemoryError("every catalog strategy must be a JSON object")
+            strategy_id = str(strategy.get("strategy_id", ""))
+            if strategy_id in ids:
+                raise ResearchMemoryError(f"duplicate catalog strategy_id: {strategy_id}")
+            ids.add(strategy_id)
+            if strategy.get("execution_mode") != "PAPER_ONLY":
+                raise ResearchMemoryError(f"{strategy_id} must be PAPER_ONLY")
+            if strategy.get("automatic_promotion") is not False:
+                raise ResearchMemoryError(f"{strategy_id} must disable automatic promotion")
+            if strategy.get("order_permission") is not False:
+                raise ResearchMemoryError(f"{strategy_id} must disable order permission")
+            if strategy.get("implementation_status") not in {
+                "DEFINITION_ONLY", "PARTIAL_REFERENCE_EXISTS"
+            }:
+                raise ResearchMemoryError(f"{strategy_id} has invalid implementation status")
+            registered.append(self._register_strategy_payload(strategy))
+        return {
+            "catalog_id": payload.get("catalog_id"),
+            "catalog_version": payload.get("version"),
+            "strategy_count": len(registered),
+            "registered": registered,
+            "executable_count": 0,
+            "automatic_promotion": False,
+            "order_permission": False,
+        }
 
     def get_strategy(self, strategy_id: str, version: str) -> dict[str, Any]:
         with self._connection() as connection:
