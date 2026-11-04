@@ -15,6 +15,15 @@ class ResearchMemoryError(ValueError):
     """Raised when immutable research evidence is missing or inconsistent."""
 
 
+POPULATION_STAGE_TRANSITIONS = {
+    "EXPLORER": {"CHALLENGER", "RETIRED"},
+    "CHALLENGER": {"CHAMPION", "RETIRED"},
+    "CHAMPION": {"CHALLENGER", "RETIRED"},
+    "RETIRED": set(),
+}
+EVALUATION_OUTCOMES = {"SUCCESS", "FAILURE", "INCONCLUSIVE"}
+
+
 def _canonical(value: Any) -> str:
     try:
         return json.dumps(
@@ -103,6 +112,51 @@ class ResearchMemory:
                         (strategy_id IS NOT NULL AND strategy_version IS NOT NULL AND strategy_sha256 IS NOT NULL)
                     )
                 );
+                CREATE TABLE IF NOT EXISTS population_members (
+                    member_id TEXT PRIMARY KEY,
+                    population_id TEXT NOT NULL,
+                    generation INTEGER NOT NULL CHECK(generation >= 0),
+                    strategy_id TEXT NOT NULL,
+                    strategy_version TEXT NOT NULL,
+                    strategy_sha256 TEXT NOT NULL CHECK(length(strategy_sha256) = 64),
+                    parent_member_ids_json TEXT NOT NULL,
+                    random_seed INTEGER NOT NULL,
+                    genome_json TEXT NOT NULL,
+                    action_space_json TEXT NOT NULL,
+                    mutation_json TEXT NOT NULL,
+                    target_regimes_json TEXT NOT NULL,
+                    created_by TEXT NOT NULL,
+                    request_sha256 TEXT NOT NULL CHECK(length(request_sha256) = 64),
+                    record_sha256 TEXT NOT NULL CHECK(length(record_sha256) = 64),
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY(strategy_id, strategy_version)
+                        REFERENCES strategy_versions(strategy_id, version)
+                );
+                CREATE TABLE IF NOT EXISTS population_evaluations (
+                    evaluation_id TEXT PRIMARY KEY,
+                    member_id TEXT NOT NULL REFERENCES population_members(member_id),
+                    run_id TEXT NOT NULL UNIQUE REFERENCES simulation_runs(run_id),
+                    training_window_json TEXT NOT NULL,
+                    oos_results_json TEXT NOT NULL,
+                    novelty_metrics_json TEXT NOT NULL,
+                    risk_metrics_json TEXT NOT NULL,
+                    outcome TEXT NOT NULL CHECK(outcome IN ('SUCCESS', 'FAILURE', 'INCONCLUSIVE')),
+                    notes TEXT NOT NULL,
+                    request_sha256 TEXT NOT NULL CHECK(length(request_sha256) = 64),
+                    record_sha256 TEXT NOT NULL CHECK(length(record_sha256) = 64),
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS population_stage_events (
+                    event_id TEXT PRIMARY KEY,
+                    member_id TEXT NOT NULL REFERENCES population_members(member_id),
+                    evaluation_id TEXT REFERENCES population_evaluations(evaluation_id),
+                    from_stage TEXT,
+                    to_stage TEXT NOT NULL,
+                    rationale TEXT NOT NULL,
+                    recorded_by TEXT NOT NULL,
+                    record_sha256 TEXT NOT NULL CHECK(length(record_sha256) = 64),
+                    created_at TEXT NOT NULL
+                );
                 CREATE TRIGGER IF NOT EXISTS strategy_versions_no_update
                 BEFORE UPDATE ON strategy_versions BEGIN
                     SELECT RAISE(ABORT, 'strategy versions are immutable');
@@ -118,6 +172,30 @@ class ResearchMemory:
                 CREATE TRIGGER IF NOT EXISTS simulation_runs_no_delete
                 BEFORE DELETE ON simulation_runs BEGIN
                     SELECT RAISE(ABORT, 'simulation runs are immutable');
+                END;
+                CREATE TRIGGER IF NOT EXISTS population_members_no_update
+                BEFORE UPDATE ON population_members BEGIN
+                    SELECT RAISE(ABORT, 'population members are immutable');
+                END;
+                CREATE TRIGGER IF NOT EXISTS population_members_no_delete
+                BEFORE DELETE ON population_members BEGIN
+                    SELECT RAISE(ABORT, 'population members are immutable');
+                END;
+                CREATE TRIGGER IF NOT EXISTS population_evaluations_no_update
+                BEFORE UPDATE ON population_evaluations BEGIN
+                    SELECT RAISE(ABORT, 'population evaluations are immutable');
+                END;
+                CREATE TRIGGER IF NOT EXISTS population_evaluations_no_delete
+                BEFORE DELETE ON population_evaluations BEGIN
+                    SELECT RAISE(ABORT, 'population evaluations are immutable');
+                END;
+                CREATE TRIGGER IF NOT EXISTS population_stage_events_no_update
+                BEFORE UPDATE ON population_stage_events BEGIN
+                    SELECT RAISE(ABORT, 'population stage events are immutable');
+                END;
+                CREATE TRIGGER IF NOT EXISTS population_stage_events_no_delete
+                BEFORE DELETE ON population_stage_events BEGIN
+                    SELECT RAISE(ABORT, 'population stage events are immutable');
                 END;
                 """
             )
@@ -205,6 +283,8 @@ class ResearchMemory:
     ) -> dict[str, Any]:
         self.initialize()
         run_id = _safe_id(run_id, "run_id")
+        initial_cash = None if initial_cash is None else float(initial_cash)
+        random_seed = None if random_seed is None else int(random_seed)
         if (strategy_id is None) != (strategy_version is None):
             raise ResearchMemoryError("strategy_id and strategy_version must be provided together")
         strategy_sha = None
@@ -302,6 +382,311 @@ class ResearchMemory:
             )]
         return [self.get_simulation(run_id) for run_id in ids]
 
+    def register_population_member(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Register one immutable strategy genome and its ancestry."""
+
+        self.initialize()
+        member_id = _safe_id(str(payload.get("member_id", "")), "member_id")
+        population_id = _safe_id(
+            str(payload.get("population_id", "")), "population_id"
+        )
+        strategy_id = str(payload.get("strategy_id", ""))
+        strategy_version = str(payload.get("strategy_version", ""))
+        strategy = self.get_strategy(strategy_id, strategy_version)
+        parent_ids = payload.get("parent_member_ids")
+        if not isinstance(parent_ids, list) or len(parent_ids) != len(set(parent_ids)):
+            raise ResearchMemoryError("parent_member_ids must be a unique JSON list")
+        if member_id in parent_ids:
+            raise ResearchMemoryError("a population member cannot be its own parent")
+        generation = payload.get("generation")
+        if not isinstance(generation, int) or generation < 0:
+            raise ResearchMemoryError("generation must be a non-negative integer")
+        with self._connection() as connection:
+            parents = []
+            for parent_id in parent_ids:
+                parent = connection.execute(
+                    "SELECT * FROM population_members WHERE member_id=?", (parent_id,)
+                ).fetchone()
+                if parent is None:
+                    raise ResearchMemoryError(f"parent member is not registered: {parent_id}")
+                if parent["population_id"] != population_id:
+                    raise ResearchMemoryError("parents must belong to the same population")
+                parents.append(parent)
+        if not parents and generation != 0:
+            raise ResearchMemoryError("a root member must be generation zero")
+        if parents and generation != max(parent["generation"] for parent in parents) + 1:
+            raise ResearchMemoryError("child generation must be one greater than its parents")
+        for field in ("genome", "action_space", "mutation", "target_regimes"):
+            if not isinstance(payload.get(field), dict):
+                raise ResearchMemoryError(f"{field} must be a JSON object")
+        request = {
+            "member_id": member_id,
+            "population_id": population_id,
+            "generation": generation,
+            "strategy_id": strategy_id,
+            "strategy_version": strategy_version,
+            "strategy_sha256": strategy["content_sha256"],
+            "parent_member_ids": parent_ids,
+            "random_seed": int(payload["random_seed"]),
+            "genome": payload["genome"],
+            "action_space": payload["action_space"],
+            "mutation": payload["mutation"],
+            "target_regimes": payload["target_regimes"],
+            "created_by": str(payload["created_by"]),
+        }
+        request_sha = _sha256_bytes(_canonical(request).encode("utf-8"))
+        with self._connection() as connection:
+            existing = connection.execute(
+                "SELECT * FROM population_members WHERE member_id=?", (member_id,)
+            ).fetchone()
+            if existing is not None:
+                if existing["request_sha256"] != request_sha:
+                    raise ResearchMemoryError("member_id already identifies another genome")
+                return self.get_population_member(member_id)
+            created_at = _now()
+            record = {**request, "request_sha256": request_sha, "created_at": created_at}
+            record_sha = _sha256_bytes(_canonical(record).encode("utf-8"))
+            connection.execute(
+                """INSERT INTO population_members
+                   (member_id, population_id, generation, strategy_id, strategy_version,
+                    strategy_sha256, parent_member_ids_json, random_seed, genome_json,
+                    action_space_json, mutation_json, target_regimes_json, created_by,
+                    request_sha256, record_sha256, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    member_id, population_id, generation, strategy_id, strategy_version,
+                    strategy["content_sha256"], _canonical(parent_ids), payload["random_seed"],
+                    _canonical(payload["genome"]), _canonical(payload["action_space"]),
+                    _canonical(payload["mutation"]), _canonical(payload["target_regimes"]),
+                    payload["created_by"], request_sha, record_sha, created_at,
+                ),
+            )
+            self._insert_population_stage_event(
+                connection,
+                member_id=member_id,
+                evaluation_id=None,
+                from_stage=None,
+                to_stage="EXPLORER",
+                rationale="Immutable population member registered.",
+                recorded_by=str(payload["created_by"]),
+                created_at=created_at,
+            )
+        return self.get_population_member(member_id)
+
+    def get_population_member(self, member_id: str) -> dict[str, Any]:
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM population_members WHERE member_id=?", (member_id,)
+            ).fetchone()
+            if row is None:
+                raise ResearchMemoryError("population member is not registered")
+            stage = connection.execute(
+                """SELECT to_stage FROM population_stage_events
+                   WHERE member_id=? ORDER BY rowid DESC LIMIT 1""",
+                (member_id,),
+            ).fetchone()
+        result = dict(row)
+        for field in (
+            "parent_member_ids_json", "genome_json", "action_space_json",
+            "mutation_json", "target_regimes_json",
+        ):
+            result[field.removesuffix("_json")] = json.loads(result.pop(field))
+        result.update(
+            {
+                "current_stage": stage["to_stage"],
+                "automatic_promotion": False,
+                "order_permission": False,
+            }
+        )
+        return result
+
+    def list_population_members(self) -> list[dict[str, Any]]:
+        self.initialize()
+        with self._connection() as connection:
+            ids = [
+                row["member_id"]
+                for row in connection.execute(
+                    """SELECT member_id FROM population_members
+                       ORDER BY population_id, generation, created_at, member_id"""
+                )
+            ]
+        return [self.get_population_member(member_id) for member_id in ids]
+
+    def record_population_evaluation(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Attach one successful, failed, or inconclusive run to a member."""
+
+        self.initialize()
+        evaluation_id = _safe_id(
+            str(payload.get("evaluation_id", "")), "evaluation_id"
+        )
+        member = self.get_population_member(str(payload.get("member_id", "")))
+        run = self.get_simulation(str(payload.get("run_id", "")))
+        if (
+            run["strategy_id"] != member["strategy_id"]
+            or run["strategy_version"] != member["strategy_version"]
+            or run["strategy_sha256"] != member["strategy_sha256"]
+        ):
+            raise ResearchMemoryError(
+                "evaluation run must pin the member's exact strategy version"
+            )
+        outcome = str(payload.get("outcome", ""))
+        if outcome not in EVALUATION_OUTCOMES:
+            raise ResearchMemoryError("invalid population evaluation outcome")
+        for field in (
+            "training_window", "oos_results", "novelty_metrics", "risk_metrics"
+        ):
+            if not isinstance(payload.get(field), dict):
+                raise ResearchMemoryError(f"{field} must be a JSON object")
+        request = {
+            "evaluation_id": evaluation_id,
+            "member_id": member["member_id"],
+            "run_id": run["run_id"],
+            "training_window": payload["training_window"],
+            "oos_results": payload["oos_results"],
+            "novelty_metrics": payload["novelty_metrics"],
+            "risk_metrics": payload["risk_metrics"],
+            "outcome": outcome,
+            "notes": str(payload.get("notes", "")),
+        }
+        request_sha = _sha256_bytes(_canonical(request).encode("utf-8"))
+        with self._connection() as connection:
+            existing = connection.execute(
+                "SELECT * FROM population_evaluations WHERE evaluation_id=?",
+                (evaluation_id,),
+            ).fetchone()
+            if existing is not None:
+                if existing["request_sha256"] != request_sha:
+                    raise ResearchMemoryError(
+                        "evaluation_id already identifies different evidence"
+                    )
+                return self.get_population_evaluation(evaluation_id)
+            created_at = _now()
+            record = {**request, "request_sha256": request_sha, "created_at": created_at}
+            record_sha = _sha256_bytes(_canonical(record).encode("utf-8"))
+            connection.execute(
+                """INSERT INTO population_evaluations
+                   (evaluation_id, member_id, run_id, training_window_json,
+                    oos_results_json, novelty_metrics_json, risk_metrics_json,
+                    outcome, notes, request_sha256, record_sha256, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    evaluation_id, member["member_id"], run["run_id"],
+                    _canonical(payload["training_window"]),
+                    _canonical(payload["oos_results"]),
+                    _canonical(payload["novelty_metrics"]),
+                    _canonical(payload["risk_metrics"]), outcome,
+                    payload.get("notes", ""), request_sha, record_sha, created_at,
+                ),
+            )
+        return self.get_population_evaluation(evaluation_id)
+
+    def get_population_evaluation(self, evaluation_id: str) -> dict[str, Any]:
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM population_evaluations WHERE evaluation_id=?",
+                (evaluation_id,),
+            ).fetchone()
+        if row is None:
+            raise ResearchMemoryError("population evaluation is not recorded")
+        result = dict(row)
+        for field in (
+            "training_window_json", "oos_results_json", "novelty_metrics_json",
+            "risk_metrics_json",
+        ):
+            result[field.removesuffix("_json")] = json.loads(result.pop(field))
+        result.update({"automatic_promotion": False, "order_permission": False})
+        return result
+
+    def transition_population_member(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Append one evidence-gated promotion, demotion, or retirement event."""
+
+        member = self.get_population_member(str(payload.get("member_id", "")))
+        from_stage = member["current_stage"]
+        to_stage = str(payload.get("to_stage", ""))
+        if to_stage not in POPULATION_STAGE_TRANSITIONS[from_stage]:
+            raise ResearchMemoryError(
+                f"invalid population stage transition: {from_stage} -> {to_stage}"
+            )
+        evaluation_id = payload.get("evaluation_id")
+        is_promotion = (from_stage, to_stage) in {
+            ("EXPLORER", "CHALLENGER"),
+            ("CHALLENGER", "CHAMPION"),
+        }
+        is_demotion = (from_stage, to_stage) == ("CHAMPION", "CHALLENGER")
+        if is_promotion:
+            if not evaluation_id:
+                raise ResearchMemoryError("promotion requires successful evaluation evidence")
+            evaluation = self.get_population_evaluation(str(evaluation_id))
+            if evaluation["member_id"] != member["member_id"]:
+                raise ResearchMemoryError("stage evidence belongs to another member")
+            if evaluation["outcome"] != "SUCCESS":
+                raise ResearchMemoryError("promotion evidence must have SUCCESS outcome")
+        elif is_demotion:
+            if not evaluation_id:
+                raise ResearchMemoryError("demotion requires weakening evaluation evidence")
+            evaluation = self.get_population_evaluation(str(evaluation_id))
+            if evaluation["member_id"] != member["member_id"]:
+                raise ResearchMemoryError("stage evidence belongs to another member")
+            if evaluation["outcome"] == "SUCCESS":
+                raise ResearchMemoryError(
+                    "demotion evidence must be FAILURE or INCONCLUSIVE"
+                )
+        elif evaluation_id is not None:
+            evaluation = self.get_population_evaluation(str(evaluation_id))
+            if evaluation["member_id"] != member["member_id"]:
+                raise ResearchMemoryError("stage evidence belongs to another member")
+        created_at = _now()
+        with self._connection() as connection:
+            event = self._insert_population_stage_event(
+                connection,
+                member_id=member["member_id"],
+                evaluation_id=evaluation_id,
+                from_stage=from_stage,
+                to_stage=to_stage,
+                rationale=str(payload["rationale"]),
+                recorded_by=str(payload["recorded_by"]),
+                created_at=created_at,
+            )
+        return {
+            **event,
+            "automatic_promotion": False,
+            "order_permission": False,
+        }
+
+    @staticmethod
+    def _insert_population_stage_event(
+        connection: sqlite3.Connection,
+        *,
+        member_id: str,
+        evaluation_id: str | None,
+        from_stage: str | None,
+        to_stage: str,
+        rationale: str,
+        recorded_by: str,
+        created_at: str,
+    ) -> dict[str, Any]:
+        record = {
+            "member_id": member_id,
+            "evaluation_id": evaluation_id,
+            "from_stage": from_stage,
+            "to_stage": to_stage,
+            "rationale": rationale,
+            "recorded_by": recorded_by,
+            "created_at": created_at,
+        }
+        event_id = _sha256_bytes(_canonical(record).encode("utf-8"))
+        connection.execute(
+            """INSERT INTO population_stage_events
+               (event_id, member_id, evaluation_id, from_stage, to_stage,
+                rationale, recorded_by, record_sha256, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                event_id, member_id, evaluation_id, from_stage, to_stage,
+                rationale, recorded_by, event_id, created_at,
+            ),
+        )
+        return {"event_id": event_id, **record, "record_sha256": event_id}
+
     def verify(self) -> dict[str, Any]:
         failures: list[str] = []
         for strategy in self.list_strategies():
@@ -335,6 +720,67 @@ class ResearchMemory:
                 path = Path(artifact["path"])
                 if not path.is_file() or _sha256_file(path) != artifact["sha256"]:
                     failures.append(f"artifact:{run['run_id']}:{path}")
+        for member in self.list_population_members():
+            request = {
+                key: member[key]
+                for key in (
+                    "member_id", "population_id", "generation", "strategy_id",
+                    "strategy_version", "strategy_sha256", "parent_member_ids",
+                    "random_seed", "genome", "action_space", "mutation",
+                    "target_regimes", "created_by",
+                )
+            }
+            request_sha = _sha256_bytes(_canonical(request).encode("utf-8"))
+            record = {
+                **request,
+                "request_sha256": member["request_sha256"],
+                "created_at": member["created_at"],
+            }
+            record_sha = _sha256_bytes(_canonical(record).encode("utf-8"))
+            if request_sha != member["request_sha256"] or record_sha != member["record_sha256"]:
+                failures.append(f"population-member:{member['member_id']}")
+        with self._connection() as connection:
+            evaluation_ids = [
+                row["evaluation_id"]
+                for row in connection.execute(
+                    "SELECT evaluation_id FROM population_evaluations ORDER BY rowid"
+                )
+            ]
+            stage_events = connection.execute(
+                "SELECT * FROM population_stage_events ORDER BY rowid"
+            ).fetchall()
+        for evaluation_id in evaluation_ids:
+            evaluation = self.get_population_evaluation(evaluation_id)
+            request = {
+                key: evaluation[key]
+                for key in (
+                    "evaluation_id", "member_id", "run_id", "training_window",
+                    "oos_results", "novelty_metrics", "risk_metrics", "outcome", "notes",
+                )
+            }
+            request_sha = _sha256_bytes(_canonical(request).encode("utf-8"))
+            record = {
+                **request,
+                "request_sha256": evaluation["request_sha256"],
+                "created_at": evaluation["created_at"],
+            }
+            record_sha = _sha256_bytes(_canonical(record).encode("utf-8"))
+            if (
+                request_sha != evaluation["request_sha256"]
+                or record_sha != evaluation["record_sha256"]
+            ):
+                failures.append(f"population-evaluation:{evaluation_id}")
+        for row in stage_events:
+            record = {
+                key: row[key]
+                for key in (
+                    "member_id", "evaluation_id", "from_stage", "to_stage",
+                    "rationale", "recorded_by", "created_at",
+                )
+            }
+            event_sha = _sha256_bytes(_canonical(record).encode("utf-8"))
+            if event_sha != row["event_id"] or event_sha != row["record_sha256"]:
+                failures.append(f"population-stage-event:{row['event_id']}")
         return {"ok": not failures, "failures": failures}
 
     @staticmethod

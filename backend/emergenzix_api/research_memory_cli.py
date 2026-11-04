@@ -42,6 +42,13 @@ def main() -> int:
     record.add_argument("--random-seed", type=int)
     record.add_argument("--initial-cash", type=float)
     subparsers.add_parser("list-simulations")
+    register_member = subparsers.add_parser("register-member")
+    register_member.add_argument("--file", type=Path, required=True)
+    subparsers.add_parser("list-members")
+    record_evaluation = subparsers.add_parser("record-evaluation")
+    record_evaluation.add_argument("--file", type=Path, required=True)
+    transition_member = subparsers.add_parser("transition-member")
+    transition_member.add_argument("--file", type=Path, required=True)
     subparsers.add_parser("verify")
     args = parser.parse_args()
     memory = ResearchMemory(args.root)
@@ -63,6 +70,14 @@ def main() -> int:
         )
     elif args.command == "list-simulations":
         result = memory.list_simulations()
+    elif args.command == "register-member":
+        result = memory.register_population_member(_json_file(args.file))
+    elif args.command == "list-members":
+        result = memory.list_population_members()
+    elif args.command == "record-evaluation":
+        result = memory.record_population_evaluation(_json_file(args.file))
+    elif args.command == "transition-member":
+        result = memory.transition_population_member(_json_file(args.file))
     else:
         result = memory.verify()
     print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))

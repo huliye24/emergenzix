@@ -89,3 +89,129 @@ def test_run_id_rejects_different_evidence(tmp_path):
     artifact.write_text("second", encoding="utf-8")
     with pytest.raises(ResearchMemoryError, match="different simulation evidence"):
         memory.record_simulation(**kwargs)
+
+
+def _member(member_id="root-1", *, parents=None, generation=0):
+    return {
+        "member_id": member_id,
+        "population_id": "eami-core",
+        "generation": generation,
+        "strategy_id": "pyramid",
+        "strategy_version": "1.0.0",
+        "parent_member_ids": parents or [],
+        "random_seed": 20261104 + generation,
+        "genome": {"probe_fraction": 0.1, "atr_multiple": 2.0 + generation},
+        "action_space": {"target_position": [-1.0, 1.0]},
+        "mutation": {"operator": "ROOT" if generation == 0 else "GAUSSIAN"},
+        "target_regimes": {"allowed": ["TREND", "RANGE"]},
+        "created_by": "test",
+    }
+
+
+def _bound_run(memory, tmp_path, run_id):
+    artifact = tmp_path / f"{run_id}.json"
+    artifact.write_text('{"equity": 10020}', encoding="utf-8")
+    return memory.record_simulation(
+        run_id=run_id,
+        run_kind="PAPER_REPLAY",
+        engine="FinRL",
+        engine_version="test",
+        artifact_paths=[artifact],
+        parameters={"seed": 7},
+        metrics={"return": 0.002},
+        status="COMPLETED",
+        notes="population evidence",
+        strategy_id="pyramid",
+        strategy_version="1.0.0",
+        random_seed=7,
+        initial_cash=10000,
+    )
+
+
+def _evaluation(member_id, run_id, evaluation_id, outcome):
+    return {
+        "evaluation_id": evaluation_id,
+        "member_id": member_id,
+        "run_id": run_id,
+        "training_window": {"start": "2025-01-01", "end": "2025-06-30"},
+        "oos_results": {"return": 0.01},
+        "novelty_metrics": {"behavior_distance": 0.4},
+        "risk_metrics": {"max_drawdown": 0.03},
+        "outcome": outcome,
+        "notes": "retained regardless of outcome",
+    }
+
+
+def test_population_tracks_ancestry_failures_and_evidence_gated_promotion(tmp_path):
+    memory = ResearchMemory(tmp_path / "memory")
+    source = tmp_path / "strategy.json"
+    _strategy(source)
+    memory.register_strategy(source)
+    root = memory.register_population_member(_member())
+    assert root["current_stage"] == "EXPLORER"
+    assert root["automatic_promotion"] is False
+
+    _bound_run(memory, tmp_path, "failed-run")
+    failed = memory.record_population_evaluation(
+        _evaluation("root-1", "failed-run", "eval-failed", "FAILURE")
+    )
+    assert failed["outcome"] == "FAILURE"
+    with pytest.raises(ResearchMemoryError, match="SUCCESS"):
+        memory.transition_population_member(
+            {
+                "member_id": "root-1",
+                "to_stage": "CHALLENGER",
+                "evaluation_id": "eval-failed",
+                "rationale": "must not promote",
+                "recorded_by": "test",
+            }
+        )
+
+    _bound_run(memory, tmp_path, "success-run")
+    memory.record_population_evaluation(
+        _evaluation("root-1", "success-run", "eval-success", "SUCCESS")
+    )
+    event = memory.transition_population_member(
+        {
+            "member_id": "root-1",
+            "to_stage": "CHALLENGER",
+            "evaluation_id": "eval-success",
+            "rationale": "reviewed OOS evidence",
+            "recorded_by": "test",
+        }
+    )
+    assert event["from_stage"] == "EXPLORER"
+    assert memory.get_population_member("root-1")["current_stage"] == "CHALLENGER"
+
+    child = memory.register_population_member(
+        _member("child-1", parents=["root-1"], generation=1)
+    )
+    assert child["parent_member_ids"] == ["root-1"]
+    assert child["mutation"]["operator"] == "GAUSSIAN"
+    assert memory.verify() == {"ok": True, "failures": []}
+
+    with sqlite3.connect(memory.db_path) as connection, pytest.raises(
+        sqlite3.IntegrityError
+    ):
+        connection.execute(
+            "UPDATE population_members SET generation=99 WHERE member_id='child-1'"
+        )
+
+
+def test_population_rejects_unbound_simulation_evidence(tmp_path):
+    memory = ResearchMemory(tmp_path / "memory")
+    source = tmp_path / "strategy.json"
+    _strategy(source)
+    memory.register_strategy(source)
+    memory.register_population_member(_member())
+    artifact = tmp_path / "engine.json"
+    artifact.write_text("{}", encoding="utf-8")
+    memory.record_simulation(
+        run_id="engine-only", run_kind="ENGINE_VALIDATION", engine="FinRL",
+        engine_version="test", artifact_paths=[artifact], parameters={}, metrics={},
+        status="COMPLETED", notes="not a strategy evaluation",
+    )
+    with pytest.raises(ResearchMemoryError, match="exact strategy version"):
+        memory.record_population_evaluation(
+            _evaluation("root-1", "engine-only", "eval-invalid", "SUCCESS")
+        )
