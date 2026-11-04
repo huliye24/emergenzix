@@ -149,7 +149,7 @@ def run_paper_replay(
         decision_at = pd.Timestamp(item["decision_at"])
         if decision_at.tzinfo is None:
             raise ValueError("prediction timestamp must be timezone-aware")
-        execution_at = decision_at.tz_convert("UTC") + pd.Timedelta(hours=4)
+        execution_at = decision_at.tz_convert("UTC") + pd.Timedelta("4h")
         if execution_at not in candles.index:
             raise ValueError(f"missing execution candle at {execution_at.isoformat()}")
         candle = candles.loc[execution_at]
