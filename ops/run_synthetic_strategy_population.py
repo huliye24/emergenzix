@@ -16,11 +16,32 @@ from types import SimpleNamespace
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_ROOT / "backend"))
 
-from emergenzix_api.backtesting import (  # noqa: E402
-    run_donchian_breakout, run_sma_crossover, run_turtle_breakout,
-)
+from emergenzix_api.backtesting import run_sma_crossover, run_turtle_breakout  # noqa: E402
 from emergenzix_api.synthetic_market import PROFILES, generate_episode  # noqa: E402
 from emergenzix_api.eami_market_fluid_g1 import run_eami_market_fluid_g1  # noqa: E402
+from emergenzix_api.classic_strategy_baselines import (  # noqa: E402
+    run_bollinger_mean_reversion, run_macd_crossover,
+)
+from emergenzix_api.nemt_synthetic_v4 import run_nemt_v4_variant  # noqa: E402
+
+
+STRATEGY_IDS = (
+    "base-turtle-trend",
+    "base-dual-ma-trend",
+    "classic-macd-12-26-9",
+    "classic-bollinger-mean-reversion",
+    "nemt-v4a",
+    "nemt-v4b",
+    "nemt-v4c",
+    "nemt-v41",
+    "nemt-v42",
+    "nemt-v43",
+    "eami-market-fluid-adaptive-g1",
+    "eami-g1-range-shield",
+    "eami-g1-flow-persistence",
+    "eami-g1-regime-router",
+    "eami-g1-cost-aware",
+)
 
 
 def _writer(path: Path):
@@ -53,19 +74,32 @@ def _run(strategy_id, bars, warmup, initial_cash):
         return run_turtle_breakout(bars, entry_window=20, exit_window=10, atr_window=20, risk_fraction=0.01, max_units=4, **common)
     if strategy_id == "base-dual-ma-trend":
         return run_sma_crossover(bars, fast_window=20, slow_window=50, **common)
-    if strategy_id == "eami-market-fluid-adaptive-g1":
-        return run_eami_market_fluid_g1(bars, **common)
-    return run_donchian_breakout(bars, entry_window=20, exit_window=10, **common)
+    if strategy_id == "classic-macd-12-26-9":
+        return run_macd_crossover(bars, **common)
+    if strategy_id == "classic-bollinger-mean-reversion":
+        return run_bollinger_mean_reversion(bars, **common)
+    if strategy_id.startswith("nemt-"):
+        return run_nemt_v4_variant(bars, variant=strategy_id.removeprefix("nemt-"), **common)
+    variants = {
+        "eami-market-fluid-adaptive-g1": "root",
+        "eami-g1-range-shield": "range_shield",
+        "eami-g1-flow-persistence": "flow_persistence",
+        "eami-g1-regime-router": "regime_router",
+        "eami-g1-cost-aware": "cost_aware",
+    }
+    if strategy_id in variants:
+        return run_eami_market_fluid_g1(bars, variant=variants[strategy_id], **common)
+    raise ValueError(f"unknown strategy ID: {strategy_id}")
 
 
-def _aggregate(rows):
-    returns = [row["metrics"]["total_return_pct"] for row in rows]
-    drawdowns = [row["metrics"]["max_drawdown_pct"] for row in rows]
+def _aggregate(values):
+    returns = values["returns"]
+    drawdowns = values["drawdowns"]
     ordered = sorted(returns)
     return {
-        "episodes": len(rows),
+        "episodes": len(returns),
         "profitable_episodes": sum(value > 0 for value in returns),
-        "profitable_rate_pct": round(100 * sum(value > 0 for value in returns) / len(rows), 6),
+        "profitable_rate_pct": round(100 * sum(value > 0 for value in returns) / len(returns), 6),
         "mean_return_pct": round(statistics.fmean(returns), 6),
         "median_return_pct": round(statistics.median(returns), 6),
         "p05_return_pct": round(ordered[max(0, int(len(ordered) * 0.05) - 1)], 6),
@@ -81,17 +115,20 @@ def main() -> int:
     parser.add_argument("--episodes", type=int, default=1000)
     parser.add_argument("--seed-base", type=int, default=20261104)
     parser.add_argument("--initial-cash", type=float, default=10_000.0)
+    parser.add_argument("--warmup-bars", type=int, default=60)
     parser.add_argument("--dataset-output", type=Path, required=True)
     parser.add_argument("--results-output", type=Path, required=True)
     parser.add_argument("--summary-output", type=Path, required=True)
     args = parser.parse_args()
     if args.episodes < len(PROFILES):
         raise ValueError(f"episodes must be at least {len(PROFILES)}")
-    strategy_ids = (
-        "base-turtle-trend", "base-dual-ma-trend", "base-donchian-breakout",
-        "eami-market-fluid-adaptive-g1",
-    )
-    all_rows = {strategy_id: [] for strategy_id in strategy_ids}
+    if args.warmup_bars < 52:
+        raise ValueError("warmup-bars must be at least 52")
+    strategy_ids = STRATEGY_IDS
+    aggregates = {
+        strategy_id: {"returns": [], "drawdowns": []}
+        for strategy_id in strategy_ids
+    }
     profile_counts = {profile: 0 for profile in PROFILES}
     dataset_handles = _writer(args.dataset_output)
     result_handles = _writer(args.results_output)
@@ -99,7 +136,10 @@ def main() -> int:
         dataset_stream, result_stream = dataset_handles[2], result_handles[2]
         for episode_index in range(args.episodes):
             seed = args.seed_base + episode_index
-            episode = generate_episode(episode_index=episode_index, seed=seed)
+            episode = generate_episode(
+                episode_index=episode_index, seed=seed,
+                warmup_bars=args.warmup_bars,
+            )
             profile_counts[episode["profile"]] += 1
             dataset_stream.write(json.dumps(episode, separators=(",", ":")) + "\n")
             bars = _bars(episode)
@@ -111,7 +151,8 @@ def main() -> int:
                     "profile": episode["profile"], "episode_sha256": episode["episode_sha256"],
                     "strategy_id": strategy_id, "outcome": outcome, "metrics": metrics,
                 }
-                all_rows[strategy_id].append(row)
+                aggregates[strategy_id]["returns"].append(metrics["total_return_pct"])
+                aggregates[strategy_id]["drawdowns"].append(metrics["max_drawdown_pct"])
                 result_stream.write(json.dumps(row, separators=(",", ":")) + "\n")
     finally:
         for handles in (dataset_handles, result_handles):
@@ -124,9 +165,10 @@ def main() -> int:
         "mode": "BACKTEST_ONLY", "episodes": args.episodes,
         "seed_base": args.seed_base, "seed_end": args.seed_base + args.episodes - 1,
         "initial_cash": args.initial_cash, "timeframe": "4h",
-        "warmup_bars_per_episode": 60, "evaluation_bars_per_episode": 186,
+        "warmup_bars_per_episode": args.warmup_bars, "evaluation_bars_per_episode": 186,
         "profile_counts": profile_counts, "strategy_runs": args.episodes * len(strategy_ids),
-        "strategies": {strategy_id: _aggregate(rows) for strategy_id, rows in all_rows.items()},
+        "strategy_roster": list(strategy_ids),
+        "strategies": {strategy_id: _aggregate(aggregates[strategy_id]) for strategy_id in strategy_ids},
         "dataset_file": args.dataset_output.name, "dataset_sha256": _sha256(args.dataset_output),
         "results_file": args.results_output.name, "results_sha256": _sha256(args.results_output),
         "order_permission": False, "automatic_promotion": False,
