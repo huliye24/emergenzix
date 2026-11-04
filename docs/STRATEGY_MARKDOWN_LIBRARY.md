@@ -13,6 +13,8 @@
 - 策略发生实质变化时创建新版本，不能覆盖旧版本；
 - 文档和模型输出都不能授予订单权限。
 
+每份说明书还必须包含 [EAMI 策略认知与响应基因 v1](EAMI_STRATEGY_COGNITIVE_GENES_V1.md)，明确策略属于状态响应、路径跟随还是试仓—确认混合型，以及试仓、确认、加仓、冲突和退出规则。
+
 ## 当前覆盖
 
 生成器扫描：
@@ -49,4 +51,4 @@ PYTHONPATH=backend python -m emergenzix_api.strategy_markdown_export \
 - AWS GPU `moodify-gpu`：50 份 Markdown；
 - 两端均使用内容指纹快照目录和 `strategy_markdown` 当前指针；
 - 每次同步保留旧快照，不覆盖历史资产。
-- 本地、CPU 与 GPU 的 `manifest.json` SHA-256 均为 `f8d5ffa9c881f0755048c9a8e09b5582ad4aee7aa52576f789aea2419d035992`。
+- 本地、CPU 与 GPU 的 `manifest.json` SHA-256 均为 `221ba0fccee947d46c48830280ec3622d8f80b4298c7034cb8a4a3993721fda3`。

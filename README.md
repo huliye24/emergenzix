@@ -36,6 +36,7 @@ A research result must carry provenance and pass review before it informs a prod
 - Immutable EAMI model versions, experiment records, and append-only lifecycle events with content fingerprints; registry status never grants automatic promotion or order permission
 - Portable, append-only research memory for versioned strategy knowledge files and cross-engine simulation reports, with content hashes and cloud artifact verification
 - Deterministic one-strategy-one-Markdown library retaining exact machine definitions, provenance, limitations and SHA-256 manifests for local/cloud research-memory mirroring
+- Three explicit strategy cognitive genes (`STATE_RESPONSE`, `PATH_FOLLOWING`, and `PROBE_THEN_CONFIRM`) governing probes, confirmations, pyramiding conflicts and exits
 - Isolated, pinned FinRL GPU research image with an offline continuous-action environment and CUDA PPO smoke test; it has no broker credentials or order permission
 - Append-only EAMI strategy-population protocol for ancestry, random seeds, genomes, action spaces, mutations, regime targets, successful/failed evaluations, novelty, risk and reviewed lifecycle stages
 - Resumable Daily Evolution Loop that turns a bounded 60–120 minute research session into immutable parameter mutations, crossovers, defect repairs and exploratory child strategies before exiting

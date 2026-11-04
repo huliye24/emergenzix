@@ -27,6 +27,10 @@ def test_every_source_controlled_strategy_gets_one_deterministic_markdown(tmp_pa
         assert hashlib.sha256(content).hexdigest() == item["sha256"]
         text = content.decode("utf-8")
         assert "## 完整机器可读定义" in text
+        assert "## 认知与响应基因" in text
+        assert any(mode in text for mode in (
+            "STATE_RESPONSE", "PATH_FOLLOWING", "PROBE_THEN_CONFIRM"
+        ))
         assert "订单权限：禁止" in text
 
 
@@ -41,7 +45,9 @@ def test_complex_and_classic_strategy_documents_retain_exact_evidence(tmp_path):
     nemt = (output / "nemt-v4b__1.0.0.md").read_text(encoding="utf-8")
 
     assert "Donchian向上或向下突破" in turtle
+    assert "`PATH_FOLLOWING`" in turtle
     assert '"velocity": 0.28' in fluid
+    assert "`PROBE_THEN_CONFIRM`" in fluid
     assert "COMPOSITION" in fluid
     assert "atr_trailing" in nemt
 

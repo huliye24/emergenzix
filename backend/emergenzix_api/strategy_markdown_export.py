@@ -10,6 +10,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from .strategy_cognitive_genes import cognitive_profile
+
 
 class StrategyMarkdownError(ValueError):
     """Raised when a strategy cannot be documented without weakening safety."""
@@ -156,6 +158,11 @@ def render_strategy_markdown(records: list[dict[str, Any]]) -> str:
     risks = list(dict.fromkeys(map(str, risks)))
     inputs = list(dict.fromkeys(map(str, inputs)))
     regimes = list(dict.fromkeys(map(str, regimes)))
+    cognition = cognitive_profile(
+        strategy_id=primary["strategy_id"],
+        payloads=[item["payload"] for item in records],
+        evidence_inputs=inputs,
+    )
 
     lines = [
         f"# {primary['title']}",
@@ -179,6 +186,17 @@ def render_strategy_markdown(records: list[dict[str, Any]]) -> str:
     lines.append("")
     lines.extend(_list_section("适用市场状态", regimes))
     lines.extend(_list_section("数据与特征输入", inputs))
+    lines.extend([
+        "## 认知与响应基因", "",
+        f"- 认知类型：`{cognition['cognitive_mode']}`",
+        f"- 分类状态：`{cognition['classification_status']}`",
+        f"- 需要理解的市场证据：{', '.join(cognition['market_evidence'])}",
+        f"- 是否允许提前试仓：{'是' if cognition['early_probe_allowed'] else '否'}",
+        f"- 价格确认：{cognition['price_confirmation']}",
+        f"- 加仓触发：{cognition['pyramiding_trigger']}",
+        f"- 状态与价格冲突：{cognition['conflict_policy']}",
+        f"- 退出触发：{cognition['exit_trigger']}", "",
+    ])
     lines.extend(["## 规则、参数与计算", ""])
     for index, rule in enumerate(rules, start=1):
         lines.extend([f"### 来源定义 {index}", "", *_json_block(rule), ""])

@@ -14,6 +14,11 @@ from typing import Any
 
 from .research_memory import ResearchMemory, ResearchMemoryError
 from .strategy_breeding import BreedingError, breed_member_proposal
+from .strategy_cognitive_genes import (
+    GENE_VERSION,
+    cognitive_profile,
+    combine_cognitive_modes,
+)
 
 
 class DailyEvolutionError(ValueError):
@@ -182,12 +187,15 @@ def _strategy_payload(
     action_space: dict[str, Any], target_regimes: dict[str, Any],
 ) -> dict[str, Any]:
     parent_names = [item["strategy_id"] for item in parents]
+    cognitive_mode = combine_cognitive_modes(parent_definitions)
     return {
         "strategy_id": plan_item["child_strategy_id"],
         "version": plan_item["child_strategy_version"],
         "title": f"每日演化子代 {plan_item['ordinal']:02d} · {plan_item['mode']}",
         "status": "RESEARCH_CANDIDATE",
         "implementation_status": "GENERATED_DEFINITION_ONLY",
+        "cognitive_mode": cognitive_mode,
+        "cognitive_gene_version": GENE_VERSION,
         "hypothesis": (
             f"从父系 {', '.join(parent_names)} 通过 {plan_item['mode']} 产生的"
             "可验证候选；只有分层实验能够判断该变化是否有效。"
@@ -229,6 +237,11 @@ def _write_child_artifacts(
     json_bytes = (json.dumps(
         payload, ensure_ascii=False, indent=2, sort_keys=True
     ) + "\n").encode("utf-8")
+    cognition = cognitive_profile(
+        strategy_id=payload["strategy_id"],
+        payloads=[payload],
+        evidence_inputs=list(payload.get("data_requirements", [])),
+    )
     markdown = "\n".join([
         f"# {payload['title']}", "",
         "> 本策略由 EAMI Daily Evolution Loop 自动产生。精确定义保存在同目录 JSON；本文档不授予任何订单权限。", "",
@@ -239,6 +252,13 @@ def _write_child_artifacts(
         f"- 实现状态：{payload['implementation_status']}",
         f"- 内容 SHA-256：`{content_sha256}`",
         "- 自动晋级：禁止", "- 订单权限：禁止", "",
+        "## 认知与响应基因", "",
+        f"- 认知类型：`{cognition['cognitive_mode']}`",
+        f"- 是否允许提前试仓：{'是' if cognition['early_probe_allowed'] else '否'}",
+        f"- 价格确认：{cognition['price_confirmation']}",
+        f"- 加仓触发：{cognition['pyramiding_trigger']}",
+        f"- 状态与价格冲突：{cognition['conflict_policy']}",
+        f"- 退出触发：{cognition['exit_trigger']}", "",
         "## 假说", "", payload["hypothesis"], "",
         "## 完整机器可读定义", "", "```json",
         json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True),
