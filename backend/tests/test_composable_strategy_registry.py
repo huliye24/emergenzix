@@ -17,6 +17,12 @@ CATALOG = (
     / "strategy_catalog"
     / "eami_composable_strategy_genome_v1.json"
 )
+EXTENSION = (
+    Path(__file__).parents[2]
+    / "research"
+    / "strategy_catalog"
+    / "eami_composable_strategy_genome_institutional_v1_1.json"
+)
 
 
 def test_catalog_registers_immutable_components_and_compositions(tmp_path):
@@ -82,3 +88,28 @@ def test_catalog_registration_does_not_change_arena_evidence(tmp_path):
         "2bb3a5382c39ad97a57900640ac82df840131eefb1acf87b2a8c62255fe9349b"
     )
     assert summary["strategy_runs"] == 42
+
+
+def test_institutional_extension_adds_eami_and_research_definitions(tmp_path):
+    registry = ComposableStrategyRegistry(tmp_path / "memory")
+    registry.register_catalog(CATALOG)
+    result = registry.register_catalog(EXTENSION)
+
+    assert result["components"] == 9
+    assert result["compositions"] == 1
+    assert len(registry.list_components()) == 25
+    assert len(registry.list_compositions()) == 8
+    eami = registry.get_composition(
+        "composition-eami-market-fluid-adaptive-g1", "1.0.0"
+    )["payload"]
+    assert eami["components"]["market_state"]["component_id"] == (
+        "state-eami-market-fluid-g1"
+    )
+    definitions = [
+        item["payload"] for item in registry.list_components()
+        if item["payload"]["status"] == "RESEARCH_DEFINITION"
+    ]
+    assert len(definitions) == 5
+    assert all(item["implementation_ref"] == "RESEARCH_DEFINITION_ONLY" for item in definitions)
+    assert all(item["order_permission"] is False for item in definitions)
+    assert registry.verify() == {"ok": True, "failures": []}

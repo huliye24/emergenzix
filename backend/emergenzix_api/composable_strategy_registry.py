@@ -22,7 +22,9 @@ ROLE_TYPES = {
     "protective_exit": "PROTECTIVE_EXIT",
     "execution": "EXECUTION",
 }
-COMPONENT_TYPES = set(ROLE_TYPES.values())
+OPTIONAL_ROLE_TYPES = {"market_state": "MARKET_STATE"}
+ALL_ROLE_TYPES = {**ROLE_TYPES, **OPTIONAL_ROLE_TYPES}
+COMPONENT_TYPES = set(ALL_ROLE_TYPES.values())
 
 
 def _canonical(value: Any) -> str:
@@ -203,8 +205,14 @@ class ComposableStrategyRegistry:
         composition_id = _safe_id(str(payload["composition_id"]), "composition_id")
         version = _safe_id(str(payload["version"]), "version")
         refs = payload["components"]
-        if not isinstance(refs, dict) or set(refs) != set(ROLE_TYPES):
-            raise ComposableStrategyError("composition must fill every required role exactly once")
+        if (
+            not isinstance(refs, dict)
+            or not set(ROLE_TYPES).issubset(refs)
+            or not set(refs).issubset(ALL_ROLE_TYPES)
+        ):
+            raise ComposableStrategyError(
+                "composition must fill every required role and use only known optional roles"
+            )
         if payload["compatibility_status"] != "VERIFIED_CURRENT_BEHAVIOR":
             raise ComposableStrategyError("composition compatibility is not verified")
         if payload.get("automatic_promotion") is not False:
@@ -218,7 +226,7 @@ class ComposableStrategyRegistry:
                 str(reference.get("component_id", "")),
                 str(reference.get("version", "")),
             )
-            if component["component_type"] != ROLE_TYPES[role]:
+            if component["component_type"] != ALL_ROLE_TYPES[role]:
                 raise ComposableStrategyError(f"component type is incompatible with role {role}")
         canonical = _canonical(payload)
         content_sha = _sha(canonical)

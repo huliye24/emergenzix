@@ -1,0 +1,156 @@
+{
+  "catalog_id": "eami-composable-strategy-genome-institutional-extension",
+  "version": "1.1.0",
+  "requires_catalog": "eami-composable-strategy-genome@1.0.0",
+  "components": [
+    {
+      "component_id": "state-eami-market-fluid-g1",
+      "version": "1.0.0",
+      "component_type": "MARKET_STATE",
+      "title": "EAMI 市场流体状态观察器 G1",
+      "interface_version": "market-state/v1",
+      "implementation_ref": "emergenzix_api.eami_market_fluid_g1:_features",
+      "config": {
+        "features": ["velocity", "acceleration", "volume_force", "inertia", "irreversibility"],
+        "weights": {"velocity": 0.28, "acceleration": 0.20, "volume_force": 0.20, "inertia": 0.18, "irreversibility": 0.14},
+        "ohlcv_only_limit": true
+      },
+      "compatibility": {"bar_model": "completed_ohlcv", "markets": ["crypto_perpetual_like"]},
+      "status": "IMPLEMENTED_RESEARCH",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "entry-eami-fluid-score-g1",
+      "version": "1.0.0",
+      "component_type": "ENTRY_EXIT",
+      "title": "EAMI 流体评分方向与退出 G1",
+      "interface_version": "entry-exit/v1",
+      "implementation_ref": "emergenzix_api.eami_market_fluid_g1:_variant_target",
+      "config": {"variant": "root", "flat_threshold": 0.25, "confirmation_bars": 2},
+      "compatibility": {"bar_model": "completed_ohlcv_next_open", "directions": ["LONG", "SHORT"], "requires": ["state-eami-market-fluid-g1"]},
+      "status": "IMPLEMENTED_RESEARCH",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "sizing-eami-fluid-target-steps-g1",
+      "version": "1.0.0",
+      "component_type": "POSITION_SIZING",
+      "title": "EAMI 流体置信度分级目标仓位 G1",
+      "interface_version": "position-sizing/v1",
+      "implementation_ref": "emergenzix_api.eami_market_fluid_g1:_target",
+      "config": {"target_fractions": [0.10, 0.25, 0.50], "maximum_fraction": 0.50, "high_volatility_cap": 0.10},
+      "compatibility": {"position_unit": "equity_fraction", "directions": ["LONG", "SHORT"], "requires": ["fluid_score", "volatility"]},
+      "status": "IMPLEMENTED_RESEARCH",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "protect-eami-fluid-atr-trailing-g1",
+      "version": "1.0.0",
+      "component_type": "PROTECTIVE_EXIT",
+      "title": "EAMI 流体 ATR 非放宽移动止损 G1",
+      "interface_version": "protective-exit/v1",
+      "implementation_ref": "emergenzix_api.eami_market_fluid_g1:_stop_multiple",
+      "config": {"atr_multiple": 2.0, "non_widening": true},
+      "compatibility": {"directions": ["LONG", "SHORT"], "requires": ["ATR"]},
+      "status": "IMPLEMENTED_RESEARCH",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "entry-aqr-cross-sectional-value-definition",
+      "version": "1.0.0",
+      "component_type": "ENTRY_EXIT",
+      "title": "AQR 公开研究：跨资产价值排序原子",
+      "interface_version": "entry-exit/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "cross_sectional_value_ranking", "portfolio": "long_cheap_short_expensive", "parameters": "UNSPECIFIED_PUBLIC_RESEARCH"},
+      "compatibility": {"requires": ["multi_asset_universe", "asset_specific_value_measure"], "single_btc_compatible": false},
+      "research_sources": ["https://www.aqr.com/Insights/Research/Journal-Article/Value-and-Momentum-Everywhere"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "entry-aqr-cross-sectional-momentum-definition",
+      "version": "1.0.0",
+      "component_type": "ENTRY_EXIT",
+      "title": "AQR 公开研究：跨资产动量排序原子",
+      "interface_version": "entry-exit/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "cross_sectional_momentum_ranking", "portfolio": "long_winners_short_losers", "parameters": "UNSPECIFIED_PUBLIC_RESEARCH"},
+      "compatibility": {"requires": ["multi_asset_universe", "comparable_return_history"], "single_btc_compatible": false},
+      "research_sources": ["https://www.aqr.com/Insights/Research/Journal-Article/Value-and-Momentum-Everywhere"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "entry-aqr-quality-minus-junk-definition",
+      "version": "1.0.0",
+      "component_type": "ENTRY_EXIT",
+      "title": "AQR 公开研究：Quality Minus Junk 原子",
+      "interface_version": "entry-exit/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"quality_dimensions": ["profitability", "growth", "safety", "payout"], "portfolio": "long_quality_short_junk", "parameters": "UNSPECIFIED_PUBLIC_RESEARCH"},
+      "compatibility": {"requires": ["equity_fundamentals", "cross_sectional_universe"], "crypto_compatible": false},
+      "research_sources": ["https://www.aqr.com/insights/research/working-paper/quality-minus-junk"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "entry-man-ahl-multispeed-trend-definition",
+      "version": "1.0.0",
+      "component_type": "ENTRY_EXIT",
+      "title": "Man AHL 公开研究：多速度趋势混合原子",
+      "interface_version": "entry-exit/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "multi_speed_trend_blend", "speed_buckets": ["very_fast", "fast", "medium", "slow", "very_slow"], "exact_production_parameters": "UNKNOWN"},
+      "compatibility": {"directions": ["LONG", "SHORT"], "requires": ["liquid_market", "cost_model", "multiple_lookbacks"]},
+      "research_sources": ["https://www.man.com/insights/need-for-speed-trend-following"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "component_id": "sizing-man-inverse-volatility-definition",
+      "version": "1.0.0",
+      "component_type": "POSITION_SIZING",
+      "title": "Man AHL 公开研究：逆波动率风险缩放原子",
+      "interface_version": "position-sizing/v1",
+      "implementation_ref": "RESEARCH_DEFINITION_ONLY",
+      "config": {"method": "inverse_volatility_scaling", "target_volatility": "PARAMETERIZED_NOT_FIXED", "reduce_when_volatility_rises": true},
+      "compatibility": {"position_unit": "risk_target", "requires": ["causal_volatility_estimate", "leverage_cap", "liquidity_check"]},
+      "research_sources": ["https://www.man.com/insights/in-crypto-we-trend", "https://www.man.com/insights/trend-following-rolling-with-punches"],
+      "status": "RESEARCH_DEFINITION",
+      "automatic_promotion": false,
+      "order_permission": false
+    }
+  ],
+  "compositions": [
+    {
+      "composition_id": "composition-eami-market-fluid-adaptive-g1",
+      "version": "1.0.0",
+      "title": "EAMI 市场流体自适应策略 G1",
+      "source_strategy_id": "eami-market-fluid-adaptive-g1",
+      "source_strategy_version": "1.0.0",
+      "components": {
+        "market_state": {"component_id": "state-eami-market-fluid-g1", "version": "1.0.0"},
+        "entry_exit": {"component_id": "entry-eami-fluid-score-g1", "version": "1.0.0"},
+        "position_sizing": {"component_id": "sizing-eami-fluid-target-steps-g1", "version": "1.0.0"},
+        "pyramiding": {"component_id": "pyramid-disabled", "version": "1.0.0"},
+        "protective_exit": {"component_id": "protect-eami-fluid-atr-trailing-g1", "version": "1.0.0"},
+        "execution": {"component_id": "execution-completed-bar-next-open", "version": "1.0.0"}
+      },
+      "compatibility_status": "VERIFIED_CURRENT_BEHAVIOR",
+      "evidence_ref": "eami_market_fluid_g1_synthetic_v1_1000_summary.json",
+      "automatic_promotion": false,
+      "order_permission": false
+    }
+  ],
+  "automatic_promotion": false,
+  "order_permission": false
+}
