@@ -44,3 +44,6 @@ python -m emergenzix_api.research_memory_cli \
 ## 后续边界
 
 下一阶段应逐个策略家族添加统一的信号适配器和回放测试。只有通过实现验证的策略才可以生成种群根成员；参数变体应作为后代基因保存，不能伪装成新的基础思想。
+
+首轮固定月度覆盖实验见
+[`EAMI_BASE_STRATEGY_SIMULATION_202610.md`](EAMI_BASE_STRATEGY_SIMULATION_202610.md)。
