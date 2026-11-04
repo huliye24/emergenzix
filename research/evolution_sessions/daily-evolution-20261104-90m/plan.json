@@ -1,0 +1,99 @@
+{
+  "automatic_promotion": false,
+  "budget_minutes": 90,
+  "candidate_count": 6,
+  "candidates": [
+    {
+      "child_member_id": "daily-20261104-01-parameter-mutation-member",
+      "child_strategy_id": "daily-20261104-01-parameter-mutation",
+      "child_strategy_version": "0.1.0",
+      "mode": "PARAMETER_MUTATION",
+      "mutation": {
+        "evolution_scale": 0.946891
+      },
+      "ordinal": 1,
+      "parent_member_ids": [
+        "eami-g1-regime-router-1"
+      ],
+      "random_seed": 2026110401
+    },
+    {
+      "child_member_id": "daily-20261104-02-crossover-member",
+      "child_strategy_id": "daily-20261104-02-crossover",
+      "child_strategy_version": "0.1.0",
+      "mode": "CROSSOVER",
+      "mutation": {
+        "crossover_temperature": 1.010185
+      },
+      "ordinal": 2,
+      "parent_member_ids": [
+        "eami-g2-flow-drawdown-guard-1",
+        "eami-g1-range-shield-1"
+      ],
+      "random_seed": 2026110402
+    },
+    {
+      "child_member_id": "daily-20261104-03-defect-repair-member",
+      "child_strategy_id": "daily-20261104-03-defect-repair",
+      "child_strategy_version": "0.1.0",
+      "mode": "DEFECT_REPAIR",
+      "mutation": {
+        "repair_gate": "regime_conflict"
+      },
+      "ordinal": 3,
+      "parent_member_ids": [
+        "eami-market-fluid-adaptive-g1-root-1"
+      ],
+      "random_seed": 2026110403
+    },
+    {
+      "child_member_id": "daily-20261104-04-random-exploration-member",
+      "child_strategy_id": "daily-20261104-04-random-exploration",
+      "child_strategy_version": "0.1.0",
+      "mode": "RANDOM_EXPLORATION",
+      "mutation": {
+        "novelty_axis": "multi_horizon_confirmation"
+      },
+      "ordinal": 4,
+      "parent_member_ids": [
+        "eami-g2-flow-drawdown-guard-1"
+      ],
+      "random_seed": 2026110404
+    },
+    {
+      "child_member_id": "daily-20261104-05-component-exploration-member",
+      "child_strategy_id": "daily-20261104-05-component-exploration",
+      "child_strategy_version": "0.1.0",
+      "mode": "COMPONENT_EXPLORATION",
+      "mutation": {
+        "component_slot_experiment": "market_state"
+      },
+      "ordinal": 5,
+      "parent_member_ids": [
+        "nemt-v4c-root-1"
+      ],
+      "random_seed": 2026110405
+    },
+    {
+      "child_member_id": "daily-20261104-06-parameter-mutation-member",
+      "child_strategy_id": "daily-20261104-06-parameter-mutation",
+      "child_strategy_version": "0.1.0",
+      "mode": "PARAMETER_MUTATION",
+      "mutation": {
+        "evolution_scale": 1.146402
+      },
+      "ordinal": 6,
+      "parent_member_ids": [
+        "eami-pyramiding-root-1"
+      ],
+      "random_seed": 2026110406
+    }
+  ],
+  "evaluation_stage": "PENDING_TIERED_EVALUATION",
+  "order_permission": false,
+  "plan_sha256": "c987e6c73759dfb08c052ca56f98fda65cc2e9fd2c87956a9026cba6dfbde422",
+  "previous_session_id": null,
+  "protocol": "eami-daily-evolution-loop/v1",
+  "random_seed": 20261104,
+  "session_id": "daily-evolution-20261104-90m"
+}

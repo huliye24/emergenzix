@@ -1,0 +1,140 @@
+{
+  "automatic_promotion": false,
+  "budget_minutes": 90,
+  "completed_at": "2026-11-04T13:47:11.471202+00:00",
+  "evaluation_stage": "PENDING_TIERED_EVALUATION",
+  "new_hypotheses": [
+    "PARAMETER_MUTATION may improve or diversify eami-g1-regime-router-1",
+    "CROSSOVER may improve or diversify eami-g2-flow-drawdown-guard-1, eami-g1-range-shield-1",
+    "DEFECT_REPAIR may improve or diversify eami-market-fluid-adaptive-g1-root-1",
+    "RANDOM_EXPLORATION may improve or diversify eami-g2-flow-drawdown-guard-1",
+    "COMPONENT_EXPLORATION may improve or diversify nemt-v4c-root-1",
+    "PARAMETER_MUTATION may improve or diversify eami-pyramiding-root-1"
+  ],
+  "new_strategies": [
+    {
+      "automatic_promotion": false,
+      "current_stage": "EXPLORER",
+      "definition_json_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-01-parameter-mutation__0.1.0.json",
+      "definition_json_sha256": "721407ec73499aee2b803a04cf58b13446f42be19de4eb589bf74f1b9f084946",
+      "evaluation_status": "PENDING_TIERED_EVALUATION",
+      "generation": 2,
+      "member_id": "daily-20261104-01-parameter-mutation-member",
+      "mode": "PARAMETER_MUTATION",
+      "order_permission": false,
+      "parent_member_ids": [
+        "eami-g1-regime-router-1"
+      ],
+      "strategy_id": "daily-20261104-01-parameter-mutation",
+      "strategy_markdown_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-01-parameter-mutation__0.1.0.md",
+      "strategy_markdown_sha256": "d0dd0f05e1256a8983be48ea45a4ac571637ff26a1988384696de0cb43b901d3",
+      "strategy_sha256": "a77f3a009e268bd4389b676e586d8411f7d682c4a73fbb3808f48726ebba69a8",
+      "strategy_version": "0.1.0"
+    },
+    {
+      "automatic_promotion": false,
+      "current_stage": "EXPLORER",
+      "definition_json_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-02-crossover__0.1.0.json",
+      "definition_json_sha256": "67338eab4226fa5ebd129e880f3aeb38153da79aebec27a79c0317617a32fe05",
+      "evaluation_status": "PENDING_TIERED_EVALUATION",
+      "generation": 3,
+      "member_id": "daily-20261104-02-crossover-member",
+      "mode": "CROSSOVER",
+      "order_permission": false,
+      "parent_member_ids": [
+        "eami-g2-flow-drawdown-guard-1",
+        "eami-g1-range-shield-1"
+      ],
+      "strategy_id": "daily-20261104-02-crossover",
+      "strategy_markdown_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-02-crossover__0.1.0.md",
+      "strategy_markdown_sha256": "e241b6358fc9968a61e22b50d68e7ebf7421ed9c8a4a445000f293784854f09f",
+      "strategy_sha256": "8a44c7d00e298a8eb5b9e7d1d725423619fe84f6e5d0100b30963a94f59fa2be",
+      "strategy_version": "0.1.0"
+    },
+    {
+      "automatic_promotion": false,
+      "current_stage": "EXPLORER",
+      "definition_json_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-03-defect-repair__0.1.0.json",
+      "definition_json_sha256": "f17c709bddc5680e1bf6f0c6c4d157843d6805da1546f86f89a997ee2cdb3627",
+      "evaluation_status": "PENDING_TIERED_EVALUATION",
+      "generation": 1,
+      "member_id": "daily-20261104-03-defect-repair-member",
+      "mode": "DEFECT_REPAIR",
+      "order_permission": false,
+      "parent_member_ids": [
+        "eami-market-fluid-adaptive-g1-root-1"
+      ],
+      "strategy_id": "daily-20261104-03-defect-repair",
+      "strategy_markdown_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-03-defect-repair__0.1.0.md",
+      "strategy_markdown_sha256": "5ef6e232f2ee1484736792c985ba1cbfd6182c72df325739b3fffb849b964da3",
+      "strategy_sha256": "b5f5cc59fe4d7606f2610375775432d59e6f84fe7a58c6033b9df36f18a97a00",
+      "strategy_version": "0.1.0"
+    },
+    {
+      "automatic_promotion": false,
+      "current_stage": "EXPLORER",
+      "definition_json_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-04-random-exploration__0.1.0.json",
+      "definition_json_sha256": "97bad7d0c8af8b4d866da008a71ee92a569230504509d2431bc0611b29d11398",
+      "evaluation_status": "PENDING_TIERED_EVALUATION",
+      "generation": 3,
+      "member_id": "daily-20261104-04-random-exploration-member",
+      "mode": "RANDOM_EXPLORATION",
+      "order_permission": false,
+      "parent_member_ids": [
+        "eami-g2-flow-drawdown-guard-1"
+      ],
+      "strategy_id": "daily-20261104-04-random-exploration",
+      "strategy_markdown_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-04-random-exploration__0.1.0.md",
+      "strategy_markdown_sha256": "ff676079cb18fdc5002861c7d2835380dfacbb74c31fe2ab41a3364c546fa8b3",
+      "strategy_sha256": "e8cea8cf6609ab416e8d5e1776b2f875ea959dba14b9ce9d9db54a5feeb594e1",
+      "strategy_version": "0.1.0"
+    },
+    {
+      "automatic_promotion": false,
+      "current_stage": "EXPLORER",
+      "definition_json_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-05-component-exploration__0.1.0.json",
+      "definition_json_sha256": "9c291f84691a99cc3a9d9cd54bd0eb9b1b1327ef6894df1382ec6a35bc773b89",
+      "evaluation_status": "PENDING_TIERED_EVALUATION",
+      "generation": 1,
+      "member_id": "daily-20261104-05-component-exploration-member",
+      "mode": "COMPONENT_EXPLORATION",
+      "order_permission": false,
+      "parent_member_ids": [
+        "nemt-v4c-root-1"
+      ],
+      "strategy_id": "daily-20261104-05-component-exploration",
+      "strategy_markdown_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-05-component-exploration__0.1.0.md",
+      "strategy_markdown_sha256": "2511e869b96683e99ebdea50db425e3b8e9efac677b802cbf3e7637326a3c495",
+      "strategy_sha256": "dcb053edb2493f9452bf115c7d06f1a13361798fec5a6c669c7f3f961da49862",
+      "strategy_version": "0.1.0"
+    },
+    {
+      "automatic_promotion": false,
+      "current_stage": "EXPLORER",
+      "definition_json_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-06-parameter-mutation__0.1.0.json",
+      "definition_json_sha256": "2e307c393d02e27f94b5dca8cbcb581f2d5af6c4e30be95a3364b51217a7266f",
+      "evaluation_status": "PENDING_TIERED_EVALUATION",
+      "generation": 1,
+      "member_id": "daily-20261104-06-parameter-mutation-member",
+      "mode": "PARAMETER_MUTATION",
+      "order_permission": false,
+      "parent_member_ids": [
+        "eami-pyramiding-root-1"
+      ],
+      "strategy_id": "daily-20261104-06-parameter-mutation",
+      "strategy_markdown_path": "/var/lib/emergenzix/research-memory/evolution_sessions/daily-evolution-20261104-90m/strategies/daily-20261104-06-parameter-mutation__0.1.0.md",
+      "strategy_markdown_sha256": "d9c0b7d711a13ef17332dca1676813eda15b6eaf54c5c6993121eb742944c163",
+      "strategy_sha256": "cb084aebcda3361fac2cf3ae98301f322b960544c1909231d2188163984f31c7",
+      "strategy_version": "0.1.0"
+    }
+  ],
+  "new_strategy_count": 6,
+  "order_permission": false,
+  "plan_sha256": "c987e6c73759dfb08c052ca56f98fda65cc2e9fd2c87956a9026cba6dfbde422",
+  "previous_session_id": null,
+  "protocol": "eami-daily-evolution-loop/v1",
+  "random_seed": 20261104,
+  "report_sha256": "1c669fa770a145a59d1c61b81c27a5dafa6d0ed55e0f4ee04281858f5c4f7ea9",
+  "session_id": "daily-evolution-20261104-90m",
+  "telegram_status": "NOT_CONNECTED_IN_THIS_MICRO_TASK"
+}

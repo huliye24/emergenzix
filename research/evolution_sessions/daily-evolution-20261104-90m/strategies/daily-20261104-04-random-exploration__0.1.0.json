@@ -1,0 +1,49 @@
+{
+  "automatic_promotion": false,
+  "execution_mode": "RESEARCH_ONLY",
+  "hypothesis": "从父系 eami-g2-flow-drawdown-guard 通过 RANDOM_EXPLORATION 产生的可验证候选；只有分层实验能够判断该变化是否有效。",
+  "implementation_status": "GENERATED_DEFINITION_ONLY",
+  "known_limitations": [
+    "candidate has not completed the six-state arena",
+    "candidate has no independent historical PAPER evidence",
+    "generated novelty is not evidence of profitability"
+  ],
+  "order_permission": false,
+  "rules": {
+    "action_space": {
+      "target_position": [
+        -0.45,
+        0.45
+      ]
+    },
+    "generation_mode": "RANDOM_EXPLORATION",
+    "genome": {
+      "drawdown_exit": 0.08,
+      "drawdown_reduce": 0.04,
+      "novelty_axis": "multi_horizon_confirmation",
+      "variant": "flow_drawdown_guard"
+    },
+    "inherited_parent_rules": [
+      {
+        "maximum_drawdown_gate": 0.08,
+        "parent": "eami-g1-flow-persistence",
+        "variant": "flow_drawdown_guard"
+      }
+    ],
+    "mutation": {
+      "novelty_axis": "multi_horizon_confirmation"
+    },
+    "parents": [
+      "eami-g2-flow-drawdown-guard"
+    ]
+  },
+  "status": "RESEARCH_CANDIDATE",
+  "strategy_id": "daily-20261104-04-random-exploration",
+  "target_regimes": [
+    "TREND",
+    "SQUEEZE",
+    "FALSE_BREAKOUT"
+  ],
+  "title": "每日演化子代 04 · RANDOM_EXPLORATION",
+  "version": "0.1.0"
+}

@@ -40,3 +40,19 @@ PYTHONPATH=backend python -m emergenzix_api.daily_evolution_loop \
   --budget-minutes 90 \
   --random-seed 20261104
 ```
+
+## 首次云端会话
+
+2026-11-04 已在 AWS 宁夏 CPU 研究节点完成首个 90 分钟预算繁衍阶段：
+
+- 会话：`daily-evolution-20261104-90m`；
+- 新策略：6 个；
+- 构成：2 个参数变异、1 个双亲杂交、1 个缺陷修复、1 个随机探索、1 个组件探索；
+- 云端策略版本：49 → 55；
+- 云端种群成员：17 → 23；
+- 云端实验/会话记录：477 → 478；
+- 6 个子代全部为 `EXPLORER` 和 `PENDING_TIERED_EVALUATION`；
+- 相同参数重复启动返回同一报告指纹，没有重复繁衍；
+- 研究记忆完整性验证通过。
+
+本地证据位于 `research/evolution_sessions/daily-evolution-20261104-90m/`，每个子代同时保留 JSON 与 Markdown。报告的内部规范化内容指纹为 `1c669fa770a145a59d1c61b81c27a5dafa6d0ed55e0f4ee04281858f5c4f7ea9`。

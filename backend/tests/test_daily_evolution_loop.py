@@ -92,3 +92,30 @@ def test_budget_is_bounded_and_population_is_required(tmp_path):
         run_daily_evolution(
             research_root=tmp_path / "empty", budget_minutes=90, random_seed=1
         )
+
+
+def test_first_cloud_session_retains_json_and_markdown_for_every_child():
+    session = (
+        Path(__file__).parents[2]
+        / "research"
+        / "evolution_sessions"
+        / "daily-evolution-20261104-90m"
+    )
+    report = json.loads((session / "report.json").read_text(encoding="utf-8"))
+    strategies = session / "strategies"
+
+    assert report["new_strategy_count"] == 6
+    assert report["evaluation_stage"] == "PENDING_TIERED_EVALUATION"
+    assert report["automatic_promotion"] is False
+    assert report["order_permission"] is False
+    assert len(list(strategies.glob("*.json"))) == 6
+    assert len(list(strategies.glob("*.md"))) == 6
+    for child in report["new_strategies"]:
+        stem = f"{child['strategy_id']}__{child['strategy_version']}"
+        definition = json.loads(
+            (strategies / f"{stem}.json").read_text(encoding="utf-8")
+        )
+        markdown = (strategies / f"{stem}.md").read_text(encoding="utf-8")
+        assert definition["order_permission"] is False
+        assert definition["automatic_promotion"] is False
+        assert "## 完整机器可读定义" in markdown
