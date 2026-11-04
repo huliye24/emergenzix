@@ -10,13 +10,15 @@ export type WorkspaceView =
   | "paper"
   | "activity";
 
+type NavigationTarget = WorkspaceView | "evolution";
+
 interface WorkspaceNavigationProps {
   activeView: WorkspaceView;
   onNavigate: (view: WorkspaceView) => void;
 }
 
 const NAV_ITEMS: {
-  id: WorkspaceView;
+  id: NavigationTarget;
   label: string;
   description: string;
   icon: ReactNode;
@@ -45,6 +47,12 @@ const NAV_ITEMS: {
     description: "SHADOW PAPER",
     icon: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
   },
+  {
+    id: "evolution",
+    label: "策略工厂",
+    description: "GENERATE / TRAIN",
+    icon: <><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><circle cx="12" cy="12" r="5" /><path d="m8.5 8.5-2-2M17.5 17.5l-2-2M15.5 8.5l2-2M6.5 17.5l2-2" /></>,
+  },
 ];
 
 export default function WorkspaceNavigation({ activeView, onNavigate }: WorkspaceNavigationProps) {
@@ -63,9 +71,9 @@ export default function WorkspaceNavigation({ activeView, onNavigate }: Workspac
       <div className="workspace-nav-heading"><span>WORKSPACE</span></div>
       <nav className="workspace-nav-items" aria-label="主要模式">
         {NAV_ITEMS.map((item) => {
-          const active = activeView === item.id;
+          const active = item.id !== "evolution" && activeView === item.id;
           return (
-            <button type="button" key={item.id} className={"workspace-nav-item" + (active ? " is-active" : "")} onClick={() => onNavigate(item.id)} aria-current={active ? "page" : undefined} title={collapsed ? item.label : undefined}>
+            <button type="button" key={item.id} className={"workspace-nav-item" + (active ? " is-active" : "")} onClick={() => item.id === "evolution" ? window.location.assign("/evolution") : onNavigate(item.id)} aria-current={active ? "page" : undefined} title={collapsed ? item.label : undefined}>
               <span className="workspace-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{item.icon}</svg></span>
               <span className="workspace-nav-copy"><strong>{item.label}</strong><small>{item.description}</small></span>
               <span className="workspace-nav-arrow" aria-hidden="true">›</span>

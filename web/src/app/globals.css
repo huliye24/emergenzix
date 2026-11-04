@@ -146,6 +146,70 @@ a { color: inherit; text-decoration: none; }
 .positive { color: var(--green) !important; }
 .negative { color: var(--red) !important; }
 
+.evolution-shell { width: min(1320px, 100%); margin: 0 auto; padding: 0 32px 32px; }
+.evolution-topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(126,145,166,.18); }
+.evolution-brand { display: flex; align-items: center; gap: 11px; }
+.evolution-brand > span { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(155,229,180,.55); border-radius: 9px; color: var(--green); font-weight: 800; }
+.evolution-brand strong { font-size: 14px; }
+.evolution-brand small { padding-left: 11px; border-left: 1px solid var(--border); color: #6f7d8e; font-size: 8px; font-weight: 800; letter-spacing: .14em; }
+.evolution-runtime { display: flex; align-items: center; gap: 9px; }
+.evolution-runtime > i, .evolution-message > i { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 12px rgba(232,166,111,.35); }
+.evolution-runtime span { display: grid; text-align: right; }
+.evolution-runtime strong { font-size: 9px; letter-spacing: .13em; }
+.evolution-runtime small { color: #6f7d8e; font-size: 8px; letter-spacing: .1em; }
+.evolution-hero { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 56px; align-items: end; padding: 62px 0 38px; }
+.evolution-kicker, .evolution-control-card header > span, .evolution-contract-card header > span, .evolution-pipeline > header > span { color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: .17em; }
+.evolution-hero h1 { margin: 15px 0 17px; font-size: clamp(40px, 5vw, 66px); line-height: 1.02; letter-spacing: -.06em; }
+.evolution-hero h1 em { color: var(--green); font-style: normal; }
+.evolution-hero p { max-width: 720px; margin: 0; color: #9aa8b8; font-size: 14px; line-height: 1.8; }
+.evolution-boundary { padding: 19px; border: 1px solid rgba(232,166,111,.25); border-radius: 12px; background: rgba(232,166,111,.045); }
+.evolution-boundary > span { color: var(--orange); font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.evolution-boundary > strong { display: block; margin: 7px 0 12px; font-size: 22px; }
+.evolution-boundary ul { display: grid; gap: 6px; margin: 0; padding-left: 17px; color: #8f9cac; font-size: 10px; }
+.evolution-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .75fr); gap: 16px; }
+.evolution-control-card, .evolution-contract-card, .evolution-pipeline { border: 1px solid var(--border); border-radius: 14px; background: rgba(17,23,32,.93); }
+.evolution-control-card, .evolution-contract-card { padding: 23px; }
+.evolution-control-card h2, .evolution-contract-card h2, .evolution-pipeline h2 { margin: 5px 0 0; font-size: 22px; letter-spacing: -.04em; }
+.evolution-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; margin-top: 23px; }
+.evolution-form-grid label, .evolution-form-grid > div { display: grid; gap: 7px; padding: 12px; border: 1px solid #263241; border-radius: 9px; background: #0d1219; }
+.evolution-form-grid label, .evolution-form-grid span { color: #8190a1; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.evolution-form-grid select, .evolution-form-grid input { width: 100%; height: 30px; border: 0; outline: 0; background: transparent; color: var(--text); font-weight: 700; }
+.evolution-form-grid option { background: #111720; }
+.evolution-form-grid > div strong { font-size: 12px; }
+.evolution-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.evolution-run-disabled { margin-left: auto; color: #7a8797; background: #0d1219; cursor: not-allowed !important; }
+.evolution-message { display: flex; align-items: center; gap: 8px; margin-top: 17px; color: #9aa7b6; font-size: 10px; }
+.evolution-session-id { display: block; margin-top: 10px; color: #657486; font-size: 10px; overflow-wrap: anywhere; }
+.evolution-contract-card dl { display: grid; gap: 0; margin: 20px 0; }
+.evolution-contract-card dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 11px 0; border-bottom: 1px solid #26313e; }
+.evolution-contract-card dt { color: #758496; font-size: 10px; }
+.evolution-contract-card dd { margin: 0; font-size: 11px; font-weight: 700; text-align: right; }
+.evolution-contract-card p { margin: 17px 0 0; color: #8e9bab; font-size: 11px; line-height: 1.75; }
+.evolution-pipeline { margin-top: 16px; padding: 23px; }
+.evolution-pipeline > header { display: flex; align-items: end; gap: 14px; }
+.evolution-pipeline > header small { margin-left: auto; color: #697789; font-size: 9px; }
+.evolution-pipeline ol { display: grid; margin: 22px 0 0; padding: 0; list-style: none; }
+.evolution-pipeline li { display: grid; grid-template-columns: 38px minmax(0,1fr) auto; gap: 14px; align-items: start; padding: 17px 0; border-top: 1px solid #26313e; }
+.evolution-step-number { color: #536174; font-size: 11px; font-weight: 800; }
+.evolution-pipeline li div { display: grid; gap: 3px; }
+.evolution-pipeline li strong { font-size: 13px; }
+.evolution-pipeline li small { color: var(--green); font-size: 9px; }
+.evolution-pipeline li p { margin: 5px 0 0; color: #8492a2; font-size: 10px; }
+.evolution-status { padding: 5px 7px; border: 1px solid #354253; border-radius: 5px; color: #718092; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.evolution-status.is-ready { border-color: rgba(155,229,180,.28); color: var(--green); }
+.evolution-footer { display: flex; justify-content: space-between; gap: 20px; padding: 25px 0 0; color: #596779; font-size: 8px; font-weight: 800; letter-spacing: .11em; }
+
+@media (max-width: 820px) {
+  .evolution-shell { padding: 0 17px 24px; }
+  .evolution-hero, .evolution-grid { grid-template-columns: 1fr; }
+  .evolution-hero { gap: 22px; padding-top: 42px; }
+  .evolution-boundary { max-width: none; }
+  .evolution-form-grid { grid-template-columns: 1fr; }
+  .evolution-run-disabled { margin-left: 0; }
+  .evolution-pipeline > header, .evolution-footer { align-items: flex-start; flex-direction: column; }
+  .evolution-pipeline > header small { margin-left: 0; }
+}
+
 .content-grid { display: grid; grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr); gap: 18px; margin-bottom: 18px; align-items: start; }
 .panel { min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 13px; background: rgba(17, 23, 32, 0.92); box-shadow: 0 12px 36px rgba(0,0,0,0.08); }
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
