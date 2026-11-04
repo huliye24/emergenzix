@@ -39,6 +39,7 @@ def rank_usdt_perpetuals(
                 "symbol": item["symbol"],
                 "quote_volume_24h": float(item.get("quoteVolume", 0.0)),
                 "trade_count_24h": int(item.get("count", 0)),
+                "onboard_date_ms": int(eligible[item["symbol"]]["onboardDate"]),
             }
             for item in tickers
             if item.get("symbol") in eligible

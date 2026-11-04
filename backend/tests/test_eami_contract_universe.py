@@ -6,11 +6,11 @@ from emergenzix_api.eami_contract_universe import rank_usdt_perpetuals
 def test_ranks_only_safe_trading_usdt_perpetuals():
     info = {
         "symbols": [
-            {"symbol": "BTCUSDT", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDT", "marginAsset": "USDT"},
-            {"symbol": "ETHUSDT", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDT", "marginAsset": "USDT"},
-            {"symbol": "牛USDT", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDT", "marginAsset": "USDT"},
-            {"symbol": "OLDUSDT", "contractType": "PERPETUAL", "status": "SETTLING", "quoteAsset": "USDT", "marginAsset": "USDT"},
-            {"symbol": "BTCUSDC", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDC", "marginAsset": "USDC"},
+            {"symbol": "BTCUSDT", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDT", "marginAsset": "USDT", "onboardDate": 1},
+            {"symbol": "ETHUSDT", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDT", "marginAsset": "USDT", "onboardDate": 2},
+            {"symbol": "牛USDT", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDT", "marginAsset": "USDT", "onboardDate": 3},
+            {"symbol": "OLDUSDT", "contractType": "PERPETUAL", "status": "SETTLING", "quoteAsset": "USDT", "marginAsset": "USDT", "onboardDate": 4},
+            {"symbol": "BTCUSDC", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDC", "marginAsset": "USDC", "onboardDate": 5},
         ]
     }
     tickers = [
@@ -24,6 +24,7 @@ def test_ranks_only_safe_trading_usdt_perpetuals():
     ]
     assert result["eligible_contracts"] == 2
     assert result["total_quote_volume_24h"] == 500.0
+    assert result["contracts"][0]["onboard_date_ms"] == 1
 
 
 def test_rejects_invalid_or_unavailable_limit():
