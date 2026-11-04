@@ -24,11 +24,17 @@ def main() -> int:
     parser.add_argument("--child-strategy-id", required=True)
     parser.add_argument("--child-strategy-version", required=True)
     parser.add_argument("--random-seed", type=int, required=True)
-    parser.add_argument("--mutation-json", default="{}")
+    mutation = parser.add_mutually_exclusive_group()
+    mutation.add_argument("--mutation-json", default="{}")
+    mutation.add_argument("--mutation-file", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--register", action="store_true")
     args = parser.parse_args()
     memory = ResearchMemory(args.research_root)
+    mutation_overrides = (
+        json.loads(args.mutation_file.read_text(encoding="utf-8"))
+        if args.mutation_file else json.loads(args.mutation_json)
+    )
     proposal = breed_member_proposal(
         parent_a=memory.get_population_member(args.parent_a),
         parent_b=memory.get_population_member(args.parent_b),
@@ -36,7 +42,7 @@ def main() -> int:
         child_strategy_id=args.child_strategy_id,
         child_strategy_version=args.child_strategy_version,
         random_seed=args.random_seed,
-        mutation_overrides=json.loads(args.mutation_json),
+        mutation_overrides=mutation_overrides,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(proposal, ensure_ascii=False, indent=2), encoding="utf-8")
