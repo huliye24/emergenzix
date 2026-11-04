@@ -88,7 +88,7 @@ def prepare_fluid_frames(
     source = _read_feature_asset(path)
     features = source.loc[:, MODEL_FEATURES].astype(float).replace([np.inf, -np.inf], np.nan)
     labels = source["log_return_1"].shift(-1).mul(100.0).rename("LABEL0")
-    data_end = labels.dropna().index[-1]
+    data_end = pd.Timestamp(labels.dropna().index[-1]).as_unit("ns")
     test_start = data_end - pd.Timedelta(days=7) + pd.Timedelta(hours=4)
     valid_start = test_start - pd.Timedelta(days=7)
     train_start = valid_start - pd.Timedelta(days=45)

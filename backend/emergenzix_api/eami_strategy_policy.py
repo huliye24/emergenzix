@@ -56,7 +56,7 @@ def evaluate_action(
         if not math.isfinite(predicted) or abs(predicted) < 0.0005:
             continue
         direction = 1 if predicted > 0 else -1
-        decision_at = pd.Timestamp(record["decision_at"])
+        decision_at = pd.Timestamp(record["decision_at"]).as_unit("ns")
         execution_at = decision_at + pd.Timedelta("4h")
         if execution_at not in candles.index:
             raise ValueError("policy record has no following execution candle")
