@@ -32,10 +32,10 @@ def _sha256(path: Path) -> str:
 def build_windows(source: Path) -> list[dict[str, Any]]:
     import pyarrow.parquet as pq
 
-    table = pq.read_table(source, columns=(
+    table = pq.read_table(source, columns=[
         "timestamp", "open", "high", "low", "close", "base_volume",
         "is_closed", "is_imputed",
-    ))
+    ])
     groups: dict[datetime, list[dict[str, Any]]] = {}
     for row in table.to_pylist():
         if not row["is_closed"] or row["is_imputed"]:
