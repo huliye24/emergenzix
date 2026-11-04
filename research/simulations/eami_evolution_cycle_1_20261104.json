@@ -1,0 +1,82 @@
+{
+  "protocol": "eami-strategy-evolution-cycle/v1",
+  "cycle_id": "evolution-cycle-1-20261104",
+  "synthetic_rounds": 10,
+  "real_rounds": 5,
+  "assessments": [
+    {
+      "candidate": "eami-g2-flow-drawdown-guard",
+      "parent": "eami-g1-flow-persistence",
+      "synthetic_rounds": 10,
+      "real_rounds": 5,
+      "recommendation": "RETAIN_EXPLORER",
+      "rationale": "Evidence is mixed; retain for another independently sampled cycle.",
+      "synthetic_positive_rounds": 0,
+      "real_positive_rounds": 2,
+      "median_return_delta_pct": -1.157951,
+      "median_drawdown_delta_pct": -0.243318,
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "candidate": "eami-g2-range-reversion-guard",
+      "parent": "eami-g1-range-shield",
+      "synthetic_rounds": 10,
+      "real_rounds": 5,
+      "recommendation": "RETAIN_EXPLORER",
+      "rationale": "Evidence is mixed; retain for another independently sampled cycle.",
+      "synthetic_positive_rounds": 0,
+      "real_positive_rounds": 4,
+      "median_return_delta_pct": -1.143896,
+      "median_drawdown_delta_pct": -0.399378,
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "candidate": "eami-g2-dual-horizon-consensus",
+      "parent": "eami-g1-cost-aware",
+      "synthetic_rounds": 10,
+      "real_rounds": 5,
+      "recommendation": "PROBATION",
+      "rationale": "Material underperformance; two consecutive probation cycles are required before retirement.",
+      "synthetic_positive_rounds": 0,
+      "real_positive_rounds": 1,
+      "median_return_delta_pct": -0.221894,
+      "median_drawdown_delta_pct": -0.188796,
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "candidate": "nemt-v45",
+      "parent": "nemt-v4b",
+      "synthetic_rounds": 10,
+      "real_rounds": 5,
+      "recommendation": "RETAIN_EXPLORER",
+      "rationale": "Evidence is mixed; retain for another independently sampled cycle.",
+      "synthetic_positive_rounds": 2,
+      "real_positive_rounds": 3,
+      "median_return_delta_pct": -0.247126,
+      "median_drawdown_delta_pct": -2.74289,
+      "automatic_promotion": false,
+      "order_permission": false
+    },
+    {
+      "candidate": "nemt-v46",
+      "parent": "nemt-v4b",
+      "synthetic_rounds": 10,
+      "real_rounds": 5,
+      "recommendation": "PROBATION",
+      "rationale": "Material underperformance; two consecutive probation cycles are required before retirement.",
+      "synthetic_positive_rounds": 0,
+      "real_positive_rounds": 1,
+      "median_return_delta_pct": -0.883851,
+      "median_drawdown_delta_pct": -0.202177,
+      "automatic_promotion": false,
+      "order_permission": false
+    }
+  ],
+  "retirement_rule": "Two consecutive PROBATION cycles are required before reviewed retirement.",
+  "automatic_stage_change": false,
+  "order_permission": false,
+  "report_sha256": "b09b07d73f68bc08522e1da8d483fc11e1da31e989a2035f648730fab96de67b"
+}
