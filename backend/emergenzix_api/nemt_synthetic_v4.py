@@ -13,6 +13,7 @@ from typing import Any, Protocol
 from .nemt_strategy.nemt_momentum_v2 import MomentumV2Config, compute_momentum_state
 from .nemt_strategy.nemt_pyramiding_v4 import (
     AdaptivePyramidInputs,
+    PyramidDecision,
     PyramidPosition,
     PyramidingControllerV4,
     PyramidingV4Config,
@@ -26,7 +27,7 @@ from .nemt_strategy.trend_rollability_v43 import (
 )
 
 
-VARIANTS = ("v4a", "v4b", "v4c", "v41", "v42", "v43", "v45", "v46")
+VARIANTS = ("v4a", "v4b", "v4c", "v41", "v42", "v43", "v45", "v46", "v47")
 EPSILON = 1e-12
 
 
@@ -37,6 +38,22 @@ class Bar(Protocol):
     low: float
     close: float
     volume: float
+
+
+def _v47_parent_consensus_add(
+    position: PyramidPosition, decision: PyramidDecision,
+) -> tuple[float, str]:
+    """Require both v4b add eligibility and v4c break-even protection."""
+    locks_break_even = (
+        position.protective_stop >= position.average_entry
+        if position.side > 0
+        else position.protective_stop <= position.average_entry
+    )
+    if decision.add_index is None:
+        return 0.0, "v4b_add_threshold_not_met"
+    if not locks_break_even:
+        return 0.0, "v4c_protection_not_at_break_even"
+    return decision.add_notional, "v47_parent_consensus_add"
 
 
 def _atr(bars: list[Bar], index: int, period: int = 14) -> float:
@@ -197,6 +214,10 @@ def run_nemt_v4_variant(
             pyramid_position.protective_stop = base_decision.new_stop
             if variant in ("v4a", "v4b", "v4c"):
                 add_notional, reason = base_decision.add_notional, base_decision.reason
+            elif variant == "v47":
+                add_notional, reason = _v47_parent_consensus_add(
+                    pyramid_position, base_decision,
+                )
             elif variant == "v45":
                 add_notional, reason = (
                     (base_decision.add_notional, base_decision.reason)

@@ -46,6 +46,7 @@ STRATEGY_IDS = (
     "eami-g2-dual-horizon-consensus",
     "nemt-v45",
     "nemt-v46",
+    "nemt-v47",
 )
 
 
@@ -130,12 +131,16 @@ def main() -> int:
     parser.add_argument("--dataset-output", type=Path, required=True)
     parser.add_argument("--results-output", type=Path, required=True)
     parser.add_argument("--summary-output", type=Path, required=True)
+    parser.add_argument(
+        "--strategy-id", action="append", choices=STRATEGY_IDS,
+        help="Run only this strategy; repeat to define a focused arena roster.",
+    )
     args = parser.parse_args()
     if args.episodes_input is None and args.episodes < len(PROFILES):
         raise ValueError(f"episodes must be at least {len(PROFILES)}")
     if args.warmup_bars < 52:
         raise ValueError("warmup-bars must be at least 52")
-    strategy_ids = STRATEGY_IDS
+    strategy_ids = tuple(dict.fromkeys(args.strategy_id or STRATEGY_IDS))
     aggregates = {
         strategy_id: {"returns": [], "drawdowns": []}
         for strategy_id in strategy_ids
@@ -214,6 +219,9 @@ def main() -> int:
         "results_file": args.results_output.name, "results_sha256": _sha256(args.results_output),
         "order_permission": False, "automatic_promotion": False,
     }
+    if args.episodes_input is not None:
+        summary["source_input_file"] = args.episodes_input.name
+        summary["source_input_sha256"] = _sha256(args.episodes_input)
     summary["summary_sha256"] = hashlib.sha256(json.dumps(summary, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     args.summary_output.parent.mkdir(parents=True, exist_ok=True)
     args.summary_output.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
