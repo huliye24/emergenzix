@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from dataclasses import dataclass
@@ -12,6 +13,8 @@ from typing import Any
 import pandas as pd
 
 from .eami_protective_exit import (
+    ProtectionAction,
+    plan_from_action,
     propose_protection,
     protection_candidates,
     protective_trigger,
@@ -67,6 +70,7 @@ def _fill_price(price: float, quantity_delta: float, slippage_rate: float) -> fl
 def run_paper_replay(
     *, feature_asset: Path, training_report: Path, output: Path,
     model_key: str = "qlib/transformer", config: PaperConfig = PaperConfig(),
+    protection_policy: Path | None = None,
 ) -> dict[str, Any]:
     import pyarrow.parquet as pq
 
@@ -77,6 +81,21 @@ def run_paper_replay(
         raise ValueError(f"training report contains no predictions for {model_key}")
     if report.get("safety", {}).get("live_order_permission") is not False:
         raise ValueError("training report does not explicitly deny live orders")
+    learned_action = None
+    policy_evidence = None
+    if protection_policy is not None:
+        policy_evidence = json.loads(protection_policy.read_text(encoding="utf-8"))
+        if policy_evidence.get("input_feature_sha256") != hashlib.sha256(
+            feature_asset.read_bytes()
+        ).hexdigest():
+            raise ValueError("protection policy feature hash does not match")
+        if policy_evidence.get("input_training_report_sha256") != hashlib.sha256(
+            training_report.read_bytes()
+        ).hexdigest():
+            raise ValueError("protection policy training report hash does not match")
+        if policy_evidence.get("test_predictions_read") is not False:
+            raise ValueError("protection policy must not read test predictions")
+        learned_action = ProtectionAction(**policy_evidence["selected_action"])
     candles = pq.read_table(
         feature_asset, columns=["timestamp", "open", "high", "low", "close"]
     ).to_pandas()
@@ -203,11 +222,20 @@ def run_paper_replay(
             direction = 1 if approved_fraction > 0 else -1
             try:
                 candidates = protection_candidates(candles, decision_at=decision_at)
-                proposed_plan = propose_protection(
-                    predicted_return=float(item["predicted_return"]),
-                    direction=direction,
-                    entry_price=open_price,
-                    candidates=candidates,
+                proposed_plan = (
+                    plan_from_action(
+                        action=learned_action,
+                        direction=direction,
+                        entry_price=open_price,
+                        candidates=candidates,
+                    )
+                    if learned_action is not None
+                    else propose_protection(
+                        predicted_return=float(item["predicted_return"]),
+                        direction=direction,
+                        entry_price=open_price,
+                        candidates=candidates,
+                    )
                 )
                 proposed_plan, risk_sized_fraction = validate_and_size_plan(
                     plan=proposed_plan,
@@ -336,6 +364,15 @@ def run_paper_replay(
         "protocol": "eami-paper-trading-environment-v1",
         "mode": "PAPER",
         "model_key": model_key,
+        "protection_policy": (
+            None
+            if policy_evidence is None
+            else {
+                "policy_version": policy_evidence["policy_version"],
+                "selected_action": policy_evidence["selected_action"],
+                "test_predictions_read": policy_evidence["test_predictions_read"],
+            }
+        ),
         "configuration": config.__dict__,
         "metrics": {
             "initial_equity": config.initial_cash,
@@ -360,7 +397,7 @@ def run_paper_replay(
             "live_order_permission": False,
         },
         "limitations": [
-            "Policy v1 maps model return forecasts to target exposure; it is not yet a learned policy model.",
+            "The venue and direction adapter is not yet a learned policy model.",
             "Funding is a fixed conservative assumption, not historical exchange funding data.",
             "Depth, partial fills, latency, and exchange liquidation tiers are not modeled.",
         ],
@@ -378,10 +415,12 @@ def main() -> int:
     parser.add_argument("--training-report", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--model-key", default="qlib/transformer")
+    parser.add_argument("--protection-policy", type=Path)
     args = parser.parse_args()
     result = run_paper_replay(
         feature_asset=args.feature_asset, training_report=args.training_report,
         output=args.output, model_key=args.model_key,
+        protection_policy=args.protection_policy,
     )
     print(json.dumps({"output": str(args.output.resolve()), "metrics": result["metrics"], "safety": result["safety"]}, sort_keys=True))
     return 0

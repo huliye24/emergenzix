@@ -32,6 +32,18 @@ class ProtectionPlan:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class ProtectionAction:
+    stop_method: str
+    atr_multiplier: float
+    take_profit_method: str
+    reward_risk_multiple: float
+    trailing_atr_multiplier: float
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
 def protection_candidates(
     candles: pd.DataFrame,
     *,
@@ -111,6 +123,41 @@ def propose_protection(
         take_profit_price=take_profit,
         atr_multiplier=atr_multiplier,
         trailing_atr_multiplier=trailing,
+        risk_fraction=0.01,
+    )
+
+
+def plan_from_action(
+    *, action: ProtectionAction, direction: int, entry_price: float,
+    candidates: ProtectionCandidates,
+) -> ProtectionPlan:
+    if direction not in (-1, 1) or entry_price <= 0:
+        raise ValueError("direction and entry price are invalid")
+    if action.stop_method == "ATR":
+        stop = entry_price - direction * action.atr_multiplier * candidates.atr
+    elif action.stop_method == "STRUCTURE":
+        stop = (
+            candidates.support - 0.25 * candidates.atr
+            if direction > 0
+            else candidates.resistance + 0.25 * candidates.atr
+        )
+    else:
+        raise ValueError("unknown stop method")
+    risk = (entry_price - stop) * direction
+    if risk <= 0:
+        raise ValueError("learned stop is on the wrong side of entry")
+    if action.take_profit_method == "RR":
+        take_profit = entry_price + direction * action.reward_risk_multiple * risk
+    elif action.take_profit_method == "STRUCTURE":
+        take_profit = candidates.resistance if direction > 0 else candidates.support
+    else:
+        raise ValueError("unknown take profit method")
+    return ProtectionPlan(
+        method=f"LEARNED_{action.stop_method}_{action.take_profit_method}",
+        stop_price=stop,
+        take_profit_price=take_profit,
+        atr_multiplier=action.atr_multiplier,
+        trailing_atr_multiplier=action.trailing_atr_multiplier,
         risk_fraction=0.01,
     )
 

@@ -1,4 +1,5 @@
 import json
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 import pyarrow as pa
@@ -121,3 +122,34 @@ def test_replay_fills_gap_stop_at_next_open(tmp_path):
     )
 
     assert any(fill["reason"] == "GAP_STOP" for fill in result["fills"])
+
+
+def test_replay_loads_only_policy_pinned_to_exact_evidence(tmp_path):
+    feature, report = _assets(tmp_path, [0.01])
+    policy = tmp_path / "policy.json"
+    policy.write_text(json.dumps({
+        "policy_version": "eami-protection-policy-v1",
+        "selected_action": {
+            "stop_method": "ATR", "atr_multiplier": 1.5,
+            "take_profit_method": "RR", "reward_risk_multiple": 2.0,
+            "trailing_atr_multiplier": 1.0,
+        },
+        "test_predictions_read": False,
+        "input_feature_sha256": hashlib.sha256(feature.read_bytes()).hexdigest(),
+        "input_training_report_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),
+    }))
+    result = run_paper_replay(
+        feature_asset=feature, training_report=report,
+        protection_policy=policy, output=tmp_path / "paper.json",
+    )
+    assert result["protection_policy"]["policy_version"] == "eami-protection-policy-v1"
+    assert result["decisions"][0]["protection"]["method"] == "LEARNED_ATR_RR"
+
+    policy_data = json.loads(policy.read_text())
+    policy_data["input_feature_sha256"] = "0" * 64
+    policy.write_text(json.dumps(policy_data))
+    with pytest.raises(ValueError, match="feature hash does not match"):
+        run_paper_replay(
+            feature_asset=feature, training_report=report,
+            protection_policy=policy, output=tmp_path / "rejected.json",
+        )
