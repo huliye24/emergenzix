@@ -1,0 +1,22 @@
+[Unit]
+Description=Emergenzix public four-hour market duel report
+Wants=network-online.target
+After=network-online.target mihomo.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/usr/bin/bash /home/ubuntu/emergenzix-market-duel/run_market_duel_report.sh
+Environment=HTTP_PROXY=http://127.0.0.1:7890
+Environment=HTTPS_PROXY=http://127.0.0.1:7890
+Environment=ALL_PROXY=http://127.0.0.1:7890
+Environment=NO_PROXY=127.0.0.1,localhost
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/emergenzix-market-duel/reports
+
+[Install]
+WantedBy=multi-user.target

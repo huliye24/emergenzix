@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh the public market duel report every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+Persistent=true
+AccuracySec=30s
+RandomizedDelaySec=30s
+Unit=emergenzix-market-duel.service
+
+[Install]
+WantedBy=timers.target
