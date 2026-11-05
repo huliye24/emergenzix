@@ -115,6 +115,7 @@ def main() -> None:
     parser.add_argument("--six-state", type=Path, required=True)
     parser.add_argument("--btc-source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--laboratory", choices=("both", "six-state", "bootstrap"), default="both")
     args = parser.parse_args()
     if _file_sha256(args.six_state) != SIX_STATE_SHA256:
         raise ValueError("six-state input is not the frozen asset")
@@ -124,41 +125,46 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=False)
     rows: list[dict[str, Any]] = []
 
-    with gzip.open(args.six_state, "rt", encoding="utf-8") as stream:
-        episodes = [json.loads(line) for line in stream]
-    if len(episodes) != 6 or {item["profile"] for item in episodes} != {
-        "BULL_TREND", "BEAR_TREND", "RANGE_LOW_VOL", "VOLATILITY_EXPANSION",
-        "CRASH_RECOVERY", "SQUEEZE_REVERSAL",
-    }:
-        raise ValueError("six-state protocol is incomplete")
-    for episode in episodes:
-        unsigned = {key: value for key, value in episode.items() if key != "episode_sha256"}
-        if _canonical_sha(unsigned) != episode["episode_sha256"]:
-            raise ValueError("six-state episode checksum mismatch")
-        episode_bars = _bars(episode["bars"])
-        for variant in VARIANTS:
-            rows.append({
-                "laboratory": "FIXED_SIX_STATE", "path_id": episode["episode_index"],
-                "path_sha256": episode["episode_sha256"], "profile": episode["profile"],
-                "variant": variant, **_evaluate(episode_bars, variant=variant),
-            })
+    laboratories = []
+    if args.laboratory in {"both", "six-state"}:
+        laboratories.append("FIXED_SIX_STATE")
+        with gzip.open(args.six_state, "rt", encoding="utf-8") as stream:
+            episodes = [json.loads(line) for line in stream]
+        if len(episodes) != 6 or {item["profile"] for item in episodes} != {
+            "BULL_TREND", "BEAR_TREND", "RANGE_LOW_VOL", "VOLATILITY_EXPANSION",
+            "CRASH_RECOVERY", "SQUEEZE_REVERSAL",
+        }:
+            raise ValueError("six-state protocol is incomplete")
+        for episode in episodes:
+            unsigned = {key: value for key, value in episode.items() if key != "episode_sha256"}
+            if _canonical_sha(unsigned) != episode["episode_sha256"]:
+                raise ValueError("six-state episode checksum mismatch")
+            episode_bars = _bars(episode["bars"])
+            for variant in VARIANTS:
+                rows.append({
+                    "laboratory": "FIXED_SIX_STATE", "path_id": episode["episode_index"],
+                    "path_sha256": episode["episode_sha256"], "profile": episode["profile"],
+                    "variant": variant, **_evaluate(episode_bars, variant=variant),
+                })
 
-    source = pq.read_table(args.btc_source).to_pylist()
-    if len(source) < 3000:
-        raise ValueError("frozen BTC source is too short")
-    for path_id in range(256):
-        sample = stationary_bootstrap_indices(
-            source_length=len(source), output_length=3000,
-            mean_block_length=42, seed=20261105003 + path_id,
-            source_cutoff_index=len(source) - 1,
-        )
-        path_bars = _synthetic_btc(source, sample.indices)
-        for variant in VARIANTS:
-            rows.append({
-                "laboratory": "BTC_STATIONARY_BOOTSTRAP", "path_id": path_id,
-                "path_sha256": sample.manifest_sha256(), "profile": "BTC_RESAMPLED",
-                "variant": variant, **_evaluate(path_bars, variant=variant),
-            })
+    if args.laboratory in {"both", "bootstrap"}:
+        laboratories.append("BTC_STATIONARY_BOOTSTRAP")
+        source = pq.read_table(args.btc_source).to_pylist()
+        if len(source) < 3000:
+            raise ValueError("frozen BTC source is too short")
+        for path_id in range(256):
+            sample = stationary_bootstrap_indices(
+                source_length=len(source), output_length=3000,
+                mean_block_length=42, seed=20261105003 + path_id,
+                source_cutoff_index=len(source) - 1,
+            )
+            path_bars = _synthetic_btc(source, sample.indices)
+            for variant in VARIANTS:
+                rows.append({
+                    "laboratory": "BTC_STATIONARY_BOOTSTRAP", "path_id": path_id,
+                    "path_sha256": sample.manifest_sha256(), "profile": "BTC_RESAMPLED",
+                    "variant": variant, **_evaluate(path_bars, variant=variant),
+                })
 
     summary = {
         laboratory: {
@@ -168,7 +174,7 @@ def main() -> None:
             ])
             for variant in VARIANTS
         }
-        for laboratory in ("FIXED_SIX_STATE", "BTC_STATIONARY_BOOTSTRAP")
+        for laboratory in laboratories
     }
     configuration = {
         "experiment": "TSMOM_FAMILY_CONFIRMATION_V1",
@@ -181,6 +187,8 @@ def main() -> None:
         "bootstrap": {"paths": 256, "path_length": 3000,
                       "mean_block_length": 42, "seed_base": 20261105003},
     }
+    if args.laboratory != "both":
+        configuration["selected_laboratory"] = args.laboratory
     configuration["configuration_sha256"] = _canonical_sha(configuration)
     payload = {"configuration": configuration, "summary": summary}
     payload["result_sha256"] = _canonical_sha(payload)

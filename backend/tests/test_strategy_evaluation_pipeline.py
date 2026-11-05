@@ -36,6 +36,7 @@ def _manifest(tmp_path: Path, *, fail_stage: str | None = None) -> Path:
         stages.append({
             "id": stage_id, "cwd": str(tmp_path), "command": command,
             "required_outputs": ["result.json"],
+            "report_pointers": ["/summary/runs"],
         })
     value = {
         "schema_version": "emergenzix-strategy-evaluation/v1",
@@ -49,6 +50,7 @@ def _manifest(tmp_path: Path, *, fail_stage: str | None = None) -> Path:
 
 def _reporter(**kwargs):
     assert len(kwargs["evidence"]["stages"]) == 5
+    assert kwargs["evidence"]["stages"][0]["evidence"]["/summary/runs"] == 1
     return {"provider": "deepseek", "model": "test", "analysis": {
         "summary": "五项实验已完成。", "observations": ["证据完整。"],
         "risks": ["仅为测试。"], "data_quality": ["哈希完整。"],

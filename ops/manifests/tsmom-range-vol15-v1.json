@@ -1,0 +1,88 @@
+{
+  "schema_version": "emergenzix-strategy-evaluation/v1",
+  "strategy_id": "tsmom-range-vol15-540",
+  "strategy_version": "1.0.0",
+  "order_permission": false,
+  "stages": [
+    {
+      "id": "01-six-state",
+      "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": [
+        "/opt/emergenzix-data-lake-v2/.venv/bin/python",
+        "ops/run_tsmom_family_confirmation.py",
+        "--six-state", "/opt/emergenzix-research-runs/20261105-tsmom-six-state-v1/artifacts/fixed-six-regime-v1-episodes.jsonl.gz",
+        "--btc-source", "/opt/emergenzix-research-runs/20261105-tsmom-path-distribution-v1/results/frozen-btcusdt-4h.parquet",
+        "--laboratory", "six-state", "--output", "{stage_dir}"
+      ],
+      "environment": {"PYTHONPATH": "backend"},
+      "required_outputs": ["result.json", "run-results.csv"],
+      "report_pointers": [
+        "/summary/FIXED_SIX_STATE/tsmom-parent-540-long-cash",
+        "/summary/FIXED_SIX_STATE/tsmom-range-vol15-540"
+      ]
+    },
+    {
+      "id": "02-random-stress",
+      "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": [
+        "/opt/emergenzix-data-lake-v2/.venv/bin/python",
+        "ops/run_tsmom_family_random_stress.py",
+        "--episodes", "/opt/emergenzix-research-runs/20261105-tsmom-random-stress-v1/results/episodes.jsonl.gz",
+        "--output", "{stage_dir}"
+      ],
+      "environment": {"PYTHONPATH": "backend"},
+      "required_outputs": ["result.json", "family-run-results.csv", "danger-profile-heatmap.svg"],
+      "report_pointers": [
+        "/overall/tsmom-parent-540-long-cash",
+        "/overall/tsmom-range-vol15-540",
+        "/danger_profiles/tsmom-range-vol15-540"
+      ]
+    },
+    {
+      "id": "03-path-distribution",
+      "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": [
+        "/opt/emergenzix-data-lake-v2/.venv/bin/python",
+        "ops/run_tsmom_family_confirmation.py",
+        "--six-state", "/opt/emergenzix-research-runs/20261105-tsmom-six-state-v1/artifacts/fixed-six-regime-v1-episodes.jsonl.gz",
+        "--btc-source", "/opt/emergenzix-research-runs/20261105-tsmom-path-distribution-v1/results/frozen-btcusdt-4h.parquet",
+        "--laboratory", "bootstrap", "--output", "{stage_dir}"
+      ],
+      "environment": {"PYTHONPATH": "backend"},
+      "required_outputs": ["result.json", "run-results.csv"],
+      "report_pointers": [
+        "/summary/BTC_STATIONARY_BOOTSTRAP/tsmom-parent-540-long-cash",
+        "/summary/BTC_STATIONARY_BOOTSTRAP/tsmom-range-vol15-540"
+      ]
+    },
+    {
+      "id": "04-overfitting-tribunal",
+      "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": [
+        "/opt/emergenzix-data-lake-v2/.venv/bin/python",
+        "ops/run_tsmom_family_overfitting_tribunal.py",
+        "--input", "/opt/emergenzix-research-runs/20261105-tsmom-path-distribution-v1/results/frozen-btcusdt-4h.parquet",
+        "--output", "{stage_dir}"
+      ],
+      "environment": {"PYTHONPATH": "backend"},
+      "required_outputs": ["result.json", "cpcv-splits.csv"],
+      "report_pointers": ["/candidate_ledger", "/judgement"]
+    },
+    {
+      "id": "05-execution-stress",
+      "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": [
+        "/opt/emergenzix-data-lake-v2/.venv/bin/python",
+        "ops/run_tsmom_family_execution_stress.py",
+        "--input", "/opt/emergenzix-research-runs/20261105-tsmom-path-distribution-v1/results/frozen-btcusdt-4h.parquet",
+        "--output", "{stage_dir}"
+      ],
+      "environment": {"PYTHONPATH": "backend"},
+      "required_outputs": ["result.json"],
+      "report_pointers": [
+        "/summary/tsmom-parent-540-long-cash",
+        "/summary/tsmom-range-vol15-540"
+      ]
+    }
+  ]
+}

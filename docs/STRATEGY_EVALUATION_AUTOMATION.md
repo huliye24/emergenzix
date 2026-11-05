@@ -62,7 +62,8 @@ PYTHONPATH=backend python -m emergenzix_api.strategy_evaluation_cli status \
       "cwd": "/opt/emergenzix/research-runtime",
       "command": ["/usr/bin/python3", "ops/run_six_state.py", "--output", "{stage_dir}"],
       "environment": {"PYTHONPATH": "backend"},
-      "required_outputs": ["result.json"]
+      "required_outputs": ["result.json"],
+      "report_pointers": ["/summary"]
     }
   ]
 }
@@ -73,6 +74,10 @@ placeholders are exact argument values `{job_dir}` and `{stage_dir}`. Commands
 are argument arrays and never pass through a shell. Only `PYTHONPATH` may be
 specified in a manifest environment. Credentials must remain in the worker's
 approved secret-file environment and must never appear in a manifest.
+
+`report_pointers` is an optional bounded list of JSON pointers into the stage's
+`result.json`. Only those values enter `report-input.json` and the optional
+DeepSeek request. Raw paths, trades, logs, and large datasets remain local.
 
 ## Job assets
 

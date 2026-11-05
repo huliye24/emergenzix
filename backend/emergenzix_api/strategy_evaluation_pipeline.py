@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 from typing import Any, Callable, Mapping
@@ -46,8 +46,8 @@ def load_manifest(path: str | Path) -> dict[str, Any]:
             raise ValueError("stage command must be a non-empty argument list")
         if any("\x00" in item or "\n" in item for item in command):
             raise ValueError("stage command contains unsafe characters")
-        cwd = Path(str(stage.get("cwd", "")))
-        if not cwd.is_absolute():
+        cwd_value = str(stage.get("cwd", ""))
+        if not Path(cwd_value).is_absolute() and not PurePosixPath(cwd_value).is_absolute():
             raise ValueError("stage cwd must be absolute")
         required = stage.get("required_outputs")
         if not isinstance(required, list) or not required:
@@ -61,6 +61,15 @@ def load_manifest(path: str | Path) -> dict[str, Any]:
             raise ValueError("stage environment contains a disallowed key")
         if any(not isinstance(value, str) for value in environment.values()):
             raise ValueError("stage environment values must be strings")
+        pointers = stage.get("report_pointers", [])
+        if not isinstance(pointers, list) or len(pointers) > 12:
+            raise ValueError("stage report_pointers must be a bounded list")
+        if any(
+            not isinstance(pointer, str) or not pointer.startswith("/")
+            or "~" in pointer or ".." in pointer.split("/")
+            for pointer in pointers
+        ):
+            raise ValueError("stage report pointer is invalid")
     if manifest.get("order_permission") is not False:
         raise ValueError("strategy evaluation must deny order permission")
     return manifest
@@ -184,10 +193,15 @@ def _build_report_input(
         stage_dir = job_dir / "stages" / str(spec["id"])
         result_path = stage_dir / "result.json"
         result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.is_file() else {}
+        selected = {}
+        for pointer in spec.get("report_pointers", []):
+            selected[pointer] = _json_pointer(result, pointer)
         stages.append({
             "id": spec["id"], "result_sha256": result.get("result_sha256"),
             "experiment": result.get("configuration", {}).get("experiment"),
-            "summary": result.get("summary"), "judgement": result.get("judgement"),
+            "evidence": selected or {
+                "summary": result.get("summary"), "judgement": result.get("judgement"),
+            },
             "artifacts": stage_status["artifacts"],
         })
     value = {
@@ -273,6 +287,18 @@ def _file_sha256(path: Path) -> str:
 
 def _canonical_json(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def _json_pointer(value: Any, pointer: str) -> Any:
+    current = value
+    for component in pointer.removeprefix("/").split("/"):
+        if isinstance(current, dict) and component in current:
+            current = current[component]
+        elif isinstance(current, list) and component.isdigit() and int(component) < len(current):
+            current = current[int(component)]
+        else:
+            raise ValueError(f"report pointer not found: {pointer}")
+    return current
 
 
 def _write_json_atomic(path: Path, value: Mapping[str, Any]) -> None:
