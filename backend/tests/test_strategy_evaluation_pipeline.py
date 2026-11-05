@@ -1,0 +1,113 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+import pytest
+
+from emergenzix_api.strategy_evaluation_pipeline import prepare_job, run_job
+
+
+NOW = datetime(2026, 11, 5, 12, tzinfo=timezone.utc)
+STAGES = (
+    "01-six-state", "02-random-stress", "03-path-distribution",
+    "04-overfitting-tribunal", "05-execution-stress",
+)
+
+
+def _manifest(tmp_path: Path, *, fail_stage: str | None = None) -> Path:
+    success = (
+        "import json,sys; from pathlib import Path; "
+        "p=Path(sys.argv[1]); "
+        "(p/'result.json').write_text(json.dumps({"
+        "'result_sha256':'a'*64,'configuration':{'experiment':sys.argv[2]},"
+        "'summary':{'runs':1}}),encoding='utf-8')"
+    )
+    stages = []
+    for stage_id in STAGES:
+        command = ([sys.executable, "-c", "import sys; sys.exit(7)"]
+                   if stage_id == fail_stage
+                   else [sys.executable, "-c", success, "{stage_dir}", stage_id])
+        stages.append({
+            "id": stage_id, "cwd": str(tmp_path), "command": command,
+            "required_outputs": ["result.json"],
+        })
+    value = {
+        "schema_version": "emergenzix-strategy-evaluation/v1",
+        "strategy_id": "test-strategy", "strategy_version": "1.0.0",
+        "order_permission": False, "stages": stages,
+    }
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(value), encoding="utf-8")
+    return path
+
+
+def _reporter(**kwargs):
+    assert len(kwargs["evidence"]["stages"]) == 5
+    return {"provider": "deepseek", "model": "test", "analysis": {
+        "summary": "五项实验已完成。", "observations": ["证据完整。"],
+        "risks": ["仅为测试。"], "data_quality": ["哈希完整。"],
+        "limitations": ["不代表盈利。"], "recommended_research": ["继续反证。"],
+    }}
+
+
+def test_five_stage_job_compiles_evidence_and_optional_report(tmp_path: Path) -> None:
+    submitted = prepare_job(
+        manifest_path=_manifest(tmp_path), jobs_root=tmp_path / "jobs", now=NOW,
+    )
+    status = run_job(submitted["job_dir"], with_ai_report=True, reporter=_reporter)
+    job_dir = Path(submitted["job_dir"])
+    assert status["state"] == "COMPLETED"
+    assert status["report_status"] == "GENERATED"
+    assert [stage["state"] for stage in status["stages"]] == ["COMPLETED"] * 5
+    assert json.loads((job_dir / "decision.json").read_text())["state"] == "EVIDENCE_READY"
+    assert "DeepSeek 证据解读" in (job_dir / "report.md").read_text(encoding="utf-8")
+    assert status["order_permission"] is False
+
+
+def test_stage_failure_stops_pipeline_and_fails_closed(tmp_path: Path) -> None:
+    submitted = prepare_job(
+        manifest_path=_manifest(tmp_path, fail_stage="03-path-distribution"),
+        jobs_root=tmp_path / "jobs", now=NOW,
+    )
+    with pytest.raises(RuntimeError, match="03-path-distribution"):
+        run_job(submitted["job_dir"])
+    status = json.loads((Path(submitted["job_dir"]) / "status.json").read_text())
+    assert status["state"] == "FAILED"
+    assert status["stages"][2]["state"] == "FAILED"
+    assert status["stages"][3]["state"] == "QUEUED"
+    assert status["order_permission"] is False
+    assert not (Path(submitted["job_dir"]) / "decision.json").exists()
+
+
+def test_submit_returns_before_detached_worker_finishes(tmp_path: Path) -> None:
+    manifest = _manifest(tmp_path)
+    environment = os.environ.copy()
+    backend_root = str(Path(__file__).resolve().parents[1])
+    environment["PYTHONPATH"] = backend_root + os.pathsep + environment.get("PYTHONPATH", "")
+    started = time.monotonic()
+    completed = subprocess.run([
+        sys.executable, "-m", "emergenzix_api.strategy_evaluation_cli", "submit",
+        "--manifest", str(manifest), "--jobs-root", str(tmp_path / "jobs"),
+    ], capture_output=True, text=True, check=True, env=environment)
+    assert time.monotonic() - started < 2
+    submitted = json.loads(completed.stdout)
+    job_dir = Path(submitted["job_dir"])
+    deadline = time.monotonic() + 10
+    status = {"state": "QUEUED"}
+    while time.monotonic() < deadline:
+        try:
+            status = json.loads((job_dir / "status.json").read_text())
+        except OSError:
+            time.sleep(0.01)
+            continue
+        if status["state"] in {"COMPLETED", "FAILED"}:
+            break
+        time.sleep(0.05)
+    assert status["state"] == "COMPLETED"
+    assert (job_dir / "worker.log").is_file()
