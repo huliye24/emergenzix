@@ -1,0 +1,13 @@
+campaign: tsmom-generation-2
+parent: tsmom-range-vol15-540
+candidate_budget: 32
+generation_budget: 5
+gpu_node: a10g
+fitness:
+  - median_return
+  - p05_return
+  - max_drawdown
+  - turnover
+  - regime_coverage
+blind_validation: cpu
+automatic_promotion: false
