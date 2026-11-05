@@ -21,6 +21,8 @@ class MarketMakingParameters:
     max_inventory: int
     quote_size: int = 1
     fee_rate: float = 0.0002
+    risk_horizon_steps: int | None = None
+    minimum_spread_bps: float = 0.0
 
     def validate(self) -> None:
         if not 0 < self.risk_aversion_gamma <= 5:
@@ -35,6 +37,10 @@ class MarketMakingParameters:
             raise ValueError("quote_size cannot exceed max_inventory")
         if not 0 <= self.fee_rate < .1:
             raise ValueError("fee_rate must be in [0, .1)")
+        if self.risk_horizon_steps is not None and self.risk_horizon_steps < 1:
+            raise ValueError("risk_horizon_steps must be positive when set")
+        if not 0 <= self.minimum_spread_bps <= 1_000:
+            raise ValueError("minimum_spread_bps must be in [0, 1000]")
 
 
 def _rolling_log_volatility(prices: Sequence[float], index: int, window: int = 48) -> float:
@@ -83,10 +89,13 @@ def run_avellaneda_stoikov_path(
     for index, mid in enumerate(mid_prices[:-1]):
         sigma = _rolling_log_volatility(mid_prices, index)
         remaining = float(horizon - index)
+        if parameters.risk_horizon_steps is not None:
+            remaining = min(remaining, float(parameters.risk_horizon_steps))
         gamma = parameters.risk_aversion_gamma
         kappa = parameters.fill_decay_kappa
         reservation_log = math.log(mid) - inventory * gamma * sigma * sigma * remaining
         full_spread = gamma * sigma * sigma * remaining + 2 / gamma * math.log1p(gamma / kappa)
+        full_spread = max(full_spread, parameters.minimum_spread_bps * 1e-4)
         bid = math.exp(reservation_log - full_spread / 2)
         ask = math.exp(reservation_log + full_spread / 2)
         quotes.append({"bid": bid, "ask": ask, "mid": mid})
