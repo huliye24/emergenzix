@@ -52,8 +52,9 @@ def _synthetic(seed:int,profile:str,count:int=3000):
         spread=phi*spread+shock
         if profile=="STRUCTURAL_BREAK" and index==2200: spread+=.8
         if profile=="TREND_DIVERGENCE" and index>1800: spread+=.0015
-        if profile=="DISORDER" and index%240==0: phi=rng.uniform(.65,1.03)
-        x_open=x; x*=math.exp(common); y_open=100*math.exp(math.log(x_open/100)+spread-shock)
+        if profile=="DISORDER" and index%240==0: phi=rng.uniform(.65,.995)
+        spread=max(-6.0,min(6.0,spread))
+        x_open=x; x*=math.exp(common); y_open=100*math.exp(math.log(x_open/100)+max(-6.0,min(6.0,spread-shock)))
         y=100*math.exp(math.log(x/100)+spread)
         timestamp=start+timedelta(hours=4*index)
         left.append(SimpleNamespace(timestamp=timestamp,open=x_open,close=x,high=max(x_open,x)*1.002,low=min(x_open,x)*.998,volume=1000))

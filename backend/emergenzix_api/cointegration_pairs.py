@@ -26,10 +26,12 @@ def run_cointegration_pair(
         raise ValueError("pair timestamps must be identical")
     if regression_bars < 30 or not 0 <= exit_z < entry_z:
         raise ValueError("invalid pair parameters")
-    x = [math.log(float(bar.close)) for bar in left]
-    y = [math.log(float(bar.close)) for bar in right]
-    if not all(math.isfinite(value) for value in (*x, *y)):
-        raise ValueError("prices must be finite and positive")
+    left_closes = [float(bar.close) for bar in left]
+    right_closes = [float(bar.close) for bar in right]
+    if any(value <= 0 or not math.isfinite(value) for value in (*left_closes, *right_closes)):
+        raise ValueError("pair closes must be finite and positive")
+    x = [math.log(value) for value in left_closes]
+    y = [math.log(value) for value in right_closes]
     prefixes = [_prefix(values) for values in (x, y, [v * v for v in x],
                                                 [a * b for a, b in zip(x, y)],
                                                 [v * v for v in y])]
