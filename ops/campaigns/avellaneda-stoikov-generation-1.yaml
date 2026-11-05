@@ -1,0 +1,18 @@
+campaign: avellaneda-stoikov-generation-1
+parent: avellaneda-stoikov-baseline-v1
+candidate_budget: 32
+generation_budget: 5
+gpu_node: a10g
+fitness:
+  - median_return
+  - p05_return
+  - max_drawdown
+  - turnover
+  - regime_coverage
+qualification:
+  min_median_rebalances: 20
+  min_active_path_rate: 0.75
+  min_regime_coverage: 0.3333333333
+  min_parent_objectives_improved: 2
+blind_validation: cpu
+automatic_promotion: false
