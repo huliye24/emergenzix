@@ -25,11 +25,13 @@ from emergenzix_api.evolution_campaign import (  # noqa: E402
 
 BOUNDS = {
     "risk_aversion_gamma": (.05, 2.0),
-    "fill_decay_kappa": (40.0, 700.0),
-    "base_intensity": (.05, .95),
+    "risk_horizon_steps": (12.0, 144.0),
+    "minimum_spread_bps": (2.0, 50.0),
     "max_inventory": (2.0, 12.0),
 }
-PARENT = [.35, 180.0, .40, 4.0]
+PARENT = [.35, 48.0, 10.0, 4.0]
+MARKET_FILL_DECAY_KAPPA = 400.0
+MARKET_BASE_INTENSITY = .35
 REGIMES = (
     "CALM_TWO_SIDED", "TREND_UP", "TREND_DOWN", "VOLATILITY_CLUSTER",
     "JUMP", "TOXIC_BUY_FLOW", "TOXIC_SELL_FLOW", "LIQUIDITY_DROUGHT",
@@ -92,7 +94,8 @@ def rolling_volatility(torch: Any, mid: Any, window: int = 48):
 
 def evaluate(torch: Any, inputs: tuple[Any, ...], vector: list[float]):
     mid, flow, liquidity, bid_uniform, ask_uniform, sigma = inputs
-    gamma, kappa, base_intensity, max_inventory = vector
+    gamma, risk_horizon, minimum_spread_bps, max_inventory = vector
+    kappa = MARKET_FILL_DECAY_KAPPA
     max_inventory = int(round(max_inventory)); paths, steps = flow.shape
     inventory = torch.zeros(paths, device="cuda")
     cash = torch.zeros(paths, device="cuda")
@@ -103,15 +106,16 @@ def evaluate(torch: Any, inputs: tuple[Any, ...], vector: list[float]):
     peak = torch.zeros(paths, device="cuda"); max_drawdown = torch.zeros(paths, device="cuda")
     max_abs_inventory = torch.zeros(paths, device="cuda")
     for index in range(steps):
-        current = mid[:, index]; remaining = float(steps - index)
+        current = mid[:, index]; remaining = min(float(steps - index), risk_horizon)
         reservation = torch.log(current) - inventory * gamma * sigma[:, index].square() * remaining
         spread = gamma * sigma[:, index].square() * remaining + 2 / gamma * torch.log(
             torch.tensor(1 + gamma / kappa, device="cuda"))
+        spread = torch.maximum(spread, torch.tensor(minimum_spread_bps * 1e-4, device="cuda"))
         bid = torch.exp(reservation - spread / 2); ask = torch.exp(reservation + spread / 2)
         bid_distance = torch.log(current / bid).clamp(min=0)
         ask_distance = torch.log(ask / current).clamp(min=0)
-        bid_rate = base_intensity * liquidity[:, index] * torch.exp(-kappa * bid_distance) * (1 - .75 * flow[:, index])
-        ask_rate = base_intensity * liquidity[:, index] * torch.exp(-kappa * ask_distance) * (1 + .75 * flow[:, index])
+        bid_rate = MARKET_BASE_INTENSITY * liquidity[:, index] * torch.exp(-kappa * bid_distance) * (1 - .75 * flow[:, index])
+        ask_rate = MARKET_BASE_INTENSITY * liquidity[:, index] * torch.exp(-kappa * ask_distance) * (1 + .75 * flow[:, index])
         buy_requested = bid_uniform[:, index] < 1 - torch.exp(-bid_rate.clamp(min=0))
         sell_requested = ask_uniform[:, index] < 1 - torch.exp(-ask_rate.clamp(min=0))
         buy = buy_requested & (inventory < max_inventory)
@@ -151,12 +155,12 @@ def evaluate(torch: Any, inputs: tuple[Any, ...], vector: list[float]):
 
 def clamp(vector: list[float]) -> list[float]:
     result = [max(low, min(high, value)) for value, (low, high) in zip(vector, BOUNDS.values())]
-    result[3] = float(round(result[3])); return result
+    result[1] = float(round(result[1])); result[3] = float(round(result[3])); return result
 
 
 def parameters(vector: list[float]) -> dict[str, float | int]:
-    return {"risk_aversion_gamma": round(vector[0], 8), "fill_decay_kappa": round(vector[1], 8),
-            "base_intensity": round(vector[2], 8), "max_inventory": int(round(vector[3]))}
+    return {"risk_aversion_gamma": round(vector[0], 8), "risk_horizon_steps": int(round(vector[1])),
+            "minimum_spread_bps": round(vector[2], 8), "max_inventory": int(round(vector[3]))}
 
 
 def initial_population(count: int, rng: random.Random):
@@ -220,6 +224,8 @@ def run(config_path: Path, output: Path, seed: int) -> None:
         "torch": torch.__version__, "development_paths": "generated-market-making-regimes-v1",
         "development_regimes": list(REGIMES), "paths_per_regime": 32,
         "fill_model": "synthetic-bernoulli-exponential-distance-v1",
+        "market_fill_decay_kappa": MARKET_FILL_DECAY_KAPPA,
+        "market_base_intensity": MARKET_BASE_INTENSITY,
         "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "campaign_config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
         "hidden_cpu_data_available": False, "order_permission": False}
