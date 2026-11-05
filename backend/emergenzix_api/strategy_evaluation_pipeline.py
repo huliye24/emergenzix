@@ -9,6 +9,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import time
 from typing import Any, Callable, Mapping
 
 from .deepseek_analysis import DeepSeekAnalysisError, analyze_research_evidence
@@ -77,20 +78,64 @@ def load_manifest(path: str | Path) -> dict[str, Any]:
 
 def prepare_job(
     *, manifest_path: str | Path, jobs_root: str | Path,
-    now: datetime | None = None,
+    now: datetime | None = None, with_ai_report: bool = False,
+    force_new: bool = False,
 ) -> dict[str, str]:
     manifest = load_manifest(manifest_path)
     canonical = _canonical_json(manifest)
     digest = hashlib.sha256(canonical.encode()).hexdigest()
+    root = Path(jobs_root).resolve()
+    if not force_new and root.is_dir():
+        for candidate in sorted(root.iterdir(), reverse=True):
+            status_path = candidate / "status.json"
+            try:
+                existing = json.loads(status_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if existing.get("manifest_sha256") == digest and existing.get("state") in {
+                "QUEUED", "RUNNING", "COMPLETED",
+            }:
+                return {"job_id": existing["job_id"], "job_dir": str(candidate),
+                        "status": existing["state"], "reused": True}
     timestamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     job_id = f"{timestamp.strftime('%Y%m%dT%H%M%SZ')}-{digest[:12]}"
-    root = Path(jobs_root).resolve()
     job_dir = root / job_id
     job_dir.mkdir(parents=True, exist_ok=False)
     _write_json_atomic(job_dir / "manifest.json", manifest)
     status = _base_status(job_id=job_id, manifest=manifest, manifest_sha256=digest)
+    status["ai_report_requested"] = with_ai_report
     _write_json_atomic(job_dir / "status.json", status)
-    return {"job_id": job_id, "job_dir": str(job_dir), "status": "QUEUED"}
+    return {"job_id": job_id, "job_dir": str(job_dir), "status": "QUEUED", "reused": False}
+
+
+def drain_queue(jobs_root: str | Path, *, idle_poll_seconds: float = 1.0) -> list[str]:
+    """Run queued jobs one at a time under a cross-process queue lock."""
+    root = Path(jobs_root).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    completed = []
+    with _queue_lock(root / ".dispatcher.lock"):
+        while True:
+            statuses = []
+            for candidate in sorted(root.iterdir()):
+                status_path = candidate / "status.json"
+                if not status_path.is_file():
+                    continue
+                try:
+                    statuses.append((candidate, json.loads(status_path.read_text(encoding="utf-8"))))
+                except (OSError, json.JSONDecodeError):
+                    continue
+            if any(status.get("state") == "RUNNING" for _, status in statuses):
+                time.sleep(idle_poll_seconds)
+                continue
+            queued = [(path, status) for path, status in statuses if status.get("state") == "QUEUED"]
+            if not queued:
+                return completed
+            job_dir, status = queued[0]
+            try:
+                run_job(job_dir, with_ai_report=bool(status.get("ai_report_requested")))
+            except Exception:
+                pass
+            completed.append(status["job_id"])
 
 
 def run_job(
@@ -325,3 +370,34 @@ def _error_code(exc: Exception) -> str:
     if isinstance(exc, OSError):
         return "io_error"
     return "pipeline_stage_failed"
+
+
+class _queue_lock:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.stream = None
+
+    def __enter__(self):
+        self.stream = self.path.open("a+b")
+        if self.stream.tell() == 0:
+            self.stream.write(b"0")
+            self.stream.flush()
+        self.stream.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(self.stream.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(self.stream.fileno(), fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *_args):
+        if self.stream is not None:
+            self.stream.seek(0)
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(self.stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self.stream.fileno(), fcntl.LOCK_UN)
+            self.stream.close()

@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from emergenzix_api.strategy_evaluation_pipeline import prepare_job, run_job
+from emergenzix_api.strategy_evaluation_pipeline import drain_queue, prepare_job, run_job
 
 
 NOW = datetime(2026, 11, 5, 12, tzinfo=timezone.utc)
@@ -131,3 +131,32 @@ def test_submit_returns_before_detached_worker_finishes(tmp_path: Path) -> None:
         time.sleep(0.05)
     assert status["state"] == "COMPLETED"
     assert (job_dir / "worker.log").is_file()
+
+
+def test_prepare_is_idempotent_unless_force_new(tmp_path: Path) -> None:
+    manifest = _manifest(tmp_path)
+    first = prepare_job(manifest_path=manifest, jobs_root=tmp_path / "jobs", now=NOW)
+    second = prepare_job(manifest_path=manifest, jobs_root=tmp_path / "jobs", now=NOW)
+    forced = prepare_job(
+        manifest_path=manifest, jobs_root=tmp_path / "jobs",
+        now=NOW.replace(second=1), force_new=True,
+    )
+    assert second["reused"] is True and second["job_id"] == first["job_id"]
+    assert forced["reused"] is False and forced["job_id"] != first["job_id"]
+
+
+def test_queue_drains_jobs_in_fifo_order(tmp_path: Path) -> None:
+    first_manifest = _manifest(tmp_path)
+    first = prepare_job(manifest_path=first_manifest, jobs_root=tmp_path / "jobs", now=NOW)
+    value = json.loads(first_manifest.read_text())
+    value["strategy_id"] = "test-strategy-two"
+    second_manifest = tmp_path / "manifest-two.json"
+    second_manifest.write_text(json.dumps(value), encoding="utf-8")
+    second = prepare_job(
+        manifest_path=second_manifest, jobs_root=tmp_path / "jobs", now=NOW.replace(second=1),
+    )
+    drained = drain_queue(tmp_path / "jobs", idle_poll_seconds=0.01)
+    assert drained == [first["job_id"], second["job_id"]]
+    for submitted in (first, second):
+        status = json.loads((Path(submitted["job_dir"]) / "status.json").read_text())
+        assert status["state"] == "COMPLETED"

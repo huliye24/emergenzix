@@ -41,6 +41,12 @@ prints the job ID, and returns immediately. The worker has no stdin and writes
 only to the job directory, so an SSH session, Codex task, or browser does not
 need to remain open.
 
+Submission is FIFO and idempotent. A dispatcher holds one cross-process lock
+and runs only the oldest queued job. Submitting an identical manifest reuses an
+existing queued, running, or completed job. An intentional repeat requires
+`--force-new`. Failed jobs remain immutable audit records and do not prevent
+the dispatcher from continuing to the next queued strategy.
+
 Status can be read without attaching to the worker:
 
 ```bash
