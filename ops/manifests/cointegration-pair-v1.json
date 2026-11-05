@@ -1,0 +1,33 @@
+{
+  "schema_version": "emergenzix-strategy-evaluation/v1",
+  "strategy_id": "btc-eth-cointegration-residual-zscore",
+  "strategy_version": "1.0.0",
+  "order_permission": false,
+  "stages": [
+    {
+      "id": "01-six-state", "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": ["/opt/emergenzix-data-lake-v2/.venv/bin/python", "ops/run_cointegration_pair_stage.py", "--stage", "six-state", "--input", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/btc-eth-bnb-4h-aligned.parquet", "--manifest", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/manifest.json", "--output", "{output_dir}"],
+      "environment": {"PYTHONPATH": "backend"}, "required_outputs": ["artifacts/result.json"], "report_pointers": ["/summary"]
+    },
+    {
+      "id": "02-random-stress", "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": ["/opt/emergenzix-data-lake-v2/.venv/bin/python", "ops/run_cointegration_pair_stage.py", "--stage", "random-stress", "--input", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/btc-eth-bnb-4h-aligned.parquet", "--manifest", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/manifest.json", "--output", "{output_dir}"],
+      "environment": {"PYTHONPATH": "backend"}, "required_outputs": ["artifacts/result.json"], "report_pointers": ["/summary"]
+    },
+    {
+      "id": "03-path-distribution", "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": ["/opt/emergenzix-data-lake-v2/.venv/bin/python", "ops/run_cointegration_pair_stage.py", "--stage", "path-distribution", "--input", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/btc-eth-bnb-4h-aligned.parquet", "--manifest", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/manifest.json", "--output", "{output_dir}"],
+      "environment": {"PYTHONPATH": "backend"}, "required_outputs": ["artifacts/result.json"], "report_pointers": ["/summary"]
+    },
+    {
+      "id": "04-overfitting-tribunal", "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": ["/opt/emergenzix-data-lake-v2/.venv/bin/python", "ops/run_cointegration_pair_stage.py", "--stage", "tribunal", "--input", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/btc-eth-bnb-4h-aligned.parquet", "--manifest", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/manifest.json", "--output", "{output_dir}"],
+      "environment": {"PYTHONPATH": "backend"}, "required_outputs": ["artifacts/result.json"], "report_pointers": ["/summary", "/judgement"]
+    },
+    {
+      "id": "05-execution-stress", "cwd": "/opt/emergenzix-evaluation-v1/runtime",
+      "command": ["/opt/emergenzix-data-lake-v2/.venv/bin/python", "ops/run_cointegration_pair_stage.py", "--stage", "execution", "--input", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/btc-eth-bnb-4h-aligned.parquet", "--manifest", "/opt/emergenzix-evaluation-v1/inputs/cross-sectional-v1/manifest.json", "--output", "{output_dir}"],
+      "environment": {"PYTHONPATH": "backend"}, "required_outputs": ["artifacts/result.json"], "report_pointers": ["/summary"]
+    }
+  ]
+}
