@@ -45,12 +45,15 @@ def _state(profile: str, index: int, total: int, rng: random.Random) -> str:
 def generate_episode(
     *, episode_index: int, seed: int, warmup_bars: int = 60,
     evaluation_bars: int = 186, start_at: datetime | None = None,
+    profile: str | None = None, evaluation_profile_only: bool = False,
 ) -> dict[str, Any]:
     """Generate one reproducible month plus indicator warm-up bars."""
     if warmup_bars < 52 or evaluation_bars < 2:
         raise ValueError("synthetic episode requires at least 52 warm-up and 2 evaluation bars")
+    selected_profile = profile or PROFILES[episode_index % len(PROFILES)]
+    if selected_profile not in PROFILES:
+        raise ValueError("unknown synthetic market profile")
     rng = random.Random(seed)
-    profile = PROFILES[episode_index % len(PROFILES)]
     start = start_at or datetime(2030, 1, 1, tzinfo=timezone.utc)
     if start.tzinfo is None:
         raise ValueError("start_at must include timezone")
@@ -61,9 +64,21 @@ def generate_episode(
     bars = []
     state_counts: dict[str, int] = {}
     for index in range(total):
-        state = _state(profile, index, total, rng)
+        evaluation_index = index - warmup_bars
+        if evaluation_profile_only and index < warmup_bars:
+            state = _state("MIXED", index, warmup_bars, rng)
+        elif evaluation_profile_only:
+            state = _state(selected_profile, evaluation_index, evaluation_bars, rng)
+        else:
+            state = _state(selected_profile, index, total, rng)
         state_counts[state] = state_counts.get(state, 0) + 1
-        progress = index / max(1, total - 1)
+        profile_index = evaluation_index if evaluation_profile_only else index
+        profile_total = evaluation_bars if evaluation_profile_only else total
+        progress = (
+            evaluation_index / max(1, evaluation_bars - 1)
+            if evaluation_profile_only and evaluation_index >= 0
+            else index / max(1, total - 1)
+        )
         mu, sigma, phi, reversion = 0.0, 0.006, 0.10, 0.0
         if state == "TREND_UP":
             mu, sigma, phi = 0.0018, 0.007, 0.28
@@ -80,17 +95,21 @@ def generate_episode(
         elif state == "SQUEEZE":
             mu, sigma, phi = 0.008, 0.023, 0.25
         elif state == "FALSE_BREAKOUT":
-            midpoint = 0.515 * total
-            mu, sigma = (0.012 if index < midpoint else -0.016), 0.012
+            midpoint = 0.515 * profile_total
+            mu, sigma = (0.012 if profile_index < midpoint else -0.016), 0.012
         elif state == "DISORDER":
             mu, sigma, phi = rng.uniform(-0.003, 0.003), 0.022, rng.uniform(-0.4, 0.4)
 
         shock = 0.0
-        if profile == "CRASH" and index == int(total * 0.52):
+        if selected_profile == "CRASH" and profile_index == int(profile_total * 0.52):
             shock = -rng.uniform(0.12, 0.24)
-        elif profile == "SQUEEZE" and index == int(total * 0.52):
+        elif selected_profile == "SQUEEZE" and profile_index == int(profile_total * 0.52):
             shock = rng.uniform(0.10, 0.20)
-        elif profile == "DISORDER" and rng.random() < 0.035:
+        elif (
+            selected_profile == "DISORDER"
+            and (not evaluation_profile_only or evaluation_index >= 0)
+            and rng.random() < 0.035
+        ):
             shock = rng.choice((-1.0, 1.0)) * rng.uniform(0.04, 0.12)
 
         log_return = mu + phi * previous_return + reversion + rng.gauss(0.0, sigma) + shock
@@ -112,9 +131,11 @@ def generate_episode(
 
     episode = {
         "protocol": PROTOCOL, "episode_index": episode_index, "seed": seed,
-        "profile": profile, "warmup_bars": warmup_bars,
+        "profile": selected_profile, "warmup_bars": warmup_bars,
         "evaluation_bars": evaluation_bars, "state_counts": state_counts,
         "bars": bars,
     }
+    if evaluation_profile_only:
+        episode["evaluation_profile_only"] = True
     episode["episode_sha256"] = hashlib.sha256(_canonical(episode)).hexdigest()
     return episode

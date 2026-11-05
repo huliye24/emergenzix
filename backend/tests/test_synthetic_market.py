@@ -23,3 +23,29 @@ def test_profile_cycle_covers_extreme_and_disorder_conditions():
     squeeze = next(episode for episode in episodes if episode["profile"] == "SQUEEZE")
     assert "CRASH" in crash["state_counts"]
     assert "SQUEEZE" in squeeze["state_counts"]
+
+
+def test_explicit_profile_starts_after_warmup_and_is_reproducible():
+    first = generate_episode(
+        episode_index=99, seed=12001, warmup_bars=2160,
+        evaluation_bars=1000, profile="CRASH", evaluation_profile_only=True,
+    )
+    second = generate_episode(
+        episode_index=99, seed=12001, warmup_bars=2160,
+        evaluation_bars=1000, profile="CRASH", evaluation_profile_only=True,
+    )
+
+    assert first == second
+    assert first["profile"] == "CRASH"
+    assert first["evaluation_profile_only"] is True
+    assert all(bar["latent_state"] != "CRASH" for bar in first["bars"][:2160])
+    assert any(bar["latent_state"] == "CRASH" for bar in first["bars"][2160:])
+
+
+def test_explicit_profile_rejects_unknown_market():
+    try:
+        generate_episode(episode_index=0, seed=1, profile="UNKNOWN")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown profiles must fail closed")
