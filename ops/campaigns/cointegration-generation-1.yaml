@@ -1,0 +1,18 @@
+campaign: cointegration-generation-1
+parent: cointegration-pair-residual-zscore-v1
+candidate_budget: 32
+generation_budget: 5
+gpu_node: a10g
+fitness:
+  - median_return
+  - p05_return
+  - max_drawdown
+  - turnover
+  - regime_coverage
+qualification:
+  min_median_rebalances: 2
+  min_active_path_rate: 0.25
+  min_regime_coverage: 0.2222222222
+  min_parent_objectives_improved: 2
+blind_validation: cpu
+automatic_promotion: false

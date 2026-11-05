@@ -64,6 +64,8 @@ def candidate_record(
     *, campaign_id: str, generation: int, ordinal: int, parent_ids: Sequence[str],
     parameters: Mapping[str, float | int], fitness: Mapping[str, float],
     seed: int, environment: Mapping[str, Any],
+    diagnostics: Mapping[str, Any] | None = None,
+    qualification: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     if generation < 1 or ordinal < 0 or not parent_ids:
         raise ValueError("candidate lineage is incomplete")
@@ -81,10 +83,47 @@ def candidate_record(
         "fitness": {name: float(fitness[name]) for name in FITNESS},
         "seed": int(seed),
         "environment": dict(environment),
+        "diagnostics": dict(diagnostics or {}),
+        "qualification": dict(qualification or {}),
         "automatic_promotion": False,
         "order_permission": False,
     }
     return {**body, "candidate_id": canonical_sha256(body)}
+
+
+def qualification_gate(
+    *, fitness: Mapping[str, float], diagnostics: Mapping[str, float],
+    parent_fitness: Mapping[str, float], min_median_rebalances: float,
+    min_active_path_rate: float, min_regime_coverage: float,
+    min_parent_objectives_improved: int,
+) -> dict[str, Any]:
+    """Apply pre-registered anti-inactivity and parent-relative gates."""
+    improved = [
+        name for name in FITNESS
+        if (fitness[name] > parent_fitness[name] if name in MAXIMIZE
+            else fitness[name] < parent_fitness[name])
+    ]
+    checks = {
+        "minimum_median_rebalances": (
+            float(diagnostics.get("median_rebalances", 0)) >= min_median_rebalances
+        ),
+        "minimum_active_path_rate": (
+            float(diagnostics.get("active_path_rate", 0)) >= min_active_path_rate
+        ),
+        "minimum_regime_coverage": (
+            float(fitness["regime_coverage"]) >= min_regime_coverage
+        ),
+        "relative_parent_improvement": (
+            len(improved) >= min_parent_objectives_improved
+        ),
+        "parent_tail_not_worse": fitness["p05_return"] >= parent_fitness["p05_return"],
+    }
+    return {
+        "eligible_for_cpu_blind_validation": all(checks.values()),
+        "checks": checks,
+        "parent_objectives_improved": improved,
+        "parent_objectives_improved_count": len(improved),
+    }
 
 
 def dominates(left: Mapping[str, float], right: Mapping[str, float]) -> bool:
@@ -125,6 +164,9 @@ def build_cpu_validation_export(
         "hidden_data_disclosed_to_gpu": False,
         "automatic_promotion": False,
         "order_permission": False,
-        "status": "AWAITING_CPU_BLIND_VALIDATION",
+        "status": (
+            "AWAITING_CPU_BLIND_VALIDATION" if selected
+            else "NO_QUALIFIED_CANDIDATES"
+        ),
     }
     return {**body, "export_id": canonical_sha256(body)}

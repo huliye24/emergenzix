@@ -2,7 +2,7 @@ import pytest
 
 from emergenzix_api.evolution_campaign import (
     FITNESS, build_cpu_validation_export, candidate_record, pareto_front,
-    validate_campaign,
+    qualification_gate, validate_campaign,
 )
 
 
@@ -54,3 +54,21 @@ def test_pareto_and_cpu_export_do_not_promote():
     assert weak["candidate_id"] not in export["candidate_packages"]
     assert export["status"] == "AWAITING_CPU_BLIND_VALIDATION"
     assert export["automatic_promotion"] is False
+
+
+def test_qualification_rejects_inactive_candidate_even_with_low_risk():
+    result = qualification_gate(
+        fitness=dict(zip(FITNESS, (0, 0, 0, 0, 0))),
+        diagnostics={"median_rebalances": 0, "active_path_rate": 0},
+        parent_fitness=dict(zip(FITNESS, (-.02, -.1, .2, 4, .3))),
+        min_median_rebalances=2, min_active_path_rate=.25,
+        min_regime_coverage=2 / 9, min_parent_objectives_improved=2,
+    )
+    assert result["eligible_for_cpu_blind_validation"] is False
+    assert result["checks"]["minimum_median_rebalances"] is False
+
+
+def test_empty_export_does_not_request_blind_validation():
+    campaign = validate_campaign(config())
+    export = build_cpu_validation_export(campaign, [])
+    assert export["status"] == "NO_QUALIFIED_CANDIDATES"
