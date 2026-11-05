@@ -136,12 +136,17 @@ def test_submit_returns_before_detached_worker_finishes(tmp_path: Path) -> None:
 def test_prepare_is_idempotent_unless_force_new(tmp_path: Path) -> None:
     manifest = _manifest(tmp_path)
     first = prepare_job(manifest_path=manifest, jobs_root=tmp_path / "jobs", now=NOW)
-    second = prepare_job(manifest_path=manifest, jobs_root=tmp_path / "jobs", now=NOW)
+    second = prepare_job(
+        manifest_path=manifest, jobs_root=tmp_path / "jobs", now=NOW,
+        with_ai_report=True,
+    )
     forced = prepare_job(
         manifest_path=manifest, jobs_root=tmp_path / "jobs",
         now=NOW.replace(second=1), force_new=True,
     )
     assert second["reused"] is True and second["job_id"] == first["job_id"]
+    queued = json.loads((Path(first["job_dir"]) / "status.json").read_text())
+    assert queued["ai_report_requested"] is True
     assert forced["reused"] is False and forced["job_id"] != first["job_id"]
 
 

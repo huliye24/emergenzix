@@ -95,6 +95,10 @@ def prepare_job(
             if existing.get("manifest_sha256") == digest and existing.get("state") in {
                 "QUEUED", "RUNNING", "COMPLETED",
             }:
+                if (with_ai_report and existing.get("state") == "QUEUED"
+                        and not existing.get("ai_report_requested")):
+                    existing["ai_report_requested"] = True
+                    _write_json_atomic(status_path, existing)
                 return {"job_id": existing["job_id"], "job_dir": str(candidate),
                         "status": existing["state"], "reused": True}
     timestamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
