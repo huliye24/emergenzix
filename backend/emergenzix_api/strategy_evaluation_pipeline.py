@@ -146,7 +146,10 @@ def _run_stage(
     stage_status = status["stages"][stage_index]
     stage_status.update(state="RUNNING", started_at=_now())
     _write_json_atomic(job_dir / "status.json", status)
-    replacements = {"{job_dir}": str(job_dir), "{stage_dir}": str(stage_dir)}
+    replacements = {
+        "{job_dir}": str(job_dir), "{stage_dir}": str(stage_dir),
+        "{output_dir}": str(stage_dir / "artifacts"),
+    }
     command = [replacements.get(item, item) for item in stage["command"]]
     environment = os.environ.copy()
     environment.update(stage.get("environment", {}))
@@ -191,7 +194,11 @@ def _build_report_input(
     stages = []
     for spec, stage_status in zip(manifest["stages"], status["stages"]):
         stage_dir = job_dir / "stages" / str(spec["id"])
-        result_path = stage_dir / "result.json"
+        result_relative = next(
+            (Path(value) for value in spec["required_outputs"] if Path(value).name == "result.json"),
+            Path("result.json"),
+        )
+        result_path = stage_dir / result_relative
         result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.is_file() else {}
         selected = {}
         for pointer in spec.get("report_pointers", []):

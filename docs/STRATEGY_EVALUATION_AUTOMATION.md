@@ -60,9 +60,9 @@ PYTHONPATH=backend python -m emergenzix_api.strategy_evaluation_cli status \
     {
       "id": "01-six-state",
       "cwd": "/opt/emergenzix/research-runtime",
-      "command": ["/usr/bin/python3", "ops/run_six_state.py", "--output", "{stage_dir}"],
+      "command": ["/usr/bin/python3", "ops/run_six_state.py", "--output", "{output_dir}"],
       "environment": {"PYTHONPATH": "backend"},
-      "required_outputs": ["result.json"],
+      "required_outputs": ["artifacts/result.json"],
       "report_pointers": ["/summary"]
     }
   ]
@@ -70,7 +70,9 @@ PYTHONPATH=backend python -m emergenzix_api.strategy_evaluation_cli status \
 ```
 
 The example shows one stage; a valid manifest must contain all five. Supported
-placeholders are exact argument values `{job_dir}` and `{stage_dir}`. Commands
+placeholders are exact argument values `{job_dir}`, `{stage_dir}`, and
+`{output_dir}`. The last points to the not-yet-created `artifacts` child so
+experiment runners can retain fail-if-exists behavior. Commands
 are argument arrays and never pass through a shell. Only `PYTHONPATH` may be
 specified in a manifest environment. Credentials must remain in the worker's
 approved secret-file environment and must never appear in a manifest.

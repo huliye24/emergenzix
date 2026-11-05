@@ -48,6 +48,24 @@ def _manifest(tmp_path: Path, *, fail_stage: str | None = None) -> Path:
     return path
 
 
+def test_output_directory_placeholder_is_separate_from_stage_logs(tmp_path: Path) -> None:
+    manifest = json.loads(_manifest(tmp_path).read_text())
+    code = (
+        "import json,sys; from pathlib import Path; p=Path(sys.argv[1]); p.mkdir(); "
+        "(p/'result.json').write_text(json.dumps({'result_sha256':'b'*64,'summary':{'runs':1}}))"
+    )
+    manifest["stages"][0]["command"] = [sys.executable, "-c", code, "{output_dir}"]
+    manifest["stages"][0]["required_outputs"] = ["artifacts/result.json"]
+    path = tmp_path / "separate-output.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    submitted = prepare_job(manifest_path=path, jobs_root=tmp_path / "jobs", now=NOW)
+    status = run_job(submitted["job_dir"])
+    stage = Path(submitted["job_dir"]) / "stages" / "01-six-state"
+    assert status["state"] == "COMPLETED"
+    assert (stage / "stdout.log").is_file()
+    assert (stage / "artifacts" / "result.json").is_file()
+
+
 def _reporter(**kwargs):
     assert len(kwargs["evidence"]["stages"]) == 5
     assert kwargs["evidence"]["stages"][0]["evidence"]["/summary/runs"] == 1
