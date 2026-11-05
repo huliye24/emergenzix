@@ -127,3 +127,32 @@ def run_bollinger_mean_reversion(
         slippage_bps=slippage_bps, evaluation_start_index=evaluation_start_index,
         name="BOLLINGER_MEAN_REVERSION_20_2",
     )
+
+
+def run_time_series_momentum(
+    bars: list[Bar], *, lookback_bars: int, initial_cash: float,
+    fee_bps: float, slippage_bps: float, evaluation_start_index: int = 0,
+) -> dict[str, Any]:
+    """Run a causal long/cash time-series momentum research baseline.
+
+    The signal observed at bar ``t`` is positive only when its close is above
+    the close ``lookback_bars`` earlier.  ``_run_long_only`` executes that
+    completed-bar signal at the next bar's open, so the baseline cannot use
+    the execution bar's close or any later value.
+    """
+    if lookback_bars < 1:
+        raise ValueError("lookback_bars must be positive")
+    if len(bars) <= lookback_bars:
+        raise ValueError("bars must contain more observations than lookback_bars")
+    closes = [float(bar.close) for bar in bars]
+    signals = [0] * lookback_bars
+    signals.extend(
+        int(closes[index] > closes[index - lookback_bars])
+        for index in range(lookback_bars, len(closes))
+    )
+    return _run_long_only(
+        bars, signals, initial_cash=initial_cash, fee_bps=fee_bps,
+        slippage_bps=slippage_bps,
+        evaluation_start_index=max(evaluation_start_index, lookback_bars + 1),
+        name=f"TIME_SERIES_MOMENTUM_LONG_CASH_{lookback_bars}",
+    )
