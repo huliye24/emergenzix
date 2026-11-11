@@ -17,6 +17,19 @@ Validation uses `--network none`, a read-only root filesystem, bounded CPU/RAM/P
 
 The smoke test proves that the FinRL environment exposes a continuous `[-1, 1]` action and that PPO can complete a short CUDA learning run. It does not prove profitability or implement Emergenzix's richer target-position, stop-loss and trailing-stop action contract.
 
+## BRLA decision trainer
+
+`ops/train_brla_g1_sb3.py` is the BRLA training entry point. It uses the pinned
+Stable-Baselines3 PPO implementation rather than the earlier handwritten PPO
+loop. `BRLASB3Env` preserves the four discrete target proposals, 0.15% position
+change cost and frozen reflexive-risk reward. Every proposal passes through the
+constitution and BRGC; the model never receives order permission.
+
+Run it inside this isolated image with the repository and immutable path batch
+mounted read-only. Use a new output directory and a sealed holdout that has not
+been inspected or used for tuning. The earlier PPO v2 holdout must not be reused
+to tune this trainer.
+
 ## Concurrency
 
 The A10G has about 23 GiB VRAM. Start with two experiments and measure peak host RAM and VRAM before starting a third. Small MLP PPO workloads may be faster on CPU; GPU is more useful for larger networks, multiple environments, SAC/TD3 replay batches, or parallel experiments. Each real run must use a unique run ID and be registered in the persistent research-memory ledger.
