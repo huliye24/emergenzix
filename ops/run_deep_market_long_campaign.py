@@ -90,10 +90,15 @@ def run(args: argparse.Namespace) -> None:
             manifest.get("file_count") != 240 or
             manifest.get("test_files_copied") is not False):
         raise ValueError("frozen TRAIN/VALID snapshot mismatch")
-    if args.output_root.exists():
-        raise FileExistsError("campaign output exists; manual review required")
-    args.output_root.mkdir(parents=True)
     status_path = args.output_root / "status.json"
+    if args.output_root.exists():
+        state = json.loads(status_path.read_text(encoding="utf-8"))
+        if (state.get("status") != "WAITING_FOR_FIRST_RUN" or
+                state.get("completed_seeds") or
+                state.get("source_collection_sha256") != COLLECTION):
+            raise FileExistsError("campaign output exists; manual review required")
+    else:
+        args.output_root.mkdir(parents=True)
     results: list[dict] = []
     first = args.first_run
     write_status(status_path, results, "WAITING_FOR_FIRST_RUN")
@@ -103,20 +108,32 @@ def run(args: argparse.Namespace) -> None:
             write_status(status_path, results, "FAILED_FIRST_RUN_TIMEOUT")
             raise TimeoutError("first run report did not arrive")
         time.sleep(min(30, max(1, deadline - time.monotonic())))
-    results.append(validate_run(first, SEEDS[0]))
+    try:
+        results.append(validate_run(first, SEEDS[0]))
+    except (OSError, ValueError, KeyError, TypeError):
+        write_status(status_path, results, "FAILED_FIRST_RUN_ARTIFACT")
+        raise
     write_status(status_path, results, "RUNNING")
     for seed in SEEDS[1:]:
         output = args.output_root / f"seed-{seed}"
         command = [sys.executable, str(args.trainer), "--data-root", str(args.data_root),
                    "--collection-sha256", COLLECTION, "--output", str(output),
                    "--seed", str(seed), "--epochs", "16", "--batch-size", "256"]
-        with (args.output_root / f"seed-{seed}.log").open("x", encoding="utf-8") as log:
-            completed = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT,
-                                       timeout=4 * 3600, check=False)
+        try:
+            with (args.output_root / f"seed-{seed}.log").open("x", encoding="utf-8") as log:
+                completed = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT,
+                                           timeout=4 * 3600, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            write_status(status_path, results, "FAILED_TRAINING")
+            raise
         if completed.returncode != 0:
             write_status(status_path, results, "FAILED_TRAINING")
             raise RuntimeError(f"seed {seed} failed with status {completed.returncode}")
-        results.append(validate_run(output, seed))
+        try:
+            results.append(validate_run(output, seed))
+        except (OSError, ValueError, KeyError, TypeError):
+            write_status(status_path, results, "FAILED_ARTIFACT")
+            raise
         reason = stop_reason(results)
         write_status(status_path, results, reason or "RUNNING")
         if reason:
