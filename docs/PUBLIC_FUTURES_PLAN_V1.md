@@ -1,0 +1,11 @@
+# Public futures candles for human PAPER planning v1
+
+**Status: locally verified, not deployed.** The adapter uses only public Binance USDⓈ-M REST GET endpoints: `/fapi/v1/time` for the decision cutoff and `/fapi/v1/klines` for the latest 32 four-hour futures candles. The host and BTCUSDT/ETHUSDT/BNBUSDT/SOLUSDT symbols are fixed; no API key, account endpoint, order endpoint, or writable credential is used. Binance documents the server-time and kline response fields in its [official market-data API reference](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data).
+
+The adapter checks the exchange server time against the local UTC clock within 60 seconds and validates the kline row length, OHLCV values, and that each close time equals its open time plus four hours minus one millisecond. It then passes bars and the server timestamp to `completed_bar_stop.py`. The latter removes forming bars and rejects missing, off-grid, or stale completed bars before computing a candidate. HTTP errors and malformed responses produce a sanitized `BLOCKED` plan with no quantity. An explicit user stop must go through the direct planner; the public-data path will not silently replace it.
+
+On 2026-11-12 around 20:36 Asia/Shanghai, a local read-only smoke check fetched all four symbols. Each had 31 completed bars; the latest completed 4h candle ended at 20:00 Asia/Shanghai. The evidence calculator returned `CANDIDATE` for each. This verifies public-data parsing and freshness at that time, **not** profitable signal quality or any user's position.
+
+A subsequent ETH request timed out under a 10-second client timeout and failed closed. The bounded timeout was aligned to the repository's existing 20-second public market-data client, and a read-only ETH retry succeeded. The adapter does not assume that the public endpoint is continuously available.
+
+The futures trade-price candles used here differ from the mark price used for liquidation. A displayed liquidation price is a mutable snapshot; a stop order's trigger type and fill are exchange-specific. The plan remains `PAPER_REVIEW_ONLY`, with `signal_verified=false`, `order_permission=false`, and no order creation. There is no cloud deployment, Telegram command, or live account connection in v1.
