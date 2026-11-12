@@ -1,0 +1,14 @@
+[Unit]
+Description=Emergenzix bounded long-history deep market continuation
+
+[Service]
+Type=exec
+User=ubuntu
+WorkingDirectory=/home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/source
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateNetwork=true
+MemoryMax=11G
+CPUQuota=300%
+RuntimeMaxSec=24h
+ExecStart=/home/ubuntu/emergenzix-chronos-v2.3.2/.venv/bin/python /home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/source/ops/run_deep_market_long_campaign.py --trainer /home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/source/ops/train_deep_market_sequence_long.py --trainer-sha256 8d3c0b7af1ce4f296f4b5ca134c8903939b2aee26c7e19dba6048e560636a5ef --data-root /home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/data --first-run /home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/run-seed-2026111216 --output-root /home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/campaign-v1
