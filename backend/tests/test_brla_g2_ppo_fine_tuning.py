@@ -7,7 +7,7 @@ from emergenzix_api.brla_g2_ppo_fine_tuning import (
 
 def qualified_report():
     return {
-        "protocol": "emergenzix-brla-g2-behavioral-warm-start-v3",
+        "protocol": "emergenzix-brla-g2-behavioral-warm-start-v4",
         "decision": "READY_FOR_PPO_FINE_TUNING",
         "model_file_sha256": "a" * 64,
         "mode": "PAPER",
@@ -22,9 +22,12 @@ def test_qualified_warm_start_is_authorized_for_ppo_fine_tuning():
 
 
 @pytest.mark.parametrize("field,value", [
+    ("protocol", "emergenzix-brla-g2-behavioral-warm-start-v3"),
     ("decision", "WARM_START_NOT_READY"),
     ("model_file_sha256", "b" * 64),
     ("mode", "LIVE"),
+    ("automatic_promotion", True),
+    ("position_permission", True),
     ("order_permission", True),
 ])
 def test_unqualified_or_unsafe_warm_start_fails_closed(field, value):

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Mapping
 
 PROTOCOL = "emergenzix-brla-g2-ppo-fine-tuning-v2"
+QUALIFIED_WARM_START_PROTOCOL = "emergenzix-brla-g2-behavioral-warm-start-v4"
 
 
 def fine_tuning_chunks(total_timesteps: int, interval: int) -> tuple[int, ...]:
@@ -20,8 +21,8 @@ def fine_tuning_evaluation_scope(train_only: bool) -> tuple[str, str]:
 
 
 def authorize_warm_start(report: Mapping[str, object], model_file_sha256: str) -> None:
-    if report.get("protocol") != "emergenzix-brla-g2-behavioral-warm-start-v3":
-        raise PermissionError("PPO fine-tuning requires behavioral warm-start v3")
+    if report.get("protocol") != QUALIFIED_WARM_START_PROTOCOL:
+        raise PermissionError("PPO fine-tuning requires behavioral warm-start v4")
     if report.get("decision") != "READY_FOR_PPO_FINE_TUNING":
         raise PermissionError("warm-start report is not qualified for PPO fine-tuning")
     if report.get("model_file_sha256") != model_file_sha256:
