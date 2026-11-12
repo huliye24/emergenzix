@@ -1,0 +1,11 @@
+[Unit]
+Description=Emergenzix CPU audit of completed long-history GPU seeds
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/emergenzix-training-runs/20261112-deep-long-audit-v1/source/ops
+NoNewPrivileges=true
+MemoryMax=2G
+TimeoutStartSec=10min
+ExecStart=/usr/bin/python3 /home/ubuntu/emergenzix-training-runs/20261112-deep-long-audit-v1/source/ops/run_deep_market_long_cpu_audit.py --output /home/ubuntu/emergenzix-training-runs/20261112-deep-long-audit-v1/receipts

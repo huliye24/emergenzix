@@ -1,0 +1,10 @@
+[Unit]
+Description=Audit finished deep market seeds every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00,15,30,45:00 UTC
+Persistent=true
+Unit=emergenzix-deep-market-long-cpu-audit-v1.service
+
+[Install]
+WantedBy=timers.target
