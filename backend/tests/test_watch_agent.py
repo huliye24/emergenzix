@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from emergenzix_api.watch_agent import WatchState, evaluate_market_payload, run_once
+from emergenzix_api.schemas import Bar
+from emergenzix_api.watch_agent import WatchEvent, WatchState, evaluate_market_payload, run_once, should_notify_selective
 
 
 def _payload(closes: list[float], now: datetime) -> dict[str, object]:
@@ -68,6 +69,69 @@ def test_run_once_persists_and_suppresses_duplicate_events(tmp_path: Path) -> No
     assert run_once(exchange="binance", symbol="BTCUSDT", timeframe="4h", limit=200, lookback=20, state_path=state_path, fetcher=fetcher, now=now)
     assert state_path.exists()
     assert run_once(exchange="binance", symbol="BTCUSDT", timeframe="4h", limit=200, lookback=20, state_path=state_path, fetcher=fetcher, now=now) == []
+
+
+@pytest.mark.parametrize("direction,closes", [
+    ("reversal_up", [100.0] * 21 + [104.0, 105.0]),
+    ("continuation_down", [100.0] * 21 + [96.0, 95.0]),
+])
+def test_selective_telegram_requires_new_two_close_breakout(direction, closes) -> None:
+    now = datetime(2026, 10, 24, 4, tzinfo=timezone.utc)
+    bars = [Bar.model_validate(bar) for bar in _payload(closes + [100.0], now)["bars"][:-1]]
+    event = WatchEvent(
+        "trade_trigger", "warning", now.isoformat(), "binance", "BTC/USDT", "4h",
+        "paper review", {"scenario": direction, "bar_timestamp": bars[-1].timestamp.isoformat(), "key_levels": {"atr": 1.0}},
+    )
+    assert should_notify_selective(event, bars, lookback=20)
+    sustained = [*bars[1:], bars[-1].model_copy(update={"timestamp": bars[-1].timestamp + timedelta(hours=4)})]
+    repeated = event.__class__(**{**event.__dict__, "details": {**event.details, "bar_timestamp": sustained[-1].timestamp.isoformat()}})
+    assert not should_notify_selective(repeated, sustained, lookback=20)
+    assert not should_notify_selective(event, bars[:-1] + [bars[-1].model_copy(update={"close": 100.0})], lookback=20)
+    assert not should_notify_selective(event, bars, lookback=25)
+    assert not should_notify_selective(event.__class__(**{**event.__dict__, "event_type": "scenario_changed"}), bars, lookback=20)
+    assert should_notify_selective(event.__class__(**{**event.__dict__, "event_type": "risk_alert"}), bars, lookback=20)
+
+
+def test_selective_telegram_rejects_false_breakdown_and_stale_identity() -> None:
+    now = datetime(2026, 10, 24, 4, tzinfo=timezone.utc)
+    bars = [Bar.model_validate(bar) for bar in _payload([100.0] * 21 + [96.0, 105.0, 100.0], now)["bars"][:-1]]
+    details = {"scenario": "false_breakdown", "bar_timestamp": bars[-1].timestamp.isoformat(), "key_levels": {"atr": 1.0}}
+    event = WatchEvent("trade_trigger", "warning", now.isoformat(), "binance", "BTC/USDT", "4h", "paper review", details)
+    assert not should_notify_selective(event, bars, lookback=20)
+    assert not should_notify_selective(event.__class__(**{**event.__dict__, "details": {**details, "bar_timestamp": "old"}}), bars, lookback=20)
+
+
+def test_selective_main_delivers_only_confirmed_trigger_and_safety_alert(tmp_path, monkeypatch) -> None:
+    from emergenzix_api import notifications, watch_agent
+
+    sent = []
+
+    class Notifier:
+        def __init__(self, **_kwargs):
+            pass
+
+        def send(self, event, image=None):
+            sent.append(event.event_type)
+
+    now = datetime(2026, 10, 24, 4, tzinfo=timezone.utc)
+    bars = [Bar.model_validate(bar) for bar in _payload([100.0] * 21 + [104.0, 105.0, 100.0], now)["bars"][:-1]]
+    details = {"scenario": "reversal_up", "bar_timestamp": bars[-1].timestamp.isoformat(), "key_levels": {"atr": 1.0}}
+
+    def cycle(**kwargs):
+        for kind in ("initial_snapshot", "scenario_changed", "trade_trigger", "risk_alert"):
+            kwargs["observer"](WatchEvent(kind, "warning", now.isoformat(), "binance", "BTC/USDT", "4h", kind, details), bars)
+
+    monkeypatch.setattr(watch_agent, "_arguments", lambda _argv=None: _main_args(tmp_path))
+    monkeypatch.setattr(watch_agent, "run_once", cycle)
+    monkeypatch.setattr(notifications, "TelegramNotifier", Notifier)
+    monkeypatch.setenv("EMERGENZIX_TELEGRAM_REQUIRED", "true")
+    monkeypatch.setenv("EMERGENZIX_WATCH_SELECTIVE_TELEGRAM", "true")
+    monkeypatch.setenv("EMERGENZIX_TELEGRAM_BOT_TOKEN", "test-token")
+    monkeypatch.setenv("EMERGENZIX_TELEGRAM_CHAT_ID", "-12345")
+    monkeypatch.setenv("EMERGENZIX_NOTIFICATION_DB_PATH", str(tmp_path / "outbox.sqlite3"))
+
+    assert watch_agent.main([]) == 0
+    assert sent == ["watcher_startup", "trade_trigger", "risk_alert"]
 
 
 def _main_args(tmp_path: Path, *, once: bool = True):

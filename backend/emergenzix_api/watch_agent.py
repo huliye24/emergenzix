@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import time
 from dataclasses import asdict, dataclass
@@ -71,6 +72,31 @@ def _parse_completed_bars(payload: dict[str, Any]) -> list[Bar]:
     if any(current <= previous for previous, current in zip(timestamps, timestamps[1:])):
         raise ValueError("market candles must be in strictly increasing timestamp order")
     return completed
+
+
+def should_notify_selective(event: WatchEvent, bars: Sequence[Bar], *, lookback: int) -> bool:
+    """Notify only a newly confirmed 4h breakout; retain safety alerts."""
+    if event.event_type in {"initial_snapshot", "scenario_changed"}:
+        return False
+    if event.event_type != "trade_trigger":
+        return True
+    if event.timeframe != "4h" or len(bars) < lookback + 3 or lookback < 10:
+        return False
+    if event.details.get("bar_timestamp") != bars[-1].timestamp.isoformat():
+        return False
+    atr = event.details.get("key_levels", {}).get("atr")
+    if not isinstance(atr, (float, int)) or not math.isfinite(atr) or atr <= 0:
+        return False
+    reference = bars[-(lookback + 3):-3]
+    before, first, confirmed = bars[-3:]
+    buffer = max(atr * 0.15, confirmed.close * 0.001)
+    if event.details.get("scenario") == "reversal_up":
+        boundary = max(bar.high for bar in reference) + buffer
+        return before.close <= boundary < min(first.close, confirmed.close)
+    if event.details.get("scenario") == "continuation_down":
+        boundary = min(bar.low for bar in reference) - buffer
+        return before.close >= boundary > max(first.close, confirmed.close)
+    return False
 
 
 def evaluate_market_payload(
@@ -398,6 +424,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     chat_id = os.getenv("EMERGENZIX_TELEGRAM_CHAT_ID", "").strip()
     telegram_required = _env_bool("EMERGENZIX_TELEGRAM_REQUIRED", default=False)
+    selective = _env_bool("EMERGENZIX_WATCH_SELECTIVE_TELEGRAM", default=False)
     if bool(token) != bool(chat_id):
         _emit(WatchEvent(
             "risk_alert", "error", _utc_now().isoformat(), args.exchange,
@@ -468,13 +495,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 },
             ))
             return 2
+    def observe_event(event: WatchEvent, bars: Sequence[Bar]) -> None:
+        send = not selective or should_notify_selective(event, bars, lookback=args.lookback)
+        _emit(event, notifier if send else None, bars, outbox if send else None)
+
     while True:
         cycle_error: str | None = None
         try:
             run_once(
                 exchange=args.exchange, symbol=args.symbol, timeframe=args.timeframe,
                 limit=args.limit, lookback=args.lookback, state_path=args.state_path,
-                observer=lambda event, bars: _emit(event, notifier, bars, outbox),
+                observer=observe_event,
             )
         except Exception as exc:  # process boundary: report and retry without trading
             cycle_error = type(exc).__name__

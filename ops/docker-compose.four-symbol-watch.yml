@@ -1,11 +1,18 @@
 # Extend the existing PAPER watcher without sharing per-symbol state or outboxes.
 # Use with the base Compose file and the deployment's existing secret-bearing env.
 services:
+  watch:
+    image: emergenzix-api:watch-selective-v1
+    environment:
+      EMERGENZIX_WATCH_SELECTIVE_TELEGRAM: "true"
+
   watch-eth:
     extends:
       file: ./docker-compose.yml
       service: watch
+    image: emergenzix-api:watch-selective-v1
     environment:
+      EMERGENZIX_WATCH_SELECTIVE_TELEGRAM: "true"
       EMERGENZIX_WATCH_SYMBOL: ETHUSDT
       EMERGENZIX_WATCH_STATE_PATH: /data/watch-eth-state.json
       EMERGENZIX_OPERATIONAL_ALERT_STATE_PATH: /data/operational-alert-eth-state.json
@@ -15,7 +22,9 @@ services:
     extends:
       file: ./docker-compose.yml
       service: watch
+    image: emergenzix-api:watch-selective-v1
     environment:
+      EMERGENZIX_WATCH_SELECTIVE_TELEGRAM: "true"
       EMERGENZIX_WATCH_SYMBOL: BNBUSDT
       EMERGENZIX_WATCH_STATE_PATH: /data/watch-bnb-state.json
       EMERGENZIX_OPERATIONAL_ALERT_STATE_PATH: /data/operational-alert-bnb-state.json
@@ -25,7 +34,9 @@ services:
     extends:
       file: ./docker-compose.yml
       service: watch
+    image: emergenzix-api:watch-selective-v1
     environment:
+      EMERGENZIX_WATCH_SELECTIVE_TELEGRAM: "true"
       EMERGENZIX_WATCH_SYMBOL: SOLUSDT
       EMERGENZIX_WATCH_STATE_PATH: /data/watch-sol-state.json
       EMERGENZIX_OPERATIONAL_ALERT_STATE_PATH: /data/operational-alert-sol-state.json

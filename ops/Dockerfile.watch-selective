@@ -1,0 +1,5 @@
+# Build from the running product image with only the reviewed watcher module changed.
+FROM ghcr.io/huliye24/emergenzix-api:0.1.0
+USER root
+COPY --chown=app:app watch_agent.py /app/emergenzix_api/watch_agent.py
+USER app
