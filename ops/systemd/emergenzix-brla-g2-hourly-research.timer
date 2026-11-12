@@ -1,0 +1,10 @@
+[Unit]
+Description=Schedule one auditable BRLA-G2 TRAIN research candidate each hour
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+Unit=emergenzix-brla-g2-hourly-research.service
+
+[Install]
+WantedBy=timers.target

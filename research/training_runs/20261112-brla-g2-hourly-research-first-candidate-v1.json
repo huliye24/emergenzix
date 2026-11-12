@@ -1,0 +1,21 @@
+{
+  "id": "r0-s2026111207-f0",
+  "seed": 2026111207,
+  "fold": 0,
+  "recipe": {
+    "anchor_interval": 1000,
+    "anchor_epochs": 5,
+    "entry_order_gap_threshold": -0.15
+  },
+  "decision": "READY_FOR_FURTHER_PAPER_VALIDATION",
+  "holdout_mean_return": 0.01330456444093503,
+  "holdout_maximum_drawdown": 0.08939258964048402,
+  "holdout_probe_coverage": 1.0,
+  "holdout_exposure_fraction": 0.14629629629629629,
+  "development_accessed": false,
+  "sealed_test_accessed": false,
+  "automatic_promotion": false,
+  "order_permission": false,
+  "report_file_sha256": "b4b989ce7232f1626a6e6fdc2c78dee13fcdbfa512a3bc7511679af0f33be77b",
+  "model_file_sha256": "8f19afc4accabef0a988088220e3e0959e473d0b728cf4cafa81639b07e73527"
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Emergenzix CPU-supervised TRAIN-only PPO research candidate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/emergenzix-training-runs/20261112-brla-g2-hourly-controller-v1/runs
+TimeoutStartSec=3500
+ExecStart=/usr/bin/python3 /home/ubuntu/emergenzix-training-runs/20261112-brla-g2-hourly-controller-v1/run_brla_g2_hourly_research.py --plan /home/ubuntu/emergenzix-training-runs/20261112-brla-g2-hourly-controller-v1/plan.json --output-root /home/ubuntu/emergenzix-training-runs/20261112-brla-g2-hourly-controller-v1/runs --ssh-key /home/ubuntu/.ssh/emergenzix-evidence-ed25519

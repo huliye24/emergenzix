@@ -1,0 +1,29 @@
+{
+  "mode": "PAPER",
+  "partition": "TRAIN",
+  "automatic_promotion": false,
+  "order_permission": false,
+  "gpu_host": "ubuntu@43.192.236.139",
+  "gpu_output_root": "/home/ubuntu/emergenzix-training-runs/20261112-brla-g2-hourly-research-v1",
+  "python": "/home/ubuntu/emergenzix-chronos-v2.3.2/.venv/bin/python",
+  "sb3_runtime": "/home/ubuntu/emergenzix-training-runs/sb3-2.7.1",
+  "trainer": "/home/ubuntu/emergenzix-training-runs/20261112-brla-g2-gated-source-v3/ops/train_brla_g2_constrained_ppo.py",
+  "trainer_sha256": "40e8987802cfd9aa10306e64af0cb3f8fb96a264da3ba92faef6ea5a25478d5c",
+  "dataset": "/home/ubuntu/emergenzix-two-node-runs/20261112-brmg-g2-train-batch-v1/data",
+  "dataset_manifest": "/home/ubuntu/emergenzix-two-node-runs/20261112-brmg-g2-train-batch-v1/data/manifest.json",
+  "dataset_manifest_sha256": "7817089e538fc060a21e3dbaefdbb6d888332e74fe5e8e6ba9ae8f5875d3e4f0",
+  "dataset_sha256": "0896ac1a0b7aedfc78c38a783af8b026f26ff85055c5f73ba6ec4d0fa16240ed",
+  "encoder": "/home/ubuntu/emergenzix-training-runs/20261111-brla-g2-order-encoder-v3/model.pt",
+  "encoder_sha256": "7ead5fd2c7e69f7123046966c083d79a15744524c1fcc3a88ee605f5f6ab8603",
+  "initial_policy": "/home/ubuntu/emergenzix-training-runs/20261111-brla-g2-behavioral-warm-start-v4/model.zip",
+  "initial_policy_sha256": "d8e3756a07a60d37294fe3cd2efc7909b6482039c30f99ca82d0b7b484b6268b",
+  "initial_policy_report": "/home/ubuntu/emergenzix-training-runs/20261112-brla-g2-book-curriculum-train-v1/warm-start-qualification.json",
+  "initial_policy_report_sha256": "d414ff2b680246174f23a270e8ccb6e6a4d592204ff2766ecc508595166024cc",
+  "timesteps": 10000,
+  "seeds": [2026111207, 2026111208],
+  "recipes": [
+    {"anchor_interval": 1000, "anchor_epochs": 5, "entry_order_gap_threshold": -0.15},
+    {"anchor_interval": 2500, "anchor_epochs": 3, "entry_order_gap_threshold": -0.15},
+    {"anchor_interval": 2500, "anchor_epochs": 1, "entry_order_gap_threshold": -0.15}
+  ]
+}
