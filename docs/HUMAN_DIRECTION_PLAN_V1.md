@@ -1,0 +1,11 @@
+# Human-direction PAPER plan v1
+
+**Status: implemented as a pure Python calculator; locally verified.** It is not connected to the API, Telegram, an exchange account, or an order route. The user supplies LONG or SHORT. The calculator does not decide direction, claim a validated trading edge, or promote any research model.
+
+`HumanDirectionRequest` requires a symbol among BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT; account equity; this trade's proposed margin allocation; leverage; entry price; an **explicit protective stop**; the exchange's currently displayed liquidation price; CROSS or ISOLATED margin mode; and explicit fee and adverse-slippage assumptions. Missing or nonfinite values, a stop on the wrong side, or a stop at or beyond the liquidation snapshot return `BLOCKED` with no proposed quantity.
+
+The initial notional is the smaller of `margin allocation × leverage` and the amount whose modeled stop loss fits the default 2% **account-equity** trade-risk budget. Entry and stop fills include the supplied adverse slippage and both trading fees. The stop is never moved to make an oversized position fit. CROSS mode warns that other account collateral may be exposed; the supplied margin allocation is not a loss cap. The displayed liquidation price is mutable, and a stop trigger or fill is not guaranteed. Venue quantity filters, current market data, funding, portfolio risk, and actual account positions are not checked.
+
+The output shows two **reference** reduction prices at 2R and 3R from the explicit stop distance. The existing symmetric PAPER management convention is to reduce 25% of the then-current position at each reached threshold. These prices are arithmetic references, not BRLA-G2 model predictions or profit targets validated on held-out data. A future adapter may propose a stop from completed-bar ATR or market structure, but v1 never invents that stop.
+
+Every result has `mode=PAPER`, `signal_verified=false`, `order_permission=false`, and `creates_order=false`. `PAPER_REVIEW_ONLY` means the input passed this narrow arithmetic check; it does not approve a live trade. This limited interface does not add a derivatives order capability to the product. It follows the user's explicit request for human-directed planning while the product's broader strategy lifecycle and LIVE gate remain in force.
