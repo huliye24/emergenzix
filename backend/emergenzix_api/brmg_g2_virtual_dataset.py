@@ -114,11 +114,17 @@ def build_virtual_dataset(*, bars_per_path: int = 1440) -> dict[str, Any]:
     return manifest
 
 
-def write_virtual_dataset_directory(output: Path, *, bars_per_path: int = 20000) -> dict[str, Any]:
+def write_virtual_dataset_directory(output: Path, *, bars_per_path: int = 20000,
+                                    partitions: tuple[Partition, ...] | None = None
+                                    ) -> dict[str, Any]:
     """Write paths independently so long-horizon curricula stay memory bounded."""
+    selected = tuple(PARTITION_SEEDS) if partitions is None else tuple(partitions)
+    if not selected or len(selected) != len(set(selected)):
+        raise ValueError("partitions must be a non-empty unique selection")
     output.mkdir(parents=True, exist_ok=False)
     records = []
-    for partition, seeds in PARTITION_SEEDS.items():
+    for partition in selected:
+        seeds = PARTITION_SEEDS[partition]
         for seed in seeds:
             path = generate_path(seed=seed, partition=partition, bars=bars_per_path)
             filename = f"{partition.value.lower()}-{seed}.json.gz"
@@ -134,6 +140,8 @@ def write_virtual_dataset_directory(output: Path, *, bars_per_path: int = 20000)
             "cycle_id_exposed_to_model": False},
         "synthetic": True, "mode": "RESEARCH", "automatic_promotion": False,
         "position_permission": False, "order_permission": False}
+    if partitions is not None:
+        base["included_partitions"] = [partition.value for partition in selected]
     base["dataset_sha256"] = _hash(base)
     (output / "manifest.json").write_text(json.dumps(base, indent=2), encoding="utf-8")
     return base

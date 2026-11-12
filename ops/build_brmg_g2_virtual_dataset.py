@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from emergenzix_api.brmg_g2_virtual_dataset import (
     audit_virtual_dataset, build_virtual_dataset, write_virtual_dataset_directory,
 )
+from emergenzix_api.brmg_scenarios import Partition
 
 
 def main() -> int:
@@ -21,10 +22,15 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--bars-per-path", type=int, default=1440)
     parser.add_argument("--streaming", action="store_true")
+    parser.add_argument("--partition", action="append", choices=[
+        partition.value for partition in Partition],
+        help="write only the selected partition; may be repeated")
     args = parser.parse_args()
     if args.streaming:
         manifest = write_virtual_dataset_directory(args.output,
-            bars_per_path=args.bars_per_path)
+            bars_per_path=args.bars_per_path,
+            partitions=tuple(Partition(value) for value in args.partition)
+                if args.partition else None)
         print(json.dumps(manifest, ensure_ascii=False, indent=2))
         return 0
     dataset = build_virtual_dataset(bars_per_path=args.bars_per_path)

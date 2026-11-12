@@ -47,6 +47,26 @@ def test_streaming_directory_keeps_paths_separate(tmp_path):
                for row in manifest["paths"])
 
 
+def test_streaming_directory_can_be_sealed_to_train_only(tmp_path):
+    manifest = write_virtual_dataset_directory(
+        tmp_path / "train", bars_per_path=720, partitions=(Partition.TRAIN,))
+    assert manifest["included_partitions"] == ["TRAIN"]
+    assert len(manifest["paths"]) == len(PARTITION_SEEDS[Partition.TRAIN])
+    assert {row["partition"] for row in manifest["paths"]} == {"TRAIN"}
+    assert not list((tmp_path / "train").glob("development-*.json.gz"))
+    assert not list((tmp_path / "train").glob("sealed_test-*.json.gz"))
+
+
+def test_streaming_directory_rejects_duplicate_partition_selection(tmp_path):
+    try:
+        write_virtual_dataset_directory(tmp_path / "invalid", bars_per_path=720,
+            partitions=(Partition.TRAIN, Partition.TRAIN))
+    except ValueError as error:
+        assert "non-empty unique" in str(error)
+    else:
+        raise AssertionError("duplicate partition selection was accepted")
+
+
 def test_post_warmup_curriculum_contains_three_complete_cycles():
     bars = WARMUP_BARS + POST_WARMUP_CYCLES * CYCLE_BARS
     path = generate_path(seed=PARTITION_SEEDS[Partition.TRAIN][0],
