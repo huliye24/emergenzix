@@ -1,0 +1,32 @@
+# Extend the existing PAPER watcher without sharing per-symbol state or outboxes.
+# Use with the base Compose file and the deployment's existing secret-bearing env.
+services:
+  watch-eth:
+    extends:
+      file: ./docker-compose.yml
+      service: watch
+    environment:
+      EMERGENZIX_WATCH_SYMBOL: ETHUSDT
+      EMERGENZIX_WATCH_STATE_PATH: /data/watch-eth-state.json
+      EMERGENZIX_OPERATIONAL_ALERT_STATE_PATH: /data/operational-alert-eth-state.json
+      EMERGENZIX_NOTIFICATION_DB_PATH: /data/notification-outbox-eth.sqlite3
+
+  watch-bnb:
+    extends:
+      file: ./docker-compose.yml
+      service: watch
+    environment:
+      EMERGENZIX_WATCH_SYMBOL: BNBUSDT
+      EMERGENZIX_WATCH_STATE_PATH: /data/watch-bnb-state.json
+      EMERGENZIX_OPERATIONAL_ALERT_STATE_PATH: /data/operational-alert-bnb-state.json
+      EMERGENZIX_NOTIFICATION_DB_PATH: /data/notification-outbox-bnb.sqlite3
+
+  watch-sol:
+    extends:
+      file: ./docker-compose.yml
+      service: watch
+    environment:
+      EMERGENZIX_WATCH_SYMBOL: SOLUSDT
+      EMERGENZIX_WATCH_STATE_PATH: /data/watch-sol-state.json
+      EMERGENZIX_OPERATIONAL_ALERT_STATE_PATH: /data/operational-alert-sol-state.json
+      EMERGENZIX_NOTIFICATION_DB_PATH: /data/notification-outbox-sol.sqlite3
