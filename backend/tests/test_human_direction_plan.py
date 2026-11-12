@@ -55,6 +55,7 @@ def test_long_and_short_are_direction_mirrors_without_costs():
     ({"protective_stop": 2020}, "STOP_ON_WRONG_SIDE"),
     ({"liquidation_price": 2100}, "STOP_NOT_BEFORE_LIQUIDATION"),
     ({"liquidation_price": None}, "MISSING_OR_NONFINITE_INPUT"),
+    ({"protective_stop": None}, "MISSING_OR_NONFINITE_INPUT"),
     ({"margin_mode": "UNKNOWN"}, "UNKNOWN_MARGIN_MODE"),
     ({"account_equity": 0}, "INVALID_CAPITAL_PRICE_OR_COST"),
     ({"fee_bps": float("nan")}, "MISSING_OR_NONFINITE_INPUT"),

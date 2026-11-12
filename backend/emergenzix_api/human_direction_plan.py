@@ -20,7 +20,7 @@ class HumanDirectionRequest:
     margin_allocation: float
     leverage: float
     entry_price: float
-    protective_stop: float
+    protective_stop: float | None
     liquidation_price: float
     margin_mode: MarginMode
     fee_bps: float
