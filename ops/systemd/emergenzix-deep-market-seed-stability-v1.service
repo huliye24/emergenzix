@@ -1,0 +1,14 @@
+[Unit]
+Description=Emergenzix four-seed deep market sequence stability research
+
+[Service]
+Type=exec
+User=ubuntu
+WorkingDirectory=/home/ubuntu/emergenzix-training-runs/20261112-deep-sequence-v1/source
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateNetwork=true
+MemoryMax=12G
+CPUQuota=300%
+RuntimeMaxSec=3h
+ExecStart=/home/ubuntu/emergenzix-chronos-v2.3.2/.venv/bin/python /home/ubuntu/emergenzix-training-runs/20261112-deep-seed-stability-v1/run_deep_market_seed_stability.py --trainer /home/ubuntu/emergenzix-training-runs/20261112-deep-sequence-v1/source/ops/train_deep_market_sequence.py --trainer-sha256 7e97be42f38866fb2e1ccb76d07152133c8d06ad1ede052660d2cc0f1f461821 --data-root /home/ubuntu/emergenzix-training-runs/20261112-deep-sequence-v1/data --collection-sha256 56a8128b812e0ceebf9c679f7023b79642cccf06c7f5236cd6919d998abb7117 --output-root /home/ubuntu/emergenzix-training-runs/20261112-deep-seed-stability-v1/runs --seeds 2026111212 2026111213 2026111214 2026111215

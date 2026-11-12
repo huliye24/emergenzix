@@ -1,0 +1,44 @@
+{
+  "protocol": "emergenzix-deep-market-seed-stability-v1",
+  "mode": "PAPER_RESEARCH",
+  "partition": "TRAIN_VALID",
+  "collection_sha256": "56a8128b812e0ceebf9c679f7023b79642cccf06c7f5236cd6919d998abb7117",
+  "trainer_sha256": "7e97be42f38866fb2e1ccb76d07152133c8d06ad1ede052660d2cc0f1f461821",
+  "results": [
+    {
+      "seed": 2026111212,
+      "model_sha256": "b4e69776e0301b453fd08b8c5eeca02fd2e969c3762a06cd28baa8ed97d49a6a",
+      "report_file_sha256": "23f7c554861f3fb56b49613154484011ca2e83952ffc4c95f24251cab6753174",
+      "best_epoch": 2,
+      "best_valid_mae": 0.001753645536893056,
+      "zero_forecast_valid_mae": 0.001759080681949854
+    },
+    {
+      "seed": 2026111213,
+      "model_sha256": "243edfb80049d0790c47864b62cdd9c49df36b2e6d7b311d8418089c8e51e93d",
+      "report_file_sha256": "0fd379a1ff5cc3db8658737348fdeb6233c8c771995831ac97e295b8ac25af6e",
+      "best_epoch": 2,
+      "best_valid_mae": 0.0017553071899460045,
+      "zero_forecast_valid_mae": 0.001759080681949854
+    },
+    {
+      "seed": 2026111214,
+      "model_sha256": "247f520e1ee8c9fa63ad4cebf5a3ea78dbb15a092bbf95c91c46b6e3a34482ed",
+      "report_file_sha256": "07ca67bc98fb15aae01fcf2b57a6fca27f009e8854e20d740062912db5d4a0e5",
+      "best_epoch": 5,
+      "best_valid_mae": 0.0017564693132975256,
+      "zero_forecast_valid_mae": 0.001759080681949854
+    },
+    {
+      "seed": 2026111215,
+      "model_sha256": "d6a5f171447e691db68a0b7c4a3f4dc1b2f4617a6ee10f9e00dc143cc1f476fd",
+      "report_file_sha256": "fe90e073c08ec700c54c3dc33428aa40c58b155e574f9f7503ad8a675dab79a5",
+      "best_epoch": 5,
+      "best_valid_mae": 0.0017574238981132846,
+      "zero_forecast_valid_mae": 0.001759080681949854
+    }
+  ],
+  "test_accessed": false,
+  "automatic_promotion": false,
+  "order_permission": false
+}
