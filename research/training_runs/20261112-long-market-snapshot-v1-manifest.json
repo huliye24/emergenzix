@@ -1,0 +1,2198 @@
+{
+  "protocol": "emergenzix-long-market-train-valid-snapshot-v1",
+  "mode": "PAPER_RESEARCH",
+  "bucket": "emergenzix-research-382309211832-cn-northwest-1-an",
+  "source_manifests": {
+    "btcusdt": {
+      "sha256": "3e8507fe57fc97889dca647474caaa93e459d28f32813fc143f78d7e43e58311",
+      "snapshot_id": "82b1a5c5711824e096eddafdbe6ccb52b449e14fa0d251521934afe7367c572d"
+    },
+    "ethusdt": {
+      "sha256": "a1695d6e9117040c8bf25dafacc852a35cbe5917946950eb7cc1df82daf8f4d9",
+      "snapshot_id": "ebe4a4e7b1512673cafc2c9eeb368a6acf417607d8d0ee7099946c6399534491"
+    },
+    "bnbusdt": {
+      "sha256": "51b7ca44f13f57a8160b1997b957725ac689c4c25fe82f867cd467de727cda58",
+      "snapshot_id": "4861dff7aa031423ec0da9bc69472058a6dea64bf427b3b3c7e473c0110ad6b5"
+    }
+  },
+  "start_month": "2020-01",
+  "end_month": "2026-08",
+  "train_end": "2025-12-31T23:59:59Z",
+  "valid_start": "2026-01-01T00:00:00Z",
+  "valid_end": "2026-08-31T23:59:59Z",
+  "files": [
+    {
+      "name": "bnbusdt-2020-01.parquet",
+      "sha256": "3ed046cdd7e41ec5fd3ee8cdbbf64e09971b325994069b10e80d45fcde7895e2",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=01/part-3ed046cdd7e41ec5fd3ee8cdbbf64e09971b325994069b10e80d45fcde7895e2.parquet",
+      "rows": 2976,
+      "first_at": "2020-01-01 00:00:00+00:00",
+      "last_at": "2020-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2020-02.parquet",
+      "sha256": "96912e0a0590993dbdf3b5d6bc282f696be49745299b14aa28c16f5ea1593146",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=02/part-96912e0a0590993dbdf3b5d6bc282f696be49745299b14aa28c16f5ea1593146.parquet",
+      "rows": 2757,
+      "first_at": "2020-02-01 00:00:00+00:00",
+      "last_at": "2020-02-29 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "bnbusdt-2020-03.parquet",
+      "sha256": "4fd89ee62d9f1d31f08c7b98e20d7022444d8ca4a986b18e26a24a0209801b9c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=03/part-4fd89ee62d9f1d31f08c7b98e20d7022444d8ca4a986b18e26a24a0209801b9c.parquet",
+      "rows": 2968,
+      "first_at": "2020-03-01 00:00:00+00:00",
+      "last_at": "2020-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2020-04.parquet",
+      "sha256": "b1dbb8b9d8a6a9367281e061b5bc7406fedad156e174ece064ef20350edb0ac2",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=04/part-b1dbb8b9d8a6a9367281e061b5bc7406fedad156e174ece064ef20350edb0ac2.parquet",
+      "rows": 2870,
+      "first_at": "2020-04-01 00:00:00+00:00",
+      "last_at": "2020-04-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2020-05.parquet",
+      "sha256": "bd4fe8ac752c4fe8977720b56f0965e75d278762fe8787dd26e360a6ee02a5e9",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=05/part-bd4fe8ac752c4fe8977720b56f0965e75d278762fe8787dd26e360a6ee02a5e9.parquet",
+      "rows": 2976,
+      "first_at": "2020-05-01 00:00:00+00:00",
+      "last_at": "2020-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2020-06.parquet",
+      "sha256": "397abb47f91b500b33222f4d3b8782649dbb18c3cf9a32327e23627c5d1e05ea",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=06/part-397abb47f91b500b33222f4d3b8782649dbb18c3cf9a32327e23627c5d1e05ea.parquet",
+      "rows": 2866,
+      "first_at": "2020-06-01 00:00:00+00:00",
+      "last_at": "2020-06-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2020-07.parquet",
+      "sha256": "818916fd5a9da46019617cfc3499a7b2cc6a5bd0e7a64687d68d67baafe707da",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=07/part-818916fd5a9da46019617cfc3499a7b2cc6a5bd0e7a64687d68d67baafe707da.parquet",
+      "rows": 2976,
+      "first_at": "2020-07-01 00:00:00+00:00",
+      "last_at": "2020-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2020-08.parquet",
+      "sha256": "5bb806c2ac3c74e32f3796e427b50ead198a0362b794f9aac0ea0a7cacd0b134",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=08/part-5bb806c2ac3c74e32f3796e427b50ead198a0362b794f9aac0ea0a7cacd0b134.parquet",
+      "rows": 2976,
+      "first_at": "2020-08-01 00:00:00+00:00",
+      "last_at": "2020-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2020-09.parquet",
+      "sha256": "a549417872381ccc68bb73647999c6acd6039ae5a9d58934a63cc3d716e95e05",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=09/part-a549417872381ccc68bb73647999c6acd6039ae5a9d58934a63cc3d716e95e05.parquet",
+      "rows": 2880,
+      "first_at": "2020-09-01 00:00:00+00:00",
+      "last_at": "2020-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2020-10.parquet",
+      "sha256": "f8fb9dac47d6a19c0d385ecb66fa83562ca179d9eb09028be06eefade6e2c26e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=10/part-f8fb9dac47d6a19c0d385ecb66fa83562ca179d9eb09028be06eefade6e2c26e.parquet",
+      "rows": 2976,
+      "first_at": "2020-10-01 00:00:00+00:00",
+      "last_at": "2020-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2020-11.parquet",
+      "sha256": "78ae3bc00362eec580c3b5533e75ca92f8b153a9dc3a9b1e8169ac2750be27f7",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=11/part-78ae3bc00362eec580c3b5533e75ca92f8b153a9dc3a9b1e8169ac2750be27f7.parquet",
+      "rows": 2876,
+      "first_at": "2020-11-01 00:00:00+00:00",
+      "last_at": "2020-11-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2020-12.parquet",
+      "sha256": "6891a40d6cd214cc7857a066f750ccd30eea62a8db9110c4db78536f04e12dad",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2020/month=12/part-6891a40d6cd214cc7857a066f750ccd30eea62a8db9110c4db78536f04e12dad.parquet",
+      "rows": 2957,
+      "first_at": "2020-12-01 00:00:00+00:00",
+      "last_at": "2020-12-31 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "bnbusdt-2021-01.parquet",
+      "sha256": "9f02e23850911b9b4b021b08ea9bd6e200898f942fd2b54ea1ce9031dbf7109a",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=01/part-9f02e23850911b9b4b021b08ea9bd6e200898f942fd2b54ea1ce9031dbf7109a.parquet",
+      "rows": 2976,
+      "first_at": "2021-01-01 00:00:00+00:00",
+      "last_at": "2021-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2021-02.parquet",
+      "sha256": "8c59d37a72396f9bffb7f5f85fb9d1dacc8591562175a2c20ed1c75e6e6145c6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=02/part-8c59d37a72396f9bffb7f5f85fb9d1dacc8591562175a2c20ed1c75e6e6145c6.parquet",
+      "rows": 2683,
+      "first_at": "2021-02-01 00:00:00+00:00",
+      "last_at": "2021-02-28 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2021-03.parquet",
+      "sha256": "a41734c3104996013316930274b068f2bde75ae33dcc2fdb650442125cb904fc",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=03/part-a41734c3104996013316930274b068f2bde75ae33dcc2fdb650442125cb904fc.parquet",
+      "rows": 2970,
+      "first_at": "2021-03-01 00:00:00+00:00",
+      "last_at": "2021-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2021-04.parquet",
+      "sha256": "17d9bbe58fa8141aa7ea01a41c61d72ac1f2f0b4f6a1a130e9704ed3641e5c29",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=04/part-17d9bbe58fa8141aa7ea01a41c61d72ac1f2f0b4f6a1a130e9704ed3641e5c29.parquet",
+      "rows": 2852,
+      "first_at": "2021-04-01 00:00:00+00:00",
+      "last_at": "2021-04-30 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "bnbusdt-2021-05.parquet",
+      "sha256": "c5f3af72f85b0ed8fb2d9b54f6d33907564c61c412717d2fa059b55e6ce5f9b9",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=05/part-c5f3af72f85b0ed8fb2d9b54f6d33907564c61c412717d2fa059b55e6ce5f9b9.parquet",
+      "rows": 2976,
+      "first_at": "2021-05-01 00:00:00+00:00",
+      "last_at": "2021-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2021-06.parquet",
+      "sha256": "aabb8a53c89d3b217282d8213b0fe7bad5c952851ba1e599f5f1b5bb89e752d8",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=06/part-aabb8a53c89d3b217282d8213b0fe7bad5c952851ba1e599f5f1b5bb89e752d8.parquet",
+      "rows": 2880,
+      "first_at": "2021-06-01 00:00:00+00:00",
+      "last_at": "2021-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2021-07.parquet",
+      "sha256": "afa7c6cc22a8d7b8ff7da6791015149fa3dc50bd61f71ac73d617976094e2010",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=07/part-afa7c6cc22a8d7b8ff7da6791015149fa3dc50bd61f71ac73d617976094e2010.parquet",
+      "rows": 2976,
+      "first_at": "2021-07-01 00:00:00+00:00",
+      "last_at": "2021-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2021-08.parquet",
+      "sha256": "7f7622043e8596f3b7f82bf6b82a26f199d88e7169c704c28e902b43c2640223",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=08/part-7f7622043e8596f3b7f82bf6b82a26f199d88e7169c704c28e902b43c2640223.parquet",
+      "rows": 2958,
+      "first_at": "2021-08-01 00:00:00+00:00",
+      "last_at": "2021-08-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2021-09.parquet",
+      "sha256": "c07e96ca2df6439ea5fc22f3e7d93243d099f245494ee5891bc41bc082670e88",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=09/part-c07e96ca2df6439ea5fc22f3e7d93243d099f245494ee5891bc41bc082670e88.parquet",
+      "rows": 2872,
+      "first_at": "2021-09-01 00:00:00+00:00",
+      "last_at": "2021-09-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2021-10.parquet",
+      "sha256": "7220762c856fd8965eca1d5a429aa880b7af454feff0ac606ad6d9840d10433b",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=10/part-7220762c856fd8965eca1d5a429aa880b7af454feff0ac606ad6d9840d10433b.parquet",
+      "rows": 2976,
+      "first_at": "2021-10-01 00:00:00+00:00",
+      "last_at": "2021-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2021-11.parquet",
+      "sha256": "86f84df65c0e7e74c6c0268c9bff33e0c4285441e75592726570b3fee2ae9bca",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=11/part-86f84df65c0e7e74c6c0268c9bff33e0c4285441e75592726570b3fee2ae9bca.parquet",
+      "rows": 2880,
+      "first_at": "2021-11-01 00:00:00+00:00",
+      "last_at": "2021-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2021-12.parquet",
+      "sha256": "0b2054c82bd74bb4dd0cbd7f88ff12ce8cb0fa02a2d58060be73d55214165955",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2021/month=12/part-0b2054c82bd74bb4dd0cbd7f88ff12ce8cb0fa02a2d58060be73d55214165955.parquet",
+      "rows": 2976,
+      "first_at": "2021-12-01 00:00:00+00:00",
+      "last_at": "2021-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-01.parquet",
+      "sha256": "9c111ea87feb907a819a34ec0c92c230c906f66a6696675b3b390d49f14be3a8",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=01/part-9c111ea87feb907a819a34ec0c92c230c906f66a6696675b3b390d49f14be3a8.parquet",
+      "rows": 2976,
+      "first_at": "2022-01-01 00:00:00+00:00",
+      "last_at": "2022-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-02.parquet",
+      "sha256": "a5ce26eb2b211f1441dc634980c1ea32cab00116cf63b2452bf6b4a0cceac3d1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=02/part-a5ce26eb2b211f1441dc634980c1ea32cab00116cf63b2452bf6b4a0cceac3d1.parquet",
+      "rows": 2688,
+      "first_at": "2022-02-01 00:00:00+00:00",
+      "last_at": "2022-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-03.parquet",
+      "sha256": "e8596294f0cbe576b6a95160021ef224c484e31e88388a4340b48dfeaf61e487",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=03/part-e8596294f0cbe576b6a95160021ef224c484e31e88388a4340b48dfeaf61e487.parquet",
+      "rows": 2976,
+      "first_at": "2022-03-01 00:00:00+00:00",
+      "last_at": "2022-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-04.parquet",
+      "sha256": "3e2b3106c90d751ee2e8d7ccc334585711ac55aeb48af9a18ae1d0ed49c3467d",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=04/part-3e2b3106c90d751ee2e8d7ccc334585711ac55aeb48af9a18ae1d0ed49c3467d.parquet",
+      "rows": 2880,
+      "first_at": "2022-04-01 00:00:00+00:00",
+      "last_at": "2022-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-05.parquet",
+      "sha256": "3170898dcf5f4c65237152bd0cb1f4f48a2db30e9ef2fa39916b38584a223723",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=05/part-3170898dcf5f4c65237152bd0cb1f4f48a2db30e9ef2fa39916b38584a223723.parquet",
+      "rows": 2976,
+      "first_at": "2022-05-01 00:00:00+00:00",
+      "last_at": "2022-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-06.parquet",
+      "sha256": "e060c5b4a20067f32a45ee550cc4a448796beb15e9666236b04cad9fc680cd60",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=06/part-e060c5b4a20067f32a45ee550cc4a448796beb15e9666236b04cad9fc680cd60.parquet",
+      "rows": 2880,
+      "first_at": "2022-06-01 00:00:00+00:00",
+      "last_at": "2022-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-07.parquet",
+      "sha256": "a726431d13e27f2a63b5422f386e0911c54a491bfbe08d5ad3fb3cf516e71ff1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=07/part-a726431d13e27f2a63b5422f386e0911c54a491bfbe08d5ad3fb3cf516e71ff1.parquet",
+      "rows": 2976,
+      "first_at": "2022-07-01 00:00:00+00:00",
+      "last_at": "2022-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-08.parquet",
+      "sha256": "8d0466a81b18fe897db111e055576784e7eb1466322c5b9cfc504edd0f01c786",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=08/part-8d0466a81b18fe897db111e055576784e7eb1466322c5b9cfc504edd0f01c786.parquet",
+      "rows": 2976,
+      "first_at": "2022-08-01 00:00:00+00:00",
+      "last_at": "2022-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-09.parquet",
+      "sha256": "ac41b82dde21bd894eecf2cdaf431dfe90e6be1112f3482813ad6882da9952f3",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=09/part-ac41b82dde21bd894eecf2cdaf431dfe90e6be1112f3482813ad6882da9952f3.parquet",
+      "rows": 2880,
+      "first_at": "2022-09-01 00:00:00+00:00",
+      "last_at": "2022-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-10.parquet",
+      "sha256": "7f1173a8ee8b108a562fad2f279ffdd57a7f31c7f6d75e5b51e5696df3083fbe",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=10/part-7f1173a8ee8b108a562fad2f279ffdd57a7f31c7f6d75e5b51e5696df3083fbe.parquet",
+      "rows": 2976,
+      "first_at": "2022-10-01 00:00:00+00:00",
+      "last_at": "2022-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-11.parquet",
+      "sha256": "6782d63cdd04fa9c664f24a91c3b37e2179014f0faeb96413dd0f386a99b7b94",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=11/part-6782d63cdd04fa9c664f24a91c3b37e2179014f0faeb96413dd0f386a99b7b94.parquet",
+      "rows": 2880,
+      "first_at": "2022-11-01 00:00:00+00:00",
+      "last_at": "2022-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2022-12.parquet",
+      "sha256": "66f4df19a280d61121eef4e72d73b4ba1c1a394302cd565d1e4a4edf820363ec",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2022/month=12/part-66f4df19a280d61121eef4e72d73b4ba1c1a394302cd565d1e4a4edf820363ec.parquet",
+      "rows": 2976,
+      "first_at": "2022-12-01 00:00:00+00:00",
+      "last_at": "2022-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-01.parquet",
+      "sha256": "9c854ad01a8a71a2a6f7cc33c2fc9761bf73849caed6356b1cc8569d3d9ece75",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=01/part-9c854ad01a8a71a2a6f7cc33c2fc9761bf73849caed6356b1cc8569d3d9ece75.parquet",
+      "rows": 2976,
+      "first_at": "2023-01-01 00:00:00+00:00",
+      "last_at": "2023-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-02.parquet",
+      "sha256": "2038c7ae3064544880a7ed1a3f4ec206d511f19658a6c255ed3fc66b8ac49a95",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=02/part-2038c7ae3064544880a7ed1a3f4ec206d511f19658a6c255ed3fc66b8ac49a95.parquet",
+      "rows": 2688,
+      "first_at": "2023-02-01 00:00:00+00:00",
+      "last_at": "2023-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-03.parquet",
+      "sha256": "95cc623da200515f3d51b5eccf735fb4aa22063d1c526e09354761a75aec3322",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=03/part-95cc623da200515f3d51b5eccf735fb4aa22063d1c526e09354761a75aec3322.parquet",
+      "rows": 2971,
+      "first_at": "2023-03-01 00:00:00+00:00",
+      "last_at": "2023-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "bnbusdt-2023-04.parquet",
+      "sha256": "c2f165bbcc3171d7baaaeb6086efece58d5c485fdebdacea87ac8430b06be432",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=04/part-c2f165bbcc3171d7baaaeb6086efece58d5c485fdebdacea87ac8430b06be432.parquet",
+      "rows": 2880,
+      "first_at": "2023-04-01 00:00:00+00:00",
+      "last_at": "2023-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-05.parquet",
+      "sha256": "e064b34b5bc1e3667119f4e32247c3cca3966435eca64503d637270471fa4cc5",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=05/part-e064b34b5bc1e3667119f4e32247c3cca3966435eca64503d637270471fa4cc5.parquet",
+      "rows": 2976,
+      "first_at": "2023-05-01 00:00:00+00:00",
+      "last_at": "2023-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-06.parquet",
+      "sha256": "322760cf7b6916db257ac184ac17cdb417003fe07a751e33fc27874ecc39b370",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=06/part-322760cf7b6916db257ac184ac17cdb417003fe07a751e33fc27874ecc39b370.parquet",
+      "rows": 2880,
+      "first_at": "2023-06-01 00:00:00+00:00",
+      "last_at": "2023-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-07.parquet",
+      "sha256": "6aa50813e20cbaa83f068ebbd2643145efbc71789af0c0a53bb2ed84574e6fb1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=07/part-6aa50813e20cbaa83f068ebbd2643145efbc71789af0c0a53bb2ed84574e6fb1.parquet",
+      "rows": 2976,
+      "first_at": "2023-07-01 00:00:00+00:00",
+      "last_at": "2023-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-08.parquet",
+      "sha256": "b1d959e83bbdbaa4afc41edfb36420df103febdc854f586950e3e1ac1e1adca1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=08/part-b1d959e83bbdbaa4afc41edfb36420df103febdc854f586950e3e1ac1e1adca1.parquet",
+      "rows": 2976,
+      "first_at": "2023-08-01 00:00:00+00:00",
+      "last_at": "2023-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-09.parquet",
+      "sha256": "93256bc8b49227315b8673b976183370557d9b22c42b2fb99536f59b03a95d17",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=09/part-93256bc8b49227315b8673b976183370557d9b22c42b2fb99536f59b03a95d17.parquet",
+      "rows": 2880,
+      "first_at": "2023-09-01 00:00:00+00:00",
+      "last_at": "2023-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-10.parquet",
+      "sha256": "d05bfc19743c65cf46201f4f06279300f867ee7e83eb36b55dc47261ba1a5132",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=10/part-d05bfc19743c65cf46201f4f06279300f867ee7e83eb36b55dc47261ba1a5132.parquet",
+      "rows": 2976,
+      "first_at": "2023-10-01 00:00:00+00:00",
+      "last_at": "2023-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-11.parquet",
+      "sha256": "5c013207248811f2981431a46066df8a4798cfaa3261ecaca4de24acd40e6bfc",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=11/part-5c013207248811f2981431a46066df8a4798cfaa3261ecaca4de24acd40e6bfc.parquet",
+      "rows": 2880,
+      "first_at": "2023-11-01 00:00:00+00:00",
+      "last_at": "2023-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2023-12.parquet",
+      "sha256": "e3d7c1344b033d7f72ab3fe0ff8ba569a2bf17fe5d4c8afe1aa33de245a65816",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2023/month=12/part-e3d7c1344b033d7f72ab3fe0ff8ba569a2bf17fe5d4c8afe1aa33de245a65816.parquet",
+      "rows": 2976,
+      "first_at": "2023-12-01 00:00:00+00:00",
+      "last_at": "2023-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-01.parquet",
+      "sha256": "600e40c239f6be2d11be290550bb37f68894d79491178141d2404f1b91c51aba",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=01/part-600e40c239f6be2d11be290550bb37f68894d79491178141d2404f1b91c51aba.parquet",
+      "rows": 2976,
+      "first_at": "2024-01-01 00:00:00+00:00",
+      "last_at": "2024-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-02.parquet",
+      "sha256": "9e4672d0e7a0093f817576b3bce3ee3856cfb739dc9ece83cafd78c6a9fc9d7b",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=02/part-9e4672d0e7a0093f817576b3bce3ee3856cfb739dc9ece83cafd78c6a9fc9d7b.parquet",
+      "rows": 2784,
+      "first_at": "2024-02-01 00:00:00+00:00",
+      "last_at": "2024-02-29 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-03.parquet",
+      "sha256": "aca32902ec9f4745074220d58cc7d3d4589f00620486e3f3a626e1e1a0ca1e5f",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=03/part-aca32902ec9f4745074220d58cc7d3d4589f00620486e3f3a626e1e1a0ca1e5f.parquet",
+      "rows": 2976,
+      "first_at": "2024-03-01 00:00:00+00:00",
+      "last_at": "2024-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-04.parquet",
+      "sha256": "d9f297eed4e495abe7213e32bf1d0a6d1b50847796950319874333d543d04730",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=04/part-d9f297eed4e495abe7213e32bf1d0a6d1b50847796950319874333d543d04730.parquet",
+      "rows": 2880,
+      "first_at": "2024-04-01 00:00:00+00:00",
+      "last_at": "2024-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-05.parquet",
+      "sha256": "167081bd1d3836157828047c73a5ba2216182ec7c74e33d47a8d95b4af55f818",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=05/part-167081bd1d3836157828047c73a5ba2216182ec7c74e33d47a8d95b4af55f818.parquet",
+      "rows": 2976,
+      "first_at": "2024-05-01 00:00:00+00:00",
+      "last_at": "2024-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-06.parquet",
+      "sha256": "5040cb98a9a89436e1e06da8fbb0d5df0d1282c65264e71eeeed5a57a054146b",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=06/part-5040cb98a9a89436e1e06da8fbb0d5df0d1282c65264e71eeeed5a57a054146b.parquet",
+      "rows": 2880,
+      "first_at": "2024-06-01 00:00:00+00:00",
+      "last_at": "2024-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-07.parquet",
+      "sha256": "dd645efdfd9804398b8eaeec5c752ebf8dfa281e86d378d662996de018afb1ef",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=07/part-dd645efdfd9804398b8eaeec5c752ebf8dfa281e86d378d662996de018afb1ef.parquet",
+      "rows": 2976,
+      "first_at": "2024-07-01 00:00:00+00:00",
+      "last_at": "2024-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-08.parquet",
+      "sha256": "b866b718780d0cecbe2244394f583c592e4f1e7f091cf4447383cc3046bd32f1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=08/part-b866b718780d0cecbe2244394f583c592e4f1e7f091cf4447383cc3046bd32f1.parquet",
+      "rows": 2976,
+      "first_at": "2024-08-01 00:00:00+00:00",
+      "last_at": "2024-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-09.parquet",
+      "sha256": "28eb04df19a7b693897f3e40bd37c5dcca0b0d6ee98cfb3283a55c2f79757f71",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=09/part-28eb04df19a7b693897f3e40bd37c5dcca0b0d6ee98cfb3283a55c2f79757f71.parquet",
+      "rows": 2880,
+      "first_at": "2024-09-01 00:00:00+00:00",
+      "last_at": "2024-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-10.parquet",
+      "sha256": "db3f1e8511664c0e9307c059269fe3e497fbf57bba8e835306dd7f5bd470e476",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=10/part-db3f1e8511664c0e9307c059269fe3e497fbf57bba8e835306dd7f5bd470e476.parquet",
+      "rows": 2976,
+      "first_at": "2024-10-01 00:00:00+00:00",
+      "last_at": "2024-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-11.parquet",
+      "sha256": "5ceab7948bac832b7829374b7d16464b6be7d01a1a7ac75dd283a3b15f2b1830",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=11/part-5ceab7948bac832b7829374b7d16464b6be7d01a1a7ac75dd283a3b15f2b1830.parquet",
+      "rows": 2880,
+      "first_at": "2024-11-01 00:00:00+00:00",
+      "last_at": "2024-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2024-12.parquet",
+      "sha256": "e9b5a9ba847066cb31e5beefdc83ecd9c8affdca4b05d10337d0eb4cced9a322",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2024/month=12/part-e9b5a9ba847066cb31e5beefdc83ecd9c8affdca4b05d10337d0eb4cced9a322.parquet",
+      "rows": 2976,
+      "first_at": "2024-12-01 00:00:00+00:00",
+      "last_at": "2024-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-01.parquet",
+      "sha256": "35ba0f4c85cede480ae92ccbc671f014015af740a5e27766ba4cf1b1c0071448",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=01/part-35ba0f4c85cede480ae92ccbc671f014015af740a5e27766ba4cf1b1c0071448.parquet",
+      "rows": 2976,
+      "first_at": "2025-01-01 00:00:00+00:00",
+      "last_at": "2025-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-02.parquet",
+      "sha256": "1306df56c93318bdf25154e728958ae08691d19f7d11fda6dbdff9f8c4817e32",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=02/part-1306df56c93318bdf25154e728958ae08691d19f7d11fda6dbdff9f8c4817e32.parquet",
+      "rows": 2688,
+      "first_at": "2025-02-01 00:00:00+00:00",
+      "last_at": "2025-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-03.parquet",
+      "sha256": "465d496e20853bb72d4fa2f878023e0fc274009b246ac880723fa19288e9ccb1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=03/part-465d496e20853bb72d4fa2f878023e0fc274009b246ac880723fa19288e9ccb1.parquet",
+      "rows": 2976,
+      "first_at": "2025-03-01 00:00:00+00:00",
+      "last_at": "2025-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-04.parquet",
+      "sha256": "68bb45eced38db6cc2f8b0fb43e81f5848215e030ee1c18e385a802be293fd77",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=04/part-68bb45eced38db6cc2f8b0fb43e81f5848215e030ee1c18e385a802be293fd77.parquet",
+      "rows": 2880,
+      "first_at": "2025-04-01 00:00:00+00:00",
+      "last_at": "2025-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-05.parquet",
+      "sha256": "62ba9796dd925ac0730b5464c96f64c2115aa5f0fad583fc7a14058e14753f16",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=05/part-62ba9796dd925ac0730b5464c96f64c2115aa5f0fad583fc7a14058e14753f16.parquet",
+      "rows": 2976,
+      "first_at": "2025-05-01 00:00:00+00:00",
+      "last_at": "2025-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-06.parquet",
+      "sha256": "637b2e71524a9a377ff7f3a46ef0145a553b26d77fad114afec3b672302d41d8",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=06/part-637b2e71524a9a377ff7f3a46ef0145a553b26d77fad114afec3b672302d41d8.parquet",
+      "rows": 2880,
+      "first_at": "2025-06-01 00:00:00+00:00",
+      "last_at": "2025-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-07.parquet",
+      "sha256": "8937b87f23d009ca83dcb35c3267c573322278abdc2f5571353578e081582a87",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=07/part-8937b87f23d009ca83dcb35c3267c573322278abdc2f5571353578e081582a87.parquet",
+      "rows": 2976,
+      "first_at": "2025-07-01 00:00:00+00:00",
+      "last_at": "2025-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-08.parquet",
+      "sha256": "586009bc7ee9aba3edfd5f20eae2e0f60d85d0a4608427714b300b4ca70d3727",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=08/part-586009bc7ee9aba3edfd5f20eae2e0f60d85d0a4608427714b300b4ca70d3727.parquet",
+      "rows": 2976,
+      "first_at": "2025-08-01 00:00:00+00:00",
+      "last_at": "2025-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-09.parquet",
+      "sha256": "d06df6f4f7f0845a8394b4c94c685782670f1667357a66969715d18f40395ba7",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=09/part-d06df6f4f7f0845a8394b4c94c685782670f1667357a66969715d18f40395ba7.parquet",
+      "rows": 2880,
+      "first_at": "2025-09-01 00:00:00+00:00",
+      "last_at": "2025-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-10.parquet",
+      "sha256": "04b59e730ce86c7c4a4c1a845c499e676b5362c24044c532b374a66817d4e72e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=10/part-04b59e730ce86c7c4a4c1a845c499e676b5362c24044c532b374a66817d4e72e.parquet",
+      "rows": 2976,
+      "first_at": "2025-10-01 00:00:00+00:00",
+      "last_at": "2025-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-11.parquet",
+      "sha256": "d6930d20e8ae453048a60a1441ed0f71ed7e8c342f21b40bc9e87ede8f9181ac",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=11/part-d6930d20e8ae453048a60a1441ed0f71ed7e8c342f21b40bc9e87ede8f9181ac.parquet",
+      "rows": 2880,
+      "first_at": "2025-11-01 00:00:00+00:00",
+      "last_at": "2025-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2025-12.parquet",
+      "sha256": "b921279e5a931189e54b50f4642b9596eef5ecbfe8a14fbc07fc4f035da646ec",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2025/month=12/part-b921279e5a931189e54b50f4642b9596eef5ecbfe8a14fbc07fc4f035da646ec.parquet",
+      "rows": 2976,
+      "first_at": "2025-12-01 00:00:00+00:00",
+      "last_at": "2025-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2026-01.parquet",
+      "sha256": "55a3a593f956f4e160e4f4933d672b568678d64d23aa6b28c16fcbbacfca457b",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2026/month=01/part-55a3a593f956f4e160e4f4933d672b568678d64d23aa6b28c16fcbbacfca457b.parquet",
+      "rows": 2976,
+      "first_at": "2026-01-01 00:00:00+00:00",
+      "last_at": "2026-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2026-02.parquet",
+      "sha256": "16eeb16436f8801b87273ffa0ec1459e569ea08312464984eabc3deb06181c2e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2026/month=02/part-16eeb16436f8801b87273ffa0ec1459e569ea08312464984eabc3deb06181c2e.parquet",
+      "rows": 2688,
+      "first_at": "2026-02-01 00:00:00+00:00",
+      "last_at": "2026-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2026-03.parquet",
+      "sha256": "2162a6373abe13d4106a9c23dd6bed92327813dea0910bdef60dae21222fbe01",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2026/month=03/part-2162a6373abe13d4106a9c23dd6bed92327813dea0910bdef60dae21222fbe01.parquet",
+      "rows": 2976,
+      "first_at": "2026-03-01 00:00:00+00:00",
+      "last_at": "2026-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2026-04.parquet",
+      "sha256": "d0d8de0c6edcb5a78b436942125cb85a24bd11258e43df7fde41ca74b2a0f0e9",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2026/month=04/part-d0d8de0c6edcb5a78b436942125cb85a24bd11258e43df7fde41ca74b2a0f0e9.parquet",
+      "rows": 2880,
+      "first_at": "2026-04-01 00:00:00+00:00",
+      "last_at": "2026-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2026-05.parquet",
+      "sha256": "971005be6de9dd5dc4e153da0dff11dd8f298011f92b74b927a9100827281009",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2026/month=05/part-971005be6de9dd5dc4e153da0dff11dd8f298011f92b74b927a9100827281009.parquet",
+      "rows": 2976,
+      "first_at": "2026-05-01 00:00:00+00:00",
+      "last_at": "2026-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2026-06.parquet",
+      "sha256": "8fca39b8c3854b5021b37fbb57db1547b4a5f8151b56b2647dba77cf00c921d6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2026/month=06/part-8fca39b8c3854b5021b37fbb57db1547b4a5f8151b56b2647dba77cf00c921d6.parquet",
+      "rows": 2880,
+      "first_at": "2026-06-01 00:00:00+00:00",
+      "last_at": "2026-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2026-07.parquet",
+      "sha256": "151366c271c27e26818b481c4ff7d5f9bb2e9728f9a88a2c081c6f33fc01402a",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2026/month=07/part-151366c271c27e26818b481c4ff7d5f9bb2e9728f9a88a2c081c6f33fc01402a.parquet",
+      "rows": 2976,
+      "first_at": "2026-07-01 00:00:00+00:00",
+      "last_at": "2026-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "bnbusdt-2026-08.parquet",
+      "sha256": "aa343a24c7471517e5be28ba7f8944c6b94cc221e46f2b0450d7cd27583c422e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=bnbusdt/timeframe=15m/year=2026/month=08/part-aa343a24c7471517e5be28ba7f8944c6b94cc221e46f2b0450d7cd27583c422e.parquet",
+      "rows": 2976,
+      "first_at": "2026-08-01 00:00:00+00:00",
+      "last_at": "2026-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2020-01.parquet",
+      "sha256": "43550c9de24cff964a2f12528c1663a3116bbbce9ab05d6e71c231118407c107",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=01/part-43550c9de24cff964a2f12528c1663a3116bbbce9ab05d6e71c231118407c107.parquet",
+      "rows": 2976,
+      "first_at": "2020-01-01 00:00:00+00:00",
+      "last_at": "2020-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2020-02.parquet",
+      "sha256": "1f367c8918867f9206a5b54fa0a3c3b833f2c67f27839bdc3d77b4908299a9f7",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=02/part-1f367c8918867f9206a5b54fa0a3c3b833f2c67f27839bdc3d77b4908299a9f7.parquet",
+      "rows": 2757,
+      "first_at": "2020-02-01 00:00:00+00:00",
+      "last_at": "2020-02-29 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "btcusdt-2020-03.parquet",
+      "sha256": "5876a5195a25c40d43958a1fe6c2321d8ec2858fdf73fbf1c039d9ed6b1e964a",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=03/part-5876a5195a25c40d43958a1fe6c2321d8ec2858fdf73fbf1c039d9ed6b1e964a.parquet",
+      "rows": 2968,
+      "first_at": "2020-03-01 00:00:00+00:00",
+      "last_at": "2020-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2020-04.parquet",
+      "sha256": "40decc6c3ec2a79a1e6bb7cf62300651b5ca12ae5acebeec44e04084019866be",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=04/part-40decc6c3ec2a79a1e6bb7cf62300651b5ca12ae5acebeec44e04084019866be.parquet",
+      "rows": 2870,
+      "first_at": "2020-04-01 00:00:00+00:00",
+      "last_at": "2020-04-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2020-05.parquet",
+      "sha256": "35110cfd040be165821e754d67133879d79a59864321d4803c2c7583e823bc9e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=05/part-35110cfd040be165821e754d67133879d79a59864321d4803c2c7583e823bc9e.parquet",
+      "rows": 2976,
+      "first_at": "2020-05-01 00:00:00+00:00",
+      "last_at": "2020-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2020-06.parquet",
+      "sha256": "984097ea029edac5861890af69f0964e46ad3582454307d70399894c3a70970f",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=06/part-984097ea029edac5861890af69f0964e46ad3582454307d70399894c3a70970f.parquet",
+      "rows": 2866,
+      "first_at": "2020-06-01 00:00:00+00:00",
+      "last_at": "2020-06-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2020-07.parquet",
+      "sha256": "fb3c46e50e5258e5d3ed0420192c54226e1811804467a62759fd2895c2580d77",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=07/part-fb3c46e50e5258e5d3ed0420192c54226e1811804467a62759fd2895c2580d77.parquet",
+      "rows": 2976,
+      "first_at": "2020-07-01 00:00:00+00:00",
+      "last_at": "2020-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2020-08.parquet",
+      "sha256": "7cdc323231bbebad1335505002e24262680561289d420fa8106f48b4badf0746",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=08/part-7cdc323231bbebad1335505002e24262680561289d420fa8106f48b4badf0746.parquet",
+      "rows": 2976,
+      "first_at": "2020-08-01 00:00:00+00:00",
+      "last_at": "2020-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2020-09.parquet",
+      "sha256": "e41cdd4bd57c6ba34f077c1e41c5687f513f0a3d6d1751fab4e1a2c40b5674df",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=09/part-e41cdd4bd57c6ba34f077c1e41c5687f513f0a3d6d1751fab4e1a2c40b5674df.parquet",
+      "rows": 2880,
+      "first_at": "2020-09-01 00:00:00+00:00",
+      "last_at": "2020-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2020-10.parquet",
+      "sha256": "ab552e6321ee0c1ebdfbda9427f52b30b7775ef358a1d309199ca8f124abb0d6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=10/part-ab552e6321ee0c1ebdfbda9427f52b30b7775ef358a1d309199ca8f124abb0d6.parquet",
+      "rows": 2976,
+      "first_at": "2020-10-01 00:00:00+00:00",
+      "last_at": "2020-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2020-11.parquet",
+      "sha256": "3e9cf89e6504fd53172029968b8747262718bbc54959709c54ebae3bb7fedba3",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=11/part-3e9cf89e6504fd53172029968b8747262718bbc54959709c54ebae3bb7fedba3.parquet",
+      "rows": 2876,
+      "first_at": "2020-11-01 00:00:00+00:00",
+      "last_at": "2020-11-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2020-12.parquet",
+      "sha256": "d6b1434e8762636907cb180a3fd728c14b6582d414a29a0bc5190a5da93a27e1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2020/month=12/part-d6b1434e8762636907cb180a3fd728c14b6582d414a29a0bc5190a5da93a27e1.parquet",
+      "rows": 2957,
+      "first_at": "2020-12-01 00:00:00+00:00",
+      "last_at": "2020-12-31 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "btcusdt-2021-01.parquet",
+      "sha256": "70d98cab3b289e62d30c0e95de899f3d873a2504ac60d59bfaf564b9c2d2da8c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=01/part-70d98cab3b289e62d30c0e95de899f3d873a2504ac60d59bfaf564b9c2d2da8c.parquet",
+      "rows": 2976,
+      "first_at": "2021-01-01 00:00:00+00:00",
+      "last_at": "2021-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2021-02.parquet",
+      "sha256": "a9a88bfa522321af2588dfa76c342cb7abc123cf6bda48c43967adcf316c3c20",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=02/part-a9a88bfa522321af2588dfa76c342cb7abc123cf6bda48c43967adcf316c3c20.parquet",
+      "rows": 2683,
+      "first_at": "2021-02-01 00:00:00+00:00",
+      "last_at": "2021-02-28 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2021-03.parquet",
+      "sha256": "28647f688cd5283f9d4a383c2bd98b776d72a9d4cbd587bf855c23b8818c9862",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=03/part-28647f688cd5283f9d4a383c2bd98b776d72a9d4cbd587bf855c23b8818c9862.parquet",
+      "rows": 2970,
+      "first_at": "2021-03-01 00:00:00+00:00",
+      "last_at": "2021-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2021-04.parquet",
+      "sha256": "16e2893ea72211b2106dd9a8a5602a253d79f7c1f8b599ccf49d201c7040f963",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=04/part-16e2893ea72211b2106dd9a8a5602a253d79f7c1f8b599ccf49d201c7040f963.parquet",
+      "rows": 2852,
+      "first_at": "2021-04-01 00:00:00+00:00",
+      "last_at": "2021-04-30 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "btcusdt-2021-05.parquet",
+      "sha256": "a250fa0867391bbf3bc339e2965b8c58a1d164ad88889ffc2d74cfc6722d4d27",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=05/part-a250fa0867391bbf3bc339e2965b8c58a1d164ad88889ffc2d74cfc6722d4d27.parquet",
+      "rows": 2976,
+      "first_at": "2021-05-01 00:00:00+00:00",
+      "last_at": "2021-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2021-06.parquet",
+      "sha256": "98720c5b8369bbf6d8900994e660c68522610101e0e7d25a5e96816b67885649",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=06/part-98720c5b8369bbf6d8900994e660c68522610101e0e7d25a5e96816b67885649.parquet",
+      "rows": 2880,
+      "first_at": "2021-06-01 00:00:00+00:00",
+      "last_at": "2021-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2021-07.parquet",
+      "sha256": "fa410c9d572a3fd770de46aa2bc49df6454e6bcd3e2b283c03ef99e1ed0e1b1d",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=07/part-fa410c9d572a3fd770de46aa2bc49df6454e6bcd3e2b283c03ef99e1ed0e1b1d.parquet",
+      "rows": 2976,
+      "first_at": "2021-07-01 00:00:00+00:00",
+      "last_at": "2021-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2021-08.parquet",
+      "sha256": "dbc749f6113c5180e7ccc08ef2d8b1530484754fa65eeb3e4f5dd741d248e547",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=08/part-dbc749f6113c5180e7ccc08ef2d8b1530484754fa65eeb3e4f5dd741d248e547.parquet",
+      "rows": 2958,
+      "first_at": "2021-08-01 00:00:00+00:00",
+      "last_at": "2021-08-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2021-09.parquet",
+      "sha256": "9fd1b9adf977d1e43252ecf38d3e9d033d06b2ee8b5cfe1a90f55dc7182bf7be",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=09/part-9fd1b9adf977d1e43252ecf38d3e9d033d06b2ee8b5cfe1a90f55dc7182bf7be.parquet",
+      "rows": 2872,
+      "first_at": "2021-09-01 00:00:00+00:00",
+      "last_at": "2021-09-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2021-10.parquet",
+      "sha256": "866e3bc9be86e2238b3d9dcff51fbb7f70ec9447c8175daae0f52e23a1a61fd7",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=10/part-866e3bc9be86e2238b3d9dcff51fbb7f70ec9447c8175daae0f52e23a1a61fd7.parquet",
+      "rows": 2976,
+      "first_at": "2021-10-01 00:00:00+00:00",
+      "last_at": "2021-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2021-11.parquet",
+      "sha256": "22516b6a6b6c527034dac6ea501d2f995a8930e6fb319cad13eecf6a27426bc8",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=11/part-22516b6a6b6c527034dac6ea501d2f995a8930e6fb319cad13eecf6a27426bc8.parquet",
+      "rows": 2880,
+      "first_at": "2021-11-01 00:00:00+00:00",
+      "last_at": "2021-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2021-12.parquet",
+      "sha256": "2d0260fdf5a130b51706322b0cd6e3c87ec49da031b59e684fcedf250939ba3a",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2021/month=12/part-2d0260fdf5a130b51706322b0cd6e3c87ec49da031b59e684fcedf250939ba3a.parquet",
+      "rows": 2976,
+      "first_at": "2021-12-01 00:00:00+00:00",
+      "last_at": "2021-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-01.parquet",
+      "sha256": "5f2d9f2f568ec7ed9220b3d9882bca7f9675d491b2ce398e783328842d535a5f",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=01/part-5f2d9f2f568ec7ed9220b3d9882bca7f9675d491b2ce398e783328842d535a5f.parquet",
+      "rows": 2976,
+      "first_at": "2022-01-01 00:00:00+00:00",
+      "last_at": "2022-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-02.parquet",
+      "sha256": "4b5f642427f70ebec8cde4fd127d6320f217908c93284d49ae767a3cb0e79859",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=02/part-4b5f642427f70ebec8cde4fd127d6320f217908c93284d49ae767a3cb0e79859.parquet",
+      "rows": 2688,
+      "first_at": "2022-02-01 00:00:00+00:00",
+      "last_at": "2022-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-03.parquet",
+      "sha256": "b278966e542114f5116c9f32129d8ff5c957d32c2c1681c7891bf5ea68acd1f1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=03/part-b278966e542114f5116c9f32129d8ff5c957d32c2c1681c7891bf5ea68acd1f1.parquet",
+      "rows": 2976,
+      "first_at": "2022-03-01 00:00:00+00:00",
+      "last_at": "2022-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-04.parquet",
+      "sha256": "0ad35d072c4e03ba2ebb9dd3cb6cd00c4779af8708b9066ac481036ce8535542",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=04/part-0ad35d072c4e03ba2ebb9dd3cb6cd00c4779af8708b9066ac481036ce8535542.parquet",
+      "rows": 2880,
+      "first_at": "2022-04-01 00:00:00+00:00",
+      "last_at": "2022-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-05.parquet",
+      "sha256": "7b68a1f5381eac92d03220f709f56c56b5f3aa78dbc40f8b62d4b835fe4f1511",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=05/part-7b68a1f5381eac92d03220f709f56c56b5f3aa78dbc40f8b62d4b835fe4f1511.parquet",
+      "rows": 2976,
+      "first_at": "2022-05-01 00:00:00+00:00",
+      "last_at": "2022-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-06.parquet",
+      "sha256": "3fd7d403f62d47ae6e73562557a58b279458c5763e79ebfd644fdb21f60264e0",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=06/part-3fd7d403f62d47ae6e73562557a58b279458c5763e79ebfd644fdb21f60264e0.parquet",
+      "rows": 2880,
+      "first_at": "2022-06-01 00:00:00+00:00",
+      "last_at": "2022-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-07.parquet",
+      "sha256": "9c08125d90972f4a7386770a04efe80efd76b314a9012f9890848160812e6a8a",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=07/part-9c08125d90972f4a7386770a04efe80efd76b314a9012f9890848160812e6a8a.parquet",
+      "rows": 2976,
+      "first_at": "2022-07-01 00:00:00+00:00",
+      "last_at": "2022-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-08.parquet",
+      "sha256": "d89d5b8355ee9dcdf76868fa8ebd8e257a2b1e055b8a3b805e5aaa09d847f24c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=08/part-d89d5b8355ee9dcdf76868fa8ebd8e257a2b1e055b8a3b805e5aaa09d847f24c.parquet",
+      "rows": 2976,
+      "first_at": "2022-08-01 00:00:00+00:00",
+      "last_at": "2022-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-09.parquet",
+      "sha256": "6d3328017d202ce4f917bab356581c7229b74e84cbc3f065ae652baa478d0baf",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=09/part-6d3328017d202ce4f917bab356581c7229b74e84cbc3f065ae652baa478d0baf.parquet",
+      "rows": 2880,
+      "first_at": "2022-09-01 00:00:00+00:00",
+      "last_at": "2022-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-10.parquet",
+      "sha256": "267a0004e12b263ead9f1fbb28203f405c9d3e7fcc0654f161c042c328017f00",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=10/part-267a0004e12b263ead9f1fbb28203f405c9d3e7fcc0654f161c042c328017f00.parquet",
+      "rows": 2976,
+      "first_at": "2022-10-01 00:00:00+00:00",
+      "last_at": "2022-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-11.parquet",
+      "sha256": "b5557e2348593e36a4c1b41f205fbab0755675835fe603a8883d855a22903bf0",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=11/part-b5557e2348593e36a4c1b41f205fbab0755675835fe603a8883d855a22903bf0.parquet",
+      "rows": 2880,
+      "first_at": "2022-11-01 00:00:00+00:00",
+      "last_at": "2022-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2022-12.parquet",
+      "sha256": "9c68a9e179b56f19989ef2b1288cea633fbb10af0d706c3ef71395c7c64a1441",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2022/month=12/part-9c68a9e179b56f19989ef2b1288cea633fbb10af0d706c3ef71395c7c64a1441.parquet",
+      "rows": 2976,
+      "first_at": "2022-12-01 00:00:00+00:00",
+      "last_at": "2022-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-01.parquet",
+      "sha256": "35f10c9f9a78f15b145af0e9e313e8d99e266ebffc14502a748930dfbfd74041",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=01/part-35f10c9f9a78f15b145af0e9e313e8d99e266ebffc14502a748930dfbfd74041.parquet",
+      "rows": 2976,
+      "first_at": "2023-01-01 00:00:00+00:00",
+      "last_at": "2023-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-02.parquet",
+      "sha256": "7d70c595a29df014cf197b6db960457fc7bbec31c36b313e9ef83bb11b4e9d56",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=02/part-7d70c595a29df014cf197b6db960457fc7bbec31c36b313e9ef83bb11b4e9d56.parquet",
+      "rows": 2688,
+      "first_at": "2023-02-01 00:00:00+00:00",
+      "last_at": "2023-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-03.parquet",
+      "sha256": "3b7b8e7b5e24e43d3fdac060829d0ac7331618f78ba3756b132a96f979be98ee",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=03/part-3b7b8e7b5e24e43d3fdac060829d0ac7331618f78ba3756b132a96f979be98ee.parquet",
+      "rows": 2971,
+      "first_at": "2023-03-01 00:00:00+00:00",
+      "last_at": "2023-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "btcusdt-2023-04.parquet",
+      "sha256": "21e881e988c56024cfaae99d11977760483edc0031b664aedc2415b6d02850ce",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=04/part-21e881e988c56024cfaae99d11977760483edc0031b664aedc2415b6d02850ce.parquet",
+      "rows": 2880,
+      "first_at": "2023-04-01 00:00:00+00:00",
+      "last_at": "2023-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-05.parquet",
+      "sha256": "3abf12d0e13727dce33ce58d0ec700400fe6d60c25e6d4f6816a038299c986ca",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=05/part-3abf12d0e13727dce33ce58d0ec700400fe6d60c25e6d4f6816a038299c986ca.parquet",
+      "rows": 2976,
+      "first_at": "2023-05-01 00:00:00+00:00",
+      "last_at": "2023-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-06.parquet",
+      "sha256": "2e24ca9a5c8415a05f738e8c7852d354ee5c86faf9ab4762996d002e706f8c35",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=06/part-2e24ca9a5c8415a05f738e8c7852d354ee5c86faf9ab4762996d002e706f8c35.parquet",
+      "rows": 2880,
+      "first_at": "2023-06-01 00:00:00+00:00",
+      "last_at": "2023-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-07.parquet",
+      "sha256": "1252d49c194c47339245d1ce2a8842dc2ba6f2fd78ca3682ab8863875d8348e0",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=07/part-1252d49c194c47339245d1ce2a8842dc2ba6f2fd78ca3682ab8863875d8348e0.parquet",
+      "rows": 2976,
+      "first_at": "2023-07-01 00:00:00+00:00",
+      "last_at": "2023-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-08.parquet",
+      "sha256": "650cbe19b3fbcde9258ac60261ed06c4956ae52b6bc1f6222a3dcb2e35e1d397",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=08/part-650cbe19b3fbcde9258ac60261ed06c4956ae52b6bc1f6222a3dcb2e35e1d397.parquet",
+      "rows": 2976,
+      "first_at": "2023-08-01 00:00:00+00:00",
+      "last_at": "2023-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-09.parquet",
+      "sha256": "47bbec39e2fcb629d990732045d8f130c4d8657092d1fcc39c8578e12e335aa8",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=09/part-47bbec39e2fcb629d990732045d8f130c4d8657092d1fcc39c8578e12e335aa8.parquet",
+      "rows": 2880,
+      "first_at": "2023-09-01 00:00:00+00:00",
+      "last_at": "2023-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-10.parquet",
+      "sha256": "cf9290600e75a3f81cb882bf2aa4072a78900a1f8e5c526796ed764a49392143",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=10/part-cf9290600e75a3f81cb882bf2aa4072a78900a1f8e5c526796ed764a49392143.parquet",
+      "rows": 2976,
+      "first_at": "2023-10-01 00:00:00+00:00",
+      "last_at": "2023-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-11.parquet",
+      "sha256": "b52c4c0c311afa1d01aca6839ee861aded79cb0d5667cc49270de99f960de10b",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=11/part-b52c4c0c311afa1d01aca6839ee861aded79cb0d5667cc49270de99f960de10b.parquet",
+      "rows": 2880,
+      "first_at": "2023-11-01 00:00:00+00:00",
+      "last_at": "2023-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2023-12.parquet",
+      "sha256": "29c0a44e6472b31b020080e8d5dd4eb28e2c2eb72c38d379717343f91c5239ce",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2023/month=12/part-29c0a44e6472b31b020080e8d5dd4eb28e2c2eb72c38d379717343f91c5239ce.parquet",
+      "rows": 2976,
+      "first_at": "2023-12-01 00:00:00+00:00",
+      "last_at": "2023-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-01.parquet",
+      "sha256": "03f7f35609f61340ea02947a47b881985b1dbe72b8ac4790a3ef994d7dd4e7cd",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=01/part-03f7f35609f61340ea02947a47b881985b1dbe72b8ac4790a3ef994d7dd4e7cd.parquet",
+      "rows": 2976,
+      "first_at": "2024-01-01 00:00:00+00:00",
+      "last_at": "2024-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-02.parquet",
+      "sha256": "f99876f10f57e238eba9e5781c623a01e6624e99d49743a4d3b20c725f758e63",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=02/part-f99876f10f57e238eba9e5781c623a01e6624e99d49743a4d3b20c725f758e63.parquet",
+      "rows": 2784,
+      "first_at": "2024-02-01 00:00:00+00:00",
+      "last_at": "2024-02-29 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-03.parquet",
+      "sha256": "b1120f65219c603da5018e18e21f947b7782fd2722136754bd203028800fe86f",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=03/part-b1120f65219c603da5018e18e21f947b7782fd2722136754bd203028800fe86f.parquet",
+      "rows": 2976,
+      "first_at": "2024-03-01 00:00:00+00:00",
+      "last_at": "2024-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-04.parquet",
+      "sha256": "2082939f33d51ef0e3becb063565ae00a162a769478678dcb3f98e209f428177",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=04/part-2082939f33d51ef0e3becb063565ae00a162a769478678dcb3f98e209f428177.parquet",
+      "rows": 2880,
+      "first_at": "2024-04-01 00:00:00+00:00",
+      "last_at": "2024-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-05.parquet",
+      "sha256": "fab67615fd2167781bddb3c9850b170dcfa12a2ab2cbb2e95eecb7825b39de21",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=05/part-fab67615fd2167781bddb3c9850b170dcfa12a2ab2cbb2e95eecb7825b39de21.parquet",
+      "rows": 2976,
+      "first_at": "2024-05-01 00:00:00+00:00",
+      "last_at": "2024-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-06.parquet",
+      "sha256": "1d7e84043790e8a25b7aa767d6af2562da22008308c543cbda6849bf9d077f78",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=06/part-1d7e84043790e8a25b7aa767d6af2562da22008308c543cbda6849bf9d077f78.parquet",
+      "rows": 2880,
+      "first_at": "2024-06-01 00:00:00+00:00",
+      "last_at": "2024-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-07.parquet",
+      "sha256": "5159118445aaca841da8f8a681b52f90cbae6ed9e56e75a1ce48a3534ee25ce3",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=07/part-5159118445aaca841da8f8a681b52f90cbae6ed9e56e75a1ce48a3534ee25ce3.parquet",
+      "rows": 2976,
+      "first_at": "2024-07-01 00:00:00+00:00",
+      "last_at": "2024-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-08.parquet",
+      "sha256": "0c025162fde83abe80f9e4c0b7300f2f28b563ac4b9d4d9ba2007e5009c736f2",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=08/part-0c025162fde83abe80f9e4c0b7300f2f28b563ac4b9d4d9ba2007e5009c736f2.parquet",
+      "rows": 2976,
+      "first_at": "2024-08-01 00:00:00+00:00",
+      "last_at": "2024-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-09.parquet",
+      "sha256": "f7900c4a99c25bb562a9752931c15138394239dc61569e3ee39a02f48bef9644",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=09/part-f7900c4a99c25bb562a9752931c15138394239dc61569e3ee39a02f48bef9644.parquet",
+      "rows": 2880,
+      "first_at": "2024-09-01 00:00:00+00:00",
+      "last_at": "2024-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-10.parquet",
+      "sha256": "a401d2fb27fe15c3753dd8d95c93ef12ef43e8d23cebd07ac1ca2dfb76e64356",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=10/part-a401d2fb27fe15c3753dd8d95c93ef12ef43e8d23cebd07ac1ca2dfb76e64356.parquet",
+      "rows": 2976,
+      "first_at": "2024-10-01 00:00:00+00:00",
+      "last_at": "2024-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-11.parquet",
+      "sha256": "8802e46ce23b44595b3e7df427ff425988a4c8dca767f485335a3a38fd1b47e5",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=11/part-8802e46ce23b44595b3e7df427ff425988a4c8dca767f485335a3a38fd1b47e5.parquet",
+      "rows": 2880,
+      "first_at": "2024-11-01 00:00:00+00:00",
+      "last_at": "2024-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2024-12.parquet",
+      "sha256": "62023f4cd22391229567ea275d4e5741d7097cbb238630db32bf6b17d39539ae",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2024/month=12/part-62023f4cd22391229567ea275d4e5741d7097cbb238630db32bf6b17d39539ae.parquet",
+      "rows": 2976,
+      "first_at": "2024-12-01 00:00:00+00:00",
+      "last_at": "2024-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-01.parquet",
+      "sha256": "0a5a48df2d1af4046ab0ee8cba0d97c6918c97f82551ceb1fa6ada3c7721951e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=01/part-0a5a48df2d1af4046ab0ee8cba0d97c6918c97f82551ceb1fa6ada3c7721951e.parquet",
+      "rows": 2976,
+      "first_at": "2025-01-01 00:00:00+00:00",
+      "last_at": "2025-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-02.parquet",
+      "sha256": "d02b961fc2437779e30eb57f6a85799d79a44a7206fd6c377231b6b25dc8538d",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=02/part-d02b961fc2437779e30eb57f6a85799d79a44a7206fd6c377231b6b25dc8538d.parquet",
+      "rows": 2688,
+      "first_at": "2025-02-01 00:00:00+00:00",
+      "last_at": "2025-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-03.parquet",
+      "sha256": "8c233f5ffba36c3e2fbb8c3b0830237c7fe8aef3f386476261a5eac6369e0bd3",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=03/part-8c233f5ffba36c3e2fbb8c3b0830237c7fe8aef3f386476261a5eac6369e0bd3.parquet",
+      "rows": 2976,
+      "first_at": "2025-03-01 00:00:00+00:00",
+      "last_at": "2025-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-04.parquet",
+      "sha256": "0aa3b4a8ce8d7c0c456aec51ae6d8321be565d88900de179f13c7d5dce024347",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=04/part-0aa3b4a8ce8d7c0c456aec51ae6d8321be565d88900de179f13c7d5dce024347.parquet",
+      "rows": 2880,
+      "first_at": "2025-04-01 00:00:00+00:00",
+      "last_at": "2025-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-05.parquet",
+      "sha256": "b22d3106338eec244d7b99148fa0322179e7571d16fffcf4e582a412c21e401e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=05/part-b22d3106338eec244d7b99148fa0322179e7571d16fffcf4e582a412c21e401e.parquet",
+      "rows": 2976,
+      "first_at": "2025-05-01 00:00:00+00:00",
+      "last_at": "2025-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-06.parquet",
+      "sha256": "c4123e46e5748036197c76242de31f8bab594733bc5a376181f5addf75719e7c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=06/part-c4123e46e5748036197c76242de31f8bab594733bc5a376181f5addf75719e7c.parquet",
+      "rows": 2880,
+      "first_at": "2025-06-01 00:00:00+00:00",
+      "last_at": "2025-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-07.parquet",
+      "sha256": "9a53268f471fb37be6e03f869ee7ccb845fe6c74f471b35739813af171e58d38",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=07/part-9a53268f471fb37be6e03f869ee7ccb845fe6c74f471b35739813af171e58d38.parquet",
+      "rows": 2976,
+      "first_at": "2025-07-01 00:00:00+00:00",
+      "last_at": "2025-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-08.parquet",
+      "sha256": "8e0248116e849a941a97e8398335376befa36c14b2e63cfb9c9d2355957d8052",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=08/part-8e0248116e849a941a97e8398335376befa36c14b2e63cfb9c9d2355957d8052.parquet",
+      "rows": 2976,
+      "first_at": "2025-08-01 00:00:00+00:00",
+      "last_at": "2025-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-09.parquet",
+      "sha256": "6029925f20d03f9f0b18d37e6caecb9700d1cad4d41f2a38add62cc4a79d4b83",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=09/part-6029925f20d03f9f0b18d37e6caecb9700d1cad4d41f2a38add62cc4a79d4b83.parquet",
+      "rows": 2880,
+      "first_at": "2025-09-01 00:00:00+00:00",
+      "last_at": "2025-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-10.parquet",
+      "sha256": "4dc4a7cf0403ed7ab08d69ba489fc1cb00d3fd1ecb398f9df10c44e3e0e62c28",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=10/part-4dc4a7cf0403ed7ab08d69ba489fc1cb00d3fd1ecb398f9df10c44e3e0e62c28.parquet",
+      "rows": 2976,
+      "first_at": "2025-10-01 00:00:00+00:00",
+      "last_at": "2025-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-11.parquet",
+      "sha256": "0909c8981184c6b3d6ecb490bd72823d1f38fb700d96a22535923db8f0150973",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=11/part-0909c8981184c6b3d6ecb490bd72823d1f38fb700d96a22535923db8f0150973.parquet",
+      "rows": 2880,
+      "first_at": "2025-11-01 00:00:00+00:00",
+      "last_at": "2025-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2025-12.parquet",
+      "sha256": "d011d4645db69e8882628a511569b897945042f97226fdb1d8d8551acb86dec9",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2025/month=12/part-d011d4645db69e8882628a511569b897945042f97226fdb1d8d8551acb86dec9.parquet",
+      "rows": 2976,
+      "first_at": "2025-12-01 00:00:00+00:00",
+      "last_at": "2025-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2026-01.parquet",
+      "sha256": "9dcc2a7ba91b66b6f9df72c2a1d53801e0e59f1edf0fccc65722bd5c3280549c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2026/month=01/part-9dcc2a7ba91b66b6f9df72c2a1d53801e0e59f1edf0fccc65722bd5c3280549c.parquet",
+      "rows": 2976,
+      "first_at": "2026-01-01 00:00:00+00:00",
+      "last_at": "2026-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2026-02.parquet",
+      "sha256": "c8209ef4b7de55c5d0766f39cfc5fc081fabbcd8ed5283af7a0ab40929102265",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2026/month=02/part-c8209ef4b7de55c5d0766f39cfc5fc081fabbcd8ed5283af7a0ab40929102265.parquet",
+      "rows": 2688,
+      "first_at": "2026-02-01 00:00:00+00:00",
+      "last_at": "2026-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2026-03.parquet",
+      "sha256": "66ac8a0ef71bdd246b3c715a08929baf7e21911e59d5fbc2b30f2077af09f367",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2026/month=03/part-66ac8a0ef71bdd246b3c715a08929baf7e21911e59d5fbc2b30f2077af09f367.parquet",
+      "rows": 2976,
+      "first_at": "2026-03-01 00:00:00+00:00",
+      "last_at": "2026-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2026-04.parquet",
+      "sha256": "fb9d41d08d92bdf2d42cfe3ad9519533cdb764d462e1b84f0d23241eea289ece",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2026/month=04/part-fb9d41d08d92bdf2d42cfe3ad9519533cdb764d462e1b84f0d23241eea289ece.parquet",
+      "rows": 2880,
+      "first_at": "2026-04-01 00:00:00+00:00",
+      "last_at": "2026-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2026-05.parquet",
+      "sha256": "f1a76f8831ff31ccd75fdc966f0104f46362827388ad17bf47f6cbf182f3413c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2026/month=05/part-f1a76f8831ff31ccd75fdc966f0104f46362827388ad17bf47f6cbf182f3413c.parquet",
+      "rows": 2976,
+      "first_at": "2026-05-01 00:00:00+00:00",
+      "last_at": "2026-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2026-06.parquet",
+      "sha256": "f3e78b3b258efe05c4485115d8d630881d6c9e55708414f29811c1192ee95c8d",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2026/month=06/part-f3e78b3b258efe05c4485115d8d630881d6c9e55708414f29811c1192ee95c8d.parquet",
+      "rows": 2880,
+      "first_at": "2026-06-01 00:00:00+00:00",
+      "last_at": "2026-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2026-07.parquet",
+      "sha256": "8ef00df097d23721eda609ca4e63247fe641c0145bc349665a3c522f8de766e6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2026/month=07/part-8ef00df097d23721eda609ca4e63247fe641c0145bc349665a3c522f8de766e6.parquet",
+      "rows": 2976,
+      "first_at": "2026-07-01 00:00:00+00:00",
+      "last_at": "2026-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "btcusdt-2026-08.parquet",
+      "sha256": "8253ca0bd8655b267718c155a692297b16b355aa784e1aee467975047be9a6e7",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=btcusdt/timeframe=15m/year=2026/month=08/part-8253ca0bd8655b267718c155a692297b16b355aa784e1aee467975047be9a6e7.parquet",
+      "rows": 2976,
+      "first_at": "2026-08-01 00:00:00+00:00",
+      "last_at": "2026-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2020-01.parquet",
+      "sha256": "998ef844768880844d38e67c1e163a7a5209cd666d7d8b1385aeb2e84dd725b6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=01/part-998ef844768880844d38e67c1e163a7a5209cd666d7d8b1385aeb2e84dd725b6.parquet",
+      "rows": 2976,
+      "first_at": "2020-01-01 00:00:00+00:00",
+      "last_at": "2020-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2020-02.parquet",
+      "sha256": "09b886f1282b2cc8624d8d5ef8fec890c85437a6dbe058f30be4279171b0170b",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=02/part-09b886f1282b2cc8624d8d5ef8fec890c85437a6dbe058f30be4279171b0170b.parquet",
+      "rows": 2757,
+      "first_at": "2020-02-01 00:00:00+00:00",
+      "last_at": "2020-02-29 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "ethusdt-2020-03.parquet",
+      "sha256": "1943b15fafe715032ea9521edd8e20b8e409c514cb2cee9a3d939c0e0bcd5083",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=03/part-1943b15fafe715032ea9521edd8e20b8e409c514cb2cee9a3d939c0e0bcd5083.parquet",
+      "rows": 2968,
+      "first_at": "2020-03-01 00:00:00+00:00",
+      "last_at": "2020-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2020-04.parquet",
+      "sha256": "37a7b3d9fa27d1af4780e082831ebe7c7e5b7527459a0b260a82dd85c902b07e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=04/part-37a7b3d9fa27d1af4780e082831ebe7c7e5b7527459a0b260a82dd85c902b07e.parquet",
+      "rows": 2870,
+      "first_at": "2020-04-01 00:00:00+00:00",
+      "last_at": "2020-04-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2020-05.parquet",
+      "sha256": "1605b11ff3aecb0a92039ee8d2acd1a08dadde4c29f5107d002d016798f4912c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=05/part-1605b11ff3aecb0a92039ee8d2acd1a08dadde4c29f5107d002d016798f4912c.parquet",
+      "rows": 2976,
+      "first_at": "2020-05-01 00:00:00+00:00",
+      "last_at": "2020-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2020-06.parquet",
+      "sha256": "6228105616ee61c3b4b548e9fe8ec342c51d3e145c2e7de9db355cb1528d67f2",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=06/part-6228105616ee61c3b4b548e9fe8ec342c51d3e145c2e7de9db355cb1528d67f2.parquet",
+      "rows": 2866,
+      "first_at": "2020-06-01 00:00:00+00:00",
+      "last_at": "2020-06-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2020-07.parquet",
+      "sha256": "8bce6261471f7d29af22662e9886af99409ee165ff77adf17aaddfd104f1644a",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=07/part-8bce6261471f7d29af22662e9886af99409ee165ff77adf17aaddfd104f1644a.parquet",
+      "rows": 2976,
+      "first_at": "2020-07-01 00:00:00+00:00",
+      "last_at": "2020-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2020-08.parquet",
+      "sha256": "ed15781d2cd7b34ceeb292a9821ee94b42d41f8c3b86dd5dd0a2349aee99b4cd",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=08/part-ed15781d2cd7b34ceeb292a9821ee94b42d41f8c3b86dd5dd0a2349aee99b4cd.parquet",
+      "rows": 2976,
+      "first_at": "2020-08-01 00:00:00+00:00",
+      "last_at": "2020-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2020-09.parquet",
+      "sha256": "0ce2412a06b4bdae06d31f32097f90235c4b1eaf2928b0967b21a8196d6551b8",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=09/part-0ce2412a06b4bdae06d31f32097f90235c4b1eaf2928b0967b21a8196d6551b8.parquet",
+      "rows": 2880,
+      "first_at": "2020-09-01 00:00:00+00:00",
+      "last_at": "2020-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2020-10.parquet",
+      "sha256": "aaf6f9a244a561684682745005400e1c90d066ff4c16a34363f2291a6e111fe7",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=10/part-aaf6f9a244a561684682745005400e1c90d066ff4c16a34363f2291a6e111fe7.parquet",
+      "rows": 2976,
+      "first_at": "2020-10-01 00:00:00+00:00",
+      "last_at": "2020-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2020-11.parquet",
+      "sha256": "8cfd457937ceff4fea0bcaeeba5c362307fb30adf9eb36e4af3f4c97f92f2883",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=11/part-8cfd457937ceff4fea0bcaeeba5c362307fb30adf9eb36e4af3f4c97f92f2883.parquet",
+      "rows": 2876,
+      "first_at": "2020-11-01 00:00:00+00:00",
+      "last_at": "2020-11-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2020-12.parquet",
+      "sha256": "f1e5a62888104065df9da7f06f0146faa859f36d41667f0da850a9ee12d4ce29",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2020/month=12/part-f1e5a62888104065df9da7f06f0146faa859f36d41667f0da850a9ee12d4ce29.parquet",
+      "rows": 2957,
+      "first_at": "2020-12-01 00:00:00+00:00",
+      "last_at": "2020-12-31 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "ethusdt-2021-01.parquet",
+      "sha256": "37b9a3cd7a125e2efeaf401fa040d50359c1a335919d31e5c5e136acd1fc8db3",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=01/part-37b9a3cd7a125e2efeaf401fa040d50359c1a335919d31e5c5e136acd1fc8db3.parquet",
+      "rows": 2976,
+      "first_at": "2021-01-01 00:00:00+00:00",
+      "last_at": "2021-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2021-02.parquet",
+      "sha256": "4e2f79d9ff13fcf91f17deeb3bc6bedfc7ec1d4dc1ee12ee743a7f8e235da7e9",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=02/part-4e2f79d9ff13fcf91f17deeb3bc6bedfc7ec1d4dc1ee12ee743a7f8e235da7e9.parquet",
+      "rows": 2683,
+      "first_at": "2021-02-01 00:00:00+00:00",
+      "last_at": "2021-02-28 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2021-03.parquet",
+      "sha256": "9f43a5cba9e3b3d8d7d00c4d57d6ffeebc9b0a93a97e4f7e40d7ad9aa3ac1ba5",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=03/part-9f43a5cba9e3b3d8d7d00c4d57d6ffeebc9b0a93a97e4f7e40d7ad9aa3ac1ba5.parquet",
+      "rows": 2970,
+      "first_at": "2021-03-01 00:00:00+00:00",
+      "last_at": "2021-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2021-04.parquet",
+      "sha256": "a39b18d4f5893a053e7d33a3769ab02c4bbeca108312ad93d401a21d5999667e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=04/part-a39b18d4f5893a053e7d33a3769ab02c4bbeca108312ad93d401a21d5999667e.parquet",
+      "rows": 2852,
+      "first_at": "2021-04-01 00:00:00+00:00",
+      "last_at": "2021-04-30 23:45:00+00:00",
+      "within_month_gaps": 2
+    },
+    {
+      "name": "ethusdt-2021-05.parquet",
+      "sha256": "c1b15a0cfa54866e432542f219c5c8a5fdc12e0b195b1e8af4faca3558236186",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=05/part-c1b15a0cfa54866e432542f219c5c8a5fdc12e0b195b1e8af4faca3558236186.parquet",
+      "rows": 2976,
+      "first_at": "2021-05-01 00:00:00+00:00",
+      "last_at": "2021-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2021-06.parquet",
+      "sha256": "d2a6999e10cc806da309acfc4498adee5f5d2a9d9fb54ef766bfc9fac97866ad",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=06/part-d2a6999e10cc806da309acfc4498adee5f5d2a9d9fb54ef766bfc9fac97866ad.parquet",
+      "rows": 2880,
+      "first_at": "2021-06-01 00:00:00+00:00",
+      "last_at": "2021-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2021-07.parquet",
+      "sha256": "a371de878486862cb91c5e041116074eef6d316b17dd7784d126a27f98a2a493",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=07/part-a371de878486862cb91c5e041116074eef6d316b17dd7784d126a27f98a2a493.parquet",
+      "rows": 2976,
+      "first_at": "2021-07-01 00:00:00+00:00",
+      "last_at": "2021-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2021-08.parquet",
+      "sha256": "674a7443328ba74e9b1a91e749ac8e7b8c0682f181116b1edd932391df8c44e5",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=08/part-674a7443328ba74e9b1a91e749ac8e7b8c0682f181116b1edd932391df8c44e5.parquet",
+      "rows": 2958,
+      "first_at": "2021-08-01 00:00:00+00:00",
+      "last_at": "2021-08-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2021-09.parquet",
+      "sha256": "85177e253085d30c85fcae64c83066baa9803df2592e3230af3a9b21fc423c2e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=09/part-85177e253085d30c85fcae64c83066baa9803df2592e3230af3a9b21fc423c2e.parquet",
+      "rows": 2872,
+      "first_at": "2021-09-01 00:00:00+00:00",
+      "last_at": "2021-09-30 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2021-10.parquet",
+      "sha256": "1e12c79eaccbbe8c8a31363230c80a48665e68ba143a3e2a0a539445b1e6442f",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=10/part-1e12c79eaccbbe8c8a31363230c80a48665e68ba143a3e2a0a539445b1e6442f.parquet",
+      "rows": 2976,
+      "first_at": "2021-10-01 00:00:00+00:00",
+      "last_at": "2021-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2021-11.parquet",
+      "sha256": "ae51ba07e386e902ef0d66e07a39d21a2a2856da2bd58d310550e462bb3ea068",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=11/part-ae51ba07e386e902ef0d66e07a39d21a2a2856da2bd58d310550e462bb3ea068.parquet",
+      "rows": 2880,
+      "first_at": "2021-11-01 00:00:00+00:00",
+      "last_at": "2021-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2021-12.parquet",
+      "sha256": "889056678c1ad73ffab20dd8183c3954e57b9df327a17db88d0ed6618157f60f",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2021/month=12/part-889056678c1ad73ffab20dd8183c3954e57b9df327a17db88d0ed6618157f60f.parquet",
+      "rows": 2976,
+      "first_at": "2021-12-01 00:00:00+00:00",
+      "last_at": "2021-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-01.parquet",
+      "sha256": "ebd29102751bcc80f05a49a39f2759a6c5dd8a55fe0b1402f4e3a15cd2ac099e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=01/part-ebd29102751bcc80f05a49a39f2759a6c5dd8a55fe0b1402f4e3a15cd2ac099e.parquet",
+      "rows": 2976,
+      "first_at": "2022-01-01 00:00:00+00:00",
+      "last_at": "2022-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-02.parquet",
+      "sha256": "bec9292003d785913c7293b14cbdb74d57993de46ca00115e63bdfb86ae9018c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=02/part-bec9292003d785913c7293b14cbdb74d57993de46ca00115e63bdfb86ae9018c.parquet",
+      "rows": 2688,
+      "first_at": "2022-02-01 00:00:00+00:00",
+      "last_at": "2022-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-03.parquet",
+      "sha256": "8054d5b1499327117f70e09485b45908b879c0516901ee31d74ea0a1a91c4b19",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=03/part-8054d5b1499327117f70e09485b45908b879c0516901ee31d74ea0a1a91c4b19.parquet",
+      "rows": 2976,
+      "first_at": "2022-03-01 00:00:00+00:00",
+      "last_at": "2022-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-04.parquet",
+      "sha256": "90d8811ed3988aba08d459ee6c5d9492e672718c0d59ddeb435b3fae2ed73309",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=04/part-90d8811ed3988aba08d459ee6c5d9492e672718c0d59ddeb435b3fae2ed73309.parquet",
+      "rows": 2880,
+      "first_at": "2022-04-01 00:00:00+00:00",
+      "last_at": "2022-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-05.parquet",
+      "sha256": "72ed2708a916e7dae73b440350b08c906a485f5353807ecf2843ca4ca4bc751e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=05/part-72ed2708a916e7dae73b440350b08c906a485f5353807ecf2843ca4ca4bc751e.parquet",
+      "rows": 2976,
+      "first_at": "2022-05-01 00:00:00+00:00",
+      "last_at": "2022-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-06.parquet",
+      "sha256": "b315e5f0808b840a108a89a73c33f05ad6aaededb9a6ff7162c274e512298192",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=06/part-b315e5f0808b840a108a89a73c33f05ad6aaededb9a6ff7162c274e512298192.parquet",
+      "rows": 2880,
+      "first_at": "2022-06-01 00:00:00+00:00",
+      "last_at": "2022-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-07.parquet",
+      "sha256": "abafc52110302b7a407eb254aa2d1e78d8628a9137a3d5ba4f01bf51302dcddb",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=07/part-abafc52110302b7a407eb254aa2d1e78d8628a9137a3d5ba4f01bf51302dcddb.parquet",
+      "rows": 2976,
+      "first_at": "2022-07-01 00:00:00+00:00",
+      "last_at": "2022-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-08.parquet",
+      "sha256": "ece697c6ced3e88dcac2bbcc4e7afe9061093eea4b3a7f096ec8a1278b90de74",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=08/part-ece697c6ced3e88dcac2bbcc4e7afe9061093eea4b3a7f096ec8a1278b90de74.parquet",
+      "rows": 2976,
+      "first_at": "2022-08-01 00:00:00+00:00",
+      "last_at": "2022-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-09.parquet",
+      "sha256": "c0db0e52f3d3ef673f20ead861820c941a6b57b15dde5c639a1c523d5c1b5c0d",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=09/part-c0db0e52f3d3ef673f20ead861820c941a6b57b15dde5c639a1c523d5c1b5c0d.parquet",
+      "rows": 2880,
+      "first_at": "2022-09-01 00:00:00+00:00",
+      "last_at": "2022-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-10.parquet",
+      "sha256": "63affeb7e8e4ccf18edeb862b79b2b8f5640a9fa66b70e67a81a0de338a3e60b",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=10/part-63affeb7e8e4ccf18edeb862b79b2b8f5640a9fa66b70e67a81a0de338a3e60b.parquet",
+      "rows": 2976,
+      "first_at": "2022-10-01 00:00:00+00:00",
+      "last_at": "2022-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-11.parquet",
+      "sha256": "4ecf110484918a20982cd84d5d36ca2ef3242c2607f255ae6c0e17bf8bdcd9d1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=11/part-4ecf110484918a20982cd84d5d36ca2ef3242c2607f255ae6c0e17bf8bdcd9d1.parquet",
+      "rows": 2880,
+      "first_at": "2022-11-01 00:00:00+00:00",
+      "last_at": "2022-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2022-12.parquet",
+      "sha256": "6f39b4b9b992e174e7494b946f06405cc892055a1092cb212900cc3b988e565c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2022/month=12/part-6f39b4b9b992e174e7494b946f06405cc892055a1092cb212900cc3b988e565c.parquet",
+      "rows": 2976,
+      "first_at": "2022-12-01 00:00:00+00:00",
+      "last_at": "2022-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-01.parquet",
+      "sha256": "50a6032a1db99b7fd0605210bb6c376dbb6765c25e0e57dcf0a6b99b8f19addf",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=01/part-50a6032a1db99b7fd0605210bb6c376dbb6765c25e0e57dcf0a6b99b8f19addf.parquet",
+      "rows": 2976,
+      "first_at": "2023-01-01 00:00:00+00:00",
+      "last_at": "2023-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-02.parquet",
+      "sha256": "a209c828d35860f14ac7d0c683232bfe195896f4afdc9ba2fa90c01c059b652c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=02/part-a209c828d35860f14ac7d0c683232bfe195896f4afdc9ba2fa90c01c059b652c.parquet",
+      "rows": 2688,
+      "first_at": "2023-02-01 00:00:00+00:00",
+      "last_at": "2023-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-03.parquet",
+      "sha256": "3cd323d70b7f42cca1d4d529f940f61ead3611b2b35fb69c932631437634f1b6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=03/part-3cd323d70b7f42cca1d4d529f940f61ead3611b2b35fb69c932631437634f1b6.parquet",
+      "rows": 2971,
+      "first_at": "2023-03-01 00:00:00+00:00",
+      "last_at": "2023-03-31 23:45:00+00:00",
+      "within_month_gaps": 1
+    },
+    {
+      "name": "ethusdt-2023-04.parquet",
+      "sha256": "591a8f882613f79dde891e53bee1738a93a13fb24961f5096f7fdbedbf0a9ddf",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=04/part-591a8f882613f79dde891e53bee1738a93a13fb24961f5096f7fdbedbf0a9ddf.parquet",
+      "rows": 2880,
+      "first_at": "2023-04-01 00:00:00+00:00",
+      "last_at": "2023-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-05.parquet",
+      "sha256": "4b6e3f20313b69c39a3e1a2a57727ce457396e7cb65742853d1b73b99a082079",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=05/part-4b6e3f20313b69c39a3e1a2a57727ce457396e7cb65742853d1b73b99a082079.parquet",
+      "rows": 2976,
+      "first_at": "2023-05-01 00:00:00+00:00",
+      "last_at": "2023-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-06.parquet",
+      "sha256": "d76ac4fce89ad6a969472636c4a2bc98a1655e7b0223d5749884e20769f209ab",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=06/part-d76ac4fce89ad6a969472636c4a2bc98a1655e7b0223d5749884e20769f209ab.parquet",
+      "rows": 2880,
+      "first_at": "2023-06-01 00:00:00+00:00",
+      "last_at": "2023-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-07.parquet",
+      "sha256": "332ca84e3ce269c891659a00ba338cb680e4e1a774385ceb4371dc7dd0026efd",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=07/part-332ca84e3ce269c891659a00ba338cb680e4e1a774385ceb4371dc7dd0026efd.parquet",
+      "rows": 2976,
+      "first_at": "2023-07-01 00:00:00+00:00",
+      "last_at": "2023-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-08.parquet",
+      "sha256": "502fc4635d4eefa40aec5e8362104930a1694793ae09fe458608fa218bb2ecee",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=08/part-502fc4635d4eefa40aec5e8362104930a1694793ae09fe458608fa218bb2ecee.parquet",
+      "rows": 2976,
+      "first_at": "2023-08-01 00:00:00+00:00",
+      "last_at": "2023-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-09.parquet",
+      "sha256": "e366718b752f1fd446bbffbaabd523c866abd6fca6ba9087e3adc06ff479d637",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=09/part-e366718b752f1fd446bbffbaabd523c866abd6fca6ba9087e3adc06ff479d637.parquet",
+      "rows": 2880,
+      "first_at": "2023-09-01 00:00:00+00:00",
+      "last_at": "2023-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-10.parquet",
+      "sha256": "57b752df23c995c38650d6190e4a54201f683852a055b687ff03d8ccfa483183",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=10/part-57b752df23c995c38650d6190e4a54201f683852a055b687ff03d8ccfa483183.parquet",
+      "rows": 2976,
+      "first_at": "2023-10-01 00:00:00+00:00",
+      "last_at": "2023-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-11.parquet",
+      "sha256": "501d02d51e254ea23f7812e19b5b1344cdaa22b327b43b705436165d8078246f",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=11/part-501d02d51e254ea23f7812e19b5b1344cdaa22b327b43b705436165d8078246f.parquet",
+      "rows": 2880,
+      "first_at": "2023-11-01 00:00:00+00:00",
+      "last_at": "2023-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2023-12.parquet",
+      "sha256": "50d356850d0e328c4327d06c3db4c152ae165148035f5ba8010b3542807427a6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2023/month=12/part-50d356850d0e328c4327d06c3db4c152ae165148035f5ba8010b3542807427a6.parquet",
+      "rows": 2976,
+      "first_at": "2023-12-01 00:00:00+00:00",
+      "last_at": "2023-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-01.parquet",
+      "sha256": "6b4d904f403f1f234082a006c58d895bf585baf23c4d1a107fd5c80fc8ea4651",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=01/part-6b4d904f403f1f234082a006c58d895bf585baf23c4d1a107fd5c80fc8ea4651.parquet",
+      "rows": 2976,
+      "first_at": "2024-01-01 00:00:00+00:00",
+      "last_at": "2024-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-02.parquet",
+      "sha256": "118faacb17f1820d7212df697c2e1a38b9cc870f3bc78a3f5b3993001e8fb74b",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=02/part-118faacb17f1820d7212df697c2e1a38b9cc870f3bc78a3f5b3993001e8fb74b.parquet",
+      "rows": 2784,
+      "first_at": "2024-02-01 00:00:00+00:00",
+      "last_at": "2024-02-29 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-03.parquet",
+      "sha256": "dfbba2ae870c4234ba9d9e384fe305ac867d07b916bdb0c4c8289a76ee2177b2",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=03/part-dfbba2ae870c4234ba9d9e384fe305ac867d07b916bdb0c4c8289a76ee2177b2.parquet",
+      "rows": 2976,
+      "first_at": "2024-03-01 00:00:00+00:00",
+      "last_at": "2024-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-04.parquet",
+      "sha256": "c506f0e37c7935ec6acc4bbf5e8ae92c43b5f106ed738a378479ff3e9ea9f352",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=04/part-c506f0e37c7935ec6acc4bbf5e8ae92c43b5f106ed738a378479ff3e9ea9f352.parquet",
+      "rows": 2880,
+      "first_at": "2024-04-01 00:00:00+00:00",
+      "last_at": "2024-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-05.parquet",
+      "sha256": "e05784f40d150ea437681b0736fc1e825ead0c87b9d97f32e92a3179ac94dc34",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=05/part-e05784f40d150ea437681b0736fc1e825ead0c87b9d97f32e92a3179ac94dc34.parquet",
+      "rows": 2976,
+      "first_at": "2024-05-01 00:00:00+00:00",
+      "last_at": "2024-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-06.parquet",
+      "sha256": "e5123146bc65b3f6b57d12b4e0a31885d3ae9fc50019da1a21fbc67749dfd0aa",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=06/part-e5123146bc65b3f6b57d12b4e0a31885d3ae9fc50019da1a21fbc67749dfd0aa.parquet",
+      "rows": 2880,
+      "first_at": "2024-06-01 00:00:00+00:00",
+      "last_at": "2024-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-07.parquet",
+      "sha256": "a0adb1b4ad410139255bc07c1e8c55ac1082361a6290867c28628da8df254182",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=07/part-a0adb1b4ad410139255bc07c1e8c55ac1082361a6290867c28628da8df254182.parquet",
+      "rows": 2976,
+      "first_at": "2024-07-01 00:00:00+00:00",
+      "last_at": "2024-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-08.parquet",
+      "sha256": "cfe929bf09ee4a8a9b593b9332b7447f6ba9b188add80bf7ba28ed15e471c49e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=08/part-cfe929bf09ee4a8a9b593b9332b7447f6ba9b188add80bf7ba28ed15e471c49e.parquet",
+      "rows": 2976,
+      "first_at": "2024-08-01 00:00:00+00:00",
+      "last_at": "2024-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-09.parquet",
+      "sha256": "3936206e8960bd5d16528e3481ee752dcc07a0f4842b8a5d626e54968ab1a24e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=09/part-3936206e8960bd5d16528e3481ee752dcc07a0f4842b8a5d626e54968ab1a24e.parquet",
+      "rows": 2880,
+      "first_at": "2024-09-01 00:00:00+00:00",
+      "last_at": "2024-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-10.parquet",
+      "sha256": "966b9312308df78f3c822d93420ceeb776f9bb8611c9c37b7bd546e506831ce6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=10/part-966b9312308df78f3c822d93420ceeb776f9bb8611c9c37b7bd546e506831ce6.parquet",
+      "rows": 2976,
+      "first_at": "2024-10-01 00:00:00+00:00",
+      "last_at": "2024-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-11.parquet",
+      "sha256": "460f9b8a1f952ac1a496c008b270992205f50fc2a87f3e59685162a6b5e9816d",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=11/part-460f9b8a1f952ac1a496c008b270992205f50fc2a87f3e59685162a6b5e9816d.parquet",
+      "rows": 2880,
+      "first_at": "2024-11-01 00:00:00+00:00",
+      "last_at": "2024-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2024-12.parquet",
+      "sha256": "03b5f1236869b80826377748b1645d42b155dd756960f4d5e5ef6a42e8635363",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2024/month=12/part-03b5f1236869b80826377748b1645d42b155dd756960f4d5e5ef6a42e8635363.parquet",
+      "rows": 2976,
+      "first_at": "2024-12-01 00:00:00+00:00",
+      "last_at": "2024-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-01.parquet",
+      "sha256": "f225a5cef4f0ceda25c83ea863c11b8fba5e61b58a2fea9de7bc9abeea2a2a5c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=01/part-f225a5cef4f0ceda25c83ea863c11b8fba5e61b58a2fea9de7bc9abeea2a2a5c.parquet",
+      "rows": 2976,
+      "first_at": "2025-01-01 00:00:00+00:00",
+      "last_at": "2025-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-02.parquet",
+      "sha256": "42dc7c83044cdddffea767887d5c34f5497932e8da7a9ac939c41ee64830080c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=02/part-42dc7c83044cdddffea767887d5c34f5497932e8da7a9ac939c41ee64830080c.parquet",
+      "rows": 2688,
+      "first_at": "2025-02-01 00:00:00+00:00",
+      "last_at": "2025-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-03.parquet",
+      "sha256": "d076c9c013f05808b9908e96b0e3459002035f6f00e888980977d8bfb0502e07",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=03/part-d076c9c013f05808b9908e96b0e3459002035f6f00e888980977d8bfb0502e07.parquet",
+      "rows": 2976,
+      "first_at": "2025-03-01 00:00:00+00:00",
+      "last_at": "2025-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-04.parquet",
+      "sha256": "9c5da7651783d018376302ae70f6fccef132bcb41d134c06787bb7fa5538b9fb",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=04/part-9c5da7651783d018376302ae70f6fccef132bcb41d134c06787bb7fa5538b9fb.parquet",
+      "rows": 2880,
+      "first_at": "2025-04-01 00:00:00+00:00",
+      "last_at": "2025-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-05.parquet",
+      "sha256": "f26a57d04564ec16bc3d21ef95686a5695bf8f4b70bff46fced884ee73216cb6",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=05/part-f26a57d04564ec16bc3d21ef95686a5695bf8f4b70bff46fced884ee73216cb6.parquet",
+      "rows": 2976,
+      "first_at": "2025-05-01 00:00:00+00:00",
+      "last_at": "2025-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-06.parquet",
+      "sha256": "fa90623f53ea4e816b2108ef2d3da65edf612088595660fea076f1c8e4936e2c",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=06/part-fa90623f53ea4e816b2108ef2d3da65edf612088595660fea076f1c8e4936e2c.parquet",
+      "rows": 2880,
+      "first_at": "2025-06-01 00:00:00+00:00",
+      "last_at": "2025-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-07.parquet",
+      "sha256": "7875a7b4252062e1e0e56bae56070c7ad4e6087443edb3aaa52910c638343ee1",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=07/part-7875a7b4252062e1e0e56bae56070c7ad4e6087443edb3aaa52910c638343ee1.parquet",
+      "rows": 2976,
+      "first_at": "2025-07-01 00:00:00+00:00",
+      "last_at": "2025-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-08.parquet",
+      "sha256": "c2105ce28ca29268ebf0bf9ded49c32b388525baa4f79349bf359ff86e1a694f",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=08/part-c2105ce28ca29268ebf0bf9ded49c32b388525baa4f79349bf359ff86e1a694f.parquet",
+      "rows": 2976,
+      "first_at": "2025-08-01 00:00:00+00:00",
+      "last_at": "2025-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-09.parquet",
+      "sha256": "22110a65e4206abfb7a4d9f0f2bccead9543c091e98f5ac0b7b8da55d97d6811",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=09/part-22110a65e4206abfb7a4d9f0f2bccead9543c091e98f5ac0b7b8da55d97d6811.parquet",
+      "rows": 2880,
+      "first_at": "2025-09-01 00:00:00+00:00",
+      "last_at": "2025-09-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-10.parquet",
+      "sha256": "0fec7ee4db30b88e0453dd85125dd89b3c20ef3ede4a94189f1056cfb5fc090e",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=10/part-0fec7ee4db30b88e0453dd85125dd89b3c20ef3ede4a94189f1056cfb5fc090e.parquet",
+      "rows": 2976,
+      "first_at": "2025-10-01 00:00:00+00:00",
+      "last_at": "2025-10-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-11.parquet",
+      "sha256": "18a1aa70547cd3207ed9646885cd93f06275bf22e395eb84b4d57641ec0b53d2",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=11/part-18a1aa70547cd3207ed9646885cd93f06275bf22e395eb84b4d57641ec0b53d2.parquet",
+      "rows": 2880,
+      "first_at": "2025-11-01 00:00:00+00:00",
+      "last_at": "2025-11-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2025-12.parquet",
+      "sha256": "c1f3e8bc651b2bc6446788cf2b0a6091f3c7381b24b5a3be97697e097d895401",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2025/month=12/part-c1f3e8bc651b2bc6446788cf2b0a6091f3c7381b24b5a3be97697e097d895401.parquet",
+      "rows": 2976,
+      "first_at": "2025-12-01 00:00:00+00:00",
+      "last_at": "2025-12-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2026-01.parquet",
+      "sha256": "f50cb126900c180dc1c860f4947b66a19dbfb2a0c8f503790e171e4fe82d46ea",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2026/month=01/part-f50cb126900c180dc1c860f4947b66a19dbfb2a0c8f503790e171e4fe82d46ea.parquet",
+      "rows": 2976,
+      "first_at": "2026-01-01 00:00:00+00:00",
+      "last_at": "2026-01-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2026-02.parquet",
+      "sha256": "81acea213d70d3935f5e6d1883134784654a97c1e88821aba12e6b29d0f6fde5",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2026/month=02/part-81acea213d70d3935f5e6d1883134784654a97c1e88821aba12e6b29d0f6fde5.parquet",
+      "rows": 2688,
+      "first_at": "2026-02-01 00:00:00+00:00",
+      "last_at": "2026-02-28 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2026-03.parquet",
+      "sha256": "3c4f0476891cfba6cc8524448f163ba5a7383b7f4e0fa34daaa9abcd25ea41cf",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2026/month=03/part-3c4f0476891cfba6cc8524448f163ba5a7383b7f4e0fa34daaa9abcd25ea41cf.parquet",
+      "rows": 2976,
+      "first_at": "2026-03-01 00:00:00+00:00",
+      "last_at": "2026-03-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2026-04.parquet",
+      "sha256": "dce7171ca0c55ce950ee105314219c37702ef2b9702984e11e42701576dc0a00",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2026/month=04/part-dce7171ca0c55ce950ee105314219c37702ef2b9702984e11e42701576dc0a00.parquet",
+      "rows": 2880,
+      "first_at": "2026-04-01 00:00:00+00:00",
+      "last_at": "2026-04-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2026-05.parquet",
+      "sha256": "989462c54335223d1e2413ffdc197ba77bf76ad030c6c53a274abb27e8de4309",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2026/month=05/part-989462c54335223d1e2413ffdc197ba77bf76ad030c6c53a274abb27e8de4309.parquet",
+      "rows": 2976,
+      "first_at": "2026-05-01 00:00:00+00:00",
+      "last_at": "2026-05-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2026-06.parquet",
+      "sha256": "0634c358e05ce0d62a2bfeb1d747398589a11aef17f3a543254fd6f36235064d",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2026/month=06/part-0634c358e05ce0d62a2bfeb1d747398589a11aef17f3a543254fd6f36235064d.parquet",
+      "rows": 2880,
+      "first_at": "2026-06-01 00:00:00+00:00",
+      "last_at": "2026-06-30 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2026-07.parquet",
+      "sha256": "6aa465517eacfb050b37e83c9938cb7b175a6c0ba5b3d374959f35c2ce8dd4b3",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2026/month=07/part-6aa465517eacfb050b37e83c9938cb7b175a6c0ba5b3d374959f35c2ce8dd4b3.parquet",
+      "rows": 2976,
+      "first_at": "2026-07-01 00:00:00+00:00",
+      "last_at": "2026-07-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    },
+    {
+      "name": "ethusdt-2026-08.parquet",
+      "sha256": "f5da5c801aee760294baf05394aa7ba3d25138ea2c5c794317246f239f1fda5d",
+      "source_key": "market-data/v2/silver/exchange=binance/market=spot/symbol=ethusdt/timeframe=15m/year=2026/month=08/part-f5da5c801aee760294baf05394aa7ba3d25138ea2c5c794317246f239f1fda5d.parquet",
+      "rows": 2976,
+      "first_at": "2026-08-01 00:00:00+00:00",
+      "last_at": "2026-08-31 23:45:00+00:00",
+      "within_month_gaps": 0
+    }
+  ],
+  "file_count": 240,
+  "rows": 700824,
+  "within_month_gaps": 45,
+  "boundary_gaps": {
+    "btcusdt": 0,
+    "ethusdt": 0,
+    "bnbusdt": 0
+  },
+  "collection_sha256": "75caecf9b47684eb34453a11878e5143f7fb02204835ef84958e224778138146",
+  "test_files_copied": false,
+  "automatic_promotion": false,
+  "order_permission": false
+}

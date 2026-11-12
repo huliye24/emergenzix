@@ -1,0 +1,15 @@
+[Unit]
+Description=Emergenzix CPU hash-verified long-history TRAIN/VALID snapshot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=ubuntu
+Environment=PYTHONPATH=/home/ubuntu/qlib-5435523/.venv/lib/python3.12/site-packages
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+MemoryMax=24G
+CPUQuota=600%
+RuntimeMaxSec=2h
+ExecStart=/usr/bin/python3 /home/ubuntu/emergenzix-training-runs/20261112-long-market-builder-v1/freeze_long_market_history.py --plan /home/ubuntu/emergenzix-training-runs/20261112-long-market-builder-v1/deep-market-long-history-20261112.json --output /home/ubuntu/emergenzix-training-runs/20261112-long-market-snapshot-v1

@@ -1,0 +1,21 @@
+{
+  "bucket": "emergenzix-research-382309211832-cn-northwest-1-an",
+  "region": "cn-northwest-1",
+  "manifests": {
+    "btcusdt": {
+      "local_path": "/home/ubuntu/emergenzix-training-runs/20261112-long-history-inventory-v1/btc-manifest.json",
+      "sha256": "3e8507fe57fc97889dca647474caaa93e459d28f32813fc143f78d7e43e58311",
+      "snapshot_id": "82b1a5c5711824e096eddafdbe6ccb52b449e14fa0d251521934afe7367c572d"
+    },
+    "ethusdt": {
+      "local_path": "/home/ubuntu/emergenzix-training-runs/20261112-long-history-inventory-v1/eth-manifest.json",
+      "sha256": "a1695d6e9117040c8bf25dafacc852a35cbe5917946950eb7cc1df82daf8f4d9",
+      "snapshot_id": "ebe4a4e7b1512673cafc2c9eeb368a6acf417607d8d0ee7099946c6399534491"
+    },
+    "bnbusdt": {
+      "local_path": "/home/ubuntu/emergenzix-training-runs/20261112-long-history-inventory-v1/bnb-manifest.json",
+      "sha256": "51b7ca44f13f57a8160b1997b957725ac689c4c25fe82f867cd467de727cda58",
+      "snapshot_id": "4861dff7aa031423ec0da9bc69472058a6dea64bf427b3b3c7e473c0110ad6b5"
+    }
+  }
+}

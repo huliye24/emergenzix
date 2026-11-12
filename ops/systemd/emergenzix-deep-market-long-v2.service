@@ -1,0 +1,14 @@
+[Unit]
+Description=Emergenzix gap-aware long-history Transformer research v2
+
+[Service]
+Type=exec
+User=ubuntu
+WorkingDirectory=/home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/source
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateNetwork=true
+MemoryMax=11G
+CPUQuota=300%
+RuntimeMaxSec=24h
+ExecStart=/home/ubuntu/emergenzix-chronos-v2.3.2/.venv/bin/python /home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/source/ops/train_deep_market_sequence_long.py --data-root /home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/data --collection-sha256 75caecf9b47684eb34453a11878e5143f7fb02204835ef84958e224778138146 --output /home/ubuntu/emergenzix-training-runs/20261112-deep-long-v2/run-seed-2026111216 --seed 2026111216 --epochs 16 --batch-size 256
