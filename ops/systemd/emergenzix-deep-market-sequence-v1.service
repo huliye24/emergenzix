@@ -1,0 +1,15 @@
+[Unit]
+Description=Emergenzix TRAIN/VALID deep market sequence research v1
+After=network-online.target
+
+[Service]
+Type=exec
+User=ubuntu
+WorkingDirectory=/home/ubuntu/emergenzix-training-runs/20261112-deep-sequence-v1/source
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateNetwork=true
+MemoryMax=12G
+CPUQuota=300%
+RuntimeMaxSec=12h
+ExecStart=/home/ubuntu/emergenzix-chronos-v2.3.2/.venv/bin/python /home/ubuntu/emergenzix-training-runs/20261112-deep-sequence-v1/source/ops/train_deep_market_sequence.py --data-root /home/ubuntu/emergenzix-training-runs/20261112-deep-sequence-v1/data --collection-sha256 56a8128b812e0ceebf9c679f7023b79642cccf06c7f5236cd6919d998abb7117 --output /home/ubuntu/emergenzix-training-runs/20261112-deep-sequence-v1/run-seed-2026111211 --seed 2026111211 --epochs 20 --batch-size 256

@@ -1,0 +1,18 @@
+{
+  "protocol": "emergenzix-deep-market-sequence-cpu-audit-v1",
+  "source_collection_sha256": "56a8128b812e0ceebf9c679f7023b79642cccf06c7f5236cd6919d998abb7117",
+  "model_sha256": "d13efe666b570bec240655b7225039a2d1557aba006197721eb82bf15871d923",
+  "train_examples": 90495,
+  "valid_examples": 23436,
+  "epochs_observed": 11,
+  "best_epoch": 6,
+  "best_valid_mae": 0.0017571442298442354,
+  "zero_forecast_valid_mae": 0.001759080681949854,
+  "validation_improvement_fraction": 0.001100831886501119,
+  "decision": "VALIDATION_GAIN_RESEARCH_ONLY",
+  "test_accessed": false,
+  "automatic_promotion": false,
+  "order_permission": false,
+  "manifest_file_sha256": "03466ede843e2772aee2f3e50b808a6cdd319da7866d190d161938599544409a",
+  "report_file_sha256": "e1aff49958ac9453bef492348e353186898f50434fd4cf7637222d76e7db3f1b"
+}
