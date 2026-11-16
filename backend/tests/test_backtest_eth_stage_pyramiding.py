@@ -28,16 +28,19 @@ def test_four_hour_atr_is_unavailable_until_fourteen_complete_blocks():
     assert completed_atr(rows)[14*16-1] == pytest.approx(2)
 
 
-def test_three_25_percent_units_and_monotone_stops():
+def test_three_25_percent_units_require_three_independent_stage_signals():
     rows, prices, event = fixture()
     prices[280]["high"] = 110.0
-    prices[303]["close"] = 98.0
     prices[304] = {"open": 98.0, "high": 98.2, "low": 97.9, "close": 97.5}
     prices[305] = {"open": 97.5, "high": 97.7, "low": 96.4, "close": 96.5}
     prices[306] = {"open": 96.5, "high": 96.7, "low": 96.4, "close": 96.0}
     for j in range(307, 315):
         prices[j] = {"open": 96.0, "high": 96.2, "low": 95.9, "close": 96.0}
-    result = simulate(rows, prices, [], [event], 10, 5)
+    second = {"low_ms": rows[281]["open_ms"],
+              "seller_ms": rows[302]["open_ms"], "break_ms": None}
+    third = {"low_ms": rows[282]["open_ms"],
+             "seller_ms": rows[304]["open_ms"], "break_ms": None}
+    result = simulate(rows, prices, [], [event, second, third], 10, 5)
     trade = result["trades"][0]
     assert trade["unit_count"] == 3
     assert [u["bar"] for u in trade["units"]] == [302, 304, 306]
@@ -45,20 +48,22 @@ def test_three_25_percent_units_and_monotone_stops():
     assert all(a >= b for a, b in zip(trade["stop_history"], trade["stop_history"][1:]))
     assert trade["exit_reason"] != "stop_after_add"
     assert trade["initial_stop"] == pytest.approx(112.0)
-    assert trade["maximum_projected_stop_loss_fraction"] <= trade["initial_stop_risk_budget_fraction"]
+    assert trade["accepted_add_signals"] == 2
+    assert trade["stop_history"] == pytest.approx([112.0, 100.0, 98.5])
     assert len(trade["stop_history"]) == 3
 
 
 def test_stop_stays_above_stage_high_until_first_add():
     rows, prices, event = fixture()
     prices[280]["high"] = 105.0
-    prices[303]["close"] = 98.0
     prices[304] = {"open": 98.0, "high": 98.2, "low": 97.9, "close": 98.0}
-    trade = simulate(rows, prices, [], [event], 10, 3)["trades"][0]
+    second = {"low_ms": rows[281]["open_ms"],
+              "seller_ms": rows[302]["open_ms"], "break_ms": None}
+    trade = simulate(rows, prices, [], [event, second], 10, 3)["trades"][0]
     assert trade["initial_stop"] == pytest.approx(107.0)
     assert trade["unit_count"] == 2
     assert trade["stop_history"][0] == pytest.approx(107.0)
-    assert trade["stop_history"][1] == pytest.approx(102.2)
+    assert trade["stop_history"][1] == pytest.approx(100.0)
 
 
 def test_stop_does_not_trail_before_a_favorable_add():
@@ -68,13 +73,13 @@ def test_stop_does_not_trail_before_a_favorable_add():
     assert trade["stop_history"] == pytest.approx([102.2])
 
 
-def test_add_is_rejected_when_total_stop_risk_would_increase():
+def test_favorable_price_move_without_new_stage_signal_does_not_add():
     rows, prices, event = fixture()
     prices[303]["close"] = 98.0
     prices[304] = {"open": 98.0, "high": 98.2, "low": 97.9, "close": 98.0}
     trade = simulate(rows, prices, [], [event], 10, 5)["trades"][0]
     assert trade["unit_count"] == 1
-    assert trade["risk_rejected_add_opportunities"] > 0
+    assert trade["accepted_add_signals"] == 0
 
 
 def test_stop_precedes_add_and_gap_uses_worse_open():
@@ -87,12 +92,14 @@ def test_stop_precedes_add_and_gap_uses_worse_open():
     assert trade["exit_price"] == 103.0
 
 
-def test_favorable_close_does_not_add_after_rebound_open():
+def test_new_stage_signal_adds_without_an_atr_price_threshold():
     rows, prices, event = fixture()
-    prices[303]["close"] = 98.0
     prices[304] = {"open": 99.5, "high": 99.6, "low": 99.4, "close": 99.5}
-    trade = simulate(rows, prices, [], [event], 10, 3)["trades"][0]
-    assert trade["unit_count"] == 1
+    second = {"low_ms": rows[281]["open_ms"],
+              "seller_ms": rows[302]["open_ms"], "break_ms": None}
+    trade = simulate(rows, prices, [], [event, second], 10, 3)["trades"][0]
+    assert trade["unit_count"] == 2
+    assert trade["units"][1]["price"] == pytest.approx(99.5)
 
 
 def test_missing_atr_and_market_data_gap_fail_closed():
