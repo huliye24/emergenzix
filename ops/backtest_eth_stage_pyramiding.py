@@ -18,6 +18,14 @@ MAX_UNITS = 3
 SIDE_COST = 0.0015
 ATR_PERIOD = 14
 FOUR_HOUR_BARS = 16
+STOP_BUFFER_ATR = 1.0
+
+
+def projected_stop_loss(units: list[dict], stop: float) -> float:
+    """Account-equity loss if all current units exit at stop, including costs."""
+    loss = sum(u["qty"] * (stop-u["price"]) for u in units)
+    costs = SIDE_COST * sum(u["qty"] * (u["price"]+stop) for u in units)
+    return max(0.0, loss+costs)
 
 
 def completed_atr(rows: list[dict]) -> list[float | None]:
@@ -85,13 +93,16 @@ def simulate(rows: list[dict], prices: list[dict], funding: list[dict],
             skipped["atr_unavailable"] += 1
             continue
         resistance = max(float(p["high"]) for p in prices[low:seller+1])
-        initial_stop = resistance + 0.5 * atr
+        initial_stop = resistance + STOP_BUFFER_ATR * atr
         entry_price = float(prices[entry]["open"])
         if entry_price <= 0 or initial_stop <= entry_price:
             raise ValueError("invalid initial stop or perpetual entry")
         units = [{"bar": entry, "price": entry_price, "qty": UNIT_MARGIN*leverage/entry_price}]
         stop = initial_stop
         stop_history = [stop]
+        initial_risk_budget = projected_stop_loss(units, stop)
+        maximum_projected_stop_loss = initial_risk_budget
+        risk_rejected_adds = 0
         exit_index = deadline
         exit_price = float(prices[deadline]["open"])
         reason = "spot_break_confirmed" if confirm is not None else "time_exit"
@@ -108,24 +119,28 @@ def simulate(rows: list[dict], prices: list[dict], funding: list[dict],
                 prior_close = float(prices[j-1]["close"])
                 add_threshold = units[-1]["price"] - 0.5*atrs[j-1]
                 if prior_close <= add_threshold and bar_open <= add_threshold:
-                    units.append({"bar": j, "price": bar_open,
-                                  "qty": UNIT_MARGIN*leverage/bar_open})
-                    # Tighten toward the volume-weighted entry with a half-ATR
-                    # buffer; never place a short stop below the current open.
-                    weighted = sum(u["qty"]*u["price"] for u in units)/sum(u["qty"] for u in units)
-                    candidate_stop = weighted + 0.5*atrs[j-1]
-                    if candidate_stop > bar_open:
-                        stop = min(stop, candidate_stop)
-                    stop_history.append(stop)
-                    if bar_high >= stop:
-                        exit_index, exit_price, reason = j, max(bar_open, stop), "stop_after_add"
-                        break
-            # Trailing decision uses the completed bar and becomes effective next bar.
-            if atrs[j] is not None:
-                trailing = float(bar["close"]) + atrs[j]
-                if trailing < stop:
-                    stop = trailing
-                    stop_history.append(stop)
+                    previous_fill_bar = units[-1]["bar"]
+                    new_unit = {"bar": j, "price": bar_open,
+                                "qty": UNIT_MARGIN*leverage/bar_open}
+                    # Only an add-on permits a stop update. Use the completed
+                    # prior leg's high as its local resistance, plus one ATR.
+                    local_resistance = max(float(p["high"])
+                                           for p in prices[previous_fill_bar:j])
+                    candidate_stop = local_resistance + STOP_BUFFER_ATR*atrs[j-1]
+                    proposed_stop = min(stop, candidate_stop) if candidate_stop > bar_open else stop
+                    proposed_risk = projected_stop_loss(units+[new_unit], proposed_stop)
+                    if proposed_risk <= initial_risk_budget + 1e-12:
+                        units.append(new_unit)
+                        maximum_projected_stop_loss = max(maximum_projected_stop_loss,
+                                                          proposed_risk)
+                        if proposed_stop < stop:
+                            stop = proposed_stop
+                            stop_history.append(stop)
+                        if bar_high >= stop:
+                            exit_index, exit_price, reason = j, max(bar_open, stop), "stop_after_add"
+                            break
+                    else:
+                        risk_rejected_adds += 1
         previous_exit = exit_index
         fees = sum(u["qty"]*u["price"]*SIDE_COST for u in units)
         fees += sum(u["qty"]*exit_price*SIDE_COST for u in units)
@@ -144,6 +159,9 @@ def simulate(rows: list[dict], prices: list[dict], funding: list[dict],
                  "maximum_margin_fraction": len(units)*UNIT_MARGIN,
                  "initial_stop": initial_stop, "final_stop": stop,
                  "stop_history": stop_history,
+                 "initial_stop_risk_budget_fraction": initial_risk_budget,
+                 "maximum_projected_stop_loss_fraction": maximum_projected_stop_loss,
+                 "risk_rejected_add_opportunities": risk_rejected_adds,
                  "initial_stop_loss_fraction_before_cost": UNIT_MARGIN*leverage*(initial_stop/entry_price-1),
                  "initial_stop_distance_fraction": initial_stop/entry_price-1,
                  "initial_stop_beyond_simple_leverage_distance": initial_stop/entry_price-1 >= 1/leverage,
@@ -152,6 +170,8 @@ def simulate(rows: list[dict], prices: list[dict], funding: list[dict],
                  "net_account_return": gross-fees-funding_cost}
         if trade["maximum_margin_fraction"] > 0.75 or len(units) > MAX_UNITS:
             raise AssertionError("PAPER margin cap breached")
+        if maximum_projected_stop_loss > initial_risk_budget + 1e-12:
+            raise AssertionError("PAPER stop risk budget breached")
         trades.append(trade)
     equity = peak = 1.0
     max_drawdown = 0.0
@@ -183,13 +203,15 @@ def run(data: Path, stages: Path, output: Path, proxy: str) -> dict:
         price["close"] = float(indexed[row["open_ms"]][4])
     funding = funding_history(opener, start, end)
     window = report["summary"]["confirmation_window_bars"]
-    result = {"protocol": "eth-stage-pyramiding-paper-v1", "mode": "PAPER_RESEARCH",
+    result = {"protocol": "eth-stage-pyramiding-paper-v3", "mode": "PAPER_RESEARCH",
               "symbol": "ETHUSDT", "data_sha256": manifest["data_sha256"],
               "stage_report_sha256": hashlib.sha256(stages.read_bytes()).hexdigest(),
               "confirmation_window_bars": window, "unit_margin_fraction": UNIT_MARGIN,
               "maximum_margin_fraction": 0.75, "atr_timeframe": "4h_completed",
               "atr_period": ATR_PERIOD, "add_distance_atr": 0.5,
-              "initial_stop_resistance_buffer_atr": 0.5,
+              "initial_stop_resistance_buffer_atr": STOP_BUFFER_ATR,
+              "stop_update": "on_add_only_previous_leg_high_plus_one_completed_4h_atr",
+              "add_risk_gate": "projected_stop_loss_with_costs_not_above_first_unit_budget",
               "side_cost_notional_fraction": SIDE_COST,
               "results": {str(lev): simulate(rows,prices,funding,report["events"],window,lev)
                           for lev in (3,5)},

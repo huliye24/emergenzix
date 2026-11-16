@@ -30,6 +30,7 @@ def test_four_hour_atr_is_unavailable_until_fourteen_complete_blocks():
 
 def test_three_25_percent_units_and_monotone_stops():
     rows, prices, event = fixture()
+    prices[280]["high"] = 110.0
     prices[303]["close"] = 98.0
     prices[304] = {"open": 98.0, "high": 98.2, "low": 97.9, "close": 97.5}
     prices[305] = {"open": 97.5, "high": 97.7, "low": 96.4, "close": 96.5}
@@ -43,6 +44,37 @@ def test_three_25_percent_units_and_monotone_stops():
     assert trade["maximum_margin_fraction"] == .75
     assert all(a >= b for a, b in zip(trade["stop_history"], trade["stop_history"][1:]))
     assert trade["exit_reason"] != "stop_after_add"
+    assert trade["initial_stop"] == pytest.approx(112.0)
+    assert trade["maximum_projected_stop_loss_fraction"] <= trade["initial_stop_risk_budget_fraction"]
+    assert len(trade["stop_history"]) == 3
+
+
+def test_stop_stays_above_stage_high_until_first_add():
+    rows, prices, event = fixture()
+    prices[280]["high"] = 105.0
+    prices[303]["close"] = 98.0
+    prices[304] = {"open": 98.0, "high": 98.2, "low": 97.9, "close": 98.0}
+    trade = simulate(rows, prices, [], [event], 10, 3)["trades"][0]
+    assert trade["initial_stop"] == pytest.approx(107.0)
+    assert trade["unit_count"] == 2
+    assert trade["stop_history"][0] == pytest.approx(107.0)
+    assert trade["stop_history"][1] == pytest.approx(102.2)
+
+
+def test_stop_does_not_trail_before_a_favorable_add():
+    rows, prices, event = fixture()
+    trade = simulate(rows, prices, [], [event], 10, 3)["trades"][0]
+    assert trade["unit_count"] == 1
+    assert trade["stop_history"] == pytest.approx([102.2])
+
+
+def test_add_is_rejected_when_total_stop_risk_would_increase():
+    rows, prices, event = fixture()
+    prices[303]["close"] = 98.0
+    prices[304] = {"open": 98.0, "high": 98.2, "low": 97.9, "close": 98.0}
+    trade = simulate(rows, prices, [], [event], 10, 5)["trades"][0]
+    assert trade["unit_count"] == 1
+    assert trade["risk_rejected_add_opportunities"] > 0
 
 
 def test_stop_precedes_add_and_gap_uses_worse_open():

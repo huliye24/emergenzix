@@ -5,6 +5,11 @@ tests the user's clarified allocation: each short entry or add-on commits 25%
 of starting account equity as futures margin; at most three units commit 75%.
 No order endpoint, credentials, or real-money permission was used.
 
+**Historical policy version:** the half-ATR initial stop and continuous
+tightening below were replaced for the next PAPER comparison by the
+[structural one-ATR stop audit](ETH_STAGE_STRUCTURAL_STOP_PAPER_20261116.md).
+The results below remain the recorded results of this earlier policy.
+
 ## Frozen observations and candidate rule
 
 The [market trace study](ETH_MARKET_TRACE_GPU_RESEARCH_20261116.md) describes
