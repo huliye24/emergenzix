@@ -58,6 +58,29 @@ def completed_atr(rows):
     return values
 
 
+def squeeze_reset_bars(rows):
+    """Return causal bars where a crowded short attack is squeezed upward."""
+    resets = set()
+    for index in range(20, len(rows)):
+        attack = rows[index - 20:index - 4]
+        recent = rows[index - 3:index + 1]
+        attacked = any(
+            attack[end]["close"] <= .997 * attack[end - 4]["close"]
+            and attack[end]["oi_eth"] >= 1.002 * attack[end - 4]["oi_eth"]
+            for end in range(4, len(attack)))
+        perp_buy = sum(row["perp_buy_usdt"] for row in recent)
+        perp_total = perp_buy + sum(row["perp_sell_usdt"] for row in recent)
+        spot_buy = sum(row["spot_buy_usdt"] for row in recent)
+        spot_total = spot_buy + sum(row["spot_sell_usdt"] for row in recent)
+        squeezed = (recent[-1]["close"] >= 1.005 * recent[0]["open"]
+                    and recent[-1]["oi_eth"] <= .999 * rows[index - 4]["oi_eth"]
+                    and perp_buy / perp_total >= .53
+                    and spot_buy / spot_total <= .53)
+        if attacked and squeezed and (not resets or index - max(resets) >= 16):
+            resets.add(index)
+    return resets
+
+
 def detect_actions(rows, start_ms, end_ms):
     state, last_start, actions = "WAIT_FOR_RESET", -1000, []
     for index in range(100, len(rows) - 2):
@@ -96,7 +119,7 @@ def detect_actions(rows, start_ms, end_ms):
 
 
 def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
-           cross_capacity_guard=False):
+           cross_capacity_guard=False, squeeze_reset=False):
     enriched = trace.enrich(rows)
     trace_events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = web.downward_web(enriched, trace_events)
@@ -104,6 +127,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     false_exec = {sequence["end_ms"] + trace.STEP for sequence in sequences
                   if sequence.get("outcome") == "FALSE_BREAK"}
     atr = completed_atr(rows)
+    reset_bars = squeeze_reset_bars(rows) if squeeze_reset else set()
     scheduled = {}
     for action in actions:
         scheduled.setdefault(action["execution"], []).append(action)
@@ -115,7 +139,8 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     maximum_dd = 0.0
     minimum_free = 1000.0
     maximum_notional = 0.0
-    exposed = web_exits = rejected = 0
+    exposed = web_exits = rejected = reset_events = reset_exits = frozen_entries = 0
+    frozen_until, reset_price = -1, None
 
     def equity(price):
         return cash + sum(position["qty"] * (position["entry"] - price)
@@ -143,11 +168,35 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
         for position in positions.copy():
             if price >= position["stop"]:
                 close(position, price, at, "STOP_GAP")
+        if index in reset_bars:
+            reset_events += 1
+            frozen_until, reset_price = max(frozen_until, index + 16), row["close"]
+            if len(positions) > 1:
+                base = min(positions, key=lambda position: position["entry_ms"])
+                for position in sorted(
+                        (item for item in positions if item is not base),
+                        key=lambda item: (item["entry"], -item["entry_ms"])):
+                    close(position, row["close"], at, "SHORT_SQUEEZE_RESET")
+                    reset_exits += 1
         for action in scheduled.get(index, []):
             if action["kind"] == "EXIT":
                 for position in positions.copy():
                     close(position, price, at, "TRACE_EXIT")
             elif atr[index] is not None:
+                if squeeze_reset and index < frozen_until:
+                    frozen_entries += 1
+                    continue
+                if squeeze_reset and reset_price is not None:
+                    recent = rows[index - 3:index + 1]
+                    sell = sum(item["perp_sell_usdt"] for item in recent)
+                    buy = sum(item["perp_buy_usdt"] for item in recent)
+                    renewed = (row["close"] <= .995 * reset_price
+                               and row["oi_eth"] >= 1.0025 * rows[index - 4]["oi_eth"]
+                               and sell / (sell + buy) >= .52)
+                    if not renewed:
+                        frozen_entries += 1
+                        continue
+                    reset_price = None
                 current_equity = equity(price)
                 stop = max(item["high"] for item in rows[index - 24:index]) + atr[index]
                 distance = max(0.0, (stop - price) / price)
@@ -227,6 +276,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             close(position, price, at, "WINDOW_END")
     return {"risk_grade": risk_grade, "web_exit": web_exit,
             "cross_capacity_guard": cross_capacity_guard,
+            "squeeze_reset": squeeze_reset,
             "initial_equity": 1000.0, "final_equity": cash,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,
@@ -237,6 +287,9 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "entries": sum(fill["action"] == "SELL_SHORT" for fill in fills),
             "web_confirmed_entries": sum(fill.get("web_confirmed", False) for fill in fills),
             "web_break_exits": web_exits, "rejected_entries": rejected,
+            "squeeze_reset_events": reset_events,
+            "squeeze_reset_exits": reset_exits,
+            "squeeze_frozen_entries": frozen_entries,
             "double_ledger": {
                 "maximum_absolute_equity_error": max(
                     abs(item["ledger_equity_error"]) for item in ledger),
@@ -270,11 +323,13 @@ def main():
     actions = detect_actions(selected, start, end)
     results = [replay(selected, actions, start_ms=start, end_ms=end,
                       risk_grade=risk_grade, web_exit=web_exit,
-                      cross_capacity_guard=cross_capacity_guard)
-               for risk_grade, web_exit, cross_capacity_guard in (
-                   (False, False, False), (True, False, False),
-                   (False, True, False), (True, True, False),
-                   (False, False, True))]
+                      cross_capacity_guard=cross_capacity_guard,
+                      squeeze_reset=squeeze_reset)
+               for risk_grade, web_exit, cross_capacity_guard, squeeze_reset in (
+                   (False, False, False, False), (True, False, False, False),
+                   (False, True, False, False), (True, True, False, False),
+                   (False, False, True, False),
+                   (False, False, True, True))]
     report = {"protocol": "market-trace-high-yield-web-ablation-v1",
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
               "source_dataset_sha256": manifest["data_sha256"],

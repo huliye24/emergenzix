@@ -37,3 +37,24 @@ def test_short_replay_has_optional_cross_capacity_guard():
     source = PATH.read_text(encoding="utf-8")
     assert "cross_capacity_guard=False" in source
     assert 'candidate["available_balance_raw"] < 0' in source
+
+
+def test_squeeze_reset_requires_prior_short_attack_and_derivative_rebound():
+    rows = []
+    for index in range(21):
+        rows.append({"open": 100.0, "close": 100.0, "oi_eth": 1000.0,
+                     "perp_buy_usdt": 60.0, "perp_sell_usdt": 40.0,
+                     "spot_buy_usdt": 50.0, "spot_sell_usdt": 50.0})
+    rows[4]["close"], rows[4]["oi_eth"] = 100.0, 1000.0
+    rows[8]["close"], rows[8]["oi_eth"] = 99.4, 1005.0
+    rows[16]["oi_eth"] = 1010.0
+    for index, close in zip(range(17, 21), (99.0, 99.3, 99.6, 100.0)):
+        rows[index]["open"] = 99.0
+        rows[index]["close"] = close
+        rows[index]["oi_eth"] = 1007.0
+
+    assert MODULE.squeeze_reset_bars(rows) == {20}
+
+    rows[20]["spot_buy_usdt"] = 80.0
+    rows[20]["spot_sell_usdt"] = 20.0
+    assert MODULE.squeeze_reset_bars(rows) == set()
