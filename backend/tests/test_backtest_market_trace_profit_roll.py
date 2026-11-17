@@ -1,0 +1,25 @@
+import importlib.util
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "ops"))
+PATH = ROOT / "ops" / "backtest_market_trace_profit_roll.py"
+SPEC = importlib.util.spec_from_file_location("profit_roll", PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+def test_locked_profit_offsets_open_risk():
+    lots = [
+        {"entry": 100, "stop": 110, "quantity": 1},
+        {"entry": 100, "stop": 95, "quantity": 1},
+    ]
+    locked, risk = MODULE.risk_ledger(lots)
+    assert locked > risk
+    assert locked - risk > 0
+
+
+def test_initial_risk_is_ten_percent():
+    assert MODULE.INITIAL_RISK_FRACTION == .10

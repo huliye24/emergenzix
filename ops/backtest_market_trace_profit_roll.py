@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Profit-funded market-trace roll: A/B/C risk capital, D+ locked-profit only."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import analyze_market_trace_cycles as trace
+import backtest_market_trace_native_stops as native
+
+
+FILL_COST = .0015
+INITIAL_RISK_FRACTION = .10
+
+
+def lot_stop_value(lot):
+    gross = (lot["stop"] - lot["entry"]) * lot["quantity"]
+    round_trip_cost = (lot["entry"] + lot["stop"]) * lot["quantity"] * FILL_COST
+    return gross - round_trip_cost
+
+
+def risk_ledger(lots):
+    values = [lot_stop_value(lot) for lot in lots]
+    locked = sum(max(0.0, value) for value in values)
+    open_risk = sum(max(0.0, -value) for value in values)
+    return locked, open_risk
+
+
+def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
+    enriched = trace.enrich(rows)
+    contexts = native.trend_contexts(enriched)
+    events = {e["open_ms"]: e for e in trace.event_points(enriched)}
+    wallet = peak = initial_equity
+    lots, fills, closed, ledger = [], [], [], []
+    pending_entry = None
+    next_tranche = 0
+    cluster = None
+    best_4h_close = None
+    last_4h = None
+    max_dd = max_notional = max_profit_giveback = 0.0
+    min_floor = min_free_margin = initial_equity
+    max_locked = max_open_risk = 0.0
+    self_funded_at_ms = None
+    minimum_floor_after_self_funded = None
+    campaigns = []
+    current_campaign = None
+
+    def equity(price):
+        return wallet + sum((price - lot["entry"]) * lot["quantity"] for lot in lots)
+
+    def stop_floor():
+        return wallet + sum((lot["stop"] - lot["entry"]) * lot["quantity"]
+                            - lot["stop"] * lot["quantity"] * FILL_COST for lot in lots)
+
+    def close_lot(lot, price, at, reason):
+        nonlocal wallet
+        qty = lot["quantity"]
+        gross = (price - lot["entry"]) * qty
+        fee = price * qty * FILL_COST
+        wallet += gross - fee
+        closed.append({"tranche": lot["kind"], "entry_ms": lot["entry_ms"],
+                       "exit_ms": at, "entry": lot["entry"], "exit": price,
+                       "quantity": qty, "net_pnl": gross - lot["entry_fee"] - fee,
+                       "reason": reason})
+        fills.append({"at_ms": at, "action": "SELL_LONG", "tranche": lot["kind"],
+                      "price": price, "quantity": qty, "fee": fee, "reason": reason})
+        lots.remove(lot)
+
+    def close_all(price, at, reason):
+        for lot in reversed(lots.copy()):
+            close_lot(lot, price, at, reason)
+
+    def open_lot(risk_budget, price, stop, at, tranche):
+        nonlocal wallet, current_campaign
+        distance = price - stop
+        if risk_budget <= 0 or distance <= 0:
+            return False
+        e = equity(price)
+        current = sum(l["quantity"] for l in lots) * price
+        risk_notional = risk_budget / (distance / price + 2 * FILL_COST)
+        margin_headroom = max(0.0, e * leverage * .95 - current)
+        notional = min(risk_notional, margin_headroom)
+        if notional <= 0:
+            return False
+        qty, fee = notional / price, notional * FILL_COST
+        if not lots:
+            current_campaign = {"campaign": len(campaigns) + 1, "start_ms": at,
+                                "start_equity": equity(price), "peak_equity": equity(price),
+                                "minimum_stop_floor": equity(price),
+                                "self_funded_at_ms": None,
+                                "minimum_floor_after_self_funded": None,
+                                "entries": 0}
+        wallet -= fee
+        kind = chr(65 + min(tranche, 25))
+        lots.append({"kind": kind, "tranche": tranche, "entry_ms": at,
+                     "entry": price, "quantity": qty, "stop": stop,
+                     "stage": 0, "entry_fee": fee})
+        fills.append({"at_ms": at, "action": "BUY_LONG", "tranche": kind,
+                      "price": price, "notional": notional, "quantity": qty,
+                      "stop": stop, "fee": fee,
+                      "reason": "capital_risk_A_B_C" if tranche < 3 else "locked_profit_funded_D_plus"})
+        current_campaign["entries"] += 1
+        return True
+
+    for i, row in enumerate(enriched):
+        if row["open_ms"] < trade_start_ms:
+            continue
+        at, price = row["open_ms"], row["open"]
+        ctx = contexts[i - 1] if i else None
+        trend_ended_now = False
+
+        if lots and ctx and ctx["completed_4h_open_ms"] != last_4h:
+            if best_4h_close is not None and ctx["completed_4h_close"] <= best_4h_close * .97:
+                close_all(price, at, "confirmed_4h_trend_end")
+                trend_ended_now = True
+            best_4h_close = max(best_4h_close or ctx["completed_4h_close"],
+                                ctx["completed_4h_close"])
+            last_4h = ctx["completed_4h_open_ms"]
+
+        if trend_ended_now:
+            pending_entry = None
+        if pending_entry:
+            stop = pending_entry["zone_low"] * (1 - FILL_COST)
+            locked, open_risk = risk_ledger(lots)
+            if next_tranche < 3:
+                budget = equity(price) * INITIAL_RISK_FRACTION
+            else:
+                budget = max(0.0, locked - open_risk)
+            if (not lots or equity(price) > wallet) and open_lot(
+                    budget, price, stop, at, next_tranche):
+                next_tranche += 1
+        pending_entry = None
+
+        for lot in lots.copy():
+            if row["low"] <= lot["stop"]:
+                close_lot(lot, min(price, lot["stop"]), at, "independent_trace_stop")
+
+        adverse_equity = equity(row["low"])
+        adverse_notional = sum(l["quantity"] for l in lots) * row["low"]
+        min_free_margin = min(min_free_margin, adverse_equity - adverse_notional / leverage)
+        max_dd = max(max_dd, 1 - adverse_equity / peak)
+        close_equity = equity(row["close"])
+        peak = max(peak, close_equity)
+        max_dd = max(max_dd, 1 - close_equity / peak)
+        max_profit_giveback = max(max_profit_giveback, peak - close_equity)
+        max_notional = max(max_notional, sum(l["quantity"] for l in lots) * row["close"])
+
+        event = events.get(at)
+        bullish_trace = (event and event["return_percent"] > 0
+                         and event["strength_score"] >= 3)
+        if bullish_trace:
+            if cluster is None or at - cluster["last_ms"] > 3_600_000:
+                cluster = {"last_ms": at, "low": row["low"]}
+            else:
+                cluster["last_ms"] = at
+                cluster["low"] = min(cluster["low"], row["low"])
+        if cluster is not None and at - cluster["last_ms"] >= 3_600_000:
+            zone = cluster
+            cluster = None
+            for lot in lots:
+                if zone["last_ms"] > lot["entry_ms"]:
+                    native.apply_confirmed_zone(lot, zone["low"])
+
+        locked, open_risk = risk_ledger(lots)
+        floor = stop_floor()
+        min_floor = min(min_floor, floor)
+        max_locked = max(max_locked, locked)
+        max_open_risk = max(max_open_risk, open_risk)
+        if self_funded_at_ms is None and locked > open_risk and floor >= initial_equity:
+            self_funded_at_ms = at
+        if self_funded_at_ms is not None:
+            minimum_floor_after_self_funded = (floor if minimum_floor_after_self_funded is None
+                                               else min(minimum_floor_after_self_funded, floor))
+        ledger.append({"open_ms": at, "equity": close_equity, "peak_equity": peak,
+                       "locked_profit": locked, "open_stop_risk": open_risk,
+                       "stop_floor_equity": floor, "open_lots": len(lots)})
+        if current_campaign is not None:
+            current_campaign["peak_equity"] = max(current_campaign["peak_equity"], close_equity)
+            current_campaign["minimum_stop_floor"] = min(current_campaign["minimum_stop_floor"], floor)
+            if (current_campaign["self_funded_at_ms"] is None and locked > open_risk
+                    and floor >= current_campaign["start_equity"]):
+                current_campaign["self_funded_at_ms"] = at
+            if current_campaign["self_funded_at_ms"] is not None:
+                value = current_campaign["minimum_floor_after_self_funded"]
+                current_campaign["minimum_floor_after_self_funded"] = floor if value is None else min(value, floor)
+        if current_campaign is not None and not lots:
+            current_campaign.update({"end_ms": at, "end_equity": wallet,
+                                     "return_percent": (wallet / current_campaign["start_equity"] - 1) * 100,
+                                     "profit_giveback": current_campaign["peak_equity"] - wallet,
+                                     "principal_safe_after_self_funded": (
+                                         current_campaign["minimum_floor_after_self_funded"] is not None
+                                         and current_campaign["minimum_floor_after_self_funded"]
+                                         >= current_campaign["start_equity"])})
+            campaigns.append(current_campaign)
+            current_campaign = None
+
+        if (event and ctx and ctx["return4h"] > 0
+                and event["strength_score"] >= 3
+                and event["trace_regime"] in {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE"}):
+            pending_entry = {"zone_low": min(r["low"] for r in enriched[max(0, i - 3):i + 1])}
+        if not lots:
+            next_tranche, best_4h_close, last_4h = 0, None, None
+
+    if lots:
+        close_all(enriched[-1]["close"], enriched[-1]["open_ms"] + trace.STEP,
+                  "end_of_test")
+        if current_campaign is not None:
+            current_campaign.update({"end_ms": enriched[-1]["open_ms"] + trace.STEP,
+                                     "end_equity": wallet,
+                                     "return_percent": (wallet / current_campaign["start_equity"] - 1) * 100,
+                                     "profit_giveback": current_campaign["peak_equity"] - wallet,
+                                     "principal_safe_after_self_funded": (
+                                         current_campaign["minimum_floor_after_self_funded"] is not None
+                                         and current_campaign["minimum_floor_after_self_funded"]
+                                         >= current_campaign["start_equity"])})
+            campaigns.append(current_campaign)
+    return {"leverage": leverage, "initial_equity": initial_equity,
+            "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
+            "maximum_intrabar_drawdown_percent": max_dd * 100,
+            "maximum_profit_giveback_usdt": max_profit_giveback,
+            "maximum_open_notional": max_notional, "minimum_free_margin": min_free_margin,
+            "minimum_stop_floor_equity": min_floor, "maximum_locked_profit": max_locked,
+            "maximum_open_stop_risk": max_open_risk,
+            "peak_equity": peak, "final_profit_giveback_usdt": peak - wallet,
+            "self_funded_at_ms": self_funded_at_ms,
+            "minimum_floor_after_self_funded": minimum_floor_after_self_funded,
+            "principal_safe_after_self_funded": (minimum_floor_after_self_funded is not None
+                                                  and minimum_floor_after_self_funded >= initial_equity),
+            "campaign_count": len(campaigns),
+            "self_funded_campaigns": sum(c["self_funded_at_ms"] is not None for c in campaigns),
+            "principal_safe_self_funded_campaigns": sum(
+                c["principal_safe_after_self_funded"] for c in campaigns),
+            "entries": sum(f["action"] == "BUY_LONG" for f in fills),
+            "D_plus_entries": sum(f.get("reason") == "locked_profit_funded_D_plus" for f in fills),
+            "cost": sum(f["fee"] for f in fills), "fills": fills,
+            "closed_trades": closed, "campaigns": campaigns, "ledger_15m": ledger}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--data", type=Path, required=True)
+    p.add_argument("--start", required=True); p.add_argument("--end", required=True)
+    p.add_argument("--output", type=Path, required=True)
+    a = p.parse_args()
+    rows, manifest = trace.load_verified(a.data)
+    start, end = trace.parse_ms(a.start), trace.parse_ms(a.end)
+    selected = [r for r in rows if start - 15 * 86_400_000 <= r["open_ms"] < end]
+    results = [run(selected, leverage=x, trade_start_ms=start) for x in (5, 10, 20)]
+    report = {"protocol": "market-trace-profit-funded-roll-v1",
+              "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
+              "source_dataset_sha256": manifest["data_sha256"],
+              "start": a.start, "end_exclusive": a.end,
+              "rules": {"A_B_C_each_risk_fraction": INITIAL_RISK_FRACTION,
+                        "D_plus_budget": "max(0, locked_profit-open_stop_risk)",
+                        "per_lot_trace_stops": True, "atr_used": False,
+                        "execution_delay_bars": 1, "fill_cost_each_side": FILL_COST},
+              "results": results, "automatic_promotion": False,
+              "position_permission": False, "order_permission": False}
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    a.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps([{k: v for k, v in r.items()
+                       if k not in {"fills", "closed_trades", "campaigns", "ledger_15m"}}
+                      for r in results]))
+
+
+if __name__ == "__main__":
+    main()
