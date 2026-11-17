@@ -33,6 +33,13 @@ def test_short_cross_snapshot_reconciles_wallet_and_unrealized_pnl():
     assert snapshot["liquidation_buffer"] == 1382.0
 
 
+def test_short_stop_out_equity_includes_all_independent_stops_and_fees():
+    positions = [{"qty": 2.0, "entry": 100.0, "stop": 110.0},
+                 {"qty": 1.0, "entry": 90.0, "stop": 100.0}]
+    expected = 1000.0 - 20.0 - 10.0 - MODULE.COST * 320.0
+    assert MODULE.short_stop_out_equity(1000.0, positions) == expected
+
+
 def test_short_replay_has_optional_cross_capacity_guard():
     source = PATH.read_text(encoding="utf-8")
     assert "cross_capacity_guard=False" in source

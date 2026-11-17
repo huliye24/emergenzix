@@ -16,7 +16,11 @@ def test_compact_preserves_capacity_and_reconciliation_metrics():
         "final_equity", "net_return_percent", "maximum_intrabar_drawdown_percent",
         "peak_equity", "final_profit_giveback_usdt", "maximum_open_notional",
         "entries", "rejected_entries", "crowding_events", "crowding_exits",
-        "squeeze_frozen_entries", "cost")}
+        "squeeze_frozen_entries", "cost", "maximum_profit_giveback_usdt",
+        "minimum_current_equity", "minimum_stop_out_equity",
+        "minimum_principal_safety_buffer", "principal_erosion_bars",
+        "first_principal_erosion_ms", "last_principal_erosion_ms",
+        "maximum_principal_erosion_usdt")}
     result["double_ledger"] = {
         "minimum_binance_available_balance_raw": 2.0,
         "minimum_liquidation_buffer": 3.0,

@@ -38,6 +38,13 @@ def short_cross_snapshot(wallet, quantity, entry, mark, leverage):
             "configured_leverage": leverage}
 
 
+def short_stop_out_equity(cash, positions):
+    return cash + sum(
+        position["qty"] * (position["entry"] - position["stop"])
+        - COST * position["qty"] * position["stop"]
+        for position in positions)
+
+
 def completed_atr(rows):
     values = [None] * len(rows)
     previous = current = None
@@ -160,6 +167,13 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     net_wallet, net_quantity, net_entry, configured_leverage = 1000.0, 0.0, 0.0, 10
     positions, fills, closed, ledger = [], [], [], []
     maximum_dd = 0.0
+    maximum_profit_giveback = 0.0
+    minimum_current_equity = 1000.0
+    minimum_stop_out_equity = 1000.0
+    minimum_principal_safety_buffer = 0.0
+    principal_erosion_bars = 0
+    first_principal_erosion_ms = last_principal_erosion_ms = None
+    maximum_principal_erosion = 0.0
     minimum_free = 1000.0
     maximum_notional = 0.0
     exposed = web_exits = rejected = reset_events = reset_exits = frozen_entries = 0
@@ -284,12 +298,26 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             if row["high"] >= position["stop"]:
                 close(position, position["stop"], at, "STOP")
         adverse = equity(row["high"])
+        stop_out_equity = short_stop_out_equity(cash, positions)
         used_margin = sum(position["qty"] * row["high"] / position["leverage"]
                           for position in positions)
         minimum_free = min(minimum_free, adverse - used_margin)
         close_equity = equity(row["close"])
         peak = max(peak, close_equity)
         maximum_dd = max(maximum_dd, 1 - adverse / peak, 1 - close_equity / peak)
+        path_equity = min(adverse, close_equity)
+        minimum_current_equity = min(minimum_current_equity, path_equity)
+        minimum_stop_out_equity = min(minimum_stop_out_equity, stop_out_equity)
+        minimum_principal_safety_buffer = min(
+            minimum_principal_safety_buffer, stop_out_equity - 1000.0)
+        maximum_profit_giveback = max(
+            maximum_profit_giveback, peak - max(1000.0, path_equity))
+        if path_equity < 1000.0:
+            principal_erosion_bars += 1
+            first_principal_erosion_ms = first_principal_erosion_ms or at
+            last_principal_erosion_ms = at
+            maximum_principal_erosion = max(
+                maximum_principal_erosion, 1000.0 - path_equity)
         maximum_notional = max(maximum_notional,
                                sum(position["qty"] * row["close"] for position in positions))
         exposed += bool(positions)
@@ -322,6 +350,14 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,
             "peak_equity": peak, "final_profit_giveback_usdt": peak - cash,
+            "maximum_profit_giveback_usdt": maximum_profit_giveback,
+            "minimum_current_equity": minimum_current_equity,
+            "minimum_stop_out_equity": minimum_stop_out_equity,
+            "minimum_principal_safety_buffer": minimum_principal_safety_buffer,
+            "principal_erosion_bars": principal_erosion_bars,
+            "first_principal_erosion_ms": first_principal_erosion_ms,
+            "last_principal_erosion_ms": last_principal_erosion_ms,
+            "maximum_principal_erosion_usdt": maximum_principal_erosion,
             "minimum_free_margin": minimum_free,
             "maximum_open_notional": maximum_notional,
             "exposure_percent": exposed / (last - first + 1) * 100,
