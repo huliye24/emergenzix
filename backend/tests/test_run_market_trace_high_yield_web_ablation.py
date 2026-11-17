@@ -22,3 +22,18 @@ def test_completed_atr_is_causal_and_absent_before_fourteen_blocks():
 
 def test_ablation_cost_is_round_trip_rate():
     assert 2 * MODULE.COST == .003
+
+
+def test_short_cross_snapshot_reconciles_wallet_and_unrealized_pnl():
+    snapshot = MODULE.short_cross_snapshot(1000.0, 2.0, 2000.0, 1800.0, 10)
+    assert snapshot["unrealized_pnl"] == 400.0
+    assert snapshot["margin_balance"] == 1400.0
+    assert snapshot["initial_margin"] == 360.0
+    assert snapshot["maintenance_margin"] == 18.0
+    assert snapshot["liquidation_buffer"] == 1382.0
+
+
+def test_short_replay_has_optional_cross_capacity_guard():
+    source = PATH.read_text(encoding="utf-8")
+    assert "cross_capacity_guard=False" in source
+    assert 'candidate["available_balance_raw"] < 0' in source

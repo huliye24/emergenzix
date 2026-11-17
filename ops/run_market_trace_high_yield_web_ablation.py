@@ -14,6 +14,28 @@ import run_market_trace_downward_web as web
 
 
 COST = .0015
+RESEARCH_MAINTENANCE_MARGIN_RATE = .005
+
+
+def short_cross_snapshot(wallet, quantity, entry, mark, leverage):
+    unrealized = quantity * (entry - mark)
+    margin_balance = wallet + unrealized
+    notional = quantity * mark
+    initial_margin = notional / leverage if quantity else 0.0
+    maintenance_margin = notional * RESEARCH_MAINTENANCE_MARGIN_RATE
+    liquidation_price = ((wallet + quantity * entry)
+                         / (quantity * (1 + RESEARCH_MAINTENANCE_MARGIN_RATE))
+                         if quantity else 0.0)
+    raw = margin_balance - initial_margin
+    return {"net_quantity": quantity,
+            "blended_entry_price": entry if quantity else 0.0,
+            "wallet_balance": wallet, "unrealized_pnl": unrealized,
+            "margin_balance": margin_balance, "initial_margin": initial_margin,
+            "available_balance_raw": raw, "available_balance": max(0.0, raw),
+            "maintenance_margin": maintenance_margin,
+            "liquidation_price_estimate": liquidation_price,
+            "liquidation_buffer": margin_balance - maintenance_margin,
+            "configured_leverage": leverage}
 
 
 def completed_atr(rows):
@@ -73,7 +95,8 @@ def detect_actions(rows, start_ms, end_ms):
             and rows[action["execution"]]["open_ms"] < end_ms]
 
 
-def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False):
+def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
+           cross_capacity_guard=False):
     enriched = trace.enrich(rows)
     trace_events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = web.downward_web(enriched, trace_events)
@@ -87,6 +110,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False)
     first = next(index for index, row in enumerate(rows) if row["open_ms"] >= start_ms)
     last = next(index for index, row in enumerate(rows) if row["open_ms"] >= end_ms)
     cash = peak = 1000.0
+    net_wallet, net_quantity, net_entry, configured_leverage = 1000.0, 0.0, 0.0, 10
     positions, fills, closed, ledger = [], [], [], []
     maximum_dd = 0.0
     minimum_free = 1000.0
@@ -98,10 +122,14 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False)
                           for position in positions)
 
     def close(position, price, at, reason):
-        nonlocal cash
+        nonlocal cash, net_wallet, net_quantity, net_entry
         gross = position["qty"] * (position["entry"] - price)
         fee = COST * position["qty"] * price
         cash += gross - fee
+        net_wallet += position["qty"] * (net_entry - price) - fee
+        net_quantity -= position["qty"]
+        if abs(net_quantity) < 1e-12:
+            net_quantity, net_entry = 0.0, 0.0
         closed.append({"entry_ms": position["entry_ms"], "exit_ms": at,
                        "entry": position["entry"], "exit": price,
                        "quantity": position["qty"], "leverage": position["leverage"],
@@ -138,7 +166,23 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False)
                     rejected += 1
                     continue
                 quantity, fee = notional / price, COST * notional
+                if cross_capacity_guard:
+                    candidate_quantity = net_quantity + quantity
+                    candidate_entry = ((net_quantity * net_entry + quantity * price)
+                                       / candidate_quantity)
+                    candidate = short_cross_snapshot(
+                        net_wallet - fee, candidate_quantity, candidate_entry,
+                        price, leverage)
+                    if candidate["available_balance_raw"] < 0:
+                        rejected += 1
+                        continue
                 cash -= fee
+                net_wallet -= fee
+                total_quantity = net_quantity + quantity
+                net_entry = ((net_quantity * net_entry + quantity * price)
+                             / total_quantity)
+                net_quantity = total_quantity
+                configured_leverage = leverage
                 positions.append({"entry_ms": at, "entry": price, "stop": stop,
                                   "qty": quantity, "notional": notional,
                                   "leverage": leverage, "entry_fee": fee,
@@ -163,13 +207,26 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False)
         maximum_notional = max(maximum_notional,
                                sum(position["qty"] * row["close"] for position in positions))
         exposed += bool(positions)
+        virtual_unrealized = sum(position["qty"] * (position["entry"] - row["close"])
+                                 for position in positions)
+        cross = short_cross_snapshot(net_wallet, net_quantity, net_entry,
+                                     row["close"], configured_leverage)
         ledger.append({"open_ms": at, "equity": close_equity,
-                       "open_positions": len(positions)})
+                       "open_positions": len(positions),
+                       "virtual_lot_ledger": {
+                           "wallet_balance": cash,
+                           "net_quantity": sum(position["qty"] for position in positions),
+                           "unrealized_pnl": virtual_unrealized,
+                           "equity": cash + virtual_unrealized},
+                       "binance_cross_ledger": cross,
+                       "ledger_equity_error": (cash + virtual_unrealized
+                                               - cross["margin_balance"])})
     if positions:
         at, price = rows[last]["open_ms"], rows[last]["open"]
         for position in positions.copy():
             close(position, price, at, "WINDOW_END")
     return {"risk_grade": risk_grade, "web_exit": web_exit,
+            "cross_capacity_guard": cross_capacity_guard,
             "initial_equity": 1000.0, "final_equity": cash,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,
@@ -180,6 +237,22 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False)
             "entries": sum(fill["action"] == "SELL_SHORT" for fill in fills),
             "web_confirmed_entries": sum(fill.get("web_confirmed", False) for fill in fills),
             "web_break_exits": web_exits, "rejected_entries": rejected,
+            "double_ledger": {
+                "maximum_absolute_equity_error": max(
+                    abs(item["ledger_equity_error"]) for item in ledger),
+                "final_virtual_wallet": cash,
+                "final_binance_wallet": net_wallet,
+                "minimum_binance_available_balance_raw": min(
+                    item["binance_cross_ledger"]["available_balance_raw"]
+                    for item in ledger),
+                "minimum_liquidation_buffer": min(
+                    item["binance_cross_ledger"]["liquidation_buffer"]
+                    for item in ledger),
+                "maintenance_margin_rate_assumption":
+                    RESEARCH_MAINTENANCE_MARGIN_RATE,
+                "historical_leverage_bracket_verified": False,
+                "funding_included": False,
+                "mark_price_source": "15m candle close"},
             "cost": sum(fill["fee"] for fill in fills), "fills": fills,
             "closed_trades": closed, "ledger_15m": ledger}
 
@@ -196,9 +269,12 @@ def main():
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
     actions = detect_actions(selected, start, end)
     results = [replay(selected, actions, start_ms=start, end_ms=end,
-                      risk_grade=risk_grade, web_exit=web_exit)
-               for risk_grade, web_exit in ((False, False), (True, False),
-                                             (False, True), (True, True))]
+                      risk_grade=risk_grade, web_exit=web_exit,
+                      cross_capacity_guard=cross_capacity_guard)
+               for risk_grade, web_exit, cross_capacity_guard in (
+                   (False, False, False), (True, False, False),
+                   (False, True, False), (True, True, False),
+                   (False, False, True))]
     report = {"protocol": "market-trace-high-yield-web-ablation-v1",
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
               "source_dataset_sha256": manifest["data_sha256"],
