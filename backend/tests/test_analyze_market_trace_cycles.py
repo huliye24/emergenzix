@@ -23,4 +23,23 @@ def test_event_point_requires_turnover_for_oi_event():
             "spot_buy_usdt": 50, "spot_quote": 100}
     assert MODULE.event_points([base]) == []
     base["perp_ratio"] = 2.0
-    assert MODULE.event_points([base])[0]["kinds"] == ["OI_OPEN_CANDIDATE"]
+    event = MODULE.event_points([base])[0]
+    assert event["kinds"] == ["OI_OPEN_CANDIDATE"]
+    assert event["trace_regime"] == "LEVERAGED_RISE"
+
+
+def test_event_clusters_keep_nearby_points_together():
+    events = [
+        {"open_ms": 0, "open_beijing": "a", "price": 100,
+         "spot_turnover_ratio": 2, "perpetual_turnover_ratio": 2,
+         "oi_change_percent": .5, "strength_score": 2, "trace_regime": "A"},
+        {"open_ms": 3_600_000, "open_beijing": "b", "price": 101,
+         "spot_turnover_ratio": 3, "perpetual_turnover_ratio": 4,
+         "oi_change_percent": -.8, "strength_score": 4, "trace_regime": "A"},
+        {"open_ms": 7_200_001, "open_beijing": "c", "price": 99,
+         "spot_turnover_ratio": 2, "perpetual_turnover_ratio": 2,
+         "oi_change_percent": .5, "strength_score": 2, "trace_regime": "B"},
+    ]
+    clusters = MODULE.event_clusters(events)
+    assert [cluster["event_count"] for cluster in clusters] == [2, 1]
+    assert clusters[0]["dominant_regime"] == "A"

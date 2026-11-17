@@ -75,6 +75,20 @@ def event_points(rows: list[dict]) -> list[dict]:
                          else "OI_CLOSE_CANDIDATE")
         if spot and oi:
             kinds.append("SYNCHRONOUS_SPOT_OI")
+        if oi and row["oi_change_pct"] > 0:
+            regime = "LEVERAGED_RISE" if row["return_pct"] >= 0 else "BEARISH_BUILD_CANDIDATE"
+        elif oi:
+            regime = "DELEVERAGING_RISE_CANDIDATE" if row["return_pct"] >= 0 else "LONG_LIQUIDATION_CANDIDATE"
+        elif row["return_pct"] > 0 and row["spot_buy_usdt"] / row["spot_quote"] >= .55:
+            regime = "SPOT_BUY_IMPULSE"
+        elif row["return_pct"] < 0 and row["spot_buy_usdt"] / row["spot_quote"] <= .45:
+            regime = "SPOT_SELL_IMPULSE"
+        else:
+            regime = "HIGH_TURNOVER_MIXED"
+        strength = (int(spot and oi) * 2 + int(row["spot_ratio"] >= 3)
+                    + int(row["perp_ratio"] >= 3)
+                    + int(abs(row["oi_change_pct"]) >= 1)
+                    + int(abs(row["spot_buy_usdt"] / row["spot_quote"] - .5) >= .1))
         events.append({
             "open_ms": row["open_ms"], "open_beijing": iso_beijing(row["open_ms"]),
             "price": row["close"], "return_percent": round(row["return_pct"], 4),
@@ -82,7 +96,7 @@ def event_points(rows: list[dict]) -> list[dict]:
             "perpetual_turnover_ratio": round(row["perp_ratio"], 3),
             "oi_change_percent": round(row["oi_change_pct"], 4),
             "spot_taker_buy_share": round(row["spot_buy_usdt"] / row["spot_quote"], 4),
-            "kinds": kinds,
+            "kinds": kinds, "trace_regime": regime, "strength_score": strength,
         })
     return events
 
@@ -102,7 +116,7 @@ def four_hour_bars(rows: list[dict]) -> list[dict]:
     return result
 
 
-def confirmed_legs(bars: list[dict], reversal=.03) -> list[dict]:
+def confirmed_legs(bars: list[dict], reversal=.03, bar_ms=FOUR_HOURS) -> list[dict]:
     if len(bars) < 2:
         return []
     direction = 0
@@ -137,14 +151,55 @@ def confirmed_legs(bars: list[dict], reversal=.03) -> list[dict]:
     legs = []
     for number, (a, b) in enumerate(zip(pivots, pivots[1:]), 1):
         change = (bars[b]["close"] / bars[a]["close"] - 1) * 100
-        legs.append({"round": number, "start_ms": bars[a]["open_ms"] + FOUR_HOURS,
-                     "end_ms": bars[b]["open_ms"] + FOUR_HOURS,
-                     "start_beijing": iso_beijing(bars[a]["open_ms"] + FOUR_HOURS),
-                     "end_beijing": iso_beijing(bars[b]["open_ms"] + FOUR_HOURS),
+        legs.append({"round": number, "start_ms": bars[a]["open_ms"] + bar_ms,
+                     "end_ms": bars[b]["open_ms"] + bar_ms,
+                     "start_beijing": iso_beijing(bars[a]["open_ms"] + bar_ms),
+                     "end_beijing": iso_beijing(bars[b]["open_ms"] + bar_ms),
                      "start_price": bars[a]["close"], "end_price": bars[b]["close"],
                      "change_percent": round(change, 3),
                      "direction": "UP" if change > 0 else "DOWN"})
     return legs
+
+
+def event_clusters(events: list[dict], maximum_gap_ms=3_600_000) -> list[dict]:
+    clusters = []
+    for event in events:
+        if not clusters or event["open_ms"] - clusters[-1][-1]["open_ms"] > maximum_gap_ms:
+            clusters.append([event])
+        else:
+            clusters[-1].append(event)
+    result = []
+    for number, group in enumerate(clusters, 1):
+        regimes = {}
+        for event in group:
+            regimes[event["trace_regime"]] = regimes.get(event["trace_regime"], 0) + 1
+        result.append({
+            "cluster": number, "start_beijing": group[0]["open_beijing"],
+            "end_beijing": group[-1]["open_beijing"], "event_count": len(group),
+            "start_price": group[0]["price"], "end_price": group[-1]["price"],
+            "price_change_percent": round((group[-1]["price"] / group[0]["price"] - 1) * 100, 3),
+            "max_spot_turnover_ratio": max(e["spot_turnover_ratio"] for e in group),
+            "max_perpetual_turnover_ratio": max(e["perpetual_turnover_ratio"] for e in group),
+            "max_absolute_oi_change_percent": max(abs(e["oi_change_percent"]) for e in group),
+            "maximum_strength_score": max(e["strength_score"] for e in group),
+            "dominant_regime": max(regimes, key=regimes.get), "regime_counts": regimes,
+        })
+    return result
+
+
+def summarize_legs(legs: list[dict], selected: list[dict], events: list[dict]) -> None:
+    for leg in legs:
+        within = [r for r in selected if leg["start_ms"] <= r["open_ms"] < leg["end_ms"]]
+        leg_events = [e for e in events if leg["start_ms"] <= e["open_ms"] < leg["end_ms"]]
+        if not within:
+            leg.update({"oi_change_percent": 0.0, "spot_taker_buy_share": .5,
+                        "abnormal_event_count": 0, "synchronous_event_count": 0})
+            continue
+        leg["oi_change_percent"] = round((within[-1]["oi_eth"] / within[0]["oi_eth"] - 1) * 100, 3)
+        leg["spot_taker_buy_share"] = round(
+            sum(r["spot_buy_usdt"] for r in within) / sum(r["spot_quote"] for r in within), 4)
+        leg["abnormal_event_count"] = len(leg_events)
+        leg["synchronous_event_count"] = sum("SYNCHRONOUS_SPOT_OI" in e["kinds"] for e in leg_events)
 
 
 def analyze(rows: list[dict], manifest: dict, start_ms: int, end_ms: int) -> dict:
@@ -154,14 +209,9 @@ def analyze(rows: list[dict], manifest: dict, start_ms: int, end_ms: int) -> dic
         raise ValueError("requested interval is incomplete")
     events = event_points(selected)
     legs = confirmed_legs(four_hour_bars(selected))
-    for leg in legs:
-        within = [r for r in selected if leg["start_ms"] <= r["open_ms"] < leg["end_ms"]]
-        leg_events = [e for e in events if leg["start_ms"] <= e["open_ms"] < leg["end_ms"]]
-        leg["oi_change_percent"] = round((within[-1]["oi_eth"] / within[0]["oi_eth"] - 1) * 100, 3)
-        leg["spot_taker_buy_share"] = round(
-            sum(r["spot_buy_usdt"] for r in within) / sum(r["spot_quote"] for r in within), 4)
-        leg["abnormal_event_count"] = len(leg_events)
-        leg["synchronous_event_count"] = sum("SYNCHRONOUS_SPOT_OI" in e["kinds"] for e in leg_events)
+    micro_legs = confirmed_legs(selected, reversal=.01, bar_ms=STEP)
+    summarize_legs(legs, selected, events)
+    summarize_legs(micro_legs, selected, events)
     overall_change = (selected[-1]["close"] / selected[0]["open"] - 1) * 100
     return {
         "protocol": "emergenzix-market-trace-cycle-analysis-v1",
@@ -171,14 +221,17 @@ def analyze(rows: list[dict], manifest: dict, start_ms: int, end_ms: int) -> dic
                      "end_exclusive_beijing": iso_beijing(end_ms), "rows": len(selected)},
         "parameters": {"spot_turnover_ratio": 1.8, "perpetual_turnover_ratio": 1.8,
                        "absolute_oi_change_percent": .5, "trend_bar": "4h",
-                       "confirmed_reversal_percent": 3.0},
+                       "confirmed_reversal_percent": 3.0,
+                       "micro_trend_bar": "15m", "micro_confirmed_reversal_percent": 1.0,
+                       "event_cluster_maximum_gap_minutes": 60},
         "overall": {"start_price": selected[0]["open"], "end_price": selected[-1]["close"],
                     "price_change_percent": round(overall_change, 3),
                     "oi_change_percent": round((selected[-1]["oi_eth"] / selected[0]["oi_eth"] - 1) * 100, 3),
                     "direction": "UP" if overall_change > 0 else "DOWN",
                     "event_count": len(events),
                     "synchronous_event_count": sum("SYNCHRONOUS_SPOT_OI" in e["kinds"] for e in events)},
-        "trend_rounds": legs, "market_trace_points": events,
+        "trend_rounds": legs, "micro_trend_rounds_15m": micro_legs,
+        "event_clusters_1h": event_clusters(events), "market_trace_points": events,
         "limitations": ["Confirmed 3% reversals are descriptive and use later prices.",
                         "OI does not reveal long or short direction.",
                         "Market-trace points are observations, not entries or orders."],
@@ -201,16 +254,33 @@ def render_markdown(report: dict) -> str:
                      f"{leg['direction']} | {leg['start_price']:.2f}→{leg['end_price']:.2f} | "
                      f"{leg['change_percent']:+.3f}% | {leg['oi_change_percent']:+.3f}% | "
                      f"{leg['spot_taker_buy_share']:.2%} | {leg['abnormal_event_count']}/{leg['synchronous_event_count']} |")
+    lines += ["", "## 15分钟微趋势轮次（1%反转确认）", "",
+              "| 微轮次 | 时间 | 方向 | 价格 | 涨跌 | OI | 主动买占比 | 异常点/同步点 |",
+              "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for leg in report["micro_trend_rounds_15m"]:
+        lines.append(f"| {leg['round']} | {leg['start_beijing'][5:16]}–{leg['end_beijing'][5:16]} | "
+                     f"{leg['direction']} | {leg['start_price']:.2f}→{leg['end_price']:.2f} | "
+                     f"{leg['change_percent']:+.3f}% | {leg['oi_change_percent']:+.3f}% | "
+                     f"{leg['spot_taker_buy_share']:.2%} | {leg['abnormal_event_count']}/{leg['synchronous_event_count']} |")
+    lines += ["", "## 一小时事件簇", "",
+              "| 簇 | 时间 | 主导痕迹 | 事件数 | 价格变化 | 最大现货/合约倍数 | 最大OI变化 | 强度 |",
+              "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for cluster in report["event_clusters_1h"]:
+        lines.append(f"| {cluster['cluster']} | {cluster['start_beijing'][5:16]}–{cluster['end_beijing'][5:16]} | "
+                     f"{cluster['dominant_regime']} | {cluster['event_count']} | {cluster['price_change_percent']:+.3f}% | "
+                     f"{cluster['max_spot_turnover_ratio']:.2f}×/{cluster['max_perpetual_turnover_ratio']:.2f}× | "
+                     f"{cluster['max_absolute_oi_change_percent']:.3f}% | {cluster['maximum_strength_score']} |")
     lines += ["", "## 市场痕迹点位", "",
-              "| 北京时间 | 类型 | 价格 | 单根涨跌 | 现货倍数 | 合约倍数 | OI变化 | 现货主动买占比 |",
-              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+              "| 北京时间 | 痕迹分类 | 类型 | 强度 | 价格 | 单根涨跌 | 现货倍数 | 合约倍数 | OI变化 | 主动买占比 |",
+              "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for event in report["market_trace_points"]:
-        lines.append(f"| {event['open_beijing'][5:16]} | {'+'.join(event['kinds'])} | {event['price']:.2f} | "
+        lines.append(f"| {event['open_beijing'][5:16]} | {event['trace_regime']} | {'+'.join(event['kinds'])} | "
+                     f"{event['strength_score']} | {event['price']:.2f} | "
                      f"{event['return_percent']:+.3f}% | {event['spot_turnover_ratio']:.2f}× | "
                      f"{event['perpetual_turnover_ratio']:.2f}× | {event['oi_change_percent']:+.3f}% | "
                      f"{event['spot_taker_buy_share']:.2%} |")
     lines += ["", "## 限制", "",
-              "3% 反转轮次用于事后结构描述，需要后续价格确认；OI 不区分多空；所有点位均不授予下单权限。", ""]
+              "3%主轮次和1%微轮次均用于事后结构描述，需要后续价格确认；OI 不区分多空；强度分数不是胜率；所有点位均不授予下单权限。", ""]
     return "\n".join(lines)
 
 
