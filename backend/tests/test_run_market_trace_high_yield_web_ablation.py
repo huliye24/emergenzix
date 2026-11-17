@@ -2,6 +2,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ops"))
@@ -45,6 +47,12 @@ def test_principal_gate_and_structure_trailing_are_optional_replay_controls():
     assert "principal_floor=None" in source
     assert "structure_trailing=False" in source
     assert 'seen + trace.FOUR_HOURS' in source
+    assert "structure_atr_buffer=0.0" in source
+
+
+def test_negative_structure_atr_buffer_is_rejected():
+    with pytest.raises(ValueError, match="cannot be negative"):
+        MODULE.replay([], [], start_ms=0, end_ms=1, structure_atr_buffer=-0.5)
 
 
 def test_web_structure_stop_uses_latest_visible_strong_resistance_only():

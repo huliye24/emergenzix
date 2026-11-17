@@ -166,7 +166,10 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
            cross_capacity_guard=False, squeeze_reset=False, crowding_game=False,
            crowding_exit_fraction=1.0, crowding_freeze_bars=16,
            crowding_reentry_confirmation=True, principal_floor=None,
-           structure_trailing=False, initial_stop_mode="legacy-atr"):
+           structure_trailing=False, initial_stop_mode="legacy-atr",
+           structure_atr_buffer=0.0):
+    if structure_atr_buffer < 0:
+        raise ValueError("structure ATR buffer cannot be negative")
     enriched = trace.enrich(rows)
     trace_events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = web.downward_web(enriched, trace_events)
@@ -241,6 +244,8 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                 if structure["strength_score"] < strength:
                     continue
                 candidate_stop = structure["resistance"] * (1 + COST)
+                if atr[index] is not None:
+                    candidate_stop += structure_atr_buffer * atr[index]
                 if candidate_stop <= price:
                     continue
                 for position in positions:
@@ -304,6 +309,11 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                     if stop is None:
                         rejected += 1
                         continue
+                    if structure_atr_buffer:
+                        if atr[index] is None:
+                            rejected += 1
+                            continue
+                        stop += structure_atr_buffer * atr[index]
                 elif initial_stop_mode == "legacy-atr":
                     stop = max(item["high"] for item in rows[index - 24:index]) + atr[index]
                 else:
@@ -420,6 +430,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "principal_floor": principal_floor,
             "structure_trailing": structure_trailing,
             "initial_stop_mode": initial_stop_mode,
+            "structure_atr_buffer": structure_atr_buffer,
             "initial_equity": 1000.0, "final_equity": cash,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,
