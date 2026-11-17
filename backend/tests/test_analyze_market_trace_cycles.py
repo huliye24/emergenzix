@@ -28,6 +28,13 @@ def test_event_point_requires_turnover_for_oi_event():
     assert event["trace_regime"] == "LEVERAGED_RISE"
 
 
+def test_event_points_ignore_ratio_warmup_rows():
+    row = {"open_ms": 0, "close": 101, "return_pct": 1,
+           "spot_ratio": None, "perp_ratio": None, "oi_change_pct": .8,
+           "spot_buy_usdt": 50, "spot_quote": 100}
+    assert MODULE.event_points([row]) == []
+
+
 def test_event_clusters_keep_nearby_points_together():
     events = [
         {"open_ms": 0, "open_beijing": "a", "price": 100,

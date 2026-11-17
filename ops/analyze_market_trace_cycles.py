@@ -63,6 +63,7 @@ def event_points(rows: list[dict]) -> list[dict]:
     for row in rows:
         spot = row["spot_ratio"] is not None and row["spot_ratio"] >= 1.8
         oi = (row["oi_change_pct"] is not None
+              and row["perp_ratio"] is not None
               and abs(row["oi_change_pct"]) >= .5
               and row["perp_ratio"] >= 1.8)
         if not (spot or oi):

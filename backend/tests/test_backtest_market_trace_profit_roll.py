@@ -23,3 +23,7 @@ def test_locked_profit_offsets_open_risk():
 
 def test_initial_risk_is_ten_percent():
     assert MODULE.INITIAL_RISK_FRACTION == .10
+
+
+def test_leverage_is_fixed_at_ten_for_experiment_baseline():
+    assert MODULE.FIXED_LEVERAGE == 10

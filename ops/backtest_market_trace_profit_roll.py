@@ -13,6 +13,7 @@ import backtest_market_trace_native_stops as native
 
 FILL_COST = .0015
 INITIAL_RISK_FRACTION = .10
+FIXED_LEVERAGE = 10
 
 
 def lot_stop_value(lot):
@@ -247,12 +248,13 @@ def main():
     rows, manifest = trace.load_verified(a.data)
     start, end = trace.parse_ms(a.start), trace.parse_ms(a.end)
     selected = [r for r in rows if start - 15 * 86_400_000 <= r["open_ms"] < end]
-    results = [run(selected, leverage=x, trade_start_ms=start) for x in (5, 10, 20)]
-    report = {"protocol": "market-trace-profit-funded-roll-v1",
+    results = [run(selected, leverage=FIXED_LEVERAGE, trade_start_ms=start)]
+    report = {"protocol": "market-trace-profit-funded-roll-v2-fixed-10x",
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
               "source_dataset_sha256": manifest["data_sha256"],
               "start": a.start, "end_exclusive": a.end,
               "rules": {"A_B_C_each_risk_fraction": INITIAL_RISK_FRACTION,
+                        "fixed_leverage": FIXED_LEVERAGE,
                         "D_plus_budget": "max(0, locked_profit-open_stop_risk)",
                         "per_lot_trace_stops": True, "atr_used": False,
                         "execution_delay_bars": 1, "fill_cost_each_side": FILL_COST},
