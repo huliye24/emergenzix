@@ -81,6 +81,26 @@ def squeeze_reset_bars(rows):
     return resets
 
 
+def crowded_short_tail_bars(rows):
+    """Detect crowded short buildup before a squeeze, using only causal data."""
+    crowded = set()
+    for index in range(100, len(rows)):
+        recent = rows[index - 3:index + 1]
+        price_change = recent[-1]["close"] / recent[0]["open"] - 1
+        oi_change = recent[-1]["oi_eth"] / rows[index - 4]["oi_eth"] - 1
+        history = [(rows[end]["oi_eth"] / rows[end - 4]["oi_eth"] - 1)
+                   for end in range(index - 96, index)]
+        concentration = compound.robust_z(history, oi_change)
+        sell = sum(row["perp_sell_usdt"] for row in recent)
+        buy = sum(row["perp_buy_usdt"] for row in recent)
+        poor_damage = price_change <= 0 and abs(price_change) <= 1.25 * oi_change
+        if (oi_change >= .003 and concentration >= 2
+                and sell / (sell + buy) >= .52 and poor_damage
+                and (not crowded or index - max(crowded) >= 16)):
+            crowded.add(index)
+    return crowded
+
+
 def detect_actions(rows, start_ms, end_ms):
     state, last_start, actions = "WAIT_FOR_RESET", -1000, []
     for index in range(100, len(rows) - 2):
@@ -119,7 +139,7 @@ def detect_actions(rows, start_ms, end_ms):
 
 
 def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
-           cross_capacity_guard=False, squeeze_reset=False):
+           cross_capacity_guard=False, squeeze_reset=False, crowding_game=False):
     enriched = trace.enrich(rows)
     trace_events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = web.downward_web(enriched, trace_events)
@@ -128,6 +148,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                   if sequence.get("outcome") == "FALSE_BREAK"}
     atr = completed_atr(rows)
     reset_bars = squeeze_reset_bars(rows) if squeeze_reset else set()
+    crowding_bars = crowded_short_tail_bars(rows) if crowding_game else set()
     scheduled = {}
     for action in actions:
         scheduled.setdefault(action["execution"], []).append(action)
@@ -141,6 +162,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     maximum_notional = 0.0
     exposed = web_exits = rejected = reset_events = reset_exits = frozen_entries = 0
     frozen_until, reset_price = -1, None
+    crowding_events = crowding_exits = 0
 
     def equity(price):
         return cash + sum(position["qty"] * (position["entry"] - price)
@@ -178,15 +200,24 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                         key=lambda item: (item["entry"], -item["entry_ms"])):
                     close(position, row["close"], at, "SHORT_SQUEEZE_RESET")
                     reset_exits += 1
+        if index in crowding_bars and len(positions) > 1:
+            crowding_events += 1
+            frozen_until, reset_price = max(frozen_until, index + 16), row["close"]
+            base = min(positions, key=lambda position: position["entry_ms"])
+            for position in sorted(
+                    (item for item in positions if item is not base),
+                    key=lambda item: (item["entry"], -item["entry_ms"])):
+                close(position, row["close"], at, "CROWDED_SHORT_TAIL")
+                crowding_exits += 1
         for action in scheduled.get(index, []):
             if action["kind"] == "EXIT":
                 for position in positions.copy():
                     close(position, price, at, "TRACE_EXIT")
             elif atr[index] is not None:
-                if squeeze_reset and index < frozen_until:
+                if (squeeze_reset or crowding_game) and index < frozen_until:
                     frozen_entries += 1
                     continue
-                if squeeze_reset and reset_price is not None:
+                if (squeeze_reset or crowding_game) and reset_price is not None:
                     recent = rows[index - 3:index + 1]
                     sell = sum(item["perp_sell_usdt"] for item in recent)
                     buy = sum(item["perp_buy_usdt"] for item in recent)
@@ -277,6 +308,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     return {"risk_grade": risk_grade, "web_exit": web_exit,
             "cross_capacity_guard": cross_capacity_guard,
             "squeeze_reset": squeeze_reset,
+            "crowding_game": crowding_game,
             "initial_equity": 1000.0, "final_equity": cash,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,
@@ -290,6 +322,8 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "squeeze_reset_events": reset_events,
             "squeeze_reset_exits": reset_exits,
             "squeeze_frozen_entries": frozen_entries,
+            "crowding_events": crowding_events,
+            "crowding_exits": crowding_exits,
             "double_ledger": {
                 "maximum_absolute_equity_error": max(
                     abs(item["ledger_equity_error"]) for item in ledger),
@@ -324,12 +358,16 @@ def main():
     results = [replay(selected, actions, start_ms=start, end_ms=end,
                       risk_grade=risk_grade, web_exit=web_exit,
                       cross_capacity_guard=cross_capacity_guard,
-                      squeeze_reset=squeeze_reset)
-               for risk_grade, web_exit, cross_capacity_guard, squeeze_reset in (
-                   (False, False, False, False), (True, False, False, False),
-                   (False, True, False, False), (True, True, False, False),
-                   (False, False, True, False),
-                   (False, False, True, True))]
+                      squeeze_reset=squeeze_reset, crowding_game=crowding_game)
+               for risk_grade, web_exit, cross_capacity_guard, squeeze_reset,
+               crowding_game in (
+                   (False, False, False, False, False),
+                   (True, False, False, False, False),
+                   (False, True, False, False, False),
+                   (True, True, False, False, False),
+                   (False, False, True, False, False),
+                   (False, False, True, True, False),
+                   (False, False, True, False, True))]
     report = {"protocol": "market-trace-high-yield-web-ablation-v1",
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
               "source_dataset_sha256": manifest["data_sha256"],

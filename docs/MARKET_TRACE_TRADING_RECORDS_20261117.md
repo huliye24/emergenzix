@@ -105,6 +105,7 @@ MTBT-083 的相同成交序列已完成[币安全仓净仓＋策略虚拟分仓�
 | `outputs/market-trace-adaptive-core-cross-margin-v2.md` | 全仓浮盈再开仓修正结果 |
 | `outputs/market-trace-full-window-20260506-0606-v1.md` | MTBT-089重采集、旧OI时间口径敏感性与容量不可执行审计 |
 | `outputs/market-trace-short-squeeze-reset-20260506-0606-v2.md` | MTBT-090同方向拥挤清洗检测、冻结加仓与进攻仓退出实验 |
+| `outputs/market-trace-crowded-tail-game-20260506-0606-v3.md` | MTBT-091空头拥挤大尾巴、价格破坏效率与短线战役博弈实验 |
 
 ## 6. 当日提交链
 

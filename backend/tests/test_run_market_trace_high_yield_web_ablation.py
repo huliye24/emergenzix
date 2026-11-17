@@ -58,3 +58,18 @@ def test_squeeze_reset_requires_prior_short_attack_and_derivative_rebound():
     rows[20]["spot_buy_usdt"] = 80.0
     rows[20]["spot_sell_usdt"] = 20.0
     assert MODULE.squeeze_reset_bars(rows) == set()
+
+
+def test_crowded_short_tail_requires_concentrated_oi_with_poor_price_damage(monkeypatch):
+    rows = [{"open": 100.0, "close": 100.0, "oi_eth": 1000.0,
+             "perp_buy_usdt": 40.0, "perp_sell_usdt": 60.0}
+            for _ in range(101)]
+    rows[96]["oi_eth"] = 1000.0
+    rows[100]["oi_eth"] = 1004.0
+    rows[100]["close"] = 99.8
+    monkeypatch.setattr(MODULE.compound, "robust_z", lambda *_: 3.0)
+
+    assert MODULE.crowded_short_tail_bars(rows) == {100}
+
+    rows[100]["close"] = 99.0
+    assert MODULE.crowded_short_tail_bars(rows) == set()
