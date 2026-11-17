@@ -40,6 +40,7 @@
 | 下跌蛛网镜像 | 11-05—11-15 | 2,861.98U | +186.20% | 36.69% | 仅覆盖35.89%的15分钟路径，D+为0，未完整吃完下跌趋势 |
 | 持续痕迹＋蛛网复利层 | 11-05—11-15 | 3,515.97U | +251.60% | 32.62% | 因果信号持续开仓，覆盖率82.67%，D+为10；固定10倍、75%容量 |
 | 24小时底仓＋动态容量 | 11-05—11-15 | 3,259.89U | +225.99% | 40.43% | 15/20倍容量均越界；10倍底仓低于无底仓对照 |
+| 高收益发动机＋蛛网消融 | 11-04—11-15 | 14,379.48U | +1,337.95% | 41.59% | 成功复现MTBT-053；蛛网放大与退出均降低最终权益 |
 | 恢复的20倍激进滚仓 | 08-12—09-02 | 6,695.81U | +569.58% | 51.69% | 盘中峰值11,292.15U；最低可用保证金−373.51U，仅作失效边界研究 |
 
 截至本索引生成时，没有找到“最终权益14倍”的可核验账本。最接近的已恢复记录是20倍方案的盘中峰值11.292倍、最终6.696倍。不得把峰值权益、负可用保证金路径或不同杠杆结果表述为固定10倍的最终收益。
@@ -53,6 +54,7 @@
 | `research/training_runs/20261117-market-trace-downward-web-20261105-15-v1.json` | 11月下跌蛛网逐根账本和11笔独立空仓 |
 | `research/training_runs/20261117-market-trace-compound-web-20261105-15-v3.json` | 持续市场痕迹主引擎与蛛网复利层对照账本 |
 | `research/training_runs/20261117-market-trace-compound-web-core24-20261105-15-v4.json` | 24小时底仓与10/15/20倍容量对照账本 |
+| `research/training_runs/20261117-market-trace-high-yield-web-ablation-v2.json` | 自动高收益发动机与四组蛛网消融完整账本 |
 | `research/training_runs/20261117-market-trace-web-model-fixed-10x-v1.json` | 攻击—吸收—收复初版蛛网实验 |
 | `research/training_runs/20261117-market-trace-web-independent-adds-v2.json` | 每次加仓作为独立名义仓位的实验 |
 | `research/training_runs/20261117-market-trace-profit-pivot-ladder-fixed-10x-v1.json` | 利润自筹枢轴阶梯实验 |
@@ -73,6 +75,7 @@
 | `outputs/market-trace-downward-web-20261105-15-v1.md` | 11月下跌蛛网镜像验证 |
 | `outputs/market-trace-compound-web-20261105-15-v1.md` | 持续市场痕迹开仓与蛛网复利改良结果 |
 | `outputs/market-trace-compound-web-core24-20261105-15-v1.md` | 跨阶段底仓与动态杠杆容量结果 |
+| `outputs/market-trace-high-yield-web-ablation-v2.md` | 14倍自动发动机复现与蛛网消融结果 |
 | `outputs/market-trace-web-model-fixed-10x-v1.md` | 初版蛛网路径实验 |
 | `outputs/market-trace-web-independent-adds-v2.md` | 独立小仓实验 |
 | `outputs/market-trace-profit-pivot-ladder-fixed-10x-v1.md` | 枢轴阶梯实验 |
