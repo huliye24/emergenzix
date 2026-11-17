@@ -105,13 +105,60 @@ def detect_web_confirmed_bullish_actions(rows, start_ms, end_ms):
     return actions
 
 
+def detect_reload_reclaim_actions(rows, start_ms, end_ms):
+    """Confirm flat/down OI expansion as long reload only after bullish reclaim."""
+    enriched = trace.enrich(rows)
+    events = {event["open_ms"]: event for event in trace.event_points(enriched)}
+    active = None
+    actions = []
+    for index, row in enumerate(enriched):
+        at = row["open_ms"]
+        if not start_ms <= at < end_ms:
+            continue
+        event = events.get(at)
+        if active is None:
+            if (event and event["oi_change_percent"] >= .5
+                    and -.01 <= row["return_pct"] / 100 <= .003
+                    and event["spot_taker_buy_share"] <= .50):
+                active = {"bar": index, "attack_ms": at, "low": row["low"],
+                          "high": row["high"], "oi_change_percent":
+                              event["oi_change_percent"]}
+            continue
+        active["low"] = min(active["low"], row["low"])
+        age = at - active["attack_ms"]
+        spot_share = row["spot_buy_usdt"] / row["spot_quote"]
+        bullish_reclaim = (row["close"] >= active["high"]
+                           and row["close"] > row["open"]
+                           and spot_share >= .52)
+        if bullish_reclaim:
+            execution = index + 2
+            if execution < len(rows) and rows[execution]["open_ms"] < end_ms:
+                reclaim_event = events.get(at)
+                strength = max(3, reclaim_event["strength_score"]
+                               if reclaim_event else 3)
+                actions.append({"kind": "ENTRY", "bar": index,
+                                "execution": execution, "signal_ms": at,
+                                "trace_regime": "OI_RELOAD_ABSORPTION_RECLAIM",
+                                "strength_score": strength,
+                                "spot_buy_share": spot_share,
+                                "oi_change_percent": active["oi_change_percent"],
+                                "signal_price": row["close"],
+                                "web_support": active["low"],
+                                "resistance": active["high"]})
+            active = None
+        elif row["close"] < active["low"] * .99 or age > trace.FOUR_HOURS:
+            active = None
+    return actions
+
+
 def robust_z(values, value):
     median = statistics.median(values)
     mad = statistics.median(abs(item - median) for item in values)
     return (value - median) / max(1e-12, 1.4826 * mad)
 
 
-def replay(rows, actions, *, start_ms, end_ms, structure_guard=False):
+def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
+           profit_budget=False):
     atr = completed_atr(rows)
     scheduled = {}
     for action in actions:
@@ -128,6 +175,7 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False):
     trend_active = not structure_guard
     up_streak = 0
     best_4h_close = latest_support = None
+    campaign_start_price = None
 
     def equity(price):
         return cash + sum(position["qty"] * (price - position["entry"])
@@ -184,13 +232,38 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False):
                     structure_rejected += 1
                     continue
                 current_equity = equity(price)
-                stop = min(item["low"] for item in rows[index - 24:index]) - atr[index]
+                if profit_budget:
+                    support = action["web_support"] * (1 - COST)
+                    for position in positions:
+                        position["stop"] = max(position["stop"], support)
+                    stop = support
+                else:
+                    stop = min(item["low"] for item in rows[index - 24:index]) - atr[index]
                 distance = max(0.0, (price - stop) / price)
                 leverage = next((level for level in (20, 10, 5)
                                  if 1 / level >= distance + .01), 5)
                 used_margin = sum(position["notional"] / position["leverage"]
                                   for position in positions)
-                notional = min(current_equity * .10 / (distance + 2 * COST),
+                if profit_budget:
+                    campaign_start_price = campaign_start_price or price
+                    quality = (.50 if action["strength_score"] == 3 else
+                               .75 if action["strength_score"] == 4 else 1.0)
+                    advance = price / campaign_start_price - 1
+                    stage = 1.0 if advance < .10 else .75 if advance < .20 else .50
+                    stop_values = [((position["stop"] - position["entry"])
+                                   * position["qty"]
+                                   - COST * (position["entry"] + position["stop"])
+                                   * position["qty"]) for position in positions]
+                    locked = sum(max(0.0, value) for value in stop_values)
+                    open_risk = sum(max(0.0, -value) for value in stop_values)
+                    risk_budget = (current_equity * .10 * quality * stage
+                                   if len(positions) < 3 else
+                                   max(0.0, locked - open_risk) * quality * stage)
+                else:
+                    quality = stage = 1.0
+                    locked = open_risk = 0.0
+                    risk_budget = current_equity * .10
+                notional = min(risk_budget / (distance + 2 * COST),
                                max(0.0, .75 * current_equity - used_margin) * leverage)
                 if notional <= 1:
                     rejected += 1
@@ -207,7 +280,10 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False):
                               "leverage": leverage,
                               "trace_regime": action.get("trace_regime"),
                               "strength_score": action.get("strength_score"),
-                              "signal_price": action.get("signal_price")})
+                              "signal_price": action.get("signal_price"),
+                              "risk_budget": risk_budget, "quality_factor": quality,
+                              "stage_factor": stage, "locked_profit": locked,
+                              "open_stop_risk": open_risk})
         for position in positions.copy():
             if row["low"] <= position["stop"]:
                 close(position, position["stop"], at, "STOP")
@@ -250,7 +326,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--signal-mode", choices=("mirror", "bullish-trace",
                                                    "bullish-trace-structure",
-                                                   "bullish-trace-web"),
+                                                   "bullish-trace-web",
+                                                   "long-reload-web-budget"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
@@ -258,17 +335,22 @@ def main():
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
     if args.signal_mode == "bullish-trace-web":
         actions = detect_web_confirmed_bullish_actions(selected, start, end)
+    elif args.signal_mode == "long-reload-web-budget":
+        actions = detect_reload_reclaim_actions(selected, start, end)
     elif args.signal_mode in {"bullish-trace", "bullish-trace-structure"}:
         actions = detect_bullish_trace_actions(selected, start, end)
     else:
         actions = detect_actions(selected, start, end)
     result = replay(selected, actions, start_ms=start, end_ms=end,
-                    structure_guard=args.signal_mode == "bullish-trace-structure")
+                    structure_guard=args.signal_mode == "bullish-trace-structure",
+                    profit_budget=args.signal_mode == "long-reload-web-budget")
     protocol = ({"bullish-trace": "market-trace-high-yield-long-bullish-nodes-v2",
                  "bullish-trace-structure":
                      "market-trace-high-yield-long-structure-state-v3",
                  "bullish-trace-web":
-                     "market-trace-high-yield-long-web-rescan-v4"}
+                     "market-trace-high-yield-long-web-rescan-v4",
+                 "long-reload-web-budget":
+                     "market-trace-long-reload-profit-budget-v5"}
                 .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],

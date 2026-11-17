@@ -54,3 +54,10 @@ def test_web_rescan_requires_accepted_support():
     assert "roll.upward_web_sequences" in source
     assert 'accepted["support"]' in source
     assert 'accepted["strength_score"] < 3' in source
+
+
+def test_reload_nodes_need_oi_expansion_and_bullish_reclaim():
+    source = PATH.read_text(encoding="utf-8")
+    assert 'event["oi_change_percent"] >= .5' in source
+    assert 'spot_share >= .52' in source
+    assert 'max(0.0, locked - open_risk)' in source
