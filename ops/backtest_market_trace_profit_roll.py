@@ -16,6 +16,58 @@ INITIAL_RISK_FRACTION = .10
 FIXED_LEVERAGE = 10
 
 
+def web_reclaim_sequences(rows, events):
+    """Causal attack -> absorption -> reclaim/break state sequences."""
+    bearish = {"LONG_LIQUIDATION_CANDIDATE", "BEARISH_BUILD_CANDIDATE",
+               "SPOT_SELL_IMPULSE"}
+    bullish = {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE",
+               "DELEVERAGING_RISE_CANDIDATE"}
+    active = None
+    completed = []
+    reclaims = {}
+    for row in rows:
+        at = row["open_ms"]
+        event = events.get(at)
+        if active is None:
+            if event and event["trace_regime"] in bearish and event["return_percent"] < 0:
+                perp_share = row["perp_buy_usdt"] / row["perp_quote"]
+                pressure = (max(0.0, .5 - event["spot_taker_buy_share"]) * row["spot_ratio"]
+                            + max(0.0, .5 - perp_share) * row["perp_ratio"]
+                            + abs(event["oi_change_percent"]) / 100)
+                active = {"attack_ms": at, "attack_price": row["open"],
+                          "attack_low": row["low"], "attack_pressure": pressure,
+                          "state": "ATTACK", "absorption_ms": None}
+            continue
+        active["attack_low"] = min(active["attack_low"], row["low"])
+        damage = max(0.0, (active["attack_price"] - active["attack_low"])
+                     / active["attack_price"])
+        recovery = ((row["close"] - active["attack_low"])
+                    / max(1e-12, active["attack_price"] - active["attack_low"]))
+        age = at - active["attack_ms"]
+        if active["state"] == "ATTACK" and age >= 2 * trace.STEP:
+            spot_share = row["spot_buy_usdt"] / row["spot_quote"]
+            if recovery >= .35 and spot_share >= .50:
+                active["state"] = "ABSORBED"
+                active["absorption_ms"] = at
+        if active["state"] == "ABSORBED" and event and row["close"] >= active["attack_price"]:
+            if event["trace_regime"] in bullish and event["return_percent"] > 0:
+                active.update({"outcome": "RECLAIM", "end_ms": at,
+                               "reclaim_price": row["close"],
+                               "damage_percent": damage * 100,
+                               "resilience": active["attack_pressure"] / max(.001, damage)})
+                completed.append(active)
+                reclaims[at] = active
+                active = None
+                continue
+        if row["close"] < active["attack_low"] * .99 or age > 8 * 3_600_000:
+            active.update({"outcome": "BREAK", "end_ms": at,
+                           "damage_percent": damage * 100,
+                           "resilience": active["attack_pressure"] / max(.001, damage)})
+            completed.append(active)
+            active = None
+    return reclaims, completed
+
+
 def lot_stop_value(lot):
     gross = (lot["stop"] - lot["entry"]) * lot["quantity"]
     round_trip_cost = (lot["entry"] + lot["stop"]) * lot["quantity"] * FILL_COST
@@ -36,6 +88,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
+    web_reclaims, web_sequences = web_reclaim_sequences(enriched, events)
     wallet = peak = initial_equity
     lots, fills, closed, ledger, stop_reviews = [], [], [], [], []
     core_conversions, core_decisions = [], []
@@ -348,9 +401,10 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             campaigns.append(current_campaign)
             current_campaign = None
 
-        strict_entry = (event and ctx and ctx["return4h"] > 0
+        strict_signal = (event and ctx and ctx["return4h"] > 0
                         and event["strength_score"] >= 3
                         and event["trace_regime"] in {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE"})
+        strict_entry = strict_signal and (next_tranche < 3 or d_plus_entry_policy == "strict")
         ladder_entry = (d_plus_entry_policy in {"pivot_ladder", "risk_isolated_grid"}
                         and next_tranche >= 3
                         and event and ctx and ctx["return4h"] > 0
@@ -363,11 +417,16 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         if ladder_entry and d_plus_entry_policy == "risk_isolated_grid":
             prior_adds = [lot for lot in lots if lot["tranche"] >= 3]
             ladder_entry = not prior_adds or max(prior_adds, key=lambda lot: lot["entry_ms"])["stage"] >= 1
-        if strict_entry or ladder_entry:
+        web_entry = (d_plus_entry_policy == "web_reclaim" and next_tranche >= 3
+                     and at in web_reclaims and ctx and ctx["return4h"] > 0)
+        if strict_entry or ladder_entry or web_entry:
+            signal_event = event
+            if web_entry:
+                signal_event = events[web_reclaims[at]["end_ms"]]
             pending_entry = {"zone_low": min(r["low"] for r in enriched[max(0, i - 3):i + 1])}
-            pending_entry.update({"strength_score": event["strength_score"],
-                                  "spot_buy_share": event["spot_taker_buy_share"],
-                                  "trace_regime": event["trace_regime"],
+            pending_entry.update({"strength_score": signal_event["strength_score"],
+                                  "spot_buy_share": signal_event["spot_taker_buy_share"],
+                                  "trace_regime": signal_event["trace_regime"],
                                   "pivot_price": row["close"], "signal_ms": at})
         if not lots:
             next_tranche, best_4h_close, last_4h = 0, None, None
@@ -392,6 +451,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             "core_fraction": core_fraction,
             "core_policy": core_policy,
             "d_plus_entry_policy": d_plus_entry_policy,
+            "web_sequences": [sequence for sequence in web_sequences
+                              if sequence["end_ms"] >= trade_start_ms],
             "initial_equity": initial_equity,
             "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
             "maximum_intrabar_drawdown_percent": max_dd * 100,
