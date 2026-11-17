@@ -1,0 +1,93 @@
+# 市场痕迹回测序列号索引
+
+> 2026-11-17 归档。`MTBT-001` 至 `MTBT-054` 是永久记录号，按研究记录首次出现的主题分组编号，**不按收益排序**；以后新增实验只追加新号，不重排旧号。
+>
+> 状态均为 PAPER / RESEARCH。结果沿用[本对话回测总账](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md)与[原文归档](ETH_MARKET_TRACE_CHAT_BACKTEST_TRANSCRIPT_20261117.md)中的历史口径；本索引没有重新运行回测。`—` 表示当时没有报告。除收益率记录外，最终权益均从 1,000 U 初始资金出发。
+
+## 快速定位：上次讨论的高收益榜
+
+| 上次排名 | 固定编号 | 最终权益 | 规则简述 |
+|---:|---|---:|---|
+| 1 | **MTBT-041** | 17,960.36 U | 11月全动作延迟15分：无减仓 |
+| 2 | **MTBT-045** | 17,671.42 U | 11月全动作延迟15分：A5/B10 |
+| 3 | **MTBT-042** | 16,299.75 U | 11月全动作延迟30分：无减仓 |
+| 4 | **MTBT-046** | 16,157.95 U | 11月仅最终退出延迟15分：A5/B10 |
+| 5 | **MTBT-023** | 15,417.25 U | 11月：单信号风险10%结构止损 |
+| 6 | **MTBT-027** | 15,316.80 U | 11月原时间：A0/B0 |
+| 7 | **MTBT-028** | 14,917.91 U | 11月原时间：A5/B10 |
+| 8 | **MTBT-043** | 14,617.73 U | 11月全动作延迟45分：无减仓 |
+| 9 | **MTBT-029** | 14,583.87 U | 11月原时间：A10/B20 |
+| 10 | **MTBT-054** | 14,453.13 U | 11月新自动扫描：A5/B10 |
+| 11 | **MTBT-044** | 14,426.55 U | 11月全动作延迟60分：无减仓 |
+| 12 | **MTBT-053** | 14,379.02 U | 11月新自动扫描：无减仓 |
+| 13 | **MTBT-030** | 14,299.91 U | 11月原时间：A15/B30 |
+| 14 | **MTBT-031** | 14,031.75 U | 11月原时间：A20/B40 |
+
+这里的“14 倍”若指 A 减 15%、B 减 30% 的方案，对应 **MTBT-030**：最终权益 14,299.91 U（初始权益的 14.30 倍，净盈利为初始权益的 13.30 倍），最大回撤 37.70%。原时间 A 减 5%、B 减 10% 是 **MTBT-028**；顺延 15 分钟的 A 减 5%、B 减 10% 是 **MTBT-045**，两者不得混为同一次复算。
+
+## 全部记录
+
+| 固定编号 | 区间与规则版本 | 当时报告的结果 | 最大回撤 | 总账位置 |
+|---|---|---:|---:|---|
+| MTBT-001 | GPU 9–10月：模型 | −17.54% | 19.47% | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-002 | GPU 9–10月：固定痕迹规则 | −8.44% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-003 | GPU 9–10月：持续做多 | −37.98% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-004 | GPU 9–10月：持续做空 | −25.76% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-005 | GPU 11月：模型 | −15.74% | 18.47% | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-006 | GPU 11月：固定痕迹规则 | −0.20% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-007 | GPU 11月：持续做多 | −22.58% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-008 | GPU 11月：持续做空 | +3.67% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-009 | 阶段候选历史8笔：3× | −5.25% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-010 | 阶段候选历史8笔：5× | −8.65% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-011 | 阶段候选近期1笔：3× | −1.70% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-012 | 阶段候选近期1笔：5× | −2.84% | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-013 | 11/5 单事件：3× | 1,046.08 U | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-014 | 11/5–16 连续4小时扫描：3× | 1,203.22 U | — | [§一](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-015 | 11月：25%底仓＋阶段仓 | 1,579.82 U | 7.19% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-016 | 11月：三轮全平 | 1,528.78 U | — | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-017 | 11月：浮盈滚仓无中途止损 | 1,741.69 U | 8.66% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-018 | 11月：浮盈滚仓独立止损 | 1,699.95 U | 8.77% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-019 | 11月：细分A/B信号独立止损 | 1,744.65 U | 8.77% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-020 | 11月：细分A/B信号无中途止损 | 1,779.86 U | 8.72% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-021 | 11月：单信号风险1% | 1,932.45 U | 9.98% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-022 | 11月：1%仅A信号 | 1,718.97 U | 8.73% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-023 | 11月：单信号风险10%结构止损 | 15,417.25 U | 41.36% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-024 | 11月：单信号风险8%结构止损 | 13,528.36 U | 40.86% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-025 | 11月：8%统一移动止损 | 9,906.05 U | 40.36% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-026 | 11月：8%分层独立移动止损 | 10,268.63 U | 40.83% | [§二](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-027 | 11月原时间：A0/B0 | 15,316.80 U | 41.11% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-028 | 11月原时间：A5/B10 | 14,917.91 U | 39.94% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-029 | 11月原时间：A10/B20 | 14,583.87 U | 38.80% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-030 | 11月原时间：A15/B30 | 14,299.91 U | 37.70% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-031 | 11月原时间：A20/B40 | 14,031.75 U | 36.64% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-032 | 11月：有效杠杆上限7.5× | 5,331.09 U | 24.16% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-033 | 11月：有效杠杆上限7× | 4,898.12 U | 22.83% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-034 | 11月：有效杠杆上限6× | 4,134.19 U | 20.06% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-035 | 11月：峰值利润保护 | 5,875.39 U | 28.09% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-036 | 11月：反向痕迹清B、减半A | 11,635.02 U | 31.08% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-037 | 11月原时间：动态目标回撤35% | 6,842.34 U | 25.03% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-038 | 11月原时间：动态目标回撤37% | 7,499.06 U | 26.32% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-039 | 11月原时间：动态目标回撤40% | 8,577.29 U | 28.22% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-040 | 11月原时间：动态目标回撤45% | 9,757.14 U | 31.33% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-041 | 11月全动作延迟15分：无减仓 | 17,960.36 U | 40.09% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-042 | 11月全动作延迟30分：无减仓 | 16,299.75 U | 41.65% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-043 | 11月全动作延迟45分：无减仓 | 14,617.73 U | 42.12% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-044 | 11月全动作延迟60分：无减仓 | 14,426.55 U | 40.73% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-045 | 11月全动作延迟15分：A5/B10 | 17,671.42 U | 38.95% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-046 | 11月仅最终退出延迟15分：A5/B10 | 16,157.95 U | — | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-047 | 11月延迟版：动态目标回撤35% | 8,310 U | 25.19% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-048 | 11月延迟版：动态目标回撤40% | 10,251 U | 28.42% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-049 | 11月延迟版：动态目标回撤45% | 11,624 U | 31.57% | [§三](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-050 | 10月自动扫描：无减仓 | 4,409.98 U | 61.16% | [§四](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-051 | 10月自动扫描：A5/B10 | 3,274.14 U | 62.46% | [§四](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-052 | 10月自动扫描：A10/B20 | 2,470.38 U | 66.57% | [§四](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-053 | 11月新自动扫描：无减仓 | 14,379.02 U | 37.32% | [§四](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+| MTBT-054 | 11月新自动扫描：A5/B10 | 14,453.13 U | 36.20% | [§四](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md) |
+
+### 使用约定
+
+- 一个编号对应一个**规则、数据窗和执行时间口径**的结果；同一数值在比较表里重复出现时沿用原编号，例如原时间无减仓与 0 分钟延迟都是 MTBT-027。
+- MTBT-041—049 的执行延迟与动态减仓版本曾在已经观察过的 11 月行情上挑选参数；不能据排行榜宣布未来最优方案。
+- MTBT-050—054 使用新自动扫描器；其信号集与 11 月手选候选点不同。完整 10 月 JSON 与交易流水见[总账产物目录](../research/backtest_records/20261117-chat)。
+- 早期 GPU、阶段候选及三倍杠杆版本的收益率没有统一的 1,000 U 账户权益口径，因此保留原报告的百分比，不推造最终权益。
+- 这些序列号是文档定位符，不代表策略批准、结果复现或实盘权限。
