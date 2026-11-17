@@ -1,0 +1,83 @@
+{
+  "protocol": "emergenzix-market-trace-observation-v1",
+  "method_reference": "docs/MARKET_TRACE_LOCAL_RECORDS.md",
+  "mode": "PAPER_RESEARCH",
+  "symbol": "ETHUSDT",
+  "timeframe": "15m",
+  "observed_at_beijing": "2026-11-17T10:30:00+08:00",
+  "data": {
+    "source": "Binance public spot and USD-M futures REST",
+    "first_open_beijing": "2026-11-14T10:30:00+08:00",
+    "last_open_beijing": "2026-11-17T10:15:00+08:00",
+    "rows": 288,
+    "dataset_sha256": "53c4bf2645c70ff60fa21488ef26170e19edb20820f1e0143403f3d493c1c95a",
+    "oi_timestamp_semantics": "period_end",
+    "oi_feature_delay_bars": 1
+  },
+  "thresholds": {
+    "baseline_bars": 6,
+    "spot_turnover_ratio": 1.8,
+    "perpetual_turnover_ratio": 1.8,
+    "absolute_oi_change_percent": 0.5
+  },
+  "abnormal_events_last_24h": [
+    {
+      "open_beijing": "2026-11-16T22:00:00+08:00",
+      "kinds": ["SPOT_TURNOVER"],
+      "spot_turnover_ratio": 2.55,
+      "spot_return_percent": 1.176,
+      "spot_taker_buy_share": 0.591,
+      "oi_change_percent": -0.306
+    },
+    {
+      "open_beijing": "2026-11-16T22:30:00+08:00",
+      "kinds": ["SPOT_TURNOVER"],
+      "spot_turnover_ratio": 5.59,
+      "spot_return_percent": 1.523,
+      "spot_taker_buy_share": 0.577,
+      "oi_change_percent": -0.464
+    },
+    {
+      "open_beijing": "2026-11-17T09:30:00+08:00",
+      "kinds": ["OI_CLOSE_CANDIDATE"],
+      "spot_turnover_ratio": 0.93,
+      "perpetual_turnover_ratio": 2.26,
+      "spot_return_percent": 0.525,
+      "spot_taker_buy_share": 0.437,
+      "oi_change_percent": -0.525
+    }
+  ],
+  "window_summary": {
+    "last_1h": {
+      "price_change_percent": -0.116,
+      "oi_change_percent": 0.062,
+      "spot_taker_buy_share": 0.423
+    },
+    "last_4h": {
+      "price_change_percent": -1.106,
+      "oi_change_percent": 0.574,
+      "spot_taker_buy_share": 0.413
+    },
+    "last_24h": {
+      "price_change_percent": -0.906,
+      "oi_change_percent": 0.190,
+      "spot_taker_buy_share": 0.489
+    }
+  },
+  "assessment": {
+    "spot_abnormal": true,
+    "oi_abnormal": true,
+    "synchronous_spot_and_oi_abnormal": false,
+    "persistent_abnormal_position_build": false,
+    "state": "WAIT_FOR_CONFIRMATION",
+    "summary": "Spot turnover was abnormal on the prior evening; a separate high-turnover OI decrease occurred at 09:30. The evidence does not show synchronous spot and OI abnormality or persistent directional position building."
+  },
+  "limitations": [
+    "OI does not reveal long or short direction.",
+    "This is a derived observation record, not the raw 15-minute dataset.",
+    "The latest row is retained for descriptive state; causal backtests must enforce the recorded OI availability lag."
+  ],
+  "automatic_promotion": false,
+  "position_permission": false,
+  "order_permission": false
+}
