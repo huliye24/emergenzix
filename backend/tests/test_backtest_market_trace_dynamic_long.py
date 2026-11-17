@@ -24,3 +24,11 @@ def test_drawdown_space_is_symmetric_for_long_notional():
     shock = .04
     assert max(0, equity - peak * .95) / shock == 1250
     assert max(0, equity - peak * .90) / shock == 2500
+
+
+def test_reduction_variants_are_explicit():
+    source = PATH.read_text(encoding="utf-8")
+    assert 'reduction_mode="a5_b10_c15_staged"' in source
+    assert 'reduction_mode="hold_until_3pct_trend_reversal"' in source
+    assert "RISK_FRACTION = .10" in source
+    assert '.05 * (lot["tranche_index"] + 1)' in source
