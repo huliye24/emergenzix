@@ -22,3 +22,21 @@ def test_long_engine_preserves_archived_cost_and_risk():
     source = PATH.read_text(encoding="utf-8")
     assert "current_equity * .10" in source
     assert ".75 * current_equity" in source
+
+
+def test_bullish_trace_detector_waits_one_full_bar_after_signal():
+    rows = []
+    for index in range(110):
+        rows.append({"open_ms": index * MODULE.trace.STEP, "open": 100.0,
+                     "high": 101.0, "low": 99.0, "close": 100.0,
+                     "spot_buy_usdt": 60.0, "spot_sell_usdt": 40.0,
+                     "perp_buy_usdt": 60.0, "perp_sell_usdt": 40.0,
+                     "oi_eth": 1000.0 + index})
+    rows[105].update({"close": 102.0, "spot_buy_usdt": 600.0,
+                      "perp_buy_usdt": 600.0, "oi_eth": 1020.0})
+    actions = MODULE.detect_bullish_trace_actions(
+        rows, 100 * MODULE.trace.STEP, 110 * MODULE.trace.STEP)
+    assert actions
+    assert actions[0]["execution"] == actions[0]["bar"] + 2
+    assert actions[0]["trace_regime"] in {
+        "LEVERAGED_RISE", "SPOT_BUY_IMPULSE", "DELEVERAGING_RISE_CANDIDATE"}

@@ -52,6 +52,34 @@ def detect_actions(rows, start_ms, end_ms):
             and rows[action["execution"]]["open_ms"] < end_ms]
 
 
+def detect_bullish_trace_actions(rows, start_ms, end_ms):
+    """Turn each independently observed strong bullish trace into one later entry."""
+    bullish = {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE",
+               "DELEVERAGING_RISE_CANDIDATE"}
+    enriched = trace.enrich(rows)
+    index_by_time = {row["open_ms"]: index for index, row in enumerate(rows)}
+    actions = []
+    for event in trace.event_points(enriched):
+        if not start_ms <= event["open_ms"] < end_ms:
+            continue
+        if (event["trace_regime"] not in bullish
+                or event["return_percent"] <= 0
+                or event["strength_score"] < 3):
+            continue
+        index = index_by_time[event["open_ms"]]
+        execution = index + 2
+        if execution >= len(rows) or rows[execution]["open_ms"] >= end_ms:
+            continue
+        actions.append({"kind": "ENTRY", "bar": index, "execution": execution,
+                        "signal_ms": event["open_ms"],
+                        "trace_regime": event["trace_regime"],
+                        "strength_score": event["strength_score"],
+                        "spot_buy_share": event["spot_taker_buy_share"],
+                        "oi_change_percent": event["oi_change_percent"],
+                        "signal_price": event["price"]})
+    return actions
+
+
 def robust_z(values, value):
     median = statistics.median(values)
     mad = statistics.median(abs(item - median) for item in values)
@@ -117,7 +145,10 @@ def replay(rows, actions, *, start_ms, end_ms):
                                   "leverage": leverage, "entry_fee": fee})
                 fills.append({"at_ms": at, "action": "BUY_LONG", "price": price,
                               "notional": notional, "stop": stop, "fee": fee,
-                              "leverage": leverage})
+                              "leverage": leverage,
+                              "trace_regime": action.get("trace_regime"),
+                              "strength_score": action.get("strength_score"),
+                              "signal_price": action.get("signal_price")})
         for position in positions.copy():
             if row["low"] <= position["stop"]:
                 close(position, position["stop"], at, "STOP")
@@ -156,16 +187,26 @@ def main():
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--signal-mode", choices=("mirror", "bullish-trace"),
+                        default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
-    actions = detect_actions(selected, start, end)
+    actions = (detect_bullish_trace_actions(selected, start, end)
+               if args.signal_mode == "bullish-trace"
+               else detect_actions(selected, start, end))
     result = replay(selected, actions, start_ms=start, end_ms=end)
-    report = {"protocol": "market-trace-high-yield-long-v1",
+    protocol = ("market-trace-high-yield-long-bullish-nodes-v2"
+                if args.signal_mode == "bullish-trace"
+                else "market-trace-high-yield-long-v1")
+    report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
               "source_dataset_sha256": manifest["data_sha256"],
               "start": args.start, "end_exclusive": args.end,
+              "signal_mode": args.signal_mode,
+              "market_trace_nodes": [action for action in actions
+                                       if action["kind"] == "ENTRY"],
               "detected_actions": len(actions), "result": result,
               "automatic_promotion": False, "position_permission": False,
               "order_permission": False}

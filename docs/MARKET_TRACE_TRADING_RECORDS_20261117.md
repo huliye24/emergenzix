@@ -22,7 +22,7 @@
 
 ## 2. 当前方法文档
 
-本对话中的 PAPER 回测已编为 [MTBT-001—075 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。其中今日新增且有完整JSON证据的20组结果见[MTBT-055—074补编](ETH_MARKET_TRACE_BACKTEST_IDS_055_074_20261117.md)；随后将高收益空头引擎严格镜像到上涨窗口的失败实验记为[MTBT-075](../outputs/market-trace-high-yield-long-20260812-0902-v1.md)。同规则复算使用原编号加复核后缀，不重复占号。执行延迟、A/B 减仓及已纠正的口径差异见[回测总账](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md)；当时含收益或回撤的回复保存在[原文归档](ETH_MARKET_TRACE_CHAT_BACKTEST_TRANSCRIPT_20261117.md)。
+本对话中的 PAPER 回测已编为 [MTBT-001—076 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。其中今日新增且有完整JSON证据的20组结果见[MTBT-055—074补编](ETH_MARKET_TRACE_BACKTEST_IDS_055_074_20261117.md)；高收益空头引擎严格镜像到上涨窗口的失败实验记为[MTBT-075](../outputs/market-trace-high-yield-long-20260812-0902-v1.md)，改为先识别多头痕迹节点再加仓的升级实验记为[MTBT-076](../outputs/market-trace-high-yield-long-bullish-nodes-20260812-0902-v2.md)。同规则复算使用原编号加复核后缀，不重复占号。
 
 | 文档 | 用途 |
 |---|---|
@@ -77,6 +77,7 @@
 | `outputs/market-trace-compound-web-core24-20261105-15-v1.md` | 跨阶段底仓与动态杠杆容量结果 |
 | `outputs/market-trace-high-yield-web-ablation-v2.md` | 14倍自动发动机复现与蛛网消融结果 |
 | `outputs/market-trace-high-yield-long-20260812-0902-v1.md` | 14倍空头引擎严格多头镜像的MTBT-075失败证据 |
+| `outputs/market-trace-high-yield-long-bullish-nodes-20260812-0902-v2.md` | 27个多头市场特征节点与MTBT-076复利账本 |
 | `outputs/market-trace-web-model-fixed-10x-v1.md` | 初版蛛网路径实验 |
 | `outputs/market-trace-web-independent-adds-v2.md` | 独立小仓实验 |
 | `outputs/market-trace-profit-pivot-ladder-fixed-10x-v1.md` | 枢轴阶梯实验 |
