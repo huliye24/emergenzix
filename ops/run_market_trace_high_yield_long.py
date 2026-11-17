@@ -216,7 +216,7 @@ def robust_z(values, value):
 
 
 def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
-           profit_budget=False):
+           profit_budget=False, rolling_budget=False):
     atr = completed_atr(rows)
     scheduled = {}
     for action in actions:
@@ -290,7 +290,7 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                     structure_rejected += 1
                     continue
                 current_equity = equity(price)
-                if profit_budget:
+                if profit_budget or rolling_budget:
                     support = action["web_support"] * (1 - COST)
                     for position in positions:
                         position["stop"] = max(position["stop"], support)
@@ -302,7 +302,23 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                                  if 1 / level >= distance + .01), 5)
                 used_margin = sum(position["notional"] / position["leverage"]
                                   for position in positions)
-                if profit_budget:
+                if rolling_budget:
+                    campaign_start_price = campaign_start_price or price
+                    advance = price / campaign_start_price - 1
+                    base_factor = 1.0 if advance < .10 else .50 if advance < .20 else 0.0
+                    stop_values = [((position["stop"] - position["entry"])
+                                   * position["qty"]
+                                   - COST * (position["entry"] + position["stop"])
+                                   * position["qty"]) for position in positions]
+                    locked = sum(max(0.0, value) for value in stop_values)
+                    open_risk = sum(max(0.0, -value) for value in stop_values)
+                    net_locked = max(0.0, locked - open_risk)
+                    profit_share = (.625 if action["strength_score"] >= 5 else
+                                    .50 if action["strength_score"] == 4 else .375)
+                    base_budget = current_equity * .10 * base_factor
+                    risk_budget = base_budget + profit_share * net_locked
+                    quality, stage = profit_share / .50, base_factor
+                elif profit_budget:
                     campaign_start_price = campaign_start_price or price
                     quality = (.50 if action["strength_score"] == 3 else
                                .75 if action["strength_score"] == 4 else 1.0)
@@ -323,6 +339,20 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                     risk_budget = current_equity * .10
                 notional = min(risk_budget / (distance + 2 * COST),
                                max(0.0, .75 * current_equity - used_margin) * leverage)
+                if rolling_budget:
+                    existing_floor_free = cash
+                    for position in positions:
+                        existing_floor_free += ((position["stop"] - position["entry"])
+                                                * position["qty"]
+                                                - COST * position["stop"]
+                                                * position["qty"]
+                                                - position["stop"] * position["qty"]
+                                                / position["leverage"])
+                    stop_ratio = stop / price
+                    floor_cost = (COST + distance + COST * stop_ratio
+                                  + stop_ratio / leverage)
+                    notional = min(notional,
+                                   max(0.0, existing_floor_free) / max(1e-12, floor_cost))
                 if notional <= 1:
                     rejected += 1
                     continue
@@ -341,7 +371,9 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                               "signal_price": action.get("signal_price"),
                               "risk_budget": risk_budget, "quality_factor": quality,
                               "stage_factor": stage, "locked_profit": locked,
-                              "open_stop_risk": open_risk})
+                              "open_stop_risk": open_risk,
+                              "net_locked_profit": max(0.0, locked - open_risk),
+                              "stop_floor_capacity_applied": rolling_budget})
         for position in positions.copy():
             if row["low"] <= position["stop"]:
                 close(position, position["stop"], at, "STOP")
@@ -355,8 +387,15 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
         maximum_notional = max(maximum_notional,
                                sum(position["qty"] * row["close"] for position in positions))
         exposed += bool(positions)
+        stop_values = [((position["stop"] - position["entry"])
+                       * position["qty"]
+                       - COST * (position["entry"] + position["stop"])
+                       * position["qty"]) for position in positions]
         ledger.append({"open_ms": at, "equity": close_equity,
-                       "open_positions": len(positions)})
+                       "open_positions": len(positions),
+                       "locked_profit_L": sum(max(0.0, value) for value in stop_values),
+                       "open_risk_O": sum(max(0.0, -value) for value in stop_values),
+                       "stop_floor_equity": cash + sum(stop_values)})
     if positions:
         at, price = rows[last]["open_ms"], rows[last]["open"]
         for position in positions.copy():
@@ -386,7 +425,8 @@ def main():
                                                    "bullish-trace-structure",
                                                    "bullish-trace-web",
                                                    "long-reload-web-budget",
-                                                   "bullish-web-distribution"),
+                                                   "bullish-web-distribution",
+                                                   "bullish-web-profit-roll"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
@@ -394,7 +434,8 @@ def main():
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
     if args.signal_mode == "bullish-trace-web":
         actions = detect_web_confirmed_bullish_actions(selected, start, end)
-    elif args.signal_mode == "bullish-web-distribution":
+    elif args.signal_mode in {"bullish-web-distribution",
+                              "bullish-web-profit-roll"}:
         actions = detect_web_distribution_gated_actions(selected, start, end)
     elif args.signal_mode == "long-reload-web-budget":
         actions = detect_reload_reclaim_actions(selected, start, end)
@@ -404,7 +445,8 @@ def main():
         actions = detect_actions(selected, start, end)
     result = replay(selected, actions, start_ms=start, end_ms=end,
                     structure_guard=args.signal_mode == "bullish-trace-structure",
-                    profit_budget=args.signal_mode == "long-reload-web-budget")
+                    profit_budget=args.signal_mode == "long-reload-web-budget",
+                    rolling_budget=args.signal_mode == "bullish-web-profit-roll")
     protocol = ({"bullish-trace": "market-trace-high-yield-long-bullish-nodes-v2",
                  "bullish-trace-structure":
                      "market-trace-high-yield-long-structure-state-v3",
@@ -413,7 +455,9 @@ def main():
                  "long-reload-web-budget":
                      "market-trace-long-reload-profit-budget-v5",
                  "bullish-web-distribution":
-                     "market-trace-bullish-web-distribution-gate-v6"}
+                     "market-trace-bullish-web-distribution-gate-v6",
+                 "bullish-web-profit-roll":
+                     "market-trace-bullish-web-profit-roll-v7"}
                 .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],

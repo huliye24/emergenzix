@@ -68,3 +68,11 @@ def test_distribution_gate_requires_oi_then_spot_confirmation():
     assert 'event["oi_change_percent"] <= -.5' in source
     assert 'spot_share <= .45' in source
     assert 'distribution and not restart' in source
+
+
+def test_profit_roll_uses_locked_profit_and_stop_floor_capacity():
+    source = PATH.read_text(encoding="utf-8")
+    assert 'profit_share * net_locked' in source
+    assert 'base_factor = 1.0 if advance < .10 else .50 if advance < .20 else 0.0' in source
+    assert 'existing_floor_free' in source
+    assert '"locked_profit_L"' in source
