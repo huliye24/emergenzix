@@ -166,6 +166,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         qty, fee = notional / price, notional * FILL_COST
         if not lots:
             current_campaign = {"campaign": len(campaigns) + 1, "start_ms": at,
+                                "start_price": price,
                                 "start_equity": equity(price), "peak_equity": equity(price),
                                 "minimum_stop_floor": equity(price),
                                 "self_funded_at_ms": None,
@@ -176,6 +177,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         lots.append({"kind": kind, "tranche": tranche, "entry_ms": at,
                      "entry": price, "quantity": qty, "stop": stop,
                      "stage": 0, "entry_fee": fee,
+                     "allocated_risk_budget": risk_budget,
                      "is_core": False,
                      "last_stop_review_ms": at,
                      "next_stop_review_ms": (at + stop_review_cycle_ms
@@ -214,13 +216,32 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             if next_tranche < 3:
                 budget = equity(price) * INITIAL_RISK_FRACTION
             else:
-                available_profit_budget = max(0.0, locked - open_risk)
+                reserved = 0.0
+                if d_plus_entry_policy == "risk_isolated_grid":
+                    reserved = sum(lot.get("allocated_risk_budget", 0.0) for lot in lots
+                                   if lot["tranche"] >= 3 and lot["stage"] < 2)
+                available_profit_budget = max(0.0, locked - open_risk - reserved)
                 budget_fraction = 1.0
                 if d_plus_entry_policy == "pivot_ladder":
                     score = pending_entry["strength_score"]
                     budget_fraction = .25 if score <= 2 else .50 if score == 3 else .75
                     if pending_entry["spot_buy_share"] >= .55:
                         budget_fraction = min(1.0, budget_fraction + .25)
+                elif d_plus_entry_policy == "risk_isolated_grid":
+                    score = pending_entry["strength_score"]
+                    share = pending_entry["spot_buy_share"]
+                    regime = pending_entry["trace_regime"]
+                    if regime == "DELEVERAGING_RISE_CANDIDATE":
+                        budget_fraction = .20
+                    elif score >= 4 and share >= .60:
+                        budget_fraction = .60
+                    elif score >= 3 and share >= .55:
+                        budget_fraction = .40
+                    else:
+                        budget_fraction = .20
+                    if (current_campaign and pending_entry["pivot_price"]
+                            >= current_campaign["start_price"] * 1.15):
+                        budget_fraction *= .50
                 budget = available_profit_budget * budget_fraction
             if (not lots or equity(price) > wallet) and open_lot(
                     budget, price, stop, at, next_tranche):
@@ -330,7 +351,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         strict_entry = (event and ctx and ctx["return4h"] > 0
                         and event["strength_score"] >= 3
                         and event["trace_regime"] in {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE"})
-        ladder_entry = (d_plus_entry_policy == "pivot_ladder" and next_tranche >= 3
+        ladder_entry = (d_plus_entry_policy in {"pivot_ladder", "risk_isolated_grid"}
+                        and next_tranche >= 3
                         and event and ctx and ctx["return4h"] > 0
                         and event["strength_score"] >= 2
                         and event["trace_regime"] in {
@@ -338,10 +360,14 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
                             "DELEVERAGING_RISE_CANDIDATE"}
                         and (last_add_pivot_price is None or row["close"] > last_add_pivot_price)
                         and (last_add_pivot_ms is None or at - last_add_pivot_ms >= 3_600_000))
+        if ladder_entry and d_plus_entry_policy == "risk_isolated_grid":
+            prior_adds = [lot for lot in lots if lot["tranche"] >= 3]
+            ladder_entry = not prior_adds or max(prior_adds, key=lambda lot: lot["entry_ms"])["stage"] >= 1
         if strict_entry or ladder_entry:
             pending_entry = {"zone_low": min(r["low"] for r in enriched[max(0, i - 3):i + 1])}
             pending_entry.update({"strength_score": event["strength_score"],
                                   "spot_buy_share": event["spot_taker_buy_share"],
+                                  "trace_regime": event["trace_regime"],
                                   "pivot_price": row["close"], "signal_ms": at})
         if not lots:
             next_tranche, best_4h_close, last_4h = 0, None, None
