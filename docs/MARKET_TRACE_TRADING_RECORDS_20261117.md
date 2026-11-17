@@ -114,6 +114,7 @@ MTBT-083 的相同成交序列已完成[币安全仓净仓＋策略虚拟分仓�
 | `outputs/market-trace-web-plus-half-atr-20260506-0606-v9.md` | MTBT-097蛛网结构外加0.5倍4小时ATR缓冲消融 |
 | `outputs/market-trace-retail-tail-hard-stop-20260506-0606-v10.md` | MTBT-098散户清算尾巴代理、700/800U底线与远端硬止损实验 |
 | `outputs/market-trace-web-volatility-stop-20260506-0606-v11.md` | MTBT-099蛛网高点乘4小时中位波动率、700/800U底线对照 |
+| `docs/MARKET_TRACE_WEB_VOLATILITY_STOP_METHOD_V1.md` | 蛛网结构波动率止损法V1正式方法、仓位公式与MTBT-099案例 |
 
 ## 6. 当日提交链
 
