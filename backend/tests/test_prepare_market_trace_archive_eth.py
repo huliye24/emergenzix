@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from urllib.error import URLError
 
 
 ROOT = Path(__file__).resolve().parents[2] / "ops"
@@ -29,3 +30,38 @@ def test_archive_conflict_is_rejected():
     with pytest.raises(ValueError, match="conflicting"):
         MODULE.oi_period_ends([("a", [row]), ("b", [changed])],
                               end - MODULE.STEP, end)
+
+
+def test_period_end_semantics_does_not_shift_prechange_label():
+    row = {"symbol": "ETHUSDT", "create_time": "2026-05-06 00:15:00",
+           "sum_open_interest": "200"}
+    end = 1778026500000
+    result = MODULE.oi_period_ends([("hash", [row])], end - MODULE.STEP, end,
+                                   label_semantics="period-end")
+    assert result == [{"timestamp": end, "sumOpenInterest": "200.0"}]
+
+
+def test_archive_read_retries_transient_transport_error(monkeypatch):
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def read(self):
+            return b"verified"
+
+    class Opener:
+        calls = 0
+
+        def open(self, *_args, **_kwargs):
+            self.calls += 1
+            if self.calls == 1:
+                raise URLError("temporary TLS failure")
+            return Response()
+
+    opener = Opener()
+    monkeypatch.setattr(MODULE.time, "sleep", lambda _: None)
+    assert MODULE.read_url(opener, "https://example.invalid") == b"verified"
+    assert opener.calls == 2

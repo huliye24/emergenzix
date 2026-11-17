@@ -103,6 +103,7 @@ MTBT-083 的相同成交序列已完成[币安全仓净仓＋策略虚拟分仓�
 | `outputs/market-trace-profit-pivot-ladder-fixed-10x-v1.md` | 枢轴阶梯实验 |
 | `outputs/market-trace-risk-isolated-grid-fixed-10x-v1.md` | 风险隔离网格实验 |
 | `outputs/market-trace-adaptive-core-cross-margin-v2.md` | 全仓浮盈再开仓修正结果 |
+| `outputs/market-trace-full-window-20260506-0606-v1.md` | MTBT-089重采集、旧OI时间口径敏感性与容量不可执行审计 |
 
 ## 6. 当日提交链
 

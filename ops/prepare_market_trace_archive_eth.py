@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Freeze ETH 15m research data using official daily futures OI metric ZIPs.
 
-Only post-2026-06-25 archives are accepted. For this archive format, each
-``create_time`` labels the START of a five-minute metric interval. OI at T
-becomes visible at T+5m; the common assembler then adds a further 15m lag.
+Post-2026-06-25 archives use verified start-of-interval labels. Earlier
+archives require an explicit label-semantics assumption so sensitivity runs
+cannot silently mix timestamp conventions.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import csv
 import hashlib
 import io
 import json
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -27,14 +28,25 @@ BASE = "https://data.binance.vision/data/futures/um/daily/metrics/ETHUSDT"
 CHANGE = datetime(2026, 6, 25, tzinfo=timezone.utc)
 
 
+def read_url(opener, url: str, *, attempts: int = 5) -> bytes:
+    """Read an archive resource, retrying transient transport failures."""
+    for attempt in range(attempts):
+        try:
+            with opener.open(url, timeout=30) as response:
+                return response.read()
+        except OSError:
+            if attempt + 1 == attempts:
+                raise
+            time.sleep(2 ** attempt)
+    raise AssertionError("unreachable")
+
+
 def archive_day(opener, day: datetime) -> tuple[str, list[dict]]:
     label = day.strftime("%Y-%m-%d")
     filename = f"ETHUSDT-metrics-{label}.zip"
     url = f"{BASE}/{filename}"
-    with opener.open(url, timeout=30) as response:
-        raw = response.read()
-    with opener.open(url + ".CHECKSUM", timeout=30) as response:
-        checksum = response.read().decode().split()[0].lower()
+    raw = read_url(opener, url)
+    checksum = read_url(opener, url + ".CHECKSUM").decode().split()[0].lower()
     if hashlib.sha256(raw).hexdigest() != checksum:
         raise ValueError(f"archive checksum mismatch: {label}")
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -45,7 +57,10 @@ def archive_day(opener, day: datetime) -> tuple[str, list[dict]]:
     return checksum, records
 
 
-def oi_period_ends(days: list[tuple[str, list[dict]]], start: int, end: int) -> list[dict]:
+def oi_period_ends(days: list[tuple[str, list[dict]]], start: int, end: int,
+                   *, label_semantics="start") -> list[dict]:
+    if label_semantics not in {"start", "period-end"}:
+        raise ValueError("unknown OI label semantics")
     observed = {}
     for _, records in days:
         for record in records:
@@ -55,7 +70,7 @@ def oi_period_ends(days: list[tuple[str, list[dict]]], start: int, end: int) -> 
             at = int(label.replace(tzinfo=timezone.utc).timestamp() * 1000)
             if at % FIVE_MINUTES:
                 raise ValueError("off-grid OI metric")
-            visible_at = at + FIVE_MINUTES
+            visible_at = at + FIVE_MINUTES if label_semantics == "start" else at
             if visible_at % STEP or not start < visible_at <= end:
                 continue
             value = float(record["sum_open_interest"])
@@ -74,20 +89,30 @@ def main() -> None:
     parser.add_argument("--end-utc", required=True, help="exclusive YYYY-MM-DD")
     parser.add_argument("--proxy", default="")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--pre-change-label-semantics",
+                        choices=("reject", "start", "period-end"), default="reject")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     date = lambda value: datetime.strptime(value, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     start_day, end_day = date(args.start_utc), date(args.end_utc)
-    if start_day < CHANGE or start_day >= end_day or end_day > datetime.now(timezone.utc):
+    if start_day >= end_day or end_day > datetime.now(timezone.utc):
         raise ValueError("archive range is unavailable or crosses timestamp convention")
+    if start_day < CHANGE and args.pre_change_label_semantics == "reject":
+        raise ValueError("pre-change archive requires explicit label semantics")
+    if start_day < CHANGE < end_day:
+        raise ValueError("one archive cannot cross the timestamp convention boundary")
     start, end = (int(value.timestamp() * 1000) for value in (start_day, end_day))
     opener = build_opener(ProxyHandler({"https": args.proxy}) if args.proxy else ProxyHandler())
-    labels = [start_day + timedelta(days=i) for i in range((end_day - start_day).days)]
+    archive_days = ((end_day - start_day).days
+                    + (1 if start_day < CHANGE
+                       and args.pre_change_label_semantics == "period-end" else 0))
+    labels = [start_day + timedelta(days=i) for i in range(archive_days)]
     if args.workers < 1 or args.workers > 8:
         raise ValueError("workers must be between 1 and 8")
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         archives = list(pool.map(lambda day: archive_day(opener, day), labels))
-    oi = oi_period_ends(archives, start, end)
+    semantics = (args.pre_change_label_semantics if start_day < CHANGE else "start")
+    oi = oi_period_ends(archives, start, end, label_semantics=semantics)
     spot = pages(opener, "https://api.binance.com", "/api/v3/klines", start, end)
     perp = pages(opener, "https://fapi.binance.com", "/fapi/v1/klines", start, end)
     rows = combine(spot, perp, oi, start, end)
@@ -97,7 +122,8 @@ def main() -> None:
     manifest["archive_last_day"] = labels[-1].strftime("%Y-%m-%d")
     manifest["archive_checksums_sha256"] = hashlib.sha256(
         "\n".join(item[0] for item in archives).encode()).hexdigest()
-    manifest["archive_oi_label_semantics"] = "start_of_5m_period; value at label+5m"
+    manifest["archive_oi_label_semantics"] = semantics
+    manifest["archive_oi_label_semantics_verified"] = start_day >= CHANGE
     args.output.with_suffix(".manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(manifest, sort_keys=True))
