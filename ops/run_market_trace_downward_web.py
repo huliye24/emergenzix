@@ -79,7 +79,14 @@ def downward_web(rows, events):
     return accepted, completed
 
 
-def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0):
+def compound_risk_fraction(*, web_confirmed, web_multiplier):
+    """Return per-entry equity risk; web confirms sizing, never entry permission."""
+    return .10 * (web_multiplier if web_confirmed else 1.0)
+
+
+def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
+        compound_web=False, web_multiplier=1.0, external_signal_times=None,
+        margin_capacity_fraction=.95):
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {event["open_ms"]: event for event in trace.event_points(enriched)}
@@ -88,6 +95,7 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0):
     lots, fills, closed, ledger = [], [], [], []
     pending = None; next_tranche = 0; best4 = last4 = None
     max_dd = max_notional = 0.0; min_free = min_floor = initial
+    exposed_bars = total_bars = 0
 
     def equity(price):
         return wallet + sum((lot["entry"] - price) * lot["quantity"] for lot in lots)
@@ -119,7 +127,7 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0):
         if budget <= 0 or distance <= 0: return False
         current = sum(lot["quantity"] for lot in lots) * price
         notional = min(budget / (distance / price + 2 * COST),
-                       max(0.0, equity(price) * 10 * .95 - current))
+                       max(0.0, equity(price) * 10 * margin_capacity_fraction - current))
         if notional <= 0: return False
         qty, fee = notional / price, notional * COST
         wallet -= fee
@@ -144,7 +152,11 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0):
             last4 = ctx["completed_4h_open_ms"]
         if pending:
             locked, open_risk = risk_ledger()
-            if next_tranche < 3: budget = equity(price) * .10
+            if compound_web:
+                budget = equity(price) * compound_risk_fraction(
+                    web_confirmed=pending.get("web_confirmed", False),
+                    web_multiplier=web_multiplier)
+            elif next_tranche < 3: budget = equity(price) * .10
             else:
                 reserved = sum(lot["allocated"] for lot in lots if lot["tranche"] >= 3 and lot["stage"] < 2)
                 budget = max(0.0, locked - open_risk - reserved) * risk_fraction
@@ -160,6 +172,8 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0):
         min_free = min(min_free, adverse - notional / 10)
         max_dd = max(max_dd, 1 - adverse / peak)
         close_eq = equity(row["close"]); peak = max(peak, close_eq)
+        total_bars += 1
+        exposed_bars += bool(lots)
         max_dd = max(max_dd, 1 - close_eq / peak)
         max_notional = max(max_notional, sum(lot["quantity"] for lot in lots) * row["close"])
         for lot in lots:
@@ -180,10 +194,17 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0):
         ledger.append({"open_ms": at, "equity": close_eq, "stop_floor_equity": floor(),
                        "open_lots": len(lots)})
         event = events.get(at)
+        external = external_signal_times is not None and at in external_signal_times
         strict = (event and ctx and ctx["return4h"] < 0 and event["strength_score"] >= 3
                   and event["trace_regime"] in {"BEARISH_BUILD_CANDIDATE", "SPOT_SELL_IMPULSE"})
         web = at in accepts and ctx and ctx["return4h"] < 0
-        if strict and next_tranche < 3:
+        if compound_web and (strict or web or external):
+            if web:
+                stop = accepts[at]["resistance"] * (1+COST)
+            else:
+                stop = max(candidate["high"] for candidate in enriched[max(0, i-24):i+1]) * (1+COST)
+            pending = {"stop": stop, "web_confirmed": bool(web)}
+        elif strict and next_tranche < 3:
             pending = {"stop": max(candidate["high"] for candidate in enriched[max(0, i-3):i+1]) * (1+COST)}
         elif web:
             pending = {"stop": accepts[at]["resistance"] * (1+COST)}
@@ -198,6 +219,10 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0):
             "peak_equity": peak, "final_profit_giveback_usdt": peak-wallet,
             "minimum_stop_floor_equity": min_floor, "minimum_free_margin": min_free,
             "maximum_open_notional": max_notional,
+            "exposure_percent": 100 * exposed_bars / total_bars if total_bars else 0.0,
+            "compound_web": compound_web, "web_multiplier": web_multiplier,
+            "external_signal_count": len(external_signal_times or ()),
+            "margin_capacity_fraction": margin_capacity_fraction,
             "entries": sum(f["action"]=="SELL_SHORT" for f in fills),
             "D_plus_entries": sum(f.get("reason")=="down_web_D_plus" for f in fills),
             "cost": sum(f["fee"] for f in fills), "fills": fills,
