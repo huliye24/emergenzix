@@ -76,3 +76,10 @@ def test_profit_roll_uses_locked_profit_and_stop_floor_capacity():
     assert 'base_factor = 1.0 if advance < .10 else .50 if advance < .20 else 0.0' in source
     assert 'existing_floor_free' in source
     assert '"locked_profit_L"' in source
+
+
+def test_campaign_exit_is_optional_and_runs_after_distribution_confirmation():
+    source = PATH.read_text(encoding="utf-8")
+    assert 'emit_exits=False' in source
+    assert '"DIRECT_DISTRIBUTION"' in source
+    assert '"OI_LEAD_SPOT_DISTRIBUTION"' in source

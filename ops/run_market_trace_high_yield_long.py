@@ -105,7 +105,7 @@ def detect_web_confirmed_bullish_actions(rows, start_ms, end_ms):
     return actions
 
 
-def detect_web_distribution_gated_actions(rows, start_ms, end_ms):
+def detect_web_distribution_gated_actions(rows, start_ms, end_ms, *, emit_exits=False):
     """Allow accepted supports only while causal long distribution is inactive."""
     enriched = trace.enrich(rows)
     events = {event["open_ms"]: event for event in trace.event_points(enriched)}
@@ -126,8 +126,13 @@ def detect_web_distribution_gated_actions(rows, start_ms, end_ms):
             unwind_warning = (0 <= event["return_percent"] <= 1
                               and event["oi_change_percent"] <= -.5)
             if direct_distribution:
+                newly_confirmed = not distribution
                 distribution = True
                 warning = None
+                if emit_exits and newly_confirmed and index + 2 < len(rows):
+                    actions.append({"kind": "EXIT", "bar": index,
+                                    "execution": index + 2, "signal_ms": at,
+                                    "exit_reason": "DIRECT_DISTRIBUTION"})
             elif unwind_warning:
                 warning = {"at": at, "price": row["close"]}
         if warning is not None:
@@ -135,8 +140,13 @@ def detect_web_distribution_gated_actions(rows, start_ms, end_ms):
             if (at - warning["at"] <= trace.FOUR_HOURS
                     and row["close"] < warning["price"] * .995
                     and row["close"] < row["open"] and spot_share <= .45):
+                newly_confirmed = not distribution
                 distribution = True
                 warning = None
+                if emit_exits and newly_confirmed and index + 2 < len(rows):
+                    actions.append({"kind": "EXIT", "bar": index,
+                                    "execution": index + 2, "signal_ms": at,
+                                    "exit_reason": "OI_LEAD_SPOT_DISTRIBUTION"})
             elif at - warning["at"] > trace.FOUR_HOURS:
                 warning = None
         accepted = acceptances.get(at)
@@ -281,7 +291,8 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
         for action in scheduled.get(index, []):
             if action["kind"] == "EXIT":
                 for position in positions.copy():
-                    close(position, price, at, "TRACE_EXIT")
+                    close(position, price, at,
+                          action.get("exit_reason", "TRACE_EXIT"))
             elif atr[index] is not None:
                 signal_support = min(item["low"]
                                      for item in rows[action["bar"]:action["execution"]])
@@ -426,7 +437,8 @@ def main():
                                                    "bullish-trace-web",
                                                    "long-reload-web-budget",
                                                    "bullish-web-distribution",
-                                                   "bullish-web-profit-roll"),
+                                                   "bullish-web-profit-roll",
+                                                   "bullish-web-campaign-exit"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
@@ -435,8 +447,11 @@ def main():
     if args.signal_mode == "bullish-trace-web":
         actions = detect_web_confirmed_bullish_actions(selected, start, end)
     elif args.signal_mode in {"bullish-web-distribution",
-                              "bullish-web-profit-roll"}:
-        actions = detect_web_distribution_gated_actions(selected, start, end)
+                              "bullish-web-profit-roll",
+                              "bullish-web-campaign-exit"}:
+        actions = detect_web_distribution_gated_actions(
+            selected, start, end,
+            emit_exits=args.signal_mode == "bullish-web-campaign-exit")
     elif args.signal_mode == "long-reload-web-budget":
         actions = detect_reload_reclaim_actions(selected, start, end)
     elif args.signal_mode in {"bullish-trace", "bullish-trace-structure"}:
@@ -457,7 +472,9 @@ def main():
                  "bullish-web-distribution":
                      "market-trace-bullish-web-distribution-gate-v6",
                  "bullish-web-profit-roll":
-                     "market-trace-bullish-web-profit-roll-v7"}
+                     "market-trace-bullish-web-profit-roll-v7",
+                 "bullish-web-campaign-exit":
+                     "market-trace-bullish-web-campaign-exit-v8"}
                 .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
@@ -466,6 +483,8 @@ def main():
               "signal_mode": args.signal_mode,
               "market_trace_nodes": [action for action in actions
                                        if action["kind"] == "ENTRY"],
+              "exit_actions": [action for action in actions
+                               if action["kind"] == "EXIT"],
               "detected_actions": len(actions), "result": result,
               "automatic_promotion": False, "position_permission": False,
               "order_permission": False}
