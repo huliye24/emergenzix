@@ -105,6 +105,64 @@ def detect_web_confirmed_bullish_actions(rows, start_ms, end_ms):
     return actions
 
 
+def detect_web_distribution_gated_actions(rows, start_ms, end_ms):
+    """Allow accepted supports only while causal long distribution is inactive."""
+    enriched = trace.enrich(rows)
+    events = {event["open_ms"]: event for event in trace.event_points(enriched)}
+    acceptances, _ = roll.upward_web_sequences(enriched, events)
+    index_by_time = {row["open_ms"]: index for index, row in enumerate(rows)}
+    warning = None
+    distribution = False
+    actions = []
+    for index, row in enumerate(enriched):
+        at = row["open_ms"]
+        if not start_ms <= at < end_ms:
+            continue
+        event = events.get(at)
+        if event:
+            direct_distribution = (event["return_percent"] <= -1
+                                   and event["oi_change_percent"] <= -1
+                                   and event["spot_taker_buy_share"] <= .45)
+            unwind_warning = (0 <= event["return_percent"] <= 1
+                              and event["oi_change_percent"] <= -.5)
+            if direct_distribution:
+                distribution = True
+                warning = None
+            elif unwind_warning:
+                warning = {"at": at, "price": row["close"]}
+        if warning is not None:
+            spot_share = row["spot_buy_usdt"] / row["spot_quote"]
+            if (at - warning["at"] <= trace.FOUR_HOURS
+                    and row["close"] < warning["price"] * .995
+                    and row["close"] < row["open"] and spot_share <= .45):
+                distribution = True
+                warning = None
+            elif at - warning["at"] > trace.FOUR_HOURS:
+                warning = None
+        accepted = acceptances.get(at)
+        if not accepted or accepted["strength_score"] < 3:
+            continue
+        restart = (accepted["strength_score"] >= 4
+                   and accepted["trace_regime"] in {
+                       "LEVERAGED_RISE", "DELEVERAGING_RISE_CANDIDATE"})
+        if distribution and not restart:
+            continue
+        if restart:
+            distribution = False
+        execution = index + 2
+        if execution >= len(rows) or rows[execution]["open_ms"] >= end_ms:
+            continue
+        actions.append({"kind": "ENTRY", "bar": index, "execution": execution,
+                        "signal_ms": at, "trace_regime": accepted["trace_regime"],
+                        "strength_score": accepted["strength_score"],
+                        "spot_buy_share": accepted["spot_buy_share"],
+                        "signal_price": accepted["acceptance_price"],
+                        "web_support": accepted["support"],
+                        "resistance": accepted["resistance"],
+                        "distribution_gate": "PASS_RESTART" if restart else "PASS"})
+    return actions
+
+
 def detect_reload_reclaim_actions(rows, start_ms, end_ms):
     """Confirm flat/down OI expansion as long reload only after bullish reclaim."""
     enriched = trace.enrich(rows)
@@ -327,7 +385,8 @@ def main():
     parser.add_argument("--signal-mode", choices=("mirror", "bullish-trace",
                                                    "bullish-trace-structure",
                                                    "bullish-trace-web",
-                                                   "long-reload-web-budget"),
+                                                   "long-reload-web-budget",
+                                                   "bullish-web-distribution"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
@@ -335,6 +394,8 @@ def main():
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
     if args.signal_mode == "bullish-trace-web":
         actions = detect_web_confirmed_bullish_actions(selected, start, end)
+    elif args.signal_mode == "bullish-web-distribution":
+        actions = detect_web_distribution_gated_actions(selected, start, end)
     elif args.signal_mode == "long-reload-web-budget":
         actions = detect_reload_reclaim_actions(selected, start, end)
     elif args.signal_mode in {"bullish-trace", "bullish-trace-structure"}:
@@ -350,7 +411,9 @@ def main():
                  "bullish-trace-web":
                      "market-trace-high-yield-long-web-rescan-v4",
                  "long-reload-web-budget":
-                     "market-trace-long-reload-profit-budget-v5"}
+                     "market-trace-long-reload-profit-budget-v5",
+                 "bullish-web-distribution":
+                     "market-trace-bullish-web-distribution-gate-v6"}
                 .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],

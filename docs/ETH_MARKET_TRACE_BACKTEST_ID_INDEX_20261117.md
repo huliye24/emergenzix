@@ -1,6 +1,6 @@
 # 市场痕迹回测序列号索引
 
-> 2026-11-17 归档。`MTBT-001` 至 `MTBT-079` 是永久记录号，按研究记录首次出现的主题分组编号，**不按收益排序**；以后新增实验只追加新号，不重排旧号。
+> 2026-11-17 归档。`MTBT-001` 至 `MTBT-080` 是永久记录号，按研究记录首次出现的主题分组编号，**不按收益排序**；以后新增实验只追加新号，不重排旧号。
 >
 > 状态均为 PAPER / RESEARCH。结果沿用[本对话回测总账](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md)与[原文归档](ETH_MARKET_TRACE_CHAT_BACKTEST_TRANSCRIPT_20261117.md)中的历史口径；本索引没有重新运行回测。`—` 表示当时没有报告。除收益率记录外，最终权益均从 1,000 U 初始资金出发。
 
@@ -110,6 +110,7 @@
 | MTBT-077 | 8–9月多头趋势状态＋结构衰减防守 | 4,655.48 U | 50.79% | [实验报告](../outputs/market-trace-high-yield-long-structure-state-20260812-0902-v3.md) |
 | MTBT-078 | 8–9月多头痕迹＋蛛网二次扫描 | 5,868.86 U | 55.92% | [实验报告](../outputs/market-trace-high-yield-long-web-rescan-20260812-0902-v4.md) |
 | MTBT-079 | 8–9月多头再吸筹痕迹＋利润净额预算 | 959.81 U | 8.39% | [实验报告](../outputs/market-trace-long-reload-profit-budget-20260812-0902-v5.md) |
+| MTBT-080 | 8–9月多头痕迹＋蛛网＋现货分配门 | 6,809.04 U | 40.58% | [实验报告](../outputs/market-trace-bullish-web-distribution-gate-20260812-0902-v6.md) |
 
 ### 使用约定
 

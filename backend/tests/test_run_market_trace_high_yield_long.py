@@ -61,3 +61,10 @@ def test_reload_nodes_need_oi_expansion_and_bullish_reclaim():
     assert 'event["oi_change_percent"] >= .5' in source
     assert 'spot_share >= .52' in source
     assert 'max(0.0, locked - open_risk)' in source
+
+
+def test_distribution_gate_requires_oi_then_spot_confirmation():
+    source = PATH.read_text(encoding="utf-8")
+    assert 'event["oi_change_percent"] <= -.5' in source
+    assert 'spot_share <= .45' in source
+    assert 'distribution and not restart' in source

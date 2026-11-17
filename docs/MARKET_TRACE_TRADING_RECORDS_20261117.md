@@ -22,7 +22,7 @@
 
 ## 2. 当前方法文档
 
-本对话中的 PAPER 回测已编为 [MTBT-001—079 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。其中今日新增且有完整JSON证据的20组结果见[MTBT-055—074补编](ETH_MARKET_TRACE_BACKTEST_IDS_055_074_20261117.md)；高收益空头引擎严格镜像到上涨窗口的失败实验记为[MTBT-075](../outputs/market-trace-high-yield-long-20260812-0902-v1.md)，先识别多头痕迹节点再加仓的升级实验记为[MTBT-076](../outputs/market-trace-high-yield-long-bullish-nodes-20260812-0902-v2.md)，增加因果趋势状态和结构衰减防守的可执行版本记为[MTBT-077](../outputs/market-trace-high-yield-long-structure-state-20260812-0902-v3.md)，以蛛网完成突破和新支撑后二次筛选节点的版本记为[MTBT-078](../outputs/market-trace-high-yield-long-web-rescan-20260812-0902-v4.md)，单根OI再吸筹确认和利润净额预算的严格实验记为[MTBT-079](../outputs/market-trace-long-reload-profit-budget-20260812-0902-v5.md)。
+本对话中的 PAPER 回测已编为 [MTBT-001—080 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。其中今日新增且有完整JSON证据的20组结果见[MTBT-055—074补编](ETH_MARKET_TRACE_BACKTEST_IDS_055_074_20261117.md)；高收益空头引擎严格镜像到上涨窗口的失败实验记为[MTBT-075](../outputs/market-trace-high-yield-long-20260812-0902-v1.md)，先识别多头痕迹节点再加仓的升级实验记为[MTBT-076](../outputs/market-trace-high-yield-long-bullish-nodes-20260812-0902-v2.md)，增加因果趋势状态和结构衰减防守的可执行版本记为[MTBT-077](../outputs/market-trace-high-yield-long-structure-state-20260812-0902-v3.md)，以蛛网完成突破和新支撑后二次筛选节点的版本记为[MTBT-078](../outputs/market-trace-high-yield-long-web-rescan-20260812-0902-v4.md)，单根OI再吸筹确认和利润净额预算的严格实验记为[MTBT-079](../outputs/market-trace-long-reload-profit-budget-20260812-0902-v5.md)，增加OI先收缩、现货后分配状态门的三重确认版本记为[MTBT-080](../outputs/market-trace-bullish-web-distribution-gate-20260812-0902-v6.md)。
 
 | 文档 | 用途 |
 |---|---|
@@ -81,6 +81,7 @@
 | `outputs/market-trace-high-yield-long-structure-state-20260812-0902-v3.md` | 多头趋势状态、结构衰减防守与MTBT-077账本 |
 | `outputs/market-trace-high-yield-long-web-rescan-20260812-0902-v4.md` | 蛛网二次筛选17个多头节点与MTBT-078账本 |
 | `outputs/market-trace-long-reload-profit-budget-20260812-0902-v5.md` | 多头再吸筹假设、利润净额预算与MTBT-079失败证据 |
+| `outputs/market-trace-bullish-web-distribution-gate-20260812-0902-v6.md` | 多头痕迹、蛛网结构、现货分配门与MTBT-080账本 |
 | `outputs/eth-long-cycle-market-trace-analysis-v1.md` | 8月上涨周期的市场痕迹、OI先降后现货分配及蛛网结构复核 |
 | `outputs/market-trace-web-model-fixed-10x-v1.md` | 初版蛛网路径实验 |
 | `outputs/market-trace-web-independent-adds-v2.md` | 独立小仓实验 |
