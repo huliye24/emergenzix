@@ -36,3 +36,7 @@ def test_external_trace_signal_is_not_labeled_as_web_confirmation():
 
 def test_robust_z_fails_closed_when_history_has_no_dispersion():
     assert COMPOUND.robust_z([1, 1, 1, 1], 2) == 0.0
+
+def test_only_locked_profitable_lot_can_become_core():
+    assert MODULE.short_stop_value({"entry": 100, "stop": 95, "quantity": 1}) > 0
+    assert MODULE.short_stop_value({"entry": 100, "stop": 105, "quantity": 1}) < 0

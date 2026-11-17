@@ -86,16 +86,20 @@ def compound_risk_fraction(*, web_confirmed, web_multiplier):
 
 def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
         compound_web=False, web_multiplier=1.0, external_signal_times=None,
-        margin_capacity_fraction=.95):
+        margin_capacity_fraction=.95, retain_cross_stage_core=False,
+        leverage_capacity=10):
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = downward_web(enriched, events)
     wallet = peak = initial
     lots, fills, closed, ledger = [], [], [], []
-    pending = None; next_tranche = 0; best4 = last4 = None
+    pending = None; next_tranche = 0; best4 = stage_best4 = last4 = None
     max_dd = max_notional = 0.0; min_free = min_floor = initial
     exposed_bars = total_bars = 0
+    core_retentions = web_break_trims = 0
+    false_breaks = {sequence["end_ms"] for sequence in sequences
+                    if sequence.get("outcome") == "FALSE_BREAK"}
 
     def equity(price):
         return wallet + sum((lot["entry"] - price) * lot["quantity"] for lot in lots)
@@ -121,13 +125,28 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
                       "price": price, "quantity": lot["quantity"], "fee": fee, "reason": reason})
         lots.remove(lot)
 
+    def select_core(current_price, *, lock_if_profitable=False):
+        eligible = [lot for lot in lots if short_stop_value(lot) > 0]
+        if not eligible and lock_if_profitable:
+            eligible = [lot for lot in lots
+                        if (lot["entry"] - current_price) * lot["quantity"]
+                        > (lot["entry"] + current_price) * lot["quantity"] * COST]
+        if not eligible:
+            return None
+        core = min(eligible, key=lambda lot: lot["entry_ms"])
+        if short_stop_value(core) <= 0:
+            core["stop"] = min(core["stop"], core["entry"] * (1 - 2 * COST))
+            core["stage"] = max(core["stage"], 2)
+        return core
+
     def open_lot(budget, price, stop, at, tranche):
         nonlocal wallet
         distance = stop - price
         if budget <= 0 or distance <= 0: return False
         current = sum(lot["quantity"] for lot in lots) * price
         notional = min(budget / (distance / price + 2 * COST),
-                       max(0.0, equity(price) * 10 * margin_capacity_fraction - current))
+                       max(0.0, equity(price) * leverage_capacity
+                           * margin_capacity_fraction - current))
         if notional <= 0: return False
         qty, fee = notional / price, notional * COST
         wallet -= fee
@@ -135,6 +154,7 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
         lots.append({"kind": kind, "tranche": tranche, "entry": price, "stop": stop,
                      "quantity": qty, "entry_fee": fee, "entry_ms": at, "stage": 0,
                      "last_review": at, "next_review": at + trace.FOUR_HOURS,
+                     "review_interval": trace.FOUR_HOURS, "is_core": False,
                      "allocated": budget})
         fills.append({"at_ms": at, "action": "SELL_SHORT", "tranche": kind,
                       "price": price, "notional": notional, "stop": stop, "fee": fee,
@@ -146,9 +166,20 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
         at, price = row["open_ms"], row["open"]
         ctx = contexts[i - 1] if i else None
         if lots and ctx and ctx["completed_4h_open_ms"] != last4:
-            if best4 is not None and ctx["completed_4h_close"] >= best4 * 1.08:
-                for lot in sorted(lots.copy(), key=lambda x: x["entry"]): close(lot, price, at, "trend_end")
-            best4 = min(best4 if best4 is not None else ctx["completed_4h_close"], ctx["completed_4h_close"])
+            completed = ctx["completed_4h_close"]
+            best4 = min(best4 if best4 is not None else completed, completed)
+            stage_best4 = min(stage_best4 if stage_best4 is not None else completed, completed)
+            if retain_cross_stage_core and completed >= best4 * 1.15:
+                for lot in lots.copy(): close(lot, price, at, "major_trend_reversal")
+            elif stage_best4 is not None and completed >= stage_best4 * 1.08:
+                core = select_core(price, lock_if_profitable=True) if retain_cross_stage_core else None
+                if core is not None:
+                    core["is_core"] = True
+                    core_retentions += 1
+                for lot in sorted(lots.copy(), key=lambda item: item["entry"]):
+                    if lot is not core:
+                        close(lot, price, at, "stage_end_high_cost_exit")
+                stage_best4 = completed
             last4 = ctx["completed_4h_open_ms"]
         if pending:
             locked, open_risk = risk_ledger()
@@ -167,9 +198,16 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
         for lot in lots.copy():
             if row["high"] >= lot["stop"]:
                 close(lot, max(price, lot["stop"]), at, "independent_trace_stop")
+        if retain_cross_stage_core and at in false_breaks and len(lots) > 1:
+            core = select_core(price)
+            candidates = [lot for lot in lots if lot is not core]
+            if candidates:
+                close(max(candidates, key=lambda lot: lot["entry_ms"]),
+                      price, at, "web_break_high_cost_exit")
+                web_break_trims += 1
         adverse = equity(row["high"])
         notional = sum(lot["quantity"] for lot in lots) * row["high"]
-        min_free = min(min_free, adverse - notional / 10)
+        min_free = min(min_free, adverse - notional / leverage_capacity)
         max_dd = max(max_dd, 1 - adverse / peak)
         close_eq = equity(row["close"]); peak = max(peak, close_eq)
         total_bars += 1
@@ -189,7 +227,17 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
                 highs = [candidate["high"] for candidate in enriched
                          if latest <= candidate["open_ms"] <= at]
                 apply_short_zone(lot, max(highs))
-            lot["last_review"] = at; lot["next_review"] += trace.FOUR_HOURS
+            lot["last_review"] = at; lot["next_review"] += lot.get(
+                "review_interval", trace.FOUR_HOURS)
+        if retain_cross_stage_core and not any(lot.get("is_core") for lot in lots):
+            candidates = [lot for lot in lots if short_stop_value(lot) > 0]
+            if candidates:
+                core = min(candidates, key=lambda lot: lot["entry_ms"])
+                core["is_core"] = True
+                core["stop"] = core["entry"] * (1 - 2 * COST)
+                core["review_interval"] = 6 * trace.FOUR_HOURS
+                core["next_review"] = at + core["review_interval"]
+                core_retentions += 1
         min_floor = min(min_floor, floor())
         ledger.append({"open_ms": at, "equity": close_eq, "stop_floor_equity": floor(),
                        "open_lots": len(lots)})
@@ -209,7 +257,7 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
         elif web:
             pending = {"stop": accepts[at]["resistance"] * (1+COST)}
         if not lots:
-            next_tranche = 0; best4 = last4 = None
+            next_tranche = 0; best4 = stage_best4 = last4 = None
     if lots:
         at = enriched[-1]["open_ms"] + trace.STEP
         for lot in lots.copy(): close(lot, enriched[-1]["close"], at, "end_of_test")
@@ -223,6 +271,10 @@ def run(rows, *, trade_start_ms, risk_fraction, initial=1000.0,
             "compound_web": compound_web, "web_multiplier": web_multiplier,
             "external_signal_count": len(external_signal_times or ()),
             "margin_capacity_fraction": margin_capacity_fraction,
+            "leverage_capacity": leverage_capacity,
+            "retain_cross_stage_core": retain_cross_stage_core,
+            "core_retentions": core_retentions,
+            "web_break_high_cost_exits": web_break_trims,
             "entries": sum(f["action"]=="SELL_SHORT" for f in fills),
             "D_plus_entries": sum(f.get("reason")=="down_web_D_plus" for f in fills),
             "cost": sum(f["fee"] for f in fills), "fills": fills,

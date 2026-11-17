@@ -76,7 +76,21 @@ def main():
                  external_signal_times=signals, margin_capacity_fraction=.75)
         for multiplier in (1.0, 1.25, 1.5)
     ]
-    results = [baseline, *variants]
+    core_variants = [
+        down.run(selected, trade_start_ms=start, risk_fraction=.10,
+                 compound_web=True, web_multiplier=multiplier,
+                 external_signal_times=signals, margin_capacity_fraction=.75,
+                 retain_cross_stage_core=True)
+        for multiplier in (1.0, 1.25)
+    ]
+    leverage_variants = [
+        down.run(selected, trade_start_ms=start, risk_fraction=.10,
+                 compound_web=True, web_multiplier=1.25,
+                 external_signal_times=signals, margin_capacity_fraction=.75,
+                 retain_cross_stage_core=True, leverage_capacity=leverage)
+        for leverage in (15, 20)
+    ]
+    results = [baseline, *variants, *core_variants, *leverage_variants]
     report = {
         "protocol": "market-trace-compound-web-fixed-10x-v1",
         "mode": "PAPER_RESEARCH",
