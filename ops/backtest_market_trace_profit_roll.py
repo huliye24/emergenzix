@@ -29,7 +29,8 @@ def risk_ledger(lots):
     return locked, open_risk
 
 
-def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
+def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
+        trend_end_retrace=.03, trace_zone_quiet_ms=3_600_000):
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
@@ -113,7 +114,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
         trend_ended_now = False
 
         if lots and ctx and ctx["completed_4h_open_ms"] != last_4h:
-            if best_4h_close is not None and ctx["completed_4h_close"] <= best_4h_close * .97:
+            if (trend_end_retrace is not None and best_4h_close is not None
+                    and ctx["completed_4h_close"] <= best_4h_close * (1 - trend_end_retrace)):
                 close_all(price, at, "confirmed_4h_trend_end")
                 trend_ended_now = True
             best_4h_close = max(best_4h_close or ctx["completed_4h_close"],
@@ -152,12 +154,12 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
         bullish_trace = (event and event["return_percent"] > 0
                          and event["strength_score"] >= 3)
         if bullish_trace:
-            if cluster is None or at - cluster["last_ms"] > 3_600_000:
+            if cluster is None or at - cluster["last_ms"] > trace_zone_quiet_ms:
                 cluster = {"last_ms": at, "low": row["low"]}
             else:
                 cluster["last_ms"] = at
                 cluster["low"] = min(cluster["low"], row["low"])
-        if cluster is not None and at - cluster["last_ms"] >= 3_600_000:
+        if cluster is not None and at - cluster["last_ms"] >= trace_zone_quiet_ms:
             zone = cluster
             cluster = None
             for lot in lots:
@@ -217,7 +219,9 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
                                          and current_campaign["minimum_floor_after_self_funded"]
                                          >= current_campaign["start_equity"])})
             campaigns.append(current_campaign)
-    return {"leverage": leverage, "initial_equity": initial_equity,
+    return {"leverage": leverage, "trend_end_retrace": trend_end_retrace,
+            "trace_zone_quiet_ms": trace_zone_quiet_ms,
+            "initial_equity": initial_equity,
             "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
             "maximum_intrabar_drawdown_percent": max_dd * 100,
             "maximum_profit_giveback_usdt": max_profit_giveback,
