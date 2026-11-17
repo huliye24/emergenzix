@@ -79,6 +79,18 @@ def test_base_web_stop_uses_wider_stronger_resistance():
     assert stop == 120.0 * (1 + MODULE.COST)
 
 
+def test_retail_short_tail_uses_oi_weighted_liquidation_scenarios():
+    rows = [
+        {"open": 101.0, "close": 100.0, "oi_eth": 1000.0,
+         "perp_buy_usdt": 40.0, "perp_sell_usdt": 60.0},
+        {"open": 101.0, "close": 100.0, "oi_eth": 1010.0,
+         "perp_buy_usdt": 40.0, "perp_sell_usdt": 60.0},
+    ]
+    expected = 100.0 * (1 + .1 - MODULE.RESEARCH_MAINTENANCE_MARGIN_RATE
+                        - 2 * MODULE.COST) * (1 + MODULE.COST)
+    assert MODULE.retail_short_tail_stop(rows, 2) == expected
+
+
 def test_short_replay_has_optional_cross_capacity_guard():
     source = PATH.read_text(encoding="utf-8")
     assert "cross_capacity_guard=False" in source

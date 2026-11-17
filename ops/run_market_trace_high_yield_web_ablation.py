@@ -125,6 +125,33 @@ def web_structure_stop(accepts, accepted_times, at, price, role="ATTACK"):
     return accepts[selected]["resistance"] * (1 + COST)
 
 
+def retail_short_tail_stop(rows, index, percentile=.85):
+    """Estimate a public-data retail short liquidation tail proxy."""
+    weighted = []
+    for cursor in range(max(1, index - 96), index):
+        row, previous = rows[cursor], rows[cursor - 1]
+        oi_increase = row["oi_eth"] - previous["oi_eth"]
+        perp_total = row["perp_buy_usdt"] + row["perp_sell_usdt"]
+        sell_share = row["perp_sell_usdt"] / perp_total
+        if oi_increase <= 0 or row["close"] >= row["open"] or sell_share < .52:
+            continue
+        weight = oi_increase * (sell_share - .5)
+        for leverage in (10, 20, 50):
+            liquidation = row["close"] * (
+                1 + 1 / leverage - RESEARCH_MAINTENANCE_MARGIN_RATE - 2 * COST)
+            weighted.append((liquidation, weight))
+    if not weighted:
+        return None
+    weighted.sort()
+    threshold = percentile * sum(weight for _, weight in weighted)
+    cumulative = 0.0
+    for price, weight in weighted:
+        cumulative += weight
+        if cumulative >= threshold:
+            return price * (1 + COST)
+    return weighted[-1][0] * (1 + COST)
+
+
 def detect_actions(rows, start_ms, end_ms):
     state, last_start, actions = "WAIT_FOR_RESET", -1000, []
     for index in range(100, len(rows) - 2):
@@ -209,6 +236,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     crowding_events = crowding_exits = 0
     principal_gate_rejections = principal_gate_reductions = trailing_stop_moves = 0
     base_entries = attack_entries = base_stop_moves = attack_stop_moves = 0
+    retail_tail_entries = retail_tail_dominant_entries = 0
 
     def equity(price):
         return cash + sum(position["qty"] * (position["entry"] - price)
@@ -303,12 +331,18 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                     reset_price = None
                 current_equity = equity(price)
                 role = "BASE" if not positions else "ATTACK"
-                if initial_stop_mode == "web-structure":
+                if initial_stop_mode in {"web-structure", "web-retail-tail"}:
                     stop = web_structure_stop(
                         accepts, accepted_times, at, price, role=role)
                     if stop is None:
                         rejected += 1
                         continue
+                    if initial_stop_mode == "web-retail-tail":
+                        retail_stop = retail_short_tail_stop(rows, index)
+                        retail_tail_entries += retail_stop is not None
+                        if retail_stop is not None and retail_stop > stop:
+                            stop = retail_stop
+                            retail_tail_dominant_entries += 1
                     if structure_atr_buffer:
                         if atr[index] is None:
                             rejected += 1
@@ -460,6 +494,8 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "base_entries": base_entries, "attack_entries": attack_entries,
             "base_stop_moves": base_stop_moves,
             "attack_stop_moves": attack_stop_moves,
+            "retail_tail_entries": retail_tail_entries,
+            "retail_tail_dominant_entries": retail_tail_dominant_entries,
             "double_ledger": {
                 "maximum_absolute_equity_error": max(
                     abs(item["ledger_equity_error"]) for item in ledger),

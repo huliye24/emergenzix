@@ -25,7 +25,9 @@ def test_compact_preserves_capacity_and_reconciliation_metrics():
                    "principal_gate_reductions": 3,
                    "trailing_stop_moves": 4,
                    "base_entries": 5, "attack_entries": 6,
-                   "base_stop_moves": 7, "attack_stop_moves": 8})
+                   "base_stop_moves": 7, "attack_stop_moves": 8,
+                   "retail_tail_entries": 9,
+                   "retail_tail_dominant_entries": 10})
     result["double_ledger"] = {
         "minimum_binance_available_balance_raw": 2.0,
         "minimum_liquidation_buffer": 3.0,

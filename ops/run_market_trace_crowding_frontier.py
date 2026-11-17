@@ -22,7 +22,8 @@ def compact(result):
             "maximum_principal_erosion_usdt")
     keys += ("principal_gate_rejections", "principal_gate_reductions",
              "trailing_stop_moves", "base_entries", "attack_entries",
-             "base_stop_moves", "attack_stop_moves")
+             "base_stop_moves", "attack_stop_moves", "retail_tail_entries",
+             "retail_tail_dominant_entries")
     summary = {key: result[key] for key in keys}
     summary["minimum_available_balance_raw"] = result["double_ledger"][
         "minimum_binance_available_balance_raw"]
@@ -42,7 +43,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--principal-floor", type=float)
     parser.add_argument("--structure-trailing", action="store_true")
-    parser.add_argument("--initial-stop-mode", choices=("legacy-atr", "web-structure"),
+    parser.add_argument("--initial-stop-mode",
+                        choices=("legacy-atr", "web-structure", "web-retail-tail"),
                         default="legacy-atr")
     parser.add_argument("--structure-atr-buffer", type=float, default=0.0)
     args = parser.parse_args()
