@@ -105,13 +105,16 @@ def detect_web_confirmed_bullish_actions(rows, start_ms, end_ms):
     return actions
 
 
-def detect_web_distribution_gated_actions(rows, start_ms, end_ms, *, emit_exits=False):
+def detect_web_distribution_gated_actions(rows, start_ms, end_ms, *, emit_exits=False,
+                                          macro_cycle=False):
     """Allow accepted supports only while causal long distribution is inactive."""
     enriched = trace.enrich(rows)
     events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     acceptances, _ = roll.upward_web_sequences(enriched, events)
     index_by_time = {row["open_ms"]: index for index, row in enumerate(rows)}
     warning = None
+    terminal_absorption_at = None
+    macro_exit_emitted = False
     distribution = False
     actions = []
     for index, row in enumerate(enriched):
@@ -119,6 +122,13 @@ def detect_web_distribution_gated_actions(rows, start_ms, end_ms, *, emit_exits=
         if not start_ms <= at < end_ms:
             continue
         event = events.get(at)
+        if macro_cycle and index >= 96:
+            spot_share_now = row["spot_buy_usdt"] / row["spot_quote"]
+            efficiency = row["return_pct"] / max(1e-12, row["spot_ratio"])
+            recent_high = max(item["high"] for item in enriched[index - 96:index])
+            if (row["close"] >= .98 * recent_high and row["spot_ratio"] >= 5
+                    and spot_share_now >= .55 and 0 < efficiency <= .10):
+                terminal_absorption_at = at
         if event:
             direct_distribution = (event["return_percent"] <= -1
                                    and event["oi_change_percent"] <= -1
@@ -129,10 +139,16 @@ def detect_web_distribution_gated_actions(rows, start_ms, end_ms, *, emit_exits=
                 newly_confirmed = not distribution
                 distribution = True
                 warning = None
-                if emit_exits and newly_confirmed and index + 2 < len(rows):
-                    actions.append({"kind": "EXIT", "bar": index,
+                is_macro = (macro_cycle and terminal_absorption_at is not None
+                            and at - terminal_absorption_at <= 8 * 3_600_000)
+                if (emit_exits and (newly_confirmed or (is_macro and not macro_exit_emitted))
+                        and index + 2 < len(rows)):
+                    actions.append({"kind": "EXIT" if is_macro else "REDUCE_LOCAL",
+                                    "bar": index,
                                     "execution": index + 2, "signal_ms": at,
-                                    "exit_reason": "DIRECT_DISTRIBUTION"})
+                                    "exit_reason": ("MACRO_TOP_DISTRIBUTION" if is_macro
+                                                    else "LOCAL_WAVE_DISTRIBUTION")})
+                    macro_exit_emitted = macro_exit_emitted or is_macro
             elif unwind_warning:
                 warning = {"at": at, "price": row["close"]}
         if warning is not None:
@@ -143,10 +159,16 @@ def detect_web_distribution_gated_actions(rows, start_ms, end_ms, *, emit_exits=
                 newly_confirmed = not distribution
                 distribution = True
                 warning = None
-                if emit_exits and newly_confirmed and index + 2 < len(rows):
-                    actions.append({"kind": "EXIT", "bar": index,
+                is_macro = (macro_cycle and terminal_absorption_at is not None
+                            and at - terminal_absorption_at <= 8 * 3_600_000)
+                if (emit_exits and (newly_confirmed or (is_macro and not macro_exit_emitted))
+                        and index + 2 < len(rows)):
+                    actions.append({"kind": "EXIT" if is_macro else "REDUCE_LOCAL",
+                                    "bar": index,
                                     "execution": index + 2, "signal_ms": at,
-                                    "exit_reason": "OI_LEAD_SPOT_DISTRIBUTION"})
+                                    "exit_reason": ("MACRO_TOP_DISTRIBUTION" if is_macro
+                                                    else "LOCAL_WAVE_DISTRIBUTION")})
+                    macro_exit_emitted = macro_exit_emitted or is_macro
             elif at - warning["at"] > trace.FOUR_HOURS:
                 warning = None
         accepted = acceptances.get(at)
@@ -159,6 +181,8 @@ def detect_web_distribution_gated_actions(rows, start_ms, end_ms, *, emit_exits=
             continue
         if restart:
             distribution = False
+            terminal_absorption_at = None
+            macro_exit_emitted = False
         execution = index + 2
         if execution >= len(rows) or rows[execution]["open_ms"] >= end_ms:
             continue
@@ -293,6 +317,11 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                 for position in positions.copy():
                     close(position, price, at,
                           action.get("exit_reason", "TRACE_EXIT"))
+            elif action["kind"] == "REDUCE_LOCAL":
+                ordered = sorted(positions, key=lambda item: item["entry"], reverse=True)
+                for position in ordered[:(len(ordered) + 1) // 2]:
+                    close(position, price, at,
+                          action.get("exit_reason", "LOCAL_WAVE_DISTRIBUTION"))
             elif atr[index] is not None:
                 signal_support = min(item["low"]
                                      for item in rows[action["bar"]:action["execution"]])
@@ -438,7 +467,8 @@ def main():
                                                    "long-reload-web-budget",
                                                    "bullish-web-distribution",
                                                    "bullish-web-profit-roll",
-                                                   "bullish-web-campaign-exit"),
+                                                   "bullish-web-campaign-exit",
+                                                   "bullish-web-macro-cycle"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
@@ -448,10 +478,13 @@ def main():
         actions = detect_web_confirmed_bullish_actions(selected, start, end)
     elif args.signal_mode in {"bullish-web-distribution",
                               "bullish-web-profit-roll",
-                              "bullish-web-campaign-exit"}:
+                              "bullish-web-campaign-exit",
+                              "bullish-web-macro-cycle"}:
         actions = detect_web_distribution_gated_actions(
             selected, start, end,
-            emit_exits=args.signal_mode == "bullish-web-campaign-exit")
+            emit_exits=args.signal_mode in {"bullish-web-campaign-exit",
+                                            "bullish-web-macro-cycle"},
+            macro_cycle=args.signal_mode == "bullish-web-macro-cycle")
     elif args.signal_mode == "long-reload-web-budget":
         actions = detect_reload_reclaim_actions(selected, start, end)
     elif args.signal_mode in {"bullish-trace", "bullish-trace-structure"}:
@@ -474,7 +507,9 @@ def main():
                  "bullish-web-profit-roll":
                      "market-trace-bullish-web-profit-roll-v7",
                  "bullish-web-campaign-exit":
-                     "market-trace-bullish-web-campaign-exit-v8"}
+                     "market-trace-bullish-web-campaign-exit-v8",
+                 "bullish-web-macro-cycle":
+                     "market-trace-bullish-web-macro-cycle-v9"}
                 .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
@@ -484,7 +519,7 @@ def main():
               "market_trace_nodes": [action for action in actions
                                        if action["kind"] == "ENTRY"],
               "exit_actions": [action for action in actions
-                               if action["kind"] == "EXIT"],
+                               if action["kind"] != "ENTRY"],
               "detected_actions": len(actions), "result": result,
               "automatic_promotion": False, "position_permission": False,
               "order_permission": False}

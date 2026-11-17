@@ -1,6 +1,6 @@
 # 市场痕迹回测序列号索引
 
-> 2026-11-17 归档。`MTBT-001` 至 `MTBT-082` 是永久记录号，按研究记录首次出现的主题分组编号，**不按收益排序**；以后新增实验只追加新号，不重排旧号。
+> 2026-11-17 归档。`MTBT-001` 至 `MTBT-083` 是永久记录号，按研究记录首次出现的主题分组编号，**不按收益排序**；以后新增实验只追加新号，不重排旧号。
 >
 > 状态均为 PAPER / RESEARCH。结果沿用[本对话回测总账](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md)与[原文归档](ETH_MARKET_TRACE_CHAT_BACKTEST_TRANSCRIPT_20261117.md)中的历史口径；本索引没有重新运行回测。`—` 表示当时没有报告。除收益率记录外，最终权益均从 1,000 U 初始资金出发。
 
@@ -113,6 +113,7 @@
 | MTBT-080 | 8–9月多头痕迹＋蛛网＋现货分配门 | 6,809.04 U | 40.58% | [实验报告](../outputs/market-trace-bullish-web-distribution-gate-20260812-0902-v6.md) |
 | MTBT-081 | 8–9月三重确认节点＋锁定利润滚仓 | 5,404.18 U | 48.41% | [实验报告](../outputs/market-trace-bullish-web-profit-roll-20260812-0902-v7.md) |
 | MTBT-082 | 8–9月三重确认入场＋顶部序列全平 | 7,303.38 U | 29.26% | [实验报告](../outputs/market-trace-bullish-web-campaign-exit-20260812-0902-v8.md) |
+| MTBT-083 | 8–9月大周期上涨滚仓：局部减仓＋宏观顶部全平 | 7,754.87 U | 29.79% | [实验报告](../outputs/market-trace-bullish-web-macro-cycle-20260812-0902-v9.md) |
 
 ### 使用约定
 

@@ -81,5 +81,13 @@ def test_profit_roll_uses_locked_profit_and_stop_floor_capacity():
 def test_campaign_exit_is_optional_and_runs_after_distribution_confirmation():
     source = PATH.read_text(encoding="utf-8")
     assert 'emit_exits=False' in source
-    assert '"DIRECT_DISTRIBUTION"' in source
-    assert '"OI_LEAD_SPOT_DISTRIBUTION"' in source
+    assert '"LOCAL_WAVE_DISTRIBUTION"' in source
+    assert 'newly_confirmed or (is_macro and not macro_exit_emitted)' in source
+
+
+def test_macro_cycle_reduces_local_waves_and_exits_terminal_distribution():
+    source = PATH.read_text(encoding="utf-8")
+    assert '"REDUCE_LOCAL"' in source
+    assert '"LOCAL_WAVE_DISTRIBUTION"' in source
+    assert '"MACRO_TOP_DISTRIBUTION"' in source
+    assert 'at - terminal_absorption_at <= 8 * 3_600_000' in source
