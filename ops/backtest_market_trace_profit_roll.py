@@ -31,13 +31,13 @@ def risk_ledger(lots):
 
 def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         trend_end_retrace=.03, trace_zone_quiet_ms=3_600_000,
-        stop_review_cycle_ms=None, core_fraction=0.0):
+        stop_review_cycle_ms=None, core_fraction=0.0, core_policy="fixed"):
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
     wallet = peak = initial_equity
     lots, fills, closed, ledger, stop_reviews = [], [], [], [], []
-    core_conversions = []
+    core_conversions, core_decisions = [], []
     pending_entry = None
     next_tranche = 0
     cluster = None
@@ -83,10 +83,40 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
 
     def convert_or_close(lot, price, at, reason, current_low):
         cost_line = lot["entry"] * (1 + 2 * FILL_COST)
-        eligible = (core_fraction > 0 and not lot.get("is_core", False)
+        recent_events = [event for seen_at, event in events.items()
+                         if at - trace.FOUR_HOURS < seen_at <= at]
+        latest_event = max(recent_events, key=lambda event: event["open_ms"]) if recent_events else None
+        chosen_fraction = core_fraction
+        if core_policy == "trace_adaptive":
+            if latest_event and latest_event["trace_regime"] in {
+                    "LEVERAGED_RISE", "SPOT_BUY_IMPULSE"}:
+                chosen_fraction = .50
+            elif latest_event and latest_event["trace_regime"] == "DELEVERAGING_RISE_CANDIDATE":
+                chosen_fraction = .30
+            else:
+                chosen_fraction = 0.0
+        candidate_for_core = (not lot.get("is_core", False)
+                              and lot["tranche"] < 2 and lot["stage"] >= 2
+                              and price > cost_line)
+        decision_record = None
+        if core_policy == "trace_adaptive" and candidate_for_core:
+            decision_record = {
+                "at_ms": at, "tranche": lot["kind"], "entry": lot["entry"],
+                "chosen_fraction": chosen_fraction,
+                "decision": "retain" if chosen_fraction > 0 else "exit_all",
+                "rejection_reason": None,
+                "trace_regime": latest_event["trace_regime"] if latest_event else None,
+                "trace_open_ms": latest_event["open_ms"] if latest_event else None,
+                "trace_spot_buy_share": latest_event["spot_taker_buy_share"] if latest_event else None,
+                "trace_oi_change_percent": latest_event["oi_change_percent"] if latest_event else None,
+            }
+            core_decisions.append(decision_record)
+        eligible = (chosen_fraction > 0 and not lot.get("is_core", False)
                     and lot["tranche"] < 2 and lot["stage"] >= 2
                     and price > cost_line)
         if not eligible:
+            if decision_record is not None and chosen_fraction <= 0:
+                decision_record["rejection_reason"] = "trace_did_not_authorize_retention"
             close_lot(lot, price, at, reason)
             return
         structure_rows = [candidate_row for candidate_row in enriched
@@ -94,9 +124,20 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         structure_stop = min(candidate_row["low"] for candidate_row in structure_rows) * (1 - FILL_COST)
         new_stop = max(cost_line, structure_stop)
         if current_low <= new_stop or new_stop >= price:
+            if decision_record is not None:
+                decision_record["decision"] = "exit_all"
+                decision_record["rejection_reason"] = "new_core_stop_already_breached"
             close_lot(lot, price, at, reason)
             return
-        retained = lot["quantity"] * core_fraction
+        retained = lot["quantity"] * chosen_fraction
+        other_notional = sum(other["quantity"] * price for other in lots if other is not lot)
+        capacity = equity(price) * leverage * .95
+        if other_notional + retained * price > capacity:
+            if decision_record is not None:
+                decision_record["decision"] = "exit_all"
+                decision_record["rejection_reason"] = "ten_x_capacity_exhausted"
+            close_lot(lot, price, at, reason)
+            return
         close_lot(lot, price, at, f"{reason}_reduce_to_core", lot["quantity"] - retained)
         old_stop = lot["stop"]
         lot["stop"] = new_stop
@@ -104,7 +145,12 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         lot["last_stop_review_ms"] = at
         lot["next_stop_review_ms"] = at + stop_review_cycle_ms
         core_conversions.append({"at_ms": at, "tranche": lot["kind"],
-                                 "entry": lot["entry"], "retained_fraction": core_fraction,
+                                 "entry": lot["entry"], "retained_fraction": chosen_fraction,
+                                 "core_policy": core_policy,
+                                 "trace_regime": latest_event["trace_regime"] if latest_event else None,
+                                 "trace_open_ms": latest_event["open_ms"] if latest_event else None,
+                                 "trace_spot_buy_share": latest_event["spot_taker_buy_share"] if latest_event else None,
+                                 "trace_oi_change_percent": latest_event["oi_change_percent"] if latest_event else None,
                                  "old_stop": old_stop, "new_stop": new_stop,
                                  "retained_quantity": retained})
 
@@ -299,6 +345,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             "trace_zone_quiet_ms": trace_zone_quiet_ms,
             "stop_review_cycle_ms": stop_review_cycle_ms,
             "core_fraction": core_fraction,
+            "core_policy": core_policy,
             "initial_equity": initial_equity,
             "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
             "maximum_intrabar_drawdown_percent": max_dd * 100,
@@ -320,6 +367,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             "cost": sum(f["fee"] for f in fills), "fills": fills,
             "closed_trades": closed, "campaigns": campaigns,
             "stop_reviews": stop_reviews, "core_conversions": core_conversions,
+            "core_decisions": core_decisions,
             "ledger_15m": ledger}
 
 
@@ -347,7 +395,7 @@ def main():
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps([{k: v for k, v in r.items()
-                       if k not in {"fills", "closed_trades", "campaigns", "stop_reviews", "core_conversions", "ledger_15m"}}
+                       if k not in {"fills", "closed_trades", "campaigns", "stop_reviews", "core_conversions", "core_decisions", "ledger_15m"}}
                       for r in results]))
 
 

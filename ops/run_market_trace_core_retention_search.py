@@ -37,7 +37,7 @@ def main():
               "position_permission": False, "order_permission": False}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    hidden = {"fills", "closed_trades", "campaigns", "stop_reviews", "core_conversions", "ledger_15m"}
+    hidden = {"fills", "closed_trades", "campaigns", "stop_reviews", "core_conversions", "core_decisions", "ledger_15m"}
     print(json.dumps([{key: value for key, value in result.items() if key not in hidden}
                       for result in results]))
 
