@@ -21,3 +21,9 @@ def test_web_model_keeps_ten_x_and_four_hour_stops():
     source = PATH.read_text(encoding="utf-8")
     assert '"leverage": 10' in source
     assert '"stop_review_cycle_ms": trace.FOUR_HOURS' in source
+
+
+def test_web_adds_use_small_independent_risk_budgets():
+    source = PATH.read_text(encoding="utf-8")
+    assert '"independent_D_plus_risk_fractions": [.10, .20, .30]' in source
+    assert '"support": "attack structure low"' in source

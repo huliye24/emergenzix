@@ -25,6 +25,7 @@ def web_reclaim_sequences(rows, events):
     active = None
     completed = []
     reclaims = {}
+    recent_rows = []
     for row in rows:
         at = row["open_ms"]
         event = events.get(at)
@@ -36,7 +37,11 @@ def web_reclaim_sequences(rows, events):
                             + abs(event["oi_change_percent"]) / 100)
                 active = {"attack_ms": at, "attack_price": row["open"],
                           "attack_low": row["low"], "attack_pressure": pressure,
+                          "prior_resistance": max(
+                              (prior["high"] for prior in recent_rows[-16:]),
+                              default=row["high"]),
                           "state": "ATTACK", "absorption_ms": None}
+            recent_rows.append(row)
             continue
         active["attack_low"] = min(active["attack_low"], row["low"])
         damage = max(0.0, (active["attack_price"] - active["attack_low"])
@@ -58,6 +63,7 @@ def web_reclaim_sequences(rows, events):
                 completed.append(active)
                 reclaims[at] = active
                 active = None
+                recent_rows.append(row)
                 continue
         if row["close"] < active["attack_low"] * .99 or age > 8 * 3_600_000:
             active.update({"outcome": "BREAK", "end_ms": at,
@@ -65,6 +71,7 @@ def web_reclaim_sequences(rows, events):
                            "resilience": active["attack_pressure"] / max(.001, damage)})
             completed.append(active)
             active = None
+        recent_rows.append(row)
     return reclaims, completed
 
 
@@ -84,7 +91,7 @@ def risk_ledger(lots):
 def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         trend_end_retrace=.03, trace_zone_quiet_ms=3_600_000,
         stop_review_cycle_ms=None, core_fraction=0.0, core_policy="fixed",
-        d_plus_entry_policy="strict"):
+        d_plus_entry_policy="strict", web_risk_fraction=.10):
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
@@ -270,7 +277,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
                 budget = equity(price) * INITIAL_RISK_FRACTION
             else:
                 reserved = 0.0
-                if d_plus_entry_policy == "risk_isolated_grid":
+                if d_plus_entry_policy in {"risk_isolated_grid", "web_reclaim"}:
                     reserved = sum(lot.get("allocated_risk_budget", 0.0) for lot in lots
                                    if lot["tranche"] >= 3 and lot["stage"] < 2)
                 available_profit_budget = max(0.0, locked - open_risk - reserved)
@@ -295,6 +302,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
                     if (current_campaign and pending_entry["pivot_price"]
                             >= current_campaign["start_price"] * 1.15):
                         budget_fraction *= .50
+                elif d_plus_entry_policy == "web_reclaim":
+                    budget_fraction = web_risk_fraction
                 budget = available_profit_budget * budget_fraction
             if (not lots or equity(price) > wallet) and open_lot(
                     budget, price, stop, at, next_tranche):
@@ -419,11 +428,21 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             ladder_entry = not prior_adds or max(prior_adds, key=lambda lot: lot["entry_ms"])["stage"] >= 1
         web_entry = (d_plus_entry_policy == "web_reclaim" and next_tranche >= 3
                      and at in web_reclaims and ctx and ctx["return4h"] > 0)
+        web_sequence = web_reclaims.get(at)
+        if web_entry:
+            support = web_sequence["attack_low"] * (1 - FILL_COST)
+            risk_distance = max(1e-12, row["close"] - support)
+            resistance = web_sequence["prior_resistance"]
+            reward_risk = ((resistance - row["close"]) / risk_distance
+                           if resistance > row["close"] else None)
+            web_entry = reward_risk is None or reward_risk >= 1.0
         if strict_entry or ladder_entry or web_entry:
             signal_event = event
             if web_entry:
                 signal_event = events[web_reclaims[at]["end_ms"]]
-            pending_entry = {"zone_low": min(r["low"] for r in enriched[max(0, i - 3):i + 1])}
+            zone_low = (web_sequence["attack_low"] if web_entry else
+                        min(r["low"] for r in enriched[max(0, i - 3):i + 1]))
+            pending_entry = {"zone_low": zone_low}
             pending_entry.update({"strength_score": signal_event["strength_score"],
                                   "spot_buy_share": signal_event["spot_taker_buy_share"],
                                   "trace_regime": signal_event["trace_regime"],
@@ -451,6 +470,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             "core_fraction": core_fraction,
             "core_policy": core_policy,
             "d_plus_entry_policy": d_plus_entry_policy,
+            "web_risk_fraction": web_risk_fraction,
             "web_sequences": [sequence for sequence in web_sequences
                               if sequence["end_ms"] >= trade_start_ms],
             "initial_equity": initial_equity,

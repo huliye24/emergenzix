@@ -23,8 +23,10 @@ def main():
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] < end]
     common = {"leverage": 10, "trade_start_ms": start,
               "trend_end_retrace": .08, "stop_review_cycle_ms": trace.FOUR_HOURS}
-    results = [roll.run(selected, d_plus_entry_policy=policy, **common)
-               for policy in ("strict", "web_reclaim")]
+    results = [roll.run(selected, d_plus_entry_policy="strict", **common)]
+    results.extend(roll.run(selected, d_plus_entry_policy="web_reclaim",
+                            web_risk_fraction=fraction, **common)
+                   for fraction in (.10, .20, .30))
     results.sort(key=lambda result: result["final_equity"], reverse=True)
     report = {"protocol": "market-trace-web-model-fixed-10x-v1",
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
@@ -33,6 +35,9 @@ def main():
               "fixed_stop_cycle_hours": 4,
               "web_states": ["ATTACK", "ABSORBED", "RECLAIM", "BREAK"],
               "D_plus_permission": "completed ATTACK->ABSORBED->RECLAIM only",
+              "independent_D_plus_risk_fractions": [.10, .20, .30],
+              "support": "attack structure low",
+              "resistance_gate": "known upside must cover independent stop risk; breakout above known resistance is allowed",
               "results": results, "automatic_promotion": False,
               "position_permission": False, "order_permission": False}
     args.output.parent.mkdir(parents=True, exist_ok=True)
