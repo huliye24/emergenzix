@@ -47,6 +47,19 @@ def test_principal_gate_and_structure_trailing_are_optional_replay_controls():
     assert 'seen + trace.FOUR_HOURS' in source
 
 
+def test_web_structure_stop_uses_latest_visible_strong_resistance_only():
+    at = 200_000_000
+    accepts = {
+        at - 2 * MODULE.trace.STEP: {"strength_score": 4, "resistance": 105.0},
+        at - MODULE.trace.STEP: {"strength_score": 2, "resistance": 110.0},
+        at: {"strength_score": 5, "resistance": 120.0},
+    }
+    stop = MODULE.web_structure_stop(accepts, sorted(accepts), at, 100.0)
+    assert stop == 105.0 * (1 + MODULE.COST)
+
+    assert MODULE.web_structure_stop(accepts, sorted(accepts), at, 106.0) is None
+
+
 def test_short_replay_has_optional_cross_capacity_guard():
     source = PATH.read_text(encoding="utf-8")
     assert "cross_capacity_guard=False" in source

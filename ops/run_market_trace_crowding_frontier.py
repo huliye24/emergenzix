@@ -41,6 +41,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--principal-floor", type=float)
     parser.add_argument("--structure-trailing", action="store_true")
+    parser.add_argument("--initial-stop-mode", choices=("legacy-atr", "web-structure"),
+                        default="legacy-atr")
     args = parser.parse_args()
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     datasets = {}
@@ -64,7 +66,8 @@ def main():
                         crowding_freeze_bars=freeze_bars,
                         crowding_reentry_confirmation=confirmation,
                         principal_floor=args.principal_floor,
-                        structure_trailing=args.structure_trailing)
+                        structure_trailing=args.structure_trailing,
+                        initial_stop_mode=args.initial_stop_mode)
                     results[name] = compact(result)
                 feasible = all(item["minimum_available_balance_raw"] >= 0
                                for item in results.values())
@@ -86,6 +89,7 @@ def main():
               "dataset_sha256": hashes, "scenario_count": len(scenarios),
               "principal_floor": args.principal_floor,
               "structure_trailing": args.structure_trailing,
+              "initial_stop_mode": args.initial_stop_mode,
               "feasible_scenario_count": len(feasible), "winner": winner,
               "scenarios": scenarios}
     args.output.parent.mkdir(parents=True, exist_ok=True)

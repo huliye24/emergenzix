@@ -108,6 +108,17 @@ def crowded_short_tail_bars(rows):
     return crowded
 
 
+def web_structure_stop(accepts, accepted_times, at, price):
+    """Return the latest causal strong resistance stop without ATR fallback."""
+    candidates = [seen for seen in accepted_times
+                  if at - 86_400_000 <= seen + trace.STEP <= at
+                  and accepts[seen]["strength_score"] >= 3
+                  and accepts[seen]["resistance"] * (1 + COST) > price]
+    if not candidates:
+        return None
+    return accepts[max(candidates)]["resistance"] * (1 + COST)
+
+
 def detect_actions(rows, start_ms, end_ms):
     state, last_start, actions = "WAIT_FOR_RESET", -1000, []
     for index in range(100, len(rows) - 2):
@@ -149,7 +160,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
            cross_capacity_guard=False, squeeze_reset=False, crowding_game=False,
            crowding_exit_fraction=1.0, crowding_freeze_bars=16,
            crowding_reentry_confirmation=True, principal_floor=None,
-           structure_trailing=False):
+           structure_trailing=False, initial_stop_mode="legacy-atr"):
     enriched = trace.enrich(rows)
     trace_events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = web.downward_web(enriched, trace_events)
@@ -254,7 +265,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             if action["kind"] == "EXIT":
                 for position in positions.copy():
                     close(position, price, at, "TRACE_EXIT")
-            elif atr[index] is not None:
+            elif initial_stop_mode == "web-structure" or atr[index] is not None:
                 if (squeeze_reset or crowding_game) and index < frozen_until:
                     frozen_entries += 1
                     continue
@@ -270,7 +281,15 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                         continue
                     reset_price = None
                 current_equity = equity(price)
-                stop = max(item["high"] for item in rows[index - 24:index]) + atr[index]
+                if initial_stop_mode == "web-structure":
+                    stop = web_structure_stop(accepts, accepted_times, at, price)
+                    if stop is None:
+                        rejected += 1
+                        continue
+                elif initial_stop_mode == "legacy-atr":
+                    stop = max(item["high"] for item in rows[index - 24:index]) + atr[index]
+                else:
+                    raise ValueError("unknown initial stop mode")
                 distance = max(0.0, (stop - price) / price)
                 leverage = next((level for level in (20, 10, 5)
                                  if 1 / level >= distance + .01), 5)
@@ -380,6 +399,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "crowding_reentry_confirmation": crowding_reentry_confirmation,
             "principal_floor": principal_floor,
             "structure_trailing": structure_trailing,
+            "initial_stop_mode": initial_stop_mode,
             "initial_equity": 1000.0, "final_equity": cash,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,

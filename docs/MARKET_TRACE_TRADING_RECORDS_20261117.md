@@ -109,6 +109,7 @@ MTBT-083 的相同成交序列已完成[币安全仓净仓＋策略虚拟分仓�
 | `outputs/market-trace-crowding-frontier-20260506-0606-v4.md` | MTBT-092滚仓保留、拥挤冻结与双OI口径容量约束前沿 |
 | `outputs/market-trace-principal-profit-ledger-20260506-0606-v5.md` | MTBT-093峰值回撤、浮盈回吐、止损后权益与本金侵蚀双层账本 |
 | `outputs/market-trace-principal-floor-trailing-20260506-0606-v6.md` | MTBT-094绝对本金底线、强结构移动止损及永久停机风险消融 |
+| `outputs/market-trace-pure-web-stop-20260506-0606-v7.md` | MTBT-095纯蛛网结构止损、无ATR回退与本金底线消融 |
 
 ## 6. 当日提交链
 
