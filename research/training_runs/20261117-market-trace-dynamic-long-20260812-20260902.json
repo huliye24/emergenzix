@@ -1,0 +1,3458 @@
+{
+  "automatic_promotion": false,
+  "end_exclusive": "2026-09-03T00:00:00+08:00",
+  "limitations": [
+    "Funding and liquidation tiers are omitted.",
+    "Rules are not out-of-sample for this interval.",
+    "Intrabar event ordering is unknown."
+  ],
+  "mode": "PAPER_RESEARCH",
+  "order_permission": false,
+  "position_permission": false,
+  "protocol": "market-trace-dynamic-long-backtest-v1",
+  "results": [
+    {
+      "closed_lot_fragments": 81,
+      "closed_trades": [
+        {
+          "entry": 1889.71,
+          "entry_ms": 1786509000000,
+          "exit": 1882.05,
+          "exit_ms": 1786890600000,
+          "net_pnl": -3.426162252385709,
+          "quantity": 0.25726496979837926,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1888.15,
+          "entry_ms": 1786897800000,
+          "exit": 1874.194485,
+          "exit_ms": 1786915800000,
+          "net_pnl": -13.99581618078006,
+          "quantity": 0.7141075322176262,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 1921.52,
+          "exit_ms": 1787130000000,
+          "net_pnl": -0.6584238186173156,
+          "quantity": 0.0765715490253961,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 1921.11,
+          "exit_ms": 1787131800000,
+          "net_pnl": -0.12105547535569924,
+          "quantity": 0.01343837944755818,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 1918.49,
+          "exit_ms": 1787132700000,
+          "net_pnl": -0.5548466974002828,
+          "quantity": 0.04773178657396579,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 1918.37,
+          "exit_ms": 1787135400000,
+          "net_pnl": -0.06564663328506702,
+          "quantity": 0.005589763803130336,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2089.66,
+          "exit_ms": 1787156100000,
+          "net_pnl": 0.5354149248159175,
+          "quantity": 0.007459326797329215,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2089.01,
+          "exit_ms": 1787157900000,
+          "net_pnl": 5.698903204928251,
+          "quantity": 0.08012079486869872,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2089.01,
+          "exit_ms": 1787157900000,
+          "net_pnl": 11.804596702431258,
+          "quantity": 0.0809861583541791,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2089.55,
+          "exit_ms": 1787158800000,
+          "net_pnl": 0.2421980612669132,
+          "quantity": 0.0016554907247820533,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2079.43,
+          "exit_ms": 1787159700000,
+          "net_pnl": 17.349593887651213,
+          "quantity": 0.127387854121936,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2078.41,
+          "exit_ms": 1787160600000,
+          "net_pnl": 0.7682241380205042,
+          "quantity": 0.00568311607566685,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2078.41,
+          "exit_ms": 1787160600000,
+          "net_pnl": 1.7102900827115262,
+          "quantity": 0.011551654103468291,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2246.33,
+          "exit_ms": 1787181300000,
+          "net_pnl": 10.53580367732486,
+          "quantity": 0.03337029920034854,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2259.5,
+          "exit_ms": 1787184900000,
+          "net_pnl": 22.05497547839744,
+          "quantity": 0.06706203710064976,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2259.5,
+          "exit_ms": 1787184900000,
+          "net_pnl": 13.658766365770342,
+          "quantity": 0.04077202249860816,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2257.44,
+          "exit_ms": 1787188500000,
+          "net_pnl": 4.797552753586894,
+          "quantity": 0.014409380563044803,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2254.67,
+          "exit_ms": 1787189400000,
+          "net_pnl": 4.627779017921354,
+          "quantity": 0.014015900138064882,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2251.88,
+          "exit_ms": 1787194800000,
+          "net_pnl": 4.5156587425546135,
+          "quantity": 0.013792700005651012,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2228.63,
+          "exit_ms": 1787195700000,
+          "net_pnl": 32.8357406256314,
+          "quantity": 0.10794849079720469,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2313.78,
+          "entry_ms": 1787239800000,
+          "exit": 2398.71,
+          "exit_ms": 1787303700000,
+          "net_pnl": 0.8907119192720856,
+          "quantity": 0.011439730901778791,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2313.78,
+          "entry_ms": 1787239800000,
+          "exit": 2389.47,
+          "exit_ms": 1787304600000,
+          "net_pnl": 1.3792927424751784,
+          "quantity": 0.020096018510568553,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2389.47,
+          "exit_ms": 1787304600000,
+          "net_pnl": 1.6923455742768327,
+          "quantity": 0.0036411876976586016,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2386.34,
+          "exit_ms": 1787310900000,
+          "net_pnl": 3.7019812076389216,
+          "quantity": 0.008018966723683688,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2385.79,
+          "exit_ms": 1787311800000,
+          "net_pnl": 0.6923057120114471,
+          "quantity": 0.001501409133413983,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2374.09,
+          "exit_ms": 1787312700000,
+          "net_pnl": 12.067291472459639,
+          "quantity": 0.026850720171254006,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2370.48,
+          "exit_ms": 1787313600000,
+          "net_pnl": 3.71181792409131,
+          "quantity": 0.008325879150578499,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2379.01,
+          "exit_ms": 1787314500000,
+          "net_pnl": 2.316970154141526,
+          "quantity": 0.005099705151238525,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2375.19,
+          "exit_ms": 1787315400000,
+          "net_pnl": 3.245401668447676,
+          "quantity": 0.007203681534507403,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2541.62,
+          "entry_ms": 1787350500000,
+          "exit": 2445.19,
+          "exit_ms": 1787375700000,
+          "net_pnl": -5.716602826567386,
+          "quantity": 0.05501483012586775,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2445.19,
+          "exit_ms": 1787375700000,
+          "net_pnl": 14.315407820812052,
+          "quantity": 0.027507684053709017,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2445.19,
+          "exit_ms": 1787375700000,
+          "net_pnl": 6.8813011374981246,
+          "quantity": 0.012944469719215253,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2438.41,
+          "exit_ms": 1787376600000,
+          "net_pnl": 6.675985150957164,
+          "quantity": 0.01272023763529259,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2433.24,
+          "exit_ms": 1787377500000,
+          "net_pnl": 4.038199999814351,
+          "quantity": 0.007770707365506314,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2428.09,
+          "exit_ms": 1787379300000,
+          "net_pnl": 3.7759039077147847,
+          "quantity": 0.007338588430933585,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2400.93,
+          "exit_ms": 1787393700000,
+          "net_pnl": 10.628331735280595,
+          "quantity": 0.021805820602438384,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2378.67,
+          "exit_ms": 1787461200000,
+          "net_pnl": 6.024779831254777,
+          "quantity": 0.012951463163612,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2366.49,
+          "exit_ms": 1787462100000,
+          "net_pnl": 7.641351718820148,
+          "quantity": 0.016867593485470914,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2461.38,
+          "exit_ms": 1787521500000,
+          "net_pnl": -0.053829865225879514,
+          "quantity": 0.004415418258032399,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2460.34,
+          "exit_ms": 1787524200000,
+          "net_pnl": -0.030249520794407462,
+          "quantity": 0.0022864719439331695,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2459.12,
+          "exit_ms": 1787525100000,
+          "net_pnl": -0.03754046591963088,
+          "quantity": 0.002598324739470376,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2455.04,
+          "exit_ms": 1787526000000,
+          "net_pnl": -0.15653083040693033,
+          "quantity": 0.008451153606686348,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2448.69,
+          "exit_ms": 1787526900000,
+          "net_pnl": -0.31998736708682596,
+          "quantity": 0.012870382174413386,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2445.68,
+          "exit_ms": 1787532300000,
+          "net_pnl": -0.20586372611280682,
+          "quantity": 0.007387156502643618,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2444.61,
+          "exit_ms": 1787535000000,
+          "net_pnl": -0.06176529187537031,
+          "quantity": 0.0021345347313535263,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2439.31,
+          "exit_ms": 1787535900000,
+          "net_pnl": -0.3270118300579655,
+          "quantity": 0.009553861893783497,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2429.4,
+          "exit_ms": 1787536800000,
+          "net_pnl": -0.7617504894509535,
+          "quantity": 0.017264104927863802,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": -1.9349137819466224,
+          "quantity": 0.045244831791549284,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": 77.09170650974241,
+          "quantity": 0.14905782998634604,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 2520.0,
+          "entry_ms": 1787818500000,
+          "exit": 2428.6715200000003,
+          "exit_ms": 1787933700000,
+          "net_pnl": -13.726594214232222,
+          "quantity": 0.13900139220497892,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2455.25,
+          "exit_ms": 1788046200000,
+          "net_pnl": -0.07001969811644132,
+          "quantity": 0.009015779370803594,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2460.83,
+          "exit_ms": 1788050700000,
+          "net_pnl": -0.061589841624344194,
+          "quantity": 0.006698038991446581,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2458.94,
+          "exit_ms": 1788051600000,
+          "net_pnl": -0.05869314880705295,
+          "quantity": 0.005296082769935846,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2456.39,
+          "exit_ms": 1788052500000,
+          "net_pnl": -0.09264213170867416,
+          "quantity": 0.006797653873445343,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2454.18,
+          "exit_ms": 1788053400000,
+          "net_pnl": -0.0911356606811743,
+          "quantity": 0.005755247046059583,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2529.15,
+          "entry_ms": 1788108300000,
+          "exit": 2529.27,
+          "exit_ms": 1788109200000,
+          "net_pnl": -0.06276775149530195,
+          "quantity": 0.008405310854354196,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2529.15,
+          "entry_ms": 1788108300000,
+          "exit": 2521.09,
+          "exit_ms": 1788110100000,
+          "net_pnl": -1.153037238528748,
+          "quantity": 0.07374548705810112,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2529.15,
+          "entry_ms": 1788108300000,
+          "exit": 2498.08,
+          "exit_ms": 1788111000000,
+          "net_pnl": -1.6090710117340854,
+          "quantity": 0.04167406882014829,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2510.7,
+          "entry_ms": 1788106500000,
+          "exit": 2498.08,
+          "exit_ms": 1788111000000,
+          "net_pnl": -2.7174744329058282,
+          "quantity": 0.1349749906699165,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2510.7,
+          "entry_ms": 1788106500000,
+          "exit": 2499.69,
+          "exit_ms": 1788113700000,
+          "net_pnl": -0.13515775304467306,
+          "quantity": 0.007295734685013984,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2510.7,
+          "entry_ms": 1788106500000,
+          "exit": 2499.36,
+          "exit_ms": 1788119100000,
+          "net_pnl": -0.032687691277974086,
+          "quantity": 0.00173362690276072,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2510.7,
+          "entry_ms": 1788106500000,
+          "exit": 2488.46,
+          "exit_ms": 1788122700000,
+          "net_pnl": -1.0933647127878938,
+          "quantity": 0.03676567039450568,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2488.46,
+          "exit_ms": 1788122700000,
+          "net_pnl": 0.07449942950661935,
+          "quantity": 0.004050345886237074,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2488.46,
+          "exit_ms": 1788122700000,
+          "net_pnl": 0.2264134835473989,
+          "quantity": 0.008916080755325038,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2474.24,
+          "exit_ms": 1788124500000,
+          "net_pnl": 0.4277792947777955,
+          "quantity": 0.03821107547569039,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2474.57,
+          "exit_ms": 1788128100000,
+          "net_pnl": 0.024228684980903917,
+          "quantity": 0.002102332212627673,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2467.4,
+          "exit_ms": 1788129000000,
+          "net_pnl": 0.05295774052835247,
+          "quantity": 0.012131176352440478,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2464.72,
+          "exit_ms": 1788131700000,
+          "net_pnl": 0.0079812801331018,
+          "quantity": 0.004724202405584775,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2426.74,
+          "exit_ms": 1788132600000,
+          "net_pnl": -1.8781086182207933,
+          "quantity": 0.051833364493763925,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2418.7264600000003,
+          "exit_ms": 1788132600000,
+          "net_pnl": -0.8661095828636493,
+          "quantity": 0.019579688777349058,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2467.57,
+          "exit_ms": 1788188400000,
+          "net_pnl": -0.0012377687698765338,
+          "quantity": 0.0002403744891090857,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2459.49,
+          "exit_ms": 1788189300000,
+          "net_pnl": -0.01729140342772996,
+          "quantity": 0.0013082486308749201,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2463.74,
+          "exit_ms": 1788197400000,
+          "net_pnl": -0.0006345896462301799,
+          "quantity": 7.071747720033486e-05,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2464.41,
+          "exit_ms": 1788218100000,
+          "net_pnl": -0.002475344099522929,
+          "quantity": 0.0002980692134321826,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2461.13,
+          "exit_ms": 1788226200000,
+          "net_pnl": -0.0055674191508220915,
+          "quantity": 0.0004807923495972093,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2457.94,
+          "exit_ms": 1788228900000,
+          "net_pnl": -0.005590544128364975,
+          "quantity": 0.0003786377093473052,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2448.1,
+          "exit_ms": 1788251400000,
+          "net_pnl": -0.03257908023904511,
+          "quantity": 0.001324884424728327,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2448.18,
+          "exit_ms": 1788253200000,
+          "net_pnl": -0.0015379610959295978,
+          "quantity": 6.27476707063199e-05,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2444.72,
+          "exit_ms": 1788254100000,
+          "net_pnl": -0.007917121292047403,
+          "quantity": 0.0002831076097118083,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2446.22,
+          "exit_ms": 1788266700000,
+          "net_pnl": -0.0017707811172732331,
+          "quantity": 6.690446128727132e-05,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2446.22,
+          "exit_ms": 1788266700000,
+          "net_pnl": -0.14633034958145524,
+          "quantity": 0.005528720129905654,
+          "reason": "opposite_market_trace"
+        }
+      ],
+      "drawdown_target": 0.05,
+      "fills": [
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786509000000,
+          "fee": 0.7292342791165429,
+          "notional": 486.1561860776953,
+          "price": 1889.71,
+          "quantity": 0.25726496979837926,
+          "reason": "initial_market_trace_long",
+          "stop": 1850.83957
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1786890600000,
+          "fee": 0.7262783046135596,
+          "price": 1882.05,
+          "quantity": 0.25726496979837926,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786897800000,
+          "fee": 2.0225132054350667,
+          "notional": 1348.342136956711,
+          "price": 1888.15,
+          "quantity": 0.7141075322176262,
+          "reason": "initial_market_trace_long",
+          "stop": 1874.194485
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1786915800000,
+          "fee": 2.0075645978688526,
+          "price": 1874.194485,
+          "quantity": 0.7141075322176262,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786950000000,
+          "fee": 0.6907086511711406,
+          "notional": 460.4724341140937,
+          "price": 1907.06,
+          "quantity": 0.24145671038881508,
+          "reason": "initial_market_trace_long",
+          "stop": 1866.3662450000002
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787063400000,
+          "fee": 0.8030316776247903,
+          "notional": 535.3544517498602,
+          "price": 1918.23,
+          "quantity": 0.2790877276186173,
+          "reason": "profitable_same_direction_add",
+          "stop": 1882.95133
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787129100000,
+          "fee": 0.7369744848898946,
+          "notional": 491.31632325992973,
+          "price": 1924.35,
+          "quantity": 0.255315469254517,
+          "reason": "profitable_same_direction_add",
+          "stop": 1890.9593
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787130000000,
+          "fee": 0.2207006443249187,
+          "price": 1921.52,
+          "quantity": 0.0765715490253961,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787131800000,
+          "fee": 0.03872490771074774,
+          "price": 1921.11,
+          "quantity": 0.01343837944755818,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787132700000,
+          "fee": 0.13735943283643143,
+          "price": 1918.49,
+          "quantity": 0.04773178657396579,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787135400000,
+          "fee": 0.016084852780516714,
+          "price": 1918.37,
+          "quantity": 0.005589763803130336,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787144400000,
+          "fee": 0.6268209647831289,
+          "notional": 417.8806431887526,
+          "price": 1937.21,
+          "quantity": 0.21571261927656402,
+          "reason": "profitable_same_direction_add",
+          "stop": 1891.159
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787152500000,
+          "fee": 0.26428133723879754,
+          "notional": 176.18755815919837,
+          "price": 2011.73,
+          "quantity": 0.08758012166602794,
+          "reason": "profitable_same_direction_add",
+          "stop": 1891.159
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787156100000,
+          "fee": 0.02338118525296045,
+          "price": 2089.66,
+          "quantity": 0.007459326797329215,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787157900000,
+          "fee": 0.2510597125329905,
+          "price": 2089.01,
+          "quantity": 0.08012079486869872,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787157900000,
+          "fee": 0.2537713419951956,
+          "price": 2089.01,
+          "quantity": 0.0809861583541791,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787158800000,
+          "fee": 0.00518884596595251,
+          "price": 2089.55,
+          "quantity": 0.0016554907247820533,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787159700000,
+          "fee": 0.3973411882451661,
+          "price": 2079.43,
+          "quantity": 0.127387854121936,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787160600000,
+          "fee": 0.017717767924240103,
+          "price": 2078.41,
+          "quantity": 0.00568311607566685,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787160600000,
+          "fee": 0.0360136101077843,
+          "price": 2078.41,
+          "quantity": 0.011551654103468291,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787181300000,
+          "fee": 0.11244105630407841,
+          "price": 2246.33,
+          "quantity": 0.03337029920034854,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787184900000,
+          "fee": 0.2272900092433772,
+          "price": 2259.5,
+          "quantity": 0.06706203710064976,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787184900000,
+          "fee": 0.13818657725340772,
+          "price": 2259.5,
+          "quantity": 0.04077202249860816,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787188500000,
+          "fee": 0.04879246808735979,
+          "price": 2257.44,
+          "quantity": 0.014409380563044803,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787189400000,
+          "fee": 0.04740184434643612,
+          "price": 2254.67,
+          "quantity": 0.014015900138064882,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787194800000,
+          "fee": 0.04658925793308811,
+          "price": 2251.88,
+          "quantity": 0.013792700005651012,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787195700000,
+          "fee": 0.36086586756806144,
+          "price": 2228.63,
+          "quantity": 0.10794849079720469,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787239800000,
+          "fee": 0.10945017941295157,
+          "notional": 72.96678627530105,
+          "price": 2313.78,
+          "quantity": 0.031535749412347346,
+          "reason": "profitable_same_direction_add",
+          "stop": 1919.166925
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787303700000,
+          "fee": 0.04116089536710871,
+          "price": 2398.71,
+          "quantity": 0.011439730901778791,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787304600000,
+          "fee": 0.07202825002567236,
+          "price": 2389.47,
+          "quantity": 0.020096018510568553,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787304600000,
+          "fee": 0.013050763151886446,
+          "price": 2389.47,
+          "quantity": 0.0036411876976586016,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787310900000,
+          "fee": 0.028703971577093,
+          "price": 2386.34,
+          "quantity": 0.008018966723683688,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787311800000,
+          "fee": 0.005373070344611619,
+          "price": 2385.79,
+          "quantity": 0.001501409133413983,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787312700000,
+          "fee": 0.09561903937705864,
+          "price": 2374.09,
+          "quantity": 0.026850720171254006,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787313600000,
+          "fee": 0.02960449501329498,
+          "price": 2370.48,
+          "quantity": 0.008325879150578499,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787314500000,
+          "fee": 0.01819837432777195,
+          "price": 2379.01,
+          "quantity": 0.005099705151238525,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787315400000,
+          "fee": 0.025665168515919958,
+          "price": 2375.19,
+          "quantity": 0.007203681534507403,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787350500000,
+          "fee": 0.20974018881676199,
+          "notional": 139.82679254450798,
+          "price": 2541.62,
+          "quantity": 0.05501483012586775,
+          "reason": "profitable_same_direction_add",
+          "stop": 2303.209995
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787375700000,
+          "fee": 0.20178256871320585,
+          "price": 2445.19,
+          "quantity": 0.05501483012586775,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787375700000,
+          "fee": 0.10089227095693312,
+          "price": 2445.19,
+          "quantity": 0.027507684053709017,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787375700000,
+          "fee": 0.04747753186909192,
+          "price": 2445.19,
+          "quantity": 0.012944469719215253,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787376600000,
+          "fee": 0.04652573197841071,
+          "price": 2438.41,
+          "quantity": 0.01272023763529259,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787377500000,
+          "fee": 0.028361993985066874,
+          "price": 2433.24,
+          "quantity": 0.007770707365506314,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787379300000,
+          "fee": 0.02672812977489829,
+          "price": 2428.09,
+          "quantity": 0.007338588430933585,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787393700000,
+          "fee": 0.07853137328851859,
+          "price": 2400.93,
+          "quantity": 0.021805820602438384,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787461200000,
+          "fee": 0.04621088532508344,
+          "price": 2378.67,
+          "quantity": 0.012951463163612,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787462100000,
+          "fee": 0.05987548696114808,
+          "price": 2366.49,
+          "quantity": 0.016867593485470914,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787519700000,
+          "fee": 0.4150811795523829,
+          "notional": 276.72078636825523,
+          "price": 2466.18,
+          "quantity": 0.1122062405697294,
+          "reason": "profitable_same_direction_add",
+          "stop": 2352.1764350000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787521500000,
+          "fee": 0.01630203328793368,
+          "price": 2461.38,
+          "quantity": 0.004415418258032399,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787524200000,
+          "fee": 0.008438247573804802,
+          "price": 2460.34,
+          "quantity": 0.0022864719439331695,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787525100000,
+          "fee": 0.009584388499989587,
+          "price": 2459.12,
+          "quantity": 0.002598324739470376,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787526000000,
+          "fee": 0.03112188022583888,
+          "price": 2455.04,
+          "quantity": 0.008451153606686348,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787526900000,
+          "fee": 0.047273364189996475,
+          "price": 2448.69,
+          "quantity": 0.012870382174413386,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787532300000,
+          "fee": 0.027099931373078163,
+          "price": 2445.68,
+          "quantity": 0.007387156502643618,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787535000000,
+          "fee": 0.007827157424421216,
+          "price": 2444.61,
+          "quantity": 0.0021345347313535263,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787535900000,
+          "fee": 0.03495724628418753,
+          "price": 2439.31,
+          "quantity": 0.009553861893783497,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787536800000,
+          "fee": 0.06291212476762849,
+          "price": 2429.4,
+          "quantity": 0.017264104927863802,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 0.1649689909884395,
+          "price": 2430.76,
+          "quantity": 0.045244831791549284,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 0.5434857162264158,
+          "price": 2430.76,
+          "quantity": 0.14905782998634604,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787818500000,
+          "fee": 0.5254252625348202,
+          "notional": 350.28350835654686,
+          "price": 2520.0,
+          "quantity": 0.13900139220497892,
+          "reason": "initial_market_trace_long",
+          "stop": 2428.6715200000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787933700000,
+          "fee": 0.5063830837328736,
+          "price": 2428.6715200000003,
+          "quantity": 0.13900139220497892,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788045300000,
+          "fee": 0.539679550531349,
+          "notional": 359.7863670208993,
+          "price": 2455.65,
+          "quantity": 0.14651369984358492,
+          "reason": "initial_market_trace_long",
+          "stop": 2418.7264600000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788046200000,
+          "fee": 0.03320398845024829,
+          "price": 2455.25,
+          "quantity": 0.009015779370803594,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788049800000,
+          "fee": 0.10563753559221493,
+          "notional": 70.42502372814329,
+          "price": 2462.64,
+          "quantity": 0.028597368567124425,
+          "reason": "profitable_same_direction_add",
+          "stop": 2426.804325
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788050700000,
+          "fee": 0.024724102936982236,
+          "price": 2460.83,
+          "quantity": 0.006698038991446581,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788051600000,
+          "fee": 0.019534124649459073,
+          "price": 2458.94,
+          "quantity": 0.005296082769935846,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788052500000,
+          "fee": 0.02504653349728861,
+          "price": 2456.39,
+          "quantity": 0.006797653873445343,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788053400000,
+          "fee": 0.02118661829324776,
+          "price": 2454.18,
+          "quantity": 0.005755247046059583,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788106500000,
+          "fee": 0.6807889438093061,
+          "notional": 453.8592958728707,
+          "price": 2510.7,
+          "quantity": 0.18077002265219688,
+          "reason": "profitable_same_direction_add",
+          "stop": 2440.85322
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788108300000,
+          "fee": 0.46975749254514665,
+          "notional": 313.17166169676443,
+          "price": 2529.15,
+          "quantity": 0.12382486673260361,
+          "reason": "profitable_same_direction_add",
+          "stop": 2440.85322
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788109200000,
+          "fee": 0.03188895087688866,
+          "price": 2529.27,
+          "quantity": 0.008405310854354196,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788110100000,
+          "fee": 0.2788785149509623,
+          "price": 2521.09,
+          "quantity": 0.07374548705810112,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788111000000,
+          "fee": 0.15615773675735406,
+          "price": 2498.08,
+          "quantity": 0.04167406882014829,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788111000000,
+          "fee": 0.5057674870390575,
+          "price": 2498.08,
+          "quantity": 0.1349749906699165,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788113700000,
+          "fee": 0.02735561255217391,
+          "price": 2499.69,
+          "quantity": 0.007295734685013984,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788119100000,
+          "fee": 0.00649943660352605,
+          "price": 2499.36,
+          "quantity": 0.00173362690276072,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788122700000,
+          "fee": 0.13723485022486742,
+          "price": 2488.46,
+          "quantity": 0.03676567039450568,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788122700000,
+          "fee": 0.015118685586098263,
+          "price": 2488.46,
+          "quantity": 0.004050345886237074,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788122700000,
+          "fee": 0.03328096547459422,
+          "price": 2488.46,
+          "quantity": 0.008916080755325038,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788124500000,
+          "fee": 0.14181505707745826,
+          "price": 2474.24,
+          "quantity": 0.03821107547569039,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788128100000,
+          "fee": 0.007803552335103092,
+          "price": 2474.57,
+          "quantity": 0.002102332212627673,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788129000000,
+          "fee": 0.04489869679801745,
+          "price": 2467.4,
+          "quantity": 0.012131176352440478,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788131700000,
+          "fee": 0.01746575422963936,
+          "price": 2464.72,
+          "quantity": 0.004724202405584775,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788132600000,
+          "fee": 0.188679148427395,
+          "price": 2426.74,
+          "quantity": 0.051833364493763925,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788132600000,
+          "fee": 0.07103686698650884,
+          "price": 2418.7264600000003,
+          "quantity": 0.019579688777349058,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788187500000,
+          "fee": 0.03713956814141643,
+          "notional": 24.75971209427762,
+          "price": 2465.32,
+          "quantity": 0.010043204165900418,
+          "reason": "initial_market_trace_long",
+          "stop": 2383.6990800000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788188400000,
+          "fee": 0.00088971131713636,
+          "price": 2467.57,
+          "quantity": 0.0002403744891090857,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788189300000,
+          "fee": 0.004826436637725836,
+          "price": 2459.49,
+          "quantity": 0.0013082486308749201,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788197400000,
+          "fee": 0.0002613442159163295,
+          "price": 2463.74,
+          "quantity": 7.071747720033486e-05,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788218100000,
+          "fee": 0.0011018471254116075,
+          "price": 2464.41,
+          "quantity": 0.0002980692134321826,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788226200000,
+          "fee": 0.0017749387130462698,
+          "price": 2461.13,
+          "quantity": 0.0004807923495972093,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788228900000,
+          "fee": 0.0013960031569696732,
+          "price": 2457.94,
+          "quantity": 0.0003786377093473052,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788251400000,
+          "fee": 0.004865174340266126,
+          "price": 2448.1,
+          "quantity": 0.001324884424728327,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788253200000,
+          "fee": 0.00023042638870469736,
+          "price": 2448.18,
+          "quantity": 6.27476707063199e-05,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788254100000,
+          "fee": 0.0010381782534219777,
+          "price": 2444.72,
+          "quantity": 0.0002831076097118083,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788266700000,
+          "fee": 0.00024549454693522326,
+          "price": 2446.22,
+          "quantity": 6.690446128727132e-05,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788266700000,
+          "fee": 0.02028669863426671,
+          "price": 2446.22,
+          "quantity": 0.005528720129905654,
+          "reason": "opposite_market_trace"
+        }
+      ],
+      "final_equity": 1246.4210608593503,
+      "initial_equity": 1000.0,
+      "long_entries": 16,
+      "margin_at_10x": 195.3208511829919,
+      "margin_at_20x": 97.66042559149595,
+      "margin_at_5x": 390.6417023659838,
+      "maximum_intrabar_drawdown_percent": 4.971997415019769,
+      "maximum_open_notional": 1953.208511829919,
+      "net_return_percent": 24.642106085935023,
+      "profitable_additions": 10,
+      "total_fees_and_slippage": 18.32965507629489,
+      "winning_fragment_fraction": 0.4691358024691358
+    },
+    {
+      "closed_lot_fragments": 55,
+      "closed_trades": [
+        {
+          "entry": 1889.71,
+          "entry_ms": 1786509000000,
+          "exit": 1882.05,
+          "exit_ms": 1786890600000,
+          "net_pnl": -3.426162252385709,
+          "quantity": 0.25726496979837926,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1888.15,
+          "entry_ms": 1786897800000,
+          "exit": 1874.194485,
+          "exit_ms": 1786915800000,
+          "net_pnl": -13.99581618078006,
+          "quantity": 0.7141075322176262,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2257.44,
+          "exit_ms": 1787188500000,
+          "net_pnl": 0.3360648031775615,
+          "quantity": 0.0014043294322618346,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2254.67,
+          "exit_ms": 1787189400000,
+          "net_pnl": 7.699052042879061,
+          "quantity": 0.03254857116534452,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2251.88,
+          "exit_ms": 1787194800000,
+          "net_pnl": 7.758604875287093,
+          "quantity": 0.03319124146928322,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2228.63,
+          "exit_ms": 1787195700000,
+          "net_pnl": 4.598785822356736,
+          "quantity": 0.021842868896674923,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2228.63,
+          "exit_ms": 1787195700000,
+          "net_pnl": 61.715119868359785,
+          "quantity": 0.2164142494466124,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2228.63,
+          "exit_ms": 1787195700000,
+          "net_pnl": 6.5173897058507215,
+          "quantity": 0.021866727450042506,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2313.78,
+          "entry_ms": 1787239800000,
+          "exit": 2398.71,
+          "exit_ms": 1787303700000,
+          "net_pnl": 1.5187752073255512,
+          "quantity": 0.019506171744391183,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2313.78,
+          "entry_ms": 1787239800000,
+          "exit": 2389.47,
+          "exit_ms": 1787304600000,
+          "net_pnl": 1.068577159309462,
+          "quantity": 0.015568954807170063,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2389.47,
+          "exit_ms": 1787304600000,
+          "net_pnl": 17.987436613296506,
+          "quantity": 0.039218282443350475,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2386.34,
+          "exit_ms": 1787310900000,
+          "net_pnl": 8.458827627884242,
+          "quantity": 0.018569445908041823,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2385.79,
+          "exit_ms": 1787311800000,
+          "net_pnl": 1.5822394929865178,
+          "quantity": 0.003477642119438129,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2374.09,
+          "exit_ms": 1787312700000,
+          "net_pnl": 27.57077894887002,
+          "quantity": 0.06219547792968859,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2370.48,
+          "exit_ms": 1787313600000,
+          "net_pnl": 8.479639114716178,
+          "quantity": 0.019285593056181823,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2379.01,
+          "exit_ms": 1787314500000,
+          "net_pnl": 5.294495987178864,
+          "quantity": 0.011812667104752391,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2375.19,
+          "exit_ms": 1787315400000,
+          "net_pnl": 7.415191218580079,
+          "quantity": 0.016686198395785643,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2541.62,
+          "entry_ms": 1787350500000,
+          "exit": 2445.19,
+          "exit_ms": 1787375700000,
+          "net_pnl": -6.708726952070867,
+          "quantity": 0.06456272804431093,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2445.19,
+          "exit_ms": 1787375700000,
+          "net_pnl": 19.538605617443324,
+          "quantity": 0.037991734939082825,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2438.41,
+          "exit_ms": 1787376600000,
+          "net_pnl": 14.759298729595967,
+          "quantity": 0.029081453197533507,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2433.24,
+          "exit_ms": 1787377500000,
+          "net_pnl": 10.011604233787484,
+          "quantity": 0.01992939621582595,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2428.09,
+          "exit_ms": 1787379300000,
+          "net_pnl": 7.690273820735464,
+          "quantity": 0.01546681099577387,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2428.09,
+          "exit_ms": 1787379300000,
+          "net_pnl": 1.7316669615131797,
+          "quantity": 0.0034403488149795276,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2400.93,
+          "exit_ms": 1787393700000,
+          "net_pnl": 26.757698126871183,
+          "quantity": 0.0561875337671216,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2378.67,
+          "exit_ms": 1787461200000,
+          "net_pnl": 15.150871790383816,
+          "quantity": 0.03337235756056556,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2366.49,
+          "exit_ms": 1787462100000,
+          "net_pnl": 19.203450867856397,
+          "quantity": 0.04346315088485577,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": -5.5171915936501135,
+          "quantity": 0.1290106091266321,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": 72.1688435126469,
+          "quantity": 0.14262433659109483,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": 124.87978560943428,
+          "quantity": 0.24145671038881503,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 2520.0,
+          "entry_ms": 1787818500000,
+          "exit": 2428.6715200000003,
+          "exit_ms": 1787933700000,
+          "net_pnl": -15.681183845676856,
+          "quantity": 0.15879440682462304,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2460.83,
+          "exit_ms": 1788050700000,
+          "net_pnl": -0.0612713321428892,
+          "quantity": 0.006663400342122831,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2458.94,
+          "exit_ms": 1788051600000,
+          "net_pnl": -0.2705622760215758,
+          "quantity": 0.024413755904339977,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2456.39,
+          "exit_ms": 1788052500000,
+          "net_pnl": -0.4544058012255551,
+          "quantity": 0.03334220940133779,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2454.18,
+          "exit_ms": 1788053400000,
+          "net_pnl": -0.44831579909583735,
+          "quantity": 0.028311290653551376,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2529.15,
+          "entry_ms": 1788108300000,
+          "exit": 2488.46,
+          "exit_ms": 1788122700000,
+          "net_pnl": -3.120087930788096,
+          "quantity": 0.06471007707205301,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2529.15,
+          "entry_ms": 1788108300000,
+          "exit": 2474.24,
+          "exit_ms": 1788124500000,
+          "net_pnl": -6.443291788678586,
+          "quantity": 0.10323292500007897,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2510.7,
+          "entry_ms": 1788106500000,
+          "exit": 2474.24,
+          "exit_ms": 1788124500000,
+          "net_pnl": -7.633679482676589,
+          "quantity": 0.17373986046689105,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2510.7,
+          "entry_ms": 1788106500000,
+          "exit": 2474.57,
+          "exit_ms": 1788128100000,
+          "net_pnl": -0.6426769448451255,
+          "quantity": 0.0147376248605644,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2510.7,
+          "entry_ms": 1788106500000,
+          "exit": 2467.4,
+          "exit_ms": 1788129000000,
+          "net_pnl": -1.0938464538284178,
+          "quantity": 0.021546343527821116,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2467.4,
+          "exit_ms": 1788129000000,
+          "net_pnl": -0.20281368036689218,
+          "quantity": 0.07696738608111732,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2464.72,
+          "exit_ms": 1788131700000,
+          "net_pnl": -0.2040792054130769,
+          "quantity": 0.03842546947736679,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2426.804325,
+          "exit_ms": 1788131700000,
+          "net_pnl": -8.312450343050894,
+          "quantity": 0.1925522553854601,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2426.74,
+          "exit_ms": 1788132600000,
+          "net_pnl": -8.779239004689845,
+          "quantity": 0.24229562171918048,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2418.7264600000003,
+          "exit_ms": 1788132600000,
+          "net_pnl": -6.468377921334716,
+          "quantity": 0.14622725472597384,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2467.57,
+          "exit_ms": 1788188400000,
+          "net_pnl": -0.010307952588983059,
+          "quantity": 0.0020018026772356157,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2459.49,
+          "exit_ms": 1788189300000,
+          "net_pnl": -0.144000213180611,
+          "quantity": 0.01089489829594259,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2463.74,
+          "exit_ms": 1788197400000,
+          "net_pnl": -0.005284767354168477,
+          "quantity": 0.0005889245390271064,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2464.41,
+          "exit_ms": 1788218100000,
+          "net_pnl": -0.020614294236801795,
+          "quantity": 0.002482275684341142,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2461.13,
+          "exit_ms": 1788226200000,
+          "net_pnl": -0.046364631299690914,
+          "quantity": 0.004003966544802915,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2457.94,
+          "exit_ms": 1788228900000,
+          "net_pnl": -0.0465572126431613,
+          "quantity": 0.003153238029078507,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2448.1,
+          "exit_ms": 1788251400000,
+          "net_pnl": -0.2713136917576426,
+          "quantity": 0.011033438690956078,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2448.18,
+          "exit_ms": 1788253200000,
+          "net_pnl": -0.012807909237425663,
+          "quantity": 0.0005225531864189672,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2444.72,
+          "exit_ms": 1788254100000,
+          "net_pnl": -0.06593259816046115,
+          "quantity": 0.0023576776935383043,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2446.22,
+          "exit_ms": 1788266700000,
+          "net_pnl": -0.014746799439689382,
+          "quantity": 0.00055717031461411,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2446.22,
+          "exit_ms": 1788266700000,
+          "net_pnl": -1.2186171945245416,
+          "quantity": 0.046042351660388794,
+          "reason": "opposite_market_trace"
+        }
+      ],
+      "drawdown_target": 0.1,
+      "fills": [
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786509000000,
+          "fee": 0.7292342791165429,
+          "notional": 486.1561860776953,
+          "price": 1889.71,
+          "quantity": 0.25726496979837926,
+          "reason": "initial_market_trace_long",
+          "stop": 1850.83957
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1786890600000,
+          "fee": 0.7262783046135596,
+          "price": 1882.05,
+          "quantity": 0.25726496979837926,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786897800000,
+          "fee": 2.0225132054350667,
+          "notional": 1348.342136956711,
+          "price": 1888.15,
+          "quantity": 0.7141075322176262,
+          "reason": "initial_market_trace_long",
+          "stop": 1874.194485
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1786915800000,
+          "fee": 2.0075645978688526,
+          "price": 1874.194485,
+          "quantity": 0.7141075322176262,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786950000000,
+          "fee": 0.6907086511711406,
+          "notional": 460.4724341140937,
+          "price": 1907.06,
+          "quantity": 0.24145671038881508,
+          "reason": "initial_market_trace_long",
+          "stop": 1866.3662450000002
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787063400000,
+          "fee": 0.8030316776247903,
+          "notional": 535.3544517498602,
+          "price": 1918.23,
+          "quantity": 0.2790877276186173,
+          "reason": "profitable_same_direction_add",
+          "stop": 1882.95133
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787129100000,
+          "fee": 0.8532031865249875,
+          "notional": 568.8021243499917,
+          "price": 1924.35,
+          "quantity": 0.29558142975549756,
+          "reason": "profitable_same_direction_add",
+          "stop": 1890.9593
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787144400000,
+          "fee": 0.628859772255708,
+          "notional": 419.239848170472,
+          "price": 1937.21,
+          "quantity": 0.2164142494466124,
+          "reason": "profitable_same_direction_add",
+          "stop": 1891.159
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787152500000,
+          "fee": 0.26852675934859743,
+          "notional": 179.0178395657316,
+          "price": 2011.73,
+          "quantity": 0.0889870109635645,
+          "reason": "profitable_same_direction_add",
+          "stop": 1891.159
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787188500000,
+          "fee": 0.004755284150347734,
+          "price": 2257.44,
+          "quantity": 0.0014043294322618346,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787189400000,
+          "fee": 0.110079430424051,
+          "price": 2254.67,
+          "quantity": 0.03254857116534452,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787194800000,
+          "fee": 0.11211403925977424,
+          "price": 2251.88,
+          "quantity": 0.03319124146928322,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787195700000,
+          "fee": 0.07301950936379496,
+          "price": 2228.63,
+          "quantity": 0.021842868896674923,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787195700000,
+          "fee": 0.7234609331163057,
+          "price": 2228.63,
+          "quantity": 0.2164142494466124,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787195700000,
+          "fee": 0.07309926719548235,
+          "price": 2228.63,
+          "quantity": 0.021866727450042506,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787239800000,
+          "fee": 0.12173418946870708,
+          "notional": 81.15612631247139,
+          "price": 2313.78,
+          "quantity": 0.035075126551561246,
+          "reason": "profitable_same_direction_add",
+          "stop": 1919.166925
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787303700000,
+          "fee": 0.07018447383748287,
+          "price": 2398.71,
+          "quantity": 0.019506171744391183,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787304600000,
+          "fee": 0.055802325664632974,
+          "price": 2389.47,
+          "quantity": 0.015568954807170063,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787304600000,
+          "fee": 0.140566364024869,
+          "price": 2389.47,
+          "quantity": 0.039218282443350475,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787310900000,
+          "fee": 0.0664695173222948,
+          "price": 2386.34,
+          "quantity": 0.018569445908041823,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787311800000,
+          "fee": 0.01244538568820144,
+          "price": 2385.79,
+          "quantity": 0.003477642119438129,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787312700000,
+          "fee": 0.2214864932971416,
+          "price": 2374.09,
+          "quantity": 0.06219547792968859,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787313600000,
+          "fee": 0.06857416894172683,
+          "price": 2370.48,
+          "quantity": 0.019285593056181823,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787314500000,
+          "fee": 0.04215367975331548,
+          "price": 2379.01,
+          "quantity": 0.011812667104752391,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787315400000,
+          "fee": 0.05944933735152915,
+          "price": 2375.19,
+          "quantity": 0.016686198395785643,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787350500000,
+          "fee": 0.2461408812779723,
+          "notional": 164.09392085198152,
+          "price": 2541.62,
+          "quantity": 0.06456272804431093,
+          "reason": "profitable_same_direction_add",
+          "stop": 2303.209995
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787375700000,
+          "fee": 0.23680220548000297,
+          "price": 2445.19,
+          "quantity": 0.06456272804431093,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787375700000,
+          "fee": 0.1393455155335439,
+          "price": 2445.19,
+          "quantity": 0.037991734939082825,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787376600000,
+          "fee": 0.10636875943709652,
+          "price": 2438.41,
+          "quantity": 0.029081453197533507,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787377500000,
+          "fee": 0.07273950607229449,
+          "price": 2433.24,
+          "quantity": 0.01992939621582595,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787379300000,
+          "fee": 0.05633221366609287,
+          "price": 2428.09,
+          "quantity": 0.01546681099577387,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787379300000,
+          "fee": 0.012530214831245463,
+          "price": 2428.09,
+          "quantity": 0.0034403488149795276,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787393700000,
+          "fee": 0.2023535031712429,
+          "price": 2400.93,
+          "quantity": 0.0561875337671216,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787461200000,
+          "fee": 0.11907273863788573,
+          "price": 2378.67,
+          "quantity": 0.03337235756056556,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787462100000,
+          "fee": 0.1542826679062535,
+          "price": 2366.49,
+          "quantity": 0.04346315088485577,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787519700000,
+          "fee": 0.4772450760238763,
+          "notional": 318.16338401591753,
+          "price": 2466.18,
+          "quantity": 0.1290106091266321,
+          "reason": "profitable_same_direction_add",
+          "stop": 2352.1764350000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 0.47039074236097844,
+          "price": 2430.76,
+          "quantity": 0.1290106091266321,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 0.5200282986182546,
+          "price": 2430.76,
+          "quantity": 0.14262433659109483,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 0.8803849700170742,
+          "price": 2430.76,
+          "quantity": 0.24145671038881503,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787818500000,
+          "fee": 0.6002428577970751,
+          "notional": 400.16190519805,
+          "price": 2520.0,
+          "quantity": 0.15879440682462304,
+          "reason": "initial_market_trace_long",
+          "stop": 2428.6715200000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787933700000,
+          "fee": 0.5784891800853834,
+          "price": 2428.6715200000003,
+          "quantity": 0.15879440682462304,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788045300000,
+          "fee": 1.4311143023138149,
+          "notional": 954.0762015425432,
+          "price": 2455.65,
+          "quantity": 0.3885228764451543,
+          "reason": "initial_market_trace_long",
+          "stop": 2418.7264600000003
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788049800000,
+          "fee": 1.4800802571734344,
+          "notional": 986.7201714489562,
+          "price": 2462.64,
+          "quantity": 0.4006757672452962,
+          "reason": "profitable_same_direction_add",
+          "stop": 2426.804325
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788050700000,
+          "fee": 0.024596243195859187,
+          "price": 2460.83,
+          "quantity": 0.006663400342122831,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788051600000,
+          "fee": 0.09004794141512662,
+          "price": 2458.94,
+          "quantity": 0.024413755904339977,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788052500000,
+          "fee": 0.12285220462702819,
+          "price": 2456.39,
+          "quantity": 0.03334220940133779,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788053400000,
+          "fee": 0.10422150494419907,
+          "price": 2454.18,
+          "quantity": 0.028311290653551376,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788106500000,
+          "fee": 0.7909602406604143,
+          "notional": 527.3068271069428,
+          "price": 2510.7,
+          "quantity": 0.21002382885527657,
+          "reason": "profitable_same_direction_add",
+          "stop": 2440.85322
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788108300000,
+          "fee": 0.6371295655360989,
+          "notional": 424.7530436907326,
+          "price": 2529.15,
+          "quantity": 0.16794300207213197,
+          "reason": "profitable_same_direction_add",
+          "stop": 2440.85322
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788122700000,
+          "fee": 0.24154265758608154,
+          "price": 2488.46,
+          "quantity": 0.06471007707205301,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788124500000,
+          "fee": 0.38313454852829304,
+          "price": 2474.24,
+          "quantity": 0.10323292500007897,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788124500000,
+          "fee": 0.6448111685424007,
+          "price": 2474.24,
+          "quantity": 0.17373986046689105,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788128100000,
+          "fee": 0.054703926526810276,
+          "price": 2474.57,
+          "quantity": 0.0147376248605644,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788129000000,
+          "fee": 0.07974517203081874,
+          "price": 2467.4,
+          "quantity": 0.021546343527821116,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788129000000,
+          "fee": 0.2848639926248233,
+          "price": 2467.4,
+          "quantity": 0.07696738608111732,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788131700000,
+          "fee": 0.1420620346953832,
+          "price": 2464.72,
+          "quantity": 0.03842546947736679,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788131700000,
+          "fee": 0.7009299692369088,
+          "price": 2426.804325,
+          "quantity": 0.1925522553854601,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788132600000,
+          "fee": 0.881982715576206,
+          "price": 2426.74,
+          "quantity": 0.24229562171918048,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788132600000,
+          "fee": 0.5305255952683096,
+          "price": 2418.7264600000003,
+          "quantity": 0.14622725472597384,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788187500000,
+          "fee": 0.3092927507098942,
+          "notional": 206.19516713992948,
+          "price": 2465.32,
+          "quantity": 0.08363829731634412,
+          "reason": "initial_market_trace_long",
+          "stop": 2383.6990800000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788188400000,
+          "fee": 0.0074093823483994325,
+          "price": 2467.57,
+          "quantity": 0.0020018026772356157,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788189300000,
+          "fee": 0.04019384011483176,
+          "price": 2459.49,
+          "quantity": 0.01089489829594259,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788197400000,
+          "fee": 0.0021764354156739644,
+          "price": 2463.74,
+          "quantity": 0.0005889245390271064,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788218100000,
+          "fee": 0.00917601752887073,
+          "price": 2464.41,
+          "quantity": 0.002482275684341142,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788226200000,
+          "fee": 0.0147814232736162,
+          "price": 2461.13,
+          "quantity": 0.004003966544802915,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788228900000,
+          "fee": 0.011625704821789838,
+          "price": 2457.94,
+          "quantity": 0.003153238029078507,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788251400000,
+          "fee": 0.04051644188899436,
+          "price": 2448.1,
+          "quantity": 0.011033438690956078,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788253200000,
+          "fee": 0.0019189563898907808,
+          "price": 2448.18,
+          "quantity": 0.0005225531864189672,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788254100000,
+          "fee": 0.008645792716420445,
+          "price": 2444.72,
+          "quantity": 0.0023576776935383043,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788266700000,
+          "fee": 0.002044441750522992,
+          "price": 2446.22,
+          "quantity": 0.00055717031461411,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788266700000,
+          "fee": 0.16894458221801442,
+          "price": 2446.22,
+          "quantity": 0.046042351660388794,
+          "reason": "opposite_market_trace"
+        }
+      ],
+      "final_equity": 1388.572351705181,
+      "initial_equity": 1000.0,
+      "long_entries": 16,
+      "margin_at_10x": 271.7535752923392,
+      "margin_at_20x": 135.8767876461696,
+      "margin_at_5x": 543.5071505846784,
+      "maximum_intrabar_drawdown_percent": 9.801286189395263,
+      "maximum_open_notional": 2717.535752923392,
+      "net_return_percent": 38.85723517051811,
+      "profitable_additions": 10,
+      "total_fees_and_slippage": 24.800093973394105,
+      "winning_fragment_fraction": 0.45454545454545453
+    },
+    {
+      "closed_lot_fragments": 34,
+      "closed_trades": [
+        {
+          "entry": 1889.71,
+          "entry_ms": 1786509000000,
+          "exit": 1882.05,
+          "exit_ms": 1786890600000,
+          "net_pnl": -3.426162252385709,
+          "quantity": 0.25726496979837926,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1888.15,
+          "entry_ms": 1786897800000,
+          "exit": 1874.194485,
+          "exit_ms": 1786915800000,
+          "net_pnl": -13.99581618078006,
+          "quantity": 0.7141075322176262,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2313.78,
+          "entry_ms": 1787239800000,
+          "exit": 2374.09,
+          "exit_ms": 1787312700000,
+          "net_pnl": 1.9056031540002845,
+          "quantity": 0.035767036664817314,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2374.09,
+          "exit_ms": 1787312700000,
+          "net_pnl": 2.974609608515741,
+          "quantity": 0.008360781916697695,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2370.48,
+          "exit_ms": 1787313600000,
+          "net_pnl": 10.731064684754509,
+          "quantity": 0.030470684579118317,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2379.01,
+          "exit_ms": 1787314500000,
+          "net_pnl": 7.067032900566369,
+          "quantity": 0.01959288220980501,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2375.19,
+          "exit_ms": 1787315400000,
+          "net_pnl": 9.896089985973909,
+          "quantity": 0.02772949036981688,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2541.62,
+          "entry_ms": 1787350500000,
+          "exit": 2445.19,
+          "exit_ms": 1787375700000,
+          "net_pnl": -7.209449706287145,
+          "quantity": 0.06938153006696365,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2011.73,
+          "entry_ms": 1787152500000,
+          "exit": 2445.19,
+          "exit_ms": 1787375700000,
+          "net_pnl": 1.2091258559499118,
+          "quantity": 0.002833171888126599,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2445.19,
+          "exit_ms": 1787375700000,
+          "net_pnl": 43.27428126742335,
+          "quantity": 0.08630580157617324,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2438.41,
+          "exit_ms": 1787376600000,
+          "net_pnl": 23.17702817484071,
+          "quantity": 0.04685668141124446,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2433.24,
+          "exit_ms": 1787377500000,
+          "net_pnl": 15.778843349688161,
+          "quantity": 0.03223630442656654,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2428.09,
+          "exit_ms": 1787379300000,
+          "net_pnl": 14.814391550992294,
+          "quantity": 0.030587262500989334,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1937.21,
+          "entry_ms": 1787144400000,
+          "exit": 2400.93,
+          "exit_ms": 1787393700000,
+          "net_pnl": 9.340034102537272,
+          "quantity": 0.020428199531638814,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2400.93,
+          "exit_ms": 1787393700000,
+          "net_pnl": 33.127459379068775,
+          "quantity": 0.07047014997374298,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2378.67,
+          "exit_ms": 1787461200000,
+          "net_pnl": 24.179677946049797,
+          "quantity": 0.053988707693963967,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2366.49,
+          "exit_ms": 1787462100000,
+          "net_pnl": 30.6357516523891,
+          "quantity": 0.07031326298091706,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2466.18,
+          "entry_ms": 1787519700000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": -5.792827815928587,
+          "quantity": 0.13545591673103657,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1924.35,
+          "entry_ms": 1787129100000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": 50.392288779535214,
+          "quantity": 0.10080930910687355,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1918.23,
+          "entry_ms": 1787063400000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": 141.22020843156582,
+          "quantity": 0.2790877276186173,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 1907.06,
+          "entry_ms": 1786950000000,
+          "exit": 2430.76,
+          "exit_ms": 1787692500000,
+          "net_pnl": 124.87978560943431,
+          "quantity": 0.24145671038881508,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "entry": 2520.0,
+          "entry_ms": 1787818500000,
+          "exit": 2428.6715200000003,
+          "exit_ms": 1787933700000,
+          "net_pnl": -16.37248646647428,
+          "quantity": 0.1657948342595771,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2529.15,
+          "entry_ms": 1788108300000,
+          "exit": 2426.804325,
+          "exit_ms": 1788131700000,
+          "net_pnl": -19.341283184871024,
+          "quantity": 0.17618284309548246,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2510.7,
+          "entry_ms": 1788106500000,
+          "exit": 2426.804325,
+          "exit_ms": 1788131700000,
+          "net_pnl": -20.093932231504795,
+          "quantity": 0.22008222503218208,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2426.804325,
+          "exit_ms": 1788131700000,
+          "net_pnl": -0.9529496347210885,
+          "quantity": 0.022074429784436966,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2426.74,
+          "exit_ms": 1788132600000,
+          "net_pnl": -16.18307057773399,
+          "quantity": 0.37431291057570926,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2462.64,
+          "entry_ms": 1788049800000,
+          "exit": 2418.7264600000003,
+          "exit_ms": 1788132600000,
+          "net_pnl": -1.1247317371422063,
+          "quantity": 0.021952157551955287,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2418.7264600000003,
+          "exit_ms": 1788132600000,
+          "net_pnl": -16.972951774872676,
+          "quantity": 0.3836986912050815,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2455.65,
+          "entry_ms": 1788045300000,
+          "exit": 2412.08,
+          "exit_ms": 1788133500000,
+          "net_pnl": -1.1167412683592643,
+          "quantity": 0.021952157551955287,
+          "reason": "structure_stop"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2448.1,
+          "exit_ms": 1788251400000,
+          "net_pnl": -0.06934382247586056,
+          "quantity": 0.002819986005598988,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2448.18,
+          "exit_ms": 1788253200000,
+          "net_pnl": -7.335824142018363e-05,
+          "quantity": 2.992961778039092e-06,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2444.72,
+          "exit_ms": 1788254100000,
+          "net_pnl": -0.22823707145031447,
+          "quantity": 0.008161508376892862,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2446.22,
+          "exit_ms": 1788266700000,
+          "net_pnl": -0.05153043498108198,
+          "quantity": 0.0019469464400077403,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "entry": 2465.32,
+          "entry_ms": 1788187500000,
+          "exit": 2446.22,
+          "exit_ms": 1788266700000,
+          "net_pnl": -4.268943244360129,
+          "quantity": 0.16129116424601025,
+          "reason": "opposite_market_trace"
+        }
+      ],
+      "drawdown_target": 0.15,
+      "fills": [
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786509000000,
+          "fee": 0.7292342791165429,
+          "notional": 486.1561860776953,
+          "price": 1889.71,
+          "quantity": 0.25726496979837926,
+          "reason": "initial_market_trace_long",
+          "stop": 1850.83957
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1786890600000,
+          "fee": 0.7262783046135596,
+          "price": 1882.05,
+          "quantity": 0.25726496979837926,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786897800000,
+          "fee": 2.0225132054350667,
+          "notional": 1348.342136956711,
+          "price": 1888.15,
+          "quantity": 0.7141075322176262,
+          "reason": "initial_market_trace_long",
+          "stop": 1874.194485
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1786915800000,
+          "fee": 2.0075645978688526,
+          "price": 1874.194485,
+          "quantity": 0.7141075322176262,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1786950000000,
+          "fee": 0.6907086511711406,
+          "notional": 460.4724341140937,
+          "price": 1907.06,
+          "quantity": 0.24145671038881508,
+          "reason": "initial_market_trace_long",
+          "stop": 1866.3662450000002
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787063400000,
+          "fee": 0.8030316776247903,
+          "notional": 535.3544517498602,
+          "price": 1918.23,
+          "quantity": 0.2790877276186173,
+          "reason": "profitable_same_direction_add",
+          "stop": 1882.95133
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787129100000,
+          "fee": 0.8532031865249875,
+          "notional": 568.8021243499917,
+          "price": 1924.35,
+          "quantity": 0.29558142975549756,
+          "reason": "profitable_same_direction_add",
+          "stop": 1890.9593
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787144400000,
+          "fee": 0.628859772255708,
+          "notional": 419.239848170472,
+          "price": 1937.21,
+          "quantity": 0.2164142494466124,
+          "reason": "profitable_same_direction_add",
+          "stop": 1891.159
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787152500000,
+          "fee": 0.26852675934859743,
+          "notional": 179.0178395657316,
+          "price": 2011.73,
+          "quantity": 0.0889870109635645,
+          "reason": "profitable_same_direction_add",
+          "stop": 1891.159
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787239800000,
+          "fee": 0.12413558114148153,
+          "notional": 82.75705409432102,
+          "price": 2313.78,
+          "quantity": 0.035767036664817314,
+          "reason": "profitable_same_direction_add",
+          "stop": 1919.166925
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787312700000,
+          "fee": 0.1273712461133642,
+          "price": 2374.09,
+          "quantity": 0.035767036664817314,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787312700000,
+          "fee": 0.02977387311091925,
+          "price": 2374.09,
+          "quantity": 0.008360781916697695,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787313600000,
+          "fee": 0.1083452225716626,
+          "price": 2370.48,
+          "quantity": 0.030470684579118317,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787314500000,
+          "fee": 0.06991749405892234,
+          "price": 2379.01,
+          "quantity": 0.01959288220980501,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787315400000,
+          "fee": 0.09879421234722804,
+          "price": 2375.19,
+          "quantity": 0.02772949036981688,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787350500000,
+          "fee": 0.26451222667319424,
+          "notional": 176.34148444879617,
+          "price": 2541.62,
+          "quantity": 0.06938153006696365,
+          "reason": "profitable_same_direction_add",
+          "stop": 2303.209995
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787375700000,
+          "fee": 0.2544765352566583,
+          "price": 2445.19,
+          "quantity": 0.06938153006696365,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787375700000,
+          "fee": 0.010391465353692418,
+          "price": 2445.19,
+          "quantity": 0.002833171888126599,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787375700000,
+          "fee": 0.3165511244340646,
+          "price": 2445.19,
+          "quantity": 0.08630580157617324,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787376600000,
+          "fee": 0.17138370077998888,
+          "price": 2438.41,
+          "quantity": 0.04685668141124446,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787377500000,
+          "fee": 0.11765799807434814,
+          "price": 2433.24,
+          "quantity": 0.03223630442656654,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787379300000,
+          "fee": 0.11140293930904079,
+          "price": 2428.09,
+          "quantity": 0.030587262500989334,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787393700000,
+          "fee": 0.07357001565224636,
+          "price": 2400.93,
+          "quantity": 0.020428199531638814,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787393700000,
+          "fee": 0.25379084576468813,
+          "price": 2400.93,
+          "quantity": 0.07047014997374298,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787461200000,
+          "fee": 0.19263197899560192,
+          "price": 2378.67,
+          "quantity": 0.053988707693963967,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787462100000,
+          "fee": 0.2495934505675656,
+          "price": 2366.49,
+          "quantity": 0.07031326298091706,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787519700000,
+          "fee": 0.5010880090856217,
+          "notional": 334.05867272374775,
+          "price": 2466.18,
+          "quantity": 0.13545591673103657,
+          "reason": "profitable_same_direction_add",
+          "stop": 2352.1764350000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 0.4938912362297017,
+          "price": 2430.76,
+          "quantity": 0.13545591673103657,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 0.367564854306936,
+          "price": 2430.76,
+          "quantity": 0.10080930910687355,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 1.0175929271793454,
+          "price": 2430.76,
+          "quantity": 0.2790877276186173,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787692500000,
+          "fee": 0.8803849700170744,
+          "price": 2430.76,
+          "quantity": 0.24145671038881508,
+          "reason": "opposite_market_trace"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1787818500000,
+          "fee": 0.6267044735012015,
+          "notional": 417.8029823341343,
+          "price": 2520.0,
+          "quantity": 0.1657948342595771,
+          "reason": "initial_market_trace_long",
+          "stop": 2428.6715200000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1787933700000,
+          "fee": 0.603991788194033,
+          "price": 2428.6715200000003,
+          "quantity": 0.1657948342595771,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788045300000,
+          "fee": 1.494204760125326,
+          "notional": 996.1365067502173,
+          "price": 2455.65,
+          "quantity": 0.4056508487570368,
+          "reason": "initial_market_trace_long",
+          "stop": 2418.7264600000003
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788049800000,
+          "fee": 1.5453293717073864,
+          "notional": 1030.2195811382576,
+          "price": 2462.64,
+          "quantity": 0.4183394979121015,
+          "reason": "profitable_same_direction_add",
+          "stop": 2426.804325
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788106500000,
+          "fee": 0.8288406635824493,
+          "notional": 552.5604423882995,
+          "price": 2510.7,
+          "quantity": 0.22008222503218208,
+          "reason": "profitable_same_direction_add",
+          "stop": 2440.85322
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788108300000,
+          "fee": 0.6683892564224092,
+          "notional": 445.59283761493947,
+          "price": 2529.15,
+          "quantity": 0.17618284309548246,
+          "reason": "profitable_same_direction_add",
+          "stop": 2440.85322
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788131700000,
+          "fee": 0.6413419284223698,
+          "price": 2426.804325,
+          "quantity": 0.17618284309548246,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788131700000,
+          "fee": 0.8011447433455842,
+          "price": 2426.804325,
+          "quantity": 0.22008222503218208,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788131700000,
+          "fee": 0.08035548250917068,
+          "price": 2426.804325,
+          "quantity": 0.022074429784436966,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788132600000,
+          "fee": 1.3625401689157448,
+          "price": 2426.74,
+          "quantity": 0.37431291057570926,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788132600000,
+          "fee": 0.07964439648750463,
+          "price": 2418.7264600000003,
+          "quantity": 0.021952157551955287,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788132600000,
+          "fee": 1.39209326562765,
+          "price": 2418.7264600000003,
+          "quantity": 0.3836986912050815,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788133500000,
+          "fee": 0.07942554028188047,
+          "price": 2412.08,
+          "quantity": 0.021952157551955287,
+          "reason": "structure_stop"
+        },
+        {
+          "action": "BUY_LONG",
+          "at_ms": 1788187500000,
+          "fee": 0.644271683064044,
+          "notional": 429.51445537602933,
+          "price": 2465.32,
+          "quantity": 0.17422259803028786,
+          "reason": "initial_market_trace_long",
+          "stop": 2383.6990800000003
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788251400000,
+          "fee": 0.010355411610460323,
+          "price": 2448.1,
+          "quantity": 0.002819986005598988,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788253200000,
+          "fee": 1.0990963748639615e-05,
+          "price": 2448.18,
+          "quantity": 2.992961778039092e-06,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788254100000,
+          "fee": 0.02992890413873627,
+          "price": 2444.72,
+          "quantity": 0.008161508376892862,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788266700000,
+          "fee": 0.007143988980713601,
+          "price": 2446.22,
+          "quantity": 0.0019469464400077403,
+          "reason": "dynamic_drawdown_reduction"
+        },
+        {
+          "action": "SELL_LONG",
+          "at_ms": 1788266700000,
+          "fee": 0.5918305077028128,
+          "price": 2446.22,
+          "quantity": 0.16129116424601025,
+          "reason": "opposite_market_trace"
+        }
+      ],
+      "final_equity": 1417.4027456707167,
+      "initial_equity": 1000.0,
+      "long_entries": 16,
+      "margin_at_10x": 308.63554129831095,
+      "margin_at_20x": 154.31777064915548,
+      "margin_at_5x": 617.2710825966219,
+      "maximum_intrabar_drawdown_percent": 14.352231670713955,
+      "maximum_open_notional": 3086.3554129831095,
+      "net_return_percent": 41.74027456707168,
+      "profitable_additions": 10,
+      "total_fees_and_slippage": 26.052289666565816,
+      "winning_fragment_fraction": 0.5
+    }
+  ],
+  "rules": {
+    "add": "only with floating profit and a new same-direction market trace",
+    "direction": "LONG_ONLY",
+    "fill_cost_fraction_each_side": 0.0015,
+    "reduce": "every 15m to high-water drawdown-derived allowed notional, newest lot first",
+    "risk_fraction_per_new_lot": 0.01,
+    "shock": "2x completed 4h ATR / price + 0.15% buffer",
+    "signal_execution_delay_bars": 1,
+    "structure_stop": "min(previous six completed 4h low - 0.15%, entry - 1x 4h ATR)"
+  },
+  "source_dataset_sha256": "103adbd68e8a673ebc56687957868666aa04c0739a9cad431808fcbcab4d8514",
+  "start": "2026-08-12T00:00:00+08:00",
+  "symbol": "ETHUSDT"
+}
