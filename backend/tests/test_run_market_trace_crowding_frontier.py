@@ -21,6 +21,9 @@ def test_compact_preserves_capacity_and_reconciliation_metrics():
         "minimum_principal_safety_buffer", "principal_erosion_bars",
         "first_principal_erosion_ms", "last_principal_erosion_ms",
         "maximum_principal_erosion_usdt")}
+    result.update({"principal_gate_rejections": 2,
+                   "principal_gate_reductions": 3,
+                   "trailing_stop_moves": 4})
     result["double_ledger"] = {
         "minimum_binance_available_balance_raw": 2.0,
         "minimum_liquidation_buffer": 3.0,
@@ -32,3 +35,5 @@ def test_compact_preserves_capacity_and_reconciliation_metrics():
     assert summary["minimum_available_balance_raw"] == 2.0
     assert summary["minimum_liquidation_buffer"] == 3.0
     assert summary["maximum_ledger_error"] == 4.0
+    assert summary["principal_gate_rejections"] == 2
+    assert summary["trailing_stop_moves"] == 4

@@ -40,6 +40,13 @@ def test_short_stop_out_equity_includes_all_independent_stops_and_fees():
     assert MODULE.short_stop_out_equity(1000.0, positions) == expected
 
 
+def test_principal_gate_and_structure_trailing_are_optional_replay_controls():
+    source = PATH.read_text(encoding="utf-8")
+    assert "principal_floor=None" in source
+    assert "structure_trailing=False" in source
+    assert 'seen + trace.FOUR_HOURS' in source
+
+
 def test_short_replay_has_optional_cross_capacity_guard():
     source = PATH.read_text(encoding="utf-8")
     assert "cross_capacity_guard=False" in source

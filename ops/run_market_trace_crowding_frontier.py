@@ -20,6 +20,8 @@ def compact(result):
             "minimum_principal_safety_buffer", "principal_erosion_bars",
             "first_principal_erosion_ms", "last_principal_erosion_ms",
             "maximum_principal_erosion_usdt")
+    keys += ("principal_gate_rejections", "principal_gate_reductions",
+             "trailing_stop_moves")
     summary = {key: result[key] for key in keys}
     summary["minimum_available_balance_raw"] = result["double_ledger"][
         "minimum_binance_available_balance_raw"]
@@ -37,6 +39,8 @@ def main():
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--principal-floor", type=float)
+    parser.add_argument("--structure-trailing", action="store_true")
     args = parser.parse_args()
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     datasets = {}
@@ -58,7 +62,9 @@ def main():
                         cross_capacity_guard=True, crowding_game=True,
                         crowding_exit_fraction=exit_fraction,
                         crowding_freeze_bars=freeze_bars,
-                        crowding_reentry_confirmation=confirmation)
+                        crowding_reentry_confirmation=confirmation,
+                        principal_floor=args.principal_floor,
+                        structure_trailing=args.structure_trailing)
                     results[name] = compact(result)
                 feasible = all(item["minimum_available_balance_raw"] >= 0
                                for item in results.values())
@@ -78,6 +84,8 @@ def main():
               "mode": "PAPER_RESEARCH", "order_permission": False,
               "start": args.start, "end_exclusive": args.end,
               "dataset_sha256": hashes, "scenario_count": len(scenarios),
+              "principal_floor": args.principal_floor,
+              "structure_trailing": args.structure_trailing,
               "feasible_scenario_count": len(feasible), "winner": winner,
               "scenarios": scenarios}
     args.output.parent.mkdir(parents=True, exist_ok=True)

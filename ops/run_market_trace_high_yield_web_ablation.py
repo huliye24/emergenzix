@@ -148,11 +148,16 @@ def detect_actions(rows, start_ms, end_ms):
 def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
            cross_capacity_guard=False, squeeze_reset=False, crowding_game=False,
            crowding_exit_fraction=1.0, crowding_freeze_bars=16,
-           crowding_reentry_confirmation=True):
+           crowding_reentry_confirmation=True, principal_floor=None,
+           structure_trailing=False):
     enriched = trace.enrich(rows)
     trace_events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = web.downward_web(enriched, trace_events)
     accepted_times = sorted(accepts)
+    confirmed_structures = {}
+    if structure_trailing:
+        for seen, event in accepts.items():
+            confirmed_structures.setdefault(seen + trace.FOUR_HOURS, []).append(event)
     false_exec = {sequence["end_ms"] + trace.STEP for sequence in sequences
                   if sequence.get("outcome") == "FALSE_BREAK"}
     atr = completed_atr(rows)
@@ -179,6 +184,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     exposed = web_exits = rejected = reset_events = reset_exits = frozen_entries = 0
     frozen_until, reset_price = -1, None
     crowding_events = crowding_exits = 0
+    principal_gate_rejections = principal_gate_reductions = trailing_stop_moves = 0
 
     def equity(price):
         return cash + sum(position["qty"] * (position["entry"] - price)
@@ -206,6 +212,21 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
         for position in positions.copy():
             if price >= position["stop"]:
                 close(position, price, at, "STOP_GAP")
+        for structure in confirmed_structures.get(at, []):
+            if structure["strength_score"] < 4:
+                continue
+            candidate_stop = structure["resistance"] * (1 + COST)
+            if candidate_stop <= price:
+                continue
+            for position in positions:
+                if (position["entry_ms"] <= structure["end_ms"]
+                        and candidate_stop < position["entry"] * (1 - 2 * COST)
+                        and candidate_stop < position["stop"]
+                        and at - position.get("last_stop_move_ms", 0)
+                        >= trace.FOUR_HOURS):
+                    position["stop"] = candidate_stop
+                    position["last_stop_move_ms"] = at
+                    trailing_stop_moves += 1
         if index in reset_bars:
             reset_events += 1
             frozen_until, reset_price = max(frozen_until, index + 16), row["close"]
@@ -262,6 +283,17 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                                   for position in positions)
                 notional = min(current_equity * risk_fraction / (distance + 2 * COST),
                                max(0.0, .75 * current_equity - used_margin) * leverage)
+                if principal_floor is not None and notional > 0:
+                    existing_stop_out = short_stop_out_equity(cash, positions)
+                    loss_per_quantity = ((stop - price)
+                                         + COST * (price + stop))
+                    allowed_quantity = max(
+                        0.0, (existing_stop_out - principal_floor) / loss_per_quantity)
+                    allowed_notional = allowed_quantity * price
+                    if allowed_notional + 1e-9 < notional:
+                        principal_gate_reductions += allowed_notional > 1
+                        principal_gate_rejections += allowed_notional <= 1
+                        notional = allowed_notional
                 if notional <= 1:
                     rejected += 1
                     continue
@@ -346,6 +378,8 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "crowding_exit_fraction": crowding_exit_fraction,
             "crowding_freeze_bars": crowding_freeze_bars,
             "crowding_reentry_confirmation": crowding_reentry_confirmation,
+            "principal_floor": principal_floor,
+            "structure_trailing": structure_trailing,
             "initial_equity": 1000.0, "final_equity": cash,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,
@@ -369,6 +403,9 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "squeeze_frozen_entries": frozen_entries,
             "crowding_events": crowding_events,
             "crowding_exits": crowding_exits,
+            "principal_gate_rejections": principal_gate_rejections,
+            "principal_gate_reductions": principal_gate_reductions,
+            "trailing_stop_moves": trailing_stop_moves,
             "double_ledger": {
                 "maximum_absolute_equity_error": max(
                     abs(item["ledger_equity_error"]) for item in ledger),
