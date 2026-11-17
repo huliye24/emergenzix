@@ -31,7 +31,8 @@ def risk_ledger(lots):
 
 def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         trend_end_retrace=.03, trace_zone_quiet_ms=3_600_000,
-        stop_review_cycle_ms=None, core_fraction=0.0, core_policy="fixed"):
+        stop_review_cycle_ms=None, core_fraction=0.0, core_policy="fixed",
+        d_plus_entry_policy="strict"):
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
@@ -50,6 +51,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
     minimum_floor_after_self_funded = None
     campaigns = []
     current_campaign = None
+    last_add_pivot_price = None
+    last_add_pivot_ms = None
 
     def equity(price):
         return wallet + sum((price - lot["entry"]) * lot["quantity"] for lot in lots)
@@ -211,9 +214,18 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             if next_tranche < 3:
                 budget = equity(price) * INITIAL_RISK_FRACTION
             else:
-                budget = max(0.0, locked - open_risk)
+                available_profit_budget = max(0.0, locked - open_risk)
+                budget_fraction = 1.0
+                if d_plus_entry_policy == "pivot_ladder":
+                    score = pending_entry["strength_score"]
+                    budget_fraction = .25 if score <= 2 else .50 if score == 3 else .75
+                    if pending_entry["spot_buy_share"] >= .55:
+                        budget_fraction = min(1.0, budget_fraction + .25)
+                budget = available_profit_budget * budget_fraction
             if (not lots or equity(price) > wallet) and open_lot(
                     budget, price, stop, at, next_tranche):
+                last_add_pivot_price = pending_entry["pivot_price"]
+                last_add_pivot_ms = pending_entry["signal_ms"]
                 next_tranche += 1
         pending_entry = None
 
@@ -315,12 +327,25 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             campaigns.append(current_campaign)
             current_campaign = None
 
-        if (event and ctx and ctx["return4h"] > 0
-                and event["strength_score"] >= 3
-                and event["trace_regime"] in {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE"}):
+        strict_entry = (event and ctx and ctx["return4h"] > 0
+                        and event["strength_score"] >= 3
+                        and event["trace_regime"] in {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE"})
+        ladder_entry = (d_plus_entry_policy == "pivot_ladder" and next_tranche >= 3
+                        and event and ctx and ctx["return4h"] > 0
+                        and event["strength_score"] >= 2
+                        and event["trace_regime"] in {
+                            "LEVERAGED_RISE", "SPOT_BUY_IMPULSE",
+                            "DELEVERAGING_RISE_CANDIDATE"}
+                        and (last_add_pivot_price is None or row["close"] > last_add_pivot_price)
+                        and (last_add_pivot_ms is None or at - last_add_pivot_ms >= 3_600_000))
+        if strict_entry or ladder_entry:
             pending_entry = {"zone_low": min(r["low"] for r in enriched[max(0, i - 3):i + 1])}
+            pending_entry.update({"strength_score": event["strength_score"],
+                                  "spot_buy_share": event["spot_taker_buy_share"],
+                                  "pivot_price": row["close"], "signal_ms": at})
         if not lots:
             next_tranche, best_4h_close, last_4h = 0, None, None
+            last_add_pivot_price, last_add_pivot_ms = None, None
 
     if lots:
         close_all(enriched[-1]["close"], enriched[-1]["open_ms"] + trace.STEP,
@@ -340,6 +365,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             "stop_review_cycle_ms": stop_review_cycle_ms,
             "core_fraction": core_fraction,
             "core_policy": core_policy,
+            "d_plus_entry_policy": d_plus_entry_policy,
             "initial_equity": initial_equity,
             "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
             "maximum_intrabar_drawdown_percent": max_dd * 100,
