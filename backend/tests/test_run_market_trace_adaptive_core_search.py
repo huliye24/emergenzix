@@ -19,5 +19,10 @@ def test_adaptive_policy_is_trace_driven_and_keeps_four_hours():
 
 def test_adaptive_rule_distinguishes_continuation_and_deleveraging():
     source = PATH.read_text(encoding="utf-8")
-    assert '"LEVERAGED_RISE_or_SPOT_BUY_IMPULSE": .50' in source
-    assert '"DELEVERAGING_RISE_CANDIDATE": .30' in source
+    assert '"LEVERAGED_RISE_or_SPOT_BUY_IMPULSE": 1.0' in source
+    assert '"DELEVERAGING_RISE_CANDIDATE": 1.0' in source
+
+
+def test_existing_core_is_not_closed_to_create_future_capacity():
+    engine = (ROOT / "ops" / "backtest_market_trace_profit_roll.py").read_text(encoding="utf-8")
+    assert 'rejection_reason"] = "ten_x_capacity_exhausted"' not in engine

@@ -61,6 +61,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
     def close_lot(lot, price, at, reason, quantity=None):
         nonlocal wallet
         qty = lot["quantity"] if quantity is None else min(quantity, lot["quantity"])
+        if qty <= 0:
+            return
         fraction = qty / lot["quantity"]
         gross = (price - lot["entry"]) * qty
         fee = price * qty * FILL_COST
@@ -90,9 +92,9 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         if core_policy == "trace_adaptive":
             if latest_event and latest_event["trace_regime"] in {
                     "LEVERAGED_RISE", "SPOT_BUY_IMPULSE"}:
-                chosen_fraction = .50
+                chosen_fraction = 1.0
             elif latest_event and latest_event["trace_regime"] == "DELEVERAGING_RISE_CANDIDATE":
-                chosen_fraction = .30
+                chosen_fraction = 1.0
             else:
                 chosen_fraction = 0.0
         candidate_for_core = (not lot.get("is_core", False)
@@ -130,14 +132,6 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             close_lot(lot, price, at, reason)
             return
         retained = lot["quantity"] * chosen_fraction
-        other_notional = sum(other["quantity"] * price for other in lots if other is not lot)
-        capacity = equity(price) * leverage * .95
-        if other_notional + retained * price > capacity:
-            if decision_record is not None:
-                decision_record["decision"] = "exit_all"
-                decision_record["rejection_reason"] = "ten_x_capacity_exhausted"
-            close_lot(lot, price, at, reason)
-            return
         close_lot(lot, price, at, f"{reason}_reduce_to_core", lot["quantity"] - retained)
         old_stop = lot["stop"]
         lot["stop"] = new_stop
