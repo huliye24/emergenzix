@@ -36,11 +36,10 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
     wallet = peak = initial_equity
-    lots, fills, closed, ledger = [], [], [], []
+    lots, fills, closed, ledger, stop_reviews = [], [], [], [], []
     pending_entry = None
     next_tranche = 0
     cluster = None
-    trace_structure_lows = []
     best_4h_close = None
     last_4h = None
     max_dd = max_notional = max_profit_giveback = 0.0
@@ -158,8 +157,6 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         event = events.get(at)
         bullish_trace = (event and event["return_percent"] > 0
                          and event["strength_score"] >= 3)
-        if bullish_trace and stop_review_cycle_ms is not None:
-            trace_structure_lows.append((at, row["low"]))
         if bullish_trace and stop_review_cycle_ms is None:
             if cluster is None or at - cluster["last_ms"] > trace_zone_quiet_ms:
                 cluster = {"last_ms": at, "low": row["low"]}
@@ -178,10 +175,31 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             for lot in lots:
                 if at < lot["next_stop_review_ms"]:
                     continue
-                lows = [low for seen_at, low in trace_structure_lows
-                        if lot["last_stop_review_ms"] < seen_at <= at]
-                if lows:
-                    native.apply_confirmed_zone(lot, min(lows))
+                window_start = lot["last_stop_review_ms"]
+                supportive = [seen_at for seen_at, seen_event in events.items()
+                              if window_start < seen_at <= at
+                              and seen_event["return_percent"] > 0
+                              and seen_event["trace_regime"] in {
+                                  "LEVERAGED_RISE", "SPOT_BUY_IMPULSE",
+                                  "DELEVERAGING_RISE_CANDIDATE"}]
+                old_stop = lot["stop"]
+                candidate = None
+                latest_support = max(supportive) if supportive else None
+                if latest_support is not None:
+                    structure_rows = [candidate_row for candidate_row in enriched
+                                      if latest_support <= candidate_row["open_ms"] <= at]
+                    candidate = min(candidate_row["low"] for candidate_row in structure_rows)
+                    native.apply_confirmed_zone(lot, candidate)
+                stop_reviews.append({
+                    "at_ms": at, "tranche": lot["kind"],
+                    "window_start_ms": window_start,
+                    "cycle_hours": stop_review_cycle_ms / 3_600_000,
+                    "latest_support_trace_ms": latest_support,
+                    "candidate_structure_low": candidate,
+                    "old_stop": old_stop, "new_stop": lot["stop"],
+                    "advanced": lot["stop"] > old_stop,
+                    "stage_after_review": lot["stage"],
+                })
                 lot["last_stop_review_ms"] = at
                 while lot["next_stop_review_ms"] <= at:
                     lot["next_stop_review_ms"] += stop_review_cycle_ms
@@ -261,7 +279,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             "entries": sum(f["action"] == "BUY_LONG" for f in fills),
             "D_plus_entries": sum(f.get("reason") == "locked_profit_funded_D_plus" for f in fills),
             "cost": sum(f["fee"] for f in fills), "fills": fills,
-            "closed_trades": closed, "campaigns": campaigns, "ledger_15m": ledger}
+            "closed_trades": closed, "campaigns": campaigns,
+            "stop_reviews": stop_reviews, "ledger_15m": ledger}
 
 
 def main():
@@ -288,7 +307,7 @@ def main():
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps([{k: v for k, v in r.items()
-                       if k not in {"fills", "closed_trades", "campaigns", "ledger_15m"}}
+                       if k not in {"fills", "closed_trades", "campaigns", "stop_reviews", "ledger_15m"}}
                       for r in results]))
 
 

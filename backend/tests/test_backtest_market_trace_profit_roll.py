@@ -32,4 +32,5 @@ def test_leverage_is_fixed_at_ten_for_experiment_baseline():
 def test_scheduled_stop_review_is_lot_specific():
     source = Path(MODULE.__file__).read_text(encoding="utf-8")
     assert '"next_stop_review_ms": (at + stop_review_cycle_ms' in source
-    assert 'lot["last_stop_review_ms"] < seen_at <= at' in source
+    assert 'window_start < seen_at <= at' in source
+    assert '"latest_support_trace_ms": latest_support' in source

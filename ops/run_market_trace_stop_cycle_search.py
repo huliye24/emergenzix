@@ -53,7 +53,7 @@ def main():
         "stop_review_cycle_hours_from_each_lot_entry": list(STOP_CYCLE_HOURS),
         "entry_delay_bars": 1,
         "initial_stop": "temporary_market_trace_structure_stop",
-        "review_rule": "at each lot-specific cycle, advance only from completed bullish trace structure",
+        "review_rule": "at each lot-specific cycle, evaluate the full completed window; use the structure low since its latest supportive spot/OI trace and advance only when higher",
         "atr_used": False,
         "results": results,
         "automatic_promotion": False,
@@ -63,7 +63,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     compact = [{key: value for key, value in result.items()
-                if key not in {"fills", "closed_trades", "campaigns", "ledger_15m"}}
+                if key not in {"fills", "closed_trades", "campaigns", "stop_reviews", "ledger_15m"}}
                for result in results]
     print(json.dumps(compact))
 
