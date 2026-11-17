@@ -58,7 +58,8 @@ def archive_day(opener, day: datetime) -> tuple[str, list[dict]]:
 
 
 def oi_period_ends(days: list[tuple[str, list[dict]]], start: int, end: int,
-                   *, label_semantics="start") -> list[dict]:
+                   *, label_semantics="start", repair_nonpositive=False,
+                   repair_log=None) -> list[dict]:
     if label_semantics not in {"start", "period-end"}:
         raise ValueError("unknown OI label semantics")
     observed = {}
@@ -71,16 +72,33 @@ def oi_period_ends(days: list[tuple[str, list[dict]]], start: int, end: int,
             if at % FIVE_MINUTES:
                 raise ValueError("off-grid OI metric")
             visible_at = at + FIVE_MINUTES if label_semantics == "start" else at
-            if visible_at % STEP or not start < visible_at <= end:
+            if not start - FIVE_MINUTES < visible_at <= end + FIVE_MINUTES:
                 continue
             value = float(record["sum_open_interest"])
-            if value <= 0:
-                raise ValueError(f"nonpositive OI: {visible_at}")
             if visible_at in observed and observed[visible_at] != value:
                 raise ValueError(f"conflicting OI metric: {visible_at}")
             observed[visible_at] = value
+    for at, value in list(observed.items()):
+        if at % STEP or not start < at <= end:
+            continue
+        if value > 0:
+            continue
+        if not repair_nonpositive:
+            raise ValueError(f"nonpositive OI: {at}")
+        previous_at = next((at - offset * FIVE_MINUTES for offset in range(1, 4)
+                            if observed.get(at - offset * FIVE_MINUTES, 0) > 0), None)
+        following_at = next((at + offset * FIVE_MINUTES for offset in range(1, 4)
+                             if observed.get(at + offset * FIVE_MINUTES, 0) > 0), None)
+        if previous_at is None or following_at is None:
+            raise ValueError(f"nonpositive OI cannot be bounded-repaired: {at}")
+        fraction = (at - previous_at) / (following_at - previous_at)
+        observed[at] = (observed[previous_at]
+                        + fraction * (observed[following_at] - observed[previous_at]))
+        if repair_log is not None:
+            repair_log.append(at)
     return [{"timestamp": at, "sumOpenInterest": str(value)}
-            for at, value in sorted(observed.items())]
+            for at, value in sorted(observed.items())
+            if not at % STEP and start < at <= end]
 
 
 def main() -> None:
@@ -91,6 +109,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--pre-change-label-semantics",
                         choices=("reject", "start", "period-end"), default="reject")
+    parser.add_argument("--repair-isolated-zero-oi", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     date = lambda value: datetime.strptime(value, "%Y-%m-%d").replace(tzinfo=timezone.utc)
@@ -112,7 +131,10 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         archives = list(pool.map(lambda day: archive_day(opener, day), labels))
     semantics = (args.pre_change_label_semantics if start_day < CHANGE else "start")
-    oi = oi_period_ends(archives, start, end, label_semantics=semantics)
+    repaired_oi = []
+    oi = oi_period_ends(
+        archives, start, end, label_semantics=semantics,
+        repair_nonpositive=args.repair_isolated_zero_oi, repair_log=repaired_oi)
     spot = pages(opener, "https://api.binance.com", "/api/v3/klines", start, end)
     perp = pages(opener, "https://fapi.binance.com", "/fapi/v1/klines", start, end)
     rows = combine(spot, perp, oi, start, end)
@@ -124,6 +146,7 @@ def main() -> None:
         "\n".join(item[0] for item in archives).encode()).hexdigest()
     manifest["archive_oi_label_semantics"] = semantics
     manifest["archive_oi_label_semantics_verified"] = start_day >= CHANGE
+    manifest["repaired_isolated_zero_oi_period_ends_ms"] = repaired_oi
     args.output.with_suffix(".manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(manifest, sort_keys=True))

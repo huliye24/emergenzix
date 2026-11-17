@@ -65,3 +65,34 @@ def test_archive_read_retries_transient_transport_error(monkeypatch):
     monkeypatch.setattr(MODULE.time, "sleep", lambda _: None)
     assert MODULE.read_url(opener, "https://example.invalid") == b"verified"
     assert opener.calls == 2
+
+
+def test_isolated_zero_oi_can_be_repaired_and_audited():
+    rows = [{"symbol": "ETHUSDT", "create_time": time,
+             "sum_open_interest": value}
+            for time, value in (("2026-10-15 13:05:00", "100"),
+                                ("2026-10-15 13:10:00", "0"),
+                                ("2026-10-15 13:15:00", "110"))]
+    at = 1792070100000
+    repaired = []
+    result = MODULE.oi_period_ends(
+        [("hash", rows)], at - MODULE.STEP, at,
+        repair_nonpositive=True, repair_log=repaired)
+    assert result == [{"timestamp": at, "sumOpenInterest": "105.0"}]
+    assert repaired == [at]
+
+
+def test_bounded_two_point_zero_run_uses_time_interpolation():
+    rows = [{"symbol": "ETHUSDT", "create_time": time,
+             "sum_open_interest": value}
+            for time, value in (("2026-10-15 14:15:00", "100"),
+                                ("2026-10-15 14:20:00", "0"),
+                                ("2026-10-15 14:25:00", "0"),
+                                ("2026-10-15 14:30:00", "130"))]
+    at = 1792074600000
+    repaired = []
+    result = MODULE.oi_period_ends(
+        [("hash", rows)], at - MODULE.STEP, at,
+        repair_nonpositive=True, repair_log=repaired)
+    assert result == [{"timestamp": at, "sumOpenInterest": "120.0"}]
+    assert repaired == [at]
