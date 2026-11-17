@@ -40,3 +40,10 @@ def test_bullish_trace_detector_waits_one_full_bar_after_signal():
     assert actions[0]["execution"] == actions[0]["bar"] + 2
     assert actions[0]["trace_regime"] in {
         "LEVERAGED_RISE", "SPOT_BUY_IMPULSE", "DELEVERAGING_RISE_CANDIDATE"}
+
+
+def test_structure_mode_is_explicit_and_fail_closed_by_default():
+    source = PATH.read_text(encoding="utf-8")
+    assert 'structure_guard=False' in source
+    assert 'STRUCTURE_DECAY_HIGH_COST_EXIT' in source
+    assert 'up_streak >= 2' in source

@@ -86,7 +86,7 @@ def robust_z(values, value):
     return (value - median) / max(1e-12, 1.4826 * mad)
 
 
-def replay(rows, actions, *, start_ms, end_ms):
+def replay(rows, actions, *, start_ms, end_ms, structure_guard=False):
     atr = completed_atr(rows)
     scheduled = {}
     for action in actions:
@@ -96,7 +96,13 @@ def replay(rows, actions, *, start_ms, end_ms):
     cash = peak = 1000.0
     positions, fills, closed, ledger = [], [], [], []
     maximum_dd, minimum_free, maximum_notional = 0.0, 1000.0, 0.0
-    exposed = rejected = 0
+    exposed = rejected = structure_rejected = structure_exits = 0
+    completed_4h = []
+    four_hour_by_end = {bar["open_ms"] + trace.FOUR_HOURS: bar
+                        for bar in trace.four_hour_bars(rows)}
+    trend_active = not structure_guard
+    up_streak = 0
+    best_4h_close = latest_support = None
 
     def equity(price):
         return cash + sum(position["qty"] * (price - position["entry"])
@@ -118,6 +124,26 @@ def replay(rows, actions, *, start_ms, end_ms):
 
     for index in range(first, last + 1):
         row, at, price = rows[index], rows[index]["open_ms"], rows[index]["open"]
+        if structure_guard and at in four_hour_by_end:
+            completed_4h.append(four_hour_by_end[at])
+            if len(completed_4h) >= 2:
+                previous, current = completed_4h[-2], completed_4h[-1]
+                up_streak = up_streak + 1 if current["close"] > previous["close"] else 0
+                best_4h_close = max(best_4h_close or current["close"], current["close"])
+                structure_broken = (latest_support is not None
+                                    and current["close"] < latest_support * .997)
+                trend_decayed = current["close"] <= best_4h_close * .97
+                if trend_active and (structure_broken or trend_decayed):
+                    ordered = sorted(positions, key=lambda item: item["entry"],
+                                     reverse=True)
+                    for position in ordered[:(len(ordered) + 1) // 2]:
+                        close(position, price, at, "STRUCTURE_DECAY_HIGH_COST_EXIT")
+                        structure_exits += 1
+                    trend_active = False
+                    latest_support = None
+                elif not trend_active and up_streak >= 2:
+                    trend_active = True
+                    best_4h_close = current["close"]
         for position in positions.copy():
             if price <= position["stop"]:
                 close(position, price, at, "STOP_GAP")
@@ -126,6 +152,12 @@ def replay(rows, actions, *, start_ms, end_ms):
                 for position in positions.copy():
                     close(position, price, at, "TRACE_EXIT")
             elif atr[index] is not None:
+                signal_support = min(item["low"]
+                                     for item in rows[action["bar"]:action["execution"]])
+                if structure_guard and (not trend_active or (
+                        latest_support is not None and price < latest_support * .997)):
+                    structure_rejected += 1
+                    continue
                 current_equity = equity(price)
                 stop = min(item["low"] for item in rows[index - 24:index]) - atr[index]
                 distance = max(0.0, (price - stop) / price)
@@ -143,6 +175,8 @@ def replay(rows, actions, *, start_ms, end_ms):
                 positions.append({"entry_ms": at, "entry": price, "stop": stop,
                                   "qty": quantity, "notional": notional,
                                   "leverage": leverage, "entry_fee": fee})
+                if structure_guard:
+                    latest_support = max(latest_support or signal_support, signal_support)
                 fills.append({"at_ms": at, "action": "BUY_LONG", "price": price,
                               "notional": notional, "stop": stop, "fee": fee,
                               "leverage": leverage,
@@ -177,6 +211,8 @@ def replay(rows, actions, *, start_ms, end_ms):
             "exposure_percent": exposed / (last - first + 1) * 100,
             "entries": sum(fill["action"] == "BUY_LONG" for fill in fills),
             "rejected_entries": rejected,
+            "structure_rejected_entries": structure_rejected,
+            "structure_decay_exits": structure_exits,
             "cost": sum(fill["fee"] for fill in fills), "fills": fills,
             "closed_trades": closed, "ledger_15m": ledger}
 
@@ -187,19 +223,22 @@ def main():
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--signal-mode", choices=("mirror", "bullish-trace"),
+    parser.add_argument("--signal-mode", choices=("mirror", "bullish-trace",
+                                                   "bullish-trace-structure"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
     actions = (detect_bullish_trace_actions(selected, start, end)
-               if args.signal_mode == "bullish-trace"
+               if args.signal_mode in {"bullish-trace", "bullish-trace-structure"}
                else detect_actions(selected, start, end))
-    result = replay(selected, actions, start_ms=start, end_ms=end)
-    protocol = ("market-trace-high-yield-long-bullish-nodes-v2"
-                if args.signal_mode == "bullish-trace"
-                else "market-trace-high-yield-long-v1")
+    result = replay(selected, actions, start_ms=start, end_ms=end,
+                    structure_guard=args.signal_mode == "bullish-trace-structure")
+    protocol = ({"bullish-trace": "market-trace-high-yield-long-bullish-nodes-v2",
+                 "bullish-trace-structure":
+                     "market-trace-high-yield-long-structure-state-v3"}
+                .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
               "source_dataset_sha256": manifest["data_sha256"],
