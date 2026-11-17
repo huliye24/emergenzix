@@ -139,7 +139,9 @@ def detect_actions(rows, start_ms, end_ms):
 
 
 def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
-           cross_capacity_guard=False, squeeze_reset=False, crowding_game=False):
+           cross_capacity_guard=False, squeeze_reset=False, crowding_game=False,
+           crowding_exit_fraction=1.0, crowding_freeze_bars=16,
+           crowding_reentry_confirmation=True):
     enriched = trace.enrich(rows)
     trace_events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = web.downward_web(enriched, trace_events)
@@ -202,11 +204,15 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                     reset_exits += 1
         if index in crowding_bars and len(positions) > 1:
             crowding_events += 1
-            frozen_until, reset_price = max(frozen_until, index + 16), row["close"]
+            frozen_until = max(frozen_until, index + crowding_freeze_bars)
+            reset_price = row["close"] if crowding_reentry_confirmation else None
             base = min(positions, key=lambda position: position["entry_ms"])
-            for position in sorted(
-                    (item for item in positions if item is not base),
-                    key=lambda item: (item["entry"], -item["entry_ms"])):
+            attack_positions = sorted(
+                (item for item in positions if item is not base),
+                key=lambda item: (item["entry"], -item["entry_ms"]))
+            exit_count = min(len(attack_positions), max(
+                0, int(len(attack_positions) * crowding_exit_fraction + .999999)))
+            for position in attack_positions[:exit_count]:
                 close(position, row["close"], at, "CROWDED_SHORT_TAIL")
                 crowding_exits += 1
         for action in scheduled.get(index, []):
@@ -309,6 +315,9 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "cross_capacity_guard": cross_capacity_guard,
             "squeeze_reset": squeeze_reset,
             "crowding_game": crowding_game,
+            "crowding_exit_fraction": crowding_exit_fraction,
+            "crowding_freeze_bars": crowding_freeze_bars,
+            "crowding_reentry_confirmation": crowding_reentry_confirmation,
             "initial_equity": 1000.0, "final_equity": cash,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,
