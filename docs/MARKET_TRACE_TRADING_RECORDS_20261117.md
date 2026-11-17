@@ -1,0 +1,87 @@
+# 市场痕迹交易研究记录索引（2026-11-17）
+
+> 状态：PAPER / RESEARCH
+>
+> LIVE 下单权限：关闭
+>
+> 本页用于保存和定位当日交易方法、回测账本与实验结论，不授予任何实盘权限。
+
+## 1. 当日范围
+
+今天完成并保存了以下研究链路：
+
+1. ETH 2026-08-12 至 2026-09-02 的15分钟市场痕迹与趋势轮次；
+2. 10%结构风险、分仓减仓和逐仓移动止损；
+3. 不依赖ATR的4小时市场痕迹二次止损状态机；
+4. 低成本底仓、跨保证金浮盈再开仓与利润自筹滚仓；
+5. 利弗莫尔式枢轴阶梯和独立小仓拆分；
+6. 下跌攻击—承接—吸收—收复蛛网；
+7. 上涨攻击—突破阻力—新支撑形成蛛网；
+8. ETH 2026-11-05 至 2026-11-15 的下跌蛛网镜像验证；
+9. 从CPU服务器临时目录恢复的早期5倍、10倍、20倍激进滚仓账本。
+
+## 2. 当前方法文档
+
+| 文档 | 用途 |
+|---|---|
+| [MARKET_TRACE_4H_ROLLING_METHOD_V1.md](MARKET_TRACE_4H_ROLLING_METHOD_V1.md) | 4小时逐仓市场痕迹止损、利润锁定与滚仓方法 |
+| [MARKET_TRACE_UPWARD_WEB_MODEL_V1.md](MARKET_TRACE_UPWARD_WEB_MODEL_V1.md) | 上涨蛛网模型、独立名义仓位和30% D+风险实验 |
+| [MARKET_TRACE_LOCAL_RECORDS.md](MARKET_TRACE_LOCAL_RECORDS.md) | 市场痕迹本地记录格式和研究边界 |
+
+## 3. 关键结果
+
+| 实验 | 区间 | 最终权益 | 净收益 | 最大回撤 | 结论 |
+|---|---|---:|---:|---:|---|
+| 修正后4小时二次止损 | 08-12—09-02 | 3,225.16U | +222.52% | 32.98% | 当前固定10倍严格基线 |
+| 上涨蛛网30% | 08-12—09-02 | 3,801.06U | +280.11% | 36.62% | 当前上涨模型最高正式结果；最低可用保证金为负，不是严格可执行结果 |
+| 上涨蛛网20% | 08-12—09-02 | 3,579.63U | +257.96% | 32.77% | 收益和回撤的中间档 |
+| 下跌蛛网镜像 | 11-05—11-15 | 2,861.98U | +186.20% | 36.69% | 仅覆盖35.89%的15分钟路径，D+为0，未完整吃完下跌趋势 |
+| 恢复的20倍激进滚仓 | 08-12—09-02 | 6,695.81U | +569.58% | 51.69% | 盘中峰值11,292.15U；最低可用保证金−373.51U，仅作失效边界研究 |
+
+截至本索引生成时，没有找到“最终权益14倍”的可核验账本。最接近的已恢复记录是20倍方案的盘中峰值11.292倍、最终6.696倍。不得把峰值权益、负可用保证金路径或不同杠杆结果表述为固定10倍的最终收益。
+
+## 4. 主要账本
+
+| 文件 | 内容 |
+|---|---|
+| `research/training_runs/20261117-market-trace-stop-cycle-state-machine-v2.json` | 4/6/8/24小时二次止损状态机比较 |
+| `research/training_runs/20261117-market-trace-upward-web-fixed-10x-v1.json` | 上涨蛛网10%/20%/30%完整逐根账本 |
+| `research/training_runs/20261117-market-trace-downward-web-20261105-15-v1.json` | 11月下跌蛛网逐根账本和11笔独立空仓 |
+| `research/training_runs/20261117-market-trace-web-model-fixed-10x-v1.json` | 攻击—吸收—收复初版蛛网实验 |
+| `research/training_runs/20261117-market-trace-web-independent-adds-v2.json` | 每次加仓作为独立名义仓位的实验 |
+| `research/training_runs/20261117-market-trace-profit-pivot-ladder-fixed-10x-v1.json` | 利润自筹枢轴阶梯实验 |
+| `research/training_runs/20261117-market-trace-risk-isolated-grid-fixed-10x-v1.json` | 风险隔离拆分实验 |
+| `research/training_runs/20261117-market-trace-adaptive-core-cross-margin-v2.json` | 币安全仓浮盈容量修正版 |
+| `research/training_runs/20261117-market-trace-profit-roll-recovered-v1.json` | CPU `/tmp`恢复的5/10/20倍早期激进滚仓账本 |
+
+恢复账本 SHA-256：
+
+`A8CAC3D3D0F2728495E70D90EBCB46070CFB7F0E52024160BE1239846FFEBACC`
+
+## 5. 主要结果报告
+
+| 文件 | 内容 |
+|---|---|
+| `outputs/market-trace-stop-cycle-state-machine-v2.md` | 4小时完整周期二次止损结果 |
+| `outputs/market-trace-upward-web-fixed-10x-v1.md` | 上涨蛛网结果与数学解释 |
+| `outputs/market-trace-downward-web-20261105-15-v1.md` | 11月下跌蛛网镜像验证 |
+| `outputs/market-trace-web-model-fixed-10x-v1.md` | 初版蛛网路径实验 |
+| `outputs/market-trace-web-independent-adds-v2.md` | 独立小仓实验 |
+| `outputs/market-trace-profit-pivot-ladder-fixed-10x-v1.md` | 枢轴阶梯实验 |
+| `outputs/market-trace-risk-isolated-grid-fixed-10x-v1.md` | 风险隔离网格实验 |
+| `outputs/market-trace-adaptive-core-cross-margin-v2.md` | 全仓浮盈再开仓修正结果 |
+
+## 6. 当日提交链
+
+从原始市场痕迹到下跌蛛网验证的主要提交依次为：
+
+`1bad95a → 8c53d79 → cad859e → d4d50a0 → 473a09f → 4823fb3 → ddc9952 → 6b80f9b → ac72af8 → 1a604c0 → 9853c3b → d6da7d3 → aea153b → e07f6c4 → 83dfa47 → aa0fb18 → 705d564 → 6f325a0`
+
+## 7. 研究边界
+
+- 所有结果均为PAPER回测，不授权实盘下单；
+- 固定10倍是保证金容量约束，不是固定风险倍数；
+- 最低可用保证金小于零的路径必须标记为容量不可执行；
+- 当前账本未完整模拟资金费率、维持保证金阶梯、标记价格强平、盘口滑点和部分成交；
+- 回测峰值不能替代趋势结束时的最终权益；
+- 模型、报告和账本必须共同保存，不能只保存收益数字。
