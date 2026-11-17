@@ -121,3 +121,10 @@ def test_convex_stage_engine_sizes_middle_and_freezes_deleveraging_top():
     assert 'origin["oi_change_percent"] <= -1' in source
     assert '"TOP_SPOT_DISTRIBUTION"' in source
     assert '"TOP_SUPPORT_BREAK"' in source
+
+
+def test_independent_compound_restores_full_base_risk_before_top():
+    source = PATH.read_text(encoding="utf-8")
+    assert "def detect_independent_compound_actions" in source
+    assert '"INDEPENDENT_COMPOUND_BASE"' in source
+    assert '"stage_risk_multiplier": 1.0' in source

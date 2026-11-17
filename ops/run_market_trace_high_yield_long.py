@@ -311,6 +311,15 @@ def detect_convex_stage_actions(rows, start_ms, end_ms):
     return sorted(staged, key=lambda action: (action["execution"], action["kind"]))
 
 
+def detect_independent_compound_actions(rows, start_ms, end_ms):
+    """Keep each valid pre-top node at full equity-compounding base risk."""
+    actions = detect_convex_stage_actions(rows, start_ms, end_ms)
+    return [{**action,
+             "causal_stage": "INDEPENDENT_COMPOUND_BASE",
+             "stage_risk_multiplier": 1.0}
+            if action["kind"] == "ENTRY" else action for action in actions]
+
+
 def detect_reload_reclaim_actions(rows, start_ms, end_ms):
     """Confirm flat/down OI expansion as long reload only after bullish reclaim."""
     enriched = trace.enrich(rows)
@@ -636,13 +645,16 @@ def main():
                                                    "bullish-web-profit-roll",
                                                    "bullish-web-campaign-exit",
                                                    "bullish-web-macro-cycle",
-                                                   "bullish-web-convex-stage"),
+                                                   "bullish-web-convex-stage",
+                                                   "bullish-web-independent-compound"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
-    if args.signal_mode == "bullish-web-convex-stage":
+    if args.signal_mode == "bullish-web-independent-compound":
+        actions = detect_independent_compound_actions(selected, start, end)
+    elif args.signal_mode == "bullish-web-convex-stage":
         actions = detect_convex_stage_actions(selected, start, end)
     elif args.signal_mode == "bullish-trace-web":
         actions = detect_web_confirmed_bullish_actions(selected, start, end)
@@ -681,7 +693,9 @@ def main():
                  "bullish-web-macro-cycle":
                      "market-trace-bullish-web-macro-cycle-v9",
                  "bullish-web-convex-stage":
-                     "market-trace-bullish-web-convex-stage-v12"}
+                     "market-trace-bullish-web-convex-stage-v12",
+                 "bullish-web-independent-compound":
+                     "market-trace-bullish-web-independent-compound-v13"}
                 .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
