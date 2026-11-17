@@ -60,6 +60,17 @@ def test_web_structure_stop_uses_latest_visible_strong_resistance_only():
     assert MODULE.web_structure_stop(accepts, sorted(accepts), at, 106.0) is None
 
 
+def test_base_web_stop_uses_wider_stronger_resistance():
+    at = 300_000_000
+    accepts = {
+        at - 10 * MODULE.trace.STEP: {"strength_score": 5, "resistance": 120.0},
+        at - 2 * MODULE.trace.STEP: {"strength_score": 4, "resistance": 110.0},
+    }
+    stop = MODULE.web_structure_stop(
+        accepts, sorted(accepts), at, 100.0, role="BASE")
+    assert stop == 120.0 * (1 + MODULE.COST)
+
+
 def test_short_replay_has_optional_cross_capacity_guard():
     source = PATH.read_text(encoding="utf-8")
     assert "cross_capacity_guard=False" in source

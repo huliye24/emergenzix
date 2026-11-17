@@ -23,7 +23,9 @@ def test_compact_preserves_capacity_and_reconciliation_metrics():
         "maximum_principal_erosion_usdt")}
     result.update({"principal_gate_rejections": 2,
                    "principal_gate_reductions": 3,
-                   "trailing_stop_moves": 4})
+                   "trailing_stop_moves": 4,
+                   "base_entries": 5, "attack_entries": 6,
+                   "base_stop_moves": 7, "attack_stop_moves": 8})
     result["double_ledger"] = {
         "minimum_binance_available_balance_raw": 2.0,
         "minimum_liquidation_buffer": 3.0,

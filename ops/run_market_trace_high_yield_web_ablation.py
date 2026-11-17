@@ -108,15 +108,21 @@ def crowded_short_tail_bars(rows):
     return crowded
 
 
-def web_structure_stop(accepts, accepted_times, at, price):
-    """Return the latest causal strong resistance stop without ATR fallback."""
+def web_structure_stop(accepts, accepted_times, at, price, role="ATTACK"):
+    """Return a causal resistance stop for a macro base or local attack lot."""
+    if role not in {"BASE", "ATTACK"}:
+        raise ValueError("unknown position role")
+    lookback = 3 * 86_400_000 if role == "BASE" else 86_400_000
+    minimum_strength = 4 if role == "BASE" else 3
     candidates = [seen for seen in accepted_times
-                  if at - 86_400_000 <= seen + trace.STEP <= at
-                  and accepts[seen]["strength_score"] >= 3
+                  if at - lookback <= seen + trace.STEP <= at
+                  and accepts[seen]["strength_score"] >= minimum_strength
                   and accepts[seen]["resistance"] * (1 + COST) > price]
     if not candidates:
         return None
-    return accepts[max(candidates)]["resistance"] * (1 + COST)
+    selected = (max(candidates, key=lambda seen: accepts[seen]["resistance"])
+                if role == "BASE" else max(candidates))
+    return accepts[selected]["resistance"] * (1 + COST)
 
 
 def detect_actions(rows, start_ms, end_ms):
@@ -166,9 +172,12 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     accepts, sequences = web.downward_web(enriched, trace_events)
     accepted_times = sorted(accepts)
     confirmed_structures = {}
+    confirmed_macro_structures = {}
     if structure_trailing:
         for seen, event in accepts.items():
             confirmed_structures.setdefault(seen + trace.FOUR_HOURS, []).append(event)
+            confirmed_macro_structures.setdefault(
+                seen + 2 * trace.FOUR_HOURS, []).append(event)
     false_exec = {sequence["end_ms"] + trace.STEP for sequence in sequences
                   if sequence.get("outcome") == "FALSE_BREAK"}
     atr = completed_atr(rows)
@@ -196,6 +205,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     frozen_until, reset_price = -1, None
     crowding_events = crowding_exits = 0
     principal_gate_rejections = principal_gate_reductions = trailing_stop_moves = 0
+    base_entries = attack_entries = base_stop_moves = attack_stop_moves = 0
 
     def equity(price):
         return cash + sum(position["qty"] * (position["entry"] - price)
@@ -223,21 +233,27 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
         for position in positions.copy():
             if price >= position["stop"]:
                 close(position, price, at, "STOP_GAP")
-        for structure in confirmed_structures.get(at, []):
-            if structure["strength_score"] < 4:
-                continue
-            candidate_stop = structure["resistance"] * (1 + COST)
-            if candidate_stop <= price:
-                continue
-            for position in positions:
-                if (position["entry_ms"] <= structure["end_ms"]
-                        and candidate_stop < position["entry"] * (1 - 2 * COST)
-                        and candidate_stop < position["stop"]
-                        and at - position.get("last_stop_move_ms", 0)
-                        >= trace.FOUR_HOURS):
-                    position["stop"] = candidate_stop
-                    position["last_stop_move_ms"] = at
-                    trailing_stop_moves += 1
+        for role, structures, strength, interval in (
+                ("ATTACK", confirmed_structures.get(at, []), 4, trace.FOUR_HOURS),
+                ("BASE", confirmed_macro_structures.get(at, []), 5,
+                 2 * trace.FOUR_HOURS)):
+            for structure in structures:
+                if structure["strength_score"] < strength:
+                    continue
+                candidate_stop = structure["resistance"] * (1 + COST)
+                if candidate_stop <= price:
+                    continue
+                for position in positions:
+                    if (position["role"] == role
+                            and position["entry_ms"] <= structure["end_ms"]
+                            and candidate_stop < position["entry"] * (1 - 2 * COST)
+                            and candidate_stop < position["stop"]
+                            and at - position.get("last_stop_move_ms", 0) >= interval):
+                        position["stop"] = candidate_stop
+                        position["last_stop_move_ms"] = at
+                        trailing_stop_moves += 1
+                        base_stop_moves += role == "BASE"
+                        attack_stop_moves += role == "ATTACK"
         if index in reset_bars:
             reset_events += 1
             frozen_until, reset_price = max(frozen_until, index + 16), row["close"]
@@ -281,8 +297,10 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                         continue
                     reset_price = None
                 current_equity = equity(price)
+                role = "BASE" if not positions else "ATTACK"
                 if initial_stop_mode == "web-structure":
-                    stop = web_structure_stop(accepts, accepted_times, at, price)
+                    stop = web_structure_stop(
+                        accepts, accepted_times, at, price, role=role)
                     if stop is None:
                         rejected += 1
                         continue
@@ -337,7 +355,9 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                 positions.append({"entry_ms": at, "entry": price, "stop": stop,
                                   "qty": quantity, "notional": notional,
                                   "leverage": leverage, "entry_fee": fee,
-                                  "web_confirmed": confirmed})
+                                  "web_confirmed": confirmed, "role": role})
+                base_entries += role == "BASE"
+                attack_entries += role == "ATTACK"
                 fills.append({"at_ms": at, "action": "SELL_SHORT", "price": price,
                               "notional": notional, "stop": stop, "fee": fee,
                               "leverage": leverage, "web_confirmed": confirmed})
@@ -426,6 +446,9 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "principal_gate_rejections": principal_gate_rejections,
             "principal_gate_reductions": principal_gate_reductions,
             "trailing_stop_moves": trailing_stop_moves,
+            "base_entries": base_entries, "attack_entries": attack_entries,
+            "base_stop_moves": base_stop_moves,
+            "attack_stop_moves": attack_stop_moves,
             "double_ledger": {
                 "maximum_absolute_equity_error": max(
                     abs(item["ledger_equity_error"]) for item in ledger),

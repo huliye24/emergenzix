@@ -21,7 +21,8 @@ def compact(result):
             "first_principal_erosion_ms", "last_principal_erosion_ms",
             "maximum_principal_erosion_usdt")
     keys += ("principal_gate_rejections", "principal_gate_reductions",
-             "trailing_stop_moves")
+             "trailing_stop_moves", "base_entries", "attack_entries",
+             "base_stop_moves", "attack_stop_moves")
     summary = {key: result[key] for key in keys}
     summary["minimum_available_balance_raw"] = result["double_ledger"][
         "minimum_binance_available_balance_raw"]
