@@ -75,6 +75,62 @@ def web_reclaim_sequences(rows, events):
     return reclaims, completed
 
 
+def upward_web_sequences(rows, events):
+    """Causal upward attack -> breakout -> accepted-support/false-break state."""
+    bullish = {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE",
+               "DELEVERAGING_RISE_CANDIDATE"}
+    recent_rows = []
+    active = None
+    completed = []
+    acceptances = {}
+    for row in rows:
+        at = row["open_ms"]
+        event = events.get(at)
+        if active is None:
+            resistance = max((prior["high"] for prior in recent_rows[-16:]),
+                             default=row["high"])
+            near_resistance = row["close"] >= resistance * .985
+            if (event and event["trace_regime"] in bullish
+                    and event["return_percent"] > 0 and near_resistance):
+                active = {"attack_ms": at, "attack_price": row["open"],
+                          "resistance": resistance, "state": "UP_ATTACK",
+                          "strength_score": event["strength_score"],
+                          "spot_buy_share": event["spot_taker_buy_share"],
+                          "trace_regime": event["trace_regime"],
+                          "breakout_ms": None, "post_breakout_low": None}
+                if row["close"] > resistance:
+                    active["state"] = "BREAKOUT"
+                    active["breakout_ms"] = at
+                    active["post_breakout_low"] = row["low"]
+            recent_rows.append(row)
+            continue
+        age = at - active["attack_ms"]
+        if active["state"] == "UP_ATTACK":
+            if row["close"] > active["resistance"]:
+                active["state"] = "BREAKOUT"
+                active["breakout_ms"] = at
+                active["post_breakout_low"] = row["low"]
+            elif row["close"] < active["attack_price"] * .99 or age > trace.FOUR_HOURS:
+                active.update({"outcome": "UP_REJECTED", "end_ms": at})
+                completed.append(active)
+                active = None
+        elif active["state"] == "BREAKOUT":
+            active["post_breakout_low"] = min(active["post_breakout_low"], row["low"])
+            if row["close"] < active["resistance"] * .995:
+                active.update({"outcome": "FALSE_BREAK", "end_ms": at})
+                completed.append(active)
+                active = None
+            elif at - active["breakout_ms"] >= 2 * trace.STEP:
+                support = min(active["resistance"], active["post_breakout_low"])
+                active.update({"outcome": "ACCEPTED_SUPPORT", "end_ms": at,
+                               "support": support, "acceptance_price": row["close"]})
+                completed.append(active)
+                acceptances[at] = active
+                active = None
+        recent_rows.append(row)
+    return acceptances, completed
+
+
 def lot_stop_value(lot):
     gross = (lot["stop"] - lot["entry"]) * lot["quantity"]
     round_trip_cost = (lot["entry"] + lot["stop"]) * lot["quantity"] * FILL_COST
@@ -96,6 +152,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
     web_reclaims, web_sequences = web_reclaim_sequences(enriched, events)
+    up_web_acceptances, up_web_sequences = upward_web_sequences(enriched, events)
     wallet = peak = initial_equity
     lots, fills, closed, ledger, stop_reviews = [], [], [], [], []
     core_conversions, core_decisions = [], []
@@ -277,7 +334,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
                 budget = equity(price) * INITIAL_RISK_FRACTION
             else:
                 reserved = 0.0
-                if d_plus_entry_policy in {"risk_isolated_grid", "web_reclaim"}:
+                if d_plus_entry_policy in {"risk_isolated_grid", "web_reclaim", "up_web"}:
                     reserved = sum(lot.get("allocated_risk_budget", 0.0) for lot in lots
                                    if lot["tranche"] >= 3 and lot["stage"] < 2)
                 available_profit_budget = max(0.0, locked - open_risk - reserved)
@@ -302,7 +359,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
                     if (current_campaign and pending_entry["pivot_price"]
                             >= current_campaign["start_price"] * 1.15):
                         budget_fraction *= .50
-                elif d_plus_entry_policy == "web_reclaim":
+                elif d_plus_entry_policy in {"web_reclaim", "up_web"}:
                     budget_fraction = web_risk_fraction
                 budget = available_profit_budget * budget_fraction
             if (not lots or equity(price) > wallet) and open_lot(
@@ -436,11 +493,19 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             reward_risk = ((resistance - row["close"]) / risk_distance
                            if resistance > row["close"] else None)
             web_entry = reward_risk is None or reward_risk >= 1.0
-        if strict_entry or ladder_entry or web_entry:
+        up_web_entry = (d_plus_entry_policy == "up_web" and next_tranche >= 3
+                        and at in up_web_acceptances and ctx and ctx["return4h"] > 0)
+        if strict_entry or ladder_entry or web_entry or up_web_entry:
             signal_event = event
             if web_entry:
                 signal_event = events[web_reclaims[at]["end_ms"]]
+            elif up_web_entry:
+                up_sequence = up_web_acceptances[at]
+                signal_event = {"strength_score": up_sequence["strength_score"],
+                                "spot_taker_buy_share": up_sequence["spot_buy_share"],
+                                "trace_regime": up_sequence["trace_regime"]}
             zone_low = (web_sequence["attack_low"] if web_entry else
+                        up_web_acceptances[at]["support"] if up_web_entry else
                         min(r["low"] for r in enriched[max(0, i - 3):i + 1]))
             pending_entry = {"zone_low": zone_low}
             pending_entry.update({"strength_score": signal_event["strength_score"],
@@ -473,6 +538,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             "web_risk_fraction": web_risk_fraction,
             "web_sequences": [sequence for sequence in web_sequences
                               if sequence["end_ms"] >= trade_start_ms],
+            "up_web_sequences": [sequence for sequence in up_web_sequences
+                                 if sequence["end_ms"] >= trade_start_ms],
             "initial_equity": initial_equity,
             "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
             "maximum_intrabar_drawdown_percent": max_dd * 100,
