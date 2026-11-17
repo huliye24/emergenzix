@@ -73,6 +73,7 @@ def main() -> None:
     parser.add_argument("--start-utc", required=True, help="YYYY-MM-DD")
     parser.add_argument("--end-utc", required=True, help="exclusive YYYY-MM-DD")
     parser.add_argument("--proxy", default="")
+    parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     date = lambda value: datetime.strptime(value, "%Y-%m-%d").replace(tzinfo=timezone.utc)
@@ -82,7 +83,9 @@ def main() -> None:
     start, end = (int(value.timestamp() * 1000) for value in (start_day, end_day))
     opener = build_opener(ProxyHandler({"https": args.proxy}) if args.proxy else ProxyHandler())
     labels = [start_day + timedelta(days=i) for i in range((end_day - start_day).days)]
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    if args.workers < 1 or args.workers > 8:
+        raise ValueError("workers must be between 1 and 8")
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
         archives = list(pool.map(lambda day: archive_day(opener, day), labels))
     oi = oi_period_ends(archives, start, end)
     spot = pages(opener, "https://api.binance.com", "/api/v3/klines", start, end)
