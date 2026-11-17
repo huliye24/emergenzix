@@ -1,0 +1,394 @@
+{
+  "automatic_promotion": false,
+  "candidate_schemes": [
+    "atr_after_2r_1.0",
+    "atr_after_2r_1.25",
+    "atr_after_2r_1.5",
+    "mfe_lock_40",
+    "r_ladder_a2",
+    "trace_adaptive"
+  ],
+  "conclusion": "INCONCLUSIVE_MECHANISM_NOT_REACHED",
+  "evidence": {
+    "development": {
+      "atr_after_2r_1.0": {
+        "entries": 2,
+        "final_equity": 952.6993462116841,
+        "floating_profit_additions": 0,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 4.266920010826245,
+        "maximum_intrabar_drawdown_percent": 10.006557225120083,
+        "maximum_mfe_r": 0.9078880784184794,
+        "maximum_open_notional": 4229.039450505036,
+        "minimum_free_margin": 565.7797613581781,
+        "net_return_percent": -4.730065378831593,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "atr_after_2r_1.0",
+        "stage_transitions": {
+          "S0_to_S1": 1,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.44848288861549
+      },
+      "atr_after_2r_1.25": {
+        "entries": 2,
+        "final_equity": 952.6993462116841,
+        "floating_profit_additions": 0,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 4.266920010826245,
+        "maximum_intrabar_drawdown_percent": 10.006557225120083,
+        "maximum_mfe_r": 0.9078880784184794,
+        "maximum_open_notional": 4229.039450505036,
+        "minimum_free_margin": 565.7797613581781,
+        "net_return_percent": -4.730065378831593,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "atr_after_2r_1.25",
+        "stage_transitions": {
+          "S0_to_S1": 1,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.44848288861549
+      },
+      "atr_after_2r_1.5": {
+        "entries": 2,
+        "final_equity": 952.6993462116841,
+        "floating_profit_additions": 0,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 4.266920010826245,
+        "maximum_intrabar_drawdown_percent": 10.006557225120083,
+        "maximum_mfe_r": 0.9078880784184794,
+        "maximum_open_notional": 4229.039450505036,
+        "minimum_free_margin": 565.7797613581781,
+        "net_return_percent": -4.730065378831593,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "atr_after_2r_1.5",
+        "stage_transitions": {
+          "S0_to_S1": 1,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.44848288861549
+      },
+      "control_hold": {
+        "entries": 6,
+        "final_equity": 2605.432930027599,
+        "floating_profit_additions": 5,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 5.042802939964216,
+        "maximum_intrabar_drawdown_percent": 16.175320280509986,
+        "maximum_mfe_r": 18.640819150242482,
+        "maximum_open_notional": 7674.555717530774,
+        "minimum_free_margin": 477.8458466237147,
+        "net_return_percent": 160.5432930027599,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "control_hold",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 19.663763737277797
+      },
+      "control_immediate_atr_2": {
+        "entries": 17,
+        "final_equity": 952.8711887151438,
+        "floating_profit_additions": 6,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 4.266920010826245,
+        "maximum_intrabar_drawdown_percent": 9.990324718440103,
+        "maximum_mfe_r": 5.577591218716591,
+        "maximum_open_notional": 4229.039450505036,
+        "minimum_free_margin": 565.7797613581781,
+        "net_return_percent": -4.712881128485613,
+        "profitable_rolling_stop_exits": 6,
+        "scheme": "control_immediate_atr_2",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 24.2243192763508
+      },
+      "mfe_lock_40": {
+        "entries": 2,
+        "final_equity": 952.6993462116841,
+        "floating_profit_additions": 0,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 4.266920010826245,
+        "maximum_intrabar_drawdown_percent": 10.006557225120083,
+        "maximum_mfe_r": 0.9078880784184794,
+        "maximum_open_notional": 4229.039450505036,
+        "minimum_free_margin": 565.7797613581781,
+        "net_return_percent": -4.730065378831593,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "mfe_lock_40",
+        "stage_transitions": {
+          "S0_to_S1": 1,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.44848288861549
+      },
+      "r_ladder_a2": {
+        "entries": 2,
+        "final_equity": 952.6993462116841,
+        "floating_profit_additions": 0,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 4.266920010826245,
+        "maximum_intrabar_drawdown_percent": 10.006557225120083,
+        "maximum_mfe_r": 0.9078880784184794,
+        "maximum_open_notional": 4229.039450505036,
+        "minimum_free_margin": 565.7797613581781,
+        "net_return_percent": -4.730065378831593,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "r_ladder_a2",
+        "stage_transitions": {
+          "S0_to_S1": 1,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.44848288861549
+      },
+      "trace_adaptive": {
+        "entries": 2,
+        "final_equity": 952.6993462116841,
+        "floating_profit_additions": 0,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 4.266920010826245,
+        "maximum_intrabar_drawdown_percent": 10.006557225120083,
+        "maximum_mfe_r": 0.9078880784184794,
+        "maximum_open_notional": 4229.039450505036,
+        "minimum_free_margin": 565.7797613581781,
+        "net_return_percent": -4.730065378831593,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "trace_adaptive",
+        "stage_transitions": {
+          "S0_to_S1": 1,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.44848288861549
+      }
+    },
+    "validation": {
+      "atr_after_2r_1.0": {
+        "entries": 3,
+        "final_equity": 888.337636431969,
+        "floating_profit_additions": 1,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 3.5145184815465815,
+        "maximum_intrabar_drawdown_percent": 11.166236356803093,
+        "maximum_mfe_r": 0.27651719664574587,
+        "maximum_open_notional": 3398.1084320266673,
+        "minimum_free_margin": 619.9702424340564,
+        "net_return_percent": -11.166236356803093,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "atr_after_2r_1.0",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.909153430595211
+      },
+      "atr_after_2r_1.25": {
+        "entries": 3,
+        "final_equity": 888.337636431969,
+        "floating_profit_additions": 1,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 3.5145184815465815,
+        "maximum_intrabar_drawdown_percent": 11.166236356803093,
+        "maximum_mfe_r": 0.27651719664574587,
+        "maximum_open_notional": 3398.1084320266673,
+        "minimum_free_margin": 619.9702424340564,
+        "net_return_percent": -11.166236356803093,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "atr_after_2r_1.25",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.909153430595211
+      },
+      "atr_after_2r_1.5": {
+        "entries": 3,
+        "final_equity": 888.337636431969,
+        "floating_profit_additions": 1,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 3.5145184815465815,
+        "maximum_intrabar_drawdown_percent": 11.166236356803093,
+        "maximum_mfe_r": 0.27651719664574587,
+        "maximum_open_notional": 3398.1084320266673,
+        "minimum_free_margin": 619.9702424340564,
+        "net_return_percent": -11.166236356803093,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "atr_after_2r_1.5",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.909153430595211
+      },
+      "control_hold": {
+        "entries": 2,
+        "final_equity": 889.0061229369885,
+        "floating_profit_additions": 1,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 3.610668802947691,
+        "maximum_intrabar_drawdown_percent": 11.96664808588248,
+        "maximum_mfe_r": 0.27651719664574587,
+        "maximum_open_notional": 3382.3237811758863,
+        "minimum_free_margin": 569.8257725773151,
+        "net_return_percent": -11.099387706301144,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "control_hold",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 10.008727275204349
+      },
+      "control_immediate_atr_2": {
+        "entries": 2,
+        "final_equity": 899.1398554059912,
+        "floating_profit_additions": 0,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 3.454117543772469,
+        "maximum_intrabar_drawdown_percent": 10.086014459400882,
+        "maximum_mfe_r": 0.01864759514952186,
+        "maximum_open_notional": 3347.9093148800107,
+        "minimum_free_margin": 619.9702424340564,
+        "net_return_percent": -10.086014459400882,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "control_immediate_atr_2",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 14.253069046955499
+      },
+      "mfe_lock_40": {
+        "entries": 3,
+        "final_equity": 888.337636431969,
+        "floating_profit_additions": 1,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 3.5145184815465815,
+        "maximum_intrabar_drawdown_percent": 11.166236356803093,
+        "maximum_mfe_r": 0.27651719664574587,
+        "maximum_open_notional": 3398.1084320266673,
+        "minimum_free_margin": 619.9702424340564,
+        "net_return_percent": -11.166236356803093,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "mfe_lock_40",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.909153430595211
+      },
+      "r_ladder_a2": {
+        "entries": 3,
+        "final_equity": 888.337636431969,
+        "floating_profit_additions": 1,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 3.5145184815465815,
+        "maximum_intrabar_drawdown_percent": 11.166236356803093,
+        "maximum_mfe_r": 0.27651719664574587,
+        "maximum_open_notional": 3398.1084320266673,
+        "minimum_free_margin": 619.9702424340564,
+        "net_return_percent": -11.166236356803093,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "r_ladder_a2",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.909153430595211
+      },
+      "trace_adaptive": {
+        "entries": 3,
+        "final_equity": 888.337636431969,
+        "floating_profit_additions": 1,
+        "initial_equity": 1000.0,
+        "leverage_cap": 10,
+        "maximum_effective_leverage": 3.5145184815465815,
+        "maximum_intrabar_drawdown_percent": 11.166236356803093,
+        "maximum_mfe_r": 0.27651719664574587,
+        "maximum_open_notional": 3398.1084320266673,
+        "minimum_free_margin": 619.9702424340564,
+        "net_return_percent": -11.166236356803093,
+        "profitable_rolling_stop_exits": 0,
+        "scheme": "trace_adaptive",
+        "stage_transitions": {
+          "S0_to_S1": 0,
+          "S1_to_S2": 0,
+          "S2_to_S3": 0
+        },
+        "total_cost": 13.909153430595211
+      }
+    }
+  },
+  "holdout": null,
+  "leverage_cap": 10,
+  "mode": "PAPER_RESEARCH",
+  "order_permission": false,
+  "periods": {
+    "development": [
+      "2026-08-12T00:00:00+08:00",
+      "2026-09-03T00:00:00+08:00"
+    ],
+    "holdout": [
+      "2026-09-21T00:00:00+08:00",
+      "2026-10-15T00:00:00+08:00"
+    ],
+    "validation": [
+      "2026-09-03T00:00:00+08:00",
+      "2026-09-21T00:00:00+08:00"
+    ]
+  },
+  "position_permission": false,
+  "protocol": "market-trace-stop-philosophy-experiment-v1",
+  "schemes": [
+    "r_ladder_a2",
+    "atr_after_2r_1.0",
+    "atr_after_2r_1.25",
+    "atr_after_2r_1.5",
+    "mfe_lock_40",
+    "trace_adaptive",
+    "control_immediate_atr_2",
+    "control_hold"
+  ],
+  "selected_scheme": null,
+  "selection_gate": {
+    "maximum_drawdown_percent": 15,
+    "minimum_free_margin_above_zero": true,
+    "positive_development": true,
+    "positive_validation": true,
+    "score": "min(dev_return,val_return)-max(dev_drawdown,val_drawdown)"
+  },
+  "source_dataset_sha256": "103adbd68e8a673ebc56687957868666aa04c0739a9cad431808fcbcab4d8514",
+  "symbol": "ETHUSDT"
+}

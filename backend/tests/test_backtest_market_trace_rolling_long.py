@@ -22,3 +22,15 @@ def test_locked_profit_releases_risk_budget():
     risky_budget = MODULE.risk_budget(1000, risky)[0]
     locked_budget = MODULE.risk_budget(1000, locked)[0]
     assert locked_budget > risky_budget
+
+
+def test_stop_cannot_cross_entry_in_one_state_transition():
+    lot = {"entry": 100, "stop": 90, "best": 120,
+           "initial_risk": 10, "stage": 0}
+    first = MODULE.advance_stop(lot, atr4h=5, event=None, scheme="atr_after_2r_1.25")
+    assert first == 95
+    assert lot["stage"] == 1
+    lot["stop"] = first
+    second = MODULE.advance_stop(lot, atr4h=5, event=None, scheme="atr_after_2r_1.25")
+    assert second > 100
+    assert lot["stage"] == 2

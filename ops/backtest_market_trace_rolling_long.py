@@ -24,13 +24,56 @@ def rolling_stop(old_stop, best_price, atr4h, entry):
     return max(old_stop, candidate)
 
 
+def advance_stop(lot, *, atr4h, event, scheme):
+    """Advance at most one pre-break-even state per completed 15m bar."""
+    if scheme == "control_hold":
+        return lot["stop"]
+    if scheme == "control_immediate_atr_2":
+        return rolling_stop(lot["stop"], lot["best"], atr4h, lot["entry"])
+    r_value = lot["initial_risk"]
+    mfe = (lot["best"] - lot["entry"]) / r_value
+    cost_line = lot["entry"] * (1 + 2 * FILL_COST)
+    if lot["stage"] == 0 and mfe >= .75:
+        lot["stage"] = 1
+        return max(lot["stop"], lot["entry"] - .5 * r_value)
+    if lot["stage"] == 1 and mfe >= 1.25:
+        lot["stage"] = 2
+        return max(lot["stop"], cost_line)
+    if lot["stage"] == 2 and mfe >= 2.0:
+        lot["stage"] = 3
+        return max(lot["stop"], lot["entry"] + .5 * r_value)
+    if lot["stage"] < 3:
+        return lot["stop"]
+    if scheme == "r_ladder_a2":
+        locked_r = max(.5, int(mfe) - 1.5)
+        return max(lot["stop"], lot["entry"] + locked_r * r_value)
+    if scheme.startswith("atr_after_2r_"):
+        multiple = float(scheme.rsplit("_", 1)[1])
+        return max(lot["stop"], lot["best"] - multiple * atr4h)
+    if scheme == "mfe_lock_40":
+        return max(lot["stop"], cost_line + .40 * max(0.0, lot["best"] - cost_line))
+    if scheme == "trace_adaptive":
+        regime = event["trace_regime"] if event else "NONE"
+        if regime in {"LEVERAGED_RISE", "SPOT_BUY_IMPULSE"} and event["strength_score"] >= 3:
+            multiple = 1.5
+        elif regime in {"BEARISH_BUILD_CANDIDATE", "SPOT_SELL_IMPULSE"}:
+            multiple = .75
+        elif regime in {"DELEVERAGING_RISE_CANDIDATE", "HIGH_TURNOVER_MIXED"}:
+            multiple = 1.0
+        else:
+            multiple = 1.25
+        return max(lot["stop"], lot["best"] - multiple * atr4h)
+    raise ValueError(f"unknown stop scheme: {scheme}")
+
+
 def risk_budget(equity, lots):
     locked = sum(max(0.0, lot["stop"] - lot["entry"]) * lot["quantity"] for lot in lots)
     open_risk = sum(max(0.0, lot["entry"] - lot["stop"]) * lot["quantity"] for lot in lots)
     return max(0.0, equity * STRUCTURE_RISK + locked - open_risk), locked, open_risk
 
 
-def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
+def run(rows, *, leverage, trade_start_ms, scheme="control_immediate_atr_2",
+        initial_equity=1000.0):
     enriched = trace.enrich(rows)
     contexts = base.contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
@@ -43,6 +86,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
     last_4h = None
     max_drawdown = max_notional = max_effective_leverage = 0.0
     min_free_margin = initial_equity
+    maximum_mfe_r = 0.0
+    stage_transitions = {"S0_to_S1": 0, "S1_to_S2": 0, "S2_to_S3": 0}
 
     def equity(price):
         return wallet + sum((price - lot["entry"]) * lot["quantity"] for lot in lots)
@@ -79,7 +124,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
         kind = chr(65 + min(tranche, 25))
         lots.append({"kind": kind, "tranche": tranche, "entry_ms": at,
                      "entry": price, "quantity": quantity, "stop": stop,
-                     "best": price})
+                     "best": price, "initial_risk": price - stop, "stage": 0})
         fills.append({"at_ms": at, "action": "BUY_LONG", "tranche": kind,
                       "price": price, "notional": notional, "quantity": quantity,
                       "fee": fee, "stop": stop,
@@ -98,7 +143,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
                                 ctx["completed_4h_close"])
             last_4h = ctx["completed_4h_open_ms"]
 
-        if pending_allowed is not None and lots:
+        if pending_allowed is not None and lots and scheme != "control_hold":
             current = sum(l["quantity"] for l in lots) * price
             if current <= pending_allowed:
                 breach_active = False
@@ -150,10 +195,17 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
         if lots and contexts[i]:
             for lot in lots:
                 lot["best"] = max(lot["best"], row["high"])
-                lot["stop"] = rolling_stop(lot["stop"], lot["best"],
-                                           contexts[i]["atr4h"], lot["entry"])
+                maximum_mfe_r = max(
+                    maximum_mfe_r,
+                    (lot["best"] - lot["entry"]) / lot["initial_risk"])
+                old_stage = lot["stage"]
+                lot["stop"] = advance_stop(
+                    lot, atr4h=contexts[i]["atr4h"], event=events.get(at), scheme=scheme)
+                if lot["stage"] > old_stage:
+                    stage_transitions[f"S{old_stage}_to_S{lot['stage']}"] += 1
             shock = 2 * contexts[i]["atr4h"] / row["close"] + FILL_COST
-            pending_allowed = max(0.0, close_equity - peak * (1 - CAMPAIGN_DRAWDOWN)) / shock
+            pending_allowed = (None if scheme == "control_hold" else
+                               max(0.0, close_equity - peak * (1 - CAMPAIGN_DRAWDOWN)) / shock)
         else:
             next_tranche, breach_active, best_4h_close, last_4h = 0, False, None, None
         pending_signal = 1 if base.event_signal(events.get(at), contexts[i]) == 1 else 0
@@ -164,7 +216,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
     total_cost = sum(f["fee"] for f in fills)
     locked_stop_events = sum(t["reason"] == "independent_rolling_stop"
                              and t["exit"] > t["entry"] * (1 + 2 * FILL_COST) for t in closed)
-    return {"leverage_cap": leverage, "initial_equity": initial_equity,
+    return {"scheme": scheme, "leverage_cap": leverage, "initial_equity": initial_equity,
             "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
             "maximum_intrabar_drawdown_percent": max_drawdown * 100,
             "maximum_open_notional": max_notional,
@@ -173,6 +225,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0):
             "total_cost": total_cost, "entries": sum(f["action"] == "BUY_LONG" for f in fills),
             "floating_profit_additions": sum(f.get("reason") == "floating_profit_add" for f in fills),
             "profitable_rolling_stop_exits": locked_stop_events,
+            "maximum_mfe_r": maximum_mfe_r,
+            "stage_transitions": stage_transitions,
             "fills": fills, "closed_trades": closed}
 
 
