@@ -65,6 +65,23 @@ def completed_atr(rows):
     return values
 
 
+def completed_4h_range_volatility(rows):
+    """Causal median of the last six completed 4h range percentages."""
+    values = [None] * len(rows)
+    history = []
+    previous_close = None
+    for start in range(0, len(rows) - 15, 16):
+        block = rows[start:start + 16]
+        denominator = previous_close or block[0]["open"]
+        history.append((max(row["high"] for row in block)
+                        - min(row["low"] for row in block)) / denominator)
+        current = statistics.median(history[-6:])
+        for index in range(start + 16, min(start + 32, len(rows))):
+            values[index] = current
+        previous_close = block[-1]["close"]
+    return values
+
+
 def squeeze_reset_bars(rows):
     """Return causal bars where a crowded short attack is squeezed upward."""
     resets = set()
@@ -194,9 +211,12 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
            crowding_exit_fraction=1.0, crowding_freeze_bars=16,
            crowding_reentry_confirmation=True, principal_floor=None,
            structure_trailing=False, initial_stop_mode="legacy-atr",
-           structure_atr_buffer=0.0):
+           structure_atr_buffer=0.0, base_volatility_multiplier=0.0,
+           attack_volatility_multiplier=0.0):
     if structure_atr_buffer < 0:
         raise ValueError("structure ATR buffer cannot be negative")
+    if base_volatility_multiplier < 0 or attack_volatility_multiplier < 0:
+        raise ValueError("structure volatility multiplier cannot be negative")
     enriched = trace.enrich(rows)
     trace_events = {event["open_ms"]: event for event in trace.event_points(enriched)}
     accepts, sequences = web.downward_web(enriched, trace_events)
@@ -211,6 +231,7 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
     false_exec = {sequence["end_ms"] + trace.STEP for sequence in sequences
                   if sequence.get("outcome") == "FALSE_BREAK"}
     atr = completed_atr(rows)
+    range_volatility = completed_4h_range_volatility(rows)
     reset_bars = squeeze_reset_bars(rows) if squeeze_reset else set()
     crowding_bars = crowded_short_tail_bars(rows) if crowding_game else set()
     scheduled = {}
@@ -274,6 +295,11 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                 candidate_stop = structure["resistance"] * (1 + COST)
                 if atr[index] is not None:
                     candidate_stop += structure_atr_buffer * atr[index]
+                volatility_multiplier = (base_volatility_multiplier
+                                         if role == "BASE"
+                                         else attack_volatility_multiplier)
+                if range_volatility[index] is not None:
+                    candidate_stop *= 1 + volatility_multiplier * range_volatility[index]
                 if candidate_stop <= price:
                     continue
                 for position in positions:
@@ -348,6 +374,14 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
                             rejected += 1
                             continue
                         stop += structure_atr_buffer * atr[index]
+                    volatility_multiplier = (base_volatility_multiplier
+                                             if role == "BASE"
+                                             else attack_volatility_multiplier)
+                    if volatility_multiplier:
+                        if range_volatility[index] is None:
+                            rejected += 1
+                            continue
+                        stop *= 1 + volatility_multiplier * range_volatility[index]
                 elif initial_stop_mode == "legacy-atr":
                     stop = max(item["high"] for item in rows[index - 24:index]) + atr[index]
                 else:
@@ -465,6 +499,8 @@ def replay(rows, actions, *, start_ms, end_ms, risk_grade=False, web_exit=False,
             "structure_trailing": structure_trailing,
             "initial_stop_mode": initial_stop_mode,
             "structure_atr_buffer": structure_atr_buffer,
+            "base_volatility_multiplier": base_volatility_multiplier,
+            "attack_volatility_multiplier": attack_volatility_multiplier,
             "initial_equity": 1000.0, "final_equity": cash,
             "net_return_percent": (cash / 1000 - 1) * 100,
             "maximum_intrabar_drawdown_percent": maximum_dd * 100,

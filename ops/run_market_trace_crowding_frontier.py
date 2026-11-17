@@ -47,6 +47,8 @@ def main():
                         choices=("legacy-atr", "web-structure", "web-retail-tail"),
                         default="legacy-atr")
     parser.add_argument("--structure-atr-buffer", type=float, default=0.0)
+    parser.add_argument("--base-volatility-multiplier", type=float, default=0.0)
+    parser.add_argument("--attack-volatility-multiplier", type=float, default=0.0)
     args = parser.parse_args()
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     datasets = {}
@@ -72,7 +74,9 @@ def main():
                         principal_floor=args.principal_floor,
                         structure_trailing=args.structure_trailing,
                         initial_stop_mode=args.initial_stop_mode,
-                        structure_atr_buffer=args.structure_atr_buffer)
+                        structure_atr_buffer=args.structure_atr_buffer,
+                        base_volatility_multiplier=args.base_volatility_multiplier,
+                        attack_volatility_multiplier=args.attack_volatility_multiplier)
                     results[name] = compact(result)
                 feasible = all(item["minimum_available_balance_raw"] >= 0
                                for item in results.values())
@@ -96,6 +100,8 @@ def main():
               "structure_trailing": args.structure_trailing,
               "initial_stop_mode": args.initial_stop_mode,
               "structure_atr_buffer": args.structure_atr_buffer,
+              "base_volatility_multiplier": args.base_volatility_multiplier,
+              "attack_volatility_multiplier": args.attack_volatility_multiplier,
               "feasible_scenario_count": len(feasible), "winner": winner,
               "scenarios": scenarios}
     args.output.parent.mkdir(parents=True, exist_ok=True)

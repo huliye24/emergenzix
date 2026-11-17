@@ -22,6 +22,14 @@ def test_completed_atr_is_causal_and_absent_before_fourteen_blocks():
     assert values[16 * 14] == 2.0
 
 
+def test_completed_4h_range_volatility_is_visible_in_the_next_block():
+    rows = [{"open": 100.0, "high": 105.0, "low": 95.0, "close": 100.0}
+            for _ in range(32)]
+    values = MODULE.completed_4h_range_volatility(rows)
+    assert all(value is None for value in values[:16])
+    assert values[16] == 0.1
+
+
 def test_ablation_cost_is_round_trip_rate():
     assert 2 * MODULE.COST == .003
 
