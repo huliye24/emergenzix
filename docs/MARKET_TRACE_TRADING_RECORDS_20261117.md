@@ -26,6 +26,8 @@
 
 MTBT-083 的相同成交序列已完成[币安全仓净仓＋策略虚拟分仓双账本审计（MTBT-083-R1）](../outputs/market-trace-bullish-web-macro-cycle-double-ledger-20260812-0902-v10.md)：权益会计逐点一致，但共享杠杆下出现负可用余额，因此原 `7.755` 倍结果保留为研究结果，暂不标记为币安全仓可执行。
 
+相同冻结系统在2026年9月16—23日的跨区间验证记为[MTBT-084](../outputs/market-trace-bullish-web-macro-cycle-20260916-0923-v11.md)：最终权益 `2,441.51 U`（`+144.15%`），最大盘中回撤 `26.80%`；六次开仓时均有正可用余额，但窗口没有出现自然顶部退出，全部仓位按期末边界结算。
+
 | 文档 | 用途 |
 |---|---|
 | [MARKET_TRACE_4H_ROLLING_METHOD_V1.md](MARKET_TRACE_4H_ROLLING_METHOD_V1.md) | 4小时逐仓市场痕迹止损、利润锁定与滚仓方法 |
