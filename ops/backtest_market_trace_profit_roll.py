@@ -30,7 +30,8 @@ def risk_ledger(lots):
 
 
 def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
-        trend_end_retrace=.03, trace_zone_quiet_ms=3_600_000):
+        trend_end_retrace=.03, trace_zone_quiet_ms=3_600_000,
+        stop_review_cycle_ms=None):
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
@@ -39,6 +40,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
     pending_entry = None
     next_tranche = 0
     cluster = None
+    trace_structure_lows = []
     best_4h_close = None
     last_4h = None
     max_dd = max_notional = max_profit_giveback = 0.0
@@ -98,7 +100,10 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         kind = chr(65 + min(tranche, 25))
         lots.append({"kind": kind, "tranche": tranche, "entry_ms": at,
                      "entry": price, "quantity": qty, "stop": stop,
-                     "stage": 0, "entry_fee": fee})
+                     "stage": 0, "entry_fee": fee,
+                     "last_stop_review_ms": at,
+                     "next_stop_review_ms": (at + stop_review_cycle_ms
+                                             if stop_review_cycle_ms else None)})
         fills.append({"at_ms": at, "action": "BUY_LONG", "tranche": kind,
                       "price": price, "notional": notional, "quantity": qty,
                       "stop": stop, "fee": fee,
@@ -153,18 +158,33 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         event = events.get(at)
         bullish_trace = (event and event["return_percent"] > 0
                          and event["strength_score"] >= 3)
-        if bullish_trace:
+        if bullish_trace and stop_review_cycle_ms is not None:
+            trace_structure_lows.append((at, row["low"]))
+        if bullish_trace and stop_review_cycle_ms is None:
             if cluster is None or at - cluster["last_ms"] > trace_zone_quiet_ms:
                 cluster = {"last_ms": at, "low": row["low"]}
             else:
                 cluster["last_ms"] = at
                 cluster["low"] = min(cluster["low"], row["low"])
-        if cluster is not None and at - cluster["last_ms"] >= trace_zone_quiet_ms:
+        if (stop_review_cycle_ms is None and cluster is not None
+                and at - cluster["last_ms"] >= trace_zone_quiet_ms):
             zone = cluster
             cluster = None
             for lot in lots:
                 if zone["last_ms"] > lot["entry_ms"]:
                     native.apply_confirmed_zone(lot, zone["low"])
+
+        if stop_review_cycle_ms is not None:
+            for lot in lots:
+                if at < lot["next_stop_review_ms"]:
+                    continue
+                lows = [low for seen_at, low in trace_structure_lows
+                        if lot["last_stop_review_ms"] < seen_at <= at]
+                if lows:
+                    native.apply_confirmed_zone(lot, min(lows))
+                lot["last_stop_review_ms"] = at
+                while lot["next_stop_review_ms"] <= at:
+                    lot["next_stop_review_ms"] += stop_review_cycle_ms
 
         locked, open_risk = risk_ledger(lots)
         floor = stop_floor()
@@ -221,6 +241,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             campaigns.append(current_campaign)
     return {"leverage": leverage, "trend_end_retrace": trend_end_retrace,
             "trace_zone_quiet_ms": trace_zone_quiet_ms,
+            "stop_review_cycle_ms": stop_review_cycle_ms,
             "initial_equity": initial_equity,
             "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
             "maximum_intrabar_drawdown_percent": max_dd * 100,
