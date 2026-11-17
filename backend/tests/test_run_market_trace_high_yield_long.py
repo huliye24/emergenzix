@@ -47,3 +47,10 @@ def test_structure_mode_is_explicit_and_fail_closed_by_default():
     assert 'structure_guard=False' in source
     assert 'STRUCTURE_DECAY_HIGH_COST_EXIT' in source
     assert 'up_streak >= 2' in source
+
+
+def test_web_rescan_requires_accepted_support():
+    source = PATH.read_text(encoding="utf-8")
+    assert "roll.upward_web_sequences" in source
+    assert 'accepted["support"]' in source
+    assert 'accepted["strength_score"] < 3' in source

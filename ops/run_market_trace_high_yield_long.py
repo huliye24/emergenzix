@@ -9,6 +9,7 @@ import statistics
 from pathlib import Path
 
 import analyze_market_trace_cycles as trace
+import backtest_market_trace_profit_roll as roll
 from run_market_trace_high_yield_web_ablation import COST, completed_atr
 
 
@@ -77,6 +78,30 @@ def detect_bullish_trace_actions(rows, start_ms, end_ms):
                         "spot_buy_share": event["spot_taker_buy_share"],
                         "oi_change_percent": event["oi_change_percent"],
                         "signal_price": event["price"]})
+    return actions
+
+
+def detect_web_confirmed_bullish_actions(rows, start_ms, end_ms):
+    """Second-pass bullish nodes through breakout and accepted-support web states."""
+    enriched = trace.enrich(rows)
+    events = {event["open_ms"]: event for event in trace.event_points(enriched)}
+    acceptances, _ = roll.upward_web_sequences(enriched, events)
+    index_by_time = {row["open_ms"]: index for index, row in enumerate(rows)}
+    actions = []
+    for at, accepted in sorted(acceptances.items()):
+        if not start_ms <= at < end_ms or accepted["strength_score"] < 3:
+            continue
+        index = index_by_time[at]
+        execution = index + 2
+        if execution >= len(rows) or rows[execution]["open_ms"] >= end_ms:
+            continue
+        actions.append({"kind": "ENTRY", "bar": index, "execution": execution,
+                        "signal_ms": at, "trace_regime": accepted["trace_regime"],
+                        "strength_score": accepted["strength_score"],
+                        "spot_buy_share": accepted["spot_buy_share"],
+                        "signal_price": accepted["acceptance_price"],
+                        "web_support": accepted["support"],
+                        "resistance": accepted["resistance"]})
     return actions
 
 
@@ -224,20 +249,26 @@ def main():
     parser.add_argument("--end", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--signal-mode", choices=("mirror", "bullish-trace",
-                                                   "bullish-trace-structure"),
+                                                   "bullish-trace-structure",
+                                                   "bullish-trace-web"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
-    actions = (detect_bullish_trace_actions(selected, start, end)
-               if args.signal_mode in {"bullish-trace", "bullish-trace-structure"}
-               else detect_actions(selected, start, end))
+    if args.signal_mode == "bullish-trace-web":
+        actions = detect_web_confirmed_bullish_actions(selected, start, end)
+    elif args.signal_mode in {"bullish-trace", "bullish-trace-structure"}:
+        actions = detect_bullish_trace_actions(selected, start, end)
+    else:
+        actions = detect_actions(selected, start, end)
     result = replay(selected, actions, start_ms=start, end_ms=end,
                     structure_guard=args.signal_mode == "bullish-trace-structure")
     protocol = ({"bullish-trace": "market-trace-high-yield-long-bullish-nodes-v2",
                  "bullish-trace-structure":
-                     "market-trace-high-yield-long-structure-state-v3"}
+                     "market-trace-high-yield-long-structure-state-v3",
+                 "bullish-trace-web":
+                     "market-trace-high-yield-long-web-rescan-v4"}
                 .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],

@@ -22,7 +22,7 @@
 
 ## 2. 当前方法文档
 
-本对话中的 PAPER 回测已编为 [MTBT-001—077 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。其中今日新增且有完整JSON证据的20组结果见[MTBT-055—074补编](ETH_MARKET_TRACE_BACKTEST_IDS_055_074_20261117.md)；高收益空头引擎严格镜像到上涨窗口的失败实验记为[MTBT-075](../outputs/market-trace-high-yield-long-20260812-0902-v1.md)，先识别多头痕迹节点再加仓的升级实验记为[MTBT-076](../outputs/market-trace-high-yield-long-bullish-nodes-20260812-0902-v2.md)，增加因果趋势状态和结构衰减防守的可执行版本记为[MTBT-077](../outputs/market-trace-high-yield-long-structure-state-20260812-0902-v3.md)。
+本对话中的 PAPER 回测已编为 [MTBT-001—078 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。其中今日新增且有完整JSON证据的20组结果见[MTBT-055—074补编](ETH_MARKET_TRACE_BACKTEST_IDS_055_074_20261117.md)；高收益空头引擎严格镜像到上涨窗口的失败实验记为[MTBT-075](../outputs/market-trace-high-yield-long-20260812-0902-v1.md)，先识别多头痕迹节点再加仓的升级实验记为[MTBT-076](../outputs/market-trace-high-yield-long-bullish-nodes-20260812-0902-v2.md)，增加因果趋势状态和结构衰减防守的可执行版本记为[MTBT-077](../outputs/market-trace-high-yield-long-structure-state-20260812-0902-v3.md)，以蛛网完成突破和新支撑后二次筛选节点的版本记为[MTBT-078](../outputs/market-trace-high-yield-long-web-rescan-20260812-0902-v4.md)。
 
 | 文档 | 用途 |
 |---|---|
@@ -79,6 +79,7 @@
 | `outputs/market-trace-high-yield-long-20260812-0902-v1.md` | 14倍空头引擎严格多头镜像的MTBT-075失败证据 |
 | `outputs/market-trace-high-yield-long-bullish-nodes-20260812-0902-v2.md` | 27个多头市场特征节点与MTBT-076复利账本 |
 | `outputs/market-trace-high-yield-long-structure-state-20260812-0902-v3.md` | 多头趋势状态、结构衰减防守与MTBT-077账本 |
+| `outputs/market-trace-high-yield-long-web-rescan-20260812-0902-v4.md` | 蛛网二次筛选17个多头节点与MTBT-078账本 |
 | `outputs/market-trace-web-model-fixed-10x-v1.md` | 初版蛛网路径实验 |
 | `outputs/market-trace-web-independent-adds-v2.md` | 独立小仓实验 |
 | `outputs/market-trace-profit-pivot-ladder-fixed-10x-v1.md` | 枢轴阶梯实验 |
