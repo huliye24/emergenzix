@@ -22,7 +22,7 @@
 
 ## 2. 当前方法文档
 
-本对话中 10 月与 11 月的历次 PAPER 回测已编为 [MTBT-001—054 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。执行延迟、A/B 减仓及已纠正的口径差异见[回测总账](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md)；当时含收益或回撤的回复保存在[原文归档](ETH_MARKET_TRACE_CHAT_BACKTEST_TRANSCRIPT_20261117.md)。10 月现存的 JSON 结果和交易流水随总账一并归档。
+本对话中的 PAPER 回测已编为 [MTBT-001—074 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。其中今日新增且有完整JSON证据的20组结果见[MTBT-055—074补编](ETH_MARKET_TRACE_BACKTEST_IDS_055_074_20261117.md)；同规则复算使用原编号加复核后缀，不重复占号。执行延迟、A/B 减仓及已纠正的口径差异见[回测总账](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md)；当时含收益或回撤的回复保存在[原文归档](ETH_MARKET_TRACE_CHAT_BACKTEST_TRANSCRIPT_20261117.md)。
 
 | 文档 | 用途 |
 |---|---|
