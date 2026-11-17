@@ -13,6 +13,44 @@ import backtest_market_trace_profit_roll as roll
 from run_market_trace_high_yield_web_ablation import COST, completed_atr
 
 
+RESEARCH_MAINTENANCE_MARGIN_RATE = .005
+
+
+def blended_entry(quantity, entry, add_quantity, add_price):
+    """Return Binance-style net-position average entry after a same-side fill."""
+    total = quantity + add_quantity
+    return 0.0 if total == 0 else (
+        quantity * entry + add_quantity * add_price) / total
+
+
+def binance_cross_snapshot(wallet_balance, quantity, entry_price, mark_price,
+                           leverage, maintenance_margin_rate):
+    """Build a research USD-M cross-account snapshot for one long symbol."""
+    unrealized = quantity * (mark_price - entry_price)
+    margin_balance = wallet_balance + unrealized
+    notional = quantity * mark_price
+    initial_margin = notional / leverage if quantity else 0.0
+    maintenance_margin = notional * maintenance_margin_rate
+    available_raw = margin_balance - initial_margin
+    liquidation_price = (max(0.0, (quantity * entry_price - wallet_balance)
+                             / (quantity * (1 - maintenance_margin_rate)))
+                         if quantity else 0.0)
+    return {
+        "net_quantity": quantity,
+        "blended_entry_price": entry_price if quantity else 0.0,
+        "wallet_balance": wallet_balance,
+        "unrealized_pnl": unrealized,
+        "margin_balance": margin_balance,
+        "initial_margin": initial_margin,
+        "available_balance_raw": available_raw,
+        "available_balance": max(0.0, available_raw),
+        "maintenance_margin": maintenance_margin,
+        "liquidation_price_estimate": liquidation_price,
+        "liquidation_buffer": margin_balance - maintenance_margin,
+        "configured_leverage": leverage,
+    }
+
+
 def detect_actions(rows, start_ms, end_ms):
     """Mirror the frozen short scanner without tuning its thresholds."""
     state, last_start, actions = "WAIT_FOR_RESET", -1000, []
@@ -258,6 +296,7 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
     first = next(i for i, row in enumerate(rows) if row["open_ms"] >= start_ms)
     last = next(i for i, row in enumerate(rows) if row["open_ms"] >= end_ms)
     cash = peak = 1000.0
+    net_wallet, net_quantity, net_entry, configured_leverage = 1000.0, 0.0, 0.0, 10
     positions, fills, closed, ledger = [], [], [], []
     maximum_dd, minimum_free, maximum_notional = 0.0, 1000.0, 0.0
     exposed = rejected = structure_rejected = structure_exits = 0
@@ -274,10 +313,14 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                           for position in positions)
 
     def close(position, price, at, reason):
-        nonlocal cash
+        nonlocal cash, net_wallet, net_quantity, net_entry
         gross = position["qty"] * (price - position["entry"])
         fee = COST * position["qty"] * price
         cash += gross - fee
+        net_wallet += position["qty"] * (price - net_entry) - fee
+        net_quantity -= position["qty"]
+        if abs(net_quantity) < 1e-12:
+            net_quantity, net_entry = 0.0, 0.0
         closed.append({"entry_ms": position["entry_ms"], "exit_ms": at,
                        "entry": position["entry"], "exit": price,
                        "quantity": position["qty"], "leverage": position["leverage"],
@@ -398,6 +441,10 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                     continue
                 quantity, fee = notional / price, COST * notional
                 cash -= fee
+                net_wallet -= fee
+                net_entry = blended_entry(net_quantity, net_entry, quantity, price)
+                net_quantity += quantity
+                configured_leverage = leverage
                 positions.append({"entry_ms": at, "entry": price, "stop": stop,
                                   "qty": quantity, "notional": notional,
                                   "leverage": leverage, "entry_fee": fee})
@@ -431,11 +478,32 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                        * position["qty"]
                        - COST * (position["entry"] + position["stop"])
                        * position["qty"]) for position in positions]
+        virtual_wallet = cash
+        virtual_quantity = sum(position["qty"] for position in positions)
+        virtual_unrealized = sum(position["qty"] * (row["close"] - position["entry"])
+                                 for position in positions)
+        cross = binance_cross_snapshot(
+            net_wallet, net_quantity, net_entry, row["close"], configured_leverage,
+            RESEARCH_MAINTENANCE_MARGIN_RATE)
         ledger.append({"open_ms": at, "equity": close_equity,
                        "open_positions": len(positions),
                        "locked_profit_L": sum(max(0.0, value) for value in stop_values),
                        "open_risk_O": sum(max(0.0, -value) for value in stop_values),
-                       "stop_floor_equity": cash + sum(stop_values)})
+                       "stop_floor_equity": cash + sum(stop_values),
+                       "virtual_lot_ledger": {
+                           "wallet_balance": virtual_wallet,
+                           "net_quantity": virtual_quantity,
+                           "unrealized_pnl": virtual_unrealized,
+                           "equity": virtual_wallet + virtual_unrealized,
+                           "lots": [{"entry_ms": position["entry_ms"],
+                                     "entry_price": position["entry"],
+                                     "quantity": position["qty"],
+                                     "structure_stop": position["stop"],
+                                     "leverage": position["leverage"]}
+                                    for position in positions]},
+                       "binance_cross_ledger": cross,
+                       "ledger_equity_error": ((virtual_wallet + virtual_unrealized)
+                                               - cross["margin_balance"])})
     if positions:
         at, price = rows[last]["open_ms"], rows[last]["open"]
         for position in positions.copy():
@@ -451,6 +519,23 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
             "rejected_entries": rejected,
             "structure_rejected_entries": structure_rejected,
             "structure_decay_exits": structure_exits,
+            "double_ledger": {
+                "maximum_absolute_equity_error": max(
+                    abs(item["ledger_equity_error"]) for item in ledger),
+                "final_virtual_wallet": cash,
+                "final_binance_wallet": net_wallet,
+                "minimum_binance_available_balance_raw": min(
+                    item["binance_cross_ledger"]["available_balance_raw"]
+                    for item in ledger),
+                "minimum_liquidation_buffer": min(
+                    item["binance_cross_ledger"]["liquidation_buffer"]
+                    for item in ledger),
+                "maintenance_margin_rate_assumption":
+                    RESEARCH_MAINTENANCE_MARGIN_RATE,
+                "historical_leverage_bracket_verified": False,
+                "funding_included": False,
+                "mark_price_source": "15m candle close",
+            },
             "cost": sum(fill["fee"] for fill in fills), "fills": fills,
             "closed_trades": closed, "ledger_15m": ledger}
 

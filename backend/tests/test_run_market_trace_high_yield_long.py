@@ -24,6 +24,24 @@ def test_long_engine_preserves_archived_cost_and_risk():
     assert ".75 * current_equity" in source
 
 
+def test_blended_entry_matches_virtual_lot_equity():
+    entry = MODULE.blended_entry(2.0, 100.0, 1.0, 130.0)
+    assert entry == 110.0
+    virtual = 2.0 * (125.0 - 100.0) + (125.0 - 130.0)
+    cross = MODULE.binance_cross_snapshot(1000.0, 3.0, entry, 125.0, 10, .005)
+    assert cross["margin_balance"] == 1000.0 + virtual
+
+
+def test_binance_cross_snapshot_records_margin_and_liquidation_fields():
+    snapshot = MODULE.binance_cross_snapshot(1000.0, 2.0, 2000.0, 2250.0,
+                                             10, .005)
+    assert snapshot["unrealized_pnl"] == 500.0
+    assert snapshot["margin_balance"] == 1500.0
+    assert snapshot["initial_margin"] == 450.0
+    assert snapshot["maintenance_margin"] == 22.5
+    assert snapshot["liquidation_buffer"] == 1477.5
+
+
 def test_bullish_trace_detector_waits_one_full_bar_after_signal():
     rows = []
     for index in range(110):

@@ -24,6 +24,8 @@
 
 本对话中的 PAPER 回测已编为 [MTBT-001—083 固定序列号](ETH_MARKET_TRACE_BACKTEST_ID_INDEX_20261117.md)。其中今日新增且有完整JSON证据的20组结果见[MTBT-055—074补编](ETH_MARKET_TRACE_BACKTEST_IDS_055_074_20261117.md)；高收益空头引擎严格镜像到上涨窗口的失败实验记为[MTBT-075](../outputs/market-trace-high-yield-long-20260812-0902-v1.md)，先识别多头痕迹节点再加仓的升级实验记为[MTBT-076](../outputs/market-trace-high-yield-long-bullish-nodes-20260812-0902-v2.md)，增加因果趋势状态和结构衰减防守的可执行版本记为[MTBT-077](../outputs/market-trace-high-yield-long-structure-state-20260812-0902-v3.md)，以蛛网完成突破和新支撑后二次筛选节点的版本记为[MTBT-078](../outputs/market-trace-high-yield-long-web-rescan-20260812-0902-v4.md)，单根OI再吸筹确认和利润净额预算的严格实验记为[MTBT-079](../outputs/market-trace-long-reload-profit-budget-20260812-0902-v5.md)，增加OI先收缩、现货后分配状态门的三重确认版本记为[MTBT-080](../outputs/market-trace-bullish-web-distribution-gate-20260812-0902-v6.md)，把锁定利润滚仓和立即推进全仓止损接入相同节点的实验记为[MTBT-081](../outputs/market-trace-bullish-web-profit-roll-20260812-0902-v7.md)，保持MTBT-080入场不变并在顶部序列确认后全平的版本记为[MTBT-082](../outputs/market-trace-bullish-web-campaign-exit-20260812-0902-v8.md)，将全段视为一个大上涨周期、局部顶部减高成本仓、大周期顶部全平的版本记为[MTBT-083](../outputs/market-trace-bullish-web-macro-cycle-20260812-0902-v9.md)。
 
+MTBT-083 的相同成交序列已完成[币安全仓净仓＋策略虚拟分仓双账本审计（MTBT-083-R1）](../outputs/market-trace-bullish-web-macro-cycle-double-ledger-20260812-0902-v10.md)：权益会计逐点一致，但共享杠杆下出现负可用余额，因此原 `7.755` 倍结果保留为研究结果，暂不标记为币安全仓可执行。
+
 | 文档 | 用途 |
 |---|---|
 | [MARKET_TRACE_4H_ROLLING_METHOD_V1.md](MARKET_TRACE_4H_ROLLING_METHOD_V1.md) | 4小时逐仓市场痕迹止损、利润锁定与滚仓方法 |
