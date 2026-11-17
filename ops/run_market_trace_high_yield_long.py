@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Run the archived high-yield engine as a causal long-only PAPER mirror."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from pathlib import Path
+
+import analyze_market_trace_cycles as trace
+from run_market_trace_high_yield_web_ablation import COST, completed_atr
+
+
+def detect_actions(rows, start_ms, end_ms):
+    """Mirror the frozen short scanner without tuning its thresholds."""
+    state, last_start, actions = "WAIT_FOR_RESET", -1000, []
+    for index in range(100, len(rows) - 2):
+        row = rows[index]
+        if not start_ms <= row["open_ms"] < end_ms:
+            continue
+        if any(item.get("oi_fallback_previous_5m", False)
+               for item in rows[index - 4:index + 1]):
+            continue
+        delta15s = [rows[j]["oi_eth"] - rows[j - 1]["oi_eth"]
+                    for j in range(index - 96, index)]
+        z15 = robust_z(delta15s, row["oi_eth"] - rows[index - 1]["oi_eth"])
+        buy_x = row["spot_buy_usdt"] / statistics.median(
+            item["spot_buy_usdt"] for item in rows[index - 96:index])
+        delta1hs = [rows[j]["oi_eth"] - rows[j - 4]["oi_eth"]
+                    for j in range(index - 96, index)]
+        z1h = robust_z(delta1hs, row["oi_eth"] - rows[index - 4]["oi_eth"])
+        recent = rows[index - 3:index + 1]
+        perp_buy = sum(item["perp_buy_usdt"] for item in recent)
+        perp_sell = sum(item["perp_sell_usdt"] for item in recent)
+        buy_share = perp_buy / (perp_buy + perp_sell)
+        reset = z15 <= -20 and buy_x >= 8
+        start = (z1h >= 1.4 and buy_share >= .52
+                 and row["close"] >= 1.003 * min(
+                     item["low"] for item in rows[index - 16:index]))
+        if reset:
+            if state == "LONG":
+                actions.append({"kind": "EXIT", "bar": index,
+                                "execution": index + 2})
+            state = "WAITING"
+        elif start and state in {"WAITING", "LONG"} and index - last_start >= 8:
+            actions.append({"kind": "ENTRY", "bar": index,
+                            "execution": index + 2, "z": z1h})
+            state, last_start = "LONG", index
+    return [action for action in actions
+            if action["execution"] < len(rows)
+            and rows[action["execution"]]["open_ms"] < end_ms]
+
+
+def robust_z(values, value):
+    median = statistics.median(values)
+    mad = statistics.median(abs(item - median) for item in values)
+    return (value - median) / max(1e-12, 1.4826 * mad)
+
+
+def replay(rows, actions, *, start_ms, end_ms):
+    atr = completed_atr(rows)
+    scheduled = {}
+    for action in actions:
+        scheduled.setdefault(action["execution"], []).append(action)
+    first = next(i for i, row in enumerate(rows) if row["open_ms"] >= start_ms)
+    last = next(i for i, row in enumerate(rows) if row["open_ms"] >= end_ms)
+    cash = peak = 1000.0
+    positions, fills, closed, ledger = [], [], [], []
+    maximum_dd, minimum_free, maximum_notional = 0.0, 1000.0, 0.0
+    exposed = rejected = 0
+
+    def equity(price):
+        return cash + sum(position["qty"] * (price - position["entry"])
+                          for position in positions)
+
+    def close(position, price, at, reason):
+        nonlocal cash
+        gross = position["qty"] * (price - position["entry"])
+        fee = COST * position["qty"] * price
+        cash += gross - fee
+        closed.append({"entry_ms": position["entry_ms"], "exit_ms": at,
+                       "entry": position["entry"], "exit": price,
+                       "quantity": position["qty"], "leverage": position["leverage"],
+                       "net_pnl": gross - position["entry_fee"] - fee,
+                       "reason": reason})
+        fills.append({"at_ms": at, "action": "SELL_TO_CLOSE", "price": price,
+                      "quantity": position["qty"], "fee": fee, "reason": reason})
+        positions.remove(position)
+
+    for index in range(first, last + 1):
+        row, at, price = rows[index], rows[index]["open_ms"], rows[index]["open"]
+        for position in positions.copy():
+            if price <= position["stop"]:
+                close(position, price, at, "STOP_GAP")
+        for action in scheduled.get(index, []):
+            if action["kind"] == "EXIT":
+                for position in positions.copy():
+                    close(position, price, at, "TRACE_EXIT")
+            elif atr[index] is not None:
+                current_equity = equity(price)
+                stop = min(item["low"] for item in rows[index - 24:index]) - atr[index]
+                distance = max(0.0, (price - stop) / price)
+                leverage = next((level for level in (20, 10, 5)
+                                 if 1 / level >= distance + .01), 5)
+                used_margin = sum(position["notional"] / position["leverage"]
+                                  for position in positions)
+                notional = min(current_equity * .10 / (distance + 2 * COST),
+                               max(0.0, .75 * current_equity - used_margin) * leverage)
+                if notional <= 1:
+                    rejected += 1
+                    continue
+                quantity, fee = notional / price, COST * notional
+                cash -= fee
+                positions.append({"entry_ms": at, "entry": price, "stop": stop,
+                                  "qty": quantity, "notional": notional,
+                                  "leverage": leverage, "entry_fee": fee})
+                fills.append({"at_ms": at, "action": "BUY_LONG", "price": price,
+                              "notional": notional, "stop": stop, "fee": fee,
+                              "leverage": leverage})
+        for position in positions.copy():
+            if row["low"] <= position["stop"]:
+                close(position, position["stop"], at, "STOP")
+        adverse = equity(row["low"])
+        used_margin = sum(position["qty"] * row["low"] / position["leverage"]
+                          for position in positions)
+        minimum_free = min(minimum_free, adverse - used_margin)
+        close_equity = equity(row["close"])
+        peak = max(peak, close_equity)
+        maximum_dd = max(maximum_dd, 1 - adverse / peak, 1 - close_equity / peak)
+        maximum_notional = max(maximum_notional,
+                               sum(position["qty"] * row["close"] for position in positions))
+        exposed += bool(positions)
+        ledger.append({"open_ms": at, "equity": close_equity,
+                       "open_positions": len(positions)})
+    if positions:
+        at, price = rows[last]["open_ms"], rows[last]["open"]
+        for position in positions.copy():
+            close(position, price, at, "WINDOW_END")
+    return {"initial_equity": 1000.0, "final_equity": cash,
+            "net_return_percent": (cash / 1000 - 1) * 100,
+            "maximum_intrabar_drawdown_percent": maximum_dd * 100,
+            "peak_equity": peak, "final_profit_giveback_usdt": peak - cash,
+            "minimum_free_margin": minimum_free,
+            "maximum_open_notional": maximum_notional,
+            "exposure_percent": exposed / (last - first + 1) * 100,
+            "entries": sum(fill["action"] == "BUY_LONG" for fill in fills),
+            "rejected_entries": rejected,
+            "cost": sum(fill["fee"] for fill in fills), "fills": fills,
+            "closed_trades": closed, "ledger_15m": ledger}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--start", required=True)
+    parser.add_argument("--end", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    rows, manifest = trace.load_verified(args.data)
+    start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
+    selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
+    actions = detect_actions(selected, start, end)
+    result = replay(selected, actions, start_ms=start, end_ms=end)
+    report = {"protocol": "market-trace-high-yield-long-v1",
+              "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],
+              "source_dataset_sha256": manifest["data_sha256"],
+              "start": args.start, "end_exclusive": args.end,
+              "detected_actions": len(actions), "result": result,
+              "automatic_promotion": False, "position_permission": False,
+              "order_permission": False}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
+                           encoding="utf-8")
+    hidden = {"fills", "closed_trades", "ledger_15m"}
+    print(json.dumps({key: value for key, value in result.items()
+                      if key not in hidden}))
+
+
+if __name__ == "__main__":
+    main()
