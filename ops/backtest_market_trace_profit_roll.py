@@ -31,12 +31,13 @@ def risk_ledger(lots):
 
 def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         trend_end_retrace=.03, trace_zone_quiet_ms=3_600_000,
-        stop_review_cycle_ms=None):
+        stop_review_cycle_ms=None, core_fraction=0.0):
     enriched = trace.enrich(rows)
     contexts = native.trend_contexts(enriched)
     events = {e["open_ms"]: e for e in trace.event_points(enriched)}
     wallet = peak = initial_equity
     lots, fills, closed, ledger, stop_reviews = [], [], [], [], []
+    core_conversions = []
     pending_entry = None
     next_tranche = 0
     cluster = None
@@ -57,23 +58,55 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         return wallet + sum((lot["stop"] - lot["entry"]) * lot["quantity"]
                             - lot["stop"] * lot["quantity"] * FILL_COST for lot in lots)
 
-    def close_lot(lot, price, at, reason):
+    def close_lot(lot, price, at, reason, quantity=None):
         nonlocal wallet
-        qty = lot["quantity"]
+        qty = lot["quantity"] if quantity is None else min(quantity, lot["quantity"])
+        fraction = qty / lot["quantity"]
         gross = (price - lot["entry"]) * qty
         fee = price * qty * FILL_COST
+        entry_fee = lot["entry_fee"] * fraction
         wallet += gross - fee
         closed.append({"tranche": lot["kind"], "entry_ms": lot["entry_ms"],
                        "exit_ms": at, "entry": lot["entry"], "exit": price,
-                       "quantity": qty, "net_pnl": gross - lot["entry_fee"] - fee,
+                       "quantity": qty, "net_pnl": gross - entry_fee - fee,
                        "reason": reason})
         fills.append({"at_ms": at, "action": "SELL_LONG", "tranche": lot["kind"],
                       "price": price, "quantity": qty, "fee": fee, "reason": reason})
-        lots.remove(lot)
+        lot["quantity"] -= qty
+        lot["entry_fee"] -= entry_fee
+        if lot["quantity"] <= 1e-12:
+            lots.remove(lot)
 
     def close_all(price, at, reason):
-        for lot in reversed(lots.copy()):
+        for lot in sorted(lots.copy(), key=lambda item: item["entry"], reverse=True):
             close_lot(lot, price, at, reason)
+
+    def convert_or_close(lot, price, at, reason, current_low):
+        cost_line = lot["entry"] * (1 + 2 * FILL_COST)
+        eligible = (core_fraction > 0 and not lot.get("is_core", False)
+                    and lot["tranche"] < 2 and lot["stage"] >= 2
+                    and price > cost_line)
+        if not eligible:
+            close_lot(lot, price, at, reason)
+            return
+        structure_rows = [candidate_row for candidate_row in enriched
+                          if at - trace.FOUR_HOURS < candidate_row["open_ms"] <= at]
+        structure_stop = min(candidate_row["low"] for candidate_row in structure_rows) * (1 - FILL_COST)
+        new_stop = max(cost_line, structure_stop)
+        if current_low <= new_stop or new_stop >= price:
+            close_lot(lot, price, at, reason)
+            return
+        retained = lot["quantity"] * core_fraction
+        close_lot(lot, price, at, f"{reason}_reduce_to_core", lot["quantity"] - retained)
+        old_stop = lot["stop"]
+        lot["stop"] = new_stop
+        lot["is_core"] = True
+        lot["last_stop_review_ms"] = at
+        lot["next_stop_review_ms"] = at + stop_review_cycle_ms
+        core_conversions.append({"at_ms": at, "tranche": lot["kind"],
+                                 "entry": lot["entry"], "retained_fraction": core_fraction,
+                                 "old_stop": old_stop, "new_stop": new_stop,
+                                 "retained_quantity": retained})
 
     def open_lot(risk_budget, price, stop, at, tranche):
         nonlocal wallet, current_campaign
@@ -100,6 +133,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         lots.append({"kind": kind, "tranche": tranche, "entry_ms": at,
                      "entry": price, "quantity": qty, "stop": stop,
                      "stage": 0, "entry_fee": fee,
+                     "is_core": False,
                      "last_stop_review_ms": at,
                      "next_stop_review_ms": (at + stop_review_cycle_ms
                                              if stop_review_cycle_ms else None)})
@@ -120,7 +154,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         if lots and ctx and ctx["completed_4h_open_ms"] != last_4h:
             if (trend_end_retrace is not None and best_4h_close is not None
                     and ctx["completed_4h_close"] <= best_4h_close * (1 - trend_end_retrace)):
-                close_all(price, at, "confirmed_4h_trend_end")
+                for wave_lot in sorted(lots.copy(), key=lambda item: item["entry"], reverse=True):
+                    convert_or_close(wave_lot, price, at, "confirmed_4h_trend_end", row["low"])
                 trend_ended_now = True
             best_4h_close = max(best_4h_close or ctx["completed_4h_close"],
                                 ctx["completed_4h_close"])
@@ -129,6 +164,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
         if trend_ended_now:
             pending_entry = None
         if pending_entry:
+            if lots and all(lot.get("is_core", False) for lot in lots):
+                next_tranche = 0
             stop = pending_entry["zone_low"] * (1 - FILL_COST)
             locked, open_risk = risk_ledger(lots)
             if next_tranche < 3:
@@ -140,9 +177,10 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
                 next_tranche += 1
         pending_entry = None
 
-        for lot in lots.copy():
+        for lot in sorted(lots.copy(), key=lambda item: item["entry"], reverse=True):
             if row["low"] <= lot["stop"]:
-                close_lot(lot, min(price, lot["stop"]), at, "independent_trace_stop")
+                convert_or_close(lot, min(price, lot["stop"]), at,
+                                 "independent_trace_stop", row["low"])
 
         adverse_equity = equity(row["low"])
         adverse_notional = sum(l["quantity"] for l in lots) * row["low"]
@@ -260,6 +298,7 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
     return {"leverage": leverage, "trend_end_retrace": trend_end_retrace,
             "trace_zone_quiet_ms": trace_zone_quiet_ms,
             "stop_review_cycle_ms": stop_review_cycle_ms,
+            "core_fraction": core_fraction,
             "initial_equity": initial_equity,
             "final_equity": wallet, "net_return_percent": (wallet / initial_equity - 1) * 100,
             "maximum_intrabar_drawdown_percent": max_dd * 100,
@@ -280,7 +319,8 @@ def run(rows, *, leverage, trade_start_ms, initial_equity=1000.0,
             "D_plus_entries": sum(f.get("reason") == "locked_profit_funded_D_plus" for f in fills),
             "cost": sum(f["fee"] for f in fills), "fills": fills,
             "closed_trades": closed, "campaigns": campaigns,
-            "stop_reviews": stop_reviews, "ledger_15m": ledger}
+            "stop_reviews": stop_reviews, "core_conversions": core_conversions,
+            "ledger_15m": ledger}
 
 
 def main():
@@ -307,7 +347,7 @@ def main():
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps([{k: v for k, v in r.items()
-                       if k not in {"fills", "closed_trades", "campaigns", "stop_reviews", "ledger_15m"}}
+                       if k not in {"fills", "closed_trades", "campaigns", "stop_reviews", "core_conversions", "ledger_15m"}}
                       for r in results]))
 
 
