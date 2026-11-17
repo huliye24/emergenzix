@@ -235,6 +235,82 @@ def detect_web_distribution_gated_actions(rows, start_ms, end_ms, *, emit_exits=
     return actions
 
 
+def detect_convex_stage_actions(rows, start_ms, end_ms):
+    """Add causal stage sizing and a deleveraging-top override to web entries."""
+    actions = detect_web_distribution_gated_actions(
+        rows, start_ms, end_ms, emit_exits=False, macro_cycle=True)
+    enriched = trace.enrich(rows)
+    events = {event["open_ms"]: event for event in trace.event_points(enriched)}
+    index_by_time = {row["open_ms"]: index for index, row in enumerate(rows)}
+    entries = sorted((action for action in actions if action["kind"] == "ENTRY"),
+                     key=lambda action: action["signal_ms"])
+    campaign_start = entries[0]["signal_price"] if entries else None
+    expansion_seen = False
+    warning = None
+    staged = []
+    accepted_count = 0
+    for action in entries:
+        event = events.get(action["signal_ms"])
+        # The accepted-support timestamp can trail the originating attack event.
+        attack_events = [candidate for at, candidate in events.items()
+                         if action["signal_ms"] - 2 * trace.STEP <= at <= action["signal_ms"]]
+        origin = next((candidate for candidate in reversed(attack_events)
+                       if candidate["trace_regime"] == action["trace_regime"]), event)
+        top_deleveraging = (action["trace_regime"] == "DELEVERAGING_RISE_CANDIDATE"
+                            and action["strength_score"] >= 5
+                            and origin is not None
+                            and origin["oi_change_percent"] <= -1)
+        if top_deleveraging:
+            warning = {"at": origin["open_ms"],
+                       "support": rows[index_by_time[origin["open_ms"]]]["low"]}
+            continue
+        advance = (action["signal_price"] / campaign_start - 1
+                   if campaign_start else 0.0)
+        if expansion_seen or advance >= .10:
+            stage, multiplier = "LATE_PROFIT_ONLY", .375
+        elif (action["strength_score"] >= 5
+              and action["trace_regime"] == "LEVERAGED_RISE"):
+            stage, multiplier, expansion_seen = "MAIN_EXPANSION", 1.75, True
+        elif accepted_count == 0:
+            stage, multiplier = "DISCOVERY", .50
+        elif accepted_count == 1:
+            stage, multiplier = "CONFIRMATION", .75
+        else:
+            stage, multiplier = "PRE_EXPANSION", 1.25
+        staged.append({**action, "causal_stage": stage,
+                       "stage_risk_multiplier": multiplier})
+        accepted_count += 1
+    if warning is None:
+        return staged
+    warning_index = index_by_time[warning["at"]]
+    confirmation_index = None
+    for index in range(warning_index + 1, min(len(rows), warning_index + 17)):
+        row = rows[index]
+        spot_share = row["spot_buy_usdt"] / (
+            row["spot_buy_usdt"] + row["spot_sell_usdt"])
+        if row["close"] / row["open"] - 1 <= -.005 and spot_share <= .45:
+            confirmation_index = index
+            execution = index + 2
+            if execution < len(rows) and rows[execution]["open_ms"] < end_ms:
+                staged.append({"kind": "REDUCE_HIGHEST", "bar": index,
+                               "execution": execution, "signal_ms": row["open_ms"],
+                               "exit_reason": "TOP_SPOT_DISTRIBUTION"})
+            break
+    if confirmation_index is not None:
+        for index in range(confirmation_index + 1, min(len(rows), confirmation_index + 33)):
+            row = rows[index]
+            spot_share = row["spot_buy_usdt"] / (
+                row["spot_buy_usdt"] + row["spot_sell_usdt"])
+            if row["close"] < warning["support"] * .995 and spot_share <= .45:
+                execution = index + 2
+                if execution < len(rows) and rows[execution]["open_ms"] < end_ms:
+                    staged.append({"kind": "EXIT", "bar": index,
+                                   "execution": execution, "signal_ms": row["open_ms"],
+                                   "exit_reason": "TOP_SUPPORT_BREAK"})
+                break
+    return sorted(staged, key=lambda action: (action["execution"], action["kind"]))
+
+
 def detect_reload_reclaim_actions(rows, start_ms, end_ms):
     """Confirm flat/down OI expansion as long reload only after bullish reclaim."""
     enriched = trace.enrich(rows)
@@ -365,6 +441,10 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                 for position in ordered[:(len(ordered) + 1) // 2]:
                     close(position, price, at,
                           action.get("exit_reason", "LOCAL_WAVE_DISTRIBUTION"))
+            elif action["kind"] == "REDUCE_HIGHEST":
+                if positions:
+                    close(max(positions, key=lambda item: item["entry"]), price, at,
+                          action.get("exit_reason", "TOP_SPOT_DISTRIBUTION"))
             elif atr[index] is not None:
                 signal_support = min(item["low"]
                                      for item in rows[action["bar"]:action["execution"]])
@@ -419,7 +499,8 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                 else:
                     quality = stage = 1.0
                     locked = open_risk = 0.0
-                    risk_budget = current_equity * .10
+                    stage = action.get("stage_risk_multiplier", 1.0)
+                    risk_budget = current_equity * .10 * stage
                 notional = min(risk_budget / (distance + 2 * COST),
                                max(0.0, .75 * current_equity - used_margin) * leverage)
                 if rolling_budget:
@@ -458,6 +539,7 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                               "signal_price": action.get("signal_price"),
                               "risk_budget": risk_budget, "quality_factor": quality,
                               "stage_factor": stage, "locked_profit": locked,
+                              "causal_stage": action.get("causal_stage"),
                               "open_stop_risk": open_risk,
                               "net_locked_profit": max(0.0, locked - open_risk),
                               "stop_floor_capacity_applied": rolling_budget})
@@ -553,13 +635,16 @@ def main():
                                                    "bullish-web-distribution",
                                                    "bullish-web-profit-roll",
                                                    "bullish-web-campaign-exit",
-                                                   "bullish-web-macro-cycle"),
+                                                   "bullish-web-macro-cycle",
+                                                   "bullish-web-convex-stage"),
                         default="mirror")
     args = parser.parse_args()
     rows, manifest = trace.load_verified(args.data)
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
-    if args.signal_mode == "bullish-trace-web":
+    if args.signal_mode == "bullish-web-convex-stage":
+        actions = detect_convex_stage_actions(selected, start, end)
+    elif args.signal_mode == "bullish-trace-web":
         actions = detect_web_confirmed_bullish_actions(selected, start, end)
     elif args.signal_mode in {"bullish-web-distribution",
                               "bullish-web-profit-roll",
@@ -594,7 +679,9 @@ def main():
                  "bullish-web-campaign-exit":
                      "market-trace-bullish-web-campaign-exit-v8",
                  "bullish-web-macro-cycle":
-                     "market-trace-bullish-web-macro-cycle-v9"}
+                     "market-trace-bullish-web-macro-cycle-v9",
+                 "bullish-web-convex-stage":
+                     "market-trace-bullish-web-convex-stage-v12"}
                 .get(args.signal_mode, "market-trace-high-yield-long-v1"))
     report = {"protocol": protocol,
               "mode": "PAPER_RESEARCH", "symbol": manifest["symbol"],

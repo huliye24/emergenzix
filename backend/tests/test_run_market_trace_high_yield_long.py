@@ -109,3 +109,15 @@ def test_macro_cycle_reduces_local_waves_and_exits_terminal_distribution():
     assert '"LOCAL_WAVE_DISTRIBUTION"' in source
     assert '"MACRO_TOP_DISTRIBUTION"' in source
     assert 'at - terminal_absorption_at <= 8 * 3_600_000' in source
+
+
+def test_convex_stage_engine_sizes_middle_and_freezes_deleveraging_top():
+    source = PATH.read_text(encoding="utf-8")
+    assert '"DISCOVERY", .50' in source
+    assert '"CONFIRMATION", .75' in source
+    assert '"PRE_EXPANSION", 1.25' in source
+    assert '"MAIN_EXPANSION", 1.75' in source
+    assert '"LATE_PROFIT_ONLY", .375' in source
+    assert 'origin["oi_change_percent"] <= -1' in source
+    assert '"TOP_SPOT_DISTRIBUTION"' in source
+    assert '"TOP_SUPPORT_BREAK"' in source
