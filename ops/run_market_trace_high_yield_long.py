@@ -373,7 +373,7 @@ def robust_z(values, value):
 
 
 def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
-           profit_budget=False, rolling_budget=False):
+           profit_budget=False, rolling_budget=False, base_risk_fraction=.10):
     atr = completed_atr(rows)
     scheduled = {}
     for action in actions:
@@ -509,7 +509,7 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
                     quality = stage = 1.0
                     locked = open_risk = 0.0
                     stage = action.get("stage_risk_multiplier", 1.0)
-                    risk_budget = current_equity * .10 * stage
+                    risk_budget = current_equity * base_risk_fraction * stage
                 notional = min(risk_budget / (distance + 2 * COST),
                                max(0.0, .75 * current_equity - used_margin) * leverage)
                 if rolling_budget:
@@ -610,6 +610,7 @@ def replay(rows, actions, *, start_ms, end_ms, structure_guard=False,
             "rejected_entries": rejected,
             "structure_rejected_entries": structure_rejected,
             "structure_decay_exits": structure_exits,
+            "base_risk_fraction": base_risk_fraction,
             "double_ledger": {
                 "maximum_absolute_equity_error": max(
                     abs(item["ledger_equity_error"]) for item in ledger),
@@ -637,6 +638,7 @@ def main():
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--base-risk-fraction", type=float, default=.10)
     parser.add_argument("--signal-mode", choices=("mirror", "bullish-trace",
                                                    "bullish-trace-structure",
                                                    "bullish-trace-web",
@@ -649,6 +651,8 @@ def main():
                                                    "bullish-web-independent-compound"),
                         default="mirror")
     args = parser.parse_args()
+    if not 0 < args.base_risk_fraction <= .50:
+        parser.error("--base-risk-fraction must be in (0, 0.50]")
     rows, manifest = trace.load_verified(args.data)
     start, end = trace.parse_ms(args.start), trace.parse_ms(args.end)
     selected = [row for row in rows if start - 15 * 86_400_000 <= row["open_ms"] <= end]
@@ -676,7 +680,8 @@ def main():
     result = replay(selected, actions, start_ms=start, end_ms=end,
                     structure_guard=args.signal_mode == "bullish-trace-structure",
                     profit_budget=args.signal_mode == "long-reload-web-budget",
-                    rolling_budget=args.signal_mode == "bullish-web-profit-roll")
+                    rolling_budget=args.signal_mode == "bullish-web-profit-roll",
+                    base_risk_fraction=args.base_risk_fraction)
     protocol = ({"bullish-trace": "market-trace-high-yield-long-bullish-nodes-v2",
                  "bullish-trace-structure":
                      "market-trace-high-yield-long-structure-state-v3",
@@ -702,6 +707,7 @@ def main():
               "source_dataset_sha256": manifest["data_sha256"],
               "start": args.start, "end_exclusive": args.end,
               "signal_mode": args.signal_mode,
+              "base_risk_fraction": args.base_risk_fraction,
               "market_trace_nodes": [action for action in actions
                                        if action["kind"] == "ENTRY"],
               "exit_actions": [action for action in actions

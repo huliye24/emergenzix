@@ -128,3 +128,10 @@ def test_independent_compound_restores_full_base_risk_before_top():
     assert "def detect_independent_compound_actions" in source
     assert '"INDEPENDENT_COMPOUND_BASE"' in source
     assert '"stage_risk_multiplier": 1.0' in source
+
+
+def test_base_risk_fraction_is_bounded_and_recorded():
+    source = PATH.read_text(encoding="utf-8")
+    assert 'base_risk_fraction=.10' in source
+    assert '0 < args.base_risk_fraction <= .50' in source
+    assert '"base_risk_fraction": base_risk_fraction' in source

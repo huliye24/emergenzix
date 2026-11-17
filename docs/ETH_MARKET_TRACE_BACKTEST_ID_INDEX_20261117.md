@@ -1,6 +1,6 @@
 # 市场痕迹回测序列号索引
 
-> 2026-11-17 归档。`MTBT-001` 至 `MTBT-086` 是永久记录号，按研究记录首次出现的主题分组编号，**不按收益排序**；以后新增实验只追加新号，不重排旧号。
+> 2026-11-17 归档。`MTBT-001` 至 `MTBT-087` 是永久记录号，按研究记录首次出现的主题分组编号，**不按收益排序**；以后新增实验只追加新号，不重排旧号。
 >
 > 状态均为 PAPER / RESEARCH。结果沿用[本对话回测总账](ETH_MARKET_TRACE_CHAT_BACKTEST_LEDGER_20261117.md)与[原文归档](ETH_MARKET_TRACE_CHAT_BACKTEST_TRANSCRIPT_20261117.md)中的历史口径；本索引没有重新运行回测。`—` 表示当时没有报告。除收益率记录外，最终权益均从 1,000 U 初始资金出发。
 
@@ -117,6 +117,7 @@
 | MTBT-084 | 9月16—23日相同多头滚仓系统＋双账本审计 | 2,441.51 U | 26.80% | [实验报告](../outputs/market-trace-bullish-web-macro-cycle-20260916-0923-v11.md) |
 | MTBT-085 | 9月16—23日中段凸形仓位＋顶部冻结失败实验 | 2,305.19 U | 25.19% | [实验报告](../outputs/market-trace-bullish-web-convex-stage-20260916-0923-v12.md) |
 | MTBT-086 | 9月16—23日独立基础风险复利＋大周期顶部退出 | 2,541.48 U | 23.76% | [实验报告](../outputs/market-trace-bullish-web-independent-compound-20260916-0923-v13.md) |
+| MTBT-087 | 9月16—23日独立风险复利容量前沿（11.65%） | 2,836.44 U | 26.01% | [实验报告](../outputs/market-trace-compound-frontier-20260916-0923-v14.md) |
 
 `MTBT-083-R1` 是同一信号、规则与成交序列的双账本审计，不分配新永久编号。审计确认虚拟分仓与币安净仓权益最大误差仅 `8.19e-12 U`，但发现净仓共享杠杆后最低可用余额为 `-1,929.58 U`，所以 MTBT-083 暂不具备币安全仓路径可执行性。[双账本审计](../outputs/market-trace-bullish-web-macro-cycle-double-ledger-20260812-0902-v10.md)
 
