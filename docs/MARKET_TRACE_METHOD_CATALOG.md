@@ -41,6 +41,7 @@
 
 | 方法 | 状态 | 负责内容 |
 |---|---|---|
+| [因果资金流模型 V1](MARKET_TRACE_CAUSAL_CAPITAL_FLOW_MODEL_V1.md) | 当前候选 | 追踪外部资本、内部轮动、现货执行、合约放大和库存蛛网，判断资金来源与方向 |
 | [集体共识六阶段市场模型 V1](MARKET_TRACE_COLLECTIVE_CONSENSUS_SIX_STAGE_MODEL_V1.md) | 当前候选 | 区分无共识、形成、扩张、趋势内清洗、衰竭与反转，并监督滚仓权限 |
 | [市场痕迹本地记录规范](MARKET_TRACE_LOCAL_RECORDS.md) | 基础方法 | 统一市场痕迹的本地记录格式、边界和研究状态 |
 | [上涨蛛丝网络交易模型 V1](MARKET_TRACE_UPWARD_WEB_MODEL_V1.md) | 基础方法 | 识别上涨中的攻击、突破、承接、吸收、收复及新支撑网络 |
