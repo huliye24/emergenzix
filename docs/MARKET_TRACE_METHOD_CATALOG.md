@@ -77,6 +77,7 @@
 
 | 方法 | 状态 | 负责内容 |
 |---|---|---|
+| [赢家侧状态机 V1](MARKET_TRACE_WINNER_SIDE_STATE_MACHINE_V1.md) | 当前候选 | 识别散户拥挤、攻击吸收、结构收复、仓位清洗和网络重组，并控制交易引擎权限 |
 | [SHORT_SQUEEZE_RESET](../outputs/market-trace-short-squeeze-reset-20260506-0606-v2.md) | 研究有效 | 识别同方向空头清洗，冻结连续加空并等待结构重组 |
 | [空头拥挤大尾巴博弈引擎](../outputs/market-trace-crowded-tail-game-20260506-0606-v3.md) | 当前候选 | 用 OI、价格破坏效率、主动成交与仓位密度判断拥挤清洗 |
 | [拥挤防御收益前沿](../outputs/market-trace-crowding-frontier-20260506-0606-v4.md) | 样本内研究 | 比较冻结、保留和恢复加仓对收益与清洗风险的影响 |
