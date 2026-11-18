@@ -41,6 +41,7 @@
 
 | 方法 | 状态 | 负责内容 |
 |---|---|---|
+| [资本潮汐模型 V1](MARKET_TRACE_CAPITAL_TIDE_MODEL_V1.md) | 当前候选 | 识别外部稀缺机会引起的资本抽离、流动性真空、配售释放、再投资搜索和资本回流 |
 | [因果资金流模型 V1](MARKET_TRACE_CAUSAL_CAPITAL_FLOW_MODEL_V1.md) | 当前候选 | 追踪外部资本、内部轮动、现货执行、合约放大和库存蛛网，判断资金来源与方向 |
 | [集体共识六阶段市场模型 V1](MARKET_TRACE_COLLECTIVE_CONSENSUS_SIX_STAGE_MODEL_V1.md) | 当前候选 | 区分无共识、形成、扩张、趋势内清洗、衰竭与反转，并监督滚仓权限 |
 | [市场痕迹本地记录规范](MARKET_TRACE_LOCAL_RECORDS.md) | 基础方法 | 统一市场痕迹的本地记录格式、边界和研究状态 |
