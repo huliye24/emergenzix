@@ -32,6 +32,7 @@ class Instrument:
     vendor_symbol: str
     price_currency: str
     instrument_type: str
+    history_start: str | None = None
 
 
 INSTRUMENTS = (
@@ -66,6 +67,9 @@ DUKASCOPY_INSTRUMENTS = (
 )
 
 DEFAULT_CATALOG = Path(__file__).with_name("data") / "cross_asset_100_v2.json"
+DEFAULT_AI_HARDWARE_CATALOG = (
+    Path(__file__).with_name("data") / "cross_asset_ai_hardware_v1.json"
+)
 
 
 def load_catalog(path: Path) -> tuple[str, tuple[Instrument, ...]]:
@@ -79,8 +83,13 @@ def load_catalog(path: Path) -> tuple[str, tuple[Instrument, ...]]:
         instruments = tuple(item for item in base if item.instrument_id not in removed) + instruments
     ids = [item.instrument_id for item in instruments]
     symbols = [item.vendor_symbol for item in instruments]
-    if len(instruments) != 100:
-        raise ValueError("cross-asset catalog must contain exactly 100 instruments")
+    expected = payload.get("instrument_count", 100)
+    if isinstance(expected, bool) or not isinstance(expected, int) or expected <= 0:
+        raise ValueError("catalog instrument_count must be a positive integer")
+    if len(instruments) != expected:
+        raise ValueError(
+            f"cross-asset catalog must contain exactly {expected} instruments"
+        )
     if len(set(ids)) != len(ids) or len(set(symbols)) != len(symbols):
         raise ValueError("catalog instrument IDs and vendor symbols must be unique")
     return str(payload["catalog_id"]), instruments
@@ -282,6 +291,7 @@ def build_provider_bundle(
         "requested_end": end.isoformat(),
         "first_at": normalized[0]["timestamp"].isoformat(),
         "last_at": normalized[-1]["timestamp"].isoformat(),
+        "declared_history_start": instrument.history_start,
         "research_only": True,
         "promotion_permission": "none",
         "cross_provider_imputation": False,
@@ -449,6 +459,24 @@ def build_catalog_snapshot(
     }
 
 
+def minimum_coverage_rows(instrument: Instrument, *, start: date, end: date) -> int:
+    """Half of the calendar window this instrument could actually exist for.
+
+    An instrument declares ``history_start`` in the catalog when it listed after
+    the requested window. Coverage is then measured from the listing day instead
+    of demanding history the instrument never had, while still failing closed on
+    a truncated provider response.
+    """
+    window_start = start
+    if instrument.history_start:
+        window_start = max(window_start, date.fromisoformat(instrument.history_start))
+    if end < window_start:
+        raise ValueError(
+            f"{instrument.instrument_id} history_start is after the requested end"
+        )
+    return max(2, int((end - window_start).days * 0.5))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build the five-instrument daily research lake pilot")
     parser.add_argument("--start", type=date.fromisoformat, default=DEFAULT_START)
@@ -510,7 +538,9 @@ def main() -> int:
             bundle = build_provider_bundle(
                 provider="yahoo_chart", instrument=instrument, raw=raw, bars=bars,
                 start=args.start, end=args.end, code_version=args.code_version,
-                minimum_rows=minimum_rows,
+                minimum_rows=minimum_coverage_rows(
+                    instrument, start=args.start, end=args.end
+                ),
             )
             yahoo_data[instrument.instrument_id] = (bundle, bars)
             if s3 is not None:

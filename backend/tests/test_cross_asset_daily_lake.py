@@ -6,13 +6,16 @@ import pytest
 
 from emergenzix_api.cross_asset_daily_lake import (
     INSTRUMENTS,
+    Instrument,
     build_provider_bundle,
     export_bundle,
     compare_provider_returns,
     comparison_bundle,
+    minimum_coverage_rows,
     parse_dukascopy_json,
     load_catalog,
     DEFAULT_CATALOG,
+    DEFAULT_AI_HARDWARE_CATALOG,
     build_catalog_snapshot,
     publish_bundle,
     validate_daily_bars,
@@ -129,6 +132,49 @@ def test_versioned_catalog_has_exactly_100_unique_research_instruments():
     }
     assert {"EURCHF", "USDSEK"} <= {item.instrument_id for item in instruments}
     assert not {"USDINR", "USDBRL"} & {item.instrument_id for item in instruments}
+
+
+def test_ai_hardware_catalog_declares_its_own_size_and_asset_class():
+    catalog_id, instruments = load_catalog(DEFAULT_AI_HARDWARE_CATALOG)
+    assert catalog_id == "cross-asset-ai-hardware-v1"
+    assert len(instruments) == 7
+    assert {item.instrument_id for item in instruments} == {
+        "AMD", "MU", "WDC", "STX", "AMAT", "SHAZ", "CAT"
+    }
+    assert {item.asset_class for item in instruments} == {"equity"}
+    assert {item.instrument_type for item in instruments} == {"common_stock"}
+    assert len({item.vendor_symbol for item in instruments}) == 7
+
+
+def test_catalog_fails_closed_when_declared_count_disagrees(tmp_path):
+    payload = json.loads(DEFAULT_AI_HARDWARE_CATALOG.read_text(encoding="utf-8"))
+    payload["instrument_count"] = 8
+    broken = tmp_path / "broken-catalog.json"
+    broken.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="exactly 8 instruments"):
+        load_catalog(broken)
+
+
+def test_coverage_gate_honours_declared_listing_date():
+    _, instruments = load_catalog(DEFAULT_AI_HARDWARE_CATALOG)
+    by_id = {item.instrument_id: item for item in instruments}
+    window = dict(start=date(2021, 10, 30), end=date(2026, 12, 10))
+    # A five-year instrument must still clear half of the full window (1867 days).
+    assert minimum_coverage_rows(by_id["AMD"], **window) == 933
+    # SHAZ listed 2026-02-18, so its gate measures from the listing day only (295 days).
+    assert minimum_coverage_rows(by_id["SHAZ"], **window) == 147
+    assert by_id["AMD"].history_start is None
+    assert by_id["SHAZ"].history_start == "2026-02-18"
+
+
+def test_coverage_gate_fails_closed_when_listing_follows_window_end():
+    instrument = Instrument(
+        "FUTURE", "equity", "FUTURE", "USD", "common_stock", history_start="2027-01-05"
+    )
+    with pytest.raises(ValueError, match="history_start is after the requested end"):
+        minimum_coverage_rows(
+            instrument, start=date(2021, 10, 30), end=date(2026, 12, 10)
+        )
 
 
 def test_history_coverage_gate_rejects_short_vendor_response():
