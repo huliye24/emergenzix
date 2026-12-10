@@ -1,0 +1,185 @@
+{
+  "schema_version": "tokenized-equity-basis-v1",
+  "generated_at": "2026-12-10T02:30:34.239672+00:00",
+  "research_only": true,
+  "promotion_permission": "none",
+  "cross_provider_imputation": false,
+  "requested_start": "2026-02-18",
+  "requested_end": "2026-12-10",
+  "instruments": [
+    {
+      "instrument_id": "AMD",
+      "underlying_instrument_id": "AMD",
+      "symbol": "AMDBUSDT",
+      "research_only": true,
+      "promotion_permission": "none",
+      "cross_provider_imputation": false,
+      "basis": {
+        "common_days": 119,
+        "first_date": "2026-06-23",
+        "last_date": "2026-12-09",
+        "mean_basis_pct": 0.0449,
+        "median_basis_pct": 0.0258,
+        "stdev_basis_pct": 1.6135,
+        "min_basis_pct": -8.6467,
+        "max_basis_pct": 6.6026,
+        "latest_basis_pct": 1.3406,
+        "daily_return_correlation": 0.897,
+        "return_days": 118
+      },
+      "liquidity": {
+        "intraday_rows": 999,
+        "missing_24x7_slots": 0,
+        "zero_volume_share": 0.006006,
+        "us_session_volume_share": 0.376988
+      },
+      "caveat": "token close is a 24x7 venue print; the stock close is a US session close. The basis is a measurement, not an arbitrage signal, and is not net of fees.",
+      "status": "ok"
+    },
+    {
+      "instrument_id": "MU",
+      "underlying_instrument_id": "MU",
+      "symbol": "MUBUSDT",
+      "research_only": true,
+      "promotion_permission": "none",
+      "cross_provider_imputation": false,
+      "basis": {
+        "common_days": 126,
+        "first_date": "2026-06-11",
+        "last_date": "2026-12-09",
+        "mean_basis_pct": 0.1901,
+        "median_basis_pct": 0.0771,
+        "stdev_basis_pct": 1.9049,
+        "min_basis_pct": -3.1929,
+        "max_basis_pct": 15.8701,
+        "latest_basis_pct": 0.4966,
+        "daily_return_correlation": 0.9011,
+        "return_days": 125
+      },
+      "liquidity": {
+        "intraday_rows": 999,
+        "missing_24x7_slots": 0,
+        "zero_volume_share": 0.0,
+        "us_session_volume_share": 0.467632
+      },
+      "caveat": "token close is a 24x7 venue print; the stock close is a US session close. The basis is a measurement, not an arbitrage signal, and is not net of fees.",
+      "status": "ok"
+    },
+    {
+      "instrument_id": "WDC",
+      "underlying_instrument_id": "WDC",
+      "symbol": "WDCBUSDT",
+      "research_only": true,
+      "promotion_permission": "none",
+      "cross_provider_imputation": false,
+      "basis": {
+        "common_days": 110,
+        "first_date": "2026-07-07",
+        "last_date": "2026-12-09",
+        "mean_basis_pct": -0.1736,
+        "median_basis_pct": -0.0537,
+        "stdev_basis_pct": 1.8455,
+        "min_basis_pct": -11.5877,
+        "max_basis_pct": 5.0371,
+        "latest_basis_pct": 1.628,
+        "daily_return_correlation": 0.8895,
+        "return_days": 109
+      },
+      "liquidity": {
+        "intraday_rows": 999,
+        "missing_24x7_slots": 0,
+        "zero_volume_share": 0.07007,
+        "us_session_volume_share": 0.391781
+      },
+      "caveat": "token close is a 24x7 venue print; the stock close is a US session close. The basis is a measurement, not an arbitrage signal, and is not net of fees.",
+      "status": "ok"
+    },
+    {
+      "instrument_id": "STX",
+      "underlying_instrument_id": "STX",
+      "symbol": "STXBUSDT",
+      "research_only": true,
+      "promotion_permission": "none",
+      "cross_provider_imputation": false,
+      "basis": {
+        "common_days": 69,
+        "first_date": "2026-09-02",
+        "last_date": "2026-12-09",
+        "mean_basis_pct": -0.2177,
+        "median_basis_pct": -0.0272,
+        "stdev_basis_pct": 1.48,
+        "min_basis_pct": -5.2227,
+        "max_basis_pct": 4.768,
+        "latest_basis_pct": 0.6897,
+        "daily_return_correlation": 0.9362,
+        "return_days": 68
+      },
+      "liquidity": {
+        "intraday_rows": 999,
+        "missing_24x7_slots": 0,
+        "zero_volume_share": 0.124124,
+        "us_session_volume_share": 0.287597
+      },
+      "caveat": "token close is a 24x7 venue print; the stock close is a US session close. The basis is a measurement, not an arbitrage signal, and is not net of fees.",
+      "status": "ok"
+    },
+    {
+      "instrument_id": "AMAT",
+      "underlying_instrument_id": "AMAT",
+      "symbol": "AMATBUSDT",
+      "research_only": true,
+      "promotion_permission": "none",
+      "cross_provider_imputation": false,
+      "basis": {
+        "common_days": 94,
+        "first_date": "2026-07-29",
+        "last_date": "2026-12-09",
+        "mean_basis_pct": 0.0623,
+        "median_basis_pct": 0.0602,
+        "stdev_basis_pct": 1.2332,
+        "min_basis_pct": -4.7517,
+        "max_basis_pct": 3.5474,
+        "latest_basis_pct": 0.5859,
+        "daily_return_correlation": 0.9234,
+        "return_days": 93
+      },
+      "liquidity": {
+        "intraday_rows": 999,
+        "missing_24x7_slots": 0,
+        "zero_volume_share": 0.083083,
+        "us_session_volume_share": 0.419736
+      },
+      "caveat": "token close is a 24x7 venue print; the stock close is a US session close. The basis is a measurement, not an arbitrage signal, and is not net of fees.",
+      "status": "ok"
+    },
+    {
+      "instrument_id": "SHAZ",
+      "underlying_instrument_id": "SHAZ",
+      "symbol": "SHAZBUSDT",
+      "research_only": true,
+      "promotion_permission": "none",
+      "cross_provider_imputation": false,
+      "basis": {
+        "common_days": 50,
+        "first_date": "2026-09-30",
+        "last_date": "2026-12-09",
+        "mean_basis_pct": 0.1558,
+        "median_basis_pct": 0.2717,
+        "stdev_basis_pct": 2.3862,
+        "min_basis_pct": -5.0968,
+        "max_basis_pct": 6.7993,
+        "latest_basis_pct": 4.4676,
+        "daily_return_correlation": 0.9472,
+        "return_days": 49
+      },
+      "liquidity": {
+        "intraday_rows": 999,
+        "missing_24x7_slots": 0,
+        "zero_volume_share": 0.059059,
+        "us_session_volume_share": 0.390976
+      },
+      "caveat": "token close is a 24x7 venue print; the stock close is a US session close. The basis is a measurement, not an arbitrage signal, and is not net of fees.",
+      "status": "ok"
+    }
+  ]
+}
