@@ -1,0 +1,135 @@
+{
+ "classifier_version": "iron-horizon-events-v1.2",
+ "collected": 68,
+ "digest_counts": {
+  "AMD": 12,
+  "MU": 12,
+  "SHAZ": 12
+ },
+ "failed_sources": 0,
+ "generated_at": "2026-12-13T11:25:33+00:00",
+ "order_permission": false,
+ "research_only": true,
+ "since": "2026-11-13",
+ "since_days": 30,
+ "sources": [
+  {
+   "accepted": 3,
+   "bytes": 164928,
+   "ok": true,
+   "rows": 1002,
+   "source": "sec_submissions",
+   "ticker": "MU",
+   "url": "https://data.sec.gov/submissions/CIK0000723125.json"
+  },
+  {
+   "accepted": 13,
+   "bytes": 13729,
+   "ok": true,
+   "rows": 20,
+   "source": "yahoo_rss",
+   "ticker": "MU",
+   "url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=MU&region=US&lang=en-US"
+  },
+  {
+   "accepted": 0,
+   "bytes": 46811,
+   "ok": true,
+   "rows": 20,
+   "source": "prnewswire_rss",
+   "ticker": "MU",
+   "url": "https://www.prnewswire.com/rss/news-releases-list.rss"
+  },
+  {
+   "accepted": 0,
+   "bytes": 11763,
+   "ok": true,
+   "rows": 7,
+   "source": "seekingalpha_rss",
+   "ticker": "MU",
+   "url": "https://seekingalpha.com/market_currents.xml"
+  },
+  {
+   "accepted": 9,
+   "bytes": 27936,
+   "ok": true,
+   "rows": 165,
+   "source": "sec_submissions",
+   "ticker": "SHAZ",
+   "url": "https://data.sec.gov/submissions/CIK0002068385.json"
+  },
+  {
+   "accepted": 10,
+   "bytes": 15019,
+   "ok": true,
+   "rows": 20,
+   "source": "yahoo_rss",
+   "ticker": "SHAZ",
+   "url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=SHAZ&region=US&lang=en-US"
+  },
+  {
+   "accepted": 0,
+   "bytes": 46811,
+   "ok": true,
+   "rows": 20,
+   "source": "prnewswire_rss",
+   "ticker": "SHAZ",
+   "url": "https://www.prnewswire.com/rss/news-releases-list.rss"
+  },
+  {
+   "accepted": 0,
+   "bytes": 11763,
+   "ok": true,
+   "rows": 7,
+   "source": "seekingalpha_rss",
+   "ticker": "SHAZ",
+   "url": "https://seekingalpha.com/market_currents.xml"
+  },
+  {
+   "accepted": 21,
+   "bytes": 162276,
+   "ok": true,
+   "rows": 1001,
+   "source": "sec_submissions",
+   "ticker": "AMD",
+   "url": "https://data.sec.gov/submissions/CIK0000002488.json"
+  },
+  {
+   "accepted": 12,
+   "bytes": 14959,
+   "ok": true,
+   "rows": 19,
+   "source": "yahoo_rss",
+   "ticker": "AMD",
+   "url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=AMD&region=US&lang=en-US"
+  },
+  {
+   "accepted": 0,
+   "bytes": 46811,
+   "ok": true,
+   "rows": 20,
+   "source": "prnewswire_rss",
+   "ticker": "AMD",
+   "url": "https://www.prnewswire.com/rss/news-releases-list.rss"
+  },
+  {
+   "accepted": 0,
+   "bytes": 11763,
+   "ok": true,
+   "rows": 7,
+   "source": "seekingalpha_rss",
+   "ticker": "AMD",
+   "url": "https://seekingalpha.com/market_currents.xml"
+  }
+ ],
+ "store": {
+  "duplicates": 68,
+  "raw_written": 0,
+  "written": 0
+ },
+ "tickers": [
+  "MU",
+  "SHAZ",
+  "AMD"
+ ]
+}

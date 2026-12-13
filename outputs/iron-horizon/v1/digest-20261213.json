@@ -1,0 +1,1152 @@
+{
+ "classifier_version": "iron-horizon-events-v1.2",
+ "counts": {
+  "AMD": 12,
+  "MU": 12,
+  "SHAZ": 12
+ },
+ "events": {
+  "AMD": [
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "27e71d7bd49860140f61a20e0da84edbdea2c592935ed5b3e27dd025d4c4f13e",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "9a0cb16a-9162-3398-bab5-750684aa19ca",
+     "link": "https://stocktwits.com/news-articles/markets/equity/nvda-amd-avgo-stocks-in-focus-us-closes-3-china-ai-chip-loopholes/cN5tKjAR9zM?.tsrc=rss",
+     "published": "Sun, 13 Dec 2026 08:30:50 +0000",
+     "title": "NVDA, AMD, AVGO Stocks In Focus As US Closes 3 China AI Chip Loopholes \u2014 IO Fund Flags Key Risks"
+    },
+    "published_at": "2026-12-13T08:30:50+00:00",
+    "raw_sha256": "a0965da95b12d1fa8e372d850aa7c47d1b57ee22a04fe974181194b6d04014da",
+    "relevance": 0.64,
+    "source": "yahoo_rss",
+    "source_id": "9a0cb16a-9162-3398-bab5-750684aa19ca",
+    "summary": "Analysts at IO Fund noted that these new rules could create additional compliance hurdles for Nvidia, AMD and other companies selling advanced computing chips.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "NVDA, AMD, AVGO Stocks In Focus As US Closes 3 China AI Chip Loopholes \u2014 IO Fund Flags Key Risks",
+    "title_fingerprint": "f3ad4c868d5f6b66d255db358617c6f347774310100c41f6dc280c0426cc4bbe",
+    "topics": [
+     "POLICY"
+    ],
+    "url": "https://stocktwits.com/news-articles/markets/equity/nvda-amd-avgo-stocks-in-focus-us-closes-3-china-ai-chip-loopholes/cN5tKjAR9zM?.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "96f13eb9e3a4010f586a7e41e3a1908d053e9db071cf908210591f8bb79a26d4",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "dff3ad63-9945-36f7-b57c-b6726c9efc3e",
+     "link": "https://www.tikr.com/blog/almost-80-or-more-of-the-cuts-came-from-gpu-volumes-per-bloomberg-intelligence-nvidia-absorbs-most-of-the-downgrade?ref=yahoofinance&tlnk=yf-261212-79cww82w&.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 19:44:18 +0000",
+     "title": "\u201cAlmost 80% or More of the Cuts\u201d Came From GPU Volumes, per Bloomberg Intelligence. Nvidia Absorbs Most of the Downgrade"
+    },
+    "published_at": "2026-12-12T19:44:18+00:00",
+    "raw_sha256": "f299e3253ffe31a8a4a67ce21f8f6e3e4d8f8ef7821a3a11b0402b6e1d4c84e4",
+    "relevance": 0.54,
+    "source": "yahoo_rss",
+    "source_id": "dff3ad63-9945-36f7-b57c-b6726c9efc3e",
+    "summary": "Key TakeawaysBloomberg Intelligence\u2019s Kunjan Sobhani says \u201calmost 80% or more\u201d of the firm\u2019s latest chip forecast cuts, which start in 2028, came from GPU unit volumes. That puts most of the downgrade on Nvidia and on AMD\u2019s GPUs, while the custom chips Broadcom sells were cut much less.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "\u201cAlmost 80% or More of the Cuts\u201d Came From GPU Volumes, per Bloomberg Intelligence. Nvidia Absorbs Most of the Downgrade",
+    "title_fingerprint": "526f59a30b384ea6fe47090c087ac3bf1fe0f88107b53a7ac406dac0044a20c2",
+    "topics": [
+     "AI_DEMAND",
+     "ANALYST"
+    ],
+    "url": "https://www.tikr.com/blog/almost-80-or-more-of-the-cuts-came-from-gpu-volumes-per-bloomberg-intelligence-nvidia-absorbs-most-of-the-downgrade?ref=yahoofinance&tlnk=yf-261212-79cww82w&.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "f40c4fe86e904812d956c0c5497d19e0d423a0975be055e2753233fa3fe793e7",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "88991ad2-9eef-3751-a271-81a2d0d3198a",
+     "link": "https://www.tikr.com/blog/musk-touts-grok-build-as-amd-cuts-a-month-of-work-to-a-week-thats-good-news-for-spacex?ref=yahoofinance&tlnk=yf-261212-5x6cpvg8&.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 19:20:53 +0000",
+     "title": "Musk Touts \u201cGrok Build\u201d as AMD Cuts a Month of Work to a Week. That\u2019s Good News for SpaceX"
+    },
+    "published_at": "2026-12-12T19:20:53+00:00",
+    "raw_sha256": "cc589c5048e38894a187ff4fe27d9b6ec5095ff45b5753097f0f1a9537858586",
+    "relevance": 0.62,
+    "source": "yahoo_rss",
+    "source_id": "88991ad2-9eef-3751-a271-81a2d0d3198a",
+    "summary": "Key TakeawaysElon Musk promoted a post saying AMD cut the time to build a GPU diagnostic tool from a month to about a week with Grok Build, the coding agent from SpaceX\u2019s xAI. The post\u2019s figures come from xAI\u2019s own customer story about one internal AMD tool, which doesn\u2019t say what AMD pays.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "Musk Touts \u201cGrok Build\u201d as AMD Cuts a Month of Work to a Week. That\u2019s Good News for SpaceX",
+    "title_fingerprint": "b8e5438f526617fedf332cc172f423d458850c89f840f787ddc79d2131ed8649",
+    "topics": [
+     "AI_DEMAND"
+    ],
+    "url": "https://www.tikr.com/blog/musk-touts-grok-build-as-amd-cuts-a-month-of-work-to-a-week-thats-good-news-for-spacex?ref=yahoofinance&tlnk=yf-261212-5x6cpvg8&.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "0bd0db5a7d5621030d96d17c0e1f294a5181d6d1d37d5c4928e259a3edb51a57",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "HIGH",
+    "payload": {
+     "guid": "3352b237-5773-3c1f-b3c0-01175086b7f9",
+     "link": "https://www.tikr.com/blog/forget-microsoft-amd-has-more-to-lose-if-openai-is-the-wework-of-ai?ref=yahoofinance&tlnk=yf-261212-422487wr&.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 15:26:54 +0000",
+     "title": "Forget Microsoft: AMD Has More to Lose if OpenAI Is \u201cthe WeWork of AI\u201d"
+    },
+    "published_at": "2026-12-12T15:26:54+00:00",
+    "raw_sha256": "4b555901f0d0c57606bb58e65912f86f3d2875afdf88be2676f58b0d12879912",
+    "relevance": 0.78,
+    "source": "yahoo_rss",
+    "source_id": "3352b237-5773-3c1f-b3c0-01175086b7f9",
+    "summary": "Key TakeawaysOpenAI\u2019s enterprise revenue grew just 1% in November and its enterprise product ran 42% behind an internal fourth-quarter target, the Wall Street Journal reported. Coverage focused on Microsoft and Oracle, but AMD has more to lose because OpenAI\u2019s 6-gigawatt GPU deal is central to its data center growth.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "Forget Microsoft: AMD Has More to Lose if OpenAI Is \u201cthe WeWork of AI\u201d",
+    "title_fingerprint": "11ab0dd5c575f28b06a3b25382d5801f4dbc2e59e44a741ac884d1af48044d6c",
+    "topics": [
+     "EARNINGS",
+     "DEAL",
+     "AI_DEMAND"
+    ],
+    "url": "https://www.tikr.com/blog/forget-microsoft-amd-has-more-to-lose-if-openai-is-the-wework-of-ai?ref=yahoofinance&tlnk=yf-261212-422487wr&.tsrc=rss"
+   },
+   {
+    "category": "UNCLASSIFIED",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "29c2323faf3ae9d013fc0297159d807821c1c7e694355a7c1ab7bd08234c77fd",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "582b8932-0904-38bc-a99b-07016e56cc11",
+     "link": "https://www.fool.com/investing/2026/12/12/prediction-this-artificial-intelligence-ai-stock-will-beat-nvidia-and-amd-in-2027/?.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 14:26:01 +0000",
+     "title": "Prediction: This Artificial Intelligence (AI) Stock Will Beat Nvidia and AMD in 2027"
+    },
+    "published_at": "2026-12-12T14:26:01+00:00",
+    "raw_sha256": "8fc6d0b383764d645ba90b33a7091326d1ae996288fade2c23b8aa682e648cb5",
+    "relevance": 0.52,
+    "source": "yahoo_rss",
+    "source_id": "582b8932-0904-38bc-a99b-07016e56cc11",
+    "summary": "Applied Materials is one of the most important companies in the semiconductor ecosystem, which explains why it is on track to deliver solid growth next year.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "Prediction: This Artificial Intelligence (AI) Stock Will Beat Nvidia and AMD in 2027",
+    "title_fingerprint": "6d017ae27623af79f82d46b6bb7cb8dd693cb0d8011469a43a1d34edd6090760",
+    "topics": [],
+    "url": "https://www.fool.com/investing/2026/12/12/prediction-this-artificial-intelligence-ai-stock-will-beat-nvidia-and-amd-in-2027/?.tsrc=rss"
+   },
+   {
+    "category": "UNCLASSIFIED",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "3df94e800cc7045e24c7ea10d68add1b7dd5e1ccaa41ed3c9f9ace5837727874",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "1b0c1bb5-7436-3323-b379-dff3b612d5cc",
+     "link": "https://www.fool.com/investing/2026/12/12/why-amd-could-be-top-ai-stock-for-2027/?.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 12:52:02 +0000",
+     "title": "Why AMD Could Be a Top AI Stock for 2027"
+    },
+    "published_at": "2026-12-12T12:52:02+00:00",
+    "raw_sha256": "217b80626a98da2ef5ddad270f2dd26a14c8a371d35263e6fb11e104c31f90b6",
+    "relevance": 0.52,
+    "source": "yahoo_rss",
+    "source_id": "1b0c1bb5-7436-3323-b379-dff3b612d5cc",
+    "summary": "AMD has several catalysts that could help it outperform the market next year, starting with its Helio rack-scale systems.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "Why AMD Could Be a Top AI Stock for 2027",
+    "title_fingerprint": "a821a4112ce72a02e0b0d96a862355bd108c43cbdd9994ec5c14e92ad44e27c3",
+    "topics": [],
+    "url": "https://www.fool.com/investing/2026/12/12/why-amd-could-be-top-ai-stock-for-2027/?.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "c9d19b5c58c0c7775253a2319360dca499f9c8bcabf6b5781cfeefc5c5a76a5d",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "d417be40-d270-37e0-9773-12386ae2f54f",
+     "link": "https://www.tikr.com/blog/amd-has-slid-since-october-why-citi-still-sees-77-upside-after-cutting-its-target?ref=yahoofinance&tlnk=yf-261212-4fm95g6j&.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 10:51:11 +0000",
+     "title": "AMD Has Slid Since October: Why Citi Still Sees 71% Upside After Cutting Its Target"
+    },
+    "published_at": "2026-12-12T10:51:11+00:00",
+    "raw_sha256": "946a1e7f7ae00b590c71746ca94bf4777ca8fea2f97b291ecc1c14d4aa20f0b4",
+    "relevance": 0.56,
+    "source": "yahoo_rss",
+    "source_id": "d417be40-d270-37e0-9773-12386ae2f54f",
+    "summary": "Key TakeawaysOn Dec. 10, Citi cut its AMD price target to $720 from $800 and kept its Buy rating, which still leaves 71% upside from the Dec.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "AMD Has Slid Since October: Why Citi Still Sees 71% Upside After Cutting Its Target",
+    "title_fingerprint": "aafdc961b472921239dfb26e016de1a9f43004b9d234308e2cce257397defed9",
+    "topics": [
+     "ANALYST"
+    ],
+    "url": "https://www.tikr.com/blog/amd-has-slid-since-october-why-citi-still-sees-77-upside-after-cutting-its-target?ref=yahoofinance&tlnk=yf-261212-4fm95g6j&.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "376b77078d08cdbc9655d7f49cd977a8f41bdedd6bda3b9f888494546bd65da6",
+    "event_type": "FILING",
+    "form": "144",
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "acceptance": "2026-12-11T21:03:45.000Z",
+     "accession": "0001950047-26-012150",
+     "filing_date": "2026-12-11",
+     "form": "144",
+     "items": [],
+     "primary_document": "xsl144X01/primary_doc.xml",
+     "report_date": ""
+    },
+    "published_at": "2026-12-11T21:03:45+00:00",
+    "raw_sha256": "3cd83e1bab6344e553ccd4b9ab91dac7d835ac763a08c447cb944bebbe84f144",
+    "relevance": 0.55,
+    "source": "sec_submissions",
+    "source_id": "0001950047-26-012150",
+    "summary": "144 filed 2026-12-11",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "Advanced Micro Devices filed 144",
+    "title_fingerprint": "9df8f249f896c4b9470c192b7dd058becf4603a48e97386dd6831064e6280a46",
+    "topics": [],
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000195004726012150/xsl144X01/primary_doc.xml"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "7f742fa37a66078fabbb828c18bf2aa43c548529af46dfa024aae1d3b20cddb1",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "e2541bfe-922c-3072-90ee-e9188dfd46a1",
+     "link": "https://finance.yahoo.com/technology/ai/articles/advanced-micro-devices-amd-lands-202019537.html?.tsrc=rss",
+     "published": "Fri, 11 Dec 2026 20:20:19 +0000",
+     "title": "Advanced Micro Devices (AMD) Lands $8.2 Billion AI Deal With Fei Fei Li Startup"
+    },
+    "published_at": "2026-12-11T20:20:19+00:00",
+    "raw_sha256": "f8536836666dc201a2cb1ee24ddf40c06f1accaf8d6898bb855284bc6d67ec6c",
+    "relevance": 0.62,
+    "source": "yahoo_rss",
+    "source_id": "e2541bfe-922c-3072-90ee-e9188dfd46a1",
+    "summary": "Advanced Micro Devices (NasdaqGS:AMD) agreed to acquire Fei-Fei Li's AI startup World Labs for US$8.2b. The transaction brings World Labs' research team and AI platform under AMD, aligning with the chipmaker's push into artificial intelligence technology. Fei-Fei Li is expected to take a central role in integrating World Labs' work into AMD's future AI hardware and research efforts. AMD's US$8.2b purchase of World Labs is a key piece to weigh alongside the rest of our assessment of the...",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "Advanced Micro Devices (AMD) Lands $8.2 Billion AI Deal With Fei Fei Li Startup",
+    "title_fingerprint": "b493bfcce06895c5f491394ea2e30a06e617824272f573639c8f7cfb3eb40e17",
+    "topics": [
+     "DEAL"
+    ],
+    "url": "https://finance.yahoo.com/technology/ai/articles/advanced-micro-devices-amd-lands-202019537.html?.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "f9ece5f74b5f89ca754c32f466af03aa1bd8cc97b81564a494237dcb5ac1d54b",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "83b148c0-31f9-3cca-82e3-d63c2ee8ac3b",
+     "link": "https://247wallst.com/investing/2026/12/11/amd-is-down-19-in-a-month-as-nvidias-turmoil-hits-ai-chip-stocks-what-will-it-take-to-get-amd-stock-back-to-500/?.tsrc=rss",
+     "published": "Fri, 11 Dec 2026 20:09:04 +0000",
+     "title": "AMD Is Down 19% in a Month as NVIDIA\u2019s Turmoil Hits AI Chip Stocks. What Will It Take to Get AMD Stock Back to $500?"
+    },
+    "published_at": "2026-12-11T20:09:04+00:00",
+    "raw_sha256": "6d175bc16351d6c09976b0299f9ecc1df4955be1e42234dc78b281b57e44745f",
+    "relevance": 0.7,
+    "source": "yahoo_rss",
+    "source_id": "83b148c0-31f9-3cca-82e3-d63c2ee8ac3b",
+    "summary": "NVIDIA's political and legal troubles are dragging AI chip stocks down, and AMD is caught in the downdraft. Bulls see a supply-constrained winner in waiting, but bears have their own list of warnings, and one insider sale raises questions.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "AMD Is Down 19% in a Month as NVIDIA\u2019s Turmoil Hits AI Chip Stocks. What Will It Take to Get AMD Stock Back to $500?",
+    "title_fingerprint": "a224cb210e2e7205cc3e1d9cde982817aa12865d9979c5aec4daa3e6be83b75b",
+    "topics": [
+     "DEAL",
+     "SUPPLY"
+    ],
+    "url": "https://247wallst.com/investing/2026/12/11/amd-is-down-19-in-a-month-as-nvidias-turmoil-hits-ai-chip-stocks-what-will-it-take-to-get-amd-stock-back-to-500/?.tsrc=rss"
+   },
+   {
+    "category": "LAGGING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "d4ef66a52a2b9c9e405031983f3b485a77513c8c9a7fecd0cee72f51ca1ad0e1",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "92d174e2-87d3-3507-8006-ef8a2ea04710",
+     "link": "https://www.tikr.com/blog/chip-earnings-estimates-are-just-too-high-for-2027-per-a-closing-bell-guest-nvidia-and-amd-have-more-downside?ref=yahoofinance&tlnk=yf-261211-43qg7f24&.tsrc=rss",
+     "published": "Fri, 11 Dec 2026 19:20:32 +0000",
+     "title": "Chip Earnings Estimates Are \u201cJust Too High for 2027,\u201d per a Closing Bell Guest. Nvidia and AMD Have More Downside"
+    },
+    "published_at": "2026-12-11T19:20:32+00:00",
+    "raw_sha256": "00121c0cabe7303bab7c2b5c7096d9fa1fdb45d9e1ff075dca3b5c5f421ed693",
+    "relevance": 0.58,
+    "source": "yahoo_rss",
+    "source_id": "92d174e2-87d3-3507-8006-ef8a2ea04710",
+    "summary": "Key TakeawaysNewEdge Wealth\u2019s Cameron Dawson said on CNBC\u2019s Closing Bell that semiconductor earnings estimates are too high for 2027 and 2028. Analysts expect Nvidia\u2019s normalized EPS to more than double by the year ending January 2029, and AMD\u2019s to more than triple by 2028.",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "Chip Earnings Estimates Are \u201cJust Too High for 2027,\u201d per a Closing Bell Guest. Nvidia and AMD Have More Downside",
+    "title_fingerprint": "04e66e7e5f0c1c1f7c904bc8620e6afa9927ecd18a051f59a555482d10200c4b",
+    "topics": [
+     "EARNINGS"
+    ],
+    "url": "https://www.tikr.com/blog/chip-earnings-estimates-are-just-too-high-for-2027-per-a-closing-bell-guest-nvidia-and-amd-have-more-downside?ref=yahoofinance&tlnk=yf-261211-43qg7f24&.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "b5782a919ca1dd18d609da61a42961a4c34a01d5225a9228663f2edbff19c586",
+    "event_type": "FILING",
+    "form": "8-K",
+    "items": [
+     "5.02"
+    ],
+    "materiality": "MEDIUM",
+    "payload": {
+     "acceptance": "2026-12-08T21:09:08.000Z",
+     "accession": "0000002488-26-000223",
+     "filing_date": "2026-12-08",
+     "form": "8-K",
+     "items": [
+      "5.02"
+     ],
+     "primary_document": "amd-20261202.htm",
+     "report_date": "2026-12-02"
+    },
+    "published_at": "2026-12-08T21:09:08+00:00",
+    "raw_sha256": "807f09c0b63bde021f6f7604916f058ef87ed5dced71b21d9682db95236abb51",
+    "relevance": 0.65,
+    "source": "sec_submissions",
+    "source_id": "0000002488-26-000223",
+    "summary": "8-K filed 2026-12-08",
+    "tickers": [
+     "AMD"
+    ],
+    "title": "Advanced Micro Devices filed 8-K (items 5.02)",
+    "title_fingerprint": "187b0c2b91d1843cd8f0cdd5287523f03a71b0de078fbd06f9d79901808345fe",
+    "topics": [],
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
+   }
+  ],
+  "MU": [
+   {
+    "category": "LAGGING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "6cdc21c6a41391f2337cc8de258f90f2b759e87293e715f5575c2a1aab3be792",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "4f476fcb-719d-35ea-a6ca-54d2782e25db",
+     "link": "https://stocktwits.com/news-articles/markets/equity/what-to-expect-markets-this-week-dec-13-2026/cN5tjQcR9zw?.tsrc=rss",
+     "published": "Sun, 13 Dec 2026 09:38:58 +0000",
+     "title": "What To Expect In Markets This Week: ORCL, MU, NKE, BB, ACN Earnings, Fed Speeches, PPI And More"
+    },
+    "published_at": "2026-12-13T09:38:58+00:00",
+    "raw_sha256": "b93ec8a2a6303ec6bd96333481e56231f14f445c1d0cebb6da980ae88c63f503",
+    "relevance": 0.58,
+    "source": "yahoo_rss",
+    "source_id": "4f476fcb-719d-35ea-a6ca-54d2782e25db",
+    "summary": "A fresh batch of quarterly results and economic releases could have an impact on investor sentiment this week following the latest rate action from the Fed.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "What To Expect In Markets This Week: ORCL, MU, NKE, BB, ACN Earnings, Fed Speeches, PPI And More",
+    "title_fingerprint": "1587f6d756b4e63bebbd3d52881948fff180b8049d6195f474d771821c275f62",
+    "topics": [
+     "EARNINGS"
+    ],
+    "url": "https://stocktwits.com/news-articles/markets/equity/what-to-expect-markets-this-week-dec-13-2026/cN5tjQcR9zw?.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "a6b82476460d2931690cbaf12cedc17ebf7871d1ed870e9e36695d170a6101bd",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "4cfa7a20-479a-30d8-a5de-06b6220584a3",
+     "link": "https://finance.yahoo.com/technology/ai/articles/5-big-analyst-ai-moves-093002603.html?.tsrc=rss",
+     "published": "Sun, 13 Dec 2026 09:30:02 +0000",
+     "title": "5 big analyst AI moves: Micron and Tesla downgraded, 2027 top picks unveiled"
+    },
+    "published_at": "2026-12-13T09:30:02+00:00",
+    "raw_sha256": "cbdd5b77f860f672afc2235cbd3f5ac3f0686cf6325822a6d2a01b6f756ddc99",
+    "relevance": 0.56,
+    "source": "yahoo_rss",
+    "source_id": "4cfa7a20-479a-30d8-a5de-06b6220584a3",
+    "summary": "Investing.com -- Here are the biggest analyst moves in the area of artificial intelligence (AI) for this week.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "5 big analyst AI moves: Micron and Tesla downgraded, 2027 top picks unveiled",
+    "title_fingerprint": "b048c3ee160bcca57d6f680f003576ed889bb126a3a7744673fa0148248c68e9",
+    "topics": [
+     "ANALYST"
+    ],
+    "url": "https://finance.yahoo.com/technology/ai/articles/5-big-analyst-ai-moves-093002603.html?.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "e33fcb8ae83002b397ff157ab73858beaf4287df3a9b12b69d2950518fa08732",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "59791543-cad6-3cf6-8f5b-41cf29586c6a",
+     "link": "https://www.tikr.com/blog/chinas-alibaba-tencent-and-bytedance-want-korean-memory-deals-into-2035-bernstein-heard-order-cuts-whos-right?ref=yahoofinance&tlnk=yf-261213-9v36rvfx&.tsrc=rss",
+     "published": "Sun, 13 Dec 2026 08:30:43 +0000",
+     "title": "China\u2019s Alibaba, Tencent and ByteDance Want Korean Memory Deals \u201cInto 2035\u201d. Bernstein Heard Order Cuts. Who\u2019s Right?"
+    },
+    "published_at": "2026-12-13T08:30:43+00:00",
+    "raw_sha256": "b3e3ab9d2ab42178895c55f5fa347ca7bcd8b5b0beb616d5717658940cdb68c4",
+    "relevance": 0.54,
+    "source": "yahoo_rss",
+    "source_id": "59791543-cad6-3cf6-8f5b-41cf29586c6a",
+    "summary": "Key TakeawaysAlibaba, Tencent and ByteDance reportedly want Korean memory deals running into 2035, even as Bernstein says Chinese cloud providers cut memory orders in recent weeks. Bernstein aimed its downgrade at Micron.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "China\u2019s Alibaba, Tencent and ByteDance Want Korean Memory Deals \u201cInto 2035\u201d. Bernstein Heard Order Cuts. Who\u2019s Right?",
+    "title_fingerprint": "6d121bb281e92facce0d26dfa0827127fb05e865cd7f8e8cf2763207723f3fba",
+    "topics": [
+     "DEMAND",
+     "ANALYST"
+    ],
+    "url": "https://www.tikr.com/blog/chinas-alibaba-tencent-and-bytedance-want-korean-memory-deals-into-2035-bernstein-heard-order-cuts-whos-right?ref=yahoofinance&tlnk=yf-261213-9v36rvfx&.tsrc=rss"
+   },
+   {
+    "category": "LAGGING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "cf2d3ae3ca08e2dbe88228f8726f7f62be7e12ebe5ffcb0bfe3b0a512dbde6bb",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "d348f0ae-19bd-3138-8c9d-8de9dd492211",
+     "link": "https://www.tikr.com/blog/jim-cramer-you-could-do-worse-than-paying-four-times-next-years-earnings-for-micron-time-to-buy?ref=yahoofinance&tlnk=yf-261213-7phjpxp6&.tsrc=rss",
+     "published": "Sun, 13 Dec 2026 08:23:21 +0000",
+     "title": "Jim Cramer: \u201cYou Could Do Worse Than Paying Four Times Next Year\u2019s Earnings\u201d for Micron. Time to Buy?"
+    },
+    "published_at": "2026-12-13T08:23:21+00:00",
+    "raw_sha256": "6faff3aaf5db673decd0f0fdb8526bba31fbdeaac6dff68b0c4d3a7ead6f13af",
+    "relevance": 0.58,
+    "source": "yahoo_rss",
+    "source_id": "d348f0ae-19bd-3138-8c9d-8de9dd492211",
+    "summary": "Key TakeawaysJim Cramer said on Dec. 10 that \u201cyou could do worse than paying four times next year\u2019s earnings\u201d for Micron, which traded at 4.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "Jim Cramer: \u201cYou Could Do Worse Than Paying Four Times Next Year\u2019s Earnings\u201d for Micron. Time to Buy?",
+    "title_fingerprint": "26f5276fba4be70b6fc299ddb64174a587e70a140fb5d1403bc14bf8b436405b",
+    "topics": [
+     "EARNINGS"
+    ],
+    "url": "https://www.tikr.com/blog/jim-cramer-you-could-do-worse-than-paying-four-times-next-years-earnings-for-micron-time-to-buy?ref=yahoofinance&tlnk=yf-261213-7phjpxp6&.tsrc=rss"
+   },
+   {
+    "category": "UNCLASSIFIED",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "0b75eb21dc1c45e773b28bb66bfb61ad7583761d343449ff03922afeda04adaa",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "0527a149-010c-3704-88ee-884900b5f021",
+     "link": "https://www.fool.com/investing/2026/12/12/will-micron-be-the-next-memory-stock-to-split-its-shares/?.tsrc=rss",
+     "published": "Sun, 13 Dec 2026 00:28:02 +0000",
+     "title": "Will Micron Be the Next Memory Stock to Split Its Shares?"
+    },
+    "published_at": "2026-12-13T00:28:02+00:00",
+    "raw_sha256": "56b6d6bb83b7f176436d6573679341cdf5af9ad0bab50add216fabd11177bb6a",
+    "relevance": 0.52,
+    "source": "yahoo_rss",
+    "source_id": "0527a149-010c-3704-88ee-884900b5f021",
+    "summary": "The memory chipmaker hasn't split its shares since 2000, but a close peer split 8-for-1 last month.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "Will Micron Be the Next Memory Stock to Split Its Shares?",
+    "title_fingerprint": "ff45a0c6c33ffc54dbc64d10bd236e53328947f1afca5840428f23de9e8fa8da",
+    "topics": [],
+    "url": "https://www.fool.com/investing/2026/12/12/will-micron-be-the-next-memory-stock-to-split-its-shares/?.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "ff24050cd4dc9cf86c2729a0bad3f5cf342fe7a270b829a9ab42fce1e89fcadf",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "e42d7c99-2884-32ce-9fbd-7509d2900156",
+     "link": "https://www.fool.com/investing/2026/12/12/micron-just-unleashed-up-to-usd35-billion-in-share-buybacks-is-the-stock-a-buy-before-its-dec-17-report/?.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 21:10:02 +0000",
+     "title": "Micron Just Unleashed Up to $35 Billion in Share Buybacks. Is the Stock a Buy Before Its Dec. 17 Report?"
+    },
+    "published_at": "2026-12-12T21:10:02+00:00",
+    "raw_sha256": "3569c3c849be3a4942d8aa4c40c98e515b32bc0ca1681d76c96f9afd44e0267b",
+    "relevance": 0.6,
+    "source": "yahoo_rss",
+    "source_id": "e42d7c99-2884-32ce-9fbd-7509d2900156",
+    "summary": "Micron could announce an even bigger buyback program on Dec. 17.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "Micron Just Unleashed Up to $35 Billion in Share Buybacks. Is the Stock a Buy Before Its Dec. 17 Report?",
+    "title_fingerprint": "0d5c3606de07d0f0e8156dced1eb54aa9b9669c1c6dc3da2413ea24eaac3c6f4",
+    "topics": [
+     "CAPITAL_RETURN"
+    ],
+    "url": "https://www.fool.com/investing/2026/12/12/micron-just-unleashed-up-to-usd35-billion-in-share-buybacks-is-the-stock-a-buy-before-its-dec-17-report/?.tsrc=rss"
+   },
+   {
+    "category": "UNCLASSIFIED",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "0081dd9aad1f96ffb5b2a43ad9ecd63441779e3ccae6e40e1b90c37dcbb4b8c5",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "b0c36957-73ff-3395-b1d4-0d1bd070f761",
+     "link": "https://www.fool.com/investing/2026/12/12/not-nvidia-not-micron-the-ai-chip-stock-i-m-buying-on-the-dip-heading-into-2027/?.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 18:59:02 +0000",
+     "title": "Not Nvidia. Not Micron. The AI Chip Stock I'm Buying on the Dip Heading Into 2027."
+    },
+    "published_at": "2026-12-12T18:59:02+00:00",
+    "raw_sha256": "e68960b57c898d3f2a1b478bdc7f1a059861d9e1ba70300841d721281984b545",
+    "relevance": 0.52,
+    "source": "yahoo_rss",
+    "source_id": "b0c36957-73ff-3395-b1d4-0d1bd070f761",
+    "summary": "This AI stock has far fewer question marks surrounding its business.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "Not Nvidia. Not Micron. The AI Chip Stock I'm Buying on the Dip Heading Into 2027.",
+    "title_fingerprint": "461d05d8d2bb612da80ed56774b6d0aa126fd1aeaacfc17eedbc9673edc0c226",
+    "topics": [],
+    "url": "https://www.fool.com/investing/2026/12/12/not-nvidia-not-micron-the-ai-chip-stock-i-m-buying-on-the-dip-heading-into-2027/?.tsrc=rss"
+   },
+   {
+    "category": "LAGGING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "74fda4cc0d86f1bd0625c50b1615d0f47158b9c0e3a008f8850a6069d56700b5",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "c098a5d0-5f18-3ad3-9746-2afd63666f0d",
+     "link": "https://finance.yahoo.com/m/c098a5d0-5f18-3ad3-9746-2afd63666f0d/dow-jones-futures%3A-market.html?.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 18:34:21 +0000",
+     "title": "Dow Jones Futures: Market Damaged With Oracle, Micron Due; Anthropic, Meta Lead 7 Strong Stocks"
+    },
+    "published_at": "2026-12-12T18:34:21+00:00",
+    "raw_sha256": "66715cb69b208267037ede106c538ba47dc6f595b40cbb7bd4c01451ee6b7aa0",
+    "relevance": 0.58,
+    "source": "yahoo_rss",
+    "source_id": "c098a5d0-5f18-3ad3-9746-2afd63666f0d",
+    "summary": "Tech stocks bounced Friday but it was an ugly market week. Anthropic and Meta lead seven strong stocks. Oracle and Micron earnings loom.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "Dow Jones Futures: Market Damaged With Oracle, Micron Due; Anthropic, Meta Lead 7 Strong Stocks",
+    "title_fingerprint": "2f4715c754f61f9f236cc82ab829f453d56e723fd2b6d8ae440c2ed9f490ce8a",
+    "topics": [
+     "EARNINGS"
+    ],
+    "url": "https://finance.yahoo.com/m/c098a5d0-5f18-3ad3-9746-2afd63666f0d/dow-jones-futures%3A-market.html?.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "2bbe1e346abbbf29635fe9cfcb7348e75666e3d65da2ac22f733e09a71aee1a5",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "098530b5-630a-395e-b567-d1c13c8627da",
+     "link": "https://www.tikr.com/blog/micron-is-up-193-in-a-year-bernstein-says-thats-enough?ref=yahoofinance&tlnk=yf-261212-h2cwf7x6&.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 17:53:30 +0000",
+     "title": "Micron Is Up 187% in a Year. Bernstein Says That\u2019s Enough"
+    },
+    "published_at": "2026-12-12T17:53:30+00:00",
+    "raw_sha256": "69fc6936d80b25beef913cba97785aeb8989b1e772527501e695f9a209cbc11b",
+    "relevance": 0.68,
+    "source": "yahoo_rss",
+    "source_id": "098530b5-630a-395e-b567-d1c13c8627da",
+    "summary": "Key TakeawaysBernstein downgraded Micron to Market Perform on Dec. 7 and cut its target to $760 from $1,300, expecting memory prices to peak within 6 to 12 months.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "Micron Is Up 187% in a Year. Bernstein Says That\u2019s Enough",
+    "title_fingerprint": "b2cae3a2c35b18573a93688b8d8b0e5534fccb9f8f597478a12a3643a1537399",
+    "topics": [
+     "MEMORY_PRICING",
+     "ANALYST"
+    ],
+    "url": "https://www.tikr.com/blog/micron-is-up-193-in-a-year-bernstein-says-thats-enough?ref=yahoofinance&tlnk=yf-261212-h2cwf7x6&.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "5abed72288250757e0480eef2b272f5f214de4074e3ff3f3dbc18fb5cb03278a",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "beec20b3-48ad-30b1-b6c1-9dc5dc926f25",
+     "link": "https://www.thestreet.com/technology/micron-fires-back-samsung-car-memory-crown?.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 17:47:00 +0000",
+     "title": "Micron fires back after Samsung took its car memory crown"
+    },
+    "published_at": "2026-12-12T17:47:00+00:00",
+    "raw_sha256": "9ff60379625a2d1ea5f52169742a7746c4148ee52236ea34fe5a612b0373f33a",
+    "relevance": 0.6,
+    "source": "yahoo_rss",
+    "source_id": "beec20b3-48ad-30b1-b6c1-9dc5dc926f25",
+    "summary": "Micron\u2019s counterpunch arrives with heavyweight backers attached, and the market it targets carries far more memory than most investors realize.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "Micron fires back after Samsung took its car memory crown",
+    "title_fingerprint": "bf56be5a0aea55d3a5ebe902f22123e944c82faf5588cc8fbfbb303359c4fd4e",
+    "topics": [
+     "COMPETITION"
+    ],
+    "url": "https://www.thestreet.com/technology/micron-fires-back-samsung-car-memory-crown?.tsrc=rss"
+   },
+   {
+    "category": "UNCLASSIFIED",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "631892b0b5898a4b4f156d904c728a1055997ded25837dcf14cfef0497d6bc39",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "bfeffc90-1015-3b02-b16a-b965e2eea5e2",
+     "link": "https://www.tikr.com/blog/amazon-panos-panay-memory-shortage-micron-pricing-power?ref=yahoofinance&tlnk=yf-261212-hxg6g7rc&.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 12:51:21 +0000",
+     "title": "\u201cYou Have to Be Thinking Two Years Out\u201d on Memory, Says Amazon\u2019s Devices Chief. Micron\u2019s Pricing Power Lasts"
+    },
+    "published_at": "2026-12-12T12:51:21+00:00",
+    "raw_sha256": "e3cfb1ff30f53f48479394113feea4f50175c47e6d94f190a683ee65ceaec678",
+    "relevance": 0.52,
+    "source": "yahoo_rss",
+    "source_id": "bfeffc90-1015-3b02-b16a-b965e2eea5e2",
+    "summary": "Key TakeawaysAmazon (AMZN:NASDAQ)\u2018s devices chief, Panos Panay, said device makers \u201chave to be thinking two years out right now, minimum\u201d on memory. That points to a long run of pricing power for Micron (MU:NASDAQ) and SanDisk (SNDK:NASDAQ), and a longer squeeze for buyers like HP (HPQ:NYSE) and Apple (AAPL:NASDAQ).",
+    "tickers": [
+     "MU"
+    ],
+    "title": "\u201cYou Have to Be Thinking Two Years Out\u201d on Memory, Says Amazon\u2019s Devices Chief. Micron\u2019s Pricing Power Lasts",
+    "title_fingerprint": "3bc1a00875a976678b41871e53cc9c0d6a8dffce424a327a757a67c55187c104",
+    "topics": [],
+    "url": "https://www.tikr.com/blog/amazon-panos-panay-memory-shortage-micron-pricing-power?ref=yahoofinance&tlnk=yf-261212-hxg6g7rc&.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "85575d2062a579caedc5467bdda72dae2e2eebe33c698d60554c3635306aa5f2",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "353ae87a-7297-3f0a-8699-6c7c7815af54",
+     "link": "https://www.fool.com/investing/2026/12/12/my-top-artificial-intelligence-ai-stock-to-buy-in-december-is-this-incredibly-cheap-infrastructure-provider-hint-it-isn-t-micron-or-nvidia/?.tsrc=rss",
+     "published": "Sat, 12 Dec 2026 11:56:02 +0000",
+     "title": "My Top Artificial Intelligence (AI) Stock to Buy in December Is This Incredibly Cheap Infrastructure Provider (Hint: It Isn\u2019t Micron or Nvidia)"
+    },
+    "published_at": "2026-12-12T11:56:02+00:00",
+    "raw_sha256": "6309c8df0f5dbc70cc3130e2bf98f654a4b035ba7f54c1835b99d858bf5001ab",
+    "relevance": 0.62,
+    "source": "yahoo_rss",
+    "source_id": "353ae87a-7297-3f0a-8699-6c7c7815af54",
+    "summary": "Jabil's growth trajectory is improving amid strong demand for its contract manufacturing services, which hyperscalers are using to build AI data centers.",
+    "tickers": [
+     "MU"
+    ],
+    "title": "My Top Artificial Intelligence (AI) Stock to Buy in December Is This Incredibly Cheap Infrastructure Provider (Hint: It Isn\u2019t Micron or Nvidia)",
+    "title_fingerprint": "4c1b91cbbfb99dd84e68aa55e590570f003207012b46ad713d93edcb137f6909",
+    "topics": [
+     "DEMAND"
+    ],
+    "url": "https://www.fool.com/investing/2026/12/12/my-top-artificial-intelligence-ai-stock-to-buy-in-december-is-this-incredibly-cheap-infrastructure-provider-hint-it-isn-t-micron-or-nvidia/?.tsrc=rss"
+   }
+  ],
+  "SHAZ": [
+   {
+    "category": "UNCLASSIFIED",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "4d51a6a9ec62c1333806ee56cba29f152df5ac0bb012688326ef9da7075ce97f",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "c9cf816f-983e-3d3a-8321-b789aa19d12e",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/sharonai-shaz-just-went-monster-022244110.html?.tsrc=rss",
+     "published": "Wed, 02 Dec 2026 02:22:44 +0000",
+     "title": "SharonAI (SHAZ) Just Went on a Monster Rally. Here\u2019s What Happened"
+    },
+    "published_at": "2026-12-02T02:22:44+00:00",
+    "raw_sha256": "9a8debfc9361f1a83c334099cf88892303a89c3e3b76405d5d18c836931e6926",
+    "relevance": 0.52,
+    "source": "yahoo_rss",
+    "source_id": "c9cf816f-983e-3d3a-8321-b789aa19d12e",
+    "summary": "SharonAI Holdings Inc. (NASDAQ:SHAZ) is one of the 10 Stocks Making Double-Digit Gains Look Easy. SharonAI extended its gains to a third consecutive session on Tuesday, jumping 20.21 percent to end at $25.99 apiece as investors mirrored billionaire Leopold Aschenbrenner\u2019s increased exposure to its stock. This followed a regulatory filing from Aschenbrenner\u2019s hedge fund, Situational Awareness, [\u2026]",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI (SHAZ) Just Went on a Monster Rally. Here\u2019s What Happened",
+    "title_fingerprint": "b1ac31d2be59c68ec5646725da4ff2591fb2958a2cc314f0059ba914dad088cc",
+    "topics": [],
+    "url": "https://finance.yahoo.com/markets/stocks/articles/sharonai-shaz-just-went-monster-022244110.html?.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "92fd2ccb63b42b18f55c1ad4742044171b974ffaf00e3d41f0a50cc8cab76861",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "980752cd-8547-3262-812f-c3bbf9ee7325",
+     "link": "https://blockspace.media/short/situational-awareness-reveals-21-stake-in-iren-competitor-sharon-ai/?.tsrc=rss",
+     "published": "Mon, 30 Nov 2026 21:57:01 +0000",
+     "title": "Situational Awareness reveals 21% stake in IREN competitor Sharon AI"
+    },
+    "published_at": "2026-11-30T21:57:01+00:00",
+    "raw_sha256": "ae419bd672b84c5586f4613da91d32fa3e34ebbd61eb24db4990c09af775dcee",
+    "relevance": 0.68,
+    "source": "yahoo_rss",
+    "source_id": "980752cd-8547-3262-812f-c3bbf9ee7325",
+    "summary": "Sharon AI (NASDAQ: SHAZ) has emerged as one of Leopold Aschenbrenner\u2019s highest-conviction AI infrastructure investments, accounting for approximately 28% of Situational Awareness\u2019s 13F-reported portfolio at the end of Q3. The\u2026",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "Situational Awareness reveals 21% stake in IREN competitor Sharon AI",
+    "title_fingerprint": "cf9719e3c761db43f6eca0268b99fec3cbf1c26871408b5cc28bf068ce97a0e5",
+    "topics": [
+     "OWNERSHIP",
+     "COMPETITION"
+    ],
+    "url": "https://blockspace.media/short/situational-awareness-reveals-21-stake-in-iren-competitor-sharon-ai/?.tsrc=rss"
+   },
+   {
+    "category": "UNCLASSIFIED",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "203d4c3949f77d58f3fe5e795920dc3d78d8be0c9e9199501d2449847ce15512",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "23bf47d3-bfdb-3f92-908f-573a6944da04",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/why-sharon-ai-stock-trading-152846764.html?.tsrc=rss",
+     "published": "Mon, 30 Nov 2026 15:28:46 +0000",
+     "title": "Why Is Sharon AI Stock Trading Higher on Monday?"
+    },
+    "published_at": "2026-11-30T15:28:46+00:00",
+    "raw_sha256": "4f83891930d4dc76ca0902558fcd3954aa07bb35ae9d61739d39315e39382de6",
+    "relevance": 0.52,
+    "source": "yahoo_rss",
+    "source_id": "23bf47d3-bfdb-3f92-908f-573a6944da04",
+    "summary": "SharonAI Holdings, Inc. (NASDAQ:SHAZ) shares are trading higher in Monday\u2019s trading session as risk appetite improves alongside firmer index futures. Nasdaq futures are up 0.98%, while S&P 500 futures have gained 0.57%. Against the mixed mega-cap tape, SHAZ\u2019s outsized move reads more like a stock-specific squeeze/rotation into higher-beta AI infrastructure names than a simple \"sector up\" day. Market breadth is still uneven with 4 sectors advancing and 7 declining, and the advance/decline ratio a",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "Why Is Sharon AI Stock Trading Higher on Monday?",
+    "title_fingerprint": "93c1689733ff42c139b294a75a8da36676a7565c4c9bbdb2b07ce02389c90b2a",
+    "topics": [],
+    "url": "https://finance.yahoo.com/markets/stocks/articles/why-sharon-ai-stock-trading-152846764.html?.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "1c950a6c3f6f75f85a8c8c596fcdfb791c9adf9f6ff78168fe954cfd0f9d382e",
+    "event_type": "FILING",
+    "form": "424B3",
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "acceptance": "2026-11-25T21:05:57.000Z",
+     "accession": "0001493152-26-054225",
+     "filing_date": "2026-11-25",
+     "form": "424B3",
+     "items": [],
+     "primary_document": "form424b3.htm",
+     "report_date": ""
+    },
+    "published_at": "2026-11-25T21:05:57+00:00",
+    "raw_sha256": "a968e072af679374e4d367256528dddc4fe5e4ef3efbed8e503b68d491d6a690",
+    "relevance": 0.57,
+    "source": "sec_submissions",
+    "source_id": "0001493152-26-054225",
+    "summary": "424B3 filed 2026-11-25",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI Holdings filed 424B3",
+    "title_fingerprint": "982160eb689fee232c35d6f73c80930c5520dd7afb1cbeba4b6e7130caa1e396",
+    "topics": [],
+    "url": "https://www.sec.gov/Archives/edgar/data/2068385/000149315226054225/form424b3.htm"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "51acf384681e311075edccb33f1e614887862940d2dd9246b99f58b2478e774a",
+    "event_type": "FILING",
+    "form": "8-K",
+    "items": [
+     "1.01",
+     "9.01"
+    ],
+    "materiality": "MEDIUM",
+    "payload": {
+     "acceptance": "2026-11-24T22:29:17.000Z",
+     "accession": "0001493152-26-054065",
+     "filing_date": "2026-11-24",
+     "form": "8-K",
+     "items": [
+      "1.01",
+      "9.01"
+     ],
+     "primary_document": "form8-k.htm",
+     "report_date": "2026-11-24"
+    },
+    "published_at": "2026-11-24T22:29:17+00:00",
+    "raw_sha256": "76391d67fce3c85f6d6dae4ecfeafffab81db32af31310bb4521d98963e1553c",
+    "relevance": 0.65,
+    "source": "sec_submissions",
+    "source_id": "0001493152-26-054065",
+    "summary": "8-K filed 2026-11-24",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI Holdings filed 8-K (items 1.01, 9.01)",
+    "title_fingerprint": "fa94092c9c3ad7653e23f4eb107bf718c867b41b34f1df56dbd0fa195f1289f3",
+    "topics": [],
+    "url": "https://www.sec.gov/Archives/edgar/data/2068385/000149315226054065/form8-k.htm"
+   },
+   {
+    "category": "UNCLASSIFIED",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "427bbb41bc996ae27f0e8091e6a60fe7811746a6e65698ad14dbff4d8cc3ed7f",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "LOW",
+    "payload": {
+     "guid": "92c336a0-a0e9-3061-9d14-5640a33f9053",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/sharonai-holdings-shaz-stock-20-183103243.html?.tsrc=rss",
+     "published": "Mon, 23 Nov 2026 18:31:03 +0000",
+     "title": "SharonAI Holdings (SHAZ) Stock Is Up 20.5% Today: Nvidia's AI Rally"
+    },
+    "published_at": "2026-11-23T18:31:03+00:00",
+    "raw_sha256": "d0800d8bc83bb26b25239934c9464e77dc4ce526dfda32b307a501bf3ad5e877",
+    "relevance": 0.52,
+    "source": "yahoo_rss",
+    "source_id": "92c336a0-a0e9-3061-9d14-5640a33f9053",
+    "summary": "On Monday, Nov. 23, SharonAI Holdings shares rose 20.5% as AI hardware stocks rallied alongside Nvidia's jump after it reinstated Jensen Huang as CEO",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI Holdings (SHAZ) Stock Is Up 20.5% Today: Nvidia's AI Rally",
+    "title_fingerprint": "7838dbe38b8cadd56f43ccda9e449829f84423747c6a36c03a61251c4f2a2fb8",
+    "topics": [],
+    "url": "https://finance.yahoo.com/markets/stocks/articles/sharonai-holdings-shaz-stock-20-183103243.html?.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "13d0153ce92482a7e0aa9fff595d472a7d38d045c7d554446c2a7e8147286cbd",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "66448a62-8016-3de7-a952-5f9e6a714bf3",
+     "link": "https://www.fool.com/earnings/takeaways/2026/11/21/sharonai-3-key-takeaways-for-long-term-investors/?.tsrc=rss",
+     "published": "Sun, 22 Nov 2026 04:34:02 +0000",
+     "title": "SharonAI: 3 Key Takeaways for Long-Term Investors"
+    },
+    "published_at": "2026-11-22T04:34:02+00:00",
+    "raw_sha256": "702effabc8d5b4dd9078d8ee7f5d459e3cc69aae11a1d77d9cc9e1359d204099",
+    "relevance": 0.62,
+    "source": "yahoo_rss",
+    "source_id": "66448a62-8016-3de7-a952-5f9e6a714bf3",
+    "summary": "Its secured-debt funding model means every GPU is backed by a customer contract, so the cash-flow test is whether those contracts convert to billing.",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI: 3 Key Takeaways for Long-Term Investors",
+    "title_fingerprint": "337bff101af7b9e6c37778337c581cf039e1c87149e50775d8a6225492abc243",
+    "topics": [
+     "AI_DEMAND"
+    ],
+    "url": "https://www.fool.com/earnings/takeaways/2026/11/21/sharonai-3-key-takeaways-for-long-term-investors/?.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "c6cd043e663066f92e6d5dfa7e1e8feb57c9695d6136c6dd221254048210a0a5",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "HIGH",
+    "payload": {
+     "guid": "5fba16e8-e1c0-3a11-b0e2-283bdd6d2109",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/sharonai-holdings-nasdaqcm-shaz-stock-110841225.html?.tsrc=rss",
+     "published": "Fri, 20 Nov 2026 11:08:41 +0000",
+     "title": "SharonAI Holdings (NasdaqCM:SHAZ) Stock Sees Fair Value Moves Lower As Analysts Cut Targets"
+    },
+    "published_at": "2026-11-20T11:08:41+00:00",
+    "raw_sha256": "adca5f8aa2e4310ec6d75eb999487fcc7e642d292eae8583780c675144d30ab9",
+    "relevance": 0.76,
+    "source": "yahoo_rss",
+    "source_id": "5fba16e8-e1c0-3a11-b0e2-283bdd6d2109",
+    "summary": "The latest analyst work on SharonAI Holdings points to a sharp reset in price expectations, with a blended 12 month fair value estimate moving from about US$105 to roughly US$69.17. This shift reflects fresh modelling that weighs long term AI demand and recurring revenue potential against concerns around execution, funding needs, and the timing of key contracts and capacity ramp up. As you read on, you will see how to track these evolving views and what signals to watch as the SharonAI...",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI Holdings (NasdaqCM:SHAZ) Stock Sees Fair Value Moves Lower As Analysts Cut Targets",
+    "title_fingerprint": "5da11e4e97269a1298ec4c36124fdbd82ffc2ef24a0899b5831df39b7b50271e",
+    "topics": [
+     "CAPACITY",
+     "DEMAND",
+     "EARNINGS"
+    ],
+    "url": "https://finance.yahoo.com/markets/stocks/articles/sharonai-holdings-nasdaqcm-shaz-stock-110841225.html?.tsrc=rss"
+   },
+   {
+    "category": "LAGGING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "ce71d3df25915b81874ebfea560b57464362ce00ff31f218d40746ad4298f99a",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "0fd2948a-799f-3de1-8989-0b49e08e0e27",
+     "link": "https://www.fool.com/earnings/call-transcripts/2026/11/19/sharonai-shaz-q3-2026-earnings-call-transcript/?.tsrc=rss",
+     "published": "Thu, 19 Nov 2026 23:44:54 +0000",
+     "title": "SharonAI (SHAZ) Q3 2026 Earnings Call Transcript"
+    },
+    "published_at": "2026-11-19T23:44:54+00:00",
+    "raw_sha256": "b1eadf5c26b21d36e526b77c3635d2866a9c158d1d237989304bd68249313381",
+    "relevance": 0.58,
+    "source": "yahoo_rss",
+    "source_id": "0fd2948a-799f-3de1-8989-0b49e08e0e27",
+    "summary": "Billing for a global tech customer lifted revenue, but losses widened sharply.",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI (SHAZ) Q3 2026 Earnings Call Transcript",
+    "title_fingerprint": "557ac2d46e0061e1499506d8b9f94bb49f8e4b59cad58affb56ec44cc4550df0",
+    "topics": [
+     "EARNINGS"
+    ],
+    "url": "https://www.fool.com/earnings/call-transcripts/2026/11/19/sharonai-shaz-q3-2026-earnings-call-transcript/?.tsrc=rss"
+   },
+   {
+    "category": "LEADING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "39b463fa99f071a9cdfee58a8ad79d4926892bf0d90a7c276f117e22853573fe",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "efbd2773-c71f-3a4e-8aec-5bf973a6ab9f",
+     "link": "https://www.marketbeat.com/instant-alerts/transcript-what-sharonai-shaz-said-on-its-q3-earnings-call-2026-11-16/?utm_source=yahoofinance&utm_medium=yahoofinance&.tsrc=rss",
+     "published": "Tue, 17 Nov 2026 01:15:06 +0000",
+     "title": "What SharonAI (SHAZ) Said on Its Q3 Earnings Call"
+    },
+    "published_at": "2026-11-17T01:15:06+00:00",
+    "raw_sha256": "0bad2f83e63486d945ad73a6bb59741478d291170a209a719cc09fc02adcef7b",
+    "relevance": 0.66,
+    "source": "yahoo_rss",
+    "source_id": "efbd2773-c71f-3a4e-8aec-5bf973a6ab9f",
+    "summary": "SharonAI (NASDAQ:SHAZ) expects its annualized revenue run rate to rise to $400 million to $450 million in January 2027, up from approximately $50 million in September, as it brings artificial intelligence computing capacity online for customers. On its third-quarter earnings call, the Australian AI",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "What SharonAI (SHAZ) Said on Its Q3 Earnings Call",
+    "title_fingerprint": "a86d9752a2a5857f93b30dd3df326955ded106f60f7213d085e4230a94c6db24",
+    "topics": [
+     "CAPACITY",
+     "EARNINGS"
+    ],
+    "url": "https://www.marketbeat.com/instant-alerts/transcript-what-sharonai-shaz-said-on-its-q3-earnings-call-2026-11-16/?utm_source=yahoofinance&utm_medium=yahoofinance&.tsrc=rss"
+   },
+   {
+    "category": "COINCIDENT",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "5896c54f28ff68369091acf246e48c18c29ab034f9f4f1d67f1582db39cb95a2",
+    "event_type": "FILING",
+    "form": "SCHEDULE 13G",
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "acceptance": "2026-11-16T23:20:52.000Z",
+     "accession": "0001011438-26-000735",
+     "filing_date": "2026-11-16",
+     "form": "SCHEDULE 13G",
+     "items": [],
+     "primary_document": "xslSCHEDULE_13G_X02/primary_doc.xml",
+     "report_date": ""
+    },
+    "published_at": "2026-11-16T23:20:52+00:00",
+    "raw_sha256": "a70f800efe8c9ab2d1934dc73b4c29923506f91f8927f24aa211f6435115450f",
+    "relevance": 0.63,
+    "source": "sec_submissions",
+    "source_id": "0001011438-26-000735",
+    "summary": "SCHEDULE 13G filed 2026-11-16",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI Holdings filed SCHEDULE 13G",
+    "title_fingerprint": "54e9e415ee76b4b8086d502c5338e99c8bdc09ad342a28edff232a3dd0039650",
+    "topics": [
+     "OWNERSHIP"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/2068385/000101143826000735/xslSCHEDULE_13G_X02/primary_doc.xml"
+   },
+   {
+    "category": "LAGGING",
+    "classifier_version": "iron-horizon-events-v1.2",
+    "collected_at": "2026-12-13T11:25:33+00:00",
+    "event_id": "ddc385e8736cafa57fd5f701aeda56018f87a52ea9ca2464bce9bd34dcd59c44",
+    "event_type": "NEWS",
+    "form": null,
+    "items": [],
+    "materiality": "MEDIUM",
+    "payload": {
+     "guid": "84133fe4-1015-3040-a05f-c8863cb88f8a",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/sharonai-falls-third-quarter-revenue-220644170.html?.tsrc=rss",
+     "published": "Mon, 16 Nov 2026 22:06:44 +0000",
+     "title": "SharonAI falls as third quarter revenue misses estimates"
+    },
+    "published_at": "2026-11-16T22:06:44+00:00",
+    "raw_sha256": "afd40100ad473a67abb7fdb8ddad491891dedc80ca4ef3adb87fcf6771ee33e7",
+    "relevance": 0.58,
+    "source": "yahoo_rss",
+    "source_id": "84133fe4-1015-3040-a05f-c8863cb88f8a",
+    "summary": "Investing.com -- SharonAI Holdings Inc (NASDAQ:SHAZ) reported third quarter results Monday that missed revenue expectations despite beating on earnings, sending shares down 7.6% in after-hours trading.",
+    "tickers": [
+     "SHAZ"
+    ],
+    "title": "SharonAI falls as third quarter revenue misses estimates",
+    "title_fingerprint": "73325f6e65563deaf5da0d8633f835be246f6020d3f001dbfe5b5e37dc3e77ac",
+    "topics": [
+     "EARNINGS"
+    ],
+    "url": "https://finance.yahoo.com/markets/stocks/articles/sharonai-falls-third-quarter-revenue-220644170.html?.tsrc=rss"
+   }
+  ]
+ },
+ "generated_at": "2026-12-13T11:25:57+00:00",
+ "min_relevance": 0.5,
+ "order_permission": false,
+ "research_only": true,
+ "tickers": [
+  "MU",
+  "SHAZ",
+  "AMD"
+ ]
+}
