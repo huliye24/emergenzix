@@ -100,6 +100,7 @@ def run_relative_strength_hedge(
     entry_band: float = 0.5,
     exit_band: float = 0.0,
     require_leg_trends: bool = True,
+    exit_on_regime: bool = True,
     max_gross: float = 1.0,
     base_gross: float = 0.5,
     add_step: float = 0.25,
@@ -111,6 +112,10 @@ def run_relative_strength_hedge(
     beta_min: float = 0.2,
     beta_max: float = 3.0,
     rebalance_band: float = 0.10,
+    tilt_strength: float = 0.0,
+    tilt_full_scale_r: float = 1.5,
+    max_net_exposure: float = 0.35,
+    beta_override: float | None = None,
     initial_cash: float = 100_000.0,
     fee_bps: float = 10.0,
     slippage_bps: float = 5.0,
@@ -126,6 +131,11 @@ def run_relative_strength_hedge(
       leg's log return on the short leg's log return;
     * ``equal`` — plain 1:1 notional long/short;
     * ``long_only`` — the same entry/exit signal with no short leg at all.
+
+    ``tilt_strength`` above zero adds the profit tilt described in the research
+    note: the still-winning leg keeps its notional and the lagging leg gives
+    notional up, up to a net-exposure cap. It is off by default, so every
+    earlier run keeps its exact behaviour.
     """
     if hedge_mode not in HEDGE_MODES:
         raise ValueError("unsupported hedge mode")
@@ -142,6 +152,10 @@ def run_relative_strength_hedge(
         max_adds=max_adds, max_loss_fraction=max_loss_fraction,
         risk_decay=risk_decay, trail_giveback=trail_giveback,
         beta_min=beta_min, beta_max=beta_max, rebalance_band=rebalance_band,
+        tilt_strength=tilt_strength, tilt_full_scale_r=tilt_full_scale_r,
+        max_net_exposure=max_net_exposure,
+        require_leg_trends=require_leg_trends, exit_on_regime=exit_on_regime,
+        beta_override=beta_override,
         fee_bps=fee_bps, slippage_bps=slippage_bps, initial_cash=initial_cash,
     )
     stamps = [bar.timestamp for bar in strong]
@@ -187,6 +201,21 @@ def run_relative_strength_hedge(
     double_kill_bars = 0
     spread_above_entry_bars = 0
     maximum_gross = 0.0
+    leg_long_pnl = 0.0
+    leg_short_pnl = 0.0
+    maximum_tilt = 0.0
+    net_extreme = 0.0
+
+    def position_weights(
+        beta: float | None, tilt_divergence: float, scale: float,
+    ) -> tuple[tuple[float, float], float]:
+        weight_long, weight_short, tilt = _tilted_weights(
+            hedge_mode, gross, beta,
+            tilt_strength=tilt_strength, divergence=tilt_divergence,
+            scale=scale, max_gross=max_gross,
+            max_net_exposure=max_net_exposure,
+        )
+        return (weight_long, weight_short), tilt
 
     for index in range(start, length):
         # 1. overnight gap on the weights carried into this bar
@@ -204,6 +233,8 @@ def run_relative_strength_hedge(
         target = weights
         action = None
         reason = None
+        effective_beta = beta_override if beta_override is not None else state["beta"]
+        state = {**state, "beta": effective_beta}
         if not in_position:
             if _entry_ready(state, entry_band, require_leg_trends, beta_min, beta_max):
                 gross = min(base_gross, max_gross)
@@ -213,7 +244,11 @@ def run_relative_strength_hedge(
                 edge_peak = 0.0
                 entry_rs = state["rs"]
                 entry_price_ratio = close_long[signal] / close_short[signal]
-                target = _hedge_weights(hedge_mode, gross, state["beta"])
+                leg_long_pnl = 0.0
+                leg_short_pnl = 0.0
+                target, _ = position_weights(
+                    state["beta"], 0.0, max_loss_fraction,
+                )
                 in_position = True
                 action, reason = "ENTER", "RS_ENTRY"
         else:
@@ -221,6 +256,7 @@ def run_relative_strength_hedge(
                 state, cum_edge, edge_peak, stop_decline,
                 exit_band=exit_band, trail_giveback=trail_giveback,
                 beta_min=beta_min, beta_max=beta_max,
+                exit_on_regime=exit_on_regime,
             )
             if reason is not None:
                 target = (0.0, 0.0)
@@ -239,13 +275,19 @@ def run_relative_strength_hedge(
                     gross = min(max_gross, gross + add_step)
                     adds += 1
                     stop_decline = max_loss_fraction * risk_decay ** adds
-                    target = _hedge_weights(hedge_mode, gross, state["beta"])
+                    target, _ = position_weights(
+                        state["beta"], leg_long_pnl - leg_short_pnl,
+                        tilt_full_scale_r * stop_decline,
+                    )
                     action, reason = "ADD", "PROFIT_PYRAMID"
                 else:
-                    drifted = _hedge_weights(hedge_mode, gross, state["beta"])
+                    drifted, tilt_value = position_weights(
+                        state["beta"], leg_long_pnl - leg_short_pnl,
+                        tilt_full_scale_r * stop_decline,
+                    )
                     if max(abs(drifted[0] - weights[0]), abs(drifted[1] - weights[1])) > rebalance_band:
                         target = drifted
-                        action, reason = "REBALANCE", "HEDGE_DRIFT"
+                        action, reason = "REBALANCE", "PROFIT_TILT" if tilt_value else "HEDGE_DRIFT"
                     else:
                         target = weights
         change = abs(target[0] - weights[0]) + abs(target[1] - weights[1])
@@ -289,13 +331,25 @@ def run_relative_strength_hedge(
         equity = max(0.0, equity)
         if in_position:
             held_bars += 1
-            cum_edge += weights[0] * ret_long[index] + weights[1] * ret_short[index]
+            bar_edge_long = weights[0] * ret_long[index]
+            bar_edge_short = weights[1] * ret_short[index]
+            cum_edge += bar_edge_long + bar_edge_short
+            leg_long_pnl += bar_edge_long
+            leg_short_pnl += bar_edge_short
             edge_peak = max(edge_peak, cum_edge)
             if ret_short[index] > ret_long[index]:
                 double_kill_bars += 1
             if close_long[index] / close_short[index] > entry_price_ratio:
                 spread_above_entry_bars += 1
-            maximum_gross = max(maximum_gross, abs(weights[0]) + abs(weights[1]))
+            bar_gross = abs(weights[0]) + abs(weights[1])
+            bar_net = weights[0] + weights[1]
+            maximum_gross = max(maximum_gross, bar_gross)
+            net_extreme = max(net_extreme, abs(bar_net))
+            if bar_gross > 1e-12:
+                maximum_tilt = max(
+                    maximum_tilt,
+                    abs(abs(weights[0]) - abs(weights[1])) / bar_gross,
+                )
         peak = max(peak, equity)
         max_drawdown = max(max_drawdown, (peak - equity) / peak if peak else 1.0)
         equity_series.append({"timestamp": stamps[index].isoformat(), "equity": equity})
@@ -319,9 +373,13 @@ def run_relative_strength_hedge(
             equity_series[-1]["equity"] = equity
 
     result: dict[str, Any] = {
-        "strategy": f"relative-strength-hedge-pair-v1/{hedge_mode}",
+        "strategy": (
+            f"relative-strength-hedge-pair-v1/{hedge_mode}"
+            + (f"+tilt{tilt_strength:.2f}" if tilt_strength > 0 else "")
+        ),
         "pair": [strong_symbol, weak_symbol],
         "hedge_mode": hedge_mode,
+        "tilt_strength": tilt_strength,
         "bars_evaluated": length - start,
         "final_equity": round(equity, 8),
         "total_return_pct": round((equity / initial_cash - 1) * 100, 6),
@@ -338,6 +396,9 @@ def run_relative_strength_hedge(
         "time_in_market_pct": round(100 * held_bars / max(1, length - start), 6),
         "adds_executed": sum(1 for event in events if event["action"] == "ADD"),
         "max_gross_reached": round(maximum_gross, 8),
+        "max_net_exposure_reached": round(net_extreme, 8),
+        "max_leg_imbalance": round(maximum_tilt, 8),
+        "tilt_rebalances": sum(1 for event in events if event["reason"] == "PROFIT_TILT"),
         "double_kill_bars": double_kill_bars,
         "spread_above_entry_bars": spread_above_entry_bars,
         "exit_counts": exit_counts,
@@ -352,14 +413,27 @@ def run_relative_strength_hedge(
             "max_loss_fraction": max_loss_fraction, "risk_decay": risk_decay,
             "trail_giveback": trail_giveback, "beta_min": beta_min,
             "beta_max": beta_max, "rebalance_band": rebalance_band,
+            "tilt_strength": tilt_strength,
+            "tilt_full_scale_r": tilt_full_scale_r,
+            "max_net_exposure": max_net_exposure,
+            "beta_override": beta_override,
+            "exit_on_regime": exit_on_regime,
             "fee_bps": fee_bps, "slippage_bps": slippage_bps,
         },
         "assumptions": {
             "execution": "completed-close signal; next-bar-open fill",
             "positioning": "long strong leg / short weak leg, simulated spot pair",
-            "hedge": "rolling OLS beta of long-leg log return on short-leg log return",
+            "hedge": (
+                "rolling OLS beta of long-leg log return on short-leg log return"
+                if beta_override is None
+                else f"explicit beta override {beta_override}"
+            ),
             "gross_exposure_cap": max_gross,
             "pyramiding": "profit-only, worst-case equity loss strictly falls per add",
+            "profit_tilt": (
+                "off" if tilt_strength <= 0 else
+                "winner-leg weighting up to the net-exposure cap; gross is unchanged"
+            ),
             "leverage": "none modelled; no futures, funding, borrow cost or liquidation",
             "terminal_handling": "terminal position flattened at the final close with costs",
             "automatic_strategy_promotion": False,
@@ -430,7 +504,7 @@ def _entry_ready(
 def _exit_reason(
     state: Mapping[str, Any], cum_edge: float, edge_peak: float,
     stop_decline: float, *, exit_band: float, trail_giveback: float,
-    beta_min: float, beta_max: float,
+    beta_min: float, beta_max: float, exit_on_regime: bool,
 ) -> str | None:
     beta = state["beta"]
     if beta is None or not beta_min <= beta <= beta_max:
@@ -439,7 +513,7 @@ def _exit_reason(
         return "SPREAD_STOP"
     if edge_peak >= stop_decline and cum_edge <= edge_peak - trail_giveback * stop_decline:
         return "TRAIL_EXIT"
-    if state["rs"] <= state["rs_mean"] + exit_band * state["rs_sd"] and state["rs_momentum"] < 0:
+    if exit_on_regime and state["rs"] <= state["rs_mean"] + exit_band * state["rs_sd"] and state["rs_momentum"] < 0:
         return "REGIME_FLIP"
     return None
 
@@ -453,6 +527,60 @@ def _hedge_weights(hedge_mode: str, gross: float, beta: float | None) -> tuple[f
         return (0.0, 0.0)
     scale = 1.0 + abs(beta)
     return (gross / scale, -gross * beta / scale)
+
+
+def _tilted_weights(
+    hedge_mode: str, gross: float, beta: float | None, *,
+    tilt_strength: float, divergence: float, scale: float,
+    max_gross: float, max_net_exposure: float,
+) -> tuple[float, float, float]:
+    """Push notional from the lagging leg to the winning leg, inside hard caps.
+
+    ``divergence`` is the long-leg P&L minus the short-leg P&L since entry, in
+    equity-return units; both are positive when the respective leg is winning.
+    The tilt is scaled by ``tilt_strength`` and clipped so the gross exposure
+    never exceeds ``max_gross`` and the net exposure never exceeds
+    ``max_net_exposure``. The clipping is a bisection on the tilt fraction
+    because both constraints are linear or convex in it.
+    """
+    weight_long, weight_short = _hedge_weights(hedge_mode, gross, beta)
+    if hedge_mode != "long_only":
+        baseline_net = weight_long + weight_short
+        if max_net_exposure > 0 and abs(baseline_net) > max_net_exposure:
+            # A beta-neutral pair is net short in dollars whenever beta > 1.
+            # The net cap therefore binds on the base sizing too: shrink both
+            # legs together so the hedge ratio survives but directional risk
+            # stays inside the cap.
+            shrink = max_net_exposure / abs(baseline_net)
+            weight_long *= shrink
+            weight_short *= shrink
+    if tilt_strength <= 0 or hedge_mode == "long_only" or scale <= 0:
+        return weight_long, weight_short, 0.0
+    raw = max(-1.0, min(1.0, divergence / scale))
+    tilt = tilt_strength * raw
+
+    def within_caps(candidate: float) -> bool:
+        long_leg = weight_long * (1 + candidate)
+        short_leg = weight_short * (1 - candidate)
+        return (
+            abs(long_leg) + abs(short_leg) <= max_gross + 1e-12
+            and abs(long_leg + short_leg) <= max_net_exposure + 1e-12
+        )
+
+    if not within_caps(tilt):
+        low, high = 0.0, tilt
+        for _ in range(40):
+            middle = (low + high) / 2
+            if within_caps(middle):
+                low = middle
+            else:
+                high = middle
+        tilt = low
+    return (
+        weight_long * (1 + tilt),
+        weight_short * (1 - tilt),
+        tilt,
+    )
 
 
 def _rolling_beta(
@@ -585,6 +713,15 @@ def _positive(value: Any, label: str) -> float:
 
 
 def _validate_parameters(**parameters: Any) -> None:
+    for field in ("require_leg_trends", "exit_on_regime"):
+        if not isinstance(parameters[field], bool):
+            raise ValueError(f"{field} must be a boolean")
+    override = parameters["beta_override"]
+    if override is not None:
+        if isinstance(override, bool) or not isinstance(override, (int, float)):
+            raise ValueError("beta_override must be a number or None")
+        if not math.isfinite(float(override)) or float(override) <= 0:
+            raise ValueError("beta_override must be finite and positive")
     integer_fields = ("rs_window", "hedge_bars", "momentum_lookback", "trend_window", "max_adds")
     for field in integer_fields:
         value = parameters[field]
@@ -594,8 +731,9 @@ def _validate_parameters(**parameters: Any) -> None:
         raise ValueError("max_adds is bounded to 10")
     for field in ("entry_band", "exit_band", "max_gross", "base_gross", "add_step",
                   "add_trigger_r", "max_loss_fraction", "risk_decay", "trail_giveback",
-                  "beta_min", "beta_max", "rebalance_band", "fee_bps", "slippage_bps",
-                  "initial_cash"):
+                  "beta_min", "beta_max", "rebalance_band", "tilt_strength",
+                  "tilt_full_scale_r", "max_net_exposure",
+                  "fee_bps", "slippage_bps", "initial_cash"):
         value = parameters[field]
         if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)):
             raise ValueError(f"{field} must be a finite number")
@@ -617,6 +755,12 @@ def _validate_parameters(**parameters: Any) -> None:
         raise ValueError("beta bounds must satisfy 0 < beta_min < beta_max")
     if parameters["rebalance_band"] < 0:
         raise ValueError("rebalance_band must be non-negative")
+    if not 0 <= parameters["tilt_strength"] <= 1:
+        raise ValueError("tilt_strength must sit in [0, 1]")
+    if parameters["tilt_full_scale_r"] <= 0:
+        raise ValueError("tilt_full_scale_r must be positive")
+    if not 0 <= parameters["max_net_exposure"] <= parameters["max_gross"]:
+        raise ValueError("max_net_exposure must sit in [0, max_gross]")
     if parameters["fee_bps"] < 0 or parameters["slippage_bps"] < 0:
         raise ValueError("costs must be non-negative")
     if parameters["initial_cash"] <= 0:

@@ -2,7 +2,7 @@
 
 Status: **research only**. No strategy promotion, no order permission, no exchange execution.
 
-- generated: 2026-12-13T10:20:28.358650+00:00
+- generated: 2026-12-13T10:59:03.445622+00:00
 - window: 2021-12-01 → 2026-12-10
 - bars evaluated: 1262
 - fixed pair: MU long / AMD short
@@ -11,12 +11,12 @@ Status: **research only**. No strategy promotion, no order permission, no exchan
 
 | instrument | vendor | rows | first | last | source |
 |---|---|---|---|---|---|
-| AMD | AMD | 1262 | 2021-12-01 | 2026-12-10 | provider |
-| MU | MU | 1262 | 2021-12-01 | 2026-12-10 | provider |
-| WDC | WDC | 1262 | 2021-12-01 | 2026-12-10 | provider |
-| STX | STX | 1262 | 2021-12-01 | 2026-12-10 | provider |
-| AMAT | AMAT | 1262 | 2021-12-01 | 2026-12-10 | provider |
-| CAT | CAT | 1262 | 2021-12-01 | 2026-12-10 | provider |
+| AMD | AMD | 1262 | 2021-12-01 | 2026-12-10 | cache |
+| MU | MU | 1262 | 2021-12-01 | 2026-12-10 | cache |
+| WDC | WDC | 1262 | 2021-12-01 | 2026-12-10 | cache |
+| STX | STX | 1262 | 2021-12-01 | 2026-12-10 | cache |
+| AMAT | AMAT | 1262 | 2021-12-01 | 2026-12-10 | cache |
+| CAT | CAT | 1262 | 2021-12-01 | 2026-12-10 | cache |
 
 ## Run comparison
 
@@ -76,6 +76,11 @@ Status: **research only**. No strategy promotion, no order permission, no exchan
 - beta_min: 0.2
 - beta_max: 3.0
 - rebalance_band: 0.1
+- tilt_strength: 0.0
+- tilt_full_scale_r: 1.5
+- max_net_exposure: 0.35
+- beta_override: None
+- exit_on_regime: True
 - fee_bps: 10.0
 - slippage_bps: 5.0
 

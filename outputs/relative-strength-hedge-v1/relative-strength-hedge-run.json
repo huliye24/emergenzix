@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T10:20:28.358650+00:00",
+ "generated_at": "2026-12-13T10:59:03.445622+00:00",
  "catalog_id": "cross-asset-ai-hardware-v1",
  "research_only": true,
  "promotion_permission": "none",
@@ -16,7 +16,7 @@
    "rows": 1262,
    "first": "2021-12-01",
    "last": "2026-12-10",
-   "source": "provider"
+   "source": "cache"
   },
   {
    "instrument_id": "MU",
@@ -24,7 +24,7 @@
    "rows": 1262,
    "first": "2021-12-01",
    "last": "2026-12-10",
-   "source": "provider"
+   "source": "cache"
   },
   {
    "instrument_id": "WDC",
@@ -32,7 +32,7 @@
    "rows": 1262,
    "first": "2021-12-01",
    "last": "2026-12-10",
-   "source": "provider"
+   "source": "cache"
   },
   {
    "instrument_id": "STX",
@@ -40,7 +40,7 @@
    "rows": 1262,
    "first": "2021-12-01",
    "last": "2026-12-10",
-   "source": "provider"
+   "source": "cache"
   },
   {
    "instrument_id": "AMAT",
@@ -48,7 +48,7 @@
    "rows": 1262,
    "first": "2021-12-01",
    "last": "2026-12-10",
-   "source": "provider"
+   "source": "cache"
   },
   {
    "instrument_id": "CAT",
@@ -56,7 +56,7 @@
    "rows": 1262,
    "first": "2021-12-01",
    "last": "2026-12-10",
-   "source": "provider"
+   "source": "cache"
   }
  ],
  "metrics": [
@@ -178,6 +178,7 @@
      "AMD"
     ],
     "hedge_mode": "beta",
+    "tilt_strength": 0.0,
     "bars_evaluated": 1198,
     "final_equity": 124405.23884362,
     "total_return_pct": 24.405239,
@@ -192,6 +193,9 @@
     "time_in_market_pct": 31.218698,
     "adds_executed": 3,
     "max_gross_reached": 1.0,
+    "max_net_exposure_reached": 0.33112913,
+    "max_leg_imbalance": 0.66225825,
+    "tilt_rebalances": 0,
     "double_kill_bars": 184,
     "spread_above_entry_bars": 268,
     "exit_counts": {
@@ -656,6 +660,11 @@
      "beta_min": 0.2,
      "beta_max": 3.0,
      "rebalance_band": 0.1,
+     "tilt_strength": 0.0,
+     "tilt_full_scale_r": 1.5,
+     "max_net_exposure": 0.35,
+     "beta_override": null,
+     "exit_on_regime": true,
      "fee_bps": 10.0,
      "slippage_bps": 5.0
     },
@@ -665,6 +674,7 @@
      "hedge": "rolling OLS beta of long-leg log return on short-leg log return",
      "gross_exposure_cap": 1.0,
      "pyramiding": "profit-only, worst-case equity loss strictly falls per add",
+     "profit_tilt": "off",
      "leverage": "none modelled; no futures, funding, borrow cost or liquidation",
      "terminal_handling": "terminal position flattened at the final close with costs",
      "automatic_strategy_promotion": false,
@@ -5491,6 +5501,7 @@
      "AMD"
     ],
     "hedge_mode": "equal",
+    "tilt_strength": 0.0,
     "bars_evaluated": 1198,
     "final_equity": 100053.26000325,
     "total_return_pct": 0.05326,
@@ -5505,6 +5516,9 @@
     "time_in_market_pct": 31.385643,
     "adds_executed": 2,
     "max_gross_reached": 0.75,
+    "max_net_exposure_reached": 0.0,
+    "max_leg_imbalance": 0.0,
+    "tilt_rebalances": 0,
     "double_kill_bars": 186,
     "spread_above_entry_bars": 270,
     "exit_counts": {
@@ -5954,6 +5968,11 @@
      "beta_min": 0.2,
      "beta_max": 3.0,
      "rebalance_band": 0.1,
+     "tilt_strength": 0.0,
+     "tilt_full_scale_r": 1.5,
+     "max_net_exposure": 0.35,
+     "beta_override": null,
+     "exit_on_regime": true,
      "fee_bps": 10.0,
      "slippage_bps": 5.0
     },
@@ -5963,6 +5982,7 @@
      "hedge": "rolling OLS beta of long-leg log return on short-leg log return",
      "gross_exposure_cap": 1.0,
      "pyramiding": "profit-only, worst-case equity loss strictly falls per add",
+     "profit_tilt": "off",
      "leverage": "none modelled; no futures, funding, borrow cost or liquidation",
      "terminal_handling": "terminal position flattened at the final close with costs",
      "automatic_strategy_promotion": false,
@@ -10789,6 +10809,7 @@
      "AMD"
     ],
     "hedge_mode": "long_only",
+    "tilt_strength": 0.0,
     "bars_evaluated": 1198,
     "final_equity": 157951.9883701,
     "total_return_pct": 57.951988,
@@ -10803,6 +10824,9 @@
     "time_in_market_pct": 31.552588,
     "adds_executed": 5,
     "max_gross_reached": 1.0,
+    "max_net_exposure_reached": 1.0,
+    "max_leg_imbalance": 1.0,
+    "tilt_rebalances": 0,
     "double_kill_bars": 182,
     "spread_above_entry_bars": 263,
     "exit_counts": {
@@ -11327,6 +11351,11 @@
      "beta_min": 0.2,
      "beta_max": 3.0,
      "rebalance_band": 0.1,
+     "tilt_strength": 0.0,
+     "tilt_full_scale_r": 1.5,
+     "max_net_exposure": 0.35,
+     "beta_override": null,
+     "exit_on_regime": true,
      "fee_bps": 10.0,
      "slippage_bps": 5.0
     },
@@ -11336,6 +11365,7 @@
      "hedge": "rolling OLS beta of long-leg log return on short-leg log return",
      "gross_exposure_cap": 1.0,
      "pyramiding": "profit-only, worst-case equity loss strictly falls per add",
+     "profit_tilt": "off",
      "leverage": "none modelled; no futures, funding, borrow cost or liquidation",
      "terminal_handling": "terminal position flattened at the final close with costs",
      "automatic_strategy_promotion": false,
@@ -16163,6 +16193,7 @@
     "MU"
    ],
    "hedge_mode": "beta",
+   "tilt_strength": 0.0,
    "bars_evaluated": 1198,
    "final_equity": 88416.45518008,
    "total_return_pct": -11.583545,
@@ -16177,6 +16208,9 @@
    "time_in_market_pct": 26.711185,
    "adds_executed": 1,
    "max_gross_reached": 0.75,
+   "max_net_exposure_reached": 0.3113936,
+   "max_leg_imbalance": 0.62278721,
+   "tilt_rebalances": 0,
    "double_kill_bars": 167,
    "spread_above_entry_bars": 182,
    "exit_counts": {
@@ -16611,6 +16645,11 @@
     "beta_min": 0.2,
     "beta_max": 3.0,
     "rebalance_band": 0.1,
+    "tilt_strength": 0.0,
+    "tilt_full_scale_r": 1.5,
+    "max_net_exposure": 0.35,
+    "beta_override": null,
+    "exit_on_regime": true,
     "fee_bps": 10.0,
     "slippage_bps": 5.0
    },
@@ -16620,6 +16659,7 @@
     "hedge": "rolling OLS beta of long-leg log return on short-leg log return",
     "gross_exposure_cap": 1.0,
     "pyramiding": "profit-only, worst-case equity loss strictly falls per add",
+    "profit_tilt": "off",
     "leverage": "none modelled; no futures, funding, borrow cost or liquidation",
     "terminal_handling": "terminal position flattened at the final close with costs",
     "automatic_strategy_promotion": false,
@@ -22248,6 +22288,11 @@
   "beta_min": 0.2,
   "beta_max": 3.0,
   "rebalance_band": 0.1,
+  "tilt_strength": 0.0,
+  "tilt_full_scale_r": 1.5,
+  "max_net_exposure": 0.35,
+  "beta_override": null,
+  "exit_on_regime": true,
   "fee_bps": 10.0,
   "slippage_bps": 5.0
  },

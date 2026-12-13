@@ -204,6 +204,91 @@ def test_zero_cost_run_beats_a_costed_run() -> None:
     assert free["total_return_pct"] > costed["total_return_pct"]
 
 
+def test_tilt_allocator_shifts_weight_to_the_winner_within_caps() -> None:
+    from emergenzix_api.relative_strength_hedge import _tilted_weights
+
+    long_win = _tilted_weights(
+        "beta", 0.5, 1.0, tilt_strength=1.0, divergence=0.05, scale=0.02,
+        max_gross=1.0, max_net_exposure=0.35,
+    )
+    short_win = _tilted_weights(
+        "beta", 0.5, 1.0, tilt_strength=1.0, divergence=-0.05, scale=0.02,
+        max_gross=1.0, max_net_exposure=0.35,
+    )
+    flat = _tilted_weights(
+        "beta", 0.5, 1.0, tilt_strength=0.0, divergence=0.05, scale=0.02,
+        max_gross=1.0, max_net_exposure=0.35,
+    )
+    assert flat == pytest.approx((0.25, -0.25, 0.0))
+    assert long_win[0] > 0.25 and long_win[1] > -0.25
+    assert long_win[0] + long_win[1] == pytest.approx(0.35)
+    assert abs(short_win[0]) + abs(short_win[1]) <= 0.5 + 1e-12
+    assert short_win[0] < 0.25 and short_win[1] < -0.25
+    assert short_win[0] + short_win[1] == pytest.approx(-0.35)
+    rng = random.Random(3)
+    for _ in range(200):
+        gross = rng.uniform(0.1, 1.0)
+        beta = rng.uniform(0.2, 3.0)
+        strength = rng.uniform(0.0, 1.0)
+        divergence = rng.uniform(-0.2, 0.2)
+        weight_long, weight_short, _ = _tilted_weights(
+            "beta", gross, beta, tilt_strength=strength, divergence=divergence,
+            scale=0.02, max_gross=1.0, max_net_exposure=0.35,
+        )
+        assert abs(weight_long) + abs(weight_short) <= 1.0 + 1e-12
+        assert abs(weight_long + weight_short) <= 0.35 + 1e-12
+
+
+def test_tilt_zero_matches_the_untilted_engine() -> None:
+    strong, weak, market = _pair()
+    default = run_relative_strength_hedge(strong, weak, market=market)
+    explicit = run_relative_strength_hedge(strong, weak, market=market, tilt_strength=0.0)
+    assert default == explicit
+
+
+def test_tilt_run_respects_caps_and_increases_the_leg_imbalance() -> None:
+    strong, weak, market = _pair()
+    static = run_relative_strength_hedge(strong, weak, market=market)
+    tilted = run_relative_strength_hedge(
+        strong, weak, market=market, tilt_strength=1.0, max_net_exposure=0.25,
+    )
+    assert tilted["max_net_exposure_reached"] <= 0.25 + 1e-9
+    assert tilted["max_gross_reached"] <= tilted["parameters"]["max_gross"] + 1e-9
+    assert tilted["max_leg_imbalance"] > static["max_leg_imbalance"]
+    assert tilted["tilt_rebalances"] > 0
+    assert tilted["strategy"].endswith("+tilt1.00")
+
+
+def test_invalid_tilt_and_regime_parameters_fail_closed() -> None:
+    strong, weak, _ = _pair(bars=400)
+    with pytest.raises(ValueError, match="tilt_strength"):
+        run_relative_strength_hedge(strong, weak, tilt_strength=1.5)
+    with pytest.raises(ValueError, match="tilt_full_scale_r"):
+        run_relative_strength_hedge(strong, weak, tilt_full_scale_r=0.0)
+    with pytest.raises(ValueError, match="max_net_exposure"):
+        run_relative_strength_hedge(strong, weak, max_net_exposure=2.0)
+    with pytest.raises(ValueError, match="must be a boolean"):
+        run_relative_strength_hedge(strong, weak, require_leg_trends="yes")
+    with pytest.raises(ValueError, match="must be a boolean"):
+        run_relative_strength_hedge(strong, weak, exit_on_regime=None)
+
+
+def test_beta_override_replaces_the_estimated_hedge() -> None:
+    strong, weak, market = _pair()
+    equal = run_relative_strength_hedge(strong, weak, market=market, hedge_mode="equal")
+    forced = run_relative_strength_hedge(strong, weak, market=market, beta_override=1.0)
+    assert [event["action"] for event in equal["events"]] == [
+        event["action"] for event in forced["events"]
+    ]
+    for left, right in zip(equal["events"], forced["events"]):
+        assert left["weights"] == pytest.approx(right["weights"])
+        assert left["timestamp"] == right["timestamp"]
+    with pytest.raises(ValueError, match="beta_override"):
+        run_relative_strength_hedge(strong, weak, beta_override=0.0)
+    with pytest.raises(ValueError, match="beta_override"):
+        run_relative_strength_hedge(strong, weak, beta_override=True)
+
+
 def test_selection_picks_the_strongest_and_weakest_aligned_name() -> None:
     factor = _market_factor(bars=200)
     strong = _leg(factor, seed=1, drift=0.0030, beta=1.1)
