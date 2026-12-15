@@ -1,0 +1,176 @@
+{
+ "generated_at": "2026-12-15T23:07:42.888769+00:00",
+ "research_only": true,
+ "order_permission": false,
+ "acceptance_ttl_hours": 24,
+ "trace_lookback_hours": 4,
+ "volatility_mult": 1.0,
+ "symbols": {
+  "BTCUSDT": {
+   "window": {
+    "first": "2026-11-17T00:00:00+00:00",
+    "last": "2026-12-15T16:00:00+00:00",
+    "bars_4h": 173
+   },
+   "buy_hold_pct": -30.0932,
+   "web": {
+    "outcomes": {
+     "UP_REJECTED": 14,
+     "ACCEPTED_SUPPORT": 38,
+     "FALSE_BREAK": 8,
+     "ACCEPTED_RESISTANCE": 55,
+     "DOWN_REJECTED": 11
+    },
+    "accepted_support": 38,
+    "accepted_resistance": 55,
+    "trace_bars_bullish": 82,
+    "trace_bars_bearish": 106
+   },
+   "variants": {
+    "price_wide": {
+     "total_return_pct": -3.4828,
+     "annualized_return_pct": -39.9947,
+     "max_drawdown_pct": 6.9217,
+     "annualized_volatility_pct": 18.9057,
+     "sharpe": -2.6254,
+     "campaigns": 8,
+     "tranches_opened": 10,
+     "win_rate": 0.2,
+     "time_in_market_pct": 31.5789,
+     "max_gross_leverage": 0.4233
+    },
+    "trace_gate": {
+     "total_return_pct": -2.5085,
+     "annualized_return_pct": -30.6519,
+     "max_drawdown_pct": 6.9217,
+     "annualized_volatility_pct": 18.7658,
+     "sharpe": -1.8703,
+     "campaigns": 7,
+     "tranches_opened": 9,
+     "win_rate": 0.2222,
+     "time_in_market_pct": 26.3158,
+     "max_gross_leverage": 0.4233
+    },
+    "web_gate": {
+     "total_return_pct": -3.4828,
+     "annualized_return_pct": -39.9947,
+     "max_drawdown_pct": 6.9217,
+     "annualized_volatility_pct": 18.9057,
+     "sharpe": -2.6254,
+     "campaigns": 8,
+     "tranches_opened": 10,
+     "win_rate": 0.2,
+     "time_in_market_pct": 31.5789,
+     "max_gross_leverage": 0.4233
+    },
+    "web_gate_no_roll": {
+     "total_return_pct": -2.5741,
+     "annualized_return_pct": -31.3208,
+     "max_drawdown_pct": 4.9935,
+     "annualized_volatility_pct": 15.27,
+     "sharpe": -2.401,
+     "campaigns": 8,
+     "tranches_opened": 8,
+     "win_rate": 0.125,
+     "time_in_market_pct": 31.5789,
+     "max_gross_leverage": 0.3012
+    },
+    "web_stop": {
+     "total_return_pct": -4.8889,
+     "annualized_return_pct": -51.4315,
+     "max_drawdown_pct": 5.5818,
+     "annualized_volatility_pct": 10.8193,
+     "sharpe": -6.6644,
+     "campaigns": 9,
+     "tranches_opened": 10,
+     "win_rate": 0.2,
+     "time_in_market_pct": 34.2105,
+     "max_gross_leverage": 0.3562
+    }
+   }
+  },
+  "ETHUSDT": {
+   "window": {
+    "first": "2026-11-17T00:00:00+00:00",
+    "last": "2026-12-15T16:00:00+00:00",
+    "bars_4h": 173
+   },
+   "buy_hold_pct": -23.1676,
+   "web": {
+    "outcomes": {
+     "ACCEPTED_SUPPORT": 31,
+     "UP_REJECTED": 18,
+     "FALSE_BREAK": 7,
+     "ACCEPTED_RESISTANCE": 53,
+     "DOWN_REJECTED": 15
+    },
+    "accepted_support": 31,
+    "accepted_resistance": 53,
+    "trace_bars_bullish": 77,
+    "trace_bars_bearish": 105
+   },
+   "variants": {
+    "price_wide": {
+     "total_return_pct": -5.6317,
+     "annualized_return_pct": -56.6191,
+     "max_drawdown_pct": 6.5283,
+     "annualized_volatility_pct": 9.4778,
+     "sharpe": -8.8211,
+     "campaigns": 8,
+     "tranches_opened": 8,
+     "win_rate": 0.0,
+     "time_in_market_pct": 29.6053,
+     "max_gross_leverage": 0.2341
+    },
+    "trace_gate": {
+     "total_return_pct": -5.6317,
+     "annualized_return_pct": -56.6191,
+     "max_drawdown_pct": 6.5283,
+     "annualized_volatility_pct": 9.4778,
+     "sharpe": -8.8211,
+     "campaigns": 8,
+     "tranches_opened": 8,
+     "win_rate": 0.0,
+     "time_in_market_pct": 29.6053,
+     "max_gross_leverage": 0.2341
+    },
+    "web_gate": {
+     "total_return_pct": -5.6317,
+     "annualized_return_pct": -56.6191,
+     "max_drawdown_pct": 6.5283,
+     "annualized_volatility_pct": 9.4778,
+     "sharpe": -8.8211,
+     "campaigns": 8,
+     "tranches_opened": 8,
+     "win_rate": 0.0,
+     "time_in_market_pct": 29.6053,
+     "max_gross_leverage": 0.2341
+    },
+    "web_gate_no_roll": {
+     "total_return_pct": -5.6317,
+     "annualized_return_pct": -56.6191,
+     "max_drawdown_pct": 6.5283,
+     "annualized_volatility_pct": 9.4778,
+     "sharpe": -8.8211,
+     "campaigns": 8,
+     "tranches_opened": 8,
+     "win_rate": 0.0,
+     "time_in_market_pct": 29.6053,
+     "max_gross_leverage": 0.2341
+    },
+    "web_stop": {
+     "total_return_pct": -4.0189,
+     "annualized_return_pct": -44.6225,
+     "max_drawdown_pct": 4.5967,
+     "annualized_volatility_pct": 8.05,
+     "sharpe": -7.3491,
+     "campaigns": 8,
+     "tranches_opened": 8,
+     "win_rate": 0.125,
+     "time_in_market_pct": 23.0263,
+     "max_gross_leverage": 0.2749
+    }
+   }
+  }
+ }
+}

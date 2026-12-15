@@ -27,7 +27,7 @@ import json
 import math
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 BARS_PER_YEAR = 6 * 365
 
@@ -71,6 +71,9 @@ def run_four_hour_roll(
     fee_bps: float = 5.0,
     slippage_bps: float = 2.0,
     include_events: bool = False,
+    entry_gate: Callable[[int, int], bool] | None = None,
+    add_gate: Callable[[int, int], bool] | None = None,
+    stop_nodes: Callable[[int, int], tuple[float, int]] | None = None,
 ) -> dict[str, Any]:
     if len(klines) <= max(entry_bars, atr_bars) + 2:
         raise ValueError("history is too short for the lookbacks")
@@ -130,11 +133,20 @@ def run_four_hour_roll(
                 open_risk -= value
         return locked, open_risk
 
-    def open_tranche(side: int, price: float, atr_value: float, label: str, index: int) -> bool:
+    def open_tranche(side: int, price: float, atr_value: float, label: str, index: int,
+                     stop_override: float | None = None,
+                     node_time: int | None = None) -> bool:
         nonlocal cash, fees_paid
         stop_distance = atr_stop_mult * atr_value / price
         if stop_distance <= 0 or not math.isfinite(stop_distance):
             return False
+        stop = price * (1 - stop_distance) if side > 0 else price * (1 + stop_distance)
+        if stop_override is not None:
+            candidate = float(stop_override)
+            valid = (side > 0 and 0 < candidate < price) or (side < 0 and candidate > price)
+            if valid and math.isfinite(candidate):
+                stop = candidate
+                stop_distance = abs(price - stop) / price
         if label == "A":
             equity_now = equity_at(price)
             risk_amount = equity_now * risk_per_tranche
@@ -150,12 +162,12 @@ def run_four_hour_roll(
         if notional <= min(100.0, 0.01 * equity_at(price)):
             return False
         qty = notional / price
-        stop = price * (1 - stop_distance) if side > 0 else price * (1 + stop_distance)
         cash -= cost_rate * notional
         fees_paid += cost_rate * notional
         tranche = {
             "label": label, "side": side, "qty": qty, "entry": price,
             "entry_bar": index, "stop": stop, "watermark": price,
+            "node_time": node_time,
         }
         tranches.append(tranche)
         events.append({
@@ -208,7 +220,15 @@ def run_four_hour_roll(
                         pending = None
                         continue
                     label = chr(ord("A") + campaign["opened"])
-                created = open_tranche(side, opened, float(atr[index - 1]), label, index)
+                stop_override = node_time = None
+                if stop_nodes is not None:
+                    node = stop_nodes(index - 1, side)
+                    if node is not None:
+                        stop_override, node_time = node
+                created = open_tranche(
+                    side, opened, float(atr[index - 1]), label, index,
+                    stop_override=stop_override, node_time=node_time,
+                )
                 if created and action == "ENTRY":
                     campaigns += 1
                     campaign = {"peak": equity_at(opened), "last_add": opened, "opened": 1}
@@ -265,7 +285,19 @@ def run_four_hour_roll(
                     tranche["watermark"] = max(tranche["watermark"], high)
                 else:
                     tranche["watermark"] = min(tranche["watermark"], low)
-                if trailing and atr[index] is not None:
+                if stop_nodes is not None:
+                    node = stop_nodes(index, side)
+                    if node is not None:
+                        candidate, node_time = node
+                        if node_time is not None and (
+                            tranche.get("node_time") is None or node_time > tranche["node_time"]
+                        ) and (
+                            (side > 0 and candidate > tranche["stop"])
+                            or (side < 0 and candidate < tranche["stop"])
+                        ):
+                            tranche["stop"] = candidate
+                            tranche["node_time"] = node_time
+                elif trailing and atr[index] is not None:
                     atr_now = float(atr[index])
                     if side > 0:
                         candidate = min(tranche["watermark"] - trail_mult * atr_now, closed * 0.999)
@@ -284,15 +316,17 @@ def run_four_hour_roll(
                         closed >= campaign["last_add"] + spacing if side > 0
                         else closed <= campaign["last_add"] - spacing
                     )
-                    if reached:
+                    if reached and (add_gate is None or add_gate(index, side)):
                         pending = {"action": "ADD", "side": side}
         elif campaign is None and atr[index] is not None and index >= cooldown_until:
             prior = klines[index - entry_bars:index]
             prior_high = max(float(bar[2]) for bar in prior)
             prior_low = min(float(bar[3]) for bar in prior)
-            if closed > prior_high:
+            if closed > prior_high and (entry_gate is None or entry_gate(index, 1)):
                 pending = {"action": "ENTRY", "side": 1}
-            elif allow_short and closed < prior_low:
+            elif allow_short and closed < prior_low and (
+                entry_gate is None or entry_gate(index, -1)
+            ):
                 pending = {"action": "ENTRY", "side": -1}
 
     if tranches:
