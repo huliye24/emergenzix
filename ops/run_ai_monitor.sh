@@ -1,11 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd /home/ubuntu/iron-horizon
-PYTHONPATH=backend .venv/bin/python scripts/ai_monitor_refresh.py
-PYTHONPATH=backend .venv/bin/python -m emergenzix_api.ai_position_monitor \
+export PYTHONPATH=backend
+export IRON_HORIZON_PROXY=http://127.0.0.1:7890
+export EMERGENZIX_BINANCE_API_KEY_FILE=/home/ubuntu/iron-horizon/secrets/api_key
+export EMERGENZIX_BINANCE_API_SECRET_FILE=/home/ubuntu/iron-horizon/secrets/api_secret
+MONTH=$(date -u +%Y-%m)
+
+.venv/bin/python scripts/ai_monitor_refresh.py
+
+.venv/bin/python -m emergenzix_api.ai_position_monitor \
   --trace-dir data/trace-15m \
   --kline-dir data/klines-live \
   --events-dir data/events \
   --account-json data/ai-monitor/account.json \
   --calendar config/iron_horizon_calendar.json \
   --output-dir data/ai-monitor/latest
+
+.venv/bin/python -m emergenzix_api.ai_monitor_executor \
+  --report data/ai-monitor/latest/ai-monitor-report.json \
+  --account-json data/ai-monitor/account.json \
+  --state-file data/ai-monitor/latest/trailing-state.json \
+  --audit-file "data/ai-monitor/latest/trailing-audit-${MONTH}.jsonl" \
+  --execute --min-move-pct 0.25 --cooldown-minutes 20 --min-gap-pct 0.5 --max-moves-per-day 8

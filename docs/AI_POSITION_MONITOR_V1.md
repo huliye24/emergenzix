@@ -50,6 +50,48 @@ monitor (pure files -> report):
   write access only under `/home/ubuntu/iron-horizon/data`.
 - 33 tests pass on the node (8 monitor + 7 market command + 7 web + 11 engine).
 
+## Auto-trailing executor (v1.1)
+
+`backend/emergenzix_api/ai_monitor_executor.py` + `binance_algo_orders.py`.
+The 5-minute wrapper runs, after the monitor, a guarded executor with
+`--execute`.
+
+Automated action (only one): replace the **single protective STOP_MARKET**
+order of a trace-covered position (BTC/ETH) when the monitor's `proposed_stop`
+(web node ± V4h buffer) is materially tighter, or when the position quantity
+changed (Turtle add filled) and needs re-covering at the same trigger.
+
+Guards:
+
+* stance must be `hold` or `add_allowed`; `reduce_or_exit` → no change;
+* exactly one protective stop order; AMD's ladder is never touched;
+* trigger must tighten by >= 0.25% (`--min-move-pct`) and stay >= 0.5%
+  (`--min-gap-pct`) away from the mark; the current stop must also be >= 0.5%
+  from the mark (never modify a stop that is about to fire);
+* cooldown 20 minutes between trigger moves (`--cooldown-minutes`), max 8
+  moves per day (`--max-moves-per-day`); quantity-only resize bypasses the
+  cooldown because it is a safety fix;
+* never loosens a stop; never touches add orders.
+
+Execution sequence: re-check fresh mark/position/open orders → place the new
+stop (deterministic `clientAlgoId` for idempotency) → verify it exists →
+cancel the old stop → reconcile that exactly the new stop remains with the
+right trigger and quantity → append an audit record
+(`trailing-audit-YYYY-MM.jsonl`) and update `trailing-state.json`. If the old
+cancel fails, the new stop is rolled back so the original protection remains.
+
+First live execution (2026-12-15 23:47:36 UTC): BTCUSDT short stop moved
+**47,960.8 → 46,703.0** (qty 0.002, reduceOnly BUY STOP_MARKET, MARK_PRICE),
+old algoId `1000002921190872` cancelled, new algoId `1000002921319401`
+verified; state recorded `moves_today=1`; both add orders (43,656 / 40,797)
+left untouched. Open risk on the base position drops from 6.07 to 3.56 USDT.
+
+Tests: `backend/tests/test_ai_monitor_executor.py` — 9 tests (move/rounding,
+small-move and gap skips, stance skip, resize, multiple-order and cooldown
+skips, long mirror, execute place→cancel→reconcile with fake adapter,
+rollback on cancel failure, missing old stop). 42 related tests pass on the
+node (9 executor + 8 monitor + 7 market command + 7 web + 11 engine).
+
 ## Snapshot 2026-12-15 23:43 UTC
 
 Account: wallet 63.71 USDT, available 31.99 USDT, gross notional 296.18 USDT
