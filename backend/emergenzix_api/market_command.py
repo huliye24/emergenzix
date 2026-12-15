@@ -251,56 +251,37 @@ def _taker_net(rows: Sequence[Mapping[str, Any]], buy: str, sell: str) -> float:
     return (buys - sells) / (buys + sells) if buys + sells > 0 else 0.0
 
 
-def trace_metrics(rows: Sequence[Mapping[str, Any]], now: datetime) -> dict[str, Any]:
-    if len(rows) < 300:
-        raise ValueError("trace history is too short for the 24h window")
-    last = rows[-1]
-    w24 = _window(rows, 96)
-    w72 = _window(rows, 288)
+def _score_window(window: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    def ret(window_: Sequence[Mapping[str, Any]]) -> float:
+        return (float(window_[-1]["close"]) / float(window_[0]["open"]) - 1) * 100
 
-    def ret(window: Sequence[Mapping[str, Any]]) -> float:
-        return (float(window[-1]["close"]) / float(window[0]["open"]) - 1) * 100
+    def oi_change(window_: Sequence[Mapping[str, Any]]) -> float:
+        first = float(window_[0]["open_interest"])
+        return (float(window_[-1]["open_interest"]) / first - 1) * 100 if first > 0 else 0.0
 
-    def oi_change(window: Sequence[Mapping[str, Any]]) -> float:
-        first = float(window[0]["open_interest"])
-        return (float(window[-1]["open_interest"]) / first - 1) * 100 if first > 0 else 0.0
-
-    perp_net_24 = _taker_net(w24, "perp_taker_buy_quote", "perp_taker_sell_quote")
-    spot_net_24 = _taker_net(w24, "spot_taker_buy_quote", "spot_taker_sell_quote")
-    perp_net_72 = _taker_net(w72, "perp_taker_buy_quote", "perp_taker_sell_quote")
-    spot_net_72 = _taker_net(w72, "spot_taker_buy_quote", "spot_taker_sell_quote")
-    oi_24 = oi_change(w24)
-    oi_72 = oi_change(w72)
-    ret_24 = ret(w24)
-    ret_72 = ret(w72)
-    top_now = float(last.get("top_position_long_short_ratio") or 0)
-    top_24_ago = float(w24[0].get("top_position_long_short_ratio") or top_now)
-    top_delta = top_now - top_24_ago
-    funding_avg = sum(float(row.get("funding_rate") or 0) for row in w72) / len(w72)
-    funding_pct = funding_avg * 100
-
-    taker_score = math.tanh(15.0 * (0.65 * perp_net_24 + 0.35 * spot_net_24))
-    oi_score = math.copysign(math.tanh(abs(oi_24) / 3.0), ret_24 if ret_24 else 1.0)
+    perp_net = _taker_net(window, "perp_taker_buy_quote", "perp_taker_sell_quote")
+    spot_net = _taker_net(window, "spot_taker_buy_quote", "spot_taker_sell_quote")
+    oi = oi_change(window)
+    price_return = ret(window)
+    top_now = float(window[-1].get("top_position_long_short_ratio") or 0)
+    top_prev = float(window[0].get("top_position_long_short_ratio") or top_now)
+    top_delta = top_now - top_prev
+    funding_pct = sum(float(row.get("funding_rate") or 0) for row in window) / len(window) * 100
+    taker_score = math.tanh(15.0 * (0.65 * perp_net + 0.35 * spot_net))
+    oi_score = math.copysign(math.tanh(abs(oi) / 3.0), price_return if price_return else 1.0)
     top_score = math.tanh(top_delta / 0.4)
-    price_score = math.tanh(ret_24 / 2.5)
+    price_score = math.tanh(price_return / 2.5)
     funding_score = -math.tanh(funding_pct / 0.05)
     flow_score = _clip(0.35 * taker_score + 0.25 * oi_score + 0.20 * top_score + 0.20 * price_score)
     momentum_score = _clip(
         0.45 * taker_score + 0.25 * price_score + 0.15 * oi_score + 0.15 * funding_score
     )
     return {
-        "price": round(float(last["close"]), 4),
-        "age_minutes": round((now - datetime.fromtimestamp(int(last["close_ms"]) / 1000, tz=UTC))
-                             .total_seconds() / 60, 1),
-        "window_24h": {
-            "perp_taker_net": round(perp_net_24, 5), "spot_taker_net": round(spot_net_24, 5),
-            "oi_change_pct": round(oi_24, 3), "price_return_pct": round(ret_24, 3),
+        "window": {
+            "perp_taker_net": round(perp_net, 5), "spot_taker_net": round(spot_net, 5),
+            "oi_change_pct": round(oi, 3), "price_return_pct": round(price_return, 3),
             "top_position_ratio": round(top_now, 4),
             "top_position_delta": round(top_delta, 4),
-        },
-        "window_72h": {
-            "perp_taker_net": round(perp_net_72, 5), "spot_taker_net": round(spot_net_72, 5),
-            "oi_change_pct": round(oi_72, 3), "price_return_pct": round(ret_72, 3),
             "funding_pct_per_8h": round(funding_pct, 5),
         },
         "components": {
@@ -310,6 +291,46 @@ def trace_metrics(rows: Sequence[Mapping[str, Any]], now: datetime) -> dict[str,
         },
         "flow_score": round(flow_score, 4),
         "momentum_score": round(momentum_score, 4),
+    }
+
+
+def trace_metrics(rows: Sequence[Mapping[str, Any]], now: datetime) -> dict[str, Any]:
+    if len(rows) < 300:
+        raise ValueError("trace history is too short for the 24h window")
+    last = rows[-1]
+    w24 = _window(rows, 96)
+    w72 = _window(rows, 288)
+    s24 = _score_window(w24)
+    s72 = _score_window(w72)
+
+    def ret_since(start_value: float) -> float:
+        return (float(last["close"]) / start_value - 1) * 100
+
+    ret_7d = (
+        (float(last["close"]) / float(rows[-672]["open"]) - 1) * 100
+        if len(rows) >= 672 else float(s24["window"]["price_return_pct"])
+    )
+    ret_29d = ret_since(float(rows[0]["open"]))
+    if ret_29d <= -8 or (ret_7d <= -3 and ret_29d < 0):
+        regime = "down"
+    elif ret_29d >= 8 or (ret_7d >= 3 and ret_29d > 0):
+        regime = "up"
+    else:
+        regime = "range"
+    return {
+        "price": round(float(last["close"]), 4),
+        "age_minutes": round((now - datetime.fromtimestamp(int(last["close_ms"]) / 1000, tz=UTC))
+                             .total_seconds() / 60, 1),
+        "window_24h": s24["window"],
+        "window_72h": s72["window"],
+        "window_7d": {"price_return_pct": round(ret_7d, 3)},
+        "window_29d": {"price_return_pct": round(ret_29d, 3)},
+        "components": s24["components"],
+        "flow_score": s24["flow_score"],
+        "flow_score_72h": s72["flow_score"],
+        "momentum_score": s24["momentum_score"],
+        "momentum_score_72h": s72["momentum_score"],
+        "regime": regime,
     }
 
 
@@ -406,24 +427,39 @@ def _count_outcomes(records: Sequence[Mapping[str, Any]]) -> dict[str, int]:
     return counts
 
 
-def agreement(intel: Mapping[str, Any], flow_score: float, momentum: float) -> dict[str, Any]:
-    intel_dir = int(intel.get("direction") or 0)
-    flow_dir = 1 if flow_score > 0.12 else (-1 if flow_score < -0.12 else 0)
+def agreement(
+    intel: Mapping[str, Any], flow_score: float, momentum: float, flow_score_72: float = 0.0,
+) -> dict[str, Any]:
+    intel_score = abs(float(intel.get("score") or 0))
+    intel_dir = int(intel.get("direction") or 0) if intel_score >= 0.15 else 0
+    flow_dir = 1 if flow_score > 0.15 else (-1 if flow_score < -0.15 else 0)
     mom_dir = 1 if momentum > 0.10 else (-1 if momentum < -0.10 else 0)
+    flow72_dir = 1 if flow_score_72 > 0.15 else (-1 if flow_score_72 < -0.15 else 0)
+    timeframe_conflict = bool(flow_dir and flow72_dir and flow_dir != flow72_dir)
     if intel_dir == 0 or flow_dir == 0:
         status = "unverified"
-    elif intel_dir == flow_dir:
-        status = "verified"
-    else:
+    elif intel_dir != flow_dir:
         status = "contradicted"
+    elif timeframe_conflict:
+        status = "conflicted"
+    else:
+        status = "verified"
+    notes = {
+        "verified": "fund flow and intel agree on both 24h and 72h",
+        "unverified": "intel is weak or the flow is flat; no confirmation",
+        "contradicted": "fund flow contradicts intelligence; trust the flow",
+        "conflicted": "intel agrees with 24h flow but 72h flow disagrees",
+    }
     return {
-        "intel_direction": intel_dir, "flow_direction": flow_dir, "momentum_direction": mom_dir,
+        "intel_direction": intel_dir, "flow_direction": flow_dir,
+        "flow_72h_direction": flow72_dir, "momentum_direction": mom_dir,
+        "intel_significant": intel_score >= 0.15,
+        "timeframe_conflict": timeframe_conflict,
         "status": status,
         "momentum_aligned": bool(flow_dir and mom_dir and flow_dir == mom_dir),
-        "note": (
-            "fund flow confirms intelligence" if status == "verified"
-            else "intelligence is not confirmed by fund flow" if status == "unverified"
-            else "fund flow contradicts intelligence; trust the flow"
+        "note": notes[status] + (
+            "; 24h and 72h flow disagree"
+            if timeframe_conflict and status != "conflicted" else ""
         ),
     }
 
@@ -434,11 +470,14 @@ def make_plan(
     equity: float, account: Mapping[str, Any] | None,
 ) -> dict[str, Any]:
     flow = float(metrics["flow_score"])
+    flow_72 = float(metrics.get("flow_score_72h") or 0.0)
     momentum = float(metrics["momentum_score"])
-    intel_dir = int(intel.get("direction") or 0)
-    combined = _clip(0.55 * flow + 0.30 * momentum + 0.15 * intel_dir * abs(float(intel.get("score") or 0)))
-    side = 1 if combined > 0.15 else (-1 if combined < -0.15 else 0)
-    agree = agreement(intel, flow, momentum)
+    regime = str(metrics.get("regime") or "range")
+    intel_score = float(intel.get("score") or 0.0)
+    combined = _clip(0.45 * flow + 0.20 * flow_72 + 0.25 * momentum + 0.10 * intel_score)
+    side = 1 if combined >= 0.15 else (-1 if combined <= -0.15 else 0)
+    agree = agreement(intel, flow, momentum, flow_72)
+    counter_trend = (side > 0 and regime == "down") or (side < 0 and regime == "up")
     web = levels.get("web") or {}
     support = web.get("latest_support")
     resistance = web.get("latest_resistance")
@@ -450,14 +489,21 @@ def make_plan(
     reasons: list[str] = []
     conviction = "none"
     if side == 0:
-        reasons.append("flow/intel combined score is inside the flat zone")
+        reasons.append("combined score is inside the flat zone")
     else:
         has_web = bool(support if side > 0 else resistance)
         momentum_ok = agree["momentum_aligned"]
-        if agree["status"] == "verified" and momentum_ok and has_web:
+        if (
+            agree["status"] == "verified" and momentum_ok and has_web
+            and combined >= 0.35 and not counter_trend
+        ):
             conviction = "high"
         elif agree["status"] != "contradicted" and momentum_ok and has_web:
             conviction = "medium"
+            if counter_trend:
+                reasons.append(f"counter-trend tactical: regime is {regime}")
+            if agree["status"] == "conflicted":
+                reasons.append("24h and 72h flow disagree")
         else:
             if agree["status"] == "contradicted":
                 reasons.append("intel contradicted by flow")
@@ -477,6 +523,8 @@ def make_plan(
         target = levels.get("nearest_support")
     stop_distance = abs(price - stop) / price if price else 0.0
     risk_fraction = 0.01 if conviction == "high" else (0.005 if conviction == "medium" else 0.0)
+    if conviction == "medium" and counter_trend:
+        risk_fraction = 0.0025
     risk_amount = equity * risk_fraction
     cost_rate = 0.0007
     notional = risk_amount / (stop_distance + 2 * cost_rate) if risk_amount and stop_distance else 0.0
@@ -499,6 +547,8 @@ def make_plan(
     plan: dict[str, Any] = {
         "symbol": symbol,
         "combined_score": round(combined, 4),
+        "regime": regime,
+        "counter_trend": bool(counter_trend),
         "bias": "long" if side > 0 else ("short" if side < 0 else "flat"),
         "conviction": conviction if side else "none",
         "entry_reference": round(price, 4),
@@ -643,8 +693,11 @@ def render_markdown(report: Mapping[str, Any]) -> str:
             "",
             f"- 情报新闻分：**{intel['score']:+.3f}**（方向 {intel['direction']}，{intel['count']} 条）；"
             f"结构分：**{structural['score']:+.3f}**",
-            f"- 资金验证：flow {trace['flow_score']:+.3f} / momentum {trace['momentum_score']:+.3f} → "
+            f"- 资金验证：flow {trace['flow_score']:+.3f}（72h {trace.get('flow_score_72h', 0):+.3f}）"
+            f" / momentum {trace['momentum_score']:+.3f} → "
             f"**{plan['agreement']['status']}**（{plan['agreement']['note']}）",
+            f"- 周期：**{trace.get('regime')}**（7d {trace['window_7d']['price_return_pct']:+.2f}% / "
+            f"29d {trace['window_29d']['price_return_pct']:+.2f}%）",
             f"- 最近 24h：永续主动净流 {trace['window_24h']['perp_taker_net']:+.4f}，"
             f"现货净流 {trace['window_24h']['spot_taker_net']:+.4f}，"
             f"OI {trace['window_24h']['oi_change_pct']:+.2f}%，"

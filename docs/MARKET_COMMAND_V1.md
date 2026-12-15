@@ -8,18 +8,26 @@ Implements the five-step method:
    (halving cycle, lock-up expiry, macro dates) are scored with direction,
    source weight, category weight and an age decay.
 2. **Trace verification** — 15m perp/spot taker flow, OI change, top long-short
-   position ratio and funding produce a fund-flow score. Intel is `verified`
-   when its sign agrees with the flow, `contradicted` otherwise; fund flow wins.
+   position ratio and funding produce fund-flow scores on **24h and 72h**.
+   Intel is `verified` only when its score is meaningful (|score| >= 0.15) and
+   agrees with both horizons; `contradicted` when it opposes the 24h flow;
+   `conflicted` when 24h and 72h flow disagree. Fund flow wins.
 3. **Resistance and momentum** — nearest support/resistance from 3d/7d/29d
    swing levels, volume nodes and the latest accepted web nodes; momentum from
-   price, taker flow, OI and funding; the least-resistance side from momentum
-   plus room to each side.
-4. **Position management** — direction, conviction, risk-based size, stop from
-   the web node +/- lambda * V4h (ATR fallback); D+ only with a fresh accepted
-   web node and locked profit > open risk; max 6 tranches; 8% campaign drawdown.
-5. **Risk control** — data freshness, stop distance, gross leverage cap, margin
-   buffer, stop coverage, and a hard block: no new notional while gross
-   leverage exceeds 3x equity.
+   price, taker flow, OI and funding; regime from 7d/29d returns (`down` when
+   29d <= -8%, or 7d <= -3% with a falling 29d; `up` symmetric; else `range`).
+4. **Position management** — combined score
+   `0.45*flow_24h + 0.20*flow_72h + 0.25*momentum_24h + 0.10*intel_score`
+   (flat inside +/-0.15). High conviction requires `verified`, momentum
+   alignment, a fresh web node, combined >= 0.35 and **not counter-trend**
+   (1% risk). Medium conviction allows the other non-contradicted cases at
+   0.5% risk, or 0.25% when it is counter-trend ("tactical"). Stop =
+   web node +/- V4h (ATR fallback); D+ only with a fresh accepted web node,
+   locked profit > open risk, 1.5xATR spacing, max 6 tranches; 8% campaign
+   drawdown.
+5. **Risk control** — data freshness, stop distance, gross leverage cap (3x),
+   margin buffer (20%), stop coverage, and a hard block: no new notional while
+   gross leverage exceeds 3x equity.
 
 ## Files
 
@@ -45,26 +53,20 @@ python -m emergenzix_api.market_command \
 (The account snapshot and events copy under `outputs/market-command-2026-12-15/data/`
 are local working copies and are not committed.)
 
-## Snapshot 2026-12-15 23:22 UTC (report output)
+## Snapshot 2026-12-15 23:36 UTC (revised logic)
 
 | | BTC | ETH |
 |---|---|---|
-| News intel score | −0.006 (18 items) | +0.103 (13 items) |
+| News intel score | −0.006 (18 items) | +0.103 (13 items) — below the 0.15 threshold |
 | Structural (halving) score | +0.234 | 0.000 |
-| Flow score (24h) | −0.156 | +0.175 |
-| Momentum score | −0.128 | +0.312 |
-| Verification | unverified (flow bearish, intel neutral) | **verified** (both bullish) |
+| Flow 24h / 72h | −0.156 / −0.257 | +0.175 / **−0.279** (timeframes disagree) |
+| Momentum 24h | −0.140 | +0.315 |
+| Regime (7d / 29d) | down (−5.33% / −31.09%) | down (−2.30% / −23.39%) |
+| Verification | unverified (intel weak) | unverified (intel weak, 24h/72h conflict) |
 | Price | 44,968.8 | 1,400.73 |
 | Nearest resistance | 45,151.6 (+0.41%) | 1,497.51 (+6.91%) |
 | Nearest support | 44,743.16 (−0.50%) | 1,391.7 (−0.64%) |
-| Latest web support / resistance | 44,710.8 / 45,151.6 | 1,391.7 / 1,373.68 |
-| 4h median amplitude V4h | 3.436% | 2.975% |
-| Plan | **flat** (combined score inside flat zone) | **long, high conviction**, entry 1,400.73, stop 1,350.30 (−3.6%), risk 0.684 USDT |
-| Size | 0 | **0 — blocked by gross leverage cap** (gross 394.35 vs cap 3×68.45 = 205.35) |
-
-Perp/spot taker net (24h): BTC +0.0082 / +0.0128, OI +3.13%, price −0.70%,
-top position ratio 1.98 (Δ +0.087); ETH +0.0148 / +0.0400, OI +0.12%, price
-+1.84%, top position ratio 1.94 (Δ −0.167).
+| Plan | **short, medium** (combined −0.163), blocked by gross leverage cap | **flat** (combined +0.11) |
 
 Intel-only tickers: MU +1.000 (68 items, top: Micron rises 4% ahead of the
 Dec 17 report), AMD +0.825 (31), SHAZ +0.084 (2). Calendar pending: MU two-year
@@ -74,6 +76,17 @@ Account risk flags from the snapshot: gross leverage 5.76× fails the 3× cap;
 MU stop coverage 1.769 fails the 10% band (stop qty 0.23 vs position 0.13);
 AMD 1.02 and BTC 1.00 are within band; available margin 18.92 USDT (27.6%)
 passes.
+
+### Why the earlier ETH "long high" disappeared
+
+The first version labelled ETH `long / high` because it only looked at the
+24h window (+0.175 flow, +1.84% price, spot taker net +0.04) and treated a
++0.103 intel score as a direction. The 72h flow is −0.279, the 29d return is
+−23.4%, OI rose 17.8% during the decline, and the top-position long/short
+ratio fell by 0.167 over the last 24h — the 24h bounce did not survive
+multi-timeframe and regime checks. The scoring now requires a meaningful intel
+score, checks 24h vs 72h agreement, and labels counter-trend longs as at most
+medium/tactical.
 
 ## Limits
 
@@ -87,15 +100,15 @@ passes.
 - Structural calendar dates for MU lock-up expiry and FOMC are not configured.
 - No exchange order is placed; the plan is a report object. Live execution
   still requires the owner's instruction and the trading safety rules.
-- Risk thresholds (3× gross cap, 1%/0.5% risk, 3× per-plan notional cap) are
-  first-pass choices and are not tuned.
+- Risk thresholds (3× gross cap, 1%/0.5%/0.25% risk, 3× per-plan notional cap)
+  are first-pass choices and are not tuned.
 
 ## Next
 
 1. Run this on the node every 4h (timer) with a read-only account snapshot and
    push/email the report.
 2. Confirm the missing calendar dates (MU lock-up expiry, FOMC schedule).
-3. Validate the intel keyword score against forward returns; replace with a
-   better classifier only if it beats the flow layer.
+3. Validate the intel keyword score and the flow weights against forward
+   returns (walk-forward) before trusting conviction labels.
 4. Add stock flow/positioning data for MU/AMD so their intel can be verified
    the same way as BTC/ETH.

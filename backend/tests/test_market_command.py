@@ -116,6 +116,8 @@ def test_trace_metrics_flow_sign_flips_with_flow() -> None:
     down = mc.trace_metrics(_rows(up=False), NOW)
     assert up["flow_score"] > 0.3 and up["momentum_score"] > 0
     assert down["flow_score"] < -0.3 and down["momentum_score"] < 0
+    assert up["regime"] == "up" and down["regime"] == "down"
+    assert "flow_score_72h" in up and "window_7d" in up
     assert up["window_24h"]["oi_change_pct"] > 0
     assert up["window_24h"]["perp_taker_net"] > 0
     with pytest.raises(ValueError, match="too short"):
@@ -139,9 +141,11 @@ def test_level_map_has_support_resistance_and_web_state() -> None:
 
 
 def test_agreement_and_plan_states() -> None:
-    assert mc.agreement({"direction": 1}, 0.5, 0.4)["status"] == "verified"
-    assert mc.agreement({"direction": -1}, 0.5, 0.4)["status"] == "contradicted"
-    assert mc.agreement({"direction": 0}, 0.5, 0.4)["status"] == "unverified"
+    assert mc.agreement({"direction": 1, "score": 0.4}, 0.5, 0.4)["status"] == "verified"
+    assert mc.agreement({"direction": -1, "score": 0.4}, 0.5, 0.4)["status"] == "contradicted"
+    assert mc.agreement({"direction": 0, "score": 0.0}, 0.5, 0.4)["status"] == "unverified"
+    assert mc.agreement({"direction": 1, "score": 0.05}, 0.5, 0.4)["status"] == "unverified"
+    assert mc.agreement({"direction": 1, "score": 0.4}, 0.5, 0.4, -0.3)["status"] == "conflicted"
 
     levels = {
         "price": 100.0, "nearest_resistance": 105.0, "nearest_support": 96.0,
@@ -174,6 +178,17 @@ def test_agreement_and_plan_states() -> None:
     )
     assert capped["suggested_qty"] == 0
     assert any("gross leverage cap" in reason for reason in capped["reasons"])
+
+    counter_trend = mc.make_plan(
+        "BTCUSDT", levels=levels,
+        metrics={"flow_score": 0.5, "flow_score_72h": 0.4, "momentum_score": 0.4,
+                 "regime": "down"},
+        intel={"direction": 1, "score": 0.4}, structural={"score": 0},
+        klines=klines, equity=1000.0, account=None,
+    )
+    assert counter_trend["conviction"] == "medium"
+    assert counter_trend["counter_trend"] is True
+    assert counter_trend["risk_fraction_pct"] == 0.25
 
 
 def test_account_risk_flags_leverage_margin_and_over_hedged_stop() -> None:
