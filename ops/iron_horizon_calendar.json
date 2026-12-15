@@ -1,0 +1,20 @@
+[
+  {
+    "ticker": "MU",
+    "date": null,
+    "title": "MU two-year lock-up expiry",
+    "direction": -1,
+    "weight": 0.20,
+    "half_life_days": 30,
+    "note": "date not configured; supply-overhang event, add an ISO date when confirmed"
+  },
+  {
+    "ticker": "BTC",
+    "date": null,
+    "title": "USD rate decision (FOMC) — add dates when scheduled",
+    "direction": -1,
+    "weight": 0.10,
+    "half_life_days": 14,
+    "note": "macro calendar placeholder; a hike is scored negative for risk assets"
+  }
+]
