@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -122,6 +123,116 @@ def test_store_is_append_only_and_dedupes(monkeypatch, tmp_path: Path) -> None:
     assert len(raw) == 1
 
 
+GOOGLE_NEWS_RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>Micron Is Down Around 39% Since June. Is It a Buy Before Dec. 17? - The Motley Fool</title>
+<link>https://news.google.com/rss/x1</link><guid>g1</guid>
+<description>Micron earnings preview.</description>
+<pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate></item>
+<item><title>SharonAI reports revenue beat - TradingView</title>
+<link>https://news.google.com/rss/x2</link><guid>g2</guid>
+<description>SharonAI quarterly results.</description>
+<pubDate>Sun, 13 Dec 2026 09:00:00 GMT</pubDate></item>
+</channel></rss>"""
+
+
+def test_google_news_source_filters_by_ticker_and_window(monkeypatch) -> None:
+    monkeypatch.setattr(events, "_http_get", lambda url, **kwargs: GOOGLE_NEWS_RSS)
+    made, status = events.collect_google_news(
+        "MU", since=SINCE, collected_at=NOW, proxy="http://127.0.0.1:7890",
+    )
+    assert status["rows"] == 2 and status["accepted"] == 1
+    assert made[0]["source"] == "google_news_rss"
+    assert "Micron" in made[0]["title"]
+    shaz, _ = events.collect_google_news(
+        "SHAZ", since=SINCE, collected_at=NOW, proxy="http://127.0.0.1:7890",
+    )
+    assert len(shaz) == 1 and "SharonAI" in shaz[0]["title"]
+
+
+def test_http_get_routes_through_the_configured_proxy(monkeypatch) -> None:
+    recorded = {}
+
+    class DummyResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b"proxied"
+
+    class DummyOpener:
+        def open(self, request, timeout=None):
+            return DummyResponse()
+
+    def fake_build_opener(handler=None):
+        recorded["handler"] = handler
+        return DummyOpener()
+
+    monkeypatch.setattr(events.urllib.request, "build_opener", fake_build_opener)
+    assert events._http_get(
+        "https://example.invalid", timeout=1.0, proxy="http://127.0.0.1:7890",
+    ) == b"proxied"
+    assert isinstance(recorded["handler"], events.urllib.request.ProxyHandler)
+
+
+def test_http_get_retries_rate_limited_responses(monkeypatch) -> None:
+    import urllib.error
+
+    attempts = []
+
+    class DummyResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b"second try"
+
+    def fake_urlopen(request, timeout=None):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise urllib.error.HTTPError(
+                request.full_url, 429, "Too Many Requests", None, None,
+            )
+        return DummyResponse()
+
+    monkeypatch.setattr(events.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(events.time, "sleep", lambda seconds: None)
+    assert events._http_get("https://example.invalid", timeout=1.0, retries=2) == b"second try"
+    assert len(attempts) == 2
+
+    def always_limited(request, timeout=None):
+        attempts.append(1)
+        raise urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", None, None)
+
+    monkeypatch.setattr(events.urllib.request, "urlopen", always_limited)
+    with pytest.raises(events.SourceError, match="HTTP 429"):
+        events._http_get("https://example.invalid", timeout=1.0, retries=1)
+
+
+def test_run_collection_passes_proxy_to_every_fetcher(tmp_path: Path) -> None:
+    seen: list[Any] = []
+
+    def fetcher(ticker, *args, **kwargs):
+        seen.append(kwargs.get("proxy"))
+        return [], {"source": "stub", "ok": True}
+
+    table = {name: fetcher for name in (
+        "sec_submissions", "yahoo_rss", "google_news_rss",
+        "coindesk_rss", "prnewswire_rss", "seekingalpha_rss",
+    )}
+    report = events.run_collection(
+        root=tmp_path, tickers=("MU",), since_days=7, fetchers=table,
+        collected_at=NOW, proxy="http://127.0.0.1:7890",
+    )
+    assert seen and all(item == "http://127.0.0.1:7890" for item in seen)
+    assert report["proxy"] == "http://127.0.0.1:7890"
+
+
 def test_failed_source_is_recorded_and_other_sources_survive(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(events, "_http_get", lambda url, **kwargs: YAHOO_RSS)
     fetchers = events.default_fetchers()
@@ -148,6 +259,33 @@ def test_cik_mismatch_fails_closed(monkeypatch) -> None:
     monkeypatch.setattr(events, "_http_get", lambda url, **kwargs: json.dumps(payload).encode())
     with pytest.raises(events.SourceError, match="CIK changed"):
         events.resolve_ciks()
+
+
+def test_crypto_tickers_skip_sec_and_use_news_only(tmp_path: Path) -> None:
+    calls: list[tuple[str, str | None]] = []
+
+    def make(source: str):
+        def fetch(ticker, *args, **kwargs):
+            calls.append((source, ticker))
+            return [], {"source": source, "ok": True}
+        return fetch
+
+    table = {
+        source: make(source) for source in (
+            "sec_submissions", "yahoo_rss", "google_news_rss",
+            "coindesk_rss", "prnewswire_rss", "seekingalpha_rss",
+        )
+    }
+    report = events.run_collection(
+        root=tmp_path, tickers=("BTC", "ETH"), since_days=7, fetchers=table,
+        collected_at=NOW,
+    )
+    assert ("sec_submissions", "BTC") not in calls
+    assert ("sec_submissions", "ETH") not in calls
+    assert ("yahoo_rss", "BTC") in calls
+    assert ("google_news_rss", "ETH") in calls
+    assert ("coindesk_rss", None) in calls
+    assert report["failed_sources"] == 0
 
 
 def test_category_priority_prefers_leading_evidence() -> None:

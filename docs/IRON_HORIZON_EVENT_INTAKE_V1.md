@@ -4,10 +4,10 @@ Status: **deployed on the Ningxia CPU node and running on a 6-hour timer.
 Research only: no order path, no promotion, no exchange credentials.**
 
 This is the first slice of Project Iron Horizon: the collection and filtering
-half of "Event Collection + Event Intelligence". It watches **MU, SHAZ, AMD**,
-normalises company events, classifies them against the LEADING / COINCIDENT /
-LAGGING chain, and writes an append-only store plus a daily digest. The causal
-mapping, prediction and review layers are **not** built here.
+half of "Event Collection + Event Intelligence". It watches **MU, SHAZ, AMD,
+BTC, ETH**, normalises company events, classifies them against the LEADING /
+COINCIDENT / LAGGING chain, and writes an append-only store plus a daily digest.
+The causal mapping, prediction and review layers are **not** built here.
 
 ## 1. What is deployed
 
@@ -25,32 +25,36 @@ Hardening on the unit: `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`,
 
 ## 2. Source reachability, measured from the node (2026-12-13)
 
-| Source | URL | Result |
-|---|---|---|
-| SEC ticker map | `www.sec.gov/files/company_tickers.json` | 200 |
-| SEC submissions | `data.sec.gov/submissions/CIK##########.json` | 200 |
-| Yahoo Finance RSS | `feeds.finance.yahoo.com/rss/2.0/headline?s=…` | 200 |
-| PR Newswire RSS | `www.prnewswire.com/rss/news-releases-list.rss` | 200 |
-| Seeking Alpha | `seekingalpha.com/market_currents.xml` | 200 |
-| Yahoo chart API | `query1.finance.yahoo.com/v8/...` | 403 |
-| Nasdaq quote API | `api.nasdaq.com/api/quote/...` | blocked |
-| Google News RSS | `news.google.com/rss/search` | blocked |
-| GlobeNewswire RSS | `globenewswire.com/RssFeed/...` | 403 |
-| BBC Business RSS | `feeds.bbci.co.uk/news/business/rss.xml` | blocked |
+| Source | URL | Direct from node | Through mihomo proxy |
+|---|---|---|---|
+| SEC ticker map | `www.sec.gov/files/company_tickers.json` | 200 | 200 |
+| SEC submissions | `data.sec.gov/submissions/CIK##########.json` | 200 | 200 |
+| Yahoo Finance RSS | `feeds.finance.yahoo.com/rss/2.0/headline?s=…` | 200 | 200 |
+| PR Newswire RSS | `www.prnewswire.com/rss/news-releases-list.rss` | 200 | 200 |
+| Seeking Alpha | `seekingalpha.com/market_currents.xml` | 200 | 200 |
+| Google News RSS | `news.google.com/rss/search` | blocked | 200 (BTC/ETH/company queries) |
+| CoinDesk RSS | `www.coindesk.com/arc/outboundfeeds/rss/` | — | 200 |
+| Yahoo chart API | `query1.finance.yahoo.com/v8/...` | 403 | 200 |
+| Nasdaq quote API | `api.nasdaq.com/api/quote/...` | blocked | blocked |
 
-A mihomo proxy listens on `127.0.0.1:7890` but the collector does not use it; the
-four working sources are direct.
+The mihomo proxy listens on `127.0.0.1:7890`; the collector is started with
+`IRON_HORIZON_PROXY=http://127.0.0.1:7890`. The main selector was pinned to
+`🇭🇰 直連｜香港-03` so the egress IP stays `42.200.172.254` (see section 8).
 
-## 3. The three instruments
+## 3. The five instruments
 
-| Ticker | Company | SEC CIK | Note |
+| Ticker | Company / asset | SEC CIK | Note |
 |---|---|---|---|
 | `MU` | Micron Technology | 723125 | memory / HBM core case |
 | `SHAZ` | SharonAI Holdings | 2068385 | AI infrastructure, listed 2026, thin news flow |
 | `AMD` | Advanced Micro Devices | 2488 | accelerator demand comparison |
+| `BTC` | Bitcoin | — | news only; no SEC filings |
+| `ETH` | Ethereum | — | news only; no SEC filings |
 
 CIKs are pinned in code and **re-verified against the SEC map on every run**; a
 change fails closed instead of silently collecting another company's filings.
+BTC and ETH have no SEC filer identity, so the SEC submission source is skipped
+for them and their events come from news feeds only.
 
 ## 4. Event record
 
@@ -115,24 +119,25 @@ fingerprint window; a six-hourly timer therefore cannot inflate the store.
 
 ## 7. Verified behaviour
 
-- **10 tests pass** locally and on the node (`tests/test_iron_horizon_events.py`):
+- **15 tests pass** locally and on the node (`tests/test_iron_horizon_events.py`):
   SEC item → category mapping, RSS ticker filtering, topic classification,
   category priority (leading outranks coincident; 9.01 does not dilute 2.02),
   append-only store with dedupe, failed source recorded while others survive,
   unknown ticker / bad window / CIK mismatch fail closed, digest threshold and
-  duplicate-title collapse.
-- **First live run (30-day window):** 30 events, 0 source failures, 30 raw
-  payloads written.
-- **Second run (same window):** 68 collected, 17 new, 51 duplicates — dedupe and
-  append-only behaviour confirmed on the live store.
-- **Third and fourth runs:** 68 collected, 0 new, 68 duplicates — idempotent.
-- **Digest:** 12 events each for MU, SHAZ and AMD above the 0.50 threshold; the
-  classifications include the intended evidence chain, e.g.
-  `Micron Just Unleashed Up to $35 Billion in Share Buybacks` → CAPITAL_RETURN,
-  `US Closes 3 China AI Chip Loopholes` → POLICY, `SharonAI 8-K (1.01, 9.01)` →
-  LEADING, `SharonAI Q3 2026 Earnings Call Transcript` → LAGGING.
+  duplicate-title collapse, Google News ticker/window filtering, proxy routing,
+  per-fetcher proxy propagation, HTTP 429 retry, and BTC/ETH skipping SEC.
+- **Live runs:** first 30-day run collected 30 events with 0 failures; the
+  30-day rerun wrote 17 new and 51 duplicates; later runs are idempotent.
+- **Digest:** 12 events each for MU, SHAZ, AMD, BTC and ETH above the 0.50
+  threshold (the last service run collected 372 events, wrote 148 new, 224
+  duplicates, 0 failed sources).
+- **Sources in the store:** `google_news_rss` and `yahoo_rss` dominate, with
+  `sec_submissions` for the three filers and `coindesk_rss` for crypto.
 - **Timer:** installed, enabled, active; `systemctl list-timers` reports the next
   activation 6 h after the last one.
+- **Proxy:** the collector runs with `IRON_HORIZON_PROXY=http://127.0.0.1:7890`;
+  the main selector was pinned to `🇭🇰 直連｜香港-03` (egress `42.200.172.254`) so
+  the Binance API key allowlist and the other sources keep working.
 - Artifacts copied back: `outputs/iron-horizon/v1/digest-20261213.{md,json}` and
   `run-20261213.json`.
 
@@ -143,8 +148,13 @@ fingerprint window; a six-hourly timer therefore cannot inflate the store.
 - **News mix.** Yahoo headlines are mostly retail/analyst commentary. They are
   useful as a market-expectation layer, not as primary evidence; primary filings
   come from EDGAR.
-- **Coverage.** PR Newswire and Seeking Alpha rarely mention these three names, so
-  they are near-idle today and add breadth rather than volume.
+- **Coverage.** PR Newswire and Seeking Alpha rarely mention these names, so they
+  are near-idle today and add breadth rather than volume. Google News and CoinDesk
+  carry the crypto flow; CoinDesk is fetched once per run for all tickers.
+- **Proxy dependency.** Google News and CoinDesk are reached through mihomo; if
+  the proxy is down those sources fail closed and are recorded in the run report.
+- **Crypto has no SEC leg.** BTC/ETH events are news only; there is no filings
+  stream for them.
 - **No SEC full-text search.** `efts.sec.gov` is reachable, but filtering it by
   CIK returned zero hits in the probe, so the module does not use it; keyword
   evidence inside 8-K exhibits is not yet extracted.

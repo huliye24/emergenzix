@@ -8,8 +8,13 @@ Sources are public and each one keeps its raw payload:
 
 * SEC EDGAR submissions — every filing a company made (form, item codes, date);
 * Yahoo Finance headline RSS — market headlines per ticker;
+* Google News RSS — per-company search, reached through the local proxy;
 * PR Newswire releases RSS — filtered to the three companies;
 * Seeking Alpha market currents RSS — filtered to the three companies.
+
+When ``proxy`` (or ``IRON_HORIZON_PROXY``) is set, every request is routed
+through it. The node's mihomo listens on 127.0.0.1:7890; without it Google News
+is unreachable from that network.
 
 Nothing here places orders, promotes a strategy or calls an exchange. The store
 is research evidence: raw payload hash, source, source id, publish time, collect
@@ -22,10 +27,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime, timedelta
@@ -34,10 +41,10 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 USER_AGENT = "IronHorizon-Research/0.1 (research@example.invalid)"
-TICKERS = ("MU", "SHAZ", "AMD")
+TICKERS = ("MU", "SHAZ", "AMD", "BTC", "ETH")
 # Bump when the taxonomy or scoring changes, so stored events can be told apart
 # from a later re-classification of the same raw payload.
-CLASSIFIER_VERSION = "iron-horizon-events-v1.2"
+CLASSIFIER_VERSION = "iron-horizon-events-v1.3"
 
 # Pinned so a provider outage cannot silently change the watch list. The CIK is
 # re-verified against company_tickers.json on every run.
@@ -56,6 +63,18 @@ COMPANIES: dict[str, dict[str, Any]] = {
         "name": "Advanced Micro Devices",
         "cik": 2488,
         "aliases": ("advanced micro devices", r"\bamd\b"),
+    },
+    "BTC": {
+        "name": "Bitcoin",
+        "cik": None,
+        "aliases": ("bitcoin", r"\bbtc\b"),
+        "yahoo_symbol": "BTC-USD",
+    },
+    "ETH": {
+        "name": "Ethereum",
+        "cik": None,
+        "aliases": ("ethereum", r"\beth\b"),
+        "yahoo_symbol": "ETH-USD",
     },
 }
 
@@ -116,6 +135,8 @@ TOPIC_RULES: tuple[tuple[str, str, str, float], ...] = (
 SOURCE_WEIGHT = {
     "sec_submissions": 0.55,
     "yahoo_rss": 0.40,
+    "google_news_rss": 0.38,
+    "coindesk_rss": 0.40,
     "prnewswire_rss": 0.45,
     "seekingalpha_rss": 0.32,
 }
@@ -146,10 +167,10 @@ class SourceError(RuntimeError):
     """A provider failed; the run records it and keeps other sources."""
 
 
-def resolve_ciks(timeout: float = 30.0) -> dict[str, int]:
+def resolve_ciks(timeout: float = 30.0, proxy: str | None = None) -> dict[str, int]:
     """Verify the pinned CIKs against the SEC ticker map."""
     raw = _http_get(
-        "https://www.sec.gov/files/company_tickers.json", timeout=timeout,
+        "https://www.sec.gov/files/company_tickers.json", timeout=timeout, proxy=proxy,
     )
     try:
         table = json.loads(raw)
@@ -162,6 +183,9 @@ def resolve_ciks(timeout: float = 30.0) -> dict[str, int]:
     }
     resolved: dict[str, int] = {}
     for ticker, meta in COMPANIES.items():
+        if meta.get("cik") is None:
+            # BTC / ETH have no SEC filer identity; their events come from news feeds.
+            continue
         cik = by_ticker.get(ticker)
         if cik is None:
             raise SourceError(f"{ticker} is not in the SEC ticker map")
@@ -173,13 +197,38 @@ def resolve_ciks(timeout: float = 30.0) -> dict[str, int]:
     return resolved
 
 
-def _http_get(url: str, *, timeout: float = 30.0) -> bytes:
+def _http_get(
+    url: str, *, timeout: float = 30.0, proxy: str | None = None,
+    retries: int = 2,
+) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.read()
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as error:
-        raise SourceError(f"request failed ({type(error).__name__})") from error
+    if proxy:
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+        )
+    else:
+        opener = None
+    attempt = 0
+    while True:
+        try:
+            if opener is not None:
+                with opener.open(request, timeout=timeout) as response:
+                    return response.read()
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            retryable = error.code in (429, 500, 502, 503, 504)
+            if not retryable or attempt >= retries:
+                raise SourceError(
+                    f"request failed (HTTP {error.code})"
+                ) from error
+        except (urllib.error.URLError, TimeoutError) as error:
+            if attempt >= retries:
+                raise SourceError(
+                    f"request failed ({type(error).__name__})"
+                ) from error
+        attempt += 1
+        time.sleep(1.5 * attempt)
 
 
 def _sha256(text: str) -> str:
@@ -311,12 +360,12 @@ def _event(
 
 def collect_sec_filings(
     ticker: str, cik: int, *, since: date, timeout: float = 30.0,
-    collected_at: datetime | None = None,
+    collected_at: datetime | None = None, proxy: str | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Every filing the company made since ``since``."""
     now = collected_at or datetime.now(UTC)
     url = f"https://data.sec.gov/submissions/CIK{cik:010d}.json"
-    raw = _http_get(url, timeout=timeout)
+    raw = _http_get(url, timeout=timeout, proxy=proxy)
     try:
         payload = json.loads(raw)
         recent = payload["filings"]["recent"]
@@ -376,11 +425,11 @@ def collect_sec_filings(
 def collect_rss(
     source: str, url: str, *, since: date, tickers: Sequence[str] = TICKERS,
     timeout: float = 30.0, collected_at: datetime | None = None,
-    require_ticker_match: bool = True,
+    require_ticker_match: bool = True, proxy: str | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Fetch one RSS feed and keep only items that mention a watched ticker."""
     now = collected_at or datetime.now(UTC)
-    raw = _http_get(url, timeout=timeout)
+    raw = _http_get(url, timeout=timeout, proxy=proxy)
     items = _rss_items(raw)
     events: list[dict[str, Any]] = []
     for item in items:
@@ -407,12 +456,59 @@ def collect_rss(
     return events, status
 
 
+def collect_google_news(
+    ticker: str, *, since: date, timeout: float = 30.0,
+    collected_at: datetime | None = None, proxy: str | None = None,
+    limit: int = 60,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Per-company Google News RSS search, routed through the proxy."""
+    now = collected_at or datetime.now(UTC)
+    query = urllib.parse.quote_plus(f'"{COMPANIES[ticker]["name"]}"')
+    url = (
+        "https://news.google.com/rss/search?q="
+        f"{query}&hl=en-US&gl=US&ceid=US:en"
+    )
+    raw = _http_get(url, timeout=timeout, proxy=proxy)
+    items = _rss_items(raw)[:limit]
+    events: list[dict[str, Any]] = []
+    for item in items:
+        published = _parse_published(item["published"])
+        if published is not None and published.date() < since:
+            continue
+        title = item["title"]
+        if ticker not in _match_tickers(title):
+            continue
+        events.append(_event(
+            source="google_news_rss",
+            source_id=item["guid"] or item["link"] or item["title"],
+            ticker=ticker, title=title, summary=item["description"],
+            url=item["link"], published_at=published, event_type="NEWS",
+            form=None, items=(),
+            payload={"title": title, "link": item["link"], "guid": item["guid"],
+                     "published": item["published"]},
+            collected_at=now,
+        ))
+    status = {"source": "google_news_rss", "ticker": ticker, "ok": True, "url": url,
+              "bytes": len(raw), "rows": len(items), "accepted": len(events)}
+    return events, status
+
+
 def default_fetchers() -> dict[str, Callable[..., tuple[list[dict[str, Any]], dict[str, Any]]]]:
     return {
         "sec_submissions": collect_sec_filings,
         "yahoo_rss": lambda ticker, **kwargs: collect_rss(
             "yahoo_rss",
-            f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={ticker}&region=US&lang=en-US",
+            "https://feeds.finance.yahoo.com/rss/2.0/headline?s="
+            f"{COMPANIES[ticker].get('yahoo_symbol', ticker)}&region=US&lang=en-US",
+            **kwargs,
+        ),
+        "google_news_rss": lambda ticker, **kwargs: collect_google_news(
+            ticker, since=kwargs["since"], timeout=kwargs["timeout"],
+            collected_at=kwargs["collected_at"], proxy=kwargs.get("proxy"),
+        ),
+        "coindesk_rss": lambda ticker, **kwargs: collect_rss(
+            "coindesk_rss",
+            "https://www.coindesk.com/arc/outboundfeeds/rss/",
             **kwargs,
         ),
         "prnewswire_rss": lambda ticker, **kwargs: collect_rss(
@@ -426,6 +522,10 @@ def default_fetchers() -> dict[str, Callable[..., tuple[list[dict[str, Any]], di
             **kwargs,
         ),
     }
+
+# Ticker-specific sources need the ticker; the rest are global feeds fetched once.
+TICKER_SOURCES = ("sec_submissions", "yahoo_rss", "google_news_rss")
+GLOBAL_SOURCES = ("coindesk_rss", "prnewswire_rss", "seekingalpha_rss")
 
 
 class EventStore:
@@ -574,7 +674,7 @@ def run_collection(
     *,
     root: Path, tickers: Sequence[str] = TICKERS, since_days: int = 7,
     min_relevance: float = 0.5, per_ticker: int = 12, timeout: float = 30.0,
-    dry_run: bool = False,
+    dry_run: bool = False, proxy: str | None = None,
     fetchers: Mapping[str, Callable[..., tuple[list[dict[str, Any]], dict[str, Any]]]] | None = None,
     collected_at: datetime | None = None,
 ) -> dict[str, Any]:
@@ -587,24 +687,29 @@ def run_collection(
     since = (now - timedelta(days=since_days)).date()
     table = fetchers or default_fetchers()
     ciks = (
-        resolve_ciks(timeout=timeout) if fetchers is None
-        else {ticker: int(COMPANIES[ticker]["cik"]) for ticker in tickers}
+        resolve_ciks(timeout=timeout, proxy=proxy) if fetchers is None
+        else {
+            ticker: int(meta["cik"]) for ticker, meta in COMPANIES.items()
+            if meta.get("cik") is not None
+        }
     )
     collected: list[dict[str, Any]] = []
     statuses: list[dict[str, Any]] = []
     for ticker in tickers:
-        for name in ("sec_submissions", "yahoo_rss", "prnewswire_rss", "seekingalpha_rss"):
+        for name in TICKER_SOURCES:
+            if name == "sec_submissions" and ticker not in ciks:
+                continue
             fetcher = table[name]
             try:
                 if name == "sec_submissions":
                     events, status = fetcher(
                         ticker, ciks[ticker], since=since, timeout=timeout,
-                        collected_at=now,
+                        collected_at=now, proxy=proxy,
                     )
                 else:
                     events, status = fetcher(
                         ticker, since=since, tickers=(ticker,), timeout=timeout,
-                        collected_at=now,
+                        collected_at=now, proxy=proxy,
                     )
             except SourceError as error:
                 statuses.append({"source": name, "ticker": ticker, "ok": False,
@@ -615,6 +720,21 @@ def run_collection(
             collected.extend(events)
             statuses.append(status)
             time.sleep(0.2)
+    for name in GLOBAL_SOURCES:
+        fetcher = table[name]
+        try:
+            events, status = fetcher(
+                None, since=since, tickers=tuple(tickers), timeout=timeout,
+                collected_at=now, proxy=proxy,
+            )
+        except SourceError as error:
+            statuses.append({"source": name, "ticker": None, "ok": False,
+                             "error": str(error)})
+            continue
+        status = dict(status)
+        collected.extend(events)
+        statuses.append(status)
+        time.sleep(0.2)
     store = EventStore(root)
     if dry_run:
         summary = {"written": 0, "duplicates": 0, "raw_written": 0}
@@ -644,6 +764,7 @@ def run_collection(
         "sources": statuses,
         "failed_sources": len(failed),
         "digest_counts": digest["counts"],
+        "proxy": proxy,
         "research_only": True,
         "order_permission": False,
     }
@@ -662,6 +783,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--min-relevance", type=float, default=0.5)
     parser.add_argument("--per-ticker", type=int, default=12)
     parser.add_argument("--timeout", type=float, default=30.0)
+    parser.add_argument(
+        "--proxy", default=os.environ.get("IRON_HORIZON_PROXY") or None,
+        help="HTTP/HTTPS proxy, e.g. http://127.0.0.1:7890 (mihomo)",
+    )
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args(argv)
 
@@ -673,7 +798,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = run_collection(
             root=args.root, tickers=tickers, since_days=args.since_days,
             min_relevance=args.min_relevance, per_ticker=args.per_ticker,
-            timeout=args.timeout, dry_run=args.dry_run,
+            timeout=args.timeout, dry_run=args.dry_run, proxy=args.proxy,
         )
     except (ValueError, SourceError) as error:
         print(f"event collection failed: {error}", file=sys.stderr)
