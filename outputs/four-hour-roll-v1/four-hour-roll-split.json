@@ -1,0 +1,198 @@
+{
+ "split": "2024-01-01",
+ "periods": {
+  "BTCUSDT": {
+   "2021-2023": {
+    "static_stop": {
+     "return": 7.856,
+     "max_dd": 17.7912,
+     "sharpe": 0.2732,
+     "campaigns": 27,
+     "tranches": 27
+    },
+    "trail_stop": {
+     "return": -6.1958,
+     "max_dd": 18.467,
+     "sharpe": -0.1947,
+     "campaigns": 260,
+     "tranches": 260
+    },
+    "trail_roll": {
+     "return": -7.4919,
+     "max_dd": 23.7457,
+     "sharpe": -0.046,
+     "campaigns": 257,
+     "tranches": 362
+    },
+    "trail_roll_wide": {
+     "return": 89.6312,
+     "max_dd": 25.3686,
+     "sharpe": 0.899,
+     "campaigns": 197,
+     "tranches": 316
+    },
+    "trail_roll_wide_cd12": {
+     "return": 83.2256,
+     "max_dd": 19.4643,
+     "sharpe": 0.9555,
+     "campaigns": 146,
+     "tranches": 231
+    },
+    "trail_roll_wide_10x": {
+     "return": 144.9854,
+     "max_dd": 25.3686,
+     "sharpe": 0.9482,
+     "campaigns": 197,
+     "tranches": 317
+    },
+    "buy_hold": {
+     "return": 46.1715
+    }
+   },
+   "2024-2026": {
+    "static_stop": {
+     "return": -16.6805,
+     "max_dd": 39.6405,
+     "sharpe": -0.3997,
+     "campaigns": 52,
+     "tranches": 52
+    },
+    "trail_stop": {
+     "return": 0.291,
+     "max_dd": 19.5535,
+     "sharpe": 0.0612,
+     "campaigns": 275,
+     "tranches": 275
+    },
+    "trail_roll": {
+     "return": 19.0005,
+     "max_dd": 31.1332,
+     "sharpe": 0.4084,
+     "campaigns": 270,
+     "tranches": 386
+    },
+    "trail_roll_wide": {
+     "return": 47.0297,
+     "max_dd": 28.8493,
+     "sharpe": 0.6144,
+     "campaigns": 215,
+     "tranches": 351
+    },
+    "trail_roll_wide_cd12": {
+     "return": 44.3136,
+     "max_dd": 26.3449,
+     "sharpe": 0.6711,
+     "campaigns": 164,
+     "tranches": 272
+    },
+    "trail_roll_wide_10x": {
+     "return": 37.2626,
+     "max_dd": 28.8493,
+     "sharpe": 0.516,
+     "campaigns": 215,
+     "tranches": 351
+    },
+    "buy_hold": {
+     "return": 6.3929
+    }
+   }
+  },
+  "ETHUSDT": {
+   "2021-2023": {
+    "static_stop": {
+     "return": -8.1147,
+     "max_dd": 17.5027,
+     "sharpe": -0.2045,
+     "campaigns": 27,
+     "tranches": 27
+    },
+    "trail_stop": {
+     "return": -9.9268,
+     "max_dd": 18.3115,
+     "sharpe": -0.3489,
+     "campaigns": 264,
+     "tranches": 264
+    },
+    "trail_roll": {
+     "return": -15.3432,
+     "max_dd": 34.9166,
+     "sharpe": -0.225,
+     "campaigns": 259,
+     "tranches": 375
+    },
+    "trail_roll_wide": {
+     "return": -20.2882,
+     "max_dd": 31.9004,
+     "sharpe": -0.2262,
+     "campaigns": 214,
+     "tranches": 328
+    },
+    "trail_roll_wide_cd12": {
+     "return": -21.6861,
+     "max_dd": 35.3735,
+     "sharpe": -0.3181,
+     "campaigns": 163,
+     "tranches": 244
+    },
+    "trail_roll_wide_10x": {
+     "return": -20.7311,
+     "max_dd": 31.9004,
+     "sharpe": -0.2323,
+     "campaigns": 214,
+     "tranches": 328
+    },
+    "buy_hold": {
+     "return": 209.809
+    }
+   },
+   "2024-2026": {
+    "static_stop": {
+     "return": 7.9387,
+     "max_dd": 29.0482,
+     "sharpe": 0.2589,
+     "campaigns": 39,
+     "tranches": 39
+    },
+    "trail_stop": {
+     "return": 1.1125,
+     "max_dd": 21.0498,
+     "sharpe": 0.0873,
+     "campaigns": 270,
+     "tranches": 270
+    },
+    "trail_roll": {
+     "return": -6.5357,
+     "max_dd": 25.9002,
+     "sharpe": -0.0536,
+     "campaigns": 266,
+     "tranches": 377
+    },
+    "trail_roll_wide": {
+     "return": 55.415,
+     "max_dd": 27.2837,
+     "sharpe": 0.6324,
+     "campaigns": 221,
+     "tranches": 347
+    },
+    "trail_roll_wide_cd12": {
+     "return": 46.2058,
+     "max_dd": 28.4874,
+     "sharpe": 0.5888,
+     "campaigns": 165,
+     "tranches": 264
+    },
+    "trail_roll_wide_10x": {
+     "return": 54.0752,
+     "max_dd": 35.8825,
+     "sharpe": 0.576,
+     "campaigns": 221,
+     "tranches": 347
+    },
+    "buy_hold": {
+     "return": -38.7685
+    }
+   }
+  }
+ },
+ "research_only": true
+}
