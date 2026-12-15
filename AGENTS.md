@@ -47,12 +47,11 @@ Never claim a test passed unless it was actually run and its result was observed
 
 ## 5. Trading safety rules
 
-- Default to **DEMO/PAPER** behavior.
-- TESTNET access must be explicitly configured and clearly separated from LIVE credentials.
-- **LIVE order placement must remain disabled** until a separate, documented approval and acceptance process authorizes it.
+- Default to **DEMO/PAPER** behavior; **LIVE order placement is enabled** when the account owner explicitly authorizes it (a direct instruction from the owner in the session counts as authorization).
+- Every LIVE order must still pass server-side risk checks before submission: notional and leverage caps, available margin, duplicate/idempotency checks, reconciliation of the resulting position, and append-only audit logging.
 - No withdrawal capability is permitted for exchange API credentials.
 - Never bypass validation, risk limits, permission checks, idempotency, reconciliation, or audit logging for convenience.
-- AI output, a backtest, or a strategy score must never directly grant permission to place a real-money order.
+- AI output, a backtest, or a strategy score never authorizes an order by itself; a LIVE order requires the account owner's explicit instruction.
 - Unknown execution mode, stale market data, inconsistent balances, uncertain order state, or failed risk checks must block execution (fail closed).
 
 ## 6. Secrets and data
