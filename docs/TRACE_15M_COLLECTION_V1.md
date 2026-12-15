@@ -79,16 +79,28 @@ must come from the node's own collectors.
 - S3 bucket `emergenzix-research-382309211832-cn-northwest-1-an` exists with
   `market-data/v3/{bronze,silver,gold,manifests,catalogs}`, `experiments/`,
   `runs/`. `market-data/v3` currently holds `provider=yahoo_chart` and
-  `provider=dukascopy_bid` candles only — **no derivative/trace objects were
-  found in the bucket**. The new trace store is local; an S3 sync prefix is not
-  configured yet.
+  `provider=dukascopy_bid` candles only — no derivative/trace objects existed
+  there before this work.
 
-## 6. Next
+## 6. S3 sync (added 2026-12-15)
+
+The trace store is synced to the research bucket under its own prefix:
+
+```text
+s3://emergenzix-research-382309211832-cn-northwest-1-an/trace-15m/
+```
+
+- `ops/sync_trace_to_s3.sh` runs `aws s3 sync` with `--only-show-errors`.
+- `ops/systemd/iron-horizon-trace-s3.service` + `.timer`: oneshot every 15
+  minutes at `*:5/15` (5 minutes after each collection tick), `Persistent=true`.
+- One-off run verified: 9 objects (`BTCUSDT/bars-2026-11.jsonl`,
+  `BTCUSDT/bars-2026-12.jsonl`, `ETHUSDT/...`, `state/seen-*.json`,
+  `state/run-*.json`), service `Result=success`, `ExecMainStatus=0`.
+
+## 7. Next
 
 1. Use the 29-day history that now exists to run a first trace/web backtest on
    BTC/ETH (small sample, in-sample: treat as mechanism check, not evidence of
    edge).
-2. Add an S3 sync (e.g. `trace-15m/...` under the research bucket) if the data
-   should live off the node.
-3. Port the web state machine (`UP_ATTACK → BREAKOUT → ACCEPTED_SUPPORT`) onto
+2. Port the web state machine (`UP_ATTACK → BREAKOUT → ACCEPTED_SUPPORT`) onto
    these bars and gate D+ adds / stops with it.

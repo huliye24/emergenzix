@@ -1,0 +1,18 @@
+[Unit]
+Description=Sync Iron Horizon 15m trace store to S3
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+Environment=HOME=/tmp
+ExecStart=/home/ubuntu/iron-horizon/scripts/sync_trace_to_s3.sh
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/iron-horizon/data
+TimeoutStartSec=300

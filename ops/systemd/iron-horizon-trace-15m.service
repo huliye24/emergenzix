@@ -1,0 +1,20 @@
+[Unit]
+Description=Iron Horizon 15m market-trace collection (BTC, ETH)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/iron-horizon
+Environment=PYTHONPATH=/home/ubuntu/iron-horizon/backend
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ubuntu/iron-horizon/.venv/bin/python -m emergenzix_api.trace_15m_collector --root /home/ubuntu/iron-horizon/data/trace-15m --hours 24 --proxy http://127.0.0.1:7890
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/iron-horizon/data
+TimeoutStartSec=600

@@ -1,0 +1,10 @@
+[Unit]
+Description=Sync Iron Horizon 15m trace store to S3 every 15 minutes
+
+[Timer]
+OnCalendar=*:5/15
+RandomizedDelaySec=30
+Persistent=true
+
+[Install]
+WantedBy=timers.target
