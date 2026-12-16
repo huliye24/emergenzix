@@ -179,6 +179,12 @@ def plan_brain_actions(
             }
     # reduce / close (risk-reducing, live with guards)
     auto_reduce_names: set[str] = set()
+    strong_reversal = bool(
+        evidence.get("evidence_against") and evidence.get("price_reclaimed") and (
+            evidence.get("flow_against") or evidence.get("momentum_against")
+            or evidence.get("monitor_stance") == "reduce_or_exit"
+        )
+    )
     for action in brain_actions:
         name = str(action.get("action"))
         if name not in ("reduce", "close") or not trace_covered:
@@ -193,27 +199,38 @@ def plan_brain_actions(
                 f"{name}_blocked: direction guard sees no evidence against the position"
             )
             continue
-        today = now.strftime("%Y-%m-%d")
-        count = int(state.get("reduce_count_today", 0)) if state.get("reduce_date") == today else 0
-        if count >= max_reduces_per_day:
-            planned["blocked"].append(f"{name}_blocked: daily reduce cap reached")
-            continue
-        last_raw = state.get("last_reduce_at")
-        if last_raw:
-            try:
-                if now - datetime.fromisoformat(last_raw) < timedelta(minutes=reduce_cooldown_minutes):
-                    planned["blocked"].append(f"{name}_blocked: reduce cooldown")
-                    continue
-            except ValueError:
-                pass
-        fraction = 1.0
-        if name == "reduce":
+        escalating = name == "reduce" and strong_reversal
+        effective_action = "close" if escalating else name
+        if effective_action == "reduce":
+            today = now.strftime("%Y-%m-%d")
+            count = int(state.get("reduce_count_today", 0)) if state.get("reduce_date") == today else 0
+            if count >= max_reduces_per_day:
+                planned["blocked"].append(f"{name}_blocked: daily reduce cap reached")
+                continue
+            last_raw = state.get("last_reduce_at")
+            if last_raw:
+                try:
+                    if now - datetime.fromisoformat(last_raw) < timedelta(
+                        minutes=reduce_cooldown_minutes
+                    ):
+                        planned["blocked"].append(f"{name}_blocked: reduce cooldown")
+                        continue
+                except ValueError:
+                    pass
             try:
                 fraction = float(action.get("fraction") or 0.5)
             except (TypeError, ValueError):
                 fraction = 0.5
             fraction = max(0.1, min(1.0, fraction))
-        planned["reduce_close"].append({"action": name, "fraction": fraction})
+            entry = {"action": "reduce", "fraction": fraction}
+        else:
+            # Full close (explicit close, or strong-reversal escalation): one shot,
+            # bypasses the reduce cooldown and daily cap.
+            fraction = 1.0
+            entry = {"action": "close", "fraction": 1.0}
+            if escalating:
+                entry["escalated"] = True
+        planned["reduce_close"].append(entry)
         auto_reduce_names.add(name)
     # everything else needs the manager
     for action in brain_actions:

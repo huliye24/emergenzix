@@ -135,6 +135,30 @@ def test_close_uses_full_fraction_and_reduce_respects_caps() -> None:
     assert any("daily reduce cap" in reason for reason in capped["blocked"])
 
 
+def test_strong_reversal_escalates_reduce_to_full_close_and_bypasses_caps() -> None:
+    escalated = _plan(
+        brain_entry=_brain_reduce(),
+        analysis=_analysis(price=46000.0),
+        monitor_position=_monitor_position(stance="reduce_or_exit"),
+        state={"last_reduce_at": NOW.replace(minute=40).isoformat(),
+               "reduce_date": NOW.strftime("%Y-%m-%d"), "reduce_count_today": 4},
+    )
+    assert escalated["reduce_close"] == [
+        {"action": "close", "fraction": 1.0, "escalated": True}
+    ]
+    assert escalated["needs_manager"] == []
+
+
+def test_explicit_close_bypasses_cooldown_and_daily_cap() -> None:
+    close_plan = _plan(
+        brain_entry=_brain_reduce(action="close", fraction=0.5),
+        analysis=_analysis(price=46000.0),
+        state={"last_reduce_at": NOW.replace(minute=40).isoformat(),
+               "reduce_date": NOW.strftime("%Y-%m-%d"), "reduce_count_today": 4},
+    )
+    assert close_plan["reduce_close"] == [{"action": "close", "fraction": 1.0}]
+
+
 class FakeTradeAdapter:
     def __init__(self, amt=-0.002):
         self.amt = amt

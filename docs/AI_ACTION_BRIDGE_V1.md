@@ -13,7 +13,8 @@ reach the guarded executor, then (2) enforce a direction-consistency guard.
       move_stop  -> ai_monitor_executor planner/executor (ratchet, min move,
                     min gap, cooldown 20m, 8/day, single protective stop)
       cancel_add -> cancel non-reduceOnly add orders, guarded
-      reduce/close/open -> needs_manager (NOT executed)
+      reduce / close -> guarded live execution (strong reversal escalates to close)
+      open -> needs_manager (NOT executed)
   telegram_notify --mode brain
 ```
 
@@ -37,7 +38,16 @@ guard:
 * `reduce` uses the brain's fraction (default 0.5, clamped 0.1..1.0) and
   `close` uses 1.0; executed as a MARKET reduceOnly order (`/fapi/v1/order`),
   never touching the protective stop;
-* 30-minute cooldown and max 4 reduce/close actions per day per symbol;
+* 30-minute cooldown and max 4 reduce actions per day per symbol apply to
+  `reduce` slices only;
+* **strong-reversal escalation (owner approved 2026-12-16):** if the brain asks
+  for `reduce` but the direction guard sees a strong reversal — price reclaimed
+  the web node against the position **and** (24h flow or momentum against, or
+  monitor stance `reduce_or_exit`) — the action is executed as a full `close`
+  (fraction 1.0) in one shot, bypassing the cooldown and daily cap;
+* an explicit brain `close` is executed at fraction 1.0 and also bypasses the
+  reduce cooldown/daily cap; ordinary `reduce` stays at the brain fraction
+  (default 0.5, clamped 0.1..1.0);
 * position reconciled after the fill, append-only audit, Telegram
   "GPU 大脑自动动作" message;
 * `open` (new risk) is still never automatic: written to `needs_manager`, and
@@ -47,9 +57,9 @@ guard:
 
 - `open` -> written to `needs_manager` in `data/ai-monitor/latest/brain-action.json`
   and surfaced in the Telegram digest as "需经理决定".
-- All brain actions on non-trace symbols (AMD etc.) -> advisory only
-  (`non_trace_symbol_advisory_only`); AMD add orders 404.46 / 395.72 are never
-  auto-cancelled because there is no flow data to verify.
+- Brain actions on non-trace symbols are advisory only
+  (`non_trace_symbol_advisory_only`); BTC/ETH/AMD are trace-covered now (AMD
+  via perp-only trace since 2026-12-16).
 
 ## Direction guard (item 2)
 
@@ -90,11 +100,14 @@ so the model is less likely to make the side mistake in the first place.
 
 ## Tests
 
-`backend/tests/test_ai_action_bridge.py` — 8 tests: cancel_add blocked when flow
+`backend/tests/test_ai_action_bridge.py` — 13 tests: cancel_add blocked when flow
 still supports the short, allowed on web reclaim, allowed when flow+momentum
 flip, requires reduce/exit stance, move_stop through the guarded planner,
 reduce/close/open + AMD advisory only, cancel execution removes only add orders
-and reconciles, dry-run summary. 14 related tests pass locally and on the node.
+and reconciles, dry-run summary, reduce gating, explicit close full fraction,
+strong-reversal escalation to one-shot close bypassing caps, explicit close
+bypassing cooldown/cap, reduce/close execution with reconcile. Related
+bridge + watch officer tests: 19 pass locally and on the node.
 
 ## Limits
 
@@ -104,4 +117,11 @@ and reconciles, dry-run summary. 14 related tests pass locally and on the node.
   GPU box for later comparison.
 - `cancel_add` evidence uses the current 24h flow/momentum, monitor stance and
   web node; it is a first-pass rule, not tuned.
-- No automatic `reduce/close/open` by design; those remain owner decisions.
+- `open` is never automatic; reduce/close are automatic only behind the
+  direction guard, and a close needs explicit brain action or strong-reversal
+  evidence.
+- 2026-12-16 live episode: the model canceled all add orders at 10:42 UTC+8 and
+  reduced BTC once (+0.1125 realized, net +0.0901) and AMD four times at 50%
+  slices (-1.8896 realized, net -1.9674 with fees; combined model net -1.8773).
+  The 50%+30m rule left the remainder exposed while price rose, which is what
+  the strong-reversal escalation above fixes.
