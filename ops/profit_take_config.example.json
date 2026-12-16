@@ -1,0 +1,8 @@
+{
+ "enabled": true,
+ "symbols": ["BTCUSDT", "ETHUSDT", "AMDUSDT"],
+ "min_profit_pct": 1.0,
+ "pullback_pct": 0.4,
+ "progress_step_pct": 0.5,
+ "reduce_fraction": 0.25
+}
