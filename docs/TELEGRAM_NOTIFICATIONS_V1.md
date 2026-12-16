@@ -26,9 +26,11 @@ How to create the bot:
 ## Format (v1.1)
 
 Messages are sent with Telegram HTML formatting (`parse_mode=HTML`) and are
-split so every symbol is its own message: a short account header, one block per
-symbol (`BTCUSDT`, `AMDUSDT`, then watch-only `ETHUSDT`), and a final risk /
-handoff footer. Executor alerts are also split (header + one message per moved
+split so every symbol is its own message (`BTCUSDT`, `AMDUSDT`,
+then watch-only `ETHUSDT`) plus a final disclaimer/handoff footer. Per the
+owner's request the daily digest contains **no account overview** (wallet,
+available margin, gross leverage are omitted; it is market/strategy
+information only). Executor alerts are also split (header + one message per moved
 stop) and brain alerts are split (regime header, one per symbol, notes/risks
 footer). Dynamic text is HTML-escaped.
 

@@ -98,9 +98,10 @@ def test_daily_digest_contains_positions_brain_notes_and_pending() -> None:
         {"date": "2026-12-16", "text": "看空"}, NOW,
     )
     joined = "\n".join(digest)
-    assert len(digest) >= 3  # header + per-symbol messages + footer
+    assert len(digest) >= 2  # per-symbol messages + footer; no account overview
     assert any("<b>BTCUSDT</b>" in message for message in digest)
-    assert "Iron Horizon 每日交接" in joined
+    assert "风控与交接" in joined
+    assert "钱包" not in joined and "毛杠杆" not in joined and "gross_leverage" not in joined
     assert "flow24 -0.27" in joined
     assert "GPU：" in joined and "需经理决定" in joined
     assert "2026-12-16" in joined and "46,255.00" in joined

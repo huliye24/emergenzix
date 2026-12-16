@@ -215,15 +215,9 @@ def _position_actions_triggers(position: Mapping[str, Any]) -> list[float]:
 def compose_daily_digest(monitor: Mapping[str, Any], brain_report: Mapping[str, Any] | None,
                          action: Mapping[str, Any] | None, state: Mapping[str, Any] | None,
                          notes: Mapping[str, Any] | None, now: datetime) -> list[str]:
-    account = monitor.get("account") or {}
     brain = (brain_report or {}).get("brain") if (brain_report or {}).get("ok") else None
     brain_symbols = (brain or {}).get("symbols") or {}
-    messages = [
-        "📊 <b>Iron Horizon 每日交接</b>\n"
-        f"🕗 {now.astimezone(BEIJING).strftime('%Y-%m-%d %H:%M')} (UTC+8)\n"
-        f"💰 钱包 {_num(account.get('wallet'))} USDT\n"
-        f"💵 可用 {_num(account.get('available'))} USDT｜毛杠杆 {_num(account.get('gross_leverage'))}×"
-    ]
+    messages: list[str] = []
     positions = monitor.get("positions") or {}
     markets = monitor.get("symbols") or {}
     ordered_symbols = list(positions.keys()) + [s for s in markets if s not in positions]
@@ -273,14 +267,9 @@ def compose_daily_digest(monitor: Mapping[str, Any], brain_report: Mapping[str, 
                     lines.append(f"💬 {_e(reasons[0][:140])}")
         messages.append("\n".join(lines))
 
-    footer = ["🛡️ <b>风控与交接</b>"]
-    checks = account.get("checks") or []
-    check_text = "；".join(
-        ("✅ " if check.get("ok") else "⚠️ ") + _e(str(check.get("check")))
-        for check in checks[:3]
-    )
-    if check_text:
-        footer.append(check_text)
+    footer = [
+        "🛡️ <b>风控与交接</b> · " + now.astimezone(BEIJING).strftime("%Y-%m-%d %H:%M") + " (UTC+8)"
+    ]
     executed = [(symbol, result) for symbol, result in ((action or {}).get("results") or {}).items()
                 if result.get("executed")]
     if executed:
