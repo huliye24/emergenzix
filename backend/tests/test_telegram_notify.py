@@ -55,12 +55,13 @@ def _brain(stance="hold", action="move_stop", ok=True):
 def test_brain_alert_sends_on_change_only_and_on_error() -> None:
     state: dict = {}
     first = tg.compose_brain_alert(_brain(), state, NOW)
-    assert first is not None and "BTCUSDT" in first and "move_stop" in first
+    assert first and any("BTCUSDT" in message for message in first)
+    assert any("move_stop" in message for message in first)
     assert tg.compose_brain_alert(_brain(), state, NOW) is None
     changed = tg.compose_brain_alert(_brain(stance="reduce_or_exit"), state, NOW)
-    assert changed is not None and "reduce_or_exit" in changed
+    assert changed and any("reduce_or_exit" in message for message in changed)
     error = tg.compose_brain_alert({"ok": False, "error": "bad json"}, state, NOW)
-    assert error is not None and "失败" in error
+    assert error and any("失败" in message for message in error)
     assert tg.compose_brain_alert({"ok": False, "error": "bad json"}, state, NOW) is None
 
 
@@ -71,8 +72,10 @@ def test_executor_alert_only_for_executed_and_dedupes() -> None:
                     "new_trigger": 46255.0, "new_algo_id": "42", "result": "executed"},
         "ETHUSDT": {"executed": False, "result": "skip", "reason": "not_tighter"},
     }}
-    message = tg.compose_executor_alert(action, state, NOW)
-    assert message is not None and "46703.0 → 46255.0" in message
+    messages = tg.compose_executor_alert(action, state, NOW)
+    joined = "\n".join(messages or [])
+    assert messages is not None and "46,703.00" in joined and "46,255.00" in joined
+    assert len(messages) == 2  # header + one message per executed symbol
     assert tg.compose_executor_alert(action, state, NOW) is None
     skipped = {"at": "t2", "results": {"BTCUSDT": {"executed": False, "result": "skip"}}}
     assert tg.compose_executor_alert(skipped, state, NOW) is None
@@ -94,10 +97,13 @@ def test_daily_digest_contains_positions_brain_notes_and_pending() -> None:
          "last_move_at": "2026-12-16T00:10:00+00:00"},
         {"date": "2026-12-16", "text": "看空"}, NOW,
     )
-    assert "Iron Horizon 每日交接" in digest
-    assert "BTCUSDT" in digest and "flow24 -0.27" in digest
-    assert "GPU 大脑" in digest and "需经理决定" in digest
-    assert "2026-12-16" in digest and "46255.0" in digest
+    joined = "\n".join(digest)
+    assert len(digest) >= 3  # header + per-symbol messages + footer
+    assert any("<b>BTCUSDT</b>" in message for message in digest)
+    assert "Iron Horizon 每日交接" in joined
+    assert "flow24 -0.27" in joined
+    assert "GPU：" in joined and "需经理决定" in joined
+    assert "2026-12-16" in joined and "46,255.00" in joined
 
 
 def test_run_executor_mode_writes_state_and_skips_without_config(tmp_path: Path) -> None:

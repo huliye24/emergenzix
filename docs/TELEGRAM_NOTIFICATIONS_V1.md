@@ -23,6 +23,15 @@ How to create the bot:
 3. Give the token to the operator (write it into the secret file); the chat id
    is then discovered from `getUpdates`.
 
+## Format (v1.1)
+
+Messages are sent with Telegram HTML formatting (`parse_mode=HTML`) and are
+split so every symbol is its own message: a short account header, one block per
+symbol (`BTCUSDT`, `AMDUSDT`, then watch-only `ETHUSDT`), and a final risk /
+handoff footer. Executor alerts are also split (header + one message per moved
+stop) and brain alerts are split (regime header, one per symbol, notes/risks
+footer). Dynamic text is HTML-escaped.
+
 ## What is sent
 
 | Trigger | When | Dedupe |
