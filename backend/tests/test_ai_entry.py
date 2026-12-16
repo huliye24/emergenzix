@@ -270,3 +270,23 @@ def test_three_closed_bars_confirm_or_invalidate() -> None:
 def test_structural_stop_rounds_to_tick() -> None:
     assert ai_entry.structural_stop("ETHUSDT", -1, 100.0) == 100.1
     assert ai_entry.structural_stop("ETHUSDT", 1, 100.0) == 99.9
+
+
+def test_tight_stop_is_widened_to_min_distance() -> None:
+    plan = _plan(brain_entry=_brain(stop=99.0))  # 1% stop, wider floor is 3.5%
+    assert plan["action"] == "entry"
+    assert plan["stop"] == 96.5 and plan["stop_widened"] is True
+    assert plan["stop_pct"] == 0.035
+
+
+def test_structural_stop_respects_wide_stop_floor() -> None:
+    assert ai_entry.structural_stop(
+        "ETHUSDT", -1, 100.0, mark=100.0, min_stop_pct=0.035
+    ) == 103.5
+    assert ai_entry.structural_stop(
+        "ETHUSDT", 1, 100.0, mark=100.0, min_stop_pct=0.035
+    ) == 96.5
+    # structural invalidation already wider than the floor is kept
+    assert ai_entry.structural_stop(
+        "ETHUSDT", -1, 104.0, mark=100.0, min_stop_pct=0.035
+    ) == 104.1

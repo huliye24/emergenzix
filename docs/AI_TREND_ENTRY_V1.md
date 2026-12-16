@@ -43,8 +43,8 @@ reduceOnly) and the stop cancelled; account went back to flat 61.3123 USDT.
   "symbols": ["BTCUSDT", "ETHUSDT", "AMDUSDT"],
   "risk_pct_per_trade": 0.08,
   "max_gross_leverage": 3.0,
-  "min_stop_pct": 0.005,
-  "max_stop_pct": 0.08,
+  "min_stop_pct": 0.035,
+  "max_stop_pct": 0.12,
   "max_entries_per_day": 2,
   "cooldown_minutes": 60,
   "min_trend_score": 3,
@@ -63,8 +63,16 @@ owner; nothing else needs deployment.
    24h flow sign (±0.10), 72h flow sign (±0.10), momentum sign (±0.05),
    regime (`up`/`down`). The side with more checks wins; needs
    `min_trend_score` (3 of 4); ties / weak trends are blocked.
-3. **Stop**: brain must supply `stop_suggestion` on the correct side of the
-   fresh mark; distance must be between 0.5% and 8%.
+3. **Stop (wide-stop policy, owner rule 2026-12-16)**: the brain / structure
+   must supply `stop_suggestion` on the correct side of the fresh mark; stops
+   tighter than **min_stop_pct (3.5%)** are automatically widened to that
+   minimum distance (like institutional stops, not hugging the entry); stops
+   wider than **max_stop_pct (12%)** are rejected. The 15m-confirmation
+   structural stop (invalidation ±0.1%) is also widened to the same floor.
+   With 8% risk and the 3× gross cap on this ~61 USDT account, BTC stops from
+   3.5% to ~5.5% are feasible (0.002–0.003 BTC); stops beyond ~5.5% fall
+   below the BTC minimum notional at 0.001 BTC lot step. ETH/AMD can use
+   wider stops up to 12%.
 4. **Risk sizing**: fixed fractional — risk = wallet × risk_pct_per_trade
    (owner raised this from 1% to **8%** on 2026-12-16, matching the
    "单笔止损总金额百分比" column of the uploaded stop-loss calculator); qty

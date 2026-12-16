@@ -13,8 +13,10 @@ Guards:
   side (24h flow sign, 72h flow sign, momentum sign, regime up/down); the
   chosen side needs at least `min_trend_score` (default 3 of 4) and the brain
   never decides the side;
-* the brain must provide a `stop_suggestion` on the correct side of the mark,
-  with stop distance inside [min_stop_pct, max_stop_pct] (default 0.5%..8%);
+* the brain must provide a `stop_suggestion` on the correct side of the mark;
+  stops tighter than `min_stop_pct` are widened automatically to that minimum
+  distance (owner rule 2026-12-16: wide stops like the institutions — default
+  floor 3.5%, cap 12%); stops wider than `max_stop_pct` are rejected;
 * fixed-fractional risk sizing: risk = wallet * risk_pct_per_trade (default
   1%), qty floored to the lot step; rejected if below min notional
   (BTC 50 / ETH 20 / AMD 5) or if the resulting gross notional would exceed
@@ -57,8 +59,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "symbols": ["BTCUSDT", "ETHUSDT", "AMDUSDT"],
     "risk_pct_per_trade": 0.01,
     "max_gross_leverage": 3.0,
-    "min_stop_pct": 0.005,
-    "max_stop_pct": 0.08,
+    "min_stop_pct": 0.035,
+    "max_stop_pct": 0.12,
     "max_entries_per_day": 2,
     "cooldown_minutes": 60,
     "min_trend_score": 3,
@@ -234,8 +236,15 @@ def validate_confirmation(bars: Sequence[Mapping[str, Any]], *, side: int,
     return True, "confirmed"
 
 
-def structural_stop(symbol: str, side: int, invalidation: float) -> float:
+def structural_stop(symbol: str, side: int, invalidation: float,
+                    mark: float | None = None, min_stop_pct: float = 0.0) -> float:
     raw = invalidation * (1.001 if side < 0 else 0.999)
+    if mark is not None and mark > 0 and min_stop_pct > 0:
+        min_dist = mark * min_stop_pct
+        if side < 0:
+            raw = max(raw, mark + min_dist)
+        else:
+            raw = min(raw, mark - min_dist)
     return float(_fmt_trigger(symbol, raw))
 
 
@@ -288,17 +297,27 @@ def plan_entry(
         stop = float(brain_entry.get("stop_suggestion"))
     except (TypeError, ValueError):
         return {"action": "blocked", "reason": "missing stop suggestion"}
+    if mark <= 0:
+        return {"action": "blocked", "reason": "invalid mark"}
+    if (side > 0 and stop >= mark) or (side < 0 and stop <= mark):
+        return {"action": "blocked", "reason": "stop on wrong side of mark"}
+    min_stop = float(config.get("min_stop_pct", 0.035))
+    max_stop = float(config.get("max_stop_pct", 0.12))
+    min_dist = mark * min_stop
+    widened = False
+    if side > 0 and stop > mark - min_dist:
+        stop = mark - min_dist
+        widened = True
+    elif side < 0 and stop < mark + min_dist:
+        stop = mark + min_dist
+        widened = True
     stop_text = _fmt_trigger(symbol, stop)
     stop = float(stop_text)
-    if mark <= 0 or (side > 0 and stop >= mark) or (side < 0 and stop <= mark):
-        return {"action": "blocked", "reason": "stop on wrong side of mark"}
     stop_distance = abs(mark - stop)
     stop_pct = stop_distance / mark
-    if stop_pct < float(config.get("min_stop_pct", 0.005)) or stop_pct > float(
-        config.get("max_stop_pct", 0.08)
-    ):
+    if stop_pct > max_stop:
         return {"action": "blocked", "side": side,
-                "reason": f"stop distance {stop_pct:.2%} out of range"}
+                "reason": f"stop distance {stop_pct:.2%} above max {max_stop:.2%}"}
     risk_pct = float(config.get("risk_pct_per_trade", 0.01))
     risk_amount = wallet * risk_pct
     step = FILTERS[symbol]["step"]
@@ -335,6 +354,7 @@ def plan_entry(
         "qty_text": _fmt_qty(symbol, qty), "notional": round(notional, 2),
         "risk_amount": round(risk_amount, 4), "risk_pct": risk_pct,
         "stop": stop, "stop_text": stop_text, "stop_pct": round(stop_pct, 4),
+        "stop_widened": widened,
         "trend_score": score, "trend_checks": checks,
     }
 
@@ -514,7 +534,10 @@ def run_entry(
                     "action": "pending_awaiting_brain_open", "side": side,
                     "bars_seen": pending["bars_seen"]}}
                 continue
-            stop = structural_stop(symbol, side, float(pending["invalidation"]))
+            stop = structural_stop(
+                symbol, side, float(pending["invalidation"]), mark=mark,
+                min_stop_pct=float(config.get("min_stop_pct", 0.035)),
+            )
             synthetic_brain = {"stance": "hold", "stop_suggestion": stop,
                                "actions": [{"action": "open",
                                             "reason": "15m 3-bar confirmed"}]}
