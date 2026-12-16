@@ -32,7 +32,7 @@ import httpx
 
 FAPI = "https://fapi.binance.com"
 SPOT = "https://api.binance.com"
-SYMBOLS = ("BTCUSDT", "ETHUSDT")
+SYMBOLS = ("BTCUSDT", "ETHUSDT", "AMDUSDT")
 PERIOD_MS = 900_000
 MAX_BACKFILL_DAYS = 29
 KLINES_LIMIT = 1000

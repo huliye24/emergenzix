@@ -35,7 +35,7 @@ from .ai_monitor_executor import (
 )
 from .telegram_notify import send_text
 
-QUANTITY_STEP = {"BTCUSDT": 0.001, "ETHUSDT": 0.001}
+QUANTITY_STEP = {"BTCUSDT": 0.001, "ETHUSDT": 0.001, "AMDUSDT": 0.01}
 
 ROOT = Path("/home/ubuntu/iron-horizon")
 

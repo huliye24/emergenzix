@@ -15,6 +15,7 @@ MONTH=$(date -u +%Y-%m)
   --events-dir data/events \
   --account-json data/ai-monitor/account.json \
   --calendar config/iron_horizon_calendar.json \
+  --symbols BTCUSDT,ETHUSDT,AMDUSDT \
   --output-dir data/ai-monitor/latest
 
 .venv/bin/python -m emergenzix_api.ai_monitor_executor \

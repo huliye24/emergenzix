@@ -71,7 +71,7 @@ def main() -> int:
         }
         ACCOUNT_OUT.write_text(json.dumps(snapshot, indent=1, ensure_ascii=False), encoding="utf-8")
 
-        for symbol in ("BTCUSDT", "ETHUSDT"):
+        for symbol in ("BTCUSDT", "ETHUSDT", "AMDUSDT"):
             response = client.get(FAPI + "/fapi/v1/klines",
                                   params={"symbol": symbol, "interval": "4h", "limit": "1500"})
             response.raise_for_status()

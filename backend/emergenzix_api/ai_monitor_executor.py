@@ -26,8 +26,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-TICK = {"BTCUSDT": 0.1, "ETHUSDT": 0.01}
-QTY_FORMAT = {"BTCUSDT": 3, "ETHUSDT": 3}
+TICK = {"BTCUSDT": 0.1, "ETHUSDT": 0.01, "AMDUSDT": 0.01}
+QTY_FORMAT = {"BTCUSDT": 3, "ETHUSDT": 3, "AMDUSDT": 2}
 
 
 def _norm_orders(orders: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
