@@ -101,7 +101,7 @@ def plan_entry(
     *, symbol: str, mark: float, analysis: Mapping[str, Any] | None,
     brain_entry: Mapping[str, Any], wallet: float, available: float,
     gross_notional: float, state: Mapping[str, Any], now: datetime,
-    config: Mapping[str, Any],
+    config: Mapping[str, Any], stay_flat: bool = False,
 ) -> dict[str, Any]:
     if symbol not in FILTERS:
         return {"action": "skip", "reason": "unsupported_symbol"}
@@ -113,6 +113,11 @@ def plan_entry(
     stance = str(brain_entry.get("stance") or "hold")
     if stance in ("reduce", "exit", "reduce_or_exit"):
         return {"action": "blocked", "reason": f"brain stance {stance} does not allow entry"}
+    if stay_flat:
+        return {"action": "blocked", "reason": "manager stay_flat active"}
+    regime = str(((analysis.get("trace") or {}).get("regime") or "")).lower()
+    if regime not in ("up", "down"):
+        return {"action": "blocked", "reason": f"main trend is {regime or 'unknown'}: stay flat"}
     long_checks = trend_checks(analysis, 1)
     short_checks = trend_checks(analysis, -1)
     long_score = sum(1 for ok in long_checks.values() if ok)
@@ -123,6 +128,15 @@ def plan_entry(
     side = 1 if long_score > short_score else -1
     checks = long_checks if side > 0 else short_checks
     score = long_score if side > 0 else short_score
+    if (side > 0 and regime != "up") or (side < 0 and regime != "down"):
+        return {"action": "blocked", "side": side,
+                "reason": f"counter-trend blocked: main trend is {regime}, "
+                          f"entry side is {'long' if side > 0 else 'short'}"}
+    if not checks.get("momentum"):
+        return {"action": "blocked", "side": side,
+                "reason": "momentum not aligned with main trend: wait for the "
+                          "pullback/bounce to end",
+                "trend_checks": checks}
     min_score = int(config.get("min_trend_score", 3))
     if score < min_score:
         return {"action": "blocked", "side": side,
@@ -284,6 +298,7 @@ def run_entry(
     gross_notional = float(account.get("gross_leverage") or 0) * wallet
     state_path = base / "latest" / "entry-state.json"
     state = _load(state_path, {}) or {}
+    levels_state = _load(base / "latest" / "manager-levels-state.json", {}) or {}
     audit_path = base / "latest" / f"entry-audit-{now.strftime('%Y-%m')}.jsonl"
     adapter = None
     if execute:
@@ -308,6 +323,7 @@ def run_entry(
             brain_entry=brain_symbols.get(symbol) or {}, wallet=wallet,
             available=available, gross_notional=gross_notional, state=state,
             now=now, config=config,
+            stay_flat=bool(levels_state.get(f"{symbol}:stay_flat")),
         )
         if plan.get("action") == "entry":
             if entries_done >= int(config.get("max_entries_per_run", 1)):

@@ -56,7 +56,23 @@ def test_mixed_or_weak_trend_is_blocked() -> None:
     tie = _plan(analysis=_analysis(flow=0.25, flow72=-0.2, momentum=0.2, regime="down"))
     assert tie["action"] == "blocked" and "ambiguous" in tie["reason"]
     weak = _plan(analysis=_analysis(flow=0.2, flow72=0.05, momentum=0.2, regime="range"))
-    assert weak["action"] == "blocked" and "trend score" in weak["reason"]
+    assert weak["action"] == "blocked" and "main trend" in weak["reason"]
+
+
+def test_counter_trend_long_is_blocked_in_a_downtrend() -> None:
+    # short-term flows/momentum up but main trend down -> small bounce, stay flat
+    plan = _plan(analysis=_analysis(flow=0.25, flow72=0.2, momentum=0.2, regime="down"))
+    assert plan["action"] == "blocked" and "counter-trend blocked" in plan["reason"]
+
+
+def test_short_blocked_while_bounce_momentum_is_still_positive() -> None:
+    plan = _plan(analysis=_analysis(flow=-0.25, flow72=-0.2, momentum=0.2, regime="down"))
+    assert plan["action"] == "blocked" and "momentum not aligned" in plan["reason"]
+
+
+def test_manager_stay_flat_blocks_new_entries() -> None:
+    plan = _plan(stay_flat=True)
+    assert plan["action"] == "blocked" and "stay_flat" in plan["reason"]
 
 
 def test_brain_stance_stop_side_and_missing_stop_are_blocked() -> None:

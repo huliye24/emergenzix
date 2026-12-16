@@ -6,10 +6,32 @@ execute the details while the owner is away.
 
 Status: **enabled on the node 2026-12-16 05:30 UTC (owner confirmation "开的，打开"),
 `enabled: true` in `data/user-notes/entry-config.json`.** The wrapper runs
-`ai_entry` every 5 minutes after the brain. The first live cycle after enabling
-produced `no_open_action` for BTC/ETH/AMD (brain emitted reduce actions, account
-flat), so no entry was placed; entry stays armed and will execute only when the
-brain emits `open` and the trend score/risk guards pass.
+`ai_entry` every 5 minutes after the brain.
+
+## Main-trend gate (owner rule, 2026-12-16)
+
+"主趋势是下跌行情，采用顺大势开仓；没有明确反转信号不做逆势交易；小上涨行情保持空仓。"
+
+The entry planner now enforces:
+
+* the **main trend** is `trace.regime` (multi-day, 7d/29d): `down` → only short
+  entries allowed; `up` → only long entries allowed; `range`/unknown → no
+  entries (stay flat);
+* **momentum must agree with the main trend** at entry: in a downtrend with
+  short-term momentum still positive (a bounce), short entries are blocked
+  (`momentum not aligned ... wait for the pullback/bounce to end`); long
+  entries are already blocked by the counter-trend gate → effectively flat
+  during small up moves;
+* if the manager-level rule latched `symbol:stay_flat` (e.g. AMD >504.91
+  reversal), entries are blocked for that symbol as well;
+* a long entry only becomes possible after the main trend turns `up`
+  (explicit reversal signal) or the manager updates levels/notes.
+
+First live cycle after enabling used the old 3/4 score and opened a
+counter-trend AMD long 0.02 at 05:02 UTC, with a 407.17 protective stop. The
+new gate was deployed and that position was closed at mark 431.72 (0.02, sell
+reduceOnly) and the stop cancelled; account went back to flat 61.3123 USDT.
+11 entry tests (17 with watch-officer tests) pass locally and on the node.
 
 ## Config
 
