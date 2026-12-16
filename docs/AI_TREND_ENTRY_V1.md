@@ -4,9 +4,12 @@ Owner directive (2026-12-16): open only in the direction of the trend; the
 trigger comes from market signals + the GPU brain's judgment; the system can
 execute the details while the owner is away.
 
-Status: **implemented and deployed, but `enabled: false`**. The wrapper runs
-`ai_entry` every 5 minutes after the brain; while disabled it writes a no-op
-summary and never touches orders.
+Status: **enabled on the node 2026-12-16 05:30 UTC (owner confirmation "开的，打开"),
+`enabled: true` in `data/user-notes/entry-config.json`.** The wrapper runs
+`ai_entry` every 5 minutes after the brain. The first live cycle after enabling
+produced `no_open_action` for BTC/ETH/AMD (brain emitted reduce actions, account
+flat), so no entry was placed; entry stays armed and will execute only when the
+brain emits `open` and the trend score/risk guards pass.
 
 ## Config
 
