@@ -24,11 +24,29 @@ reach the guarded executor, then (2) enforce a direction-consistency guard.
 | `move_stop` | trace-covered BTC/ETH | brain stance `hold`/`add`; monitor stance `hold`/`add_allowed`; `stop_suggestion` present; goes through `plan_trailing_action` + `execute_plan` (tighter only, ≥0.25% move, ≥0.5% from mark, 20m cooldown, 8 moves/day, one protective stop, place→verify→cancel→reconcile, rollback) |
 | `cancel_add` | trace-covered BTC/ETH | brain explicitly emits `cancel_add`; brain stance `reduce`/`exit`/`reduce_or_exit`; **direction guard** proves the position's side is losing evidence (price crossed the latest accepted web node against the position, or 24h flow and momentum both against, or the rule monitor stance is `reduce_or_exit`); only same-side `STOP_MARKET reduceOnly=false` add orders are cancelled; protective stops untouched; fresh open-order check, cancel, reconcile, audit |
 
+## Live reduce / close (owner authorized 2026-12-16)
+
+Per the owner's explicit "直接实盘" instruction, `reduce` and `close` on
+trace-covered BTC/ETH positions are now live too, behind the same direction
+guard:
+
+* requires an explicit `reduce`/`close` action from the brain, brain stance
+  `reduce`/`exit`/`reduce_or_exit`, and direction-guard evidence against the
+  position (web node reclaim, 24h flow + momentum against, or rule monitor
+  `reduce_or_exit`);
+* `reduce` uses the brain's fraction (default 0.5, clamped 0.1..1.0) and
+  `close` uses 1.0; executed as a MARKET reduceOnly order (`/fapi/v1/order`),
+  never touching the protective stop;
+* 30-minute cooldown and max 4 reduce/close actions per day per symbol;
+* position reconciled after the fill, append-only audit, Telegram
+  "GPU 大脑自动动作" message;
+* `open` (new risk) is still never automatic: written to `needs_manager`, and
+  the 3x gross-leverage rule blocks new positions anyway (account ~4.6x).
+
 ## Not executed (manager only)
 
-- `reduce`, `close`, `open` -> written to `needs_manager` in
-  `data/ai-monitor/latest/brain-action.json` and surfaced in the Telegram
-  digest as "需经理决定".
+- `open` -> written to `needs_manager` in `data/ai-monitor/latest/brain-action.json`
+  and surfaced in the Telegram digest as "需经理决定".
 - All brain actions on non-trace symbols (AMD etc.) -> advisory only
   (`non_trace_symbol_advisory_only`); AMD add orders 404.46 / 395.72 are never
   auto-cancelled because there is no flow data to verify.

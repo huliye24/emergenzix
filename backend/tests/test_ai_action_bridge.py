@@ -92,7 +92,9 @@ def test_reduce_close_open_need_the_manager_and_amd_is_advisory_only() -> None:
     planned = _plan(
         brain_entry=_brain(stance="reduce_or_exit", actions=("reduce", "close", "open", "cancel_add")),
     )
+    # flow still supports the short, so reduce/close/open are blocked/needs_manager
     assert {a["action"] for a in planned["needs_manager"]} == {"reduce", "close", "open"}
+    assert planned["reduce_close"] == []
     amd = _plan(symbol="AMDUSDT", side=-1, qty=0.5, mark=413.0,
                 monitor_position={"side": "short", "qty": 0.5, "stance": "reduce_or_exit"},
                 analysis=None,
@@ -101,6 +103,76 @@ def test_reduce_close_open_need_the_manager_and_amd_is_advisory_only() -> None:
     assert amd["cancel_add"] is None and amd["move_stop"] is None
     assert "non_trace_symbol_advisory_only" in amd["blocked"]
     assert any(a["action"] == "reduce" for a in amd["needs_manager"])
+
+
+def _brain_reduce(action="reduce", fraction=0.5, stance="reduce_or_exit"):
+    return {"stance": stance, "confidence": 0.8, "stop_suggestion": None,
+            "actions": [{"action": action, "trigger": None, "fraction": fraction,
+                         "reason": "direction flipped"}]}
+
+
+def test_reduce_is_live_only_when_direction_guard_agrees() -> None:
+    blocked = _plan(brain_entry=_brain_reduce())
+    assert blocked["reduce_close"] == []
+    assert any("direction guard" in reason for reason in blocked["blocked"])
+    allowed = _plan(brain_entry=_brain_reduce(), analysis=_analysis(flow=0.3, momentum=0.2))
+    assert allowed["reduce_close"] == [{"action": "reduce", "fraction": 0.5}]
+    assert allowed["needs_manager"] == []
+
+
+def test_close_uses_full_fraction_and_reduce_respects_caps() -> None:
+    close_plan = _plan(brain_entry=_brain_reduce(action="close", fraction=1.0),
+                       analysis=_analysis(price=46000.0))
+    assert close_plan["reduce_close"] == [{"action": "close", "fraction": 1.0}]
+    cooldown = _plan(brain_entry=_brain_reduce(),
+                     analysis=_analysis(price=46000.0),
+                     state={"last_reduce_at": (NOW.replace(minute=40)).isoformat()})
+    assert cooldown["reduce_close"] == []
+    assert any("cooldown" in reason for reason in cooldown["blocked"])
+    capped = _plan(brain_entry=_brain_reduce(), analysis=_analysis(price=46000.0),
+                   state={"reduce_date": NOW.strftime("%Y-%m-%d"), "reduce_count_today": 4})
+    assert capped["reduce_close"] == []
+    assert any("daily reduce cap" in reason for reason in capped["blocked"])
+
+
+class FakeTradeAdapter:
+    def __init__(self, amt=-0.002):
+        self.amt = amt
+        self.market_orders: list[dict] = []
+
+    def position(self, symbol):
+        return 200, [{"symbol": symbol, "positionAmt": str(self.amt)}]
+
+    def place_market_order(self, *, symbol, side, quantity, reduce_only=True,
+                           position_side="BOTH"):
+        self.market_orders.append({"side": side, "quantity": quantity,
+                                   "reduce_only": reduce_only})
+        delta = float(quantity)
+        self.amt = self.amt + delta if side == "BUY" else self.amt - delta
+        return 200, {"status": "FILLED", "executedQty": quantity}
+
+
+def test_execute_reduce_half_and_close_full_with_reconcile(tmp_path: Path) -> None:
+    adapter = FakeTradeAdapter(-0.002)
+    state: dict = {}
+    audit = tmp_path / "audit.jsonl"
+    result = bridge.execute_reduce_close(
+        symbol="BTCUSDT", side=-1, action="reduce", fraction=0.5, adapter=adapter,
+        now=NOW, audit_path=audit, state=state,
+    )
+    assert result["executed"] is True and result["quantity"] == 0.001
+    assert adapter.market_orders == [{"side": "BUY", "quantity": "0.001", "reduce_only": True}]
+    assert result["new_amt"] == -0.001
+    assert state["reduce_count_today"] == 1
+    assert audit.read_text(encoding="utf-8").strip()
+
+    close_result = bridge.execute_reduce_close(
+        symbol="BTCUSDT", side=-1, action="close", fraction=1.0, adapter=adapter,
+        now=NOW, audit_path=audit, state=state,
+    )
+    assert close_result["executed"] is True and close_result["quantity"] == 0.001
+    assert adapter.market_orders[-1]["quantity"] == "0.001"
+    assert adapter.amt == 0.0
 
 
 class FakeAdapter:

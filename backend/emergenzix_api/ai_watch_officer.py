@@ -51,7 +51,9 @@ SYSTEM_PROMPT = (
     "方向规则（最重要）：对空单，价格跌破支撑是延续信号（应持有或允许加仓），不是减仓理由；"
     "只有在价格站上蛛网阻力、或 24h 资金流与动量同时转多、或规则监控 stance=reduce_or_exit 时，"
     "才考虑 cancel_add/reduce/exit；对多单镜像（跌破支撑才是离场信号，站上阻力是延续）。"
-    "数据不足或矛盾时给 hold。只输出一个 JSON 对象，不要 markdown、不要额外文字。"
+    "数据不足或矛盾时给 hold。当方向证据确实反向时，可以给出 reduce（fraction 建议 0.5 或 1.0）"
+    "或 close 动作；否则不要给 reduce/close。open 只能作为建议，不会自动执行。"
+    "只输出一个 JSON 对象，不要 markdown、不要额外文字。"
     "输出 schema：\n" + SCHEMA_TEXT
 )
 

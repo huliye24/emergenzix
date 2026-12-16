@@ -18,20 +18,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .ai_monitor_executor import (
     TICK,
+    _find_amt,
     _norm_orders,
     execute_plan,
     plan_trailing_action,
     protective_stops,
 )
 from .telegram_notify import send_text
+
+QUANTITY_STEP = {"BTCUSDT": 0.001, "ETHUSDT": 0.001}
 
 ROOT = Path("/home/ubuntu/iron-horizon")
 
@@ -112,6 +116,7 @@ def plan_brain_actions(
     account_orders: Sequence[Mapping[str, Any]], state: Mapping[str, Any], now: datetime,
     min_move_pct: float = 0.0025, cooldown_minutes: int = 20,
     min_gap_pct: float = 0.005, max_moves_per_day: int = 8,
+    reduce_cooldown_minutes: int = 30, max_reduces_per_day: int = 4,
 ) -> dict[str, Any]:
     trace_covered = analysis is not None and symbol in TICK
     brain_stance = str(brain_entry.get("stance") or "hold")
@@ -124,7 +129,7 @@ def plan_brain_actions(
     planned: dict[str, Any] = {"symbol": symbol, "side": side,
                                "trace_covered": trace_covered,
                                "needs_manager": [], "move_stop": None,
-                               "cancel_add": None, "blocked": []}
+                               "cancel_add": None, "reduce_close": [], "blocked": []}
     if not trace_covered:
         planned["blocked"].append("non_trace_symbol_advisory_only")
     # move_stop
@@ -172,10 +177,50 @@ def plan_brain_actions(
                 "orders": adds,
                 "evidence": evidence,
             }
+    # reduce / close (risk-reducing, live with guards)
+    auto_reduce_names: set[str] = set()
+    for action in brain_actions:
+        name = str(action.get("action"))
+        if name not in ("reduce", "close") or not trace_covered:
+            continue
+        if brain_stance not in ("reduce", "exit", "reduce_or_exit"):
+            planned["blocked"].append(
+                f"{name}_blocked: brain stance must be reduce/exit/reduce_or_exit"
+            )
+            continue
+        if not evidence["evidence_against"]:
+            planned["blocked"].append(
+                f"{name}_blocked: direction guard sees no evidence against the position"
+            )
+            continue
+        today = now.strftime("%Y-%m-%d")
+        count = int(state.get("reduce_count_today", 0)) if state.get("reduce_date") == today else 0
+        if count >= max_reduces_per_day:
+            planned["blocked"].append(f"{name}_blocked: daily reduce cap reached")
+            continue
+        last_raw = state.get("last_reduce_at")
+        if last_raw:
+            try:
+                if now - datetime.fromisoformat(last_raw) < timedelta(minutes=reduce_cooldown_minutes):
+                    planned["blocked"].append(f"{name}_blocked: reduce cooldown")
+                    continue
+            except ValueError:
+                pass
+        fraction = 1.0
+        if name == "reduce":
+            try:
+                fraction = float(action.get("fraction") or 0.5)
+            except (TypeError, ValueError):
+                fraction = 0.5
+            fraction = max(0.1, min(1.0, fraction))
+        planned["reduce_close"].append({"action": name, "fraction": fraction})
+        auto_reduce_names.add(name)
     # everything else needs the manager
     for action in brain_actions:
         name = str(action.get("action"))
-        if name in ("reduce", "close", "open"):
+        if name == "open":
+            planned["needs_manager"].append(action)
+        elif name in ("reduce", "close") and name not in auto_reduce_names:
             planned["needs_manager"].append(action)
         elif name == "cancel_add" and not planned["cancel_add"] and trace_covered:
             if str(action.get("trigger")) not in ("None", ""):
@@ -217,6 +262,57 @@ def execute_cancel_adds(
         handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
     return {"executed": gone, "result": "executed" if gone else "reconcile_failed",
             "cancelled": cancelled, "orders": to_cancel}
+
+
+def execute_reduce_close(
+    *, symbol: str, side: int, action: str, fraction: float, adapter: Any,
+    now: datetime, audit_path: Path, state: dict[str, Any],
+) -> dict[str, Any]:
+    """Market reduceOnly order for a partial reduce or full close, reconciled."""
+    code, position_body = adapter.position(symbol)
+    if code != 200:
+        return {"executed": False, "result": "position_failed"}
+    amt = _find_amt(position_body, symbol)
+    if abs(amt) <= 1e-12:
+        return {"executed": False, "result": "already_flat"}
+    if (amt > 0) != (side > 0):
+        return {"executed": False, "result": "side_changed"}
+    qty = abs(amt)
+    step = QUANTITY_STEP.get(symbol, 0.001)
+    target = qty if action == "close" else math.floor(qty * fraction / step) * step
+    target = round(target, 6)
+    if target <= 0:
+        return {"executed": False, "result": "too_small"}
+    order_side = "BUY" if amt < 0 else "SELL"
+    code, body = adapter.place_market_order(
+        symbol=symbol, side=order_side, quantity=f"{target:.3f}", reduce_only=True,
+    )
+    if code != 200:
+        record = {"at": now.isoformat(), "symbol": symbol, "action": action,
+                  "fraction": fraction, "result": "order_failed", "response": body}
+        audit_path.parent.mkdir(parents=True, exist_ok=True)
+        with audit_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+        return {"executed": False, "result": "order_failed", "response": body}
+    time.sleep(1.2)
+    code2, position_after = adapter.position(symbol)
+    new_amt = _find_amt(position_after, symbol) if code2 == 200 else None
+    expected = qty - target
+    reconciled = new_amt is not None and abs(abs(new_amt) - expected) < max(step / 2, 1e-9)
+    record = {"at": now.isoformat(), "symbol": symbol, "action": action,
+              "fraction": fraction, "order_side": order_side, "quantity": target,
+              "response": body, "reconciled": reconciled, "new_amt": new_amt}
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
+    with audit_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+    if reconciled:
+        today = now.strftime("%Y-%m-%d")
+        previous = int(state.get("reduce_count_today", 0)) if state.get("reduce_date") == today else 0
+        state.update({"reduce_date": today, "reduce_count_today": previous + 1,
+                      "last_reduce_at": now.isoformat(), "last_reduce_action": action})
+    return {"executed": reconciled, "result": "executed" if reconciled else "reconcile_failed",
+            "quantity": target, "order_response": body, "new_amt": new_amt,
+            "fraction": fraction}
 
 
 def run_bridge(
@@ -279,6 +375,18 @@ def run_bridge(
                     notes.append(f"{symbol}: 撤销加仓单 " + ", ".join(
                         str(order.get("trigger")) for order in planned["cancel_add"]["orders"]
                     ))
+            for item in planned.get("reduce_close", []):
+                reduce_result = execute_reduce_close(
+                    symbol=symbol, side=side, action=item["action"],
+                    fraction=float(item["fraction"]), adapter=adapter, now=now,
+                    audit_path=audit_path, state=symbol_state,
+                )
+                result["executed"].append({"type": item["action"], **reduce_result})
+                if reduce_result.get("executed"):
+                    notes.append(
+                        f"{symbol}: {item['action']} {int(round(item['fraction'] * 100))}%"
+                        f"（{reduce_result.get('quantity')} 币）"
+                    )
         summary["symbols"][symbol] = result
     _save(state_path, state)
     _save(base / "latest" / "brain-action.json", summary)
