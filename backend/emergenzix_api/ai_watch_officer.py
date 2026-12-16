@@ -291,8 +291,14 @@ def run_officer(
             prompt = user_prompt + (
                 "\n\n上一次输出不是合法 JSON 或缺少字段。请严格按 schema 输出一个 JSON 对象，不要其他内容。"
             )
-        response = call_brain(brain_url, model, SYSTEM_PROMPT, prompt,
-                              timeout=timeout, max_tokens=max_tokens)
+        response = None
+        try:
+            response = call_brain(brain_url, model, SYSTEM_PROMPT, prompt,
+                                  timeout=timeout, max_tokens=max_tokens)
+        except (RuntimeError, OSError, ValueError) as error:
+            last_error = str(error)
+            result["errors"].append({"attempt": attempt, "error": last_error})
+            break
         raw_text = response["content"]
         result["latency_s"] = response["latency_s"]
         result["usage"] = response["usage"]

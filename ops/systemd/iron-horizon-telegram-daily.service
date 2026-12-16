@@ -1,0 +1,21 @@
+[Unit]
+Description=Iron Horizon Telegram daily handoff digest
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/iron-horizon
+Environment=HOME=/tmp
+Environment=PYTHONPATH=/home/ubuntu/iron-horizon/backend
+Environment=IRON_HORIZON_PROXY=http://127.0.0.1:7890
+ExecStart=/home/ubuntu/iron-horizon/.venv/bin/python -m emergenzix_api.telegram_notify --mode daily --root /home/ubuntu/iron-horizon
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/iron-horizon/data
+TimeoutStartSec=60
