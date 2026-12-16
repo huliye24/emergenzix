@@ -25,4 +25,5 @@ MONTH=$(date -u +%Y-%m)
   --audit-file "data/ai-monitor/latest/trailing-audit-${MONTH}.jsonl" \
   --execute --min-move-pct 0.25 --cooldown-minutes 20 --min-gap-pct 0.5 --max-moves-per-day 8
 
+.venv/bin/python -m emergenzix_api.manager_levels --root /home/ubuntu/iron-horizon || true
 .venv/bin/python -m emergenzix_api.telegram_notify --mode executor --root /home/ubuntu/iron-horizon || true
