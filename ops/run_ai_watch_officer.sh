@@ -12,4 +12,5 @@ export EMERGENZIX_BINANCE_API_SECRET_FILE=/home/ubuntu/iron-horizon/secrets/api_
   --brain-url http://127.0.0.1:18100 --model qwen2.5-7b-instruct \
   --timeout 120 --max-tokens 900 || true
 .venv/bin/python -m emergenzix_api.ai_action_bridge --root /home/ubuntu/iron-horizon --notify || true
+.venv/bin/python -m emergenzix_api.ai_entry --root /home/ubuntu/iron-horizon || true
 .venv/bin/python -m emergenzix_api.telegram_notify --mode brain --root /home/ubuntu/iron-horizon || true

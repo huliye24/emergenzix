@@ -1,0 +1,164 @@
+"""Tests for the trend-following entry executor (disabled by default)."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+from emergenzix_api import ai_entry
+
+NOW = datetime(2026, 12, 16, 5, 0, tzinfo=UTC)
+CONFIG = {**ai_entry.DEFAULT_CONFIG, "enabled": True}
+
+
+def _analysis(flow=0.25, flow72=0.2, momentum=0.2, regime="up"):
+    return {
+        "trace": {"flow_score": flow, "flow_score_72h": flow72,
+                  "momentum_score": momentum, "regime": regime},
+        "levels": {"price": 100.0},
+    }
+
+
+def _brain(stance="hold", actions=("open",), stop=96.0):
+    return {"stance": stance, "stop_suggestion": stop,
+            "actions": [{"action": name, "reason": "r"} for name in actions]}
+
+
+def _plan(**overrides):
+    params = dict(
+        symbol="ETHUSDT", mark=100.0, analysis=_analysis(), brain_entry=_brain(),
+        wallet=100.0, available=100.0, gross_notional=0.0, state={}, now=NOW,
+        config=CONFIG,
+    )
+    params.update(overrides)
+    return ai_entry.plan_entry(**params)
+
+
+def test_up_trend_entry_sizes_by_risk_and_places_stop() -> None:
+    plan = _plan()
+    assert plan["action"] == "entry" and plan["side"] == 1
+    assert plan["stop"] == 96.0 and plan["stop_text"] == "96.00"
+    assert plan["qty"] == 0.25  # risk 1 USDT / 4 USDT stop distance
+    assert plan["notional"] == 25.0 and plan["trend_score"] == 4
+
+
+def test_down_trend_opens_short() -> None:
+    plan = _plan(
+        analysis=_analysis(flow=-0.25, flow72=-0.2, momentum=-0.2, regime="down"),
+        brain_entry=_brain(stop=104.0),
+    )
+    assert plan["action"] == "entry" and plan["side"] == -1
+    assert plan["qty"] == 0.25 and plan["stop"] == 104.0
+
+
+def test_mixed_or_weak_trend_is_blocked() -> None:
+    tie = _plan(analysis=_analysis(flow=0.25, flow72=-0.2, momentum=0.2, regime="down"))
+    assert tie["action"] == "blocked" and "ambiguous" in tie["reason"]
+    weak = _plan(analysis=_analysis(flow=0.2, flow72=0.05, momentum=0.2, regime="range"))
+    assert weak["action"] == "blocked" and "trend score" in weak["reason"]
+
+
+def test_brain_stance_stop_side_and_missing_stop_are_blocked() -> None:
+    exiting = _plan(brain_entry=_brain(stance="exit"))
+    assert exiting["action"] == "blocked" and "stance" in exiting["reason"]
+    no_stop = _plan(brain_entry=_brain(stop=None))
+    assert no_stop["action"] == "blocked" and "stop suggestion" in no_stop["reason"]
+    wrong_side = _plan(brain_entry=_brain(stop=101.0))
+    assert wrong_side["action"] == "blocked" and "stop on wrong side" in wrong_side["reason"]
+
+
+def test_stop_bounds_min_notional_leverage_caps_and_cooldowns() -> None:
+    wide = _plan(brain_entry=_brain(stop=85.0))
+    assert wide["action"] == "blocked" and "stop distance" in wide["reason"]
+    tiny = _plan(wallet=10.0)
+    assert tiny["action"] == "blocked" and "below min" in tiny["reason"]
+    leveraged = _plan(gross_notional=280.0)
+    assert leveraged["action"] == "blocked" and "gross leverage cap" in leveraged["reason"]
+    cooling = _plan(state={"last_entry_at": (NOW.isoformat())})
+    assert cooling["action"] == "blocked" and "cooldown" in cooling["reason"]
+    capped = _plan(state={"entries_date": NOW.strftime("%Y-%m-%d"), "entries_count_today": 2})
+    assert capped["action"] == "blocked" and "daily entry cap" in capped["reason"]
+
+
+class FakeEntryAdapter:
+    def __init__(self, stop_ok=True):
+        self.amt = 0.0
+        self.stop_ok = stop_ok
+        self.market_orders: list[dict] = []
+        self.stop_orders: list[dict] = []
+        self.orders: list[dict] = []
+
+    def position(self, symbol):
+        return 200, [{"symbol": symbol, "positionAmt": str(self.amt)}]
+
+    def place_market_order(self, *, symbol, side, quantity, reduce_only=True,
+                           position_side="BOTH"):
+        self.market_orders.append({"side": side, "quantity": quantity,
+                                   "reduce_only": reduce_only})
+        qty = float(quantity)
+        if side == "BUY":
+            self.amt = self.amt + qty
+        else:
+            self.amt = self.amt - qty
+        return 200, {"status": "FILLED", "executedQty": quantity}
+
+    def place_stop_market(self, *, symbol, side, quantity, trigger_price, reduce_only=True,
+                          working_type="MARK_PRICE", client_algo_id=None,
+                          position_side="BOTH"):
+        if not self.stop_ok:
+            return 400, {"code": -2021, "msg": "rejected"}
+        self.stop_orders.append({"side": side, "quantity": quantity,
+                                 "trigger": trigger_price, "reduce_only": reduce_only})
+        self.orders.append({"algoId": 777, "orderType": "STOP_MARKET", "side": side,
+                            "quantity": quantity, "triggerPrice": trigger_price,
+                            "reduceOnly": True})
+        return 200, {"algoId": 777}
+
+    def open_algo_orders(self, symbol):
+        return 200, json.loads(json.dumps(self.orders))
+
+
+def test_execute_entry_opens_and_places_verified_stop(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(ai_entry.time, "sleep", lambda _s: None)
+    adapter = FakeEntryAdapter()
+    state: dict = {}
+    audit = tmp_path / "audit.jsonl"
+    plan = _plan()
+    result = ai_entry.execute_entry(
+        symbol="ETHUSDT", plan=plan, adapter=adapter, now=NOW,
+        audit_path=audit, state=state,
+    )
+    assert result["executed"] is True
+    assert adapter.market_orders == [{"side": "BUY", "quantity": "0.250", "reduce_only": False}]
+    assert adapter.stop_orders == [{"side": "SELL", "quantity": "0.250",
+                                    "trigger": "96.00", "reduce_only": True}]
+    assert state["entries_count_today"] == 1 and state["last_entry_symbol"] == "ETHUSDT"
+    assert audit.read_text(encoding="utf-8").strip()
+
+
+def test_stop_failure_flattens_position_fail_closed(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(ai_entry.time, "sleep", lambda _s: None)
+    adapter = FakeEntryAdapter(stop_ok=False)
+    state: dict = {}
+    audit = tmp_path / "audit.jsonl"
+    result = ai_entry.execute_entry(
+        symbol="ETHUSDT", plan=_plan(), adapter=adapter, now=NOW,
+        audit_path=audit, state=state,
+    )
+    assert result["executed"] is False and result["result"] == "stop_failed_closed"
+    assert adapter.amt == 0.0
+    assert adapter.market_orders[-1] == {"side": "SELL", "quantity": "0.250",
+                                         "reduce_only": True}
+    assert state == {}
+    record = json.loads(audit.read_text(encoding="utf-8").strip())
+    assert record["result"] == "stop_failed_closed" and record["final_amt"] == 0.0
+
+
+def test_disabled_config_is_a_noop(tmp_path: Path) -> None:
+    config_path = tmp_path / "entry-config.json"
+    config_path.write_text(json.dumps({"enabled": False}), encoding="utf-8")
+    summary = ai_entry.run_entry(root=tmp_path, config_path=config_path, execute=True,
+                                 notify=False, now=NOW)
+    assert summary["enabled"] is False and summary["reason"] == "entry_disabled"
+    assert summary["symbols"] == {}
