@@ -1,6 +1,6 @@
 # GPU Brain + CPU Watch Officer — v1
 
-Status: **GPU-hosted LLM is live; the watch officer runs every 15 minutes in
+Status: **GPU-hosted LLM is live; the watch officer runs every 5 minutes in
 advisory mode (read-only, never places orders).** The rule-based monitor and
 guarded trailing executor still run every 5 minutes on the CPU node.
 
@@ -13,7 +13,7 @@ GPU node (moodify-gpu, AWS, A10G 23GB, 172.31.6.54)
       │  SSH tunnel: CPU 127.0.0.1:18100 -> GPU 127.0.0.1:8100
 CPU node (moodify-cpu, 52.83.234.254)
   every 5 min:  refresh account/klines -> ai_position_monitor -> ai_monitor_executor (guarded)
-  every 15 min: ai_watch_officer  (sends state + owner's daily note to GPU, parses JSON)
+  every 5 min:  ai_watch_officer  (sends state + owner's daily note to GPU, parses JSON)
   every 15 min: trace collect -> S3 sync
   every 6 h:    iron-horizon events
 ```
@@ -37,7 +37,7 @@ CPU node (moodify-cpu, 52.83.234.254)
 
 - `iron-brain-tunnel.service` (enabled): persistent SSH local forward
   `127.0.0.1:18100 -> GPU 127.0.0.1:8100`; auto-restarts on drops/reboots.
-- `iron-horizon-brain.timer` (`OnCalendar=*:7/15`, `Persistent=true`):
+- `iron-horizon-brain.timer` (`OnCalendar=*:2/5`, `Persistent=true`; 2 minutes after each monitor run):
   runs `ops/run_ai_watch_officer.sh` -> `python -m emergenzix_api.ai_watch_officer`.
 - `data/user-notes/` is the owner's input channel:
   `daily-YYYY-MM-DD.md` (latest file within 7 days is sent to the model);
