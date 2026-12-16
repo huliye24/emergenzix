@@ -1,8 +1,9 @@
 # Telegram Notifications — v1
 
-Status: **module + timers deployed on the node; waiting for the bot token and
-chat id to actually send.** Until the secret files exist every notifier run is
-a no-op that exits 0.
+Status: **live.** Bot @btcnemtbot is configured with the node secret files and
+posts to the owner's Telegram group ("Btc 交易群组", chat id stored in
+`secrets/telegram_chat_id`). Test and daily-handoff messages were delivered
+(`sent: true`). Telegram API is reached through the node proxy.
 
 ## Configuration (secret files on the CPU node, never committed)
 
