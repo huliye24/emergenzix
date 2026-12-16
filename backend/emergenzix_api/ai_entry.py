@@ -97,6 +97,148 @@ def trend_checks(analysis: Mapping[str, Any], side: int) -> dict[str, bool]:
             "momentum": momentum <= -0.05, "regime": regime == "down"}
 
 
+CONFIRM_BARS = 3
+
+
+def closed_bars(klines: Sequence[Sequence[Any]]) -> list[dict[str, Any]]:
+    """Drop the currently forming bar (last row) and normalise the rest."""
+    bars: list[dict[str, Any]] = []
+    for row in list(klines)[:-1]:
+        try:
+            bars.append({
+                "open_ms": int(row[0]), "close_ms": int(row[6]),
+                "o": float(row[1]), "h": float(row[2]),
+                "l": float(row[3]), "c": float(row[4]),
+            })
+        except (TypeError, ValueError, IndexError):
+            continue
+    return bars
+
+
+def side_trend_ok(analysis: Mapping[str, Any], side: int) -> bool:
+    trace = analysis.get("trace") or {}
+    flow24 = float(trace.get("flow_score") or 0.0)
+    flow72 = float(trace.get("flow_score_72h") or 0.0)
+    momentum = float(trace.get("momentum_score") or 0.0)
+    regime = str(trace.get("regime") or "").lower()
+    if side > 0:
+        return regime == "up" and momentum >= 0.05 and (flow24 >= 0.10 or flow72 >= 0.10)
+    return regime == "down" and momentum <= -0.05 and (flow24 <= -0.10 or flow72 <= -0.10)
+
+
+def web_filter(analysis: Mapping[str, Any], side: int, price: float) -> bool:
+    web = (analysis.get("levels") or {}).get("web") or {}
+    if side < 0:
+        resistance = web.get("latest_resistance")
+        return resistance is not None and price < float(resistance) * 1.002
+    support = web.get("latest_support")
+    return support is not None and price > float(support) * 0.998
+
+
+def detect_structure(bars: Sequence[Mapping[str, Any]], side: int,
+                     analysis: Mapping[str, Any]) -> dict[str, Any] | None:
+    if len(bars) < 15:
+        return None
+    latest = bars[-1]
+    prior = bars[-13:-3]
+    prior_high = max(float(bar["h"]) for bar in prior)
+    prior_low = min(float(bar["l"]) for bar in prior)
+    web = (analysis.get("levels") or {}).get("web") or {}
+    if side < 0:
+        if latest["h"] > prior_high and latest["c"] < prior_high and latest["c"] < latest["o"]:
+            return {"kind": "2B_top", "level": prior_high, "invalidation": float(latest["h"])}
+        resistance = web.get("latest_resistance")
+        if (resistance is not None and latest["h"] >= float(resistance)
+                and latest["c"] < float(resistance)):
+            return {"kind": "web_rejection", "level": float(resistance),
+                    "invalidation": float(latest["h"])}
+    else:
+        if latest["l"] < prior_low and latest["c"] > prior_low and latest["c"] > latest["o"]:
+            return {"kind": "2B_bottom", "level": prior_low, "invalidation": float(latest["l"])}
+        support = web.get("latest_support")
+        if (support is not None and latest["l"] <= float(support)
+                and latest["c"] > float(support)):
+            return {"kind": "web_support_hold", "level": float(support),
+                    "invalidation": float(latest["l"])}
+    return None
+
+
+def naked_k_signal(bars: Sequence[Mapping[str, Any]], side: int) -> dict[str, Any] | None:
+    if len(bars) < 2:
+        return None
+    prev, cur = bars[-2], bars[-1]
+    body_cur = abs(cur["c"] - cur["o"])
+    body_prev = abs(prev["c"] - prev["o"])
+    rng = cur["h"] - cur["l"]
+    if rng <= 0:
+        return None
+    if side < 0:
+        engulf = (cur["c"] < cur["o"] and prev["c"] > prev["o"]
+                  and cur["o"] >= prev["c"] and cur["c"] <= prev["o"]
+                  and body_cur > body_prev)
+        upper_wick = cur["h"] - max(cur["o"], cur["c"])
+        pin = (upper_wick >= 2 * max(body_cur, 1e-12)
+               and cur["c"] <= (cur["h"] + cur["l"]) / 2 and body_cur <= rng * 0.5)
+        breakdown = cur["c"] < prev["l"]
+        kind = ("bearish_engulfing" if engulf else
+                "bearish_pin" if pin else
+                "close_below_prev_low" if breakdown else None)
+    else:
+        engulf = (cur["c"] > cur["o"] and prev["c"] < prev["o"]
+                  and cur["o"] <= prev["c"] and cur["c"] >= prev["o"]
+                  and body_cur > body_prev)
+        lower_wick = min(cur["o"], cur["c"]) - cur["l"]
+        pin = (lower_wick >= 2 * max(body_cur, 1e-12)
+               and cur["c"] >= (cur["h"] + cur["l"]) / 2 and body_cur <= rng * 0.5)
+        breakout = cur["c"] > prev["h"]
+        kind = ("bullish_engulfing" if engulf else
+                "bullish_pin" if pin else
+                "close_above_prev_high" if breakout else None)
+    return {"kind": kind} if kind else None
+
+
+def detect_entry_signal(bars: Sequence[Mapping[str, Any]], side: int,
+                        analysis: Mapping[str, Any]) -> dict[str, Any] | None:
+    if len(bars) < 16 or not side_trend_ok(analysis, side):
+        return None
+    if not web_filter(analysis, side, float(bars[-1]["c"])):
+        return None
+    structure = detect_structure(bars, side, analysis)
+    naked = naked_k_signal(bars, side)
+    if not structure or not naked:
+        return None
+    return {
+        "side": side, "signal_bar_close_ms": int(bars[-1]["close_ms"]),
+        "invalidation": structure["invalidation"], "structure": structure,
+        "naked_k": naked,
+    }
+
+
+def bars_since(bars: Sequence[Mapping[str, Any]], signal_bar_close_ms: int) -> int:
+    return sum(1 for bar in bars if int(bar["open_ms"]) > int(signal_bar_close_ms))
+
+
+def validate_confirmation(bars: Sequence[Mapping[str, Any]], *, side: int,
+                          signal_bar_close_ms: int, invalidation: float,
+                          analysis: Mapping[str, Any]) -> tuple[bool, str]:
+    after = [bar for bar in bars if int(bar["open_ms"]) > int(signal_bar_close_ms)]
+    if len(after) < CONFIRM_BARS:
+        return False, "not enough closed bars"
+    if not side_trend_ok(analysis, side):
+        return False, "main trend/momentum no longer aligned"
+    for bar in after[-CONFIRM_BARS:]:
+        if side < 0 and float(bar["c"]) > invalidation:
+            return False, "price closed above the 2B/structure high (invalidated)"
+        if side > 0 and float(bar["c"]) < invalidation:
+            return False, "price closed below the 2B/structure low (invalidated)"
+    return True, "confirmed"
+
+
+def structural_stop(symbol: str, side: int, invalidation: float) -> float:
+    raw = invalidation * (1.001 if side < 0 else 0.999)
+    return float(_fmt_trigger(symbol, raw))
+
+
 def plan_entry(
     *, symbol: str, mark: float, analysis: Mapping[str, Any] | None,
     brain_entry: Mapping[str, Any], wallet: float, available: float,
@@ -306,29 +448,126 @@ def run_entry(
         adapter = BinanceAlgoClient()
     entries_done = 0
     notes: list[str] = []
+    pending_map = state.get("pending") if isinstance(state.get("pending"), dict) else {}
     for symbol in config.get("symbols") or []:
-        if symbol not in brain_symbols:
+        if (symbol not in brain_symbols and symbol not in pending_map
+                and symbol not in monitor_symbols):
             continue
         existing = monitor_positions.get(symbol)
         if existing and abs(float(existing.get("qty") or 0)) > 0:
+            pending_map.pop(symbol, None)
             continue
         analysis = monitor_symbols.get(symbol)
-        mark = float(((analysis or {}).get("levels") or {}).get("price") or 0)
-        if adapter is not None:
-            code, body = adapter.mark_price(symbol)
-            if code == 200 and isinstance(body, dict):
-                mark = float(body.get("price") or mark)
-        plan = plan_entry(
-            symbol=symbol, mark=mark, analysis=analysis,
-            brain_entry=brain_symbols.get(symbol) or {}, wallet=wallet,
-            available=available, gross_notional=gross_notional, state=state,
-            now=now, config=config,
-            stay_flat=bool(levels_state.get(f"{symbol}:stay_flat")),
-        )
+        if analysis is None:
+            continue
+        brain_entry = brain_symbols.get(symbol) or {}
+        brain_open = "open" in [str(a.get("action")) for a in (brain_entry.get("actions") or [])]
+        mark = float(((analysis.get("levels") or {}).get("price") or 0))
+        if adapter is None:
+            summary["symbols"][symbol] = {"plan": {
+                "action": "skip", "reason": "dry_run: 15m confirmation not evaluated"}}
+            continue
+        code, body = adapter.mark_price(symbol)
+        if code == 200 and isinstance(body, dict):
+            mark = float(body.get("price") or mark)
+        k_code, raw_bars = adapter.klines(symbol, interval="15m", limit=80)
+        if k_code != 200 or not isinstance(raw_bars, list):
+            summary["symbols"][symbol] = {"plan": {
+                "action": "skip", "reason": "15m klines fetch failed"}}
+            continue
+        closed = closed_bars(raw_bars)
+        if len(closed) < 16:
+            summary["symbols"][symbol] = {"plan": {
+                "action": "skip", "reason": "not enough closed 15m bars"}}
+            continue
+        pending = pending_map.get(symbol)
+        if pending:
+            pending["open_seen"] = bool(pending.get("open_seen") or brain_open)
+            pending["bars_seen"] = bars_since(closed, int(pending["signal_bar_close_ms"]))
+            side = int(pending["side"])
+            if pending["bars_seen"] < CONFIRM_BARS:
+                summary["symbols"][symbol] = {
+                    "plan": {"action": "pending_confirmation", "side": side,
+                             "bars_seen": pending["bars_seen"],
+                             "bars_required": CONFIRM_BARS,
+                             "structure": pending.get("structure"),
+                             "naked_k": pending.get("naked_k")},
+                }
+                continue
+            valid, reason = validate_confirmation(
+                closed, side=side, signal_bar_close_ms=int(pending["signal_bar_close_ms"]),
+                invalidation=float(pending["invalidation"]), analysis=analysis,
+            )
+            if not valid:
+                summary["symbols"][symbol] = {"plan": {
+                    "action": "pending_dropped", "side": side, "reason": reason}}
+                pending_map.pop(symbol, None)
+                continue
+            if not (pending.get("open_seen") or brain_open):
+                if pending["bars_seen"] > CONFIRM_BARS + 3:
+                    summary["symbols"][symbol] = {"plan": {
+                        "action": "pending_dropped", "side": side,
+                        "reason": "no brain open during the confirmation window"}}
+                    pending_map.pop(symbol, None)
+                    continue
+                summary["symbols"][symbol] = {"plan": {
+                    "action": "pending_awaiting_brain_open", "side": side,
+                    "bars_seen": pending["bars_seen"]}}
+                continue
+            stop = structural_stop(symbol, side, float(pending["invalidation"]))
+            synthetic_brain = {"stance": "hold", "stop_suggestion": stop,
+                               "actions": [{"action": "open",
+                                            "reason": "15m 3-bar confirmed"}]}
+            plan = plan_entry(
+                symbol=symbol, mark=mark, analysis=analysis, brain_entry=synthetic_brain,
+                wallet=wallet, available=available, gross_notional=gross_notional,
+                state=state, now=now, config=config,
+                stay_flat=bool(levels_state.get(f"{symbol}:stay_flat")),
+            )
+            plan["confirmation"] = {
+                "bars_seen": pending["bars_seen"],
+                "structure": pending.get("structure"),
+                "naked_k": pending.get("naked_k"),
+                "invalidation": pending.get("invalidation"),
+            }
+            pending_map.pop(symbol, None)
+        else:
+            trace = analysis.get("trace") or {}
+            regime = str(trace.get("regime") or "").lower()
+            side = -1 if regime == "down" else (1 if regime == "up" else 0)
+            if side == 0:
+                summary["symbols"][symbol] = {"plan": {
+                    "action": "blocked", "reason": "main trend is range/unknown: stay flat"}}
+                continue
+            signal = detect_entry_signal(closed, side, analysis)
+            if signal is None:
+                reason = ("brain open but no 2B/naked-K + trace/web signal on the latest closed 15m bar"
+                          if brain_open else
+                          "no 2B/naked-K + trace/web signal on the latest closed 15m bar")
+                summary["symbols"][symbol] = {"plan": {
+                    "action": "blocked", "side": side, "reason": reason}}
+                continue
+            pending_map[symbol] = {
+                "side": side,
+                "signal_bar_close_ms": signal["signal_bar_close_ms"],
+                "invalidation": signal["invalidation"],
+                "structure": signal["structure"]["kind"],
+                "naked_k": signal["naked_k"]["kind"],
+                "created_at": now.isoformat(),
+                "open_seen": bool(brain_open),
+                "bars_seen": 0,
+            }
+            summary["symbols"][symbol] = {"plan": {
+                "action": "pending_created", "side": side,
+                "structure": signal["structure"],
+                "naked_k": signal["naked_k"],
+                "bars_required": CONFIRM_BARS,
+                "open_seen": bool(brain_open)}}
+            continue
         if plan.get("action") == "entry":
             if entries_done >= int(config.get("max_entries_per_run", 1)):
                 plan = {**plan, "action": "blocked", "reason": "max entries per run"}
-            elif adapter is not None:
+            else:
                 result = execute_entry(
                     symbol=symbol, plan=plan, adapter=adapter, now=now,
                     audit_path=audit_path, state=state,
@@ -338,13 +577,16 @@ def run_entry(
                     entries_done += 1
                     gross_notional += float(plan.get("notional") or 0)
                     side_text = "多" if plan["side"] > 0 else "空"
+                    confirmation = plan.get("confirmation") or {}
                     notes.append(
                         f"{symbol} 趋势开{side_text} {plan['qty_text']} @市价 ｜ 止损 "
                         f"{plan['stop_text']} ｜ 风险 {plan.get('risk_amount')} USDT"
-                        f"（{float(plan.get('risk_pct') or 0) * 100:.1f}%）｜趋势分 "
-                        f"{plan['trend_score']}/4"
+                        f"（{float(plan.get('risk_pct') or 0) * 100:.1f}%）｜15m确认 "
+                        f"{confirmation.get('bars_seen')} 根 ｜ "
+                        f"{confirmation.get('structure')} + {confirmation.get('naked_k')}"
                     )
         summary["symbols"][symbol] = {"plan": plan}
+    state["pending"] = pending_map
     _save(state_path, state)
     _save(base / "latest" / "entry-action.json", summary)
     if notify and notes and execute:

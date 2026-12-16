@@ -178,3 +178,95 @@ def test_disabled_config_is_a_noop(tmp_path: Path) -> None:
                                  notify=False, now=NOW)
     assert summary["enabled"] is False and summary["reason"] == "entry_disabled"
     assert summary["symbols"] == {}
+
+
+def _bars(n=20, start_ms=1_700_000_000_000):
+    return [
+        {"open_ms": start_ms + i * 900_000, "close_ms": start_ms + i * 900_000 + 899_999,
+         "o": 100.0, "h": 101.0, "l": 99.0, "c": 100.0}
+        for i in range(n)
+    ]
+
+
+def _signal_analysis():
+    return {
+        "trace": {"flow_score": -0.25, "flow_score_72h": -0.2,
+                  "momentum_score": -0.2, "regime": "down"},
+        "levels": {"price": 102.5,
+                   "web": {"latest_resistance": 108.0, "latest_support": 90.0}},
+    }
+
+
+def _two_b_top_bars():
+    bars = _bars(20)
+    bars[7]["h"] = 104.0
+    bars[-2] = {"open_ms": bars[-2]["open_ms"], "close_ms": bars[-2]["close_ms"],
+                "o": 104.0, "h": 106.0, "l": 102.5, "c": 105.0}
+    bars[-1] = {"open_ms": bars[-1]["open_ms"], "close_ms": bars[-1]["close_ms"],
+                "o": 105.0, "h": 106.5, "l": 102.0, "c": 102.5}
+    return bars
+
+
+def test_closed_bars_drops_the_forming_candle() -> None:
+    raw = [[i, 1, 2, 0.5, 1.5, 10, i * 900 + 899] for i in range(5)]
+    bars = ai_entry.closed_bars(raw)
+    assert len(bars) == 4 and bars[-1]["open_ms"] == 3
+
+
+def test_2b_top_with_bearish_engulfing_and_trace_web_validation() -> None:
+    bars = _two_b_top_bars()
+    analysis = _signal_analysis()
+    assert ai_entry.web_filter(analysis, -1, 102.5)
+    assert ai_entry.side_trend_ok(analysis, -1)
+    structure = ai_entry.detect_structure(bars, -1, analysis)
+    assert structure is not None and structure["kind"] == "2B_top"
+    assert structure["invalidation"] == 106.5
+    naked = ai_entry.naked_k_signal(bars, -1)
+    assert naked is not None and naked["kind"] == "bearish_engulfing"
+    signal = ai_entry.detect_entry_signal(bars, -1, analysis)
+    assert signal is not None and signal["signal_bar_close_ms"] == bars[-1]["close_ms"]
+    assert signal["invalidation"] == 106.5
+
+
+def test_naked_k_missing_means_no_signal() -> None:
+    bars = _two_b_top_bars()
+    bars[-1] = {"open_ms": bars[-1]["open_ms"], "close_ms": bars[-1]["close_ms"],
+                "o": 104.3, "h": 104.6, "l": 103.2, "c": 103.5}
+    analysis = _signal_analysis()
+    assert ai_entry.detect_structure(bars, -1, analysis) is not None
+    assert ai_entry.naked_k_signal(bars, -1) is None
+    assert ai_entry.detect_entry_signal(bars, -1, analysis) is None
+
+
+def test_three_closed_bars_confirm_or_invalidate() -> None:
+    bars = _two_b_top_bars()
+    analysis = _signal_analysis()
+    signal_close = bars[-1]["close_ms"]
+    invalidation = 106.5
+    after = _bars(3, start_ms=signal_close + 1)
+    for bar in after:
+        bar["c"] = 101.0
+    confirmed_bars = bars + after
+    assert ai_entry.bars_since(confirmed_bars, signal_close) == 3
+    ok, reason = ai_entry.validate_confirmation(
+        confirmed_bars, side=-1, signal_bar_close_ms=signal_close,
+        invalidation=invalidation, analysis=analysis,
+    )
+    assert ok is True and reason == "confirmed"
+    broken = [dict(bar) for bar in after]
+    broken[1]["c"] = 107.0
+    ok2, reason2 = ai_entry.validate_confirmation(
+        bars + broken, side=-1, signal_bar_close_ms=signal_close,
+        invalidation=invalidation, analysis=analysis,
+    )
+    assert ok2 is False and "invalidated" in reason2
+    ok3, reason3 = ai_entry.validate_confirmation(
+        bars + after[:2], side=-1, signal_bar_close_ms=signal_close,
+        invalidation=invalidation, analysis=analysis,
+    )
+    assert ok3 is False and "enough closed bars" in reason3
+
+
+def test_structural_stop_rounds_to_tick() -> None:
+    assert ai_entry.structural_stop("ETHUSDT", -1, 100.0) == 100.1
+    assert ai_entry.structural_stop("ETHUSDT", 1, 100.0) == 99.9

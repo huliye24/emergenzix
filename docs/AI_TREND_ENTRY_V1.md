@@ -89,6 +89,45 @@ owner; nothing else needs deployment.
 - Brain prompt now allows `open` when flat + trend aligned; the side is still
   decided by the trend score in `ai_entry`.
 
+## 15m confirmation gate (owner rule, 2026-12-16)
+
+"2B 等结构 + 裸K + 痕迹 + 蛛网验证出现后，等 3 条 15 分钟 K 线跑完、趋势得到验证再开仓。"
+
+For every config symbol the 5-minute run now fetches Binance 15m klines and uses
+only **closed** bars (the forming bar is dropped):
+
+1. **Signal bar (latest closed 15m bar)** must satisfy all of:
+   * **structure**: 2B top (new high above the prior 10-bar swing high, then close
+     back below it and bearish) or web-node rejection (touches resistance and
+     closes below it) for shorts; mirror (2B bottom / support hold) for longs;
+   * **naked K**: bearish engulfing / bearish pin / close below previous low for
+     shorts (bullish mirror for longs);
+   * **trace validation**: main trend regime must match the side, momentum must
+     match the side, at least one of 24h/72h flow must match;
+   * **web filter**: price still on the correct side of the latest accepted web
+     node (below resistance for shorts, above support for longs).
+2. A `pending` signal is stored in `entry-state.json` with the signal bar close
+   time, invalidation (structure high/low), structure/naked-K kinds and whether
+   the brain had already emitted `open`.
+3. Every follow-up run counts **closed 15m bars after the signal bar**. After
+   **3 bars (~45 minutes)** the pending is validated: main trend/momentum must
+   still be aligned and none of the last three closes may cross the
+   invalidation (`price closed above the 2B/structure high (invalidated)` for
+   shorts). If invalidated the pending is dropped.
+4. At confirmation the brain must have said `open` at some point since the
+   signal (within the window; if still absent 3 bars after confirmation the
+   pending is dropped). Then entry uses the structural stop
+   (invalidation ±0.1%, rounded to tick) and all existing risk/size/leverage/
+   min-notional/`stay_flat` gates. Any position already open cancels pending.
+5. Summary states: `pending_created`, `pending_confirmation` (bars_seen),
+   `pending_dropped`, `pending_awaiting_brain_open`, `blocked` (no signal),
+   or the executed entry with `confirmation` details. Every executed entry
+   Telegram line includes bars confirmed, structure and naked-K kinds.
+
+Live smoke after deployment: no signal on the latest closed bar, so AMDUSDT is
+blocked with `no 2B/naked-K + trace/web signal on the latest closed 15m bar`.
+16 entry tests + 6 watch-officer tests = 22 pass locally and on the node.
+
 ## Tests
 
 `backend/tests/test_ai_entry.py` — 8 tests: up-trend sizing/stop, down-trend

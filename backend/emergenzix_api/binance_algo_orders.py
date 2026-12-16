@@ -78,6 +78,11 @@ class BinanceAlgoClient:
     def mark_price(self, symbol: str) -> tuple[int, Any]:
         return self._request("GET", "/fapi/v1/ticker/price", {"symbol": symbol}, signed=False)
 
+    def klines(self, symbol: str, interval: str = "15m", limit: int = 80) -> tuple[int, Any]:
+        return self._request("GET", "/fapi/v1/klines",
+                             {"symbol": symbol, "interval": interval,
+                              "limit": str(limit)}, signed=False)
+
     def place_stop_market(self, *, symbol: str, side: str, quantity: str,
                           trigger_price: str, reduce_only: bool = True,
                           working_type: str = "MARK_PRICE",
