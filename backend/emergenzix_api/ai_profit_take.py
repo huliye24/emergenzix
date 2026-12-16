@@ -1,18 +1,23 @@
-"""Deterministic partial take-profit on trend pullbacks when the position has profit.
+"""Deterministic partial take-profit: pullback rule + "whales are closing" rule.
 
-Owner rule (2026-12-16): "如果出现趋势回调，而我们账面有盈余，那么可以适度平仓一部分，
-积累小胜" — when an open position is in unrealized profit and price retraces from its best
-favorable level, take a modest fraction (default 25%) off, repeated only after price makes
-a new favorable extreme (so the same pullback never slices the position repeatedly).
+Owner rules (2026-12-16):
+1. "如果出现趋势回调，而我们账面有盈余，那么可以适度平仓一部分，积累小胜"
+   -> pullback rule: profit >= min_profit_pct (1.0%) and price retraced
+      >= pullback_pct (0.4%) from the best favorable level; repeat only after a
+      new favorable extreme >= progress_step_pct (0.5%).
+2. "如果庄家开始平仓，那么我们也要开始平仓，当然我们会比他们慢一点"
+   -> whale-exit rule: from the latest 15m trace, at least `whale_min_evidences`
+      (default 2) of: top-trader position ratio moving against our side
+      (long: down, short: up), top-trader account ratio moving against our side,
+      OI falling; with unrealized profit >= whale_min_profit_pct (0.3%).
+      When detected it takes a slice (default 25%) at most once per new closed
+      15m trace bar, so we follow the big players slowly instead of dumping at once.
 
-Runs every 5 minutes inside the monitor wrapper, independent of the LLM. Only market
-reduceOnly orders on existing positions; never opens risk, never touches protective stops
-(the stop qty may temporarily exceed the remaining position and is resized by the rule
-executor on the next cycle, which is safe because the stop is reduceOnly).
+Only market reduceOnly orders on existing positions; never opens risk and never
+modifies protective stops (reduceOnly stops larger than the remaining position
+are safe; the rule executor resizes them on the next cycle).
 
 Config: data/user-notes/profit-take-config.json
-  enabled, symbols, min_profit_pct (default 1.0), pullback_pct (0.4),
-  progress_step_pct (0.5), reduce_fraction (0.25)
 State:  data/ai-monitor/latest/profit-take-state.json
 Audit:  data/ai-monitor/latest/profit-take-audit-YYYY-MM.jsonl
 Summary:data/ai-monitor/latest/profit-take-action.json
@@ -41,6 +46,13 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "pullback_pct": 0.4,
     "progress_step_pct": 0.5,
     "reduce_fraction": 0.25,
+    "whale_lookback_bars": 8,
+    "whale_top_position_change_pct": 0.5,
+    "whale_top_account_change_pct": 2.0,
+    "whale_oi_change_pct": 0.3,
+    "whale_min_profit_pct": 0.3,
+    "whale_reduce_fraction": 0.25,
+    "whale_min_evidences": 2,
 }
 
 
@@ -68,19 +80,92 @@ def profit_pct(side: int, entry: float, mark: float) -> float:
     return ((mark - entry) / entry * 100) if side > 0 else ((entry - mark) / entry * 100)
 
 
+def _target_qty(qty: float, fraction: float, step: float) -> float | None:
+    fraction = min(1.0, max(0.05, fraction))
+    raw = qty * fraction
+    target = round(math.floor(raw / step) * step, 8)
+    if target < step:
+        if qty - step >= step:
+            target = step
+        else:
+            return None
+    target = round(min(target, qty - step), 8)
+    return target if target >= step else None
+
+
+def load_recent_trace(root: Path, symbol: str, lookback: int) -> list[dict[str, Any]]:
+    directory = root / "data" / "trace-15m" / symbol
+    files = sorted(directory.glob("bars-*.jsonl"))[-2:]
+    rows: list[dict[str, Any]] = []
+    for path in files:
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    rows.append(json.loads(line))
+        except OSError:
+            continue
+    rows.sort(key=lambda r: int(r["open_ms"]))
+    rows = [r for r in rows
+            if r.get("open_interest") is not None
+            and r.get("top_position_long_short_ratio") is not None]
+    return rows[-(lookback + 1):]
+
+
+def detect_whale_exit(*, side: int, rows: Sequence[Mapping[str, Any]],
+                      config: Mapping[str, Any]) -> dict[str, Any]:
+    lookback = int(config.get("whale_lookback_bars", 8))
+    window = list(rows)[-(lookback + 1):]
+    if len(window) < 2:
+        return {"detected": False, "evidences": [], "bar_ms": None,
+                "reason": "not enough trace bars"}
+    first, last = window[0], window[-1]
+    try:
+        oi_chg = (float(last["open_interest"]) / float(first["open_interest"]) - 1) * 100
+        top_pos_chg = ((float(last["top_position_long_short_ratio"])
+                        / float(first["top_position_long_short_ratio"]) - 1) * 100)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return {"detected": False, "evidences": [], "bar_ms": None,
+                "reason": "invalid trace values"}
+    top_acct_chg = None
+    if first.get("top_account_long_short_ratio") and last.get("top_account_long_short_ratio"):
+        try:
+            top_acct_chg = ((float(last["top_account_long_short_ratio"])
+                             / float(first["top_account_long_short_ratio"]) - 1) * 100)
+        except (TypeError, ValueError, ZeroDivisionError):
+            top_acct_chg = None
+    evidences: list[str] = []
+    if side * top_pos_chg <= -float(config.get("whale_top_position_change_pct", 0.5)):
+        evidences.append("top positions reducing our side")
+    if top_acct_chg is not None and side * top_acct_chg <= -float(
+        config.get("whale_top_account_change_pct", 2.0)
+    ):
+        evidences.append("top accounts reducing our side")
+    if oi_chg <= -float(config.get("whale_oi_change_pct", 0.3)):
+        evidences.append("open interest falling (positions closing)")
+    detected = len(evidences) >= int(config.get("whale_min_evidences", 2))
+    return {"detected": detected, "evidences": evidences, "bar_ms": int(last["open_ms"]),
+            "lookback": len(window) - 1, "oi_change_pct": round(oi_chg, 3),
+            "top_position_change_pct": round(top_pos_chg, 3),
+            "top_account_change_pct": round(top_acct_chg, 3) if top_acct_chg is not None else None,
+            "reason": "whale exit confirmed" if detected else "insufficient evidence"}
+
+
 def evaluate_position(
-    *, side: int, entry: float, mark: float, qty: float, state: Mapping[str, Any],
-    now: datetime, config: Mapping[str, Any],
+    *, side: int, entry: float, mark: float, qty: float, state: dict[str, Any],
+    now: datetime, config: Mapping[str, Any], whale: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Return action hold/trigger/skip with reason; updates nothing (caller persists state)."""
-    symbol_step = float(config.get("_step", 0.001))
+    """Return action hold/trigger/skip with reason; updates `state` in place (caller persists)."""
+    step = float(config.get("_step", 0.001))
     if entry <= 0 or mark <= 0:
         return {"action": "skip", "reason": "no price"}
     saved_entry = state.get("entry")
     saved_side = state.get("side")
     if saved_entry != entry or saved_side != side:
+        keep_whale = state.get("last_whale_tp_bar_ms")
         state.clear()
         state.update({"entry": entry, "side": side})
+        if keep_whale is not None:
+            state["last_whale_tp_bar_ms"] = keep_whale
     favorable = state.get("favorable")
     if side > 0:
         favorable = mark if favorable is None else max(float(favorable), mark)
@@ -94,44 +179,52 @@ def evaluate_position(
     min_profit = float(config.get("min_profit_pct", 1.0))
     pullback_min = float(config.get("pullback_pct", 0.4))
     progress = float(config.get("progress_step_pct", 0.5))
-    fraction = float(config.get("reduce_fraction", 0.25))
-    fraction = min(1.0, max(0.05, fraction))
+    fraction_cfg = float(config.get("reduce_fraction", 0.25))
     info = {"action": "hold", "side": side, "entry": entry, "mark": mark,
             "favorable": favorable, "profit_pct": round(pnl, 3),
-            "pullback_pct": round(pullback, 3)}
-    if pnl < min_profit:
-        info["reason"] = f"profit {pnl:.2f}% below min {min_profit:.2f}%"
-        return info
-    if pullback < pullback_min:
-        info["reason"] = f"pullback {pullback:.2f}% below min {pullback_min:.2f}%"
-        return info
+            "pullback_pct": round(pullback, 3), "whale": dict(whale) if whale else None}
+    # pullback eligibility
+    pullback_ok = pnl >= min_profit and pullback >= pullback_min
+    progress_ok = True
     last_tp = state.get("last_tp_favorable")
-    if last_tp is not None:
+    if pullback_ok and last_tp is not None:
         if side > 0 and favorable < float(last_tp) * (1 + progress / 100):
-            info["reason"] = "no new favorable high since last partial take"
-            return info
-        if side < 0 and favorable > float(last_tp) * (1 - progress / 100):
-            info["reason"] = "no new favorable low since last partial take"
-            return info
-    step = symbol_step
-    raw = qty * fraction
-    target = math.floor(raw / step) * step
-    target = round(target, 8)
-    if target < step:
-        if qty - step >= step:
-            target = step
-        else:
-            info["action"] = "skip"
-            info["reason"] = "position too small for a partial take"
-            return info
-    target = round(min(target, qty - step), 8)
-    if target < step:
-        info["action"] = "skip"
-        info["reason"] = "remaining position would be below lot step"
+            progress_ok = False
+        elif side < 0 and favorable > float(last_tp) * (1 - progress / 100):
+            progress_ok = False
+    # whale-exit eligibility
+    whale = whale or {}
+    whale_min_profit = float(config.get("whale_min_profit_pct", 0.3))
+    whale_ok = (bool(whale.get("detected")) and pnl >= whale_min_profit
+                and whale.get("bar_ms") is not None
+                and whale.get("bar_ms") != state.get("last_whale_tp_bar_ms"))
+    if not (pullback_ok and progress_ok) and not whale_ok:
+        reasons = []
+        if pnl < min_profit:
+            reasons.append(f"profit {pnl:.2f}% below min {min_profit:.2f}%")
+        if pullback < pullback_min:
+            reasons.append(f"pullback {pullback:.2f}% below min {pullback_min:.2f}%")
+        if pullback_ok and not progress_ok:
+            reasons.append("no new favorable extreme since last partial take")
+        if not whale_ok:
+            reasons.append("whale exit not confirmed")
+        info["reason"] = "; ".join(reasons) or "no trigger"
         return info
-    info.update({"action": "trigger", "reason": "pullback with unrealized profit",
-                 "reduce_qty": target, "fraction": round(target / qty, 4),
-                 "profit_pct": round(pnl, 3), "pullback_pct": round(pullback, 3)})
+    if whale_ok and not (pullback_ok and progress_ok):
+        fraction = float(config.get("whale_reduce_fraction", fraction_cfg))
+        trigger_kind = "whale_exit"
+    else:
+        fraction = fraction_cfg
+        trigger_kind = "pullback"
+    target = _target_qty(qty, fraction, step)
+    if target is None:
+        info["action"] = "skip"
+        info["reason"] = "position too small for a partial take"
+        return info
+    info.update({"action": "trigger", "trigger_kind": trigger_kind,
+                 "reason": ("whale exit detected, following slowly" if trigger_kind == "whale_exit"
+                            else "pullback with unrealized profit"),
+                 "reduce_qty": target, "fraction": round(target / qty, 4)})
     return info
 
 
@@ -178,10 +271,12 @@ def run_profit_take(
                     state.pop(symbol, None)
                     continue
                 qty = abs(amt)
+        trace_rows = load_recent_trace(root, symbol, int(config.get("whale_lookback_bars", 8)))
+        whale = detect_whale_exit(side=side, rows=trace_rows, config=config)
         sym_state = state.setdefault(symbol, {})
         plan = evaluate_position(
             side=side, entry=entry, mark=mark, qty=qty, state=sym_state, now=now,
-            config={**config, "_step": step},
+            config={**config, "_step": step}, whale=whale,
         )
         record = {"plan": plan, "executed": False}
         if plan.get("action") == "trigger" and adapter is not None:
@@ -198,28 +293,36 @@ def run_profit_take(
             ok = (code == 200 and amt_after is not None
                   and abs(abs(amt_after) - expected) < max(step / 2, 1e-9))
             record.update({"executed": bool(ok), "order_code": code, "response": body,
-                           "amt_after": amt_after, "result": "executed" if ok else "reconcile_failed"})
+                           "amt_after": amt_after,
+                           "result": "executed" if ok else "reconcile_failed"})
             _audit(audit_path, {"at": now.isoformat(), "symbol": symbol, "side": side,
                                 "entry": entry, "mark": mark, "favorable": plan["favorable"],
                                 "profit_pct": plan["profit_pct"], "pullback_pct": plan["pullback_pct"],
+                                "trigger_kind": plan.get("trigger_kind"),
                                 "reduce_qty": target, "order_side": order_side,
                                 "order_code": code, "amt_after": amt_after,
-                                "result": record["result"]})
+                                "whale": plan.get("whale"), "result": record["result"]})
             if ok:
+                if plan.get("trigger_kind") == "whale_exit" and whale.get("bar_ms") is not None:
+                    sym_state["last_whale_tp_bar_ms"] = whale["bar_ms"]
                 sym_state["last_tp_favorable"] = plan["favorable"]
                 sym_state["last_tp_at"] = now.isoformat()
                 side_text = "多单" if side > 0 else "空单"
+                extra = ""
+                if plan.get("trigger_kind") == "whale_exit" and whale:
+                    extra = " ｜ 庄家平仓信号: " + ", ".join(whale.get("evidences") or [])
                 notes.append(
                     f"{symbol} {side_text} 部分止盈 {_fmt_qty(symbol, target)}"
                     f"（{plan['fraction'] * 100:.0f}%）@ {mark:.1f}，浮盈 {plan['profit_pct']:.2f}%，"
                     f"回调 {plan['pullback_pct']:.2f}%，剩余 {_fmt_qty(symbol, max(qty - target, 0))}"
+                    f" [{plan.get('trigger_kind')}]{extra}"
                 )
         summary["symbols"][symbol] = record
     _save(state_path, state)
     _save(base / "latest" / "profit-take-action.json", summary)
     if notify and notes and not dry_run:
-        send_text("💰 <b>部分止盈（趋势回调）</b>\n" + "\n".join(f"• {line}" for line in notes),
-                  root=root)
+        send_text("💰 <b>部分止盈（趋势回调 / 庄家平仓）</b>\n"
+                  + "\n".join(f"• {line}" for line in notes), root=root)
     return summary
 
 

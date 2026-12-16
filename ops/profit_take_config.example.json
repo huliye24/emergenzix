@@ -4,5 +4,12 @@
  "min_profit_pct": 1.0,
  "pullback_pct": 0.4,
  "progress_step_pct": 0.5,
- "reduce_fraction": 0.25
+ "reduce_fraction": 0.25,
+ "whale_lookback_bars": 8,
+ "whale_top_position_change_pct": 0.5,
+ "whale_top_account_change_pct": 2.0,
+ "whale_oi_change_pct": 0.3,
+ "whale_min_profit_pct": 0.3,
+ "whale_reduce_fraction": 0.25,
+ "whale_min_evidences": 2
 }

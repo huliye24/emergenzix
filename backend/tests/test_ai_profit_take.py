@@ -125,3 +125,28 @@ def test_disabled_config_is_noop(tmp_path: Path) -> None:
     config_path.write_text(json.dumps({"enabled": False}), encoding="utf-8")
     summary = pt.run_profit_take(root=tmp_path, config_path=config_path, notify=False, now=NOW)
     assert summary["enabled"] is False and summary["reason"] == "disabled"
+
+
+def test_detect_whale_exit_needs_two_evidences() -> None:
+    base = {"open_interest": 100.0, "top_position_long_short_ratio": 2.0,
+            "top_account_long_short_ratio": 2.0, "open_ms": 1}
+    rows = [base, {**base, "open_interest": 99.0,
+                   "top_position_long_short_ratio": 2.05,
+                   "top_account_long_short_ratio": 2.1, "open_ms": 2}]
+    result = pt.detect_whale_exit(side=-1, rows=rows, config=CONFIG)
+    assert result["detected"] is True and len(result["evidences"]) == 3
+    assert result["bar_ms"] == 2
+    only_one = [base, {**base, "top_position_long_short_ratio": 2.05, "open_ms": 2}]
+    assert pt.detect_whale_exit(side=-1, rows=only_one, config=CONFIG)["detected"] is False
+
+
+def test_whale_exit_triggers_partial_without_pullback() -> None:
+    state = {"entry": 100.0, "side": 1, "favorable": 100.5,
+             "last_tp_favorable": 100.5}
+    whale = {"detected": True, "bar_ms": 123, "evidences": ["a", "b"]}
+    plan = _eval(mark=100.5, state=state, whale=whale)  # 0.5% profit, no pullback
+    assert plan["action"] == "trigger" and plan["trigger_kind"] == "whale_exit"
+    assert plan["profit_pct"] == 0.5 and plan["reduce_qty"] == 0.025
+    state["last_whale_tp_bar_ms"] = 123
+    again = _eval(mark=100.5, state=state, whale=whale)
+    assert again["action"] == "hold"
