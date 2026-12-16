@@ -65,6 +65,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "cooldown_minutes": 60,
     "min_trend_score": 3,
     "max_entries_per_run": 1,
+    "require_brain_open": False,
 }
 
 
@@ -338,14 +339,14 @@ def plan_entry(
                 "reason": "notional exceeds available margin buffer"}
     today = now.strftime("%Y-%m-%d")
     count = int(state.get("entries_count_today", 0)) if state.get("entries_date") == today else 0
-    if count >= int(config.get("max_entries_per_day", 2)):
+    max_day = int(config.get("max_entries_per_day", 2))
+    if max_day > 0 and count >= max_day:
         return {"action": "blocked", "side": side, "reason": "daily entry cap reached"}
+    cooldown = int(config.get("cooldown_minutes", 60))
     last_raw = state.get("last_entry_at")
-    if last_raw:
+    if cooldown > 0 and last_raw:
         try:
-            if now - datetime.fromisoformat(last_raw) < timedelta(
-                minutes=int(config.get("cooldown_minutes", 60))
-            ):
+            if now - datetime.fromisoformat(last_raw) < timedelta(minutes=cooldown):
                 return {"action": "blocked", "side": side, "reason": "entry cooldown"}
         except ValueError:
             pass
@@ -523,7 +524,9 @@ def run_entry(
                     "action": "pending_dropped", "side": side, "reason": reason}}
                 pending_map.pop(symbol, None)
                 continue
-            if not (pending.get("open_seen") or brain_open):
+            if bool(config.get("require_brain_open", False)) and not (
+                pending.get("open_seen") or brain_open
+            ):
                 if pending["bars_seen"] > CONFIRM_BARS + 3:
                     summary["symbols"][symbol] = {"plan": {
                         "action": "pending_dropped", "side": side,
@@ -588,7 +591,8 @@ def run_entry(
                 "open_seen": bool(brain_open)}}
             continue
         if plan.get("action") == "entry":
-            if entries_done >= int(config.get("max_entries_per_run", 1)):
+            max_run = int(config.get("max_entries_per_run", 1))
+            if max_run > 0 and entries_done >= max_run:
                 plan = {**plan, "action": "blocked", "reason": "max entries per run"}
             else:
                 result = execute_entry(

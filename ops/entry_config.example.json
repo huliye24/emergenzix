@@ -6,8 +6,9 @@
  "max_gross_leverage": 3.0,
  "min_stop_pct": 0.035,
  "max_stop_pct": 0.12,
- "max_entries_per_day": 2,
- "cooldown_minutes": 60,
+ "max_entries_per_day": 0,
+ "cooldown_minutes": 0,
  "min_trend_score": 3,
- "max_entries_per_run": 1
+ "max_entries_per_run": 0,
+ "require_brain_open": false
 }
