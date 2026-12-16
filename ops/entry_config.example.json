@@ -2,7 +2,7 @@
  "enabled": false,
  "updated_at": "2026-12-16T05:20:00+00:00",
  "symbols": ["BTCUSDT", "ETHUSDT", "AMDUSDT"],
- "risk_pct_per_trade": 0.01,
+ "risk_pct_per_trade": 0.08,
  "max_gross_leverage": 3.0,
  "min_stop_pct": 0.005,
  "max_stop_pct": 0.08,

@@ -41,7 +41,7 @@ reduceOnly) and the stop cancelled; account went back to flat 61.3123 USDT.
 {
   "enabled": false,
   "symbols": ["BTCUSDT", "ETHUSDT", "AMDUSDT"],
-  "risk_pct_per_trade": 0.01,
+  "risk_pct_per_trade": 0.08,
   "max_gross_leverage": 3.0,
   "min_stop_pct": 0.005,
   "max_stop_pct": 0.08,
@@ -65,12 +65,15 @@ owner; nothing else needs deployment.
    `min_trend_score` (3 of 4); ties / weak trends are blocked.
 3. **Stop**: brain must supply `stop_suggestion` on the correct side of the
    fresh mark; distance must be between 0.5% and 8%.
-4. **Risk sizing**: fixed fractional — risk = wallet × 1%; qty floored to lot
-   step; rejected if below min notional (BTC 50 / ETH 20 / AMD 5) or if gross
-   notional would exceed wallet × 3 or 3× available. On this ~61 USDT account
-   BTC entries will often be rejected by the min-notional / risk-budget check
-   (a 0.002 BTC stop is ≈89 USDT notional and a 3-4% stop risks ~3 USDT); ETH
-   and AMD can usually size inside 1% risk.
+4. **Risk sizing**: fixed fractional — risk = wallet × risk_pct_per_trade
+   (owner raised this from 1% to **8%** on 2026-12-16, matching the
+   "单笔止损总金额百分比" column of the uploaded stop-loss calculator); qty
+   floored to lot step; rejected if below min notional (BTC 50 / ETH 20 /
+   AMD 5) or if gross notional would exceed wallet × 3 or 3× available.
+   Note: with 8% risk and the 3× gross cap, a stop distance must be at least
+   ~2.67% for the full 8% risk size to fit (8%/3); tighter stops are rejected
+   by the leverage cap rather than downsized. Up to 2 entries/day implies up
+   to ~16% of equity at risk per day.
 5. **Frequency**: 60-minute cooldown, max 2 entries/day, max 1 entry per
    5-minute run. Only flat symbols (fresh position check).
 6. **Execution**: market order (non-reduceOnly) → verify position → place
