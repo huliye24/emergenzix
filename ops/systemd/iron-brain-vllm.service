@@ -1,0 +1,18 @@
+[Unit]
+Description=Iron Horizon GPU brain (vLLM OpenAI-compatible server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/llm-brain
+Environment=HOME=/home/ubuntu
+Environment=HF_HUB_OFFLINE=1
+ExecStart=/home/ubuntu/llm-brain/.venv/bin/vllm serve /home/ubuntu/models/qwen2.5-7b-instruct-awq --served-model-name qwen2.5-7b-instruct --host 0.0.0.0 --port 8100 --max-model-len 8192 --gpu-memory-utilization 0.60
+Restart=always
+RestartSec=10
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

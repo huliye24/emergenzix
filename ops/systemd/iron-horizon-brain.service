@@ -1,0 +1,18 @@
+[Unit]
+Description=Iron Horizon GPU brain watch officer (advisory, 15 minutes)
+After=network-online.target iron-brain-tunnel.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/iron-horizon
+ExecStart=/home/ubuntu/iron-horizon/scripts/run_ai_watch_officer.sh
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/iron-horizon/data
+TimeoutStartSec=180

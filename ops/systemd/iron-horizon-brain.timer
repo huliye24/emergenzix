@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Iron Horizon GPU brain watch officer every 15 minutes
+
+[Timer]
+OnCalendar=*:7/15
+RandomizedDelaySec=20
+Persistent=true
+
+[Install]
+WantedBy=timers.target

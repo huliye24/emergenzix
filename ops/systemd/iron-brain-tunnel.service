@@ -1,0 +1,13 @@
+[Unit]
+Description=SSH tunnel to Iron Horizon GPU brain (local 18100 -> GPU 127.0.0.1:8100)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:18100:127.0.0.1:8100 ubuntu@43.192.236.139
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
