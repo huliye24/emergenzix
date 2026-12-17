@@ -17,17 +17,17 @@
   "short": "NO_TRADE"
  },
  "override": "owner forced small test position; V3 NO_TRADE, not an A/B signal",
- "stop": 66326.01,
+ "stop": 62468.79,
  "stop_distance": 2242.91,
- "stop_distance_pct": 3.5,
+ "stop_distance_pct": -1.383,
  "risk_budget_pct": 8.0,
  "risk_budget_usdt": 80.0,
- "qty_btc": 0.035,
+ "qty_btc": 0.04,
  "notional_usdt": 2242.91,
  "leverage_cap": 10.0,
  "margin_at_cap": 224.29,
- "actual_risk_at_stop_usdt": 78.5018,
- "actual_risk_at_stop_pct": 7.85,
+ "actual_risk_at_stop_usdt": -35.0469,
+ "actual_risk_at_stop_pct": -3.505,
  "status": "OPEN",
  "note": "paper simulation; no exchange order; BTC/step=0.001; 1% test risk; 3.5% min stop; deterministic sizing",
  "day1_mark_time": "2026-11-18T12:00:00+00:00",
@@ -61,9 +61,25 @@
  "day4_high": 62158.0,
  "day4_low": 55126.7,
  "day4_actions": [
-  "NO_ADD",
-  "NO_REDUCE",
+  "ADD_PROFIT_FUNDED",
   "HOLD"
  ],
- "day4_note": "11/20 12:00-11/21 12:00 UTC: 6 4h bars all NO_TRADE long/short; E neutral; no add (no A/B, risk budget used); no reduce (V2 low ~54540 not reached; no exit signal); hard stop 66326.01 not hit"
+ "day4_note": "按修正规则：11/21 12:00收盘将止损从66326.01收紧至62468.80（只收紧），在58178用账面盈利加仓0.031 BTC；新总仓0.066 BTC，新均价约61309.49，硬止损总风险约76.51 USDT（7.65%），<=8%。不是V3 A/B信号，是所有者规则覆盖的模拟加仓。",
+ "adds": [
+  {
+   "time": "2026-11-21T12:00:00+00:00",
+   "type": "profit_funded_add",
+   "add_price": 58178.0,
+   "add_qty_btc": 0.005,
+   "stop_before": 66326.01,
+   "stop_after": 62468.79,
+   "reason": "账面盈利+止损收紧释放风险；总硬止损风险<=8%；V3趋势仍down，属所有者规则覆盖的模拟试仓",
+   "total_qty_after": 0.04,
+   "new_avg_after": 63344.9625,
+   "hard_stop_risk_usdt": -35.0469,
+   "hard_stop_risk_pct": -3.505,
+   "existing_profit_at_new_stop": 56.5008
+  }
+ ],
+ "avg_entry": 63344.9625
 }
