@@ -59,7 +59,17 @@ def main() -> int:
     args = ap.parse_args()
     proxy = os.environ.get("IRON_HORIZON_PROXY") or os.environ.get("EMERGENZIX_BINANCE_PROXY") or "http://127.0.0.1:7890"
     symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
+    anchors_path = Path(ROOT / "data/research/dvl-value-anchors.json")
+    v_state_path = Path(ROOT / "data/research/dvl-v-state.json")
     while True:
+        try:
+            anchors = json.loads(anchors_path.read_text(encoding="utf-8")) if anchors_path.exists() else {}
+        except Exception:
+            anchors = {}
+        try:
+            prev_v_state = json.loads(v_state_path.read_text(encoding="utf-8")) if v_state_path.exists() else {}
+        except Exception:
+            prev_v_state = {}
         snapshot = {"generated_at": datetime.now(UTC).isoformat(), "source": "BINANCE_USDM_PUBLIC",
                     "research_only": True, "order_permission": False, "symbols": {}}
         lines = []
@@ -82,18 +92,26 @@ def main() -> int:
                         res["as_of_open_ms"] = rows[-1]["t"] if rows else None
                         try:
                             oi_hist = fetch_json(client, "/futures/data/openInterestHist",
-                                                 {"symbol": sym, "period": "1h", "limit": 48})
+                                                 {"symbol": sym, "period": "4h", "limit": 500})
                             top_pos = fetch_json(client, "/futures/data/topLongShortPositionRatio",
-                                                 {"symbol": sym, "period": "1h", "limit": 24})
+                                                 {"symbol": sym, "period": "4h", "limit": 500})
                             top_acct = fetch_json(client, "/futures/data/topLongShortAccountRatio",
-                                                  {"symbol": sym, "period": "1h", "limit": 24})
+                                                  {"symbol": sym, "period": "4h", "limit": 500})
                             glob = fetch_json(client, "/futures/data/globalLongShortAccountRatio",
-                                              {"symbol": sym, "period": "1h", "limit": 24})
+                                              {"symbol": sym, "period": "4h", "limit": 500})
                             depth = fetch_json(client, "/fapi/v1/depth", {"symbol": sym, "limit": 20})
+                            prev_v_mid = None
+                            if isinstance(prev_v_state.get(sym), dict):
+                                prev_v_mid = prev_v_state[sym].get("v_mid")
                             res["dvl"] = analyze_dvl(rows, oi_hist=oi_hist, top_pos_hist=top_pos,
                                                      top_acct_hist=top_acct, global_hist=glob,
                                                      funding_rate=float(premium.get("lastFundingRate") or 0.0),
-                                                     depth=depth)
+                                                     depth=depth, factor_anchor=anchors.get(sym),
+                                                     previous_v_mid=prev_v_mid)
+                            v2 = res["dvl"].get("v2") or {}
+                            if v2.get("mid") is not None:
+                                prev_v_state[sym] = {"v_mid": v2.get("mid"), "low": v2.get("low"),
+                                                     "high": v2.get("high"), "ts": snapshot["generated_at"]}
                         except Exception as exc:
                             res["dvl"] = {"error": repr(exc)[:250]}
                         snapshot["symbols"][sym] = res
@@ -112,6 +130,11 @@ def main() -> int:
         tmp.replace(out)
         with open(args.log, "a", encoding="utf-8") as f:
             f.write(snapshot["generated_at"] + " " + " || ".join(lines) + "\n")
+        try:
+            v_state_path.parent.mkdir(parents=True, exist_ok=True)
+            v_state_path.write_text(json.dumps(prev_v_state, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception as exc:
+            print(f"v_state ERROR {exc!r}", flush=True)
         try:
             note_res = update_model_notes(snapshot, ROOT)
             print("model_notes", note_res.get("daily"), flush=True)

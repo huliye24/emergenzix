@@ -25,7 +25,9 @@ def _sig(snapshot: dict) -> dict:
         out[sym] = "|".join(str((row.get(k) or {}).get("state")) for k in ("trend", "wave", "spectral"))
         dvl = row.get("dvl") or {}
         if dvl:
+            v2 = dvl.get("v2") or {}
             out[sym] += "|" + str(dvl.get("state")) + "|" + str((dvl.get("web") or {}).get("web_state"))
+            out[sym] += "|" + str(v2.get("price_position")) + "|" + str(v2.get("v_state"))
         if (row.get("data_quality") or {}).get("last_outlier"):
             out[sym] += "|outlier"
     return out
@@ -49,8 +51,9 @@ def _state_text(snapshot: dict, max_chars: int = 1600) -> str:
                      f"(%B={pct}, z={z}) | 谱{sp} (熵={ent}, 主周期={per}bar)")
         dvl = row.get("dvl") or {}
         if dvl and "error" not in dvl:
+            v2 = dvl.get("v2") or {}
             lines.append(f"  DVL: E={dvl.get('e_line')}×({dvl.get('e_state')}) | "
-                         f"V斜率={((dvl.get('v') or {}).get('v_slope_pct_per_20bars'))}%×({(dvl.get('v') or {}).get('v_state')}) | "
+                         f"V2={v2.get('low')}/{v2.get('mid')}/{v2.get('high')} ({v2.get('price_position')}, conf={v2.get('confidence')}, v_state={v2.get('v_state')}) | "
                          f"蛛网={((dvl.get('web') or {}).get('web_state'))} "
                          f"支撑={((dvl.get('web') or {}).get('nearest_support'))} 阻力={((dvl.get('web') or {}).get('nearest_resistance'))} | "
                          f"状态={dvl.get('state')} | 提示={dvl.get('prompt')}")

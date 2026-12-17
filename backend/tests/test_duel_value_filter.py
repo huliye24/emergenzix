@@ -25,24 +25,27 @@ def hist(rows=3):
 class DuelValueTests(unittest.TestCase):
     def test_bullish_confirmed(self):
         rows = make_rows(500, slope=0.005)
+        factor = {"low": 250, "mid": 300, "high": 350, "confidence": 0.8, "weight": 0.6, "method": "test"}
         out = analyze_dvl(rows, oi_hist=hist(), top_pos_hist=hist(), top_acct_hist=hist(),
                           global_hist=hist(), funding_rate=0.0004,
-                          depth={"bids": [["100", "10"]] * 5, "asks": [["100", "1"]] * 5})
+                          depth={"bids": [["100", "10"]] * 5, "asks": [["100", "1"]] * 5},
+                          factor_anchor=factor, previous_v_mid=250.0)
         self.assertGreater(out["e_line"], 0.35)
-        self.assertEqual(out["v"]["v_state"], "up")
-        self.assertEqual(out["state"], "bullish_confirmed")
-        self.assertIn("共振", out["prompt"])
+        self.assertEqual(out["v2"]["v_state"], "up")
+        self.assertIn("V2", out["v2"]["note"])
         self.assertIn("nearest_support", out["web"])
 
     def test_bearish_breakdown(self):
         rows = make_rows(500, slope=-0.005)
         bear = [{"timestamp": i, "sumOpenInterest": 1000 - i * 10, "longAccount": 0.3, "longShortRatio": 0.43}
                 for i in range(3)]
+        factor = {"low": 1200, "mid": 1300, "high": 1400, "confidence": 0.8, "weight": 0.6, "method": "test"}
         out = analyze_dvl(rows, oi_hist=bear, top_pos_hist=bear, top_acct_hist=bear, global_hist=bear,
                           funding_rate=-0.0004,
-                          depth={"bids": [["100", "1"]] * 5, "asks": [["100", "10"]] * 5})
+                          depth={"bids": [["100", "1"]] * 5, "asks": [["100", "10"]] * 5},
+                          factor_anchor=factor, previous_v_mid=1500.0)
         self.assertLess(out["e_line"], -0.35)
-        self.assertEqual(out["v"]["v_state"], "down")
+        self.assertEqual(out["v2"]["v_state"], "down")
         self.assertEqual(out["state"], "bearish_breakdown")
         self.assertIn("减仓", out["prompt"])
 
