@@ -4,13 +4,13 @@
  "source_old_account": "paper-account-btc-1117.json",
  "simulated_start": "2026-11-17T12:00:00+00:00",
  "initial_equity": 1495.42,
- "paper_equity": 1707.21,
- "realized_pnl_usdt": 106.11,
- "unrealized_pnl_usdt": 105.68,
- "status": "ACTIVE_SHORT",
- "position": "SHORT",
- "qty_btc": 0.032,
- "day": 4,
+ "paper_equity": 1682.08,
+ "realized_pnl_usdt": 186.66,
+ "unrealized_pnl_usdt": 0.0,
+ "status": "ACTIVE_FLAT",
+ "position": "FLAT",
+ "qty_btc": 0.0,
+ "day": 5,
  "day1": {
   "window": "2026-11-17T12:00:00+00:00 -> 2026-11-18T12:00:00+00:00",
   "equity": 1495.42,
@@ -47,13 +47,13 @@
   "position": "FLAT"
  },
  "note": "Restart day2 with 1495.42 equity: v4 4h short setup at 11-18 12:00; entry 16:00 at 63094.9; stop 65303.22; qty 0.054 BTC; risk 8% (actual 119.25); day end 63917.2; unrealized -44.40; equity 1451.02; open. 15m disabled.",
- "simulated_time": "2026-11-21T12:00:00+00:00",
- "avg_entry": 61480.53,
- "stop": 63094.9,
- "position_display": "空 1,861.70 USDT (数量 0.032 BTC)",
- "position_usdt_current": 1861.7,
- "risk_at_stop_usdt": 51.66,
- "risk_at_stop_pct": 3.03,
+ "simulated_time": "2026-11-22T12:00:00+00:00",
+ "avg_entry": 0.0,
+ "stop": 0.0,
+ "position_display": "空仓",
+ "position_usdt_current": 0.0,
+ "risk_at_stop_usdt": 0.0,
+ "risk_at_stop_pct": 0.0,
  "day2": {
   "window": "2026-11-18T12:00:00+00:00 -> 2026-11-19T12:00:00+00:00",
   "signal": "2026-11-18T12:00:00+00:00",
@@ -193,5 +193,68 @@
   "signal": "TP + PYRAMID_ADD",
   "intent": "TP1/TP2/PYRAMID_ADD",
   "position": "SHORT"
+ },
+ "day5": {
+  "window": "2026-11-21T12:00:00+00:00 -> 2026-11-22T12:00:00+00:00",
+  "day_high": 61363.0,
+  "day_low": 58103.0,
+  "day_close": 61036.1,
+  "atr4h_at_day4_close": 1534.65,
+  "trailing_stop": {
+   "old_stop": 63094.9,
+   "candidate": 58963.32,
+   "new_stop": 58963.32,
+   "active_after_tp2": true
+  },
+  "exit": {
+   "qty": 0.032,
+   "price": 58963.32,
+   "pnl": 80.55,
+   "reason": "trailing stop after TP2 hit by day5 high 61363"
+  },
+  "realized": 80.55,
+  "equity": 1682.08,
+  "actions": [
+   "TP2_TRAILING_ACTIVE",
+   "TRAIL_STOP_63094.9_TO_58963.32",
+   "TRAIL_EXIT_REMAINDER",
+   "FLAT",
+   "4H_SETUP_NONE",
+   "TP4_NOT_REACHED"
+  ]
+ },
+ "day5_trade": {
+  "window": "2026-11-21T12:00:00+00:00 -> 2026-11-22T12:00:00+00:00",
+  "day_high": 61363.0,
+  "day_low": 58103.0,
+  "day_close": 61036.1,
+  "atr4h_at_day4_close": 1534.65,
+  "trailing": {
+   "old_stop": 63094.9,
+   "candidate": 58963.32,
+   "new_stop": 58963.32,
+   "active_after_tp2": true
+  },
+  "tp4_target": 54261.62,
+  "tp4_hit": false,
+  "new_4h_setup": "NONE",
+  "exit": {
+   "qty": 0.032,
+   "price": 58963.32,
+   "pnl": 80.55,
+   "reason": "trailing stop after TP2 hit by day5 high 61363"
+  },
+  "realized_total": 186.66,
+  "equity": 1682.08,
+  "status": "FLAT"
+ },
+ "decision_grammar_day5": {
+  "regime": "4h down; v4 setup NONE; TP2 done",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3/V4",
+  "setup": "NONE",
+  "signal": "TRAIL_EXIT",
+  "intent": "EXIT",
+  "position": "FLAT"
  }
 }
