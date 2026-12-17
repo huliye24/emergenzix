@@ -714,5 +714,14 @@
   "signal": "SHORT_ENTRY_SIGNAL",
   "intent": "ENTER_SHORT",
   "position": "SHORT"
+ },
+ "tail_policy": {
+  "selected": "A_HARD_GAP_CAP",
+  "gap_shock_btc": 0.3,
+  "gap_shock_eth": 0.3,
+  "gap_shock_wdc": 0.5,
+  "gap_shock_stxx": 0.5,
+  "max_stress_loss_pct": 25,
+  "note": "owner selected hard tail boundary; new entries must pass; no retroactive position change"
  }
 }

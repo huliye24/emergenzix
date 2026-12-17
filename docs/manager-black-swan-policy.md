@@ -1,5 +1,17 @@
 # Black-Swan / Tail-Risk Engineering Policy
 
+## Selected policy (decision)
+
+**方案 A 已被 owner 选定为硬性尾部边界。**
+
+- 所有新纸面 entry 必须通过跳空压力上限；超限缩仓，缩到零拒绝；
+- BTC/ETH 默认 30% 跳空，WDC/STXX 默认 50% 跳空；
+- 最大压力损失 ≤ 25% 权益；
+- 该边界不可被 8%/15% 风险目标、模型意见、信号强度或杠杆设置绕过；
+- 当前实现为 RiskKernel / tail_risk 的 entry 级约束；下一步需将同一约束扩展到组合总敞口；
+- 8% 风险 + 3.5% 止损的 BTC 4h 仓位将被缩到约 0.833× 权益，实际风险约 2.92%；
+- 不接受为了维持 8% 而放松 A；若坚持 8%，需改用方案 B/C 并通过验证。
+
 ## Principle
 
 > A 90% win rate is **zero safety** in a ruin scenario. The system cannot predict black
