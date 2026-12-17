@@ -326,7 +326,7 @@ def analyze(
                   "bb_lower": _round(s["bb_lower"][-1], 6), "window": bb_window, "k": bb_k},
         "data_quality": {"last_outlier": outlier, "outlier_count": sum(1 for x in s["outlier_flags"] if x),
                           "hampel_window": hampel_window, "hampel_mads": hampel_mads},
-        "spectral": spec,
+        "spectral": {**spec, "state": spectral_state},
         "state_summary": summary,
         "intraday_15m": confirm,
     }

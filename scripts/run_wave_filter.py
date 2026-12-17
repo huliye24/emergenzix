@@ -23,6 +23,7 @@ import httpx
 ROOT = Path("/home/ubuntu/iron-horizon")
 sys.path.insert(0, str(ROOT / "backend"))
 from emergenzix_api.wave_filter import analyze, format_text  # noqa: E402
+from emergenzix_api.wave_filter_sync import maybe_notify, update_model_notes  # noqa: E402
 
 BASE = "https://fapi.binance.com"
 
@@ -86,6 +87,16 @@ def main() -> int:
         tmp.replace(out)
         with open(args.log, "a", encoding="utf-8") as f:
             f.write(snapshot["generated_at"] + " " + " || ".join(lines) + "\n")
+        try:
+            note_res = update_model_notes(snapshot, ROOT)
+            print("model_notes", note_res.get("daily"), flush=True)
+        except Exception as exc:
+            print(f"model_notes ERROR {exc!r}", flush=True)
+        try:
+            tg = maybe_notify(snapshot, ROOT, proxy)
+            print("telegram", json.dumps(tg, ensure_ascii=False), flush=True)
+        except Exception as exc:
+            print(f"telegram ERROR {exc!r}", flush=True)
         if not args.loop:
             return 0
         time.sleep(max(60, int(args.interval)))
