@@ -32,6 +32,7 @@ DEFAULT_PATTERNS = [
     "backend/emergenzix_api/pyramid.py",
     "backend/emergenzix_api/fourh_exit.py",
     "backend/emergenzix_api/risk_governor.py",
+    "backend/emergenzix_api/tail_risk.py",
     "backend/emergenzix_api/v4_signal.py",
     "backend/emergenzix_api/feedback.py",
     "backend/emergenzix_api/wave_filter.py",
