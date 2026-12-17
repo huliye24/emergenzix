@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from .decision_grammar import Module, Permission, Setup, permission_for_trend
+from .module_gate import module_enabled
 
 
 def ema(values: list[float], period: int) -> list[float]:
@@ -102,13 +103,20 @@ def simple_15m_setup(rows15: list[dict[str, Any]], closes5m: list[float], trend_
     """15m setup = allowed 4h direction + EMA200/Donchian20 + 3x5m confirm."""
     perm = permission_for_trend(trend_4h)
     closes = [float(r["close"]) for r in rows15]
+    a = atr(rows15)[-1] if rows15 else 0.0
+    if not module_enabled("15m_scalp"):
+        return {"module": Module.SCALP_15M.value, "regime": {"trend_4h": trend_4h},
+                "permission": perm.value, "setup": Setup.NONE.value,
+                "reference_price": closes[-1] if closes else None, "atr": round(a, 2),
+                "stop_distance": 0.0, "batch_risk_pct": 2.0, "max_batches": 5,
+                "total_risk_cap_pct": 10.0,
+                "note": "15m disabled by OOS promotion gate; no automatic paper/live entries"}
     e200 = ema(closes, 200) if len(closes) >= 200 else []
     long_ok = bool(perm == Permission.LONG_ONLY and e200 and closes[-1] > e200[-1]
                    and donchian_breakout(closes, "long") and confirmation(closes5m, "long"))
     short_ok = bool(perm == Permission.SHORT_ONLY and e200 and closes[-1] < e200[-1]
                     and donchian_breakout(closes, "short") and confirmation(closes5m, "short"))
     setup = Setup.LONG_ENTRY_SETUP if long_ok else (Setup.SHORT_ENTRY_SETUP if short_ok else Setup.NONE)
-    a = atr(rows15)[-1] if rows15 else 0.0
     return {"module": Module.SCALP_15M.value, "regime": {"trend_4h": trend_4h},
             "permission": perm.value, "setup": setup.value,
             "reference_price": closes[-1] if closes else None, "atr": round(a, 2),
