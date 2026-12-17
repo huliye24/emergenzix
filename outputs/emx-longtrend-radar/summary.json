@@ -1,0 +1,22 @@
+{
+ "BTCUSDT": {
+  "symbol": "BTCUSDT",
+  "bars": 10957,
+  "years": 5.003,
+  "candidates": 36,
+  "candidates_per_year": 7.196,
+  "long": 22,
+  "short": 14,
+  "analysis_only": true
+ },
+ "ETHUSDT": {
+  "symbol": "ETHUSDT",
+  "bars": 10957,
+  "years": 5.003,
+  "candidates": 39,
+  "candidates_per_year": 7.796,
+  "long": 23,
+  "short": 16,
+  "analysis_only": true
+ }
+}
