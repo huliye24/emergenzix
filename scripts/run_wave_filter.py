@@ -150,6 +150,28 @@ def main() -> int:
         except Exception as exc:
             print(f"v_state ERROR {exc!r}", flush=True)
         try:
+            hist_row = {"generated_at": snapshot["generated_at"], "symbols": {}}
+            for sym, row in (snapshot.get("symbols") or {}).items():
+                if not isinstance(row, dict) or "error" in row:
+                    continue
+                dvl = row.get("dvl") or {}; v2 = dvl.get("v2") or {}
+                hist_row["symbols"][sym] = {
+                    "price": row.get("last_close"),
+                    "trend": (row.get("trend") or {}).get("state"),
+                    "wave": (row.get("wave") or {}).get("state"),
+                    "spectral": (row.get("spectral") or {}).get("state"),
+                    "e_line": dvl.get("e_line"), "e_state": dvl.get("e_state"),
+                    "e_slope": dvl.get("e_slope"), "v2_low": v2.get("low"),
+                    "v2_mid": v2.get("mid"), "v2_high": v2.get("high"),
+                    "price_position": v2.get("price_position"), "v_state": v2.get("v_state"),
+                    "entry_grade": dvl.get("entry_grade"),
+                    "v3_action": (row.get("v3_action") or {}).get("action"),
+                }
+            with open(ROOT / "data/research/v3-history.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps(hist_row, ensure_ascii=False) + "\n")
+        except Exception as exc:
+            print(f"v3_history ERROR {exc!r}", flush=True)
+        try:
             note_res = update_model_notes(snapshot, ROOT)
             print("model_notes", note_res.get("daily"), flush=True)
         except Exception as exc:
