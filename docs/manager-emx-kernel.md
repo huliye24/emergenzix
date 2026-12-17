@@ -71,6 +71,22 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
 - Ledger hash: `9f92e808350fc7f633badc07bc92bd0388ce37e4929e7f0bfe43c963d3df4333`;
 - Old legacy account remains frozen at day16; new ledger is the authoritative continuation.
 
+## 15m scalp adapter (slice 5)
+
+- `backend/emx_kernel/scalp15.py`: separate event-sourced `Scalp15Engine` for the 15m module.
+- Rules enforced:
+  - only `Module.SCALP_15M` signals (4h direction is supplied by the signal/adapter);
+  - 5 batches, each 2% equity risk, total hard-stop risk cap 10%;
+  - initial stop = signal stop distance (1.5x ATR15); stop only tightens;
+  - pyramid add at +1R..+4R levels, one add per bar; tail/leverage caps included;
+  - +4R closes 50%, stop to entry;
+  - 2.5x ATR15 trailing;
+  - 96-bar time stop; 4h trend flip exit;
+  - optional model entry brake (EXIT/HIGH_RISK block; REDUCE halves risk; HOLD/ENTER cannot authorize);
+  - all fills/TP/adds/stops/marks are events with replay.
+- Tests: `backend/tests/test_scalp15.py` 5/5.
+- Not yet wired to a real 15m historical data runner; signal generation/adapter remains next.
+
 ## Explicit first-slice limits
 
 - only entry + hard stop + mark + kill switch; no TP/pyramid/trailing/model watcher yet;
