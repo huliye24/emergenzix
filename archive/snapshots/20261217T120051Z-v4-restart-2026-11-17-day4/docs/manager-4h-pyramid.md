@@ -1,0 +1,40 @@
+# 4h Pyramid Add Rule — Single Improvement (Amplify the 4h Edge)
+
+## Why this one improvement
+
+The validated edge is the 4h trend + risk/TP framework. The missing piece was pyramiding into a winner. Previously, when a new 4h short B setup appeared while a position was already open (e.g., 2026-12-12/14), the system recorded it but did not add. That caps the winner at the initial position.
+
+This change only adds an **add-to-winner** rule; no new indicator, no stop widening, no risk-limit bypass.
+
+## Rule
+
+Inputs: existing 4h position, current price, stop, new 4h setup, number of batches, equity, existing hard-stop risk %.
+
+Add is allowed only when all are true:
+
+1. Position exists and direction is long/short.
+2. New 4h setup is **same direction**:
+   - long position -> `LONG_ENTRY_SETUP`
+   - short position -> `SHORT_ENTRY_SETUP`
+3. Price has advanced **at least 1R** in favor of the position relative to entry/stop.
+4. Position is in profit and stop is not breached.
+5. Batches < 5.
+6. Each add risks **2% of current equity** at the unchanged/tighter stop.
+7. Existing hard-stop risk + 2% must be **≤ 15%**.
+8. Stop is unchanged or tightened, never widened; no averaging down; no model sizing.
+
+The function returns a plan; the risk engine/executor computes quantity and places orders only under normal authorization/risk checks.
+
+## Implementation
+
+- `backend/emergenzix_api/pyramid.py` — `evaluate_4h_pyramid_add`
+- Tests: `backend/tests/test_pyramid.py` 6/6
+- Status: implemented as v4 research/paper rule; not wired to live orders; current paper is flat.
+
+## Next use
+
+On the next 4h setup while a same-direction position is open:
+- check the rule;
+- if allowed, risk engine adds the 2% batch using current stop/risk;
+- log `PYRAMID_ADD`, new total risk and stop;
+- if rejected, log reason (no setup, <1R, max batches, risk cap, etc.).
