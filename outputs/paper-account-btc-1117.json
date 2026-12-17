@@ -33,7 +33,7 @@
  "day1_mark_time": "2026-11-18T12:00:00+00:00",
  "day1_mark_price": 64205.0,
  "unrealized_pnl_usdt": 0.0,
- "paper_equity": 958.66,
+ "paper_equity": 941.11,
  "stop_hit": true,
  "risk_note": "Corrected: normal risk budget 8%; 15% only after confirmed uptrend; V3 at this time NO_TRADE/down so 8% applies.",
  "day2_mark_time": "2026-11-19T12:00:00+00:00",
@@ -137,7 +137,7 @@
  "day7_note": "11/23 12:00 4h bar high 64572.8 hit short stop 64083.10; position closed; subsequent low 59366, close 60400 (whipsaw); day7 V3 all NO_TRADE; flat after stop",
  "exit_price": 64083.1,
  "exit_reason": "hard stop 64083.10 hit by 11/23 12:00 bar high 64572.8",
- "realized_pnl_usdt": -41.3357,
+ "realized_pnl_usdt": -58.89,
  "day8_mark_time": "2026-11-25T12:00:00+00:00",
  "day8_mark_price": 58613.0,
  "day8_actions": [
@@ -278,5 +278,52 @@
   ],
   "valid_json": 6,
   "invalid": 0
+ },
+ "day14_mark_time": "2026-12-01T12:00:00+00:00",
+ "day14_mark_price": 61198.4,
+ "day14_high": 61479.0,
+ "day14_low": 57831.0,
+ "day14_actions": [
+  "4H_V3_NO_SIGNAL",
+  "15M_SHORT_ENTRY",
+  "15M_ADD1",
+  "15M_STOP"
+ ],
+ "day14_realized_pnl_usdt": -17.55,
+ "day14_equity_usdt": 941.11,
+ "day14_note": "4h V3 NO_TRADE, 4h trend down -> 15m short-only module active. One 15m short signal 11/30 18:00 UTC (58536.8, ATR 375.33); GPU model ENTER_SHORT conf0.8. Enter 18:15 at 58536.8, stop 59099.79, qty 0.034 BTC; add1 20:30 at 57825.89 qty0.034; trailing stop hit 21:00 at 58439.25; realized -17.55 USDT. Flat at day end; price later rallied to 61198.4.",
+ "day14_15m_trade": {
+  "signal_time": "2026-11-30T18:00:00+00:00",
+  "entry_time": "2026-11-30T18:15:00+00:00",
+  "entry": 58536.8,
+  "initial_stop": 59099.79,
+  "qty_btc": 0.034,
+  "adds": [
+   {
+    "time": "2026-11-30T20:30:00+00:00",
+    "price": 57825.89,
+    "qty": 0.034,
+    "new_avg": 58181.11,
+    "stop": 58428.75
+   }
+  ],
+  "exit_time": "2026-11-30T21:00:00+00:00",
+  "exit_price": 58439.25,
+  "realized_pnl_usdt": -17.55,
+  "model_action": "ENTER_SHORT",
+  "model_confidence": 0.8
+ },
+ "model_participation_day14": {
+  "15m_candidate": {
+   "signal_time": "2026-11-30T18:00:00+00:00",
+   "action": "ENTER_SHORT",
+   "confidence": 0.8,
+   "risk_flag": "normal"
+  }
+ },
+ "rules_armed": {
+  "15m": "docs/manager-15m-plan.md (5 batches x 2%, total 10%; strict 4h trend)",
+  "tp": "partial +4R; trailing 2.5 ATR15m",
+  "time_stop": "96 bars"
  }
 }
