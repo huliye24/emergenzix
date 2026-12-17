@@ -108,5 +108,12 @@
   "NO_REDUCE",
   "HOLD"
  ],
- "day5_note": "11/21 12:00-11/22 12:00 UTC: 6 4h bars all NO_TRADE long/short; price rebounded to 61363 high, close 61036.1; stop 64083.1 not hit; no add (no A/B, rebound unfavorable); no reduce (last E bullish but v_state flat, not V up; V2 low not reached)"
+ "day5_note": "11/21 12:00-11/22 12:00 UTC: 6 4h bars all NO_TRADE long/short; price rebounded to 61363 high, close 61036.1; stop 64083.1 not hit; no add (no A/B, rebound unfavorable); no reduce (last E bullish but v_state flat, not V up; V2 low not reached)",
+ "position_display": "空 2,563.52 USDT (数量 0.042 BTC)",
+ "position_usdt_current": 2563.52,
+ "position_usdt_cost": 2650.15,
+ "margin_usdt_current_10x": 256.35,
+ "margin_usdt_cost_10x": 265.02,
+ "risk_at_stop_usdt": 41.34,
+ "risk_at_stop_pct": 4.13
 }
