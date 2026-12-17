@@ -1,0 +1,191 @@
+{
+ "window": [
+  "2020-01-01",
+  "2024-12-31"
+ ],
+ "config": {
+  "fee_bps": 7.0,
+  "risk_pct": 2.0,
+  "dev_fraction": 0.7,
+  "funding": true,
+  "cost_multiplier": 1.0
+ },
+ "symbols": {
+  "BTCUSDT": {
+   "data": {
+    "h4_bars": 10957,
+    "d1_bars": 1827,
+    "first_h4": 1577836800000,
+    "last_h4": 1735603200000,
+    "first_d1": 1577836800000,
+    "last_d1": 1735603200000
+   },
+   "metrics": {
+    "trades": 177,
+    "wins": 60,
+    "losses": 117,
+    "expectancy_r": 0.088372,
+    "expectancy_ci95": [
+     -0.109984,
+     0.268307
+    ],
+    "win_rate": 0.339,
+    "profit_factor": 1.2002,
+    "avg_win_r": 1.562704,
+    "avg_loss_r": -0.667696,
+    "total_r": 15.641774,
+    "avg_hold_days": 1.8682,
+    "max_hold_days": 8.6667,
+    "final_equity": 1276.133036,
+    "cagr": 0.049948,
+    "max_drawdown": 0.289129,
+    "fee_total": 170.754438,
+    "funding_total": 136.663512,
+    "turnover": 243934.9116,
+    "max_win_r": 10.10572,
+    "max_loss_r": -1.092607
+   },
+   "development": {
+    "trades": 118,
+    "wins": 39,
+    "losses": 79,
+    "expectancy_r": 0.073803,
+    "expectancy_ci95": [
+     -0.206006,
+     0.325737
+    ],
+    "win_rate": 0.3305,
+    "profit_factor": 1.1657,
+    "avg_win_r": 1.571129,
+    "avg_loss_r": -0.665383,
+    "total_r": 8.708797,
+    "avg_hold_days": 1.8856,
+    "max_hold_days": 8.6667,
+    "final_equity": 1132.592382,
+    "cagr": 0.036205,
+    "max_drawdown": 0.289129,
+    "fee_total": 101.267757,
+    "funding_total": 94.341166,
+    "turnover": 144668.2242,
+    "max_win_r": 10.10572,
+    "max_loss_r": -1.092607
+   },
+   "test": {
+    "trades": 59,
+    "wins": 21,
+    "losses": 38,
+    "expectancy_r": 0.117508,
+    "expectancy_ci95": [
+     -0.123619,
+     0.344257
+    ],
+    "win_rate": 0.3559,
+    "profit_factor": 1.2713,
+    "avg_win_r": 1.547057,
+    "avg_loss_r": -0.672506,
+    "total_r": 6.932977,
+    "avg_hold_days": 1.8333,
+    "max_hold_days": 8.5,
+    "final_equity": 1276.133036,
+    "cagr": 0.082721,
+    "max_drawdown": 0.147913,
+    "fee_total": 69.486681,
+    "funding_total": 42.322346,
+    "turnover": 99266.6874,
+    "max_win_r": 5.047094,
+    "max_loss_r": -1.070326
+   },
+   "split_ts": 1688270400000,
+   "funding_points": 5479,
+   "open_position": null
+  },
+  "ETHUSDT": {
+   "data": {
+    "h4_bars": 10957,
+    "d1_bars": 1827,
+    "first_h4": 1577836800000,
+    "last_h4": 1735603200000,
+    "first_d1": 1577836800000,
+    "last_d1": 1735603200000
+   },
+   "metrics": {
+    "trades": 173,
+    "wins": 56,
+    "losses": 117,
+    "expectancy_r": -0.028419,
+    "expectancy_ci95": [
+     -0.23924,
+     0.223509
+    ],
+    "win_rate": 0.3237,
+    "profit_factor": 0.9363,
+    "avg_win_r": 1.291364,
+    "avg_loss_r": -0.66011,
+    "total_r": -4.916462,
+    "avg_hold_days": 1.8131,
+    "max_hold_days": 8.5,
+    "final_equity": 850.570623,
+    "cagr": -0.031834,
+    "max_drawdown": 0.450648,
+    "fee_total": 143.58628,
+    "funding_total": 160.6131,
+    "turnover": 205123.257,
+    "max_win_r": 11.114023,
+    "max_loss_r": -1.071391
+   },
+   "development": {
+    "trades": 113,
+    "wins": 38,
+    "losses": 75,
+    "expectancy_r": 0.098527,
+    "expectancy_ci95": [
+     -0.202314,
+     0.417852
+    ],
+    "win_rate": 0.3363,
+    "profit_factor": 1.2183,
+    "avg_win_r": 1.635186,
+    "avg_loss_r": -0.680048,
+    "total_r": 11.133496,
+    "avg_hold_days": 1.9779,
+    "max_hold_days": 8.5,
+    "final_equity": 1180.435725,
+    "cagr": 0.048523,
+    "max_drawdown": 0.235696,
+    "fee_total": 88.679794,
+    "funding_total": 133.373421,
+    "turnover": 126685.4195,
+    "max_win_r": 11.114023,
+    "max_loss_r": -1.071391
+   },
+   "test": {
+    "trades": 60,
+    "wins": 18,
+    "losses": 42,
+    "expectancy_r": -0.267499,
+    "expectancy_ci95": [
+     -0.440747,
+     -0.119721
+    ],
+    "win_rate": 0.3,
+    "profit_factor": 0.3881,
+    "avg_win_r": 0.565518,
+    "avg_loss_r": -0.624507,
+    "total_r": -16.049959,
+    "avg_hold_days": 1.5028,
+    "max_hold_days": 4.6667,
+    "final_equity": 850.570623,
+    "cagr": -0.196106,
+    "max_drawdown": 0.308696,
+    "fee_total": 54.906486,
+    "funding_total": 27.239679,
+    "turnover": 78437.8375,
+    "max_win_r": 1.897779,
+    "max_loss_r": -1.052774
+   },
+   "split_ts": 1688270400000,
+   "funding_points": 5479,
+   "open_position": null
+  }
+ }
+}
