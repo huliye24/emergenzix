@@ -27,7 +27,9 @@ def _sig(snapshot: dict) -> dict:
         if dvl:
             v2 = dvl.get("v2") or {}
             out[sym] += "|" + str(dvl.get("state")) + "|" + str((dvl.get("web") or {}).get("web_state"))
+            out[sym] += "|" + str((row.get("v3_action") or {}).get("action"))
             out[sym] += "|" + str(v2.get("price_position")) + "|" + str(v2.get("v_state"))
+            out[sym] += "|" + str(dvl.get("entry_grade"))
         if (row.get("data_quality") or {}).get("last_outlier"):
             out[sym] += "|outlier"
     return out
@@ -56,7 +58,11 @@ def _state_text(snapshot: dict, max_chars: int = 1600) -> str:
                          f"V2={v2.get('low')}/{v2.get('mid')}/{v2.get('high')} ({v2.get('price_position')}, conf={v2.get('confidence')}, v_state={v2.get('v_state')}) | "
                          f"蛛网={((dvl.get('web') or {}).get('web_state'))} "
                          f"支撑={((dvl.get('web') or {}).get('nearest_support'))} 阻力={((dvl.get('web') or {}).get('nearest_resistance'))} | "
-                         f"状态={dvl.get('state')} | 提示={dvl.get('prompt')}")
+                         f"状态={dvl.get('state')} | E斜率={dvl.get('e_slope')}({dvl.get('e_direction')}) | "
+                         f"等级={dvl.get('entry_grade')}({dvl.get('entry_grade_reason')}) | 提示={dvl.get('prompt')}")
+            act = row.get("v3_action") or {}
+            if act:
+                lines.append(f"  V3行动(影子): {act.get('action')} | "+"；".join(act.get("reasons") or []))
     text = "\n".join(lines)
     return text[:max_chars]
 

@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from emergenzix_api.wave_filter import analyze, format_text  # noqa: E402
 from emergenzix_api.wave_filter_sync import maybe_notify, update_model_notes  # noqa: E402
 from emergenzix_api.duel_value_filter import analyze_dvl  # noqa: E402
+from emergenzix_api.v3_decision import plan_symbol  # noqa: E402
 
 BASE = "https://fapi.binance.com"
 
@@ -61,6 +62,7 @@ def main() -> int:
     symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
     anchors_path = Path(ROOT / "data/research/dvl-value-anchors.json")
     v_state_path = Path(ROOT / "data/research/dvl-v-state.json")
+    held_path = Path(ROOT / "data/research/v3-held-symbols.json")
     while True:
         try:
             anchors = json.loads(anchors_path.read_text(encoding="utf-8")) if anchors_path.exists() else {}
@@ -70,6 +72,10 @@ def main() -> int:
             prev_v_state = json.loads(v_state_path.read_text(encoding="utf-8")) if v_state_path.exists() else {}
         except Exception:
             prev_v_state = {}
+        try:
+            held_symbols = set(json.loads(held_path.read_text(encoding="utf-8"))) if held_path.exists() else set()
+        except Exception:
+            held_symbols = set()
         snapshot = {"generated_at": datetime.now(UTC).isoformat(), "source": "BINANCE_USDM_PUBLIC",
                     "research_only": True, "order_permission": False, "symbols": {}}
         lines = []
@@ -118,6 +124,10 @@ def main() -> int:
                                                      "high": v2.get("high"), "ts": snapshot["generated_at"]}
                         except Exception as exc:
                             res["dvl"] = {"error": repr(exc)[:250]}
+                        try:
+                            res["v3_action"] = plan_symbol(sym, res, held=sym in held_symbols)
+                        except Exception as exc:
+                            res["v3_action"] = {"error": repr(exc)[:200], "action": "SHADOW_ERROR"}
                         snapshot["symbols"][sym] = res
                         line = format_text(sym, res)
                         lines.append(line)
