@@ -38,6 +38,7 @@ DEFAULT_PATTERNS = [
     "backend/emx_kernel/*.py",
     "scripts/emx_kernel_replay.py",
     "scripts/emx_kernel_15m_step.py",
+    "scripts/emx_kernel_analyst.py",
     "backend/emergenzix_api/feedback.py",
     "backend/emergenzix_api/wave_filter.py",
     "backend/emergenzix_api/duel_value_filter.py",

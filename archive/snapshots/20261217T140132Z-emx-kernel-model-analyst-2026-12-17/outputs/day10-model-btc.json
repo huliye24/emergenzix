@@ -1,0 +1,104 @@
+{
+ "period": {
+  "start": "2026-11-26T12:00:00+00:00",
+  "end": "2026-11-27T12:00:00+00:00"
+ },
+ "symbol": "BTCUSDT",
+ "account": {
+  "equity_usdt": 958.66,
+  "position": "flat"
+ },
+ "signals": {
+  "long_A": 0,
+  "long_B": 0,
+  "short_A": 0,
+  "short_B": 0
+ },
+ "model": "qwen2.5-7b-instruct",
+ "decisions": [
+  {
+   "time": "2026-11-26T12:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.5,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下跌，但15分钟图显示向上，且无V3 A/B信号，故持币观望。"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.5,\"risk_flag\":\"normal\",\"reason\":\"当前趋势为下跌，但15分钟图显示向上，且无V3 A/B信号，故持币观望。\"}",
+   "invalid": false,
+   "entry_rejected": null
+  },
+  {
+   "time": "2026-11-26T16:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.5,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下跌，但15分钟图显示向上，且无V3 A/B信号，故持币观望。"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.5,\"risk_flag\":\"normal\",\"reason\":\"当前趋势为下跌，但15分钟图显示向上，且无V3 A/B信号，故持币观望。\"}",
+   "invalid": false,
+   "entry_rejected": null
+  },
+  {
+   "time": "2026-11-26T20:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.5,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下跌，但V3 A/B信号缺失，不宜贸然操作"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.5,\"risk_flag\":\"normal\",\"reason\":\"当前趋势为下跌，但V3 A/B信号缺失，不宜贸然操作\"}",
+   "invalid": false,
+   "entry_rejected": null
+  },
+  {
+   "time": "2026-11-27T00:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.5,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，但无V3 A/B信号，不宜操作"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.5,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，但无V3 A/B信号，不宜操作\"}",
+   "invalid": false,
+   "entry_rejected": null
+  },
+  {
+   "time": "2026-11-27T04:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.5,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下跌，但V3 A/B信号缺失，暂不操作"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.5,\"risk_flag\":\"normal\",\"reason\":\"当前趋势为下跌，但V3 A/B信号缺失，暂不操作\"}",
+   "invalid": false,
+   "entry_rejected": null
+  },
+  {
+   "time": "2026-11-27T08:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.5,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下跌，但V3 A/B信号缺失，不宜操作"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.5,\"risk_flag\":\"normal\",\"reason\":\"当前趋势为下跌，但V3 A/B信号缺失，不宜操作\"}",
+   "invalid": false,
+   "entry_rejected": null
+  }
+ ],
+ "final": {
+  "position": "flat",
+  "equity_usdt": 958.66,
+  "trades": 0,
+  "note": "day10 all 4h NO_TRADE; no entry; TP/trailing rules armed for next A/B"
+ },
+ "rules_armed": {
+  "tp": "partial at 1R/2R/V2_mid/V2_low",
+  "trailing": "4h ATR/structure; stop only tightens",
+  "model": "advisory only; no size/stop/leverage"
+ },
+ "last_close": 61629.4
+}
