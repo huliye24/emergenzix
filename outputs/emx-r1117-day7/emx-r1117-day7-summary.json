@@ -1,0 +1,33 @@
+{
+ "window": "2026-11-23T12:00:00+00:00 -> 2026-11-24T12:00:00+00:00",
+ "symbol": "BTCUSDT",
+ "bars": 6,
+ "signals": [],
+ "final_state": {
+  "equity": 1580.14421598,
+  "realized": 69.31421598,
+  "unrealized": 0.0,
+  "high_water": 1604.764979223529,
+  "side": null,
+  "qty": 0.0,
+  "avg": 0.0,
+  "stop": 0.0,
+  "tp1_done": false,
+  "tp2_done": false,
+  "tp4_done": false,
+  "trailing_active": false,
+  "extreme": 0.0,
+  "batches": 0,
+  "consecutive_losses": 0
+ },
+ "ledger_hash": "4ef171966383b93b7784fef6c3c59aa4d637699e16fcd084912d597a5d0ef73b",
+ "events": 58,
+ "ledger_out": "data/research/emx-r1117-day7-ledger.jsonl",
+ "review_gate": {
+  "stance": "REDUCE",
+  "valid": true,
+  "allow_new_entries": true,
+  "risk_fraction": 0.5,
+  "reason": "review REDUCE; halve new entry/add risk"
+ }
+}

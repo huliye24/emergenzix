@@ -1,0 +1,43 @@
+{
+ "advisory_only": true,
+ "valid": true,
+ "final_risk_stance": "REDUCE",
+ "analyst": {
+  "market_thesis": "短期内比特币价格可能继续波动，但存在下行压力。",
+  "evidence_for": [
+   "近期价格出现回调，表明市场情绪有所变化。",
+   "ATR值在减少，表明市场波动性下降。",
+   "价格从高点回落，可能预示着卖压增加。",
+   "当前处于短期支撑位附近，存在反弹需求。"
+  ],
+  "evidence_against": [
+   "价格仍高于长期平均线，表明多头力量仍然较强。",
+   "MACD指标显示快线仍在慢线下方，暗示短期内可能进一步下跌。",
+   "RSI指标接近超买区域，表明市场可能存在超买现象，未来可能回调。",
+   "成交量未见明显放大，表明市场活跃度不足。"
+  ],
+  "main_risk": "技术面显示短期内存在进一步下跌的风险。",
+  "black_swan_scenario": "突发的全球金融事件或政策变动导致市场恐慌性抛售。",
+  "agreement": "DISAGREE",
+  "risk_stance": "REDUCE",
+  "confidence": 0.7,
+  "missing_information": [
+   "缺乏更详细的成交量数据以评估市场情绪。",
+   "缺少更长时间周期的技术分析以确认趋势。",
+   "没有关于宏观经济和政策变化的信息。"
+  ],
+  "what_would_change_mind": "如果发现更多支持上涨的证据，如持续放大的成交量、突破关键阻力位等。"
+ },
+ "critic": {
+  "fatal_flaw": "",
+  "counter_scenario": "如果出现新的政策变动或黑天鹅事件，可能会加剧市场波动。",
+  "final_risk_stance": "REDUCE",
+  "confidence": 0.8,
+  "what_would_change_mind": "如果发现更多的支持上涨的证据，如持续放大的成交量、突破关键阻力位等。"
+ },
+ "raw_analyst": "{\n  \"market_thesis\": \"短期内比特币价格可能继续波动，但存在下行压力。\",\n  \"evidence_for\": [\n    \"近期价格出现回调，表明市场情绪有所变化。\",\n    \"ATR值在减少，表明市场波动性下降。\",\n    \"价格从高点回落，可能预示着卖压增加。\",\n    \"当前处于短期支撑位附近，存在反弹需求。\"\n  ],\n  \"evidence_against\": [\n    \"价格仍高于长期平均线，表明多头力量仍然较强。\",\n    \"MACD指标显示快线仍在慢线下方，暗示短期内可能进一步下跌。\",\n    \"RSI指标接近超买区域，表明市场可能存在超买现象，未来可能回调。\",\n    \"成交量未见明显放大，表明市场活跃度不足。\"\n  ],\n  \"main_risk\": \"技术面显示短期内存在进一步下跌的风险。\",\n  \"black_swan_scenario\": \"突发的全球金融事件或政策变动导致市场恐慌性抛售。\",\n  \"agreement\": \"DISAGREE\",\n  \"risk_stance\": \"REDUCE\",\n  \"confidence\": 0.7,\n  \"missing_information\": [\n    \"缺乏更详细的成交量数据以评估市场情绪。\",\n    \"缺少更长时间周期的技术分析以确认趋势。\",\n    \"没有关于宏观经济和政策变化的信息。\"\n  ],\n  \"what_would_change_mind\": \"如果发现更多支持上涨的证据，如持续放大的成交量、突破关键阻力位等。\"\n}",
+ "raw_critic": "{\n  \"fatal_flaw\": \"\",\n  \"counter_scenario\": \"如果出现新的政策变动或黑天鹅事件，可能会加剧市场波动。\",\n  \"final_risk_stance\": \"REDUCE\",\n  \"confidence\": 0.8,\n  \"what_would_change_mind\": \"如果发现更多的支持上涨的证据，如持续放大的成交量、突破关键阻力位等。\"\n}",
+ "model": "qwen2.5-7b-instruct",
+ "prompt_chars": 1702,
+ "context_window": "2026-11-22T12:00:00+00:00 -> 2026-11-23T12:00:00+00:00"
+}
