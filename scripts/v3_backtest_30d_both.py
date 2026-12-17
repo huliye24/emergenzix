@@ -1,4 +1,4 @@
-"""30-day V3 long+short historical backtest (research only).
+﻿"""30-day V3 long+short historical backtest (research only).
 
 Reuses data/signal builder from v3_backtest_30d. Adds short mirror:
   A short: trend down + E bearish + E slope falling + wave normal/hot + 3x15m down
@@ -43,8 +43,7 @@ def risk_for(variant, grade, strength, side):
     return 0.08 if grade == "A" else 0.02
 
 
-def simulate(signal_rows, rows, variant, mode, start_ms, end_ms):
-    step = 0.01
+def simulate(signal_rows, rows, variant, mode, start_ms, end_ms, step=0.01):
     cash = 1000.0
     qty = 0.0
     side = 0
@@ -88,7 +87,7 @@ def simulate(signal_rows, rows, variant, mode, start_ms, end_ms):
                         fill = entry_raw * (1 + SLIP); cash -= q * fill; side = 1
                     else:
                         fill = entry_raw * (1 - SLIP); cash += q * fill; side = -1
-                    qty = round(q, 2); entry = fill; stop = raw_stop; extreme = float(r["high"]) if side == 1 else float(r["low"])
+                    qty = round(q, 6); entry = fill; stop = raw_stop; extreme = float(r["high"]) if side == 1 else float(r["low"])
                     v2_target = pending["target"]; harvested = False
                     trades.append({"type": "entry", "side": "long" if side == 1 else "short",
                                    "grade": pending["grade"], "price": fill, "qty": qty, "stop": stop, "i": i})
@@ -105,9 +104,9 @@ def simulate(signal_rows, rows, variant, mode, start_ms, end_ms):
                     stop = cand
                 if (not harvested and v2_target and float(r["high"]) >= v2_target
                         and (sig.get("e_state") in ("bullish", "extreme_bull") or sig.get("wave") == "extreme_hot")):
-                    sell_q = round(math.floor(qty * 0.5 / step) * step, 2)
+                    sell_q = round(math.floor(qty * 0.5 / step) * step, 6)
                     if sell_q > 0:
-                        fill = float(r["close"]) * (1 - SLIP); cash += sell_q * fill; qty = round(qty - sell_q, 2)
+                        fill = float(r["close"]) * (1 - SLIP); cash += sell_q * fill; qty = round(qty - sell_q, 6)
                         harvested = True; stop = max(stop, entry)
                         trades.append({"type": "harvest", "side": "long", "price": fill, "qty": sell_q, "i": i})
                 if qty > 0 and sig.get("e_state") in ("bearish", "extreme_bear") and sig.get("v_state") == "down":
@@ -123,9 +122,9 @@ def simulate(signal_rows, rows, variant, mode, start_ms, end_ms):
                     stop = cand
                 if (not harvested and v2_target and float(r["low"]) <= v2_target
                         and (sig.get("e_state") in ("bearish", "extreme_bear") or sig.get("wave") == "extreme_cold")):
-                    buy_q = round(math.floor(qty * 0.5 / step) * step, 2)
+                    buy_q = round(math.floor(qty * 0.5 / step) * step, 6)
                     if buy_q > 0:
-                        fill = float(r["close"]) * (1 + SLIP); cash -= buy_q * fill; qty = round(qty - buy_q, 2)
+                        fill = float(r["close"]) * (1 + SLIP); cash -= buy_q * fill; qty = round(qty - buy_q, 6)
                         harvested = True; stop = min(stop, entry)
                         trades.append({"type": "harvest", "side": "short", "price": fill, "qty": buy_q, "i": i})
                 if qty > 0 and sig.get("e_state") in ("bullish", "extreme_bull") and sig.get("v_state") == "up":
@@ -172,7 +171,19 @@ def main():
     start_ms = int(start.timestamp() * 1000); end_ms = int(end.timestamp() * 1000)
     warm_ms = int((start - timedelta(days=60)).timestamp() * 1000)
     anchors = json.loads((ROOT / "data/research/dvl-value-anchors.json").read_text(encoding="utf-8"))
+    steps = {"WDCUSDT": 0.01, "STXXUSDT": 0.01, "BTCUSDT": 0.001, "ETHUSDT": 0.001}
+    try:
+        with httpx.Client(proxy=PROXY, timeout=25.0) as ce:
+            ei = ce.get(BASE + "/fapi/v1/exchangeInfo").json()
+        for s in ei.get("symbols", []):
+            if s["symbol"] in steps:
+                for f in s.get("filters", []):
+                    if f.get("filterType") == "LOT_SIZE":
+                        steps[s["symbol"]] = float(f["stepSize"])
+    except Exception:
+        pass
     result = {"generated_at": end.isoformat(), "period": {"start": start.isoformat(), "end": end.isoformat()},
+              "steps": steps,
               "assumptions": {"modes": ["long", "short", "both"], "variants": ["baseline", "adaptive"],
                               "stop": "web support/resistance *0.99/1.01", "trail": "ATR ratchet",
                               "harvest": "50% at V2 low/high + extreme", "fees_slippage_bps_side": 7,
@@ -205,7 +216,8 @@ def main():
             res = {"signals": counts, "bars": len(signals), "variants": {}}
             for mode in ("long", "short", "both"):
                 for variant in ("baseline", "adaptive"):
-                    res["variants"][f"{mode}_{variant}"] = simulate(signals, rows, variant, mode, start_ms, end_ms)
+                    res["variants"][f"{mode}_{variant}"] = simulate(signals, rows, variant, mode, start_ms, end_ms,
+                                                                    step=steps.get(sym, 0.01))
             result["symbols"][sym] = res
             print(sym, "signals", counts, {k: (v["total_return_pct"], v["entries"], v["long_entries"], v["short_entries"]) for k, v in res["variants"].items()}, flush=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -214,3 +226,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
