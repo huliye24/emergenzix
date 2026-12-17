@@ -57,40 +57,42 @@ def evaluate_candidate(candidate: dict[str, Any], h4: list[dict],
     exit_price = None
     exit_reason = "timeout"
     exit_ts = None
-    for k in range(idx, min(len(bars), idx + c.horizon_bars + 1)):
+    exit_idx = None
+    end_idx = min(len(bars) - 1, idx + c.horizon_bars)
+    for k in range(idx, end_idx + 1):
         b = bars[k]
         op, hi, lo, cl = float(b["open"]), float(b["high"]), float(b["low"]), float(b["close"])
         if side == "LONG":
             if op <= stop:
-                exit_price, exit_reason, exit_ts = op, "stop", int(b["t"])
+                exit_price, exit_reason, exit_ts, exit_idx = op, "stop", int(b["t"]), k
                 break
             if op >= target:
-                exit_price, exit_reason, exit_ts = op, "target", int(b["t"])
+                exit_price, exit_reason, exit_ts, exit_idx = op, "target", int(b["t"]), k
                 break
             if lo <= stop:
-                exit_price, exit_reason, exit_ts = stop, "stop", int(b["t"])
+                exit_price, exit_reason, exit_ts, exit_idx = stop, "stop", int(b["t"]), k
                 break
             if hi >= target:
-                exit_price, exit_reason, exit_ts = target, "target", int(b["t"])
+                exit_price, exit_reason, exit_ts, exit_idx = target, "target", int(b["t"]), k
                 break
         else:
             if op >= stop:
-                exit_price, exit_reason, exit_ts = op, "stop", int(b["t"])
+                exit_price, exit_reason, exit_ts, exit_idx = op, "stop", int(b["t"]), k
                 break
             if op <= target:
-                exit_price, exit_reason, exit_ts = op, "target", int(b["t"])
+                exit_price, exit_reason, exit_ts, exit_idx = op, "target", int(b["t"]), k
                 break
             if hi >= stop:
-                exit_price, exit_reason, exit_ts = stop, "stop", int(b["t"])
+                exit_price, exit_reason, exit_ts, exit_idx = stop, "stop", int(b["t"]), k
                 break
             if lo <= target:
-                exit_price, exit_reason, exit_ts = target, "target", int(b["t"])
+                exit_price, exit_reason, exit_ts, exit_idx = target, "target", int(b["t"]), k
                 break
-        if k == min(len(bars), idx + c.horizon_bars + 1) - 1 and exit_price is None:
-            exit_price, exit_reason, exit_ts = cl, "timeout", int(b["t"])
+        if k == end_idx and exit_price is None:
+            exit_price, exit_reason, exit_ts, exit_idx = cl, "timeout", int(b["t"]), k
     if exit_price is None:
         b = bars[-1]
-        exit_price, exit_reason, exit_ts = float(b["close"]), "timeout", int(b["t"])
+        exit_price, exit_reason, exit_ts, exit_idx = float(b["close"]), "timeout", int(b["t"]), len(bars) - 1
     gross_r = ((exit_price - entry) if side == "LONG" else (entry - exit_price)) / stop_distance
     fees_r = (entry + exit_price) * c.fee_bps / 10000.0 / stop_distance
     return {
@@ -100,6 +102,9 @@ def evaluate_candidate(candidate: dict[str, Any], h4: list[dict],
         "exit_ts": exit_ts, "exit": exit_price, "exit_reason": exit_reason,
         "gross_r": round(gross_r, 6), "fees_r": round(fees_r, 6),
         "net_r": round(gross_r - fees_r, 6), "hit_target": exit_reason == "target",
+        "bars_observed": (exit_idx - idx + 1) if exit_idx is not None else 0,
+        "horizon_complete": (exit_reason != "timeout" or
+                             (exit_idx is not None and exit_idx >= idx + c.horizon_bars)),
     }
 
 
