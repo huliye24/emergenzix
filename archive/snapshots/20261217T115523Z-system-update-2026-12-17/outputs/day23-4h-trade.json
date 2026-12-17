@@ -1,0 +1,27 @@
+{
+ "signal_time": "2026-12-10T04:00:00+00:00",
+ "signal_close": 48454.0,
+ "short_grade": "B",
+ "web_state": "between_nodes",
+ "nearest_resistance": 48750.0,
+ "model": {
+  "action": "ENTER_SHORT",
+  "confidence": 0.8,
+  "risk_flag": "normal",
+  "reason": "根据4小时图的趋势为下跌，并且确认下跌趋势，同时价格接近短期阻力位48750.0，符合短空条件。当前账户权益为1403.73，风险控制在正常范围内。"
+ },
+ "entry_time": "2026-12-10T08:00:00+00:00",
+ "entry": 48454.0,
+ "stop": 50149.89,
+ "stop_pct": 3.5,
+ "qty": 0.066,
+ "notional_usdt": 3197.96,
+ "margin_10x": 319.8,
+ "risk_budget_8pct": 112.3,
+ "actual_risk_at_stop": 111.93,
+ "actual_risk_pct": 11.19,
+ "day_end_close": 48212.2,
+ "unrealized": 15.96,
+ "equity_after_open_mark": 1419.69,
+ "status": "OPEN"
+}
