@@ -33,7 +33,7 @@
  "day1_mark_time": "2026-11-18T12:00:00+00:00",
  "day1_mark_price": 64205.0,
  "unrealized_pnl_usdt": 0.0,
- "paper_equity": 1620.8,
+ "paper_equity": 1495.42,
  "stop_hit": true,
  "risk_note": "Corrected: normal risk budget 8%; 15% only after confirmed uptrend; V3 at this time NO_TRADE/down so 8% applies.",
  "day2_mark_time": "2026-11-19T12:00:00+00:00",
@@ -137,7 +137,7 @@
  "day7_note": "11/23 12:00 4h bar high 64572.8 hit short stop 64083.10; position closed; subsequent low 59366, close 60400 (whipsaw); day7 V3 all NO_TRADE; flat after stop",
  "exit_price": 64083.1,
  "exit_reason": "hard stop 64083.10 hit by 11/23 12:00 bar high 64572.8",
- "realized_pnl_usdt": 620.8,
+ "realized_pnl_usdt": 495.42,
  "day8_mark_time": "2026-11-25T12:00:00+00:00",
  "day8_mark_price": 58613.0,
  "day8_actions": [
@@ -1015,5 +1015,169 @@
   "signal": "EXIT_TP",
   "intent": "TP1/TP2/T3",
   "position": "FLAT"
+ },
+ "day29_mark_time": "2026-12-16T12:00:00+00:00",
+ "day29_mark_price": 43955.6,
+ "day29_high": 46168.9,
+ "day29_low": 43367.8,
+ "day29_actions": [
+  "4H_V3_NO_TRADE",
+  "15M_MODULE_SHORT_ONLY",
+  "3_EPISODES_ALL_STOPPED",
+  "MODEL_ADVISORY_HOLD",
+  "HOLD_FLAT"
+ ],
+ "day29_realized_pnl_usdt": -125.38,
+ "day29_equity_usdt": 1495.42,
+ "day29_note": "12/15 12:00-12/16 12:00 UTC: 4h V3 NO_TRADE, 4h trend down -> 15m short-only. 3 signals, model guarded 3x HOLD (advisory only; deterministic setup still entered); 3 episodes: entry 44648.32 -> stop 45213.72; entry 44925.43 +2 adds -> stop 44785.61; entry 44422.38 +1 add -> stop 44490.43; all stopped; realized -125.38; flat equity 1495.42.",
+ "day29_15m": {
+  "period": {
+   "start": "2026-12-15T12:00:00+00:00",
+   "end": "2026-12-16T12:00:00+00:00"
+  },
+  "symbol": "BTCUSDT",
+  "4h_trend": "down",
+  "signals": [
+   "2026-12-15T15:00:00+00:00",
+   "2026-12-15T22:30:00+00:00",
+   "2026-12-16T06:15:00+00:00"
+  ],
+  "model_logs": [
+   {
+    "time": "2026-12-15T15:00:00+00:00",
+    "model": {
+     "action": "HOLD",
+     "confidence": 0.8,
+     "risk_flag": "normal",
+     "reason": "当前趋势为下行，且未触及止损，持有观望"
+    }
+   },
+   {
+    "time": "2026-12-15T22:30:00+00:00",
+    "model": {
+     "action": "HOLD",
+     "confidence": 0.7,
+     "risk_flag": "normal",
+     "reason": "当前趋势为下行，且未触及止损，持有观望。"
+    }
+   },
+   {
+    "time": "2026-12-16T06:15:00+00:00",
+    "model": {
+     "action": "HOLD",
+     "confidence": 0.8,
+     "risk_flag": "normal",
+     "reason": "当前趋势为下行，且未触及止损，持有观望。"
+    }
+   }
+  ],
+  "trades": [
+   {
+    "type": "entry",
+    "px": 44648.32427999999,
+    "qty": 0.064,
+    "stop": 45182.09,
+    "model": "HOLD",
+    "time": "2026-12-15T15:15:00+00:00"
+   },
+   {
+    "type": "stop",
+    "px": 45213.716748214276,
+    "qty": 0.064,
+    "adds": 0,
+    "reason": "hard/trailing stop",
+    "time": "2026-12-15T15:45:00+00:00"
+   },
+   {
+    "type": "entry",
+    "px": 44925.43017,
+    "qty": 0.097,
+    "stop": 45283.46,
+    "model": "HOLD",
+    "time": "2026-12-15T22:45:00+00:00"
+   },
+   {
+    "type": "add",
+    "px": 44362.62441,
+    "qty": 0.061,
+    "adds": 1,
+    "stop": 44927.45,
+    "new_avg": 44708.14,
+    "risk_at_stop": 34.65,
+    "time": "2026-12-15T23:30:00+00:00"
+   },
+   {
+    "type": "add",
+    "px": 44107.90284,
+    "qty": 0.052,
+    "adds": 2,
+    "stop": 44754.29,
+    "new_avg": 44559.51,
+    "risk_at_stop": 40.9,
+    "time": "2026-12-16T00:15:00+00:00"
+   },
+   {
+    "type": "stop",
+    "px": 44785.61371428571,
+    "qty": 0.21,
+    "adds": 2,
+    "reason": "hard/trailing stop",
+    "time": "2026-12-16T01:15:00+00:00"
+   },
+   {
+    "type": "entry",
+    "px": 44422.38255,
+    "qty": 0.097,
+    "stop": 44767.27,
+    "model": "HOLD",
+    "time": "2026-12-16T06:30:00+00:00"
+   },
+   {
+    "type": "add",
+    "px": 43981.59132,
+    "qty": 0.069,
+    "adds": 1,
+    "stop": 44459.31,
+    "new_avg": 44239.16,
+    "risk_at_stop": 36.54,
+    "time": "2026-12-16T07:15:00+00:00"
+   },
+   {
+    "type": "stop",
+    "px": 44490.42865785714,
+    "qty": 0.166,
+    "adds": 1,
+    "reason": "hard/trailing stop",
+    "time": "2026-12-16T07:30:00+00:00"
+   }
+  ],
+  "final": {
+   "qty_btc": 0,
+   "avg": 0,
+   "stop": 0,
+   "realized": -125.38,
+   "unrealized": 0.0,
+   "equity": 1495.42,
+   "last_close": 43955.6
+  }
+ },
+ "model_participation_day29": {
+  "15m_calls": 3,
+  "actions": [
+   "HOLD",
+   "HOLD",
+   "HOLD"
+  ],
+  "advisory_only": true,
+  "note": "deterministic 15m entries executed despite HOLD"
+ },
+ "decision_grammar_day29": {
+  "regime": "4h down; V3 NO_TRADE",
+  "permission": "SHORT_ONLY",
+  "module": "15M_SCALP",
+  "setup": "multiple short setups",
+  "signal": "SHORT_ENTRY_SIGNAL",
+  "intent": "ENTER_SHORT",
+  "position": "FLAT after stops"
  }
 }
