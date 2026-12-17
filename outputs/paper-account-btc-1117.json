@@ -4,7 +4,7 @@
  "symbol": "BTCUSDT",
  "mode": "SIMULATION_ONLY_NO_LIVE_ORDER",
  "initial_equity": 1000.0,
- "entry_price": 48454.0,
+ "entry_price": 0.0,
  "direction": "short",
  "model_decision": {
   "direction": "short",
@@ -17,23 +17,23 @@
   "short": "NO_TRADE"
  },
  "override": "owner forced small test position; V3 NO_TRADE, not an A/B signal",
- "stop": 48454.0,
+ "stop": 0.0,
  "stop_distance": 2242.91,
  "stop_distance_pct": 0.0,
  "risk_budget_pct": 8.0,
  "risk_budget_usdt": 80.0,
- "qty_btc": 0.044,
+ "qty_btc": 0.0,
  "notional_usdt": 2242.91,
  "leverage_cap": 10.0,
  "margin_at_cap": 224.29,
  "actual_risk_at_stop_usdt": 0.0,
  "actual_risk_at_stop_pct": 0.0,
- "status": "ACTIVE_SHORT",
+ "status": "ACTIVE_FLAT",
  "note": "paper simulation; no exchange order; BTC/step=0.001; 1% test risk; 3.5% min stop; deterministic sizing",
  "day1_mark_time": "2026-11-18T12:00:00+00:00",
  "day1_mark_price": 64205.0,
- "unrealized_pnl_usdt": 35.52,
- "paper_equity": 1476.56,
+ "unrealized_pnl_usdt": 0.0,
+ "paper_equity": 1441.04,
  "stop_hit": true,
  "risk_note": "Corrected: normal risk budget 8%; 15% only after confirmed uptrend; V3 at this time NO_TRADE/down so 8% applies.",
  "day2_mark_time": "2026-11-19T12:00:00+00:00",
@@ -81,7 +81,7 @@
    "trailing_level": "stop at breakeven (entry); no forced stop jump"
   }
  ],
- "avg_entry": 48454.0,
+ "avg_entry": 0.0,
  "invalidated_adds": [
   {
    "time": "2026-11-21T12:00:00+00:00",
@@ -109,10 +109,10 @@
   "HOLD"
  ],
  "day5_note": "11/21 12:00-11/22 12:00 UTC: 6 4h bars all NO_TRADE long/short; price rebounded to 61363 high, close 61036.1; stop 64083.1 not hit; no add (no A/B, rebound unfavorable); no reduce (last E bullish but v_state flat, not V up; V2 low not reached)",
- "position_display": "空 2,096.45 USDT (数量 0.044 BTC)",
- "position_usdt_current": 2096.45,
- "position_usdt_cost": 2131.98,
- "margin_usdt_current_10x": 209.65,
+ "position_display": "空仓",
+ "position_usdt_current": 0.0,
+ "position_usdt_cost": 0.0,
+ "margin_usdt_current_10x": 0.0,
  "margin_usdt_cost_10x": 265.02,
  "risk_at_stop_usdt": 0.0,
  "risk_at_stop_pct": 0.0,
@@ -889,5 +889,37 @@
   "signal": "HOLD_REMAINDER",
   "intent": "HOLD",
   "position": "SHORT"
+ },
+ "day26_mark_time": "2026-12-13T12:00:00+00:00",
+ "day26_mark_price": 47661.1,
+ "day26_high": 48723.0,
+ "day26_low": 47380.0,
+ "day26_actions": [
+  "REMAINDER_STOP_BREAKEVEN",
+  "FLAT",
+  "MODEL_HOLD_INCORRECT"
+ ],
+ "day26_note": "12/12 12:00-12/13 12:00 UTC: remaining short 0.044 BTC @48454 stop 48454; 12-13 04:00 bar high 48723 hit stop 48454, closed at breakeven; TP2 45062 not reached; flat. Model at 04:00 said HOLD/not touched, but price 48628.1 was above short stop 48454; risk engine correctly stopped; model advisory ignored.",
+ "day26_stop": {
+  "price": 48454.0,
+  "qty": 0.044,
+  "realized": 0.0,
+  "reason": "breakeven stop hit by high 48723"
+ },
+ "model_participation_day26": {
+  "checkpoint": "2026-12-13T04:00:00+00:00",
+  "action": "HOLD",
+  "confidence": 0.7,
+  "risk_flag": "normal",
+  "note": "model missed stop; price 48628.1 > short stop 48454; risk engine overrode"
+ },
+ "decision_grammar_day26": {
+  "regime": "4h down; position management",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3",
+  "setup": "NONE",
+  "signal": "EXIT_STOP",
+  "intent": "EXIT",
+  "position": "FLAT"
  }
 }
