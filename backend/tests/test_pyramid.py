@@ -13,7 +13,7 @@ BASE = dict(side="short", entry=100.0, current_price=98.0, stop=104.0,
 
 class PyramidTests(unittest.TestCase):
     def test_add_allowed_after_1r(self):
-        out = evaluate_4h_pyramid_add(**BASE, existing_risk_at_stop_pct=0.0)
+        out = evaluate_4h_pyramid_add(**BASE)
         self.assertTrue(out["allowed"])
         self.assertEqual(out["add_index"], 2)
         self.assertEqual(out["batch_risk_usdt"], 20.0)
@@ -31,7 +31,7 @@ class PyramidTests(unittest.TestCase):
     def test_max_batches_and_risk_cap(self):
         out = evaluate_4h_pyramid_add(**{**BASE, "batches": 5})
         self.assertFalse(out["allowed"])
-        out2 = evaluate_4h_pyramid_add(**{**BASE, "existing_risk_at_stop_pct": 14.0})
+        out2 = evaluate_4h_pyramid_add(**{**BASE, "current_price": 95.0, "existing_risk_at_stop_pct": 14.0})
         self.assertFalse(out2["allowed"])
         self.assertIn("15%", out2["reason"])
 
