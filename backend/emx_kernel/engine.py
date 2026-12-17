@@ -2,12 +2,20 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from emergenzix_api.risk_kernel import RiskConfig, RiskContext, RiskDecision, RiskKernel, TradeSignal
 from emergenzix_api.fourh_exit import tp_targets, trailing_stop_4h
+from emergenzix_api.pyramid import evaluate_4h_pyramid_add
+from emergenzix_api.model_brake import evaluate_entry_model_brake
+from emergenzix_api.risk_governor import evaluate_risk_governor
 
 from .ledger import EventLedger, LedgerError
+
+
+def _iso_ms(ts: int) -> str:
+    return datetime.fromtimestamp(ts / 1000.0, tz=UTC).isoformat()
 
 
 @dataclass
@@ -34,6 +42,9 @@ class PaperState:
     tp2_done: bool = False
     tp4_done: bool = False
     trailing_active: bool = False
+    batches: int = 0
+    last_add_price: float = 0.0
+    last_add_time: int = 0
 
 
 def _unrealized(s: PaperState, price: float) -> float:
@@ -56,6 +67,9 @@ def _flat(s: PaperState) -> PaperState:
     s.tp2_done = False
     s.tp4_done = False
     s.trailing_active = False
+    s.batches = 0
+    s.last_add_price = 0.0
+    s.last_add_time = 0
     s.equity = s.initial_equity + s.realized
     return s
 
@@ -88,6 +102,9 @@ def apply_event(s: PaperState, event: dict[str, Any]) -> PaperState:
         s.extreme = price
         s.tp1_done = s.tp2_done = s.tp4_done = False
         s.trailing_active = False
+        s.batches = 1
+        s.last_add_price = price
+        s.last_add_time = ts
         s.pending = None
         s.realized += -float(p.get("fee", 0.0))
         s.unrealized = 0.0
@@ -102,6 +119,30 @@ def apply_event(s: PaperState, event: dict[str, Any]) -> PaperState:
             lo = float(p.get("low", s.last_price))
             s.extreme = min(s.extreme, lo) if s.side == "SHORT" else max(s.extreme, hi)
         s.unrealized = _unrealized(s, s.last_price)
+        s.equity = s.initial_equity + s.realized + s.unrealized
+        s.high_water = max(s.high_water, s.equity)
+        s.last_ts = ts
+        return s
+    if kind == "ADD_DECISION":
+        s.last_ts = ts
+        s.pending = ({"kind": "ADD", "side": p["side"], "qty": float(p["qty"]),
+                      "stop": float(p["stop"])} if p.get("allowed") else None)
+        return s
+    if kind == "ADD_FILLED":
+        qty = float(p["qty"])
+        price = float(p["price"])
+        new_qty = round(s.qty + qty, 10)
+        if new_qty > 0:
+            s.avg = (s.qty * s.avg + qty * price) / new_qty
+        s.qty = new_qty
+        s.realized += -float(p.get("fee", 0.0))
+        s.batches += 1
+        s.last_add_price = price
+        s.last_add_time = ts
+        s.stop = float(p["stop"])
+        s.pending = None
+        s.last_price = price
+        s.unrealized = _unrealized(s, price)
         s.equity = s.initial_equity + s.realized + s.unrealized
         s.high_water = max(s.high_water, s.equity)
         s.last_ts = ts
@@ -221,14 +262,19 @@ class PaperEngine:
                model_action: str | None = None, model_confidence: float | None = None) -> dict[str, Any]:
         """Process one bar. Signals are evaluated at close and filled next open."""
         ts = int(bar["ts"])
-        # 1. pending entry fills at this bar open
+        # 1. pending entry/add fills at this bar open
         if self.state.pending and not self.state.halted:
             p = self.state.pending
             fill = float(bar["open"])
-            stop = fill + p["stop_distance"] if p["side"] == "SHORT" else fill - p["stop_distance"]
-            fee = self._fee(fill * p["qty"])
-            self._emit(ts, "ENTRY_FILLED", {"side": p["side"], "qty": p["qty"], "price": fill,
-                                            "stop": round(stop, 8), "fee": fee})
+            if p.get("kind") == "ADD":
+                fee = self._fee(fill * p["qty"])
+                self._emit(ts, "ADD_FILLED", {"side": p["side"], "qty": p["qty"], "price": fill,
+                                              "stop": float(p["stop"]), "fee": fee})
+            else:
+                stop = fill + p["stop_distance"] if p["side"] == "SHORT" else fill - p["stop_distance"]
+                fee = self._fee(fill * p["qty"])
+                self._emit(ts, "ENTRY_FILLED", {"side": p["side"], "qty": p["qty"], "price": fill,
+                                                "stop": round(stop, 8), "fee": fee})
         # 2. stop check: hard stop first, gap-aware
         stopped = False
         if self.state.side and self.state.qty > 0:
@@ -277,8 +323,14 @@ class PaperEngine:
                     self._emit(ts, "TRAIL_STOP", {"old_stop": tr["old_stop"],
                                                    "candidate": tr["candidate"],
                                                    "new_stop": tr["new_stop"]})
-        # 6. new signal at close, only if flat, not halted
-        if signal is not None and not self.state.halted and self.state.qty <= 0 and self.state.pending is None:
+        # 6. new signal at close: entry when flat, pyramid add when same-direction position
+        if signal is not None and not self.state.halted and self.state.pending is None:
+            if self.state.qty > 0:
+                if signal.side.value == self.state.side:
+                    self._try_add(ts, signal, model_action, model_confidence, float(bar["close"]))
+                return {"ts": ts, "equity": round(self.state.equity, 2), "qty": self.state.qty,
+                        "side": self.state.side, "halted": self.state.halted, "stop": self.state.stop,
+                        "events": len(self.ledger.events), "ledger_hash": self.ledger.last_hash}
             self._emit(ts, "SIGNAL", {"symbol": signal.symbol, "module": signal.module.value,
                                       "permission": signal.permission.value, "side": signal.side.value,
                                       "reference_price": signal.reference_price,
@@ -299,3 +351,63 @@ class PaperEngine:
         return {"ts": ts, "equity": round(self.state.equity, 2), "qty": self.state.qty,
                 "side": self.state.side, "halted": self.state.halted, "stop": self.state.stop,
                 "events": len(self.ledger.events), "ledger_hash": self.ledger.last_hash}
+
+    def _try_add(self, ts: int, signal: TradeSignal, model_action: str | None,
+                 model_confidence: float | None, price: float) -> None:
+        s = self.state
+        if s.qty <= 0 or s.halted:
+            return
+        self._emit(ts, "SIGNAL", {"symbol": signal.symbol, "module": signal.module.value,
+                                  "permission": signal.permission.value, "side": signal.side.value,
+                                  "reference_price": signal.reference_price,
+                                  "stop_distance": signal.stop_distance})
+        mb = evaluate_entry_model_brake(model_action, model_confidence)
+        if not mb["allow_entry"]:
+            self._emit(ts, "ADD_DECISION", {"allowed": False, "side": s.side, "qty": 0.0,
+                                            "stop": s.stop, "reason": mb["reason"]})
+            return
+        gov = evaluate_risk_governor(equity=s.equity, high_water_equity=s.high_water,
+                                     consecutive_losses=s.consecutive_losses)
+        if gov["state"] == "PAUSE_NEW_ENTRIES":
+            self._emit(ts, "ADD_DECISION", {"allowed": False, "side": s.side, "qty": 0.0,
+                                            "stop": s.stop, "reason": gov["reason"]})
+            return
+        existing_risk_pct = (s.qty * abs(s.stop - s.avg) / s.equity * 100.0) if s.equity > 0 else 100.0
+        batch_risk = 2.0 * mb["risk_fraction"] * gov["risk_multiplier"]
+        setup = "SHORT_ENTRY_SETUP" if s.side == "SHORT" else "LONG_ENTRY_SETUP"
+        initial_stop = s.entry_price + s.initial_stop_distance if s.side == "SHORT" else s.entry_price - s.initial_stop_distance
+        add = evaluate_4h_pyramid_add(side=s.side.lower(), entry=s.avg, current_price=price,
+                                      stop=s.stop, setup=setup, batches=s.batches, equity=s.equity,
+                                      existing_risk_at_stop_pct=existing_risk_pct, batch_risk_pct=batch_risk,
+                                      last_add_price=s.last_add_price or s.avg,
+                                      last_add_time=_iso_ms(s.last_add_time) if s.last_add_time else None,
+                                      now=_iso_ms(ts), r_reference_stop=initial_stop)
+        if not add["allowed"]:
+            self._emit(ts, "ADD_DECISION", {"allowed": False, "side": s.side, "qty": 0.0,
+                                            "stop": s.stop, "reason": add["reason"]})
+            return
+        risk_per_unit = abs(s.stop - price)
+        if risk_per_unit <= 0:
+            return
+        risk_usdt = s.equity * batch_risk / 100.0
+        qty = self._floor_qty(risk_usdt / risk_per_unit)
+        gap = self.risk.config.gap_shocks.get(signal.symbol.upper())
+        if gap is None:
+            self._emit(ts, "ADD_DECISION", {"allowed": False, "side": s.side, "qty": 0.0,
+                                            "stop": s.stop, "reason": "no gap assumption"})
+            return
+        cap = s.equity * self.risk.config.tail_max_loss_pct / gap
+        current_notional = s.qty * price
+        available = max(0.0, cap - current_notional)
+        qty_tail = self._floor_qty(available / price)
+        qty = min(qty, qty_tail)
+        max_total_notional = s.equity * self.risk.config.max_leverage
+        qty_lev = self._floor_qty(max(0.0, max_total_notional - current_notional) / price)
+        qty = min(qty, qty_lev)
+        if qty <= 0:
+            self._emit(ts, "ADD_DECISION", {"allowed": False, "side": s.side, "qty": 0.0,
+                                            "stop": s.stop, "reason": "tail/leverage cap leaves no add size"})
+            return
+        self._emit(ts, "ADD_DECISION", {"allowed": True, "side": s.side, "qty": qty, "stop": s.stop,
+                                        "reason": "pyramid add allowed", "risk_pct": round(batch_risk, 4),
+                                        "tail_capped": qty < self._floor_qty(risk_usdt / risk_per_unit)})

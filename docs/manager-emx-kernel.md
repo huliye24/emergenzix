@@ -18,17 +18,23 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
   - TP1 1R / TP2 2R / TP4 4R partial exits (1/3 initial, 1/3 initial, 50% remaining);
   - TP1 moves stop to breakeven; TP2 tightens stop to TP1 (locks 1R) and activates trailing;
   - trailing stop uses 2.5x ATR4h only after TP2 and only tightens;
-  - fixed event order within a bar: pending fill -> hard stop -> TP1/TP2/TP4 -> mark -> trailing update -> new signal;
-  - fees recorded on entries, partial exits and stops;
+  - pyramid add: same-direction signal while a position is open; requires +1R from last add/entry,
+    at least 24h since last add, profit, stop not breached, batches < 5, each add 2% equity risk
+    (halved by REDUCE/HALF_RISK), total hard-stop risk <= 15%, aggregate tail-gap cap and
+    leverage cap; add fills next bar open; weighted average cost is event-updated;
+  - fixed event order within a bar: pending fill -> hard stop -> TP1/TP2/TP4 -> mark -> trailing update -> signal/add;
+  - fees recorded on entries, partial exits, adds and stops;
   - mark-to-market every bar;
   - kill switch blocks new signals;
   - all state is derived from events and can be reconstructed on restart.
+  - `pyramid.py` accepts `r_reference_stop` so R is based on the initial risk reference,
+    not a stop that has already been tightened to breakeven/TP1.
 - Reuses the reviewed pure risk contracts (`RiskKernel`) but never reads/writes legacy
   paper-account JSON, day scripts, model endpoint or exchange.
 
 ## Invariants proved by tests
 
-`backend/tests/test_emx_kernel.py` 7/7:
+`backend/tests/test_emx_kernel.py` 8/8:
 
 1. Same bars + same signals -> identical ledger hash and state;
 2. Restart from ledger reconstructs identical state;
@@ -36,7 +42,8 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
 4. Kill switch prevents new signals;
 5. Tampering with ledger is detected;
 6. Risk decision carries tail-gap-capped notional; fees are in state;
-7. TP1/TP2, trailing stop, stop exit and replay are event-sourced and consistent.
+7. TP1/TP2, trailing stop, stop exit and replay are event-sourced and consistent;
+8. pyramid add uses current bar price, 24h/+1R cadence, aggregate caps and event-sourced average cost/replay.
 
 ## Explicit first-slice limits
 

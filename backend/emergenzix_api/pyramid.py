@@ -46,6 +46,7 @@ def evaluate_4h_pyramid_add(
     last_add_time: Any | None = None,
     now: Any | None = None,
     min_hours_between_adds: float = 24.0,
+    r_reference_stop: float | None = None,
 ) -> dict[str, Any]:
     """Validate a 4h pyramid add and return a risk-engine plan (no order)."""
     side = side.lower()
@@ -64,7 +65,9 @@ def evaluate_4h_pyramid_add(
     if batches >= max_batches:
         out["reason"] = "max 5 batches reached"
         return out
-    r = abs(entry - stop)
+    # R must use the initial risk reference, because the active stop may have
+    # been tightened to breakeven/TP1 after partial exits.
+    r = abs(entry - (r_reference_stop if r_reference_stop is not None else stop))
     if r <= 0:
         out["reason"] = "invalid R"
         return out

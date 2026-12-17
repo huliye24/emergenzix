@@ -130,6 +130,34 @@ class KernelTests(unittest.TestCase):
             self.assertEqual(e2.state.realized, engine.state.realized)
             self.assertEqual(e2.state.equity, engine.state.equity)
 
+    def test_pyramid_add_event_sourced(self):
+        H = 3600 * 1000
+        bars = [
+            {"ts": 0, "open": 100.0, "high": 100.5, "low": 99.5, "close": 100.0, "atr": 0.0},
+            {"ts": H, "open": 100.0, "high": 100.5, "low": 99.5, "close": 100.0, "atr": 0.0},
+            {"ts": 26 * H, "open": 100.0, "high": 100.5, "low": 96.0, "close": 96.5, "atr": 0.0},
+            {"ts": 27 * H, "open": 96.5, "high": 97.0, "low": 95.0, "close": 96.0, "atr": 0.0},
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "l.jsonl"
+            engine = PaperEngine(EventLedger(p), initial_equity=1000.0, start_ts=0)
+            engine.on_bar(bars[0], signal=_signal(), model_action="HOLD", model_confidence=0.8)
+            engine.on_bar(bars[1], model_action="HOLD", model_confidence=0.8)
+            qty_before = engine.state.qty
+            engine.on_bar(bars[2], signal=_signal(), model_action="HOLD", model_confidence=0.8)
+            engine.on_bar(bars[3])
+            add_decisions = [e for e in engine.ledger.events if e.kind == "ADD_DECISION"]
+            self.assertTrue(add_decisions and add_decisions[-1].payload["allowed"])
+            self.assertEqual(engine.state.batches, 2)
+            self.assertGreater(engine.state.qty, qty_before)
+            self.assertLess(engine.state.avg, 100.0)
+            self.assertTrue(any(e.kind == "ADD_FILLED" for e in engine.ledger.events))
+            # replay from ledger preserves the pyramid state
+            replay = PaperEngine(EventLedger(p), initial_equity=1.0)
+            self.assertEqual(replay.state.qty, engine.state.qty)
+            self.assertEqual(replay.state.avg, engine.state.avg)
+            self.assertEqual(replay.state.batches, engine.state.batches)
+
 
 if __name__ == "__main__":
     unittest.main()
