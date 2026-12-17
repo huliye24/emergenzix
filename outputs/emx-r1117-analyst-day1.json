@@ -1,0 +1,41 @@
+{
+ "advisory_only": true,
+ "valid": true,
+ "final_risk_stance": "REDUCE",
+ "analyst": {
+  "market_thesis": "短期内比特币价格可能维持震荡，但存在上行趋势",
+  "evidence_for": [
+   "过去几日的ATR值相对稳定，表明市场波动性不大",
+   "最近几个交易日的收盘价高于开盘价，显示出买盘力量较强",
+   "价格在63000至65000区间内波动，未出现明显下跌趋势"
+  ],
+  "evidence_against": [
+   "价格未能突破65000的关键阻力位",
+   "成交量未见显著放大，表明市场兴趣有限",
+   "近期市场情绪较为谨慎，缺乏大幅上涨的动力"
+  ],
+  "main_risk": "短期内可能出现的技术性回调",
+  "black_swan_scenario": "突发的全球性经济危机导致市场信心崩溃",
+  "agreement": "UNCERTAIN",
+  "risk_stance": "NORMAL",
+  "confidence": 0.6,
+  "missing_information": [
+   "更详细的成交量数据",
+   "宏观经济和政策变化的影响",
+   "机构投资者的行为模式"
+  ],
+  "what_would_change_mind": "如果发现大量机构投资者开始抛售，或出现重大政策变动"
+ },
+ "critic": {
+  "fatal_flaw": "",
+  "counter_scenario": "如果出现重大政策变动或大量机构投资者抛售，市场信心将大幅下降，导致价格大幅回调。",
+  "final_risk_stance": "REDUCE",
+  "confidence": 0.8,
+  "what_would_change_mind": "如果发现大量机构投资者开始抛售，或出现重大政策变动"
+ },
+ "raw_analyst": "{\n  \"market_thesis\": \"短期内比特币价格可能维持震荡，但存在上行趋势\",\n  \"evidence_for\": [\n    \"过去几日的ATR值相对稳定，表明市场波动性不大\",\n    \"最近几个交易日的收盘价高于开盘价，显示出买盘力量较强\",\n    \"价格在63000至65000区间内波动，未出现明显下跌趋势\"\n  ],\n  \"evidence_against\": [\n    \"价格未能突破65000的关键阻力位\",\n    \"成交量未见显著放大，表明市场兴趣有限\",\n    \"近期市场情绪较为谨慎，缺乏大幅上涨的动力\"\n  ],\n  \"main_risk\": \"短期内可能出现的技术性回调\",\n  \"black_swan_scenario\": \"突发的全球性经济危机导致市场信心崩溃\",\n  \"agreement\": \"UNCERTAIN\",\n  \"risk_stance\": \"NORMAL\",\n  \"confidence\": 0.6,\n  \"missing_information\": [\n    \"更详细的成交量数据\",\n    \"宏观经济和政策变化的影响\",\n    \"机构投资者的行为模式\"\n  ],\n  \"what_would_change_mind\": \"如果发现大量机构投资者开始抛售，或出现重大政策变动\"\n}",
+ "raw_critic": "{\n  \"fatal_flaw\": \"\",\n  \"counter_scenario\": \"如果出现重大政策变动或大量机构投资者抛售，市场信心将大幅下降，导致价格大幅回调。\",\n  \"final_risk_stance\": \"REDUCE\",\n  \"confidence\": 0.8,\n  \"what_would_change_mind\": \"如果发现大量机构投资者开始抛售，或出现重大政策变动\"\n}",
+ "model": "qwen2.5-7b-instruct",
+ "prompt_chars": 1662,
+ "context_window": "2026-11-17T12:00:00+00:00 -> 2026-11-18T12:00:00+00:00"
+}
