@@ -45,6 +45,26 @@ class PyramidTests(unittest.TestCase):
                                       existing_risk_at_stop_pct=0)
         self.assertFalse(out["allowed"])
 
+    def test_second_add_blocked_by_24h_cooldown(self):
+        out = evaluate_4h_pyramid_add(**{**BASE, "batches": 2, "current_price": 90.0},
+                                      last_add_price=95.0, last_add_time="2026-11-20T16:00:00+00:00",
+                                      now="2026-11-21T04:00:00+00:00")
+        self.assertFalse(out["allowed"])
+        self.assertIn("cooldown", out["reason"])
+
+    def test_second_add_allowed_after_cooldown_and_1r(self):
+        out = evaluate_4h_pyramid_add(**{**BASE, "batches": 2, "current_price": 90.0},
+                                      last_add_price=95.0, last_add_time="2026-11-20T16:00:00+00:00",
+                                      now="2026-11-21T17:00:00+00:00")
+        self.assertTrue(out["allowed"])
+
+    def test_second_add_blocked_without_new_1r(self):
+        out = evaluate_4h_pyramid_add(**{**BASE, "batches": 2, "current_price": 92.0},
+                                      last_add_price=95.0, last_add_time="2026-11-20T16:00:00+00:00",
+                                      now="2026-11-21T17:00:00+00:00")
+        self.assertFalse(out["allowed"])
+        self.assertIn("last add", out["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -17,19 +17,26 @@ Add is allowed only when all are true:
    - long position -> `LONG_ENTRY_SETUP`
    - short position -> `SHORT_ENTRY_SETUP`
 3. Price has advanced **at least 1R** in favor of the position relative to entry/stop.
-4. Position is in profit and stop is not breached.
-5. Batches < 5.
-6. Each add risks **2% of current equity** at the unchanged/tighter stop.
-7. Existing hard-stop risk + 2% must be **≤ 15%**.
-8. Stop is unchanged or tightened, never widened; no averaging down; no model sizing.
+4. **Cadence fix:** price must also have advanced **at least +1R from the last add price**
+   (for the first add, pass the initial entry price/reference).
+5. **Cadence fix:** at least **24 hours** since the last add/entry when timestamps are supplied;
+   this blocks same-day/same-leg pyramid stacking.
+6. Position is in profit and stop is not breached.
+7. Batches < 5.
+8. Each add risks **2% of current equity** at the unchanged/tighter stop.
+9. Existing hard-stop risk + 2% must be **≤ 15%**.
+10. Stop is unchanged or tightened, never widened; no averaging down; no model sizing.
+
+**Not retroactive:** the 2026-11-20/21 restart-day4 two adds (12h apart) were executed under the
+old rule and remain in history. The new 24h/+1R-from-last-add constraints apply to future adds.
 
 The function returns a plan; the risk engine/executor computes quantity and places orders only under normal authorization/risk checks.
 
 ## Implementation
 
 - `backend/emergenzix_api/pyramid.py` — `evaluate_4h_pyramid_add`
-- Tests: `backend/tests/test_pyramid.py` 6/6
-- Status: implemented as v4 research/paper rule; not wired to live orders; current paper is flat.
+- Tests: `backend/tests/test_pyramid.py` 9/9 (includes 24h cooldown and +1R-from-last-add rejection)
+- Status: implemented as v4 research/paper rule; not wired to live orders. The old 29-day paper account is flat; the v4 restart account currently has an open short.
 
 ## Next use
 
