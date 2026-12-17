@@ -1,0 +1,45 @@
+{
+ "window": "2026-12-04T12:00:00+00:00 -> 2026-12-05T12:00:00+00:00",
+ "symbol": "BTCUSDT",
+ "bars": 6,
+ "signals": [
+  {
+   "ts": 1796400000000,
+   "symbol": "BTCUSDT",
+   "module": "4H_V3",
+   "permission": "SHORT_ONLY",
+   "side": "SHORT",
+   "reference_price": 48765.7,
+   "stop_distance": 3641.7
+  },
+  {
+   "ts": 1796457600000,
+   "symbol": "BTCUSDT",
+   "module": "4H_V3",
+   "permission": "SHORT_ONLY",
+   "side": "SHORT",
+   "reference_price": 43448.4,
+   "stop_distance": 4876.86
+  }
+ ],
+ "final_state": {
+  "equity": 1570.32360903,
+  "realized": 16.41330903,
+  "unrealized": 58.49029999999995,
+  "high_water": 1707.21,
+  "side": "SHORT",
+  "qty": 0.011,
+  "avg": 48765.7,
+  "stop": 48765.7,
+  "tp1_done": true,
+  "tp2_done": false,
+  "tp4_done": false,
+  "trailing_active": false,
+  "extreme": 41689.5,
+  "batches": 1,
+  "consecutive_losses": 0
+ },
+ "ledger_hash": "6f99a492e5da7ab7734a0a9ea8c592675d16b6e081c41a1640765b6fab7f6fd8",
+ "events": 21,
+ "ledger_out": "data/research/emx-day18-ledger.jsonl"
+}
