@@ -42,7 +42,7 @@ reduceOnly) and the stop cancelled; account went back to flat 61.3123 USDT.
   "enabled": false,
   "symbols": ["BTCUSDT", "ETHUSDT", "AMDUSDT"],
   "risk_pct_per_trade": 0.08,
-  "max_gross_leverage": 3.0,
+  "max_gross_leverage": 10.0,
   "min_stop_pct": 0.035,
   "max_stop_pct": 0.12,
   "max_entries_per_day": 2,
@@ -69,19 +69,22 @@ owner; nothing else needs deployment.
    minimum distance (like institutional stops, not hugging the entry); stops
    wider than **max_stop_pct (12%)** are rejected. The 15m-confirmation
    structural stop (invalidation ±0.1%) is also widened to the same floor.
-   With 8% risk and the 3× gross cap on this ~61 USDT account, BTC stops from
-   3.5% to ~5.5% are feasible (0.002–0.003 BTC); stops beyond ~5.5% fall
-   below the BTC minimum notional at 0.001 BTC lot step. ETH/AMD can use
-   wider stops up to 12%.
+   With 8% risk and the **10× gross cap** (owner raised it from 3× on
+   2026-12-17), single entries sized at 8% risk fit within the cap for all
+   allowed stops (notional = 8%/stop distance; 3.5% stop ≈ 2.29× equity,
+   12% stop ≈ 0.67×). The 10× cap mainly leaves room for pyramiding adds or
+   several concurrent positions; at 10× exchange leverage it can consume up
+   to the full wallet as margin. BTC minimum notional still limits very wide
+   stops at small accounts (0.001 BTC ~ $44).
 4. **Risk sizing**: fixed fractional — risk = wallet × risk_pct_per_trade
    (owner raised this from 1% to **8%** on 2026-12-16, matching the
    "单笔止损总金额百分比" column of the uploaded stop-loss calculator); qty
    floored to lot step; rejected if below min notional (BTC 50 / ETH 20 /
-   AMD 5) or if gross notional would exceed wallet × 3 or 3× available.
-   Note: with 8% risk and the 3× gross cap, a stop distance must be at least
-   ~2.67% for the full 8% risk size to fit (8%/3); tighter stops are rejected
-   by the leverage cap rather than downsized. Up to 2 entries/day implies up
-   to ~16% of equity at risk per day.
+   AMD 5) or if gross notional would exceed wallet × 10 or 10× available.
+   (The code keeps a conservative 3× fallback if the config omits
+   `max_gross_leverage`.) Up to 8% of equity is at risk per entry before
+   stops; with unlimited entries/day the stop-based risk budget and gross cap
+   are the remaining constraints.
 5. **Frequency**: 60-minute cooldown, max 2 entries/day, max 1 entry per
    5-minute run. Only flat symbols (fresh position check).
 6. **Execution**: market order (non-reduceOnly) → verify position → place

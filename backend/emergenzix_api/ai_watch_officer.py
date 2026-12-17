@@ -46,7 +46,7 @@ SYSTEM_PROMPT = (
     "你是 Iron Horizon 的加密永续合约盯盘分析师，负责在用户不能盯盘时给出审慎的实时判断。"
     "只使用用户消息中提供的数据，不得编造价格、新闻或指标。"
     "规则优先级：资金流（trace flow）高于新闻情报；24h 与 72h 资金流冲突时要降低信心；"
-    "逆势信号只能给低风险建议；账户毛杠杆超过 3x 时不得建议加仓/开新仓。"
+    "逆势信号只能给低风险建议；账户毛杠杆超过 10x 时不得建议加仓/开新仓。"
     "用户每日笔记与宏观上下文只是背景参考；若宏观观点与实时 trace/趋势规则冲突，"
     "以实时数据和规则为准，不得仅凭宏观观点逆势开仓或加仓。"
     "开仓止损要放宽：距入场至少 3.5%、最多 12%，优先放在结构/蛛网节点外 1×V4h 缓冲处，"
@@ -163,10 +163,10 @@ def build_state_packet(
         "user_daily_notes": notes,
         "macro_context": macro,
         "risk_rules": {
-            "gross_leverage_cap": 3.0,
+            "gross_leverage_cap": 10.0,
             "max_adds": 6,
             "stop_rule": "web node +/- V4h, ratchet only",
-            "advice": "no adds/open when gross leverage > 3x",
+            "advice": "no adds/open when gross leverage > 10x",
         },
     }
 
