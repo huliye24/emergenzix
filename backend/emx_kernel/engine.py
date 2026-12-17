@@ -81,6 +81,16 @@ def apply_event(s: PaperState, event: dict[str, Any]) -> PaperState:
     if kind == "ACCOUNT_OPENED":
         eq = float(p["equity"])
         return PaperState(initial_equity=eq, equity=eq, high_water=eq, last_ts=ts)
+    if kind == "ACCOUNT_SEED":
+        # Migration boundary: explicit seed event from a frozen legacy state.
+        s = PaperState()
+        allowed = set(PaperState.__dataclass_fields__.keys())
+        for k, v in p.items():
+            if k in allowed and k not in ("pending",):
+                setattr(s, k, v)
+        s.pending = None
+        s.last_ts = ts
+        return s
     if kind == "SIGNAL":
         s.last_ts = ts
         return s
@@ -195,14 +205,18 @@ class PaperEngine:
     """New-object engine. No legacy account JSON, no exchange, no model call."""
 
     def __init__(self, ledger: EventLedger, *, symbol: str = "BTCUSDT", initial_equity: float = 1000.0,
-                 risk_config: RiskConfig | None = None, fee_bps: float = 7.0, start_ts: int = 0) -> None:
+                 risk_config: RiskConfig | None = None, fee_bps: float = 7.0, start_ts: int = 0,
+                 seed: dict[str, Any] | None = None) -> None:
         self.ledger = ledger
         self.symbol = symbol
         self.risk = RiskKernel(risk_config or RiskConfig())
         self.fee_bps = fee_bps
         self.state = PaperState()
         if not ledger.events:
-            self._emit(start_ts, "ACCOUNT_OPENED", {"equity": initial_equity, "symbol": symbol})
+            if seed is not None:
+                self._emit(start_ts, "ACCOUNT_SEED", dict(seed))
+            else:
+                self._emit(start_ts, "ACCOUNT_OPENED", {"equity": initial_equity, "symbol": symbol})
         self.state = self._replay()
 
     def _replay(self) -> PaperState:
@@ -258,23 +272,29 @@ class PaperEngine:
                                         "pnl": round(pnl, 8), "fee": fee,
                                         "new_stop": round(new_stop, 8)})
 
+    def fill_pending_open(self, ts: int, price: float) -> bool:
+        """Fill a pending entry/add at the next bar open; no stop/TP evaluation."""
+        if not self.state.pending or self.state.halted:
+            return False
+        p = self.state.pending
+        fill = float(price)
+        if p.get("kind") == "ADD":
+            fee = self._fee(fill * p["qty"])
+            self._emit(ts, "ADD_FILLED", {"side": p["side"], "qty": p["qty"], "price": fill,
+                                          "stop": float(p["stop"]), "fee": fee})
+        else:
+            stop = fill + p["stop_distance"] if p["side"] == "SHORT" else fill - p["stop_distance"]
+            fee = self._fee(fill * p["qty"])
+            self._emit(ts, "ENTRY_FILLED", {"side": p["side"], "qty": p["qty"], "price": fill,
+                                            "stop": round(stop, 8), "fee": fee})
+        return True
+
     def on_bar(self, bar: dict[str, Any], signal: TradeSignal | None = None,
                model_action: str | None = None, model_confidence: float | None = None) -> dict[str, Any]:
         """Process one bar. Signals are evaluated at close and filled next open."""
         ts = int(bar["ts"])
         # 1. pending entry/add fills at this bar open
-        if self.state.pending and not self.state.halted:
-            p = self.state.pending
-            fill = float(bar["open"])
-            if p.get("kind") == "ADD":
-                fee = self._fee(fill * p["qty"])
-                self._emit(ts, "ADD_FILLED", {"side": p["side"], "qty": p["qty"], "price": fill,
-                                              "stop": float(p["stop"]), "fee": fee})
-            else:
-                stop = fill + p["stop_distance"] if p["side"] == "SHORT" else fill - p["stop_distance"]
-                fee = self._fee(fill * p["qty"])
-                self._emit(ts, "ENTRY_FILLED", {"side": p["side"], "qty": p["qty"], "price": fill,
-                                                "stop": round(stop, 8), "fee": fee})
+        self.fill_pending_open(ts, float(bar["open"]))
         # 2. stop check: hard stop first, gap-aware
         stopped = False
         if self.state.side and self.state.qty > 0:
