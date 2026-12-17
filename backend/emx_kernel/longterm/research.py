@@ -30,6 +30,8 @@ class LongTermConfig:
     gap_shock: float = 0.30
     initial_equity: float = 1000.0
     dev_fraction: float = 0.70
+    exit_on_4h_flip: bool = True
+    exit_on_1d_flip: bool = True
     bootstrap_seed: int = 17
     bootstrap_samples: int = 2000
     bootstrap_block: int = 10
@@ -138,7 +140,8 @@ def _metrics(trades: list[dict], curve: list[dict], initial_equity: float,
 
 
 def run_h1(h4: list[dict], d1: list[dict], funding: list[dict] | None = None,
-           *, config: LongTermConfig | None = None, symbol: str = "BTCUSDT") -> dict[str, Any]:
+           *, config: LongTermConfig | None = None, symbol: str = "BTCUSDT",
+           split_ts: int | None = None) -> dict[str, Any]:
     c = config or LongTermConfig()
     h4 = sorted(h4, key=lambda r: int(r["t"]))
     d1 = sorted(d1, key=lambda r: int(r["t"]))
@@ -239,7 +242,7 @@ def run_h1(h4: list[dict], d1: list[dict], funding: list[dict] | None = None,
         htr = h_tr[i]
         if position is not None:
             required = "up" if position["side"] == "LONG" else "down"
-            if dtr != required or htr != required:
+            if (c.exit_on_1d_flip and dtr != required) or (c.exit_on_4h_flip and htr != required):
                 pending_exit = "trend_flip"
 
         # trailing update only tightens; no TP and no time stop
@@ -291,8 +294,9 @@ def run_h1(h4: list[dict], d1: list[dict], funding: list[dict] | None = None,
 
     if not curve:
         curve = [{"ts": int(h4[-1]["t"]) + H4_MS, "equity": balance}]
-    split_idx = max(1, min(len(h4) - 1, int(len(h4) * c.dev_fraction)))
-    split_ts = int(h4[split_idx]["t"])
+    if split_ts is None:
+        split_idx = max(1, min(len(h4) - 1, int(len(h4) * c.dev_fraction)))
+        split_ts = int(h4[split_idx]["t"])
     return {
         "symbol": symbol, "config": c.__dict__,
         "trades": trades, "open_position": open_position,
