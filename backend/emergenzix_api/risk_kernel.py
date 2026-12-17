@@ -121,7 +121,10 @@ class RiskKernel:
             return self._deny(signal, ctx, "existing position: new entry blocked; use pyramid path", "BLOCKED_EXISTING_POSITION")
         # 2. stop distance contract (strategy technical stop must be in allowed band)
         stop_pct = signal.stop_distance / signal.reference_price * 100.0
-        if not (c.min_stop_pct <= stop_pct <= c.max_stop_pct):
+        # floating-point boundary tolerance only (0.0001 percentage point);
+        # a signal at 3.4999976% must not be rejected as "outside 3.5%".
+        eps = 1e-4
+        if not (c.min_stop_pct - eps <= stop_pct <= c.max_stop_pct + eps):
             return self._deny(signal, ctx, f"stop {stop_pct:.2f}% outside [{c.min_stop_pct}, {c.max_stop_pct}]", "BLOCKED_STOP_BOUNDS")
         # 3. model entry brake (risk-reducing only; never authorizes)
         brake = evaluate_entry_model_brake(ctx.model_action, ctx.model_confidence)

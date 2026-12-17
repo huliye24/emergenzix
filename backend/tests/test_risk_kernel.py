@@ -42,6 +42,15 @@ class RiskKernelTests(unittest.TestCase):
         self.assertFalse(d.allowed)
         self.assertEqual(d.governor_state, "BLOCKED_STOP_BOUNDS")
 
+    def test_stop_boundary_precision_is_not_a_strategy_veto(self):
+        # 2208.32 / 63094.9 = 3.4999976% (floating-point value just below 3.5%)
+        d = self.kernel.evaluate(
+            _signal(reference_price=63094.9, stop_distance=2208.32),
+            RiskContext(equity=1510.83, high_water_equity=1510.83),
+        )
+        self.assertTrue(d.allowed, d.reason)
+        self.assertNotEqual(d.governor_state, "BLOCKED_STOP_BOUNDS")
+
     def test_existing_position_blocks_new_entry(self):
         d = self.kernel.evaluate(_signal(), RiskContext(equity=1000, high_water_equity=1000, has_position=True))
         self.assertFalse(d.allowed)
