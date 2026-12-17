@@ -97,13 +97,15 @@ def run_once(args, state: dict[str, Any], client: httpx.Client) -> tuple[int, di
         result["action"] = "NEAR_STOP_ALERT"
     calls = int((state.get("calls") or {}).get(acct["symbol"], 0))
     last_ts = (state.get("last_call_ts") or {}).get(acct["symbol"])
-    enough_time = True
+    since = None
     if last_ts:
         try:
-            enough_time = (now - datetime.fromisoformat(last_ts)).total_seconds() >= args.model_interval
+            since = (now - datetime.fromisoformat(last_ts)).total_seconds()
         except Exception:
-            enough_time = True
-    if calls < MAX_WATCH_CALLS_PER_DAY_PER_SYMBOL and (near or enough_time):
+            since = None
+    enough_time = since is None or since >= args.model_interval
+    near_due = near and (since is None or since >= args.near_model_interval)
+    if calls < MAX_WATCH_CALLS_PER_DAY_PER_SYMBOL and (enough_time or near_due):
         gstate = {"time": now.isoformat(), "price": price, "position": {
             "side": side, "qty_btc": acct["qty"], "avg": avg, "stop": stop},
             "rules": "model advisory only; hard stop deterministic; cannot place orders"}
@@ -135,8 +137,10 @@ def main() -> int:
     ap.add_argument("--log", default=str(ROOT / "data/research/model-watch.jsonl"))
     ap.add_argument("--state", default=str(ROOT / "data/research/model-watch-state.json"))
     ap.add_argument("--interval", type=int, default=60)
-    ap.add_argument("--model-interval", type=int, default=14400,
-                    help="seconds between model watches when not near stop")
+    ap.add_argument("--model-interval", type=int, default=900,
+                    help="seconds between model watches (default 15m, 24/7 while position exists)")
+    ap.add_argument("--near-model-interval", type=int, default=300,
+                    help="seconds between model watches when price is near stop (default 5m)")
     ap.add_argument("--near-pct", type=float, default=0.01)
     ap.add_argument("--model-url", default="http://127.0.0.1:18100")
     ap.add_argument("--proxy", default="http://127.0.0.1:7890")

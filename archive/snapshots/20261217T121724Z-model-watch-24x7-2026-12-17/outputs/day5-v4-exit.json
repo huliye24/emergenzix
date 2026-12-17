@@ -1,0 +1,25 @@
+{
+ "window": "2026-11-21T12:00:00+00:00 -> 2026-11-22T12:00:00+00:00",
+ "day_high": 61363.0,
+ "day_low": 58103.0,
+ "day_close": 61036.1,
+ "atr4h_at_day4_close": 1534.65,
+ "trailing": {
+  "old_stop": 63094.9,
+  "candidate": 58963.32,
+  "new_stop": 58963.32,
+  "active_after_tp2": true
+ },
+ "tp4_target": 54261.62,
+ "tp4_hit": false,
+ "new_4h_setup": "NONE",
+ "exit": {
+  "qty": 0.032,
+  "price": 58963.32,
+  "pnl": 80.55,
+  "reason": "trailing stop after TP2 hit by day5 high 61363"
+ },
+ "realized_total": 186.66,
+ "equity": 1682.08,
+ "status": "FLAT"
+}

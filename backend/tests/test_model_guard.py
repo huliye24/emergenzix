@@ -43,9 +43,9 @@ class ModelGuardTests(unittest.TestCase):
         ok, why = can_call(kind="watch", has_position=False)
         self.assertFalse(ok)
         self.assertIn("position", why)
-        ok2, _ = can_call(kind="watch", has_position=True, symbol_calls_today=2)
+        ok2, _ = can_call(kind="watch", has_position=True, symbol_calls_today=95)
         self.assertTrue(ok2)
-        ok3, _ = can_call(kind="watch", has_position=True, symbol_calls_today=4)
+        ok3, _ = can_call(kind="watch", has_position=True, symbol_calls_today=96)
         self.assertFalse(ok3)
 
 

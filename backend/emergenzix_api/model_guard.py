@@ -21,7 +21,7 @@ MAX_OUTPUT_TOKENS = 128
 MAX_4H_CALLS_PER_DAY = 24          # 4 symbols x 6 4h bars
 MAX_15M_CANDIDATE_CALLS_PER_DAY_PER_SYMBOL = 3
 MAX_15M_BAR_CALLS = 0               # never call model on every 15m bar
-MAX_WATCH_CALLS_PER_DAY_PER_SYMBOL = 4  # position watchdog: max 4 calls/day/symbol
+MAX_WATCH_CALLS_PER_DAY_PER_SYMBOL = 96  # 24/7 position watch: one per 15m max
 
 SYSTEM_PROMPT = (
     "你是 Emergenzix 的顾问模型，不是交易执行器。只输出JSON："

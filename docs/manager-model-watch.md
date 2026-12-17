@@ -12,10 +12,10 @@ Day9 restart stop was a deterministic hard stop at 60,765.58. The 7B model was *
    - if price is within `--near-pct` (default 1%) of stop: logs `NEAR_STOP_ALERT`;
    - hard stop remains the final authority; watcher never overrides it.
 
-2. **Model watch (guarded, low frequency)**
+2. **Model watch (guarded, 24/7 while a position exists)**
    - only when a position exists;
-   - max **4 calls/day/symbol**;
-   - call at 4h checkpoint or when price is near stop;
+   - max **96 calls/day/symbol** (one per 15m ceiling);
+   - model check every **15 minutes**; near stop every **5 minutes**;
    - prompt/output limits from `model_guard` (≤1200 chars, ≤128 tokens, sequential);
    - model can output HOLD/REDUCE/EXIT/HIGH_RISK; risk warning is logged as `MODEL_RISK_ALERT`;
    - **no orders are placed by the watcher**; model cannot set size/stop/leverage or bypass stops.
@@ -28,6 +28,7 @@ Day9 restart stop was a deterministic hard stop at 60,765.58. The 7B model was *
 
 # loop (node)
 nohup .venv/bin/python scripts/run_model_watch.py --interval 60 \
+  --model-interval 900 --near-model-interval 300 \
   > data/research/model-watch.out 2>&1 &
 echo $! > data/research/model-watch.pid
 ```
@@ -44,8 +45,8 @@ Stop: `kill $(cat data/research/model-watch.pid)`.
 ## A10 impact
 
 - one watcher process; one model call at a time;
-- max 4 watch calls/day/symbol plus existing 4h/15m budgets;
-- flat/no position: no model calls, only price polling;
+- max 96 watch calls/day/symbol (15m default, 5m near stop) plus existing 4h/15m budgets;
+- flat/no position: no model calls, only price polling (24/7 process stays alive);
 - failures fail closed: no order, no stop bypass; alert/logging continues.
 
 ## Status
