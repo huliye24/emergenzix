@@ -28,12 +28,12 @@
  "margin_at_cap": 224.29,
  "actual_risk_at_stop_usdt": 41.3357,
  "actual_risk_at_stop_pct": 4.134,
- "status": "CLOSED",
+ "status": "ACTIVE_FLAT",
  "note": "paper simulation; no exchange order; BTC/step=0.001; 1% test risk; 3.5% min stop; deterministic sizing",
  "day1_mark_time": "2026-11-18T12:00:00+00:00",
  "day1_mark_price": 64205.0,
  "unrealized_pnl_usdt": 0.0,
- "paper_equity": 958.6643,
+ "paper_equity": 958.66,
  "stop_hit": true,
  "risk_note": "Corrected: normal risk budget 8%; 15% only after confirmed uptrend; V3 at this time NO_TRADE/down so 8% applies.",
  "day2_mark_time": "2026-11-19T12:00:00+00:00",
@@ -137,5 +137,31 @@
  "day7_note": "11/23 12:00 4h bar high 64572.8 hit short stop 64083.10; position closed; subsequent low 59366, close 60400 (whipsaw); day7 V3 all NO_TRADE; flat after stop",
  "exit_price": 64083.1,
  "exit_reason": "hard stop 64083.10 hit by 11/23 12:00 bar high 64572.8",
- "realized_pnl_usdt": -41.3357
+ "realized_pnl_usdt": -41.3357,
+ "day8_mark_time": "2026-11-25T12:00:00+00:00",
+ "day8_mark_price": 58613.0,
+ "day8_actions": [
+  "NO_SIGNAL",
+  "HOLD_FLAT"
+ ],
+ "day8_equity_usdt": 958.66,
+ "day8_note": "11/24 12:00-11/25 12:00 UTC: all 6 4h bars V3 NO_TRADE long/short; GPU model asked at each 4h checkpoint -> 6x HOLD; no entry; TP/trailing rules armed for next A/B; position flat.",
+ "model_participation_day8": {
+  "checkpoints": 6,
+  "actions": [
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD"
+  ],
+  "valid_json": 6,
+  "invalid": 0
+ },
+ "tp_trailing_rules_armed": {
+  "tp": "partial at 1R/2R/V2_mid/V2_low",
+  "trailing": "4h ATR/structure; stop only tightens",
+  "model": "advisory only; risk engine authoritative"
+ }
 }
