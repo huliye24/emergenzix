@@ -1,0 +1,1453 @@
+{
+ "generated_at": "2026-12-17T08:53:05+00:00",
+ "period": {
+  "start": "2026-11-17T08:53:05+00:00",
+  "end": "2026-12-17T08:53:05+00:00"
+ },
+ "assumptions": {
+  "modes": [
+   "long",
+   "short",
+   "both"
+  ],
+  "variants": [
+   "baseline",
+   "adaptive"
+  ],
+  "stop": "web support/resistance *0.99/1.01",
+  "trail": "ATR ratchet",
+  "harvest": "50% at V2 low/high + extreme",
+  "fees_slippage_bps_side": 7,
+  "no_depth_history": true,
+  "factor_anchors_static": true,
+  "ladder_adds": "not simulated"
+ },
+ "symbols": {
+  "WDCUSDT": {
+   "signals": {
+    "A": 0,
+    "B": 4,
+    "short_A": 0,
+    "short_B": 0
+   },
+   "bars": 180,
+   "variants": {
+    "long_baseline": {
+     "variant": "baseline",
+     "mode": "long",
+     "final_equity": 966.98,
+     "total_return_pct": -3.3,
+     "max_dd_pct": 6.37,
+     "entries": 4,
+     "long_entries": 4,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 294.496003,
+       "qty": 1.95,
+       "stop": 284.07,
+       "i": 370
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 288.86729410714287,
+       "qty": 1.95,
+       "i": 375
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 312.938904,
+       "qty": 0.77,
+       "stop": 287.26,
+       "i": 463
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 307.83793392857143,
+       "qty": 0.77,
+       "i": 477
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 310.687329,
+       "qty": 2.27,
+       "stop": 301.82,
+       "i": 493
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 301.608726,
+       "qty": 2.27,
+       "i": 499
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 302.401533,
+       "qty": 1.27,
+       "stop": 287.05,
+       "i": 504
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 304.3650095357143,
+       "qty": 1.27,
+       "i": 520
+      }
+     ]
+    },
+    "long_adaptive": {
+     "variant": "adaptive",
+     "mode": "long",
+     "final_equity": 999.04,
+     "total_return_pct": -0.1,
+     "max_dd_pct": 0.89,
+     "entries": 4,
+     "long_entries": 4,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 294.496003,
+       "qty": 0.48,
+       "stop": 284.07,
+       "i": 370
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 299.7721553571428,
+       "qty": 0.48,
+       "i": 373
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 312.938904,
+       "qty": 0.59,
+       "stop": 287.26,
+       "i": 463
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 307.1352118928571,
+       "qty": 0.59,
+       "i": 468
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 310.687329,
+       "qty": 0.57,
+       "stop": 301.82,
+       "i": 493
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 309.4585843928571,
+       "qty": 0.57,
+       "i": 495
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 302.401533,
+       "qty": 0.32,
+       "stop": 287.05,
+       "i": 504
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 304.3650095357143,
+       "qty": 0.32,
+       "i": 520
+      }
+     ]
+    },
+    "short_baseline": {
+     "variant": "baseline",
+     "mode": "short",
+     "final_equity": 1000.0,
+     "total_return_pct": 0.0,
+     "max_dd_pct": 0.0,
+     "entries": 0,
+     "long_entries": 0,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": []
+    },
+    "short_adaptive": {
+     "variant": "adaptive",
+     "mode": "short",
+     "final_equity": 1000.0,
+     "total_return_pct": 0.0,
+     "max_dd_pct": 0.0,
+     "entries": 0,
+     "long_entries": 0,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": []
+    },
+    "both_baseline": {
+     "variant": "baseline",
+     "mode": "both",
+     "final_equity": 966.98,
+     "total_return_pct": -3.3,
+     "max_dd_pct": 6.37,
+     "entries": 4,
+     "long_entries": 4,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 294.496003,
+       "qty": 1.95,
+       "stop": 284.07,
+       "i": 370
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 288.86729410714287,
+       "qty": 1.95,
+       "i": 375
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 312.938904,
+       "qty": 0.77,
+       "stop": 287.26,
+       "i": 463
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 307.83793392857143,
+       "qty": 0.77,
+       "i": 477
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 310.687329,
+       "qty": 2.27,
+       "stop": 301.82,
+       "i": 493
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 301.608726,
+       "qty": 2.27,
+       "i": 499
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 302.401533,
+       "qty": 1.27,
+       "stop": 287.05,
+       "i": 504
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 304.3650095357143,
+       "qty": 1.27,
+       "i": 520
+      }
+     ]
+    },
+    "both_adaptive": {
+     "variant": "adaptive",
+     "mode": "both",
+     "final_equity": 999.04,
+     "total_return_pct": -0.1,
+     "max_dd_pct": 0.89,
+     "entries": 4,
+     "long_entries": 4,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 294.496003,
+       "qty": 0.48,
+       "stop": 284.07,
+       "i": 370
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 299.7721553571428,
+       "qty": 0.48,
+       "i": 373
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 312.938904,
+       "qty": 0.59,
+       "stop": 287.26,
+       "i": 463
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 307.1352118928571,
+       "qty": 0.59,
+       "i": 468
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 310.687329,
+       "qty": 0.57,
+       "stop": 301.82,
+       "i": 493
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 309.4585843928571,
+       "qty": 0.57,
+       "i": 495
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 302.401533,
+       "qty": 0.32,
+       "stop": 287.05,
+       "i": 504
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 304.3650095357143,
+       "qty": 0.32,
+       "i": 520
+      }
+     ]
+    }
+   }
+  },
+  "STXXUSDT": {
+   "signals": {
+    "A": 1,
+    "B": 2,
+    "short_A": 0,
+    "short_B": 4
+   },
+   "bars": 180,
+   "variants": {
+    "long_baseline": {
+     "variant": "baseline",
+     "mode": "long",
+     "final_equity": 972.08,
+     "total_return_pct": -2.79,
+     "max_dd_pct": 5.12,
+     "entries": 2,
+     "long_entries": 2,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 570.739238,
+       "qty": 1.19,
+       "stop": 553.65,
+       "i": 450
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 564.6676700357143,
+       "qty": 1.19,
+       "i": 456
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 531.601861,
+       "qty": 1.33,
+       "stop": 516.4,
+       "i": 493
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 516.03852,
+       "qty": 1.33,
+       "i": 495
+      }
+     ]
+    },
+    "long_adaptive": {
+     "variant": "adaptive",
+     "mode": "long",
+     "final_equity": 950.9,
+     "total_return_pct": -4.91,
+     "max_dd_pct": 5.46,
+     "entries": 3,
+     "long_entries": 3,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 570.739238,
+       "qty": 0.29,
+       "stop": 553.65,
+       "i": 450
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 582.8906193214286,
+       "qty": 0.29,
+       "i": 452
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "A",
+       "price": 592.2042529999999,
+       "qty": 1.55,
+       "stop": 559.54,
+       "i": 454
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 559.1483219999999,
+       "qty": 1.55,
+       "i": 459
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 531.601861,
+       "qty": 0.32,
+       "stop": 516.4,
+       "i": 493
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 527.2520935714285,
+       "qty": 0.32,
+       "i": 495
+      }
+     ]
+    },
+    "short_baseline": {
+     "variant": "baseline",
+     "mode": "short",
+     "final_equity": 943.19,
+     "total_return_pct": -5.68,
+     "max_dd_pct": 7.13,
+     "entries": 4,
+     "long_entries": 0,
+     "short_entries": 4,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 481.86246,
+       "qty": 0.37,
+       "stop": 534.88,
+       "i": 405
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 439.867692,
+       "qty": 0.18,
+       "i": 408
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 479.3327982499999,
+       "qty": 0.19,
+       "i": 411
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 507.804288,
+       "qty": 0.81,
+       "stop": 533.04,
+       "i": 489
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 530.1315467857144,
+       "qty": 0.81,
+       "i": 492
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 508.194015,
+       "qty": 1.83,
+       "stop": 519.36,
+       "i": 507
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 515.7396938214285,
+       "qty": 1.83,
+       "i": 522
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 506.615121,
+       "qty": 1.71,
+       "stop": 518.36,
+       "i": 531
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 525.8878639999999,
+       "qty": 1.71,
+       "i": 532
+      }
+     ]
+    },
+    "short_adaptive": {
+     "variant": "adaptive",
+     "mode": "short",
+     "final_equity": 962.13,
+     "total_return_pct": -3.79,
+     "max_dd_pct": 5.26,
+     "entries": 4,
+     "long_entries": 0,
+     "short_entries": 4,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 481.86246,
+       "qty": 0.37,
+       "stop": 534.88,
+       "i": 405
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 439.867692,
+       "qty": 0.18,
+       "i": 408
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 479.3327982499999,
+       "qty": 0.19,
+       "i": 411
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 507.804288,
+       "qty": 0.2,
+       "stop": 533.04,
+       "i": 489
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 517.2582560714286,
+       "qty": 0.2,
+       "i": 492
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 508.194015,
+       "qty": 1.39,
+       "stop": 519.36,
+       "i": 507
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 515.7396938214285,
+       "qty": 1.39,
+       "i": 522
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 506.615121,
+       "qty": 1.74,
+       "stop": 518.36,
+       "i": 531
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 525.8878639999999,
+       "qty": 1.74,
+       "i": 532
+      }
+     ]
+    },
+    "both_baseline": {
+     "variant": "baseline",
+     "mode": "both",
+     "final_equity": 916.92,
+     "total_return_pct": -8.31,
+     "max_dd_pct": 11.22,
+     "entries": 6,
+     "long_entries": 2,
+     "short_entries": 4,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 481.86246,
+       "qty": 0.37,
+       "stop": 534.88,
+       "i": 405
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 439.867692,
+       "qty": 0.18,
+       "i": 408
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 479.3327982499999,
+       "qty": 0.19,
+       "i": 411
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 570.739238,
+       "qty": 1.2,
+       "stop": 553.65,
+       "i": 450
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 564.6676700357143,
+       "qty": 1.2,
+       "i": 456
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 507.804288,
+       "qty": 0.8,
+       "stop": 533.04,
+       "i": 489
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 530.1315467857144,
+       "qty": 0.8,
+       "i": 492
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 531.601861,
+       "qty": 1.32,
+       "stop": 516.4,
+       "i": 493
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 516.03852,
+       "qty": 1.32,
+       "i": 495
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 508.194015,
+       "qty": 1.78,
+       "stop": 519.36,
+       "i": 507
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 515.7396938214285,
+       "qty": 1.78,
+       "i": 522
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 506.615121,
+       "qty": 1.66,
+       "stop": 518.36,
+       "i": 531
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 525.8878639999999,
+       "qty": 1.66,
+       "i": 532
+      }
+     ]
+    },
+    "both_adaptive": {
+     "variant": "adaptive",
+     "mode": "both",
+     "final_equity": 914.98,
+     "total_return_pct": -8.5,
+     "max_dd_pct": 9.91,
+     "entries": 7,
+     "long_entries": 3,
+     "short_entries": 4,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 481.86246,
+       "qty": 0.37,
+       "stop": 534.88,
+       "i": 405
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 439.867692,
+       "qty": 0.18,
+       "i": 408
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 479.3327982499999,
+       "qty": 0.19,
+       "i": 411
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 570.739238,
+       "qty": 0.3,
+       "stop": 553.65,
+       "i": 450
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 582.8906193214286,
+       "qty": 0.3,
+       "i": 452
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "A",
+       "price": 592.2042529999999,
+       "qty": 1.56,
+       "stop": 559.54,
+       "i": 454
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 559.1483219999999,
+       "qty": 1.56,
+       "i": 459
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 507.804288,
+       "qty": 0.19,
+       "stop": 533.04,
+       "i": 489
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 517.2582560714286,
+       "qty": 0.19,
+       "i": 492
+      },
+      {
+       "type": "entry",
+       "side": "long",
+       "grade": "B",
+       "price": 531.601861,
+       "qty": 0.32,
+       "stop": 516.4,
+       "i": 493
+      },
+      {
+       "type": "stop",
+       "side": "long",
+       "price": 527.2520935714285,
+       "qty": 0.32,
+       "i": 495
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 508.194015,
+       "qty": 1.32,
+       "stop": 519.36,
+       "i": 507
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 515.7396938214285,
+       "qty": 1.32,
+       "i": 522
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 506.615121,
+       "qty": 1.66,
+       "stop": 518.36,
+       "i": 531
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 525.8878639999999,
+       "qty": 1.66,
+       "i": 532
+      }
+     ]
+    }
+   }
+  },
+  "BTCUSDT": {
+   "signals": {
+    "A": 0,
+    "B": 0,
+    "short_A": 0,
+    "short_B": 7
+   },
+   "bars": 180,
+   "variants": {
+    "long_baseline": {
+     "variant": "baseline",
+     "mode": "long",
+     "final_equity": 1000.0,
+     "total_return_pct": 0.0,
+     "max_dd_pct": 0.0,
+     "entries": 0,
+     "long_entries": 0,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": []
+    },
+    "long_adaptive": {
+     "variant": "adaptive",
+     "mode": "long",
+     "final_equity": 1000.0,
+     "total_return_pct": 0.0,
+     "max_dd_pct": 0.0,
+     "entries": 0,
+     "long_entries": 0,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": []
+    },
+    "short_baseline": {
+     "variant": "baseline",
+     "mode": "short",
+     "final_equity": 1163.3,
+     "total_return_pct": 16.33,
+     "max_dd_pct": 3.98,
+     "entries": 3,
+     "long_entries": 0,
+     "short_entries": 3,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 60587.65893,
+       "qty": 0.02,
+       "stop": 61594.85,
+       "i": 446
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 54804.718610357144,
+       "qty": 0.02,
+       "i": 457
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 48420.0822,
+       "qty": 0.02,
+       "stop": 49237.5,
+       "i": 497
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 47772.29936035714,
+       "qty": 0.02,
+       "i": 510
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 47541.79743,
+       "qty": 0.02,
+       "stop": 48628.37,
+       "i": 519
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 45748.601619999994,
+       "qty": 0.01,
+       "i": 524
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 45866.80930749999,
+       "qty": 0.01,
+       "i": 528
+      }
+     ]
+    },
+    "short_adaptive": {
+     "variant": "adaptive",
+     "mode": "short",
+     "final_equity": 1163.3,
+     "total_return_pct": 16.33,
+     "max_dd_pct": 3.98,
+     "entries": 3,
+     "long_entries": 0,
+     "short_entries": 3,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 60587.65893,
+       "qty": 0.02,
+       "stop": 61594.85,
+       "i": 446
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 54804.718610357144,
+       "qty": 0.02,
+       "i": 457
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 48420.0822,
+       "qty": 0.02,
+       "stop": 49237.5,
+       "i": 497
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 47772.29936035714,
+       "qty": 0.02,
+       "i": 510
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 47541.79743,
+       "qty": 0.02,
+       "stop": 48628.37,
+       "i": 519
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 45748.601619999994,
+       "qty": 0.01,
+       "i": 524
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 45866.80930749999,
+       "qty": 0.01,
+       "i": 528
+      }
+     ]
+    },
+    "both_baseline": {
+     "variant": "baseline",
+     "mode": "both",
+     "final_equity": 1163.3,
+     "total_return_pct": 16.33,
+     "max_dd_pct": 3.98,
+     "entries": 3,
+     "long_entries": 0,
+     "short_entries": 3,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 60587.65893,
+       "qty": 0.02,
+       "stop": 61594.85,
+       "i": 446
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 54804.718610357144,
+       "qty": 0.02,
+       "i": 457
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 48420.0822,
+       "qty": 0.02,
+       "stop": 49237.5,
+       "i": 497
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 47772.29936035714,
+       "qty": 0.02,
+       "i": 510
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 47541.79743,
+       "qty": 0.02,
+       "stop": 48628.37,
+       "i": 519
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 45748.601619999994,
+       "qty": 0.01,
+       "i": 524
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 45866.80930749999,
+       "qty": 0.01,
+       "i": 528
+      }
+     ]
+    },
+    "both_adaptive": {
+     "variant": "adaptive",
+     "mode": "both",
+     "final_equity": 1163.3,
+     "total_return_pct": 16.33,
+     "max_dd_pct": 3.98,
+     "entries": 3,
+     "long_entries": 0,
+     "short_entries": 3,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 60587.65893,
+       "qty": 0.02,
+       "stop": 61594.85,
+       "i": 446
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 54804.718610357144,
+       "qty": 0.02,
+       "i": 457
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 48420.0822,
+       "qty": 0.02,
+       "stop": 49237.5,
+       "i": 497
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 47772.29936035714,
+       "qty": 0.02,
+       "i": 510
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 47541.79743,
+       "qty": 0.02,
+       "stop": 48628.37,
+       "i": 519
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 45748.601619999994,
+       "qty": 0.01,
+       "i": 524
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 45866.80930749999,
+       "qty": 0.01,
+       "i": 528
+      }
+     ]
+    }
+   }
+  },
+  "ETHUSDT": {
+   "signals": {
+    "A": 0,
+    "B": 0,
+    "short_A": 0,
+    "short_B": 2
+   },
+   "bars": 180,
+   "variants": {
+    "long_baseline": {
+     "variant": "baseline",
+     "mode": "long",
+     "final_equity": 1000.0,
+     "total_return_pct": 0.0,
+     "max_dd_pct": 0.0,
+     "entries": 0,
+     "long_entries": 0,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": []
+    },
+    "long_adaptive": {
+     "variant": "adaptive",
+     "mode": "long",
+     "final_equity": 1000.0,
+     "total_return_pct": 0.0,
+     "max_dd_pct": 0.0,
+     "entries": 0,
+     "long_entries": 0,
+     "short_entries": 0,
+     "harvests": 0,
+     "trades": []
+    },
+    "short_baseline": {
+     "variant": "baseline",
+     "mode": "short",
+     "final_equity": 1052.74,
+     "total_return_pct": 5.27,
+     "max_dd_pct": 6.42,
+     "entries": 2,
+     "long_entries": 0,
+     "short_entries": 2,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 1654.570989,
+       "qty": 0.25,
+       "stop": 1733.03,
+       "i": 438
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 1623.375568,
+       "qty": 0.12,
+       "i": 439
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 1655.7291886922999,
+       "qty": 0.13,
+       "i": 440
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 1468.17156,
+       "qty": 0.79,
+       "stop": 1494.42,
+       "i": 519
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 1405.958125107143,
+       "qty": 0.79,
+       "i": 538
+      }
+     ]
+    },
+    "short_adaptive": {
+     "variant": "adaptive",
+     "mode": "short",
+     "final_equity": 1051.84,
+     "total_return_pct": 5.18,
+     "max_dd_pct": 6.43,
+     "entries": 2,
+     "long_entries": 0,
+     "short_entries": 2,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 1654.570989,
+       "qty": 0.19,
+       "stop": 1733.03,
+       "i": 438
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 1623.375568,
+       "qty": 0.09,
+       "i": 439
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 1655.7291886922999,
+       "qty": 0.1,
+       "i": 440
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 1468.17156,
+       "qty": 0.79,
+       "stop": 1494.42,
+       "i": 519
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 1405.958125107143,
+       "qty": 0.79,
+       "i": 538
+      }
+     ]
+    },
+    "both_baseline": {
+     "variant": "baseline",
+     "mode": "both",
+     "final_equity": 1052.74,
+     "total_return_pct": 5.27,
+     "max_dd_pct": 6.42,
+     "entries": 2,
+     "long_entries": 0,
+     "short_entries": 2,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 1654.570989,
+       "qty": 0.25,
+       "stop": 1733.03,
+       "i": 438
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 1623.375568,
+       "qty": 0.12,
+       "i": 439
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 1655.7291886922999,
+       "qty": 0.13,
+       "i": 440
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 1468.17156,
+       "qty": 0.79,
+       "stop": 1494.42,
+       "i": 519
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 1405.958125107143,
+       "qty": 0.79,
+       "i": 538
+      }
+     ]
+    },
+    "both_adaptive": {
+     "variant": "adaptive",
+     "mode": "both",
+     "final_equity": 1051.84,
+     "total_return_pct": 5.18,
+     "max_dd_pct": 6.43,
+     "entries": 2,
+     "long_entries": 0,
+     "short_entries": 2,
+     "harvests": 1,
+     "trades": [
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 1654.570989,
+       "qty": 0.19,
+       "stop": 1733.03,
+       "i": 438
+      },
+      {
+       "type": "harvest",
+       "side": "short",
+       "price": 1623.375568,
+       "qty": 0.09,
+       "i": 439
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 1655.7291886922999,
+       "qty": 0.1,
+       "i": 440
+      },
+      {
+       "type": "entry",
+       "side": "short",
+       "grade": "B",
+       "price": 1468.17156,
+       "qty": 0.79,
+       "stop": 1494.42,
+       "i": 519
+      },
+      {
+       "type": "stop",
+       "side": "short",
+       "price": 1405.958125107143,
+       "qty": 0.79,
+       "i": 538
+      }
+     ]
+    }
+   }
+  }
+ }
+}

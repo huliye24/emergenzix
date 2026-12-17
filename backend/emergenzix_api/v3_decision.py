@@ -20,6 +20,7 @@ def plan_symbol(symbol: str, row: Mapping[str, Any], *, held: bool = False) -> d
     e_slope = dvl.get("e_slope")
     e_dir = dvl.get("e_direction")
     grade = dvl.get("entry_grade") or "NO_TRADE"
+    short_grade = dvl.get("short_entry_grade") or "NO_TRADE"
     state = dvl.get("state")
     pos = v2.get("price_position")
     v_state = v2.get("v_state")
@@ -37,6 +38,12 @@ def plan_symbol(symbol: str, row: Mapping[str, Any], *, held: bool = False) -> d
     elif grade == "B":
         action = "WATCH_B_CANDIDATE"
         reasons.append("V3 B级：观察/小仓试仓/回踩确认，不直接加满")
+    elif short_grade == "A" and not held:
+        action = "SHORT_ENTRY_A_CANDIDATE"
+        reasons.append("V3空头A级：趋势down+E下行+主波未超卖+3×15m向下；需执行器/风控校验")
+    elif short_grade == "B" and not held:
+        action = "SHORT_WATCH_B_CANDIDATE"
+        reasons.append("V3空头B级：观察/小仓试空/反抽确认")
     elif held:
         if e_state == "extreme_bear" or (e_state == "bearish" and v_state == "down"):
             action = "REDUCE_OR_EXIT_REVIEW"

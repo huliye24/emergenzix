@@ -157,7 +157,8 @@ def build_signals(symbol, rows4, raw15, hist, funding_map, anchor, start_ms, end
             "i": i, "t": rows[i]["t"], "close": rows[i]["close"], "grade": dvl.get("entry_grade"),
             "e_state": dvl.get("e_state"), "wave": ws, "trend": trend, "slope": slope,
             "strength": strength_bucket(slope), "web": dvl.get("web") or {},
-            "v2_high": v2.get("high"), "v_state": v2.get("v_state"),
+            "short_grade": dvl.get("short_entry_grade"),
+            "v2_low": v2.get("low"), "v2_high": v2.get("high"), "v_state": v2.get("v_state"),
             "price_position": v2.get("price_position"), "confirm": confirm,
             "v2": v2,
         })

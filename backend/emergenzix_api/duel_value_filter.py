@@ -398,8 +398,11 @@ def analyze_dvl(
     wave_state = (market_state or {}).get("wave") or "unknown"
     web_state = web.get("web_state")
     confirm_up = intraday_confirm == "up"
+    confirm_down = intraday_confirm == "down"
     above = price_position == "above_value_range"
+    below = price_position == "below_value_range"
     v_down = v_state == "down"
+    v_up = v_state == "up"
     e_bear = e_state in ("bearish", "extreme_bear")
     e_bull = e_state in ("bullish", "extreme_bull")
     if v_mid is None:
@@ -416,6 +419,21 @@ def analyze_dvl(
         entry_grade, entry_grade_reason = "B", "价格在V2区间内+E改善+蛛网支撑上方+3×15m向上（观察/回踩）"
     else:
         entry_grade, entry_grade_reason = "NO_TRADE", "条件未齐（趋势/E/价值位置/3×15m至少一项不满足）"
+    # short mirror grade (same V3 logic, mirrored)
+    if v_mid is None:
+        short_grade, short_reason = "NO_TRADE", "V2价值锚缺失"
+    elif below or v_up or e_bull:
+        short_grade, short_reason = "NO_TRADE", "价格低于V2区间/或V向上/或E偏多，禁止追空"
+    elif (trend_state == "down" and e_bear and e_slope is not None and e_slope < 0
+          and wave_state in ("normal", "hot") and confirm_down):
+        short_grade, short_reason = "A", "趋势down+E偏空且下行+主波未超卖+3×15m向下"
+    elif (trend_state in ("down", "range") and not below and v_state in ("down", "flat")
+          and (e_bear or (e_slope is not None and e_slope < -0.02))
+          and wave_state in ("normal", "hot")
+          and web_state in ("below_resistance", "at_resistance", "between_nodes") and confirm_down):
+        short_grade, short_reason = "B", "价格在V2区间内+E恶化+蛛网阻力下方+3×15m向下（观察/小仓）"
+    else:
+        short_grade, short_reason = "NO_TRADE", "空头条件未齐（趋势/E/价值位置/3×15m至少一项不满足）"
     # state + prompt matrix: V2 value range + E-line + web position
     if v_mid is None:
         state = "value_missing"
@@ -464,7 +482,8 @@ def analyze_dvl(
         "e_line": round(e_line, 4), "e_state": e_state,
         "e_slope": e_slope, "e_direction": e_direction,
         "entry_grade": entry_grade, "entry_grade_reason": entry_grade_reason,
-        "entry_market_state": {"trend": trend_state, "wave": wave_state, "web_state": web_state,
+        "short_entry_grade": short_grade, "short_entry_grade_reason": short_reason,
+        "short_entry_market_state": {"trend": trend_state, "wave": wave_state, "web_state": web_state,
                                 "intraday_confirm": intraday_confirm},
         "components": {k: (round(float(v), 4) if v is not None else None) for k, v in features.items()},
         "confidence": confidence, "missing": [k for k, v in features.items() if v is None],

@@ -59,7 +59,8 @@ def _state_text(snapshot: dict, max_chars: int = 1600) -> str:
                          f"蛛网={((dvl.get('web') or {}).get('web_state'))} "
                          f"支撑={((dvl.get('web') or {}).get('nearest_support'))} 阻力={((dvl.get('web') or {}).get('nearest_resistance'))} | "
                          f"状态={dvl.get('state')} | E斜率={dvl.get('e_slope')}({dvl.get('e_direction')}) | "
-                         f"等级={dvl.get('entry_grade')}({dvl.get('entry_grade_reason')}) | 提示={dvl.get('prompt')}")
+                         f"等级={dvl.get('entry_grade')}({dvl.get('entry_grade_reason')}) | "
+                         f"空头等级={dvl.get('short_entry_grade')} | 提示={dvl.get('prompt')}")
             act = row.get("v3_action") or {}
             if act:
                 lines.append(f"  V3行动(影子): {act.get('action')} | "+"；".join(act.get("reasons") or []))
