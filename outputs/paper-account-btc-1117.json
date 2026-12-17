@@ -726,5 +726,43 @@
   "15m_entries": 0,
   "4h_v3": "NO_TRADE",
   "note": "no candidate entry"
+ },
+ "day22_mark_time": "2026-12-09T12:00:00+00:00",
+ "day22_mark_price": 48555.9,
+ "day22_high": 49217.0,
+ "day22_low": 46182.9,
+ "day22_actions": [
+  "4H_V3_NO_SIGNAL",
+  "15M_MODULE_SHORT_ONLY",
+  "15M_NO_SIGNAL",
+  "HOLD_FLAT"
+ ],
+ "day22_realized_pnl_usdt": 0.0,
+ "day22_equity_usdt": 1403.73,
+ "day22_note": "12/8 12:00-12/9 12:00 UTC: 4h V3 all NO_TRADE, 4h trend down -> 15m short-only active; 0 15m signals; no model entry candidate; flat equity 1403.73.",
+ "day22_15m": {
+  "period": {
+   "start": "2026-12-08T12:00:00+00:00",
+   "end": "2026-12-09T12:00:00+00:00"
+  },
+  "symbol": "BTCUSDT",
+  "4h_trend": "down",
+  "signals": [],
+  "model_logs": [],
+  "trades": [],
+  "final": {
+   "qty_btc": 0.0,
+   "avg": 0,
+   "stop": 0,
+   "realized": 0.0,
+   "unrealized": 0.0,
+   "equity": 1403.73,
+   "last_close": 48555.9
+  }
+ },
+ "model_participation_day22": {
+  "15m_entries": 0,
+  "4h_v3": "NO_TRADE",
+  "note": "no candidate entry"
  }
 }
