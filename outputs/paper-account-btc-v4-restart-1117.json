@@ -10,7 +10,7 @@
  "status": "ACTIVE_FLAT",
  "position": "FLAT",
  "qty_btc": 0.0,
- "day": 5,
+ "day": 6,
  "day1": {
   "window": "2026-11-17T12:00:00+00:00 -> 2026-11-18T12:00:00+00:00",
   "equity": 1495.42,
@@ -47,7 +47,7 @@
   "position": "FLAT"
  },
  "note": "Restart day2 with 1495.42 equity: v4 4h short setup at 11-18 12:00; entry 16:00 at 63094.9; stop 65303.22; qty 0.054 BTC; risk 8% (actual 119.25); day end 63917.2; unrealized -44.40; equity 1451.02; open. 15m disabled.",
- "simulated_time": "2026-11-22T12:00:00+00:00",
+ "simulated_time": "2026-11-23T12:00:00+00:00",
  "avg_entry": 0.0,
  "stop": 0.0,
  "position_display": "空仓",
@@ -255,6 +255,35 @@
   "setup": "NONE",
   "signal": "TRAIL_EXIT",
   "intent": "EXIT",
+  "position": "FLAT"
+ },
+ "day6": {
+  "window": "2026-11-22T12:00:00+00:00 -> 2026-11-23T12:00:00+00:00",
+  "day_high": 61945.5,
+  "day_low": 60351.2,
+  "day_close": 61398.1,
+  "v4_4h_setup": "NONE",
+  "permission": "SHORT_ONLY",
+  "model_call": "none (no setup/no position)",
+  "15m": "disabled",
+  "actions": [
+   "V4_4H_SETUP_NONE",
+   "NO_SIGNAL",
+   "NO_ORDER",
+   "HOLD_FLAT"
+  ]
+ },
+ "model_participation_day6": {
+  "calls": 0,
+  "reason": "no setup and no position; guarded budget skips"
+ },
+ "decision_grammar_day6": {
+  "regime": "4h down; v4 setup NONE",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3/V4",
+  "setup": "NONE",
+  "signal": "NO_SIGNAL",
+  "intent": "NO_ORDER",
   "position": "FLAT"
  }
 }
