@@ -16,6 +16,7 @@ from typing import Any
 
 DEFAULT_PATTERNS = [
     "outputs/paper-account-btc-1117.json",
+    "outputs/paper-account-btc-v4-restart-1117.json",
     "outputs/day*.json",
     "outputs/feedback-report*.md",
     "outputs/feedback-summary*.json",

@@ -1,0 +1,50 @@
+{
+ "run_id": "v4-restart-2026-11-17",
+ "created_at": "2026-12-17T11:56:56.940279+00:00",
+ "source_old_account": "paper-account-btc-1117.json",
+ "simulated_start": "2026-11-17T12:00:00+00:00",
+ "initial_equity": 1495.42,
+ "paper_equity": 1495.42,
+ "realized_pnl_usdt": 0.0,
+ "unrealized_pnl_usdt": 0.0,
+ "status": "ACTIVE_FLAT",
+ "position": "FLAT",
+ "qty_btc": 0.0,
+ "day": 1,
+ "day1": {
+  "window": "2026-11-17T12:00:00+00:00 -> 2026-11-18T12:00:00+00:00",
+  "equity": 1495.42,
+  "actions": [
+   "V4_4H_PERMISSION_SHORT_ONLY",
+   "V4_4H_SETUP_NONE",
+   "15M_MODULE_DISABLED_BY_OOS_GATE",
+   "HOLD_FLAT"
+  ],
+  "bars": [
+   "12:00 close 64083.1 setup NONE",
+   "16:00 close 63727.9 setup NONE",
+   "20:00 close 64921.0 setup NONE",
+   "00:00 close 64424.7 setup NONE",
+   "04:00 close 64851.1 setup NONE",
+   "08:00 close 64205.0 setup NONE"
+  ]
+ },
+ "rules": {
+  "system": "v4",
+  "4h_enabled": true,
+  "15m_enabled": false,
+  "15m_reason": "module_gate OOS not met",
+  "4h_pyramid_rule": "implemented but not wired",
+  "model": "advisory only"
+ },
+ "decision_grammar": {
+  "regime": "4h down; wave normal/cold; E neutral; V2 flat",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3/V4",
+  "setup": "NONE",
+  "signal": "NO_SIGNAL",
+  "intent": "NO_ORDER",
+  "position": "FLAT"
+ },
+ "note": "Restart with current equity 1495.42 at 2026-11-17 12:00 UTC. Day1 under simplified v4: 4h permission SHORT_ONLY but no Donchian/EMA/3x15m setup; 15m auto entries disabled by OOS gate; no trade."
+}
