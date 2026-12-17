@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from emx_kernel.longterm.research import LongTermConfig, run_h1  # noqa: E402
 
 BASE = "https://fapi.binance.com"
-STEP = {"1d": 86400000, "4h": 14400000}
+STEP = {"1d": 86400000, "4h": 14400000, "15m": 900000, "5m": 300000}
 
 
 def _get(c, path, params):
