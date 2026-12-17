@@ -1,0 +1,12 @@
+{
+  "environment": "EMX-SIM",
+  "mode": "PAPER",
+  "live_enabled": false,
+  "exchange_orders": false,
+  "withdrawal_enabled": false,
+  "strategy": "4H_V3",
+  "symbol": "BTCUSDT",
+  "last_day": 10,
+  "capital": 1533.09692127,
+  "as_of": "2026-11-27T12:00:00+00:00"
+}
