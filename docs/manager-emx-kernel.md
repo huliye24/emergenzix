@@ -45,6 +45,18 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
 7. TP1/TP2, trailing stop, stop exit and replay are event-sourced and consistent;
 8. pyramid add uses current bar price, 24h/+1R cadence, aggregate caps and event-sourced average cost/replay.
 
+## Data adapter / BACKTEST-PAPER equivalence (slice 4)
+
+- `backend/emx_kernel/data.py`: frozen `Bar` with OHLC/ATR validation; JSONL readers for bars and
+  signals; duplicate/invalid input fails closed.
+- `backend/emx_kernel/replay.py`: `replay` / `replay_files` with `BACKTEST` and `PAPER` modes.
+  Mode is adapter metadata, **not an event payload**; the same bars + signals must produce the
+  same event stream and final ledger hash.
+- CLI: `scripts/emx_kernel_replay.py --bars ... --signals ... --out-dir ...` runs both modes and
+  writes `equivalence.json`; exit code 2 if hashes differ.
+- Tests: `test_emx_data_replay.py` 3/3: BACKTEST/PAPER hash equality, Bar validation, duplicate
+  signals rejected.
+
 ## Explicit first-slice limits
 
 - only entry + hard stop + mark + kill switch; no TP/pyramid/trailing/model watcher yet;
@@ -55,7 +67,9 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
 
 ## Next steps
 
-1. add TP1/TP2/trailing/pyramid as event-sourced transitions using the same reducer;
-2. add a deterministic bar/data adapter and replay test against historical data;
+1. add TP1/TP2/trailing/pyramid as event-sourced transitions using the same reducer (done slice 2/3);
+2. add a deterministic bar/data adapter and replay test against historical data (done slice 4);
 3. add supervisor + heartbeat + fail-closed data freshness checks;
-4. expose `BACKTEST` and `PAPER` over the same engine; live remains separate and disabled.
+4. expose `BACKTEST` and `PAPER` over the same engine; done for synthetic/deterministic replay;
+   live remains separate and disabled;
+5. add actual historical data/signal adapter and a real-data equivalence run.

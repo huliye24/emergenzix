@@ -11,3 +11,5 @@ First slice:
 """
 from .ledger import Event, EventLedger, LedgerError  # noqa: F401
 from .engine import PaperEngine, PaperState, apply_event  # noqa: F401
+from .data import Bar, read_bars, read_signals  # noqa: F401
+from .replay import ReplayResult, replay, replay_files  # noqa: F401
