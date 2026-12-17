@@ -1,0 +1,47 @@
+{
+ "window": "2026-12-05T12:00:00+00:00 -> 2026-12-06T12:00:00+00:00",
+ "skipped": null,
+ "4h_setups": [],
+ "bars": 96,
+ "signals": [
+  {
+   "ts": 1796472000000,
+   "symbol": "BTCUSDT",
+   "module": "15M_SCALP",
+   "permission": "SHORT_ONLY",
+   "side": "SHORT",
+   "reference_price": 42719.9,
+   "stop_distance": 1384.189285714287
+  },
+  {
+   "ts": 1796472900000,
+   "symbol": "BTCUSDT",
+   "module": "15M_SCALP",
+   "permission": "SHORT_ONLY",
+   "side": "SHORT",
+   "reference_price": 42075.6,
+   "stop_distance": 1455.4714285714294
+  },
+  {
+   "ts": 1796510700000,
+   "symbol": "BTCUSDT",
+   "module": "15M_SCALP",
+   "permission": "SHORT_ONLY",
+   "side": "SHORT",
+   "reference_price": 42879.1,
+   "stop_distance": 673.6607142857158
+  }
+ ],
+ "final": {
+  "equity": 1535.02,
+  "realized": -34.75,
+  "unrealized": 0.0,
+  "side": null,
+  "qty": 0.0,
+  "batches": 0,
+  "bars_in": 0,
+  "tp4_done": false
+ },
+ "ledger_hash": "4587221ebd13becb933eae600ffc37153360aa819f7c1a743e28616439b10ef6",
+ "events": 114
+}

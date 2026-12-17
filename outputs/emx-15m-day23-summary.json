@@ -1,0 +1,19 @@
+{
+ "window": "2026-12-09T12:00:00+00:00 -> 2026-12-10T12:00:00+00:00",
+ "skipped": null,
+ "4h_setups": [],
+ "bars": 96,
+ "signals": [],
+ "final": {
+  "equity": 1569.77,
+  "realized": 0.0,
+  "unrealized": 0.0,
+  "side": null,
+  "qty": 0.0,
+  "batches": 0,
+  "bars_in": 0,
+  "tp4_done": false
+ },
+ "ledger_hash": "5b8c6a615159197f51b83111a7d37572272ac0a2473b185241d13e4175428caa",
+ "events": 97
+}

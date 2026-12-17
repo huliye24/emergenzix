@@ -1,0 +1,3 @@
+{"ts": 1796472000000, "symbol": "BTCUSDT", "module": "15M_SCALP", "permission": "SHORT_ONLY", "side": "SHORT", "reference_price": 42719.9, "stop_distance": 1384.189285714287}
+{"ts": 1796472900000, "symbol": "BTCUSDT", "module": "15M_SCALP", "permission": "SHORT_ONLY", "side": "SHORT", "reference_price": 42075.6, "stop_distance": 1455.4714285714294}
+{"ts": 1796510700000, "symbol": "BTCUSDT", "module": "15M_SCALP", "permission": "SHORT_ONLY", "side": "SHORT", "reference_price": 42879.1, "stop_distance": 673.6607142857158}

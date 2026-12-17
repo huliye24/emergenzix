@@ -85,7 +85,17 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
   - optional model entry brake (EXIT/HIGH_RISK block; REDUCE halves risk; HOLD/ENTER cannot authorize);
   - all fills/TP/adds/stops/marks are events with replay.
 - Tests: `backend/tests/test_scalp15.py` 5/5.
-- Not yet wired to a real 15m historical data runner; signal generation/adapter remains next.
+- Real historical 15m runner added: `scripts/emx_kernel_15m_step.py`.
+  - fetches 4h/15m/5m data;
+  - computes 4h trend, 15m EMA200/Donchian20, 3x5m confirmation;
+  - skips the day if any 4h V4 A/B setup exists (4h priority);
+  - writes 15m bars, signals, event ledger, summary;
+  - no model call, no legacy account, no live orders.
+  - validation: 2026-12-05 12:00→12-06 12:00 (no 4h A/B) produced 3 short signals,
+    events 114, final equity 1535.02, realized -34.75 (separate 15m paper sub-account);
+    2026-12-09 12:00→12-10 12:00 produced 0 signals / 96 bars.
+- Next: unify 4h + 15m capital/portfolio accounting and model advisory into the new kernel;
+  ​portfolio-level risk cap must cover both modules before live.
 
 ## Explicit first-slice limits
 
