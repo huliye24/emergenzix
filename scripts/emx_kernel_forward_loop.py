@@ -24,11 +24,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import httpx  # noqa: E402
 from v3_backtest_30d import fetch_klines  # noqa: E402
+from emergenzix_api.ai_watch_officer import call_brain  # noqa: E402
 from emergenzix_api.v4_signal import atr, simple_4h_setup  # noqa: E402
-from emergenzix_api.risk_kernel import TradeSignal, Side  # noqa: E402
+from emergenzix_api.risk_kernel import RiskContext, TradeSignal, Side  # noqa: E402
 from emergenzix_api.decision_grammar import Module, Permission  # noqa: E402
 from emx_kernel import EventLedger, PaperEngine  # noqa: E402
+from emx_kernel.candidate_review import (  # noqa: E402
+    build_candidate_context, evaluate_candidate_gate, make_candidate, run_candidate_review,
+)
 from emx_kernel.forward import FOUR_H_MS, latest_review_gate, next_4h_boundary  # noqa: E402
+from emx_kernel.review_gate import evaluate_review_gate  # noqa: E402
 from emx_kernel.watch_state import open_ledger  # noqa: E402
 
 
@@ -92,9 +97,46 @@ def _process_due(due_ms: int, args, watch_log: Path, loop_log: Path) -> bool:
         sig_data = {"setup": setup["setup"], "permission": setup["permission"],
                     "side": side.value, "reference_price": r["close"],
                     "stop_distance": float(setup["stop_distance"])}
-    gate = latest_review_gate(watch_log)
     ledger = EventLedger(args.ledger)
     engine = PaperEngine(ledger, symbol=args.symbol)
+    candidate_report = None
+    if sig is not None and engine.state.qty == 0:
+        pre = engine.risk.evaluate(sig, RiskContext(
+            equity=engine.state.equity, high_water_equity=engine.state.high_water,
+            consecutive_losses=engine.state.consecutive_losses, has_position=False,
+            model_action=None, model_confidence=None))
+        if pre.allowed:
+            rdist = abs(pre.stop - r["close"])
+            tp = {"tp1": r["close"] - rdist if side == Side.SHORT else r["close"] + rdist,
+                  "tp2": r["close"] - 2 * rdist if side == Side.SHORT else r["close"] + 2 * rdist,
+                  "tp4": r["close"] - 4 * rdist if side == Side.SHORT else r["close"] + 4 * rdist}
+            cand = make_candidate(
+                symbol=args.symbol, side=side.value, entry_reference=r["close"],
+                stop=pre.stop, reference_ts=open_ms, planned_qty=pre.quantity,
+                planned_risk_usdt=pre.risk_usdt, planned_risk_pct=pre.risk_pct,
+                trend_4h=(setup.get("regime") or {}).get("trend", ""),
+                atr=bar["atr"], setup=setup["setup"], tp_levels=tp,
+                invalidation="price closes through %s; 4h trend flips against the trade" % pre.stop)
+            ctx = build_candidate_context(cand, bars=rows4[-8:],
+                                          state={k: getattr(engine.state, k) for k in (
+                                              "equity", "high_water", "realized", "unrealized",
+                                              "side", "qty", "avg", "stop", "consecutive_losses")})
+            candidate_report = run_candidate_review(ctx, call_brain=call_brain,
+                                                    url=args.model_url, timeout=90)
+            gate = evaluate_candidate_gate(candidate_report, cand["candidate_id"])
+            _log(Path(args.candidate_log), {
+                "ts": datetime.now(UTC).isoformat(), "event": "CANDIDATE_REVIEW",
+                "window": [open_ms, due_ms], "candidate": cand,
+                "gate": {"stance": gate.stance, "valid": gate.valid,
+                         "allow_new_entries": gate.allow_new_entries,
+                         "risk_fraction": gate.risk_fraction, "model_action": gate.model_action,
+                         "reason": gate.reason},
+                "report": candidate_report, "advisory_only": True,
+            })
+        else:
+            gate = latest_review_gate(watch_log)
+    else:
+        gate = latest_review_gate(watch_log)
     engine.on_bar(bar, signal=sig, model_action=gate.model_action,
                   model_confidence=gate.model_confidence)
     filled = engine.fill_pending_open(due_ms, r["close"]) if engine.state.pending else False
@@ -108,6 +150,7 @@ def _process_due(due_ms: int, args, watch_log: Path, loop_log: Path) -> bool:
             "equity", "realized", "unrealized", "side", "qty", "avg", "stop", "batches",
             "tp1_done", "tp2_done", "tp4_done", "trailing_active", "consecutive_losses")},
         "ledger_hash": ledger.last_hash, "events": len(ledger.events),
+        "candidate_id": (candidate_report or {}).get("candidate_id"),
     })
     return True
 
@@ -122,6 +165,8 @@ def main() -> int:
     ap.add_argument("--interval", type=int, default=60)
     ap.add_argument("--proxy", default="http://127.0.0.1:7890")
     ap.add_argument("--initial-equity", type=float, default=1550.78)
+    ap.add_argument("--candidate-log", default=str(ROOT / "data/research/emx-forward-candidate-reviews.jsonl"))
+    ap.add_argument("--model-url", default="http://127.0.0.1:18100")
     args = ap.parse_args()
     ledger_path = Path(args.ledger)
     watch_log = Path(args.watch_log)
