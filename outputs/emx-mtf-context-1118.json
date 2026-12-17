@@ -1,0 +1,55 @@
+{
+ "frames": {
+  "1D": {
+   "timeframe": "1D",
+   "trend": "down",
+   "slope_pct": -0.959,
+   "permission": "SHORT_ONLY",
+   "bars": 450,
+   "valid": true,
+   "long_analysis": false,
+   "short_analysis": true
+  },
+  "4H": {
+   "timeframe": "4H",
+   "trend": "down",
+   "slope_pct": -2.881,
+   "permission": "SHORT_ONLY",
+   "bars": 721,
+   "valid": true,
+   "long_analysis": false,
+   "short_analysis": true
+  },
+  "15M": {
+   "timeframe": "15M",
+   "trend": "range",
+   "slope_pct": -0.062,
+   "permission": "NO_TRADE",
+   "bars": 1921,
+   "valid": true,
+   "long_analysis": false,
+   "short_analysis": false
+  },
+  "5M": {
+   "timeframe": "5M",
+   "trend": "range",
+   "slope_pct": -0.091,
+   "permission": "NO_TRADE",
+   "bars": 2303,
+   "valid": true,
+   "long_analysis": false,
+   "short_analysis": false
+  }
+ },
+ "macro_bias": "SHORT",
+ "daily_4h_agreement": "AGREE",
+ "execution_priority": [
+  "4H_V3",
+  "15M_SCALP",
+  "5M_SCALP"
+ ],
+ "analysis_only": true,
+ "note": "All frames analyze long and short; daily is macro context, execution still uses the priority router.",
+ "symbol": "BTCUSDT",
+ "as_of": "2026-11-18T12:00:00+00:00"
+}
