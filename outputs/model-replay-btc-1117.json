@@ -1,0 +1,1125 @@
+{
+ "period": {
+  "start": "2026-11-17T12:00:00+00:00",
+  "end": "2026-11-24T12:00:00+00:00"
+ },
+ "symbol": "BTCUSDT",
+ "initial": {
+  "qty": 0.035,
+  "entry": 64083.1,
+  "stop": 66326.01,
+  "equity": 1000.0
+ },
+ "model": {
+  "name": "qwen2.5-7b-instruct",
+  "checkpoints": 42,
+  "valid_json_actions": 42,
+  "invalid": 0
+ },
+ "decisions": [
+  {
+   "time": "2026-11-17T12:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 0.0,
+    "equity": 1000.0
+   }
+  },
+  {
+   "time": "2026-11-17T16:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，波段冷，无明确卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，波段冷，无明确卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 12.432,
+    "equity": 1012.432
+   }
+  },
+  {
+   "time": "2026-11-17T20:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": -29.3265,
+    "equity": 970.6735
+   }
+  },
+  {
+   "time": "2026-11-18T00:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": -11.956,
+    "equity": 988.044
+   }
+  },
+  {
+   "time": "2026-11-18T04:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": -26.88,
+    "equity": 973.12
+   }
+  },
+  {
+   "time": "2026-11-18T08:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在正常范围内，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在正常范围内，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": -4.2665,
+    "equity": 995.7335
+   }
+  },
+  {
+   "time": "2026-11-18T12:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.8,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 34.587,
+    "equity": 1034.587
+   }
+  },
+  {
+   "time": "2026-11-18T16:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 47.5475,
+    "equity": 1047.5475
+   }
+  },
+  {
+   "time": "2026-11-18T20:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 36.6205,
+    "equity": 1036.6205
+   }
+  },
+  {
+   "time": "2026-11-19T00:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，但短期有反弹迹象，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，但短期有反弹迹象，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 31.556,
+    "equity": 1031.556
+   }
+  },
+  {
+   "time": "2026-11-19T04:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 13.083,
+    "equity": 1013.083
+   }
+  },
+  {
+   "time": "2026-11-19T08:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在正常范围内，无明显突破迹象。"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在正常范围内，无明显突破迹象。\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 5.8065,
+    "equity": 1005.8065
+   }
+  },
+  {
+   "time": "2026-11-19T12:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在正常范围内，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在正常范围内，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 35.2065,
+    "equity": 1035.2065
+   }
+  },
+  {
+   "time": "2026-11-19T16:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，波幅冷，无明确卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，波幅冷，无明确卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 60.9735,
+    "equity": 1060.9735
+   }
+  },
+  {
+   "time": "2026-11-19T20:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 74.333,
+    "equity": 1074.333
+   }
+  },
+  {
+   "time": "2026-11-20T00:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，波段冷，无明确加仓或减仓信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，波段冷，无明确加仓或减仓信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 68.4915,
+    "equity": 1068.4915
+   }
+  },
+  {
+   "time": "2026-11-20T04:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，波段冷，无明确加仓或减仓信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，波段冷，无明确加仓或减仓信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 79.128,
+    "equity": 1079.128
+   }
+  },
+  {
+   "time": "2026-11-20T08:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 80.388,
+    "equity": 1080.388
+   }
+  },
+  {
+   "time": "2026-11-20T12:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.8,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 162.33,
+    "equity": 1162.33
+   }
+  },
+  {
+   "time": "2026-11-20T16:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下行，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势为下行，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 194.5265,
+    "equity": 1194.5265
+   }
+  },
+  {
+   "time": "2026-11-20T20:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 180.8835,
+    "equity": 1180.8835
+   }
+  },
+  {
+   "time": "2026-11-21T00:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.8,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 258.244,
+    "equity": 1258.244
+   }
+  },
+  {
+   "time": "2026-11-21T04:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势向下，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势向下，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 214.1335,
+    "equity": 1214.1335
+   }
+  },
+  {
+   "time": "2026-11-21T08:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势向下但无明确卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势向下但无明确卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 206.6785,
+    "equity": 1206.6785
+   }
+  },
+  {
+   "time": "2026-11-21T12:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 146.0445,
+    "equity": 1146.0445
+   }
+  },
+  {
+   "time": "2026-11-21T16:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在正常范围内，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在正常范围内，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 131.544,
+    "equity": 1131.544
+   }
+  },
+  {
+   "time": "2026-11-21T20:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势向下，无明显突破迹象"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.8,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势向下，无明显突破迹象\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 136.2235,
+    "equity": 1136.2235
+   }
+  },
+  {
+   "time": "2026-11-22T00:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，持有观望。"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，持有观望。\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 166.1555,
+    "equity": 1166.1555
+   }
+  },
+  {
+   "time": "2026-11-22T04:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 172.83,
+    "equity": 1172.83
+   }
+  },
+  {
+   "time": "2026-11-22T08:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，短期确认向上，持有观望"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，短期确认向上，持有观望\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 106.645,
+    "equity": 1106.645
+   }
+  },
+  {
+   "time": "2026-11-22T12:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在正常范围内，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在正常范围内，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 112.693,
+    "equity": 1112.693
+   }
+  },
+  {
+   "time": "2026-11-22T16:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，持有观望"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，持有观望\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 118.09,
+    "equity": 1118.09
+   }
+  },
+  {
+   "time": "2026-11-22T20:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 99.617,
+    "equity": 1099.617
+   }
+  },
+  {
+   "time": "2026-11-23T00:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 98.6475,
+    "equity": 1098.6475
+   }
+  },
+  {
+   "time": "2026-11-23T04:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势向下，无明确卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势向下，无明确卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 92.82,
+    "equity": 1092.82
+   }
+  },
+  {
+   "time": "2026-11-23T08:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在合理范围内波动，继续持有空头"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在合理范围内波动，继续持有空头\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 93.975,
+    "equity": 1093.975
+   }
+  },
+  {
+   "time": "2026-11-23T12:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势向下，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势向下，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 42.5565,
+    "equity": 1042.5565
+   }
+  },
+  {
+   "time": "2026-11-23T16:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在正常范围内，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在正常范围内，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 99.7535,
+    "equity": 1099.7535
+   }
+  },
+  {
+   "time": "2026-11-23T20:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，无明显突破迹象"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，无明显突破迹象\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 99.512,
+    "equity": 1099.512
+   }
+  },
+  {
+   "time": "2026-11-24T00:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前价格在价值范围内，趋势为下跌，持有观望"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前价格在价值范围内，趋势为下跌，持有观望\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 132.1215,
+    "equity": 1132.1215
+   }
+  },
+  {
+   "time": "2026-11-24T04:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在正常范围内，无明显卖出信号"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在正常范围内，无明显卖出信号\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 128.933,
+    "equity": 1128.933
+   }
+  },
+  {
+   "time": "2026-11-24T08:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势向下，价格在正常范围内波动，无明显突破迹象。"
+   },
+   "raw": "{\"action\":\"HOLD\",\"confidence\":0.7,\"risk_flag\":\"normal\",\"reason\":\"当前趋势向下，价格在正常范围内波动，无明显突破迹象。\"}",
+   "invalid": false,
+   "position": {
+    "side": "short",
+    "qty_btc": 0.035,
+    "avg": 64083.1,
+    "stop": 66326.01,
+    "risk_at_stop_usdt": 78.5018,
+    "unrealized_pnl_usdt": 128.9085,
+    "equity": 1128.9085
+   }
+  }
+ ],
+ "applied_actions": [],
+ "final": {
+  "qty": 0.035,
+  "entry": 64083.1,
+  "stop": 66326.01,
+  "realized": 0.0,
+  "unrealized": 128.9085,
+  "equity": 1128.91,
+  "return_pct": 12.89
+ },
+ "equity_curve": [
+  {
+   "t": 1794916800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1000.0
+  },
+  {
+   "t": 1794931200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1012.432
+  },
+  {
+   "t": 1794945600000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 970.6735
+  },
+  {
+   "t": 1794960000000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 988.044
+  },
+  {
+   "t": 1794974400000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 973.12
+  },
+  {
+   "t": 1794988800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 995.7335
+  },
+  {
+   "t": 1795003200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1034.587
+  },
+  {
+   "t": 1795017600000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1047.5475
+  },
+  {
+   "t": 1795032000000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1036.6205
+  },
+  {
+   "t": 1795046400000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1031.556
+  },
+  {
+   "t": 1795060800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1013.083
+  },
+  {
+   "t": 1795075200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1005.8065
+  },
+  {
+   "t": 1795089600000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1035.2065
+  },
+  {
+   "t": 1795104000000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1060.9735
+  },
+  {
+   "t": 1795118400000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1074.333
+  },
+  {
+   "t": 1795132800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1068.4915
+  },
+  {
+   "t": 1795147200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1079.128
+  },
+  {
+   "t": 1795161600000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1080.388
+  },
+  {
+   "t": 1795176000000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1162.33
+  },
+  {
+   "t": 1795190400000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1194.5265
+  },
+  {
+   "t": 1795204800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1180.8835
+  },
+  {
+   "t": 1795219200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1258.244
+  },
+  {
+   "t": 1795233600000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1214.1335
+  },
+  {
+   "t": 1795248000000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1206.6785
+  },
+  {
+   "t": 1795262400000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1146.0445
+  },
+  {
+   "t": 1795276800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1131.544
+  },
+  {
+   "t": 1795291200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1136.2235
+  },
+  {
+   "t": 1795305600000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1166.1555
+  },
+  {
+   "t": 1795320000000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1172.83
+  },
+  {
+   "t": 1795334400000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1106.645
+  },
+  {
+   "t": 1795348800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1112.693
+  },
+  {
+   "t": 1795363200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1118.09
+  },
+  {
+   "t": 1795377600000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1099.617
+  },
+  {
+   "t": 1795392000000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1098.6475
+  },
+  {
+   "t": 1795406400000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1092.82
+  },
+  {
+   "t": 1795420800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1093.975
+  },
+  {
+   "t": 1795435200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1042.5565
+  },
+  {
+   "t": 1795449600000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1099.7535
+  },
+  {
+   "t": 1795464000000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1099.512
+  },
+  {
+   "t": 1795478400000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1132.1215
+  },
+  {
+   "t": 1795492800000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1128.933
+  },
+  {
+   "t": 1795507200000,
+   "qty": 0.035,
+   "realized": 0.0,
+   "equity": 1128.9085
+  }
+ ]
+}
