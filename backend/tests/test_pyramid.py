@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from emergenzix_api.pyramid import evaluate_4h_pyramid_add  # noqa: E402
 
 
-BASE = dict(side="short", entry=100.0, current_price=98.0, stop=104.0,
+BASE = dict(side="short", entry=100.0, current_price=95.0, stop=104.0,
             setup="SHORT_ENTRY_SETUP", batches=1, equity=1000.0,
             existing_risk_at_stop_pct=0.0)
 
