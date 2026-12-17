@@ -10,7 +10,7 @@
  "status": "ACTIVE_FLAT",
  "position": "FLAT",
  "qty_btc": 0.0,
- "day": 14,
+ "day": 15,
  "day1": {
   "window": "2026-11-17T12:00:00+00:00 -> 2026-11-18T12:00:00+00:00",
   "equity": 1495.42,
@@ -47,7 +47,7 @@
   "position": "FLAT"
  },
  "note": "Restart day2 with 1495.42 equity: v4 4h short setup at 11-18 12:00; entry 16:00 at 63094.9; stop 65303.22; qty 0.054 BTC; risk 8% (actual 119.25); day end 63917.2; unrealized -44.40; equity 1451.02; open. 15m disabled.",
- "simulated_time": "2026-12-01T12:00:00+00:00",
+ "simulated_time": "2026-12-02T12:00:00+00:00",
  "avg_entry": 0.0,
  "stop": 0.0,
  "position_display": "空仓",
@@ -608,5 +608,38 @@
   "signal": "SHORT_ENTRY_SIGNAL",
   "intent": "ENTER_SHORT",
   "position": "FLAT after stop"
+ },
+ "risk_governor": {
+  "high_water_equity": 1707.21,
+  "drawdown_pct": 16.44,
+  "consecutive_losses": 2,
+  "state": "HALF_RISK",
+  "effective_risk_pct": 4.0
+ },
+ "day15": {
+  "window": "2026-12-01T12:00:00+00:00 -> 2026-12-02T12:00:00+00:00",
+  "day_high": 61389.9,
+  "day_low": 59475.1,
+  "day_close": 60008.0,
+  "permission": "SHORT_ONLY",
+  "v4_4h_setup": "NONE",
+  "model_call": "none",
+  "15m": "disabled",
+  "risk_governor": "HALF_RISK 4%",
+  "actions": [
+   "V4_4H_SETUP_NONE",
+   "NO_SIGNAL",
+   "NO_ORDER",
+   "HOLD_FLAT"
+  ]
+ },
+ "decision_grammar_day15": {
+  "regime": "4h down; v4 setup NONE",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3/V4",
+  "setup": "NONE",
+  "signal": "NO_SIGNAL",
+  "intent": "NO_ORDER",
+  "position": "FLAT"
  }
 }
