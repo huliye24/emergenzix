@@ -1,0 +1,7 @@
+{
+ "day": 11,
+ "ledger": "/home/ubuntu/emx-sim/state/ledger.jsonl",
+ "state_ledger_hash": "3146beec117f696cad12eca833e32d8960cf5af59aa08f54aac4ccafd3442e91",
+ "events": 86,
+ "equity": 1533.09692127
+}
