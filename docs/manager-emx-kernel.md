@@ -57,6 +57,20 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
 - Tests: `test_emx_data_replay.py` 3/3: BACKTEST/PAPER hash equality, Bar validation, duplicate
   signals rejected.
 
+## Day17 seeded continuation (migration boundary)
+
+- Created `ACCOUNT_SEED` event handling in `PaperEngine` (empty ledger only);
+- Migrated day16 close state into a new kernel ledger:
+  - equity 1519.78, HWM 1707.21, realized -15.81, unrealized 40.17;
+  - SHORT 0.011 BTC, avg 56142.8, stop 56142.8, TP1/TP2 done, trailing active,
+    extreme 52058.1, batches 1, consecutive losses 2;
+- Ran real BTCUSDT day17 bars (2026-12-03 12:00 -> 2026-12-04 12:00 UTC) through the
+  new kernel; no new v4 setup; trailing stop tightened to 54766.38 and closed the
+  remaining 0.011 BTC;
+- Final new-kernel state: equity 1494.33, realized -1.09, flat;
+- Ledger hash: `9f92e808350fc7f633badc07bc92bd0388ce37e4929e7f0bfe43c963d3df4333`;
+- Old legacy account remains frozen at day16; new ledger is the authoritative continuation.
+
 ## Explicit first-slice limits
 
 - only entry + hard stop + mark + kill switch; no TP/pyramid/trailing/model watcher yet;
