@@ -156,3 +156,23 @@ def test_run_officer_fails_closed_when_model_keeps_returning_garbage(
     assert json.loads((tmp_path / "out" / "brain-report.json").read_text(encoding="utf-8"))[
         "ok"
     ] is False
+
+
+def test_macro_context_is_loaded_and_included_in_prompt(tmp_path: Path) -> None:
+    notes_dir = tmp_path / "notes"
+    notes_dir.mkdir()
+    (notes_dir / "macro-context.md").write_text(
+        "2027 watch: reclaim $48k; ETF flows must stop.", encoding="utf-8"
+    )
+    macro = wo.load_macro_context(notes_dir)
+    assert macro is not None and "$48k" in macro["text"]
+    packet = wo.build_state_packet(_report(), None, NOW, macro=macro)
+    assert packet["macro_context"]["text"].startswith("2027 watch")
+    result = wo.run_officer(
+        report=_report(), notes_dir=notes_dir, brain_url="http://x", model="m",
+        output_dir=tmp_path / "out", now=NOW, dry_run=True,
+    )
+    assert result["macro"]["present"] is True
+    prompt = (tmp_path / "out" / "brain-prompt.txt").read_text(encoding="utf-8")
+    assert "2027 watch" in prompt and "长期宏观上下文" in prompt
+    assert wo.load_macro_context(tmp_path / "absent") is None

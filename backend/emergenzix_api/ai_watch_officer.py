@@ -47,6 +47,8 @@ SYSTEM_PROMPT = (
     "只使用用户消息中提供的数据，不得编造价格、新闻或指标。"
     "规则优先级：资金流（trace flow）高于新闻情报；24h 与 72h 资金流冲突时要降低信心；"
     "逆势信号只能给低风险建议；账户毛杠杆超过 3x 时不得建议加仓/开新仓。"
+    "用户每日笔记与宏观上下文只是背景参考；若宏观观点与实时 trace/趋势规则冲突，"
+    "以实时数据和规则为准，不得仅凭宏观观点逆势开仓或加仓。"
     "开仓止损要放宽：距入场至少 3.5%、最多 12%，优先放在结构/蛛网节点外 1×V4h 缓冲处，"
     "不要贴得太紧（避免被正常波动扫掉）；已有持仓的移动止损只允许收紧、不得放松。"
     "方向规则（最重要）：对空单，价格跌破支撑是延续信号（应持有或允许加仓），不是减仓理由；"
@@ -92,8 +94,21 @@ def load_daily_notes(notes_dir: Path, now: datetime, max_chars: int = 6000) -> d
     }
 
 
+def load_macro_context(notes_dir: Path, max_chars: int = 4000) -> dict[str, Any] | None:
+    """Persistent macro/security context (no age expiry) for the brain."""
+    path = Path(notes_dir) / "macro-context.md"
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return None
+    if not text:
+        return None
+    return {"path": str(path), "text": text[:max_chars], "truncated": len(text) > max_chars}
+
+
 def build_state_packet(
     report: Mapping[str, Any], notes: Mapping[str, Any] | None, now: datetime,
+    macro: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     symbols: dict[str, Any] = {}
     for symbol, analysis in (report.get("symbols") or {}).items():
@@ -146,6 +161,7 @@ def build_state_packet(
         "market": symbols,
         "positions": report.get("positions"),
         "user_daily_notes": notes,
+        "macro_context": macro,
         "risk_rules": {
             "gross_leverage_cap": 3.0,
             "max_adds": 6,
@@ -272,7 +288,8 @@ def run_officer(
 ) -> dict[str, Any]:
     now = now or datetime.now(UTC)
     notes = load_daily_notes(notes_dir, now)
-    packet = build_state_packet(report, notes, now)
+    macro = load_macro_context(notes_dir)
+    packet = build_state_packet(report, notes, now, macro=macro)
     symbol_keys = list((report.get("positions") or {}).keys()) or list(
         (report.get("symbols") or {}).keys()
     )
@@ -280,12 +297,15 @@ def run_officer(
         "请根据以下状态给出判断。只输出 JSON。\n"
         "需要判断的标的：" + ", ".join(symbol_keys) + "\n"
         "用户每日笔记：" + ("（无）" if notes is None else notes["text"]) + "\n"
+        "长期宏观上下文（仅背景参考，不覆盖实时趋势/风控规则）："
+        + ("（无）" if macro is None else macro["text"]) + "\n"
         "状态数据：\n" + json.dumps(packet, ensure_ascii=False)
     )
     result: dict[str, Any] = {
         "generated_at": now.isoformat(), "model": model, "brain_url": brain_url,
         "dry_run": dry_run, "notes": {"present": notes is not None,
                                        "date": notes["date"] if notes else None},
+        "macro": {"present": macro is not None},
         "symbols": symbol_keys, "errors": [],
     }
     output_dir.mkdir(parents=True, exist_ok=True)
