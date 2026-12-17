@@ -1,0 +1,41 @@
+{
+ "advisory_only": true,
+ "valid": true,
+ "final_risk_stance": "REDUCE",
+ "analyst": {
+  "market_thesis": "短期内比特币价格可能继续下跌",
+  "evidence_for": [
+   "近期价格波动显示下跌趋势，ATR值逐渐减少",
+   "当前价格低于平均成本价，表明存在卖压",
+   "止损位设定较高，表明市场看空情绪强烈"
+  ],
+  "evidence_against": [
+   "价格在较低水平附近出现反弹，可能预示着底部形成",
+   "长期来看，比特币仍具有较高的投资价值和需求",
+   "市场流动性充足，短期内快速反弹的可能性存在"
+  ],
+  "main_risk": "价格突然反弹导致止损被触发",
+  "black_swan_scenario": "突发的利好消息（如政策支持）导致价格暴涨",
+  "agreement": "UNCERTAIN",
+  "risk_stance": "NORMAL",
+  "confidence": 0.6,
+  "missing_information": [
+   "具体利好政策的支持情况",
+   "机构投资者的动向",
+   "全球宏观经济的变化"
+  ],
+  "what_would_change_mind": "如果出现显著的政策支持或机构大量买入"
+ },
+ "critic": {
+  "fatal_flaw": "",
+  "counter_scenario": "如果出现显著的政策支持或机构大量买入，价格可能会迅速反弹，这将挑战当前的看空观点。",
+  "final_risk_stance": "REDUCE",
+  "confidence": 0.7,
+  "what_would_change_mind": "如果政策支持或机构大量买入的情况持续，并且价格开始显著上涨，我会改变看法。"
+ },
+ "raw_analyst": "{\n  \"market_thesis\": \"短期内比特币价格可能继续下跌\",\n  \"evidence_for\": [\n    \"近期价格波动显示下跌趋势，ATR值逐渐减少\",\n    \"当前价格低于平均成本价，表明存在卖压\",\n    \"止损位设定较高，表明市场看空情绪强烈\"\n  ],\n  \"evidence_against\": [\n    \"价格在较低水平附近出现反弹，可能预示着底部形成\",\n    \"长期来看，比特币仍具有较高的投资价值和需求\",\n    \"市场流动性充足，短期内快速反弹的可能性存在\"\n  ],\n  \"main_risk\": \"价格突然反弹导致止损被触发\",\n  \"black_swan_scenario\": \"突发的利好消息（如政策支持）导致价格暴涨\",\n  \"agreement\": \"UNCERTAIN\",\n  \"risk_stance\": \"NORMAL\",\n  \"confidence\": 0.6,\n  \"missing_information\": [\n    \"具体利好政策的支持情况\",\n    \"机构投资者的动向\",\n    \"全球宏观经济的变化\"\n  ],\n  \"what_would_change_mind\": \"如果出现显著的政策支持或机构大量买入\"\n}",
+ "raw_critic": "{\n  \"fatal_flaw\": \"\",\n  \"counter_scenario\": \"如果出现显著的政策支持或机构大量买入，价格可能会迅速反弹，这将挑战当前的看空观点。\",\n  \"final_risk_stance\": \"REDUCE\",\n  \"confidence\": 0.7,\n  \"what_would_change_mind\": \"如果政策支持或机构大量买入的情况持续，并且价格开始显著上涨，我会改变看法。\"\n}",
+ "model": "qwen2.5-7b-instruct",
+ "prompt_chars": 1887,
+ "context_window": "2026-11-24T12:00:00+00:00 -> 2026-11-25T12:00:00+00:00"
+}
