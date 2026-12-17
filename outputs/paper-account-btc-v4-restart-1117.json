@@ -4,13 +4,13 @@
  "source_old_account": "paper-account-btc-1117.json",
  "simulated_start": "2026-11-17T12:00:00+00:00",
  "initial_equity": 1495.42,
- "paper_equity": 1688.43,
- "realized_pnl_usdt": 186.66,
- "unrealized_pnl_usdt": 6.35,
- "status": "ACTIVE_SHORT",
- "position": "SHORT",
- "qty_btc": 0.065,
- "day": 8,
+ "paper_equity": 1548.51,
+ "realized_pnl_usdt": 53.09,
+ "unrealized_pnl_usdt": 0.0,
+ "status": "ACTIVE_FLAT",
+ "position": "FLAT",
+ "qty_btc": 0.0,
+ "day": 9,
  "day1": {
   "window": "2026-11-17T12:00:00+00:00 -> 2026-11-18T12:00:00+00:00",
   "equity": 1495.42,
@@ -47,13 +47,13 @@
   "position": "FLAT"
  },
  "note": "Restart day2 with 1495.42 equity: v4 4h short setup at 11-18 12:00; entry 16:00 at 63094.9; stop 65303.22; qty 0.054 BTC; risk 8% (actual 119.25); day end 63917.2; unrealized -44.40; equity 1451.02; open. 15m disabled.",
- "simulated_time": "2026-11-25T12:00:00+00:00",
- "avg_entry": 58710.7,
- "stop": 60765.58,
- "position_display": "空 3,809.85 USDT (数量 0.065 BTC)",
- "position_usdt_current": 3809.85,
- "risk_at_stop_usdt": 133.57,
- "risk_at_stop_pct": 7.91,
+ "simulated_time": "2026-11-26T12:00:00+00:00",
+ "avg_entry": 0.0,
+ "stop": 0.0,
+ "position_display": "空仓",
+ "position_usdt_current": 0.0,
+ "risk_at_stop_usdt": 0.0,
+ "risk_at_stop_pct": 0.0,
  "day2": {
   "window": "2026-11-18T12:00:00+00:00 -> 2026-11-19T12:00:00+00:00",
   "signal": "2026-11-18T12:00:00+00:00",
@@ -352,5 +352,60 @@
   "signal": "SHORT_ENTRY_SIGNAL",
   "intent": "ENTER_SHORT",
   "position": "SHORT"
+ },
+ "day9": {
+  "window": "2026-11-25T12:00:00+00:00 -> 2026-11-26T12:00:00+00:00",
+  "day_high": 61603.3,
+  "day_low": 57256.5,
+  "day_close": 60686.8,
+  "v4_setup": "NONE",
+  "tp1_hit": false,
+  "tp2_hit": false,
+  "stop_hit": true,
+  "exit": {
+   "price": 60765.58,
+   "qty": 0.065,
+   "pnl": -133.57,
+   "reason": "hard stop hit by day9 high 61603.3"
+  },
+  "realized": -133.57,
+  "equity": 1548.51,
+  "actions": [
+   "V4_4H_SETUP_NONE",
+   "STOP_HIT_60765.58",
+   "FLAT"
+  ],
+  "model": "no setup/no new call",
+  "15m": "disabled"
+ },
+ "day9_trade": {
+  "window": "2026-11-25T12:00:00+00:00 -> 2026-11-26T12:00:00+00:00",
+  "day_high": 61603.3,
+  "day_low": 57256.5,
+  "day_close": 60686.8,
+  "stop": 60765.58,
+  "tp1_target": 56655.82,
+  "tp1_hit": false,
+  "tp2_target": 54600.94,
+  "tp2_hit": false,
+  "stop_hit": true,
+  "exit": {
+   "price": 60765.58,
+   "qty": 0.065,
+   "pnl": -133.57,
+   "reason": "hard stop hit by day9 high 61603.3"
+  },
+  "realized_total": 53.09,
+  "equity": 1548.51,
+  "status": "FLAT"
+ },
+ "decision_grammar_day9": {
+  "regime": "4h down; v4 setup NONE",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3/V4",
+  "setup": "NONE",
+  "signal": "EXIT_STOP",
+  "intent": "EXIT",
+  "position": "FLAT"
  }
 }
