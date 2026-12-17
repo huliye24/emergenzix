@@ -101,6 +101,35 @@ class KernelTests(unittest.TestCase):
             self.assertGreater(fill.payload["fee"], 0)
             self.assertAlmostEqual(engine.state.realized, -fill.payload["fee"], places=8)
 
+    def test_tp1_tp2_trailing_and_replay(self):
+        bars = [
+            {"ts": 1000, "open": 100.0, "high": 100.5, "low": 99.5, "close": 100.0, "atr": 0.0},
+            {"ts": 2000, "open": 100.0, "high": 100.5, "low": 99.5, "close": 100.0, "atr": 0.0},
+            {"ts": 3000, "open": 100.0, "high": 100.5, "low": 92.5, "close": 93.0, "atr": 0.0},
+            {"ts": 4000, "open": 93.0, "high": 94.0, "low": 88.0, "close": 89.0, "atr": 1.0},
+            {"ts": 5000, "open": 90.0, "high": 91.0, "low": 89.0, "close": 90.0, "atr": 1.0},
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "l.jsonl"
+            ledger = EventLedger(p)
+            engine = PaperEngine(ledger, initial_equity=1000.0, start_ts=0)
+            engine.on_bar(bars[0], signal=_signal())
+            for b in bars[1:]:
+                engine.on_bar(b)
+            kinds = [e.kind for e in ledger.events]
+            self.assertEqual(kinds.count("PARTIAL_EXIT"), 2)
+            self.assertTrue(any(e.payload.get("reason") == "TP1" for e in ledger.events if e.kind == "PARTIAL_EXIT"))
+            self.assertTrue(any(e.payload.get("reason") == "TP2" for e in ledger.events if e.kind == "PARTIAL_EXIT"))
+            self.assertTrue(any(e.kind == "TRAIL_STOP" for e in ledger.events))
+            self.assertTrue(any(e.kind == "STOP_FILLED" for e in ledger.events))
+            self.assertEqual(engine.state.qty, 0.0)
+            self.assertGreater(engine.state.realized, 0.0)
+            # restart replay equivalence after TP/trail/stop
+            e2 = PaperEngine(EventLedger(p), initial_equity=1.0)
+            self.assertEqual(e2.ledger.last_hash, ledger.last_hash)
+            self.assertEqual(e2.state.realized, engine.state.realized)
+            self.assertEqual(e2.state.equity, engine.state.equity)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,7 +15,11 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
   - entry only after `RiskKernel` allows it;
   - pending entry fills at next bar open;
   - gap-aware stop fill at max/min(bar open, stop);
-  - fees recorded;
+  - TP1 1R / TP2 2R / TP4 4R partial exits (1/3 initial, 1/3 initial, 50% remaining);
+  - TP1 moves stop to breakeven; TP2 tightens stop to TP1 (locks 1R) and activates trailing;
+  - trailing stop uses 2.5x ATR4h only after TP2 and only tightens;
+  - fixed event order within a bar: pending fill -> hard stop -> TP1/TP2/TP4 -> mark -> trailing update -> new signal;
+  - fees recorded on entries, partial exits and stops;
   - mark-to-market every bar;
   - kill switch blocks new signals;
   - all state is derived from events and can be reconstructed on restart.
@@ -24,14 +28,15 @@ event-sourced kernel, not another patch to the daily scripts or paper-account JS
 
 ## Invariants proved by tests
 
-`backend/tests/test_emx_kernel.py` 6/6:
+`backend/tests/test_emx_kernel.py` 7/7:
 
 1. Same bars + same signals -> identical ledger hash and state;
 2. Restart from ledger reconstructs identical state;
 3. Model EXIT blocks entry; no `ENTRY_FILLED` event;
 4. Kill switch prevents new signals;
 5. Tampering with ledger is detected;
-6. Risk decision carries tail-gap-capped notional; fees are in state.
+6. Risk decision carries tail-gap-capped notional; fees are in state;
+7. TP1/TP2, trailing stop, stop exit and replay are event-sourced and consistent.
 
 ## Explicit first-slice limits
 
