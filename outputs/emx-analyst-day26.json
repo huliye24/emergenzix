@@ -1,0 +1,43 @@
+{
+ "advisory_only": true,
+ "valid": true,
+ "final_risk_stance": "REDUCE",
+ "analyst": {
+  "market_thesis": "短期内比特币价格可能波动，但整体趋势仍为上涨。",
+  "evidence_for": [
+   "过去几天内，比特币价格有所波动，但总体呈上升趋势。",
+   "市场情绪仍然乐观，投资者对加密货币的兴趣持续增长。",
+   "技术指标显示短期内存在支撑位和阻力位，有利于价格稳定或小幅上涨。",
+   "近期没有重大负面新闻影响市场情绪。"
+  ],
+  "evidence_against": [
+   "过去一天内，比特币价格出现明显下跌，表明市场可能存在抛售压力。",
+   "短期内缺乏新的利好消息，可能抑制价格上涨动力。",
+   "技术分析显示，价格已经接近关键阻力位，进一步上涨难度增加。",
+   "市场情绪存在不确定性，部分投资者可能选择获利了结。"
+  ],
+  "main_risk": "短期内价格波动加剧，可能导致快速下跌。",
+  "black_swan_scenario": "突发的全球性经济危机或政策变动导致市场恐慌性抛售。",
+  "agreement": "UNCERTAIN",
+  "risk_stance": "NORMAL",
+  "confidence": 0.6,
+  "missing_information": [
+   "具体影响市场的宏观经济数据",
+   "关键政策变化的时间点",
+   "主要竞争对手的动态"
+  ],
+  "what_would_change_mind": "如果出现新的重大利好消息或负面事件，将改变当前观点。"
+ },
+ "critic": {
+  "fatal_flaw": "",
+  "counter_scenario": "如果出现新的重大利好消息，如政策支持或技术创新，可能会改变当前的悲观预期。",
+  "final_risk_stance": "REDUCE",
+  "confidence": 0.7,
+  "what_would_change_mind": "如果市场情绪突然转向积极，或者出现新的重大利好消息，将改变当前的风险评估。"
+ },
+ "raw_analyst": "{\n  \"market_thesis\": \"短期内比特币价格可能波动，但整体趋势仍为上涨。\",\n  \"evidence_for\": [\n    \"过去几天内，比特币价格有所波动，但总体呈上升趋势。\",\n    \"市场情绪仍然乐观，投资者对加密货币的兴趣持续增长。\",\n    \"技术指标显示短期内存在支撑位和阻力位，有利于价格稳定或小幅上涨。\",\n    \"近期没有重大负面新闻影响市场情绪。\"\n  ],\n  \"evidence_against\": [\n    \"过去一天内，比特币价格出现明显下跌，表明市场可能存在抛售压力。\",\n    \"短期内缺乏新的利好消息，可能抑制价格上涨动力。\",\n    \"技术分析显示，价格已经接近关键阻力位，进一步上涨难度增加。\",\n    \"市场情绪存在不确定性，部分投资者可能选择获利了结。\"\n  ],\n  \"main_risk\": \"短期内价格波动加剧，可能导致快速下跌。\",\n  \"black_swan_scenario\": \"突发的全球性经济危机或政策变动导致市场恐慌性抛售。\",\n  \"agreement\": \"UNCERTAIN\",\n  \"risk_stance\": \"NORMAL\",\n  \"confidence\": 0.6,\n  \"missing_information\": [\n    \"具体影响市场的宏观经济数据\",\n    \"关键政策变化的时间点\",\n    \"主要竞争对手的动态\"\n  ],\n  \"what_would_change_mind\": \"如果出现新的重大利好消息或负面事件，将改变当前观点。\"\n}",
+ "raw_critic": "{\n  \"fatal_flaw\": \"\",\n  \"counter_scenario\": \"如果出现新的重大利好消息，如政策支持或技术创新，可能会改变当前的悲观预期。\",\n  \"final_risk_stance\": \"REDUCE\",\n  \"confidence\": 0.7,\n  \"what_would_change_mind\": \"如果市场情绪突然转向积极，或者出现新的重大利好消息，将改变当前的风险评估。\"\n}",
+ "model": "qwen2.5-7b-instruct",
+ "prompt_chars": 1683,
+ "context_window": "2026-12-12T12:00:00+00:00 -> 2026-12-13T12:00:00+00:00"
+}
