@@ -42,6 +42,7 @@ def main() -> int:
     ap.add_argument("--summary-out", required=True)
     ap.add_argument("--proxy", default="http://127.0.0.1:7890")
     ap.add_argument("--fee-bps", type=float, default=7.0)
+    ap.add_argument("--initial-equity", type=float, default=1000.0)
     ap.add_argument("--analyst-report", default=None)
     ap.add_argument("--require-review", action="store_true")
     args = ap.parse_args()
@@ -62,7 +63,8 @@ def main() -> int:
                                     int((start - timedelta(days=3)).timestamp() * 1000), end_ms))
     c15 = {r["t"]: r["close"] for r in rows15}
     ledger = EventLedger(ledger_out)
-    engine = PaperEngine(ledger, symbol=args.symbol, fee_bps=args.fee_bps)
+    engine = PaperEngine(ledger, symbol=args.symbol, initial_equity=args.initial_equity,
+                         fee_bps=args.fee_bps)
     bars, signals = [], []
     for i, r in enumerate(rows4):
         if not (start_ms <= r["t"] < end_ms):
