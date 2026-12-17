@@ -1,4 +1,4 @@
-import os, sys, json, math, time
+﻿import os, sys, json, math, time
 from datetime import UTC, datetime
 ROOT = "/home/ubuntu/iron-horizon"
 os.environ.setdefault("IRON_HORIZON_PROXY", "http://127.0.0.1:7890")
@@ -8,7 +8,7 @@ from emergenzix_api.ai_watch_officer import call_brain, _extract_json
 ENTRY = 64083.1
 EQUITY = 1000.0
 SYMBOL = "BTCUSDT"
-RISK_FRAC = 0.01          # small test: 1% risk = 10 USDT
+RISK_FRAC = 0.08          # small test: 1% risk = 10 USDT
 MIN_STOP = 0.035
 ENTRY_STOP_BUFFER = 0.035
 STEP = 0.001
@@ -96,3 +96,4 @@ with open(ROOT + "/data/user-notes/paper-trade-audit.jsonl", "a", encoding="utf-
 print("MODEL", json.dumps(decision, ensure_ascii=False))
 print("PAPER", json.dumps({k: paper[k] for k in ("simulated_time","symbol","entry_price","direction","stop","stop_distance_pct","qty_btc","notional_usdt","margin_at_cap","actual_risk_at_stop_usdt","actual_risk_at_stop_pct")}, ensure_ascii=False))
 print("SAVED", out)
+
