@@ -163,5 +163,28 @@
   "tp": "partial at 1R/2R/V2_mid/V2_low",
   "trailing": "4h ATR/structure; stop only tightens",
   "model": "advisory only; risk engine authoritative"
+ },
+ "day9_mark_time": "2026-11-26T12:00:00+00:00",
+ "day9_mark_price": 60686.8,
+ "day9_high": 61603.3,
+ "day9_low": 57256.5,
+ "day9_actions": [
+  "NO_SIGNAL",
+  "HOLD_FLAT"
+ ],
+ "day9_equity_usdt": 958.66,
+ "day9_note": "11/25 12:00-11/26 12:00 UTC: all 6 4h bars V3 NO_TRADE long/short; trend down, E neutral/bullish brief, vstate flat; GPU model 6x HOLD; no entry; flat",
+ "model_participation_day9": {
+  "checkpoints": 6,
+  "actions": [
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD"
+  ],
+  "valid_json": 6,
+  "invalid": 0
  }
 }
