@@ -4,7 +4,7 @@
  "symbol": "BTCUSDT",
  "mode": "SIMULATION_ONLY_NO_LIVE_ORDER",
  "initial_equity": 1000.0,
- "entry_price": 60630.1,
+ "entry_price": 0.0,
  "direction": "short",
  "model_decision": {
   "direction": "short",
@@ -17,23 +17,23 @@
   "short": "NO_TRADE"
  },
  "override": "owner forced small test position; V3 NO_TRADE, not an A/B signal",
- "stop": 60630.1,
+ "stop": 0.0,
  "stop_distance": 2242.91,
  "stop_distance_pct": 0.0,
  "risk_budget_pct": 8.0,
  "risk_budget_usdt": 80.0,
- "qty_btc": 0.013,
+ "qty_btc": 0.0,
  "notional_usdt": 2242.91,
  "leverage_cap": 10.0,
  "margin_at_cap": 224.29,
  "actual_risk_at_stop_usdt": 0.0,
  "actual_risk_at_stop_pct": 0.0,
- "status": "ACTIVE_SHORT",
+ "status": "ACTIVE_FLAT",
  "note": "paper simulation; no exchange order; BTC/step=0.001; 1% test risk; 3.5% min stop; deterministic sizing",
  "day1_mark_time": "2026-11-18T12:00:00+00:00",
  "day1_mark_price": 64205.0,
- "unrealized_pnl_usdt": 105.81,
- "paper_equity": 1116.95,
+ "unrealized_pnl_usdt": 0.0,
+ "paper_equity": 1142.0,
  "stop_hit": true,
  "risk_note": "Corrected: normal risk budget 8%; 15% only after confirmed uptrend; V3 at this time NO_TRADE/down so 8% applies.",
  "day2_mark_time": "2026-11-19T12:00:00+00:00",
@@ -81,7 +81,7 @@
    "trailing_level": "stop at breakeven (entry); no forced stop jump"
   }
  ],
- "avg_entry": 60630.1,
+ "avg_entry": 0.0,
  "invalidated_adds": [
   {
    "time": "2026-11-21T12:00:00+00:00",
@@ -109,10 +109,10 @@
   "HOLD"
  ],
  "day5_note": "11/21 12:00-11/22 12:00 UTC: 6 4h bars all NO_TRADE long/short; price rebounded to 61363 high, close 61036.1; stop 64083.1 not hit; no add (no A/B, rebound unfavorable); no reduce (last E bullish but v_state flat, not V up; V2 low not reached)",
- "position_display": "空 682.38 USDT (数量 0.013 BTC)",
- "position_usdt_current": 682.38,
- "position_usdt_cost": 788.19,
- "margin_usdt_current_10x": 68.24,
+ "position_display": "空仓",
+ "position_usdt_current": 0.0,
+ "position_usdt_cost": 0.0,
+ "margin_usdt_current_10x": 0.0,
  "margin_usdt_cost_10x": 265.02,
  "risk_at_stop_usdt": 0.0,
  "risk_at_stop_pct": 0.0,
@@ -137,7 +137,7 @@
  "day7_note": "11/23 12:00 4h bar high 64572.8 hit short stop 64083.10; position closed; subsequent low 59366, close 60400 (whipsaw); day7 V3 all NO_TRADE; flat after stop",
  "exit_price": 64083.1,
  "exit_reason": "hard stop 64083.10 hit by 11/23 12:00 bar high 64572.8",
- "realized_pnl_usdt": 11.14,
+ "realized_pnl_usdt": 142.0,
  "day8_mark_time": "2026-11-25T12:00:00+00:00",
  "day8_mark_price": 58613.0,
  "day8_actions": [
@@ -396,5 +396,28 @@
   "time": "2026-12-03T08:00:00+00:00",
   "short_grade": "B",
   "note": "signal for next 4h open (day17 starts 12:00 UTC); not entered on day16"
- }
+ },
+ "day17_mark_time": "2026-12-04T12:00:00+00:00",
+ "day17_mark_price": 51100.5,
+ "day17_high": 55029.4,
+ "day17_low": 50078.3,
+ "day17_actions": [
+  "TP3_V2LOW_FULL_EXIT",
+  "FLAT",
+  "MODEL_REDUCE_AT_04:00"
+ ],
+ "day17_note": "12/3 12:00-12/4 12:00 UTC: 4h V3 NO_TRADE all day; 4h trend down; price low 50078.3 broke V2_low ~50564.1 with wave extreme_cold; remaining 0.013 BTC short harvested at V2_low 50564.1 (T3), realized TP3 +130.86; position flat. Model at 04:00: REDUCE conf0.8; deterministic V2_low rule exited fully. New 4h short B signal from day16 08:00 not added because 4h pyramid-add rule not yet defined.",
+ "day17_tp3": {
+  "price": 50564.1,
+  "qty": 0.013,
+  "pnl": 130.86,
+  "trigger": "V2_low ~50564.1 + wave extreme_cold"
+ },
+ "model_participation_day17": {
+  "checkpoint": "2026-12-04T04:00:00+00:00",
+  "action": "REDUCE",
+  "confidence": 0.8,
+  "risk_flag": "normal"
+ },
+ "day17_4h_signal_note": "new shorter B from day16 08:00 not added: 4h pyramid-add rules not defined; no forced add"
 }
