@@ -209,5 +209,28 @@
   ],
   "valid_json": 6,
   "invalid": 0
+ },
+ "day11_mark_time": "2026-11-28T12:00:00+00:00",
+ "day11_mark_price": 59210.0,
+ "day11_high": 61678.0,
+ "day11_low": 58750.0,
+ "day11_actions": [
+  "NO_SIGNAL",
+  "HOLD_FLAT"
+ ],
+ "day11_equity_usdt": 958.66,
+ "day11_note": "11/27 12:00-11/28 12:00 UTC: 6 4h bars V3 NO_TRADE; trend down, wave hot/normal, E neutral, vstate flat; model 6x HOLD; flat, no entry",
+ "model_participation_day11": {
+  "checkpoints": 6,
+  "actions": [
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD",
+   "HOLD"
+  ],
+  "valid_json": 6,
+  "invalid": 0
  }
 }
