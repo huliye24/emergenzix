@@ -24,6 +24,7 @@ ROOT = Path("/home/ubuntu/iron-horizon")
 sys.path.insert(0, str(ROOT / "backend"))
 from emergenzix_api.wave_filter import analyze, format_text  # noqa: E402
 from emergenzix_api.wave_filter_sync import maybe_notify, update_model_notes  # noqa: E402
+from emergenzix_api.duel_value_filter import analyze_dvl  # noqa: E402
 
 BASE = "https://fapi.binance.com"
 
@@ -37,7 +38,15 @@ def fetch_klines(client: httpx.Client, symbol: str, interval: str, limit: int) -
 def rows_from_klines(raw: list[list]) -> list[dict]:
     # Binance kline: open_time, open, high, low, close, volume, close_time, ...
     return [{"t": int(x[0]), "open": float(x[1]), "high": float(x[2]), "low": float(x[3]),
-             "close": float(x[4]), "volume": float(x[5])} for x in raw]
+             "close": float(x[4]), "volume": float(x[5]),
+             "quote_volume": float(x[7]) if len(x) > 7 else 0.0,
+             "taker_buy_quote": float(x[10]) if len(x) > 10 else 0.0} for x in raw]
+
+
+def fetch_json(client: httpx.Client, path: str, params: dict) -> object:
+    r = client.get(BASE + path, params=params)
+    r.raise_for_status()
+    return r.json()
 
 
 def main() -> int:
@@ -71,6 +80,22 @@ def main() -> int:
                         res["mark_price"] = premium.get("markPrice")
                         res["index_price"] = premium.get("indexPrice")
                         res["as_of_open_ms"] = rows[-1]["t"] if rows else None
+                        try:
+                            oi_hist = fetch_json(client, "/futures/data/openInterestHist",
+                                                 {"symbol": sym, "period": "1h", "limit": 48})
+                            top_pos = fetch_json(client, "/futures/data/topLongShortPositionRatio",
+                                                 {"symbol": sym, "period": "1h", "limit": 24})
+                            top_acct = fetch_json(client, "/futures/data/topLongShortAccountRatio",
+                                                  {"symbol": sym, "period": "1h", "limit": 24})
+                            glob = fetch_json(client, "/futures/data/globalLongShortAccountRatio",
+                                              {"symbol": sym, "period": "1h", "limit": 24})
+                            depth = fetch_json(client, "/fapi/v1/depth", {"symbol": sym, "limit": 20})
+                            res["dvl"] = analyze_dvl(rows, oi_hist=oi_hist, top_pos_hist=top_pos,
+                                                     top_acct_hist=top_acct, global_hist=glob,
+                                                     funding_rate=float(premium.get("lastFundingRate") or 0.0),
+                                                     depth=depth)
+                        except Exception as exc:
+                            res["dvl"] = {"error": repr(exc)[:250]}
                         snapshot["symbols"][sym] = res
                         line = format_text(sym, res)
                         lines.append(line)

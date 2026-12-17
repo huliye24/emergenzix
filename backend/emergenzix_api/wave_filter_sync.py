@@ -23,6 +23,9 @@ def _sig(snapshot: dict) -> dict:
             out[sym] = "error"
             continue
         out[sym] = "|".join(str((row.get(k) or {}).get("state")) for k in ("trend", "wave", "spectral"))
+        dvl = row.get("dvl") or {}
+        if dvl:
+            out[sym] += "|" + str(dvl.get("state")) + "|" + str((dvl.get("web") or {}).get("web_state"))
         if (row.get("data_quality") or {}).get("last_outlier"):
             out[sym] += "|outlier"
     return out
@@ -44,6 +47,13 @@ def _state_text(snapshot: dict, max_chars: int = 1600) -> str:
         per = (row.get("spectral") or {}).get("dominant_period")
         lines.append(f"- {sym}: 价格{(row.get('last_close') or '—')} | 趋势{tr} | 主波{wv} "
                      f"(%B={pct}, z={z}) | 谱{sp} (熵={ent}, 主周期={per}bar)")
+        dvl = row.get("dvl") or {}
+        if dvl and "error" not in dvl:
+            lines.append(f"  DVL: E={dvl.get('e_line')}×({dvl.get('e_state')}) | "
+                         f"V斜率={((dvl.get('v') or {}).get('v_slope_pct_per_20bars'))}%×({(dvl.get('v') or {}).get('v_state')}) | "
+                         f"蛛网={((dvl.get('web') or {}).get('web_state'))} "
+                         f"支撑={((dvl.get('web') or {}).get('nearest_support'))} 阻力={((dvl.get('web') or {}).get('nearest_resistance'))} | "
+                         f"状态={dvl.get('state')} | 提示={dvl.get('prompt')}")
     text = "\n".join(lines)
     return text[:max_chars]
 
