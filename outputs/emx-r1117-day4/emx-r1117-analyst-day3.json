@@ -1,0 +1,40 @@
+{
+ "advisory_only": true,
+ "valid": true,
+ "final_risk_stance": "REDUCE",
+ "analyst": {
+  "market_thesis": "短期内比特币价格可能继续下跌",
+  "evidence_for": [
+   "近期价格波动显示下跌趋势",
+   "ATR值逐渐减小，表明市场动能减弱",
+   "当前持有空头仓位，且止损位较高"
+  ],
+  "evidence_against": [
+   "历史数据显示比特币在特定时期内有较强的反弹能力",
+   "技术指标显示短期内可能出现反弹",
+   "市场情绪尚未完全悲观"
+  ],
+  "main_risk": "价格突然反弹导致亏损",
+  "black_swan_scenario": "突发重大利好消息导致价格暴涨",
+  "agreement": "UNCERTAIN",
+  "risk_stance": "REDUCE",
+  "confidence": 0.6,
+  "missing_information": [
+   "具体反弹的触发因素",
+   "市场情绪变化的具体数据"
+  ],
+  "what_would_change_mind": "如果出现明显的反弹迹象或重大利好消息"
+ },
+ "critic": {
+  "fatal_flaw": "",
+  "counter_scenario": "如果出现明显的反弹迹象或重大利好消息，市场情绪将迅速转变，可能导致价格大幅上涨。",
+  "final_risk_stance": "REDUCE",
+  "confidence": 0.7,
+  "what_would_change_mind": "如果市场情绪明显改善，或者出现显著的技术突破，表明市场正在转向长期看涨趋势。"
+ },
+ "raw_analyst": "{\n  \"market_thesis\": \"短期内比特币价格可能继续下跌\",\n  \"evidence_for\": [\n    \"近期价格波动显示下跌趋势\",\n    \"ATR值逐渐减小，表明市场动能减弱\",\n    \"当前持有空头仓位，且止损位较高\"\n  ],\n  \"evidence_against\": [\n    \"历史数据显示比特币在特定时期内有较强的反弹能力\",\n    \"技术指标显示短期内可能出现反弹\",\n    \"市场情绪尚未完全悲观\"\n  ],\n  \"main_risk\": \"价格突然反弹导致亏损\",\n  \"black_swan_scenario\": \"突发重大利好消息导致价格暴涨\",\n  \"agreement\": \"UNCERTAIN\",\n  \"risk_stance\": \"REDUCE\",\n  \"confidence\": 0.6,\n  \"missing_information\": [\n    \"具体反弹的触发因素\",\n    \"市场情绪变化的具体数据\"\n  ],\n  \"what_would_change_mind\": \"如果出现明显的反弹迹象或重大利好消息\"\n}",
+ "raw_critic": "{\n  \"fatal_flaw\": \"\",\n  \"counter_scenario\": \"如果出现明显的反弹迹象或重大利好消息，市场情绪将迅速转变，可能导致价格大幅上涨。\",\n  \"final_risk_stance\": \"REDUCE\",\n  \"confidence\": 0.7,\n  \"what_would_change_mind\": \"如果市场情绪明显改善，或者出现显著的技术突破，表明市场正在转向长期看涨趋势。\"\n}",
+ "model": "qwen2.5-7b-instruct",
+ "prompt_chars": 1751,
+ "context_window": "2026-11-19T12:00:00+00:00 -> 2026-11-20T12:00:00+00:00"
+}
