@@ -206,6 +206,58 @@ def whale_accumulation_cost(
             "note": "衍生品OI+大户持仓/账户比推断的累积成本代理，不是真实成交成本；需持续验证"}
 
 
+def _oi_change_at(oi: list[Mapping[str, Any]], ts: int) -> float | None:
+    if len(oi) < 2:
+        return None
+    times = [int(x.get("timestamp") or 0) for x in oi]
+    idx = bisect.bisect_right(times, ts) - 1
+    if idx <= 0 or idx >= len(oi):
+        return None
+    try:
+        cur = float(oi[idx]["sumOpenInterest"]); prev = float(oi[idx - 1]["sumOpenInterest"])
+        return cur / prev - 1.0 if prev > 0 else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def e_line_history(rows: Sequence[Mapping[str, Any]], *,
+                   oi_hist: Sequence[Mapping[str, Any]] | None,
+                   top_pos_hist: Sequence[Mapping[str, Any]] | None,
+                   top_acct_hist: Sequence[Mapping[str, Any]] | None,
+                   global_hist: Sequence[Mapping[str, Any]] | None,
+                   lookback: int = 12) -> list[dict[str, Any]]:
+    """Approximate causal E-line history for slope (uses taker/OI/top ratios only;
+    funding/depth/web are not historically available, so weights renormalize)."""
+    oi = _sorted_hist(oi_hist); pos = _sorted_hist(top_pos_hist)
+    acct = _sorted_hist(top_acct_hist); glob = _sorted_hist(global_hist)
+    weights = {"taker": 0.30, "oi": 0.25, "top_pos": 0.20, "top_acct": 0.15, "global": 0.10}
+    out = []
+    start = max(3, len(rows) - lookback)
+    for i in range(start, len(rows)):
+        r = rows[i]; ts = int(r["t"])
+        feats = {}
+        try:
+            qv = float(r.get("quote_volume") or 0); tb = float(r.get("taker_buy_quote") or 0)
+            if qv > 0:
+                feats["taker"] = max(-1.0, min(1.0, 2.0 * tb / qv - 1.0))
+        except (TypeError, ValueError):
+            pass
+        ret3 = math.log(float(rows[i]["close"]) / float(rows[i - 3]["close"])) if i >= 3 else 0.0
+        oc = _oi_change_at(oi, ts)
+        if oc is not None:
+            feats["oi"] = math.copysign(min(1.0, abs(oc) / 0.02), ret3 if ret3 != 0 else 0.0)
+        for key, hist in (("top_pos", pos), ("top_acct", acct), ("global", glob)):
+            if hist:
+                row = hist[bisect.bisect_right([int(x.get("timestamp") or 0) for x in hist], ts) - 1] if hist else None
+                tilt = _long_tilt(row) if row else None
+                if tilt is not None:
+                    feats[key] = tilt
+        denom = sum(weights[k] for k in feats)
+        e = sum(weights[k] * feats[k] for k in feats) / denom if denom > 0 else None
+        out.append({"ts": ts, "e": e})
+    return out
+
+
 def analyze_dvl(
     rows: Sequence[Mapping[str, Any]], *,
     oi_hist: Sequence[Mapping[str, Any]] | None = None,
@@ -218,6 +270,8 @@ def analyze_dvl(
     web_look: int = 3,
     factor_anchor: Mapping[str, Any] | None = None,
     previous_v_mid: float | None = None,
+    market_state: Mapping[str, Any] | None = None,
+    intraday_confirm: str | None = None,
 ) -> dict[str, Any]:
     if len(rows) < 2:
         raise ValueError("need at least 2 rows")
@@ -331,6 +385,37 @@ def analyze_dvl(
         price_vs_v_mid = (closes[-1] / v_mid - 1.0) * 100.0
         price_position = ("below_value_range" if closes[-1] < v_low else
                           ("above_value_range" if closes[-1] > v_high else "inside_value_range"))
+    # E-line slope proxy + entry grade (V3): A/B/NO_TRADE
+    e_hist = e_line_history(rows, oi_hist=oi_hist, top_pos_hist=top_pos_hist,
+                            top_acct_hist=top_acct_hist, global_hist=global_hist)
+    ev = [x["e"] for x in e_hist if x["e"] is not None]
+    e_slope = None; e_direction = "unknown"
+    if len(ev) >= 2:
+        kk = min(3, len(ev) - 1)
+        e_slope = round(ev[-1] - ev[-1 - kk], 4)
+        e_direction = "rising" if e_slope > 0.02 else ("falling" if e_slope < -0.02 else "flat")
+    trend_state = (market_state or {}).get("trend") or "unknown"
+    wave_state = (market_state or {}).get("wave") or "unknown"
+    web_state = web.get("web_state")
+    confirm_up = intraday_confirm == "up"
+    above = price_position == "above_value_range"
+    v_down = v_state == "down"
+    e_bear = e_state in ("bearish", "extreme_bear")
+    e_bull = e_state in ("bullish", "extreme_bull")
+    if v_mid is None:
+        entry_grade, entry_grade_reason = "NO_TRADE", "V2价值锚缺失"
+    elif above or v_down or e_bear:
+        entry_grade, entry_grade_reason = "NO_TRADE", "价格高于V2区间/或V向下/或E偏空，禁止追多"
+    elif (trend_state == "up" and e_bull and e_slope is not None and e_slope > 0
+          and wave_state in ("normal", "cold") and confirm_up):
+        entry_grade, entry_grade_reason = "A", "趋势up+E偏多且上行+主波未过热+3×15m向上"
+    elif (trend_state in ("up", "range") and not above and v_state in ("up", "flat")
+          and (e_bull or (e_slope is not None and e_slope > 0.02))
+          and wave_state in ("normal", "cold")
+          and web_state in ("above_support", "at_support", "between_nodes") and confirm_up):
+        entry_grade, entry_grade_reason = "B", "价格在V2区间内+E改善+蛛网支撑上方+3×15m向上（观察/回踩）"
+    else:
+        entry_grade, entry_grade_reason = "NO_TRADE", "条件未齐（趋势/E/价值位置/3×15m至少一项不满足）"
     # state + prompt matrix: V2 value range + E-line + web position
     if v_mid is None:
         state = "value_missing"
@@ -377,6 +462,10 @@ def analyze_dvl(
           "note": "V2=因子锚+大户累积成本代理的加权区间；不是真实价值；EMA360已降级为trend_anchor"}
     return {
         "e_line": round(e_line, 4), "e_state": e_state,
+        "e_slope": e_slope, "e_direction": e_direction,
+        "entry_grade": entry_grade, "entry_grade_reason": entry_grade_reason,
+        "entry_market_state": {"trend": trend_state, "wave": wave_state, "web_state": web_state,
+                                "intraday_confirm": intraday_confirm},
         "components": {k: (round(float(v), 4) if v is not None else None) for k, v in features.items()},
         "confidence": confidence, "missing": [k for k, v in features.items() if v is None],
         "v2": v2,

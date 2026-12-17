@@ -107,7 +107,11 @@ def main() -> int:
                                                      top_acct_hist=top_acct, global_hist=glob,
                                                      funding_rate=float(premium.get("lastFundingRate") or 0.0),
                                                      depth=depth, factor_anchor=anchors.get(sym),
-                                                     previous_v_mid=prev_v_mid)
+                                                     previous_v_mid=prev_v_mid,
+                                                     market_state={"trend": (res.get("trend") or {}).get("state"),
+                                                                    "wave": (res.get("wave") or {}).get("state"),
+                                                                    "spectral": (res.get("spectral") or {}).get("state")},
+                                                     intraday_confirm=(res.get("intraday_15m") or {}).get("direction"))
                             v2 = res["dvl"].get("v2") or {}
                             if v2.get("mid") is not None:
                                 prev_v_state[sym] = {"v_mid": v2.get("mid"), "low": v2.get("low"),
