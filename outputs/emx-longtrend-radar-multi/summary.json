@@ -2,15 +2,15 @@
  "BTCUSDT": {
   "symbol": "BTCUSDT",
   "years": 1.0,
-  "targets": 34,
-  "micro_observations": 69,
+  "targets": 2,
+  "micro_observations": 119,
   "view_counts": {
-   "WIDE": 2120,
-   "CLOSE": 71
+   "WIDE": 1746,
+   "CLOSE": 445
   },
   "frame_scans": {
-   "15M": 62,
-   "5M": 7
+   "15M": 105,
+   "5M": 14
   },
   "analysis_only": true,
   "micro_risk_bearing": false
@@ -18,15 +18,15 @@
  "ETHUSDT": {
   "symbol": "ETHUSDT",
   "years": 1.0,
-  "targets": 33,
-  "micro_observations": 67,
+  "targets": 6,
+  "micro_observations": 94,
   "view_counts": {
-   "WIDE": 2139,
-   "CLOSE": 52
+   "WIDE": 1713,
+   "CLOSE": 478
   },
   "frame_scans": {
-   "5M": 35,
-   "15M": 32
+   "5M": 42,
+   "15M": 52
   },
   "analysis_only": true,
   "micro_risk_bearing": false

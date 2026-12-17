@@ -110,29 +110,30 @@ def scan_radar_multi(d1: list[dict], h4: list[dict], m15: list[dict], m5: list[d
             j = bisect_right(d_close_times, ts) - 1
             dtr = d_tr[j] if j >= 0 else "unknown"
             htr = h_tr[idx]
-            side = None
-            if idx >= c.donchian and dtr == htr and dtr in ("up", "down"):
-                prior = h_closes[idx - c.donchian:idx]
-                if dtr == "up" and h_closes[idx] > max(prior):
-                    side = "LONG"
-                elif dtr == "down" and h_closes[idx] < min(prior):
-                    side = "SHORT"
-            target_side = side
-            if side is None:
+            # Target state persists while the 1D/4h alignment persists. A
+            # missing breakout does not end the target; loss of alignment does.
+            aligned = dtr == htr and dtr in ("up", "down")
+            regime_side = ("LONG" if dtr == "up" else "SHORT") if aligned else None
+            if not aligned:
                 active_side = None
-            if side is not None and side != active_side:
-                stop_dist = c.stop_atr * h_atr[idx]
-                if stop_dist > 0:
-                    cid = f"R-{symbol}-{side}-{ts}"
-                    targets.append({
-                        "symbol": symbol, "signal_ts": ts, "side": side,
-                        "reference_price": h_closes[idx], "stop_distance": stop_dist,
-                        "setup": "1D_4H_TREND_DONCHIAN_RADAR",
-                        "trend_1d": dtr, "trend_4h": htr, "candidate_id": cid,
-                    })
-                    active_side = side
-            radar = next_radar_state(radar, ts, target_present=side is not None,
-                                     target_side=side, policy=p)
+            if aligned and regime_side is not None:
+                prior = h_closes[idx - c.donchian:idx]
+                breakout = (h_closes[idx] > max(prior) if regime_side == "LONG"
+                            else h_closes[idx] < min(prior))
+                if breakout and active_side != regime_side:
+                    stop_dist = c.stop_atr * h_atr[idx]
+                    if stop_dist > 0:
+                        cid = f"R-{symbol}-{regime_side}-{ts}"
+                        targets.append({
+                            "symbol": symbol, "signal_ts": ts, "side": regime_side,
+                            "reference_price": h_closes[idx], "stop_distance": stop_dist,
+                            "setup": "1D_4H_TREND_DONCHIAN_RADAR",
+                            "trend_1d": dtr, "trend_4h": htr, "candidate_id": cid,
+                        })
+                        active_side = regime_side
+            target_side = active_side
+            radar = next_radar_state(radar, ts, target_present=active_side is not None,
+                                     target_side=active_side, policy=p)
             view_counts[radar.view] = view_counts.get(radar.view, 0) + 1
         else:
             micro_scan(frame, idx, row, ts)
