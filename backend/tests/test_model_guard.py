@@ -39,6 +39,15 @@ class ModelGuardTests(unittest.TestCase):
         ok3, _ = can_call(kind="15m", setup=True, symbol_calls_today=3)
         self.assertFalse(ok3)
 
+    def test_watch_requires_position_and_has_budget(self):
+        ok, why = can_call(kind="watch", has_position=False)
+        self.assertFalse(ok)
+        self.assertIn("position", why)
+        ok2, _ = can_call(kind="watch", has_position=True, symbol_calls_today=2)
+        self.assertTrue(ok2)
+        ok3, _ = can_call(kind="watch", has_position=True, symbol_calls_today=4)
+        self.assertFalse(ok3)
+
 
 if __name__ == "__main__":
     unittest.main()

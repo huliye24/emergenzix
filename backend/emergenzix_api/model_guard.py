@@ -21,6 +21,7 @@ MAX_OUTPUT_TOKENS = 128
 MAX_4H_CALLS_PER_DAY = 24          # 4 symbols x 6 4h bars
 MAX_15M_CANDIDATE_CALLS_PER_DAY_PER_SYMBOL = 3
 MAX_15M_BAR_CALLS = 0               # never call model on every 15m bar
+MAX_WATCH_CALLS_PER_DAY_PER_SYMBOL = 4  # position watchdog: max 4 calls/day/symbol
 
 SYSTEM_PROMPT = (
     "你是 Emergenzix 的顾问模型，不是交易执行器。只输出JSON："
@@ -116,6 +117,12 @@ def can_call(*, kind: str, setup: bool = False, has_position: bool = False,
             return False, "no 15m setup; skip model call"
         if symbol_calls_today >= MAX_15M_CANDIDATE_CALLS_PER_DAY_PER_SYMBOL:
             return False, "per-symbol 15m candidate call budget reached"
+        return True, "ok"
+    if kind == "watch":
+        if not has_position:
+            return False, "watch only when a position exists"
+        if symbol_calls_today >= MAX_WATCH_CALLS_PER_DAY_PER_SYMBOL:
+            return False, "per-symbol watch call budget reached"
         return True, "ok"
     return False, "unknown kind"
 
