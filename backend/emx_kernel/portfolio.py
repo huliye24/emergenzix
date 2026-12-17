@@ -19,7 +19,7 @@ from typing import Any
 from emergenzix_api.risk_governor import evaluate_risk_governor
 from emergenzix_api.tail_risk import DEFAULT_GAP_SHOCKS
 
-MODULES = ("4H_V3", "15M_SCALP")
+MODULES = ("4H_V3", "15M_SCALP", "5M_SCALP")
 
 
 @dataclass(frozen=True)
@@ -45,14 +45,20 @@ class PositionSnapshot:
 @dataclass(frozen=True)
 class PortfolioRiskConfig:
     max_total_risk_pct: float = 15.0
+    max_4h_risk_pct: float = 8.0
     max_scalp_risk_pct: float = 10.0
+    max_5m_risk_pct: float = 5.0
     max_leverage: float = 10.0
     tail_max_loss_pct: float = 0.25
     gap_shocks: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_GAP_SHOCKS))
 
     def __post_init__(self) -> None:
+        if not (0 < self.max_4h_risk_pct <= self.max_total_risk_pct <= 15):
+            raise ValueError("4h cap must satisfy 0 < 4h <= total <= 15%")
         if not (0 < self.max_scalp_risk_pct <= self.max_total_risk_pct <= 15):
             raise ValueError("risk caps must satisfy 0 < 15m <= total <= 15%")
+        if not (0 < self.max_5m_risk_pct <= self.max_total_risk_pct <= 15):
+            raise ValueError("5m cap must satisfy 0 < 5m <= total <= 15%")
         if not (1 <= self.max_leverage <= 10):
             raise ValueError("max leverage must be in [1, 10]")
         if not (0 < self.tail_max_loss_pct <= 1):
@@ -119,10 +125,20 @@ def evaluate_portfolio_risk(
         return PortfolioPermit(False, "total hard-stop risk exceeds 15%", active, allowed, pending_module, False,
                                round(total_risk, 2), round(total_notional, 2), round(tail_stress, 2), 0.0,
                                gov["state"], gov["risk_multiplier"])
+    risk_4h = sum(p.risk_pct for p in positions if p.module == "4H_V3")
+    if risk_4h > c.max_4h_risk_pct + 1e-9:
+        return PortfolioPermit(False, "4h hard-stop risk exceeds 8%", active, allowed, pending_module, False,
+                               round(risk_4h, 2), round(total_notional, 2), round(tail_stress, 2), 0.0,
+                               gov["state"], gov["risk_multiplier"])
     scalp_risk = sum(p.risk_pct for p in positions if p.module == "15M_SCALP")
     if scalp_risk > c.max_scalp_risk_pct + 1e-9:
         return PortfolioPermit(False, "15m hard-stop risk exceeds 10%", active, allowed, pending_module, False,
                                round(scalp_risk, 2), round(total_notional, 2), round(tail_stress, 2), 0.0,
+                               gov["state"], gov["risk_multiplier"])
+    risk_5m = sum(p.risk_pct for p in positions if p.module == "5M_SCALP")
+    if risk_5m > c.max_5m_risk_pct + 1e-9:
+        return PortfolioPermit(False, "5m hard-stop risk exceeds 5%", active, allowed, pending_module, False,
+                               round(risk_5m, 2), round(total_notional, 2), round(tail_stress, 2), 0.0,
                                gov["state"], gov["risk_multiplier"])
     tail_cap = equity * c.tail_max_loss_pct / gap
     lev_cap = equity * c.max_leverage

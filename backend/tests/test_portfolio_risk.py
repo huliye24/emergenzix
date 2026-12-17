@@ -17,7 +17,7 @@ class PortfolioRiskTests(unittest.TestCase):
     def test_flat_allows_both_modules(self):
         r = evaluate_portfolio_risk(symbol="BTCUSDT", equity=1000, high_water_equity=1000)
         self.assertTrue(r.allowed)
-        self.assertEqual(set(r.allowed_modules), {"4H_V3", "15M_SCALP"})
+        self.assertEqual(set(r.allowed_modules), {"4H_V3", "15M_SCALP", "5M_SCALP"})
 
     def test_one_active_module_blocks_other(self):
         r = evaluate_portfolio_risk(symbol="BTCUSDT", equity=1000, high_water_equity=1000,

@@ -23,6 +23,7 @@ class Permission(str, Enum):
 class Module(str, Enum):
     SWING_4H = "4H_V3"
     SCALP_15M = "15M_SCALP"
+    SCALP_5M = "5M_SCALP"
     NONE = "NONE"
 
 
