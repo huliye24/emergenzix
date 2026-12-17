@@ -1,0 +1,83 @@
+{
+ "BTCUSDT": {
+  "threshold": 0.05,
+  "all": {
+   "candidates": 36,
+   "wins": 13,
+   "losses": 23,
+   "precision_at_target": 0.3611,
+   "eer": 0.079934,
+   "eer_ci95": [
+    -0.18955,
+    0.316469
+   ],
+   "total_r": 2.87764,
+   "avg_win_r": 1.958282,
+   "avg_loss_r": -0.98174,
+   "avg_hold_bars": 24.083,
+   "wins_by_target": 13,
+   "stops": 21,
+   "timeouts": 2,
+   "analysis_only": true
+  },
+  "confirmed": {
+   "candidates": 0,
+   "wins": 0,
+   "losses": 0,
+   "precision_at_target": 0.0,
+   "eer": 0.0,
+   "eer_ci95": null,
+   "total_r": 0,
+   "avg_win_r": 0.0,
+   "avg_loss_r": 0.0,
+   "avg_hold_bars": 0.0,
+   "wins_by_target": 0,
+   "stops": 0,
+   "timeouts": 0,
+   "analysis_only": true
+  },
+  "confirmed_candidates": 0
+ },
+ "ETHUSDT": {
+  "threshold": 0.05,
+  "all": {
+   "candidates": 39,
+   "wins": 10,
+   "losses": 29,
+   "precision_at_target": 0.2564,
+   "eer": -0.270746,
+   "eer_ci95": [
+    -0.664122,
+    -0.037158
+   ],
+   "total_r": -10.559109,
+   "avg_win_r": 1.961053,
+   "avg_loss_r": -1.040332,
+   "avg_hold_bars": 18.103,
+   "wins_by_target": 10,
+   "stops": 29,
+   "timeouts": 0,
+   "analysis_only": true
+  },
+  "confirmed": {
+   "candidates": 2,
+   "wins": 2,
+   "losses": 0,
+   "precision_at_target": 1.0,
+   "eer": 1.955442,
+   "eer_ci95": [
+    1.955442,
+    1.955442
+   ],
+   "total_r": 3.910884,
+   "avg_win_r": 1.955442,
+   "avg_loss_r": 0.0,
+   "avg_hold_bars": 6.0,
+   "wins_by_target": 2,
+   "stops": 0,
+   "timeouts": 0,
+   "analysis_only": true
+  },
+  "confirmed_candidates": 2
+ }
+}

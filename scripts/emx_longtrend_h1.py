@@ -44,7 +44,10 @@ def fetch_klines(c, symbol, interval, start_ms, end_ms):
     for k in sorted(out):
         x = out[k]
         rows.append({"t": int(x[0]), "open": float(x[1]), "high": float(x[2]),
-                     "low": float(x[3]), "close": float(x[4]), "volume": float(x[5])})
+                     "low": float(x[3]), "close": float(x[4]), "volume": float(x[5]),
+                     "quote_volume": float(x[7]) if len(x) > 7 else 0.0,
+                     "taker_buy_base": float(x[9]) if len(x) > 9 else 0.0,
+                     "taker_buy_quote": float(x[10]) if len(x) > 10 else 0.0})
     return rows
 
 
