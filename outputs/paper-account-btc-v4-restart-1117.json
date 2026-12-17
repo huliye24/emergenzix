@@ -4,13 +4,13 @@
  "source_old_account": "paper-account-btc-1117.json",
  "simulated_start": "2026-11-17T12:00:00+00:00",
  "initial_equity": 1495.42,
- "paper_equity": 1548.51,
- "realized_pnl_usdt": 53.09,
+ "paper_equity": 1426.56,
+ "realized_pnl_usdt": -68.86,
  "unrealized_pnl_usdt": 0.0,
  "status": "ACTIVE_FLAT",
  "position": "FLAT",
  "qty_btc": 0.0,
- "day": 13,
+ "day": 14,
  "day1": {
   "window": "2026-11-17T12:00:00+00:00 -> 2026-11-18T12:00:00+00:00",
   "equity": 1495.42,
@@ -47,7 +47,7 @@
   "position": "FLAT"
  },
  "note": "Restart day2 with 1495.42 equity: v4 4h short setup at 11-18 12:00; entry 16:00 at 63094.9; stop 65303.22; qty 0.054 BTC; risk 8% (actual 119.25); day end 63917.2; unrealized -44.40; equity 1451.02; open. 15m disabled.",
- "simulated_time": "2026-11-30T12:00:00+00:00",
+ "simulated_time": "2026-12-01T12:00:00+00:00",
  "avg_entry": 0.0,
  "stop": 0.0,
  "position_display": "空仓",
@@ -508,5 +508,105 @@
   "signal": "NO_SIGNAL",
   "intent": "NO_ORDER",
   "position": "FLAT"
+ },
+ "day14": {
+  "window": "2026-11-30T12:00:00+00:00 -> 2026-12-01T12:00:00+00:00",
+  "signal": "2026-11-30T16:00:00+00:00",
+  "entry_time": "2026-11-30T20:00:00+00:00",
+  "entry": 58071.4,
+  "stop": 60103.9,
+  "qty_btc": 0.06,
+  "notional_usdt": 3484.28,
+  "margin_10x": 348.43,
+  "risk_budget_pct": 8,
+  "actual_risk_at_stop": 121.95,
+  "stop_hit": true,
+  "stop_hit_time": "2026-12-01T00:00:00+00:00",
+  "day_high": 61479.0,
+  "day_low": 57831.0,
+  "day_close": 61198.4,
+  "day_pnl": -121.95,
+  "realized_total": -68.86,
+  "equity": 1426.56,
+  "actions": [
+   "V4_4H_SHORT_SETUP",
+   "MODEL_GUARDED_EXIT_ADVISORY",
+   "RISK_ENGINE_ENTER_SHORT",
+   "STOP_HIT_60103.9",
+   "FLAT"
+  ],
+  "model": "EXIT 0.8 advisory",
+  "15m": "disabled"
+ },
+ "day14_trade": {
+  "signal_time": "2026-11-30T16:00:00+00:00",
+  "setup": {
+   "module": "4H_V3",
+   "regime": {
+    "trend": "down",
+    "slope_pct": -2.457,
+    "permission": "SHORT_ONLY"
+   },
+   "permission": "SHORT_ONLY",
+   "setup": "SHORT_ENTRY_SETUP",
+   "reference_price": 58071.4,
+   "atr": 956.14,
+   "stop_distance": 2032.5,
+   "risk_pct": 8.0,
+   "note": "model advisory only; no model veto; no DVL/spectral/whale/web in decision"
+  },
+  "model_guarded": {
+   "called": true,
+   "raw": "{\n  \"action\": \"EXIT\",\n  \"confidence\": 0.8,\n  \"risk_flag\": \"normal\",\n  \"reason\": \"当前价格趋势向下，且触及短期压力位，出于风险管理考虑退出\"\n}",
+   "validation": {
+    "model_action": "EXIT",
+    "effective_action": "EXIT",
+    "advisory_only": true,
+    "overridden": false,
+    "invalid": false,
+    "risk_flag": "normal",
+    "clean": {
+     "action": "EXIT",
+     "confidence": 0.8,
+     "risk_flag": "normal",
+     "reason": "当前价格趋势向下，且触及短期压力位，出于风险管理考虑退出"
+    },
+    "note": "model advisory; risk engine authoritative"
+   },
+   "prompt_chars": 215,
+   "advisory_only": true
+  },
+  "entry_time": "2026-11-30T20:00:00+00:00",
+  "entry": 58071.4,
+  "stop": 60103.9,
+  "stop_pct": 3.5,
+  "qty": 0.06,
+  "notional_usdt": 3484.28,
+  "margin_10x": 348.43,
+  "risk_budget_8pct": 123.88,
+  "actual_risk_at_stop": 121.95,
+  "stop_hit": true,
+  "stop_hit_time": "2026-12-01T00:00:00+00:00",
+  "day_end_close": 61198.4,
+  "day_pnl": -121.95,
+  "equity": 1426.56,
+  "status": "FLAT"
+ },
+ "model_participation_day14": {
+  "checkpoint": "2026-11-30T16:00:00+00:00",
+  "model_action": "EXIT",
+  "confidence": 0.8,
+  "risk_flag": "normal",
+  "advisory_only": true,
+  "note": "model EXIT not a veto; deterministic v4 entry; stopped same day"
+ },
+ "decision_grammar_day14": {
+  "regime": "4h down; v4 short setup",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3/V4",
+  "setup": "SHORT_ENTRY_SETUP",
+  "signal": "SHORT_ENTRY_SIGNAL",
+  "intent": "ENTER_SHORT",
+  "position": "FLAT after stop"
  }
 }
