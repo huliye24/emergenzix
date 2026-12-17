@@ -1,0 +1,38 @@
+{
+ "advisory_only": true,
+ "valid": true,
+ "final_risk_stance": "REDUCE",
+ "analyst": {
+  "market_thesis": "短期内BTC价格可能继续下跌",
+  "evidence_for": [
+   "近期价格波动显示趋势为下行",
+   "ATR值在正常范围内，表明市场波动性没有显著增加"
+  ],
+  "evidence_against": [
+   "价格在63000附近有支撑，可能形成短期反弹",
+   "长期来看，比特币仍具有上涨潜力"
+  ],
+  "main_risk": "短期内出现技术性反弹",
+  "black_swan_scenario": "突发重大事件导致市场剧烈波动",
+  "agreement": "UNCERTAIN",
+  "risk_stance": "NORMAL",
+  "confidence": 0.6,
+  "missing_information": [
+   "具体反弹的幅度和持续时间",
+   "影响市场的潜在黑天鹅事件"
+  ],
+  "what_would_change_mind": "明确的反弹信号或重大市场事件"
+ },
+ "critic": {
+  "fatal_flaw": "",
+  "counter_scenario": "如果出现重大利好消息（如政策支持），可能会改变当前的下跌趋势。",
+  "final_risk_stance": "REDUCE",
+  "confidence": 0.7,
+  "what_would_change_mind": "明确的反弹信号或重大市场事件"
+ },
+ "raw_analyst": "{\n  \"market_thesis\": \"短期内BTC价格可能继续下跌\",\n  \"evidence_for\": [\n    \"近期价格波动显示趋势为下行\",\n    \"ATR值在正常范围内，表明市场波动性没有显著增加\"\n  ],\n  \"evidence_against\": [\n    \"价格在63000附近有支撑，可能形成短期反弹\",\n    \"长期来看，比特币仍具有上涨潜力\"\n  ],\n  \"main_risk\": \"短期内出现技术性反弹\",\n  \"black_swan_scenario\": \"突发重大事件导致市场剧烈波动\",\n  \"agreement\": \"UNCERTAIN\",\n  \"risk_stance\": \"NORMAL\",\n  \"confidence\": 0.6,\n  \"missing_information\": [\n    \"具体反弹的幅度和持续时间\",\n    \"影响市场的潜在黑天鹅事件\"\n  ],\n  \"what_would_change_mind\": \"明确的反弹信号或重大市场事件\"\n}",
+ "raw_critic": "{\n  \"fatal_flaw\": \"\",\n  \"counter_scenario\": \"如果出现重大利好消息（如政策支持），可能会改变当前的下跌趋势。\",\n  \"final_risk_stance\": \"REDUCE\",\n  \"confidence\": 0.7,\n  \"what_would_change_mind\": \"明确的反弹信号或重大市场事件\"\n}",
+ "model": "qwen2.5-7b-instruct",
+ "prompt_chars": 1896,
+ "context_window": "2026-11-18T12:00:00+00:00 -> 2026-11-19T12:00:00+00:00"
+}
