@@ -14,6 +14,43 @@ from typing import Any
 
 DEFAULT_MIN_CONFIDENCE = 0.70
 RISK_REDUCING_ACTIONS = {"EXIT", "REDUCE", "RISK_EXIT_STOP", "HIGH_RISK", "RISK_BLOCK_NEW_ADDS"}
+ENTRY_BLOCK_ACTIONS = {"EXIT", "RISK_EXIT_STOP", "HIGH_RISK", "RISK_BLOCK_NEW_ADDS"}
+
+
+def evaluate_entry_model_brake(
+    action: str | None,
+    confidence: float | None,
+    *,
+    min_confidence: float = DEFAULT_MIN_CONFIDENCE,
+) -> dict[str, Any]:
+    """Asymmetric entry brake at a deterministic setup.
+
+    The model may only reduce/block risk:
+    - EXIT/RISK_EXIT_STOP/HIGH_RISK/RISK_BLOCK_NEW_ADDS, confidence >= 0.70:
+      block the entry completely;
+    - REDUCE, confidence >= 0.70: allow entry with 50% of the planned risk;
+    - HOLD/ENTER/ADD: model cannot authorize an entry; deterministic rules decide
+      and the planned risk is unchanged.
+    """
+    a = (action or "").upper()
+    try:
+        conf = float(confidence or 0.0)
+    except (TypeError, ValueError):
+        conf = 0.0
+    out: dict[str, Any] = {"action": a, "confidence": conf, "allow_entry": True,
+                           "risk_fraction": 1.0, "applied": False, "reason": ""}
+    if conf < min_confidence:
+        out["reason"] = f"confidence {conf:.2f} below {min_confidence:.2f}; no model brake"
+        return out
+    if a in ENTRY_BLOCK_ACTIONS:
+        out.update({"allow_entry": False, "risk_fraction": 0.0, "applied": True,
+                    "reason": "model risk brake blocks new entry"})
+    elif a == "REDUCE":
+        out.update({"allow_entry": True, "risk_fraction": 0.5, "applied": True,
+                    "reason": "model REDUCE halves planned entry risk"})
+    else:
+        out["reason"] = "model HOLD/ENTER/ADD does not authorize or increase risk; deterministic setup decides"
+    return out
 
 
 def evaluate_model_brake(
