@@ -4,13 +4,13 @@
  "source_old_account": "paper-account-btc-1117.json",
  "simulated_start": "2026-11-17T12:00:00+00:00",
  "initial_equity": 1495.42,
- "paper_equity": 1495.42,
+ "paper_equity": 1451.02,
  "realized_pnl_usdt": 0.0,
- "unrealized_pnl_usdt": 0.0,
- "status": "ACTIVE_FLAT",
- "position": "FLAT",
- "qty_btc": 0.0,
- "day": 1,
+ "unrealized_pnl_usdt": -44.4,
+ "status": "ACTIVE_SHORT",
+ "position": "SHORT",
+ "qty_btc": 0.054,
+ "day": 2,
  "day1": {
   "window": "2026-11-17T12:00:00+00:00 -> 2026-11-18T12:00:00+00:00",
   "equity": 1495.42,
@@ -46,5 +46,52 @@
   "intent": "NO_ORDER",
   "position": "FLAT"
  },
- "note": "Restart with current equity 1495.42 at 2026-11-17 12:00 UTC. Day1 under simplified v4: 4h permission SHORT_ONLY but no Donchian/EMA/3x15m setup; 15m auto entries disabled by OOS gate; no trade."
+ "note": "Restart day2 with 1495.42 equity: v4 4h short setup at 11-18 12:00; entry 16:00 at 63094.9; stop 65303.22; qty 0.054 BTC; risk 8% (actual 119.25); day end 63917.2; unrealized -44.40; equity 1451.02; open. 15m disabled.",
+ "simulated_time": "2026-11-19T12:00:00+00:00",
+ "avg_entry": 63094.9,
+ "stop": 65303.22,
+ "position_display": "空 3,451.53 USDT (数量 0.054 BTC)",
+ "position_usdt_current": 3451.53,
+ "risk_at_stop_usdt": 119.25,
+ "risk_at_stop_pct": 8.22,
+ "day2": {
+  "window": "2026-11-18T12:00:00+00:00 -> 2026-11-19T12:00:00+00:00",
+  "signal": "2026-11-18T12:00:00+00:00",
+  "entry_time": "2026-11-18T16:00:00+00:00",
+  "entry": 63094.9,
+  "stop": 65303.22,
+  "qty_btc": 0.054,
+  "notional_usdt": 3407.12,
+  "margin_10x": 340.71,
+  "risk_budget_pct": 8,
+  "actual_risk_at_stop": 119.25,
+  "day_end_close": 63917.2,
+  "unrealized": -44.4,
+  "equity": 1451.02,
+  "model": "ENTER_SHORT",
+  "15m": "disabled",
+  "status": "OPEN",
+  "actions": [
+   "V4_4H_SHORT_SETUP",
+   "MODEL_GUARDED_ENTER_SHORT",
+   "ENTER_SHORT",
+   "OPEN"
+  ]
+ },
+ "model_participation_day2": {
+  "checkpoint": "2026-11-18T12:00:00+00:00",
+  "model_action": "ENTER_SHORT",
+  "confidence": 0.8,
+  "risk_flag": "normal",
+  "advisory_only": true
+ },
+ "decision_grammar_day2": {
+  "regime": "4h down",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3/V4",
+  "setup": "SHORT_ENTRY_SETUP",
+  "signal": "SHORT_ENTRY_SIGNAL",
+  "intent": "ENTER_SHORT",
+  "position": "SHORT"
+ }
 }
