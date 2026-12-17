@@ -1,0 +1,41 @@
+{
+ "advisory_only": true,
+ "valid": true,
+ "final_risk_stance": "NORMAL",
+ "analyst": {
+  "market_thesis": "短期内比特币价格可能会上涨",
+  "evidence_for": [
+   "过去几天内，比特币价格从58178.0上涨到61036.1，显示出一定的反弹趋势。",
+   "ATR值在波动范围内，表明市场活跃度较高，可能有新的买盘介入。",
+   "当前市场情绪偏向于短期反弹，投资者对加密货币市场的信心有所恢复。"
+  ],
+  "evidence_against": [
+   "比特币价格仍处于较低水平，距离近期高点还有较大差距，表明市场整体情绪仍然较为谨慎。",
+   "缺乏明确的支撑位和阻力位，使得价格走势难以预测。",
+   "市场参与者对未来宏观经济环境的不确定性增加，可能抑制短期价格上行。"
+  ],
+  "main_risk": "宏观经济不确定性",
+  "black_swan_scenario": "突发性的全球金融市场动荡",
+  "agreement": "UNCERTAIN",
+  "risk_stance": "NORMAL",
+  "confidence": 0.6,
+  "missing_information": [
+   "具体支撑位和阻力位",
+   "宏观经济政策的具体变化",
+   "其他主要加密货币的价格走势"
+  ],
+  "what_would_change_mind": "如果出现明确的支撑位或阻力位，或者宏观经济政策出现重大变化。"
+ },
+ "critic": {
+  "fatal_flaw": "",
+  "counter_scenario": "如果宏观经济不确定性加剧，可能导致市场情绪恶化，比特币价格下跌。",
+  "final_risk_stance": "NORMAL",
+  "confidence": 0.7,
+  "what_would_change_mind": "如果宏观经济不确定性显著减少，或者出现明确的支撑位和阻力位，表明市场情绪改善。"
+ },
+ "raw_analyst": "{\n  \"market_thesis\": \"短期内比特币价格可能会上涨\",\n  \"evidence_for\": [\n    \"过去几天内，比特币价格从58178.0上涨到61036.1，显示出一定的反弹趋势。\",\n    \"ATR值在波动范围内，表明市场活跃度较高，可能有新的买盘介入。\",\n    \"当前市场情绪偏向于短期反弹，投资者对加密货币市场的信心有所恢复。\"\n  ],\n  \"evidence_against\": [\n    \"比特币价格仍处于较低水平，距离近期高点还有较大差距，表明市场整体情绪仍然较为谨慎。\",\n    \"缺乏明确的支撑位和阻力位，使得价格走势难以预测。\",\n    \"市场参与者对未来宏观经济环境的不确定性增加，可能抑制短期价格上行。\"\n  ],\n  \"main_risk\": \"宏观经济不确定性\",\n  \"black_swan_scenario\": \"突发性的全球金融市场动荡\",\n  \"agreement\": \"UNCERTAIN\",\n  \"risk_stance\": \"NORMAL\",\n  \"confidence\": 0.6,\n  \"missing_information\": [\n    \"具体支撑位和阻力位\",\n    \"宏观经济政策的具体变化\",\n    \"其他主要加密货币的价格走势\"\n  ],\n  \"what_would_change_mind\": \"如果出现明确的支撑位或阻力位，或者宏观经济政策出现重大变化。\"\n}",
+ "raw_critic": "{\n  \"fatal_flaw\": \"\",\n  \"counter_scenario\": \"如果宏观经济不确定性加剧，可能导致市场情绪恶化，比特币价格下跌。\",\n  \"final_risk_stance\": \"NORMAL\",\n  \"confidence\": 0.7,\n  \"what_would_change_mind\": \"如果宏观经济不确定性显著减少，或者出现明确的支撑位和阻力位，表明市场情绪改善。\"\n}",
+ "model": "qwen2.5-7b-instruct",
+ "prompt_chars": 1702,
+ "context_window": "2026-11-21T12:00:00+00:00 -> 2026-11-22T12:00:00+00:00"
+}
