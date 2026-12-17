@@ -1,0 +1,106 @@
+{
+ "generated_at": "2026-12-17T11:01:05.894220+00:00",
+ "rows_total": 2864,
+ "short_context_rows": 2849,
+ "short_signal_rows": 70,
+ "time_split": {
+  "train_until": "2026-12-08T10:00:00+00:00",
+  "test_from": "2026-12-08T10:15:00+00:00"
+ },
+ "filters": [
+  {
+   "name": "all_short_signals",
+   "n": 70,
+   "hit_1R": 0.614,
+   "hit_2R": 0.4,
+   "avg_mfe_r": 2.301,
+   "avg_mae_r": 1.421
+  },
+  {
+   "name": "atr_high",
+   "n": 34,
+   "hit_1R": 0.559,
+   "hit_2R": 0.382,
+   "avg_mfe_r": 2.104,
+   "avg_mae_r": 1.324
+  },
+  {
+   "name": "atr_low",
+   "n": 36,
+   "hit_1R": 0.667,
+   "hit_2R": 0.417,
+   "avg_mfe_r": 2.486,
+   "avg_mae_r": 1.512
+  },
+  {
+   "name": "wave_extreme_cold",
+   "n": 13,
+   "hit_1R": 0.538,
+   "hit_2R": 0.308,
+   "avg_mfe_r": 1.828,
+   "avg_mae_r": 1.586
+  },
+  {
+   "name": "exclude_extreme_cold",
+   "n": 57,
+   "hit_1R": 0.632,
+   "hit_2R": 0.421,
+   "avg_mfe_r": 2.408,
+   "avg_mae_r": 1.383
+  },
+  {
+   "name": "wave_cold",
+   "n": 11,
+   "hit_1R": 0.636,
+   "hit_2R": 0.545,
+   "avg_mfe_r": 2.564,
+   "avg_mae_r": 1.327
+  },
+  {
+   "name": "price_inside_value",
+   "n": 61,
+   "hit_1R": 0.607,
+   "hit_2R": 0.377,
+   "avg_mfe_r": 2.227,
+   "avg_mae_r": 1.444
+  },
+  {
+   "name": "price_below_value",
+   "n": 9,
+   "hit_1R": 0.667,
+   "hit_2R": 0.556,
+   "avg_mfe_r": 2.8,
+   "avg_mae_r": 1.264
+  }
+ ],
+ "ml_baseline": {
+  "target": "short_labels.hit_2R (4h horizon)",
+  "train_n": 1994,
+  "test_n": 855,
+  "test_positive_rate": 0.333,
+  "auc": 0.492,
+  "threshold": 0.3,
+  "train_f1": 0.502,
+  "test_precision": 0.332,
+  "test_recall": 0.649,
+  "test_accuracy": 0.447,
+  "test_confusion": {
+   "tp": 185,
+   "fp": 373,
+   "fn": 100,
+   "tn": 197
+  },
+  "test_signal_subset": {
+   "n": 15,
+   "model_threshold": 0.3,
+   "signal_2R_baseline": 0.267,
+   "signal_2R_model_filtered": 0.231,
+   "signals_kept": 13
+  }
+ },
+ "limitations": [
+  "small 15m OI/E history",
+  "all sample 4h trend was down/range; no long samples",
+  "70 short signals; split signal subset tiny"
+ ]
+}
