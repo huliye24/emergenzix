@@ -35,6 +35,7 @@ DEFAULT_PATTERNS = [
     "backend/emergenzix_api/tail_risk.py",
     "backend/emergenzix_api/risk_kernel.py",
     "backend/emergenzix_api/v4_signal.py",
+    "backend/emx_kernel/*.py",
     "backend/emergenzix_api/feedback.py",
     "backend/emergenzix_api/wave_filter.py",
     "backend/emergenzix_api/duel_value_filter.py",
