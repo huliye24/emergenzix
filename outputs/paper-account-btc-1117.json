@@ -4,7 +4,7 @@
  "symbol": "BTCUSDT",
  "mode": "SIMULATION_ONLY_NO_LIVE_ORDER",
  "initial_equity": 1000.0,
- "entry_price": 47575.1,
+ "entry_price": 0.0,
  "direction": "short",
  "model_decision": {
   "direction": "short",
@@ -17,23 +17,23 @@
   "short": "NO_TRADE"
  },
  "override": "owner forced small test position; V3 NO_TRADE, not an A/B signal",
- "stop": 49240.23,
+ "stop": 0.0,
  "stop_distance": 2242.91,
- "stop_distance_pct": 3.5,
+ "stop_distance_pct": 0.0,
  "risk_budget_pct": 8.0,
  "risk_budget_usdt": 80.0,
- "qty_btc": 0.069,
+ "qty_btc": 0.0,
  "notional_usdt": 2242.91,
  "leverage_cap": 10.0,
  "margin_at_cap": 224.29,
- "actual_risk_at_stop_usdt": 114.89,
- "actual_risk_at_stop_pct": 7.97,
- "status": "ACTIVE_SHORT",
+ "actual_risk_at_stop_usdt": 0.0,
+ "actual_risk_at_stop_pct": 0.0,
+ "status": "ACTIVE_FLAT",
  "note": "paper simulation; no exchange order; BTC/step=0.001; 1% test risk; 3.5% min stop; deterministic sizing",
  "day1_mark_time": "2026-11-18T12:00:00+00:00",
  "day1_mark_price": 64205.0,
- "unrealized_pnl_usdt": 48.31,
- "paper_equity": 1489.35,
+ "unrealized_pnl_usdt": 0.0,
+ "paper_equity": 1620.8,
  "stop_hit": true,
  "risk_note": "Corrected: normal risk budget 8%; 15% only after confirmed uptrend; V3 at this time NO_TRADE/down so 8% applies.",
  "day2_mark_time": "2026-11-19T12:00:00+00:00",
@@ -81,7 +81,7 @@
    "trailing_level": "stop at breakeven (entry); no forced stop jump"
   }
  ],
- "avg_entry": 47575.1,
+ "avg_entry": 0.0,
  "invalidated_adds": [
   {
    "time": "2026-11-21T12:00:00+00:00",
@@ -109,13 +109,13 @@
   "HOLD"
  ],
  "day5_note": "11/21 12:00-11/22 12:00 UTC: 6 4h bars all NO_TRADE long/short; price rebounded to 61363 high, close 61036.1; stop 64083.1 not hit; no add (no A/B, rebound unfavorable); no reduce (last E bullish but v_state flat, not V up; V2 low not reached)",
- "position_display": "空 3,234.38 USDT (数量 0.069 BTC)",
- "position_usdt_current": 3234.38,
- "position_usdt_cost": 3282.68,
- "margin_usdt_current_10x": 323.44,
+ "position_display": "空仓",
+ "position_usdt_current": 0.0,
+ "position_usdt_cost": 0.0,
+ "margin_usdt_current_10x": 0.0,
  "margin_usdt_cost_10x": 265.02,
- "risk_at_stop_usdt": 114.89,
- "risk_at_stop_pct": 7.97,
+ "risk_at_stop_usdt": 0.0,
+ "risk_at_stop_pct": 0.0,
  "day6_mark_time": "2026-11-23T12:00:00+00:00",
  "day6_mark_price": 61398.1,
  "day6_high": 61945.5,
@@ -137,7 +137,7 @@
  "day7_note": "11/23 12:00 4h bar high 64572.8 hit short stop 64083.10; position closed; subsequent low 59366, close 60400 (whipsaw); day7 V3 all NO_TRADE; flat after stop",
  "exit_price": 64083.1,
  "exit_reason": "hard stop 64083.10 hit by 11/23 12:00 bar high 64572.8",
- "realized_pnl_usdt": 441.04,
+ "realized_pnl_usdt": 620.8,
  "day8_mark_time": "2026-11-25T12:00:00+00:00",
  "day8_mark_price": 58613.0,
  "day8_actions": [
@@ -966,5 +966,54 @@
   "signal": "SHORT_ENTRY_SIGNAL",
   "intent": "ENTER_SHORT",
   "position": "SHORT"
+ },
+ "day28_mark_time": "2026-12-15T12:00:00+00:00",
+ "day28_mark_price": 45330.9,
+ "day28_high": 47280.1,
+ "day28_low": 43656.6,
+ "day28_actions": [
+  "TP1_1R_PARTIAL",
+  "TP2_2R_PARTIAL",
+  "T3_V2LOW_EXTREME_EXIT",
+  "FLAT",
+  "MODEL_GUARDED_EXIT"
+ ],
+ "day28_realized_pnl_usdt": 179.76,
+ "day28_note": "12/14 12:00-12/15 12:00 UTC: existing 0.069 short @47575.1; TP1 45909.97 0.023, TP2 44244.84 0.023, T3 V2low 44755.26 + extreme_cold 0.023; all closed; day low 43656.6; realized +179.76; total realized 620.80; equity 1620.80; flat. Guarded model EXIT warning 0.8 (advisory; reasoning about short below avg cost was incorrect, but action aligned with TP).",
+ "day28_tp": {
+  "tp1": {
+   "price": 45909.97,
+   "qty": 0.023,
+   "pnl": 38.3
+  },
+  "tp2": {
+   "price": 44244.84,
+   "qty": 0.023,
+   "pnl": 76.6
+  },
+  "t3": {
+   "price": 44755.26,
+   "qty": 0.023,
+   "pnl": 64.86
+  },
+  "day_realized": 179.76
+ },
+ "model_participation_day28": {
+  "checkpoint": "2026-12-15T04:00:00+00:00",
+  "model_action": "EXIT",
+  "effective_action": "EXIT",
+  "confidence": 0.8,
+  "risk_flag": "warning",
+  "advisory_only": true,
+  "note": "reason misstates short average; deterministic TP executed"
+ },
+ "decision_grammar_day28": {
+  "regime": "4h down; extreme_cold",
+  "permission": "SHORT_ONLY",
+  "module": "4H_V3",
+  "setup": "NONE",
+  "signal": "EXIT_TP",
+  "intent": "TP1/TP2/T3",
+  "position": "FLAT"
  }
 }
