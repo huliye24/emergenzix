@@ -32,8 +32,8 @@
  "note": "paper simulation; no exchange order; BTC/step=0.001; 1% test risk; 3.5% min stop; deterministic sizing",
  "day1_mark_time": "2026-11-18T12:00:00+00:00",
  "day1_mark_price": 64205.0,
- "unrealized_pnl_usdt": 80.388,
- "paper_equity": 1080.388,
+ "unrealized_pnl_usdt": 206.6785,
+ "paper_equity": 1206.6785,
  "stop_hit": false,
  "risk_note": "Corrected: normal risk budget 8%; 15% only after confirmed uptrend; V3 at this time NO_TRADE/down so 8% applies.",
  "day2_mark_time": "2026-11-19T12:00:00+00:00",
@@ -55,5 +55,15 @@
   "NO_REDUCE",
   "HOLD"
  ],
- "day3_note": "11/19 12:00-11/20 12:00 UTC: 6 4h bars all NO_TRADE long/short; no add/reduce; hard stop 66326.01 not hit; V2 low ~54308 not reached"
+ "day3_note": "11/19 12:00-11/20 12:00 UTC: 6 4h bars all NO_TRADE long/short; no add/reduce; hard stop 66326.01 not hit; V2 low ~54308 not reached",
+ "day4_mark_time": "2026-11-21T12:00:00+00:00",
+ "day4_mark_price": 58178.0,
+ "day4_high": 62158.0,
+ "day4_low": 55126.7,
+ "day4_actions": [
+  "NO_ADD",
+  "NO_REDUCE",
+  "HOLD"
+ ],
+ "day4_note": "11/20 12:00-11/21 12:00 UTC: 6 4h bars all NO_TRADE long/short; E neutral; no add (no A/B, risk budget used); no reduce (V2 low ~54540 not reached; no exit signal); hard stop 66326.01 not hit"
 }
