@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from emx_kernel.longterm.research import LongTermConfig  # noqa: E402
-from emx_kernel.longterm.scanner import scan_radar  # noqa: E402
+from emx_kernel.longterm.scanner import scan_radar, scan_radar_multi  # noqa: E402
 
 H4 = 4 * 3600 * 1000
 D1 = 24 * 3600 * 1000
@@ -41,6 +41,22 @@ class RadarTests(unittest.TestCase):
         h4, d1 = data(slope=-0.5)
         r = scan_radar(h4, d1, config=CFG)
         self.assertEqual(r.candidates[0]["side"], "SHORT")
+
+    def test_multi_frame_zoom_uses_15m_and_5m_but_never_risks(self):
+        d1 = [{"t": i * D1, "open": 100 + i * 3, "high": 101 + i * 3,
+               "low": 99 + i * 3, "close": 100 + i * 3} for i in range(60)]
+        h4 = [{"t": i * H4, "open": 100 + i * 0.5, "high": 100.2 + i * 0.5,
+               "low": 99.8 + i * 0.5, "close": 100 + i * 0.5} for i in range(200)]
+        m15 = [{"t": i * 900000, "open": 100 + i * 0.125, "high": 100.05 + i * 0.125,
+                "low": 99.95 + i * 0.125, "close": 100 + i * 0.125} for i in range(3000)]
+        m5 = [{"t": i * 300000, "open": 100 + i * 0.04, "high": 100.02 + i * 0.04,
+               "low": 99.98 + i * 0.04, "close": 100 + i * 0.04} for i in range(9000)]
+        r = scan_radar_multi(d1, h4, m15, m5, config=CFG)
+        self.assertGreater(list(r.targets).__len__(), 0)
+        self.assertGreater(len(r.micro), 0)
+        self.assertTrue(all(m["risk_bearing"] is False for m in r.micro))
+        self.assertTrue(any("5M" in m["frames_used"] for m in r.micro))
+        self.assertIn("CLOSE", r.stats["view_counts"])
 
     def test_radar_no_target_in_conflict(self):
         up_h4, _ = data()
