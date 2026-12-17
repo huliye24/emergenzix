@@ -1,0 +1,20 @@
+{
+ "period": {
+  "start": "2026-12-08T12:00:00+00:00",
+  "end": "2026-12-09T12:00:00+00:00"
+ },
+ "symbol": "BTCUSDT",
+ "4h_trend": "down",
+ "signals": [],
+ "model_logs": [],
+ "trades": [],
+ "final": {
+  "qty_btc": 0.0,
+  "avg": 0,
+  "stop": 0,
+  "realized": 0.0,
+  "unrealized": 0.0,
+  "equity": 1403.73,
+  "last_close": 48555.9
+ }
+}
