@@ -18,7 +18,12 @@ Day9 restart stop was a deterministic hard stop at 60,765.58. The 7B model was *
    - model check every **15 minutes**; near stop every **5 minutes**;
    - prompt/output limits from `model_guard` (≤1200 chars, ≤128 tokens, sequential);
    - model can output HOLD/REDUCE/EXIT/HIGH_RISK; risk warning is logged as `MODEL_RISK_ALERT`;
-   - **no orders are placed by the watcher**; model cannot set size/stop/leverage or bypass stops.
+   - **paper-only asymmetric risk brake** (default on; `--no-paper-risk-brake` disables):
+     - EXIT / RISK_EXIT_STOP with confidence ≥0.70 → close remaining paper position;
+     - REDUCE with confidence ≥0.70 → close 50% once per position;
+     - HIGH_RISK / RISK_BLOCK_NEW_ADDS → block new adds only;
+     - model can never open/add/increase risk; live accounts are never modified by this watcher;
+   - hard stop remains independent and final; watcher cannot widen/override it.
 
 ## Run
 
@@ -51,5 +56,5 @@ Stop: `kill $(cat data/research/model-watch.pid)`.
 
 ## Status
 
-- Implemented: `scripts/run_model_watch.py`; `model_guard.py` supports `watch` budget; tests 6/6.
-- Paper/advisory only; not live order authority.
+- Implemented: `scripts/run_model_watch.py`; `model_guard.py` supports `watch` budget; `model_brake.py` asymmetric paper risk brake; tests 6/6 + model_brake 5/5.
+- Paper-only risk reduction; no live order authority.

@@ -27,6 +27,7 @@ DEFAULT_PATTERNS = [
     "docs/EMERGENZIX_TRADING_SYSTEM.md",
     "backend/emergenzix_api/decision_grammar.py",
     "backend/emergenzix_api/model_guard.py",
+    "backend/emergenzix_api/model_brake.py",
     "backend/emergenzix_api/module_gate.py",
     "backend/emergenzix_api/pyramid.py",
     "backend/emergenzix_api/fourh_exit.py",

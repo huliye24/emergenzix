@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from datetime import UTC, datetime
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from emergenzix_api.ai_watch_officer import call_brain, _extract_json  # noqa: E402
 from emergenzix_api.model_guard import ask_guarded, MAX_WATCH_CALLS_PER_DAY_PER_SYMBOL  # noqa: E402
+from emergenzix_api.model_brake import evaluate_model_brake  # noqa: E402
 
 BASE = "https://fapi.binance.com"
 
@@ -66,6 +68,53 @@ def _save_state(path: Path, state: dict[str, Any]) -> None:
     path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def _apply_paper_reduction(account_path: Path, fraction: float, price: float, now: datetime,
+                           reason: str, log_path: Path) -> dict[str, Any]:
+    """Risk-reducing paper action only; refuses non-paper account paths."""
+    if "paper-account" not in str(account_path).lower():
+        return {"applied": False, "reason": "not a paper account; live not touched"}
+    if fraction <= 0 or price <= 0:
+        return {"applied": False, "reason": "invalid reduction"}
+    acct = json.loads(account_path.read_text(encoding="utf-8"))
+    side = str(acct.get("position") or "").lower()
+    qty = float(acct.get("qty_btc") or 0.0)
+    avg = float(acct.get("avg_entry") or acct.get("entry_price") or 0.0)
+    stop = float(acct.get("stop") or 0.0)
+    if side not in ("long", "short") or qty <= 0 or fraction > 1:
+        return {"applied": False, "reason": "no active position"}
+    close_qty = math.floor(qty * fraction * 1000 + 1e-9) / 1000.0
+    close_qty = min(qty, close_qty)
+    if close_qty <= 0:
+        return {"applied": False, "reason": "quantity below step"}
+    pnl = close_qty * (avg - price) if side == "short" else close_qty * (price - avg)
+    old_realized = float(acct.get("realized_pnl_usdt") or 0.0)
+    realized = round(old_realized + pnl, 2)
+    remaining = round(qty - close_qty, 3)
+    unrealized = round(remaining * (avg - price) if side == "short" else remaining * (price - avg), 2)
+    initial = float(acct.get("initial_equity") or 0.0)
+    equity = round(initial + realized + unrealized, 2) if initial > 0 else float(acct.get("paper_equity") or 0.0)
+    acct.update({"realized_pnl_usdt": realized, "unrealized_pnl_usdt": unrealized,
+                 "paper_equity": equity, "qty_btc": remaining})
+    if remaining <= 0:
+        acct.update({"status": "ACTIVE_FLAT", "position": "FLAT", "qty_btc": 0.0,
+                     "avg_entry": 0.0, "stop": 0.0, "position_display": "空仓",
+                     "position_usdt_current": 0.0, "risk_at_stop_usdt": 0.0, "risk_at_stop_pct": 0.0})
+    else:
+        acct.update({"status": "ACTIVE_" + side.upper(), "position": side,
+                     "position_display": ("空 " if side == "short" else "多 ") + format(remaining * price, ",.2f") + " USDT (数量 " + str(remaining) + " BTC)",
+                     "position_usdt_current": round(remaining * price, 2),
+                     "risk_at_stop_usdt": round(remaining * abs(stop - avg), 2),
+                     "risk_at_stop_pct": round(remaining * abs(stop - avg) / equity * 100, 2) if equity > 0 else 0.0})
+    acct.setdefault("model_brake_events", []).append({"time": now.isoformat(), "fraction": fraction,
+        "close_qty": close_qty, "price": price, "pnl": round(pnl, 2), "remaining": remaining, "reason": reason})
+    account_path.write_text(json.dumps(acct, ensure_ascii=False, indent=1), encoding="utf-8")
+    ev = {"time": now.isoformat(), "event": "PAPER_MODEL_REDUCE", "side": side, "fraction": fraction,
+          "close_qty": close_qty, "price": price, "pnl": round(pnl, 2), "remaining_qty": remaining,
+          "equity": equity, "reason": reason}
+    _log(log_path, ev)
+    return {"applied": True, **ev}
+
+
 def run_once(args, state: dict[str, Any], client: httpx.Client) -> tuple[int, dict[str, Any]]:
     now = datetime.now(UTC)
     day = now.strftime("%Y-%m-%d")
@@ -75,6 +124,7 @@ def run_once(args, state: dict[str, Any], client: httpx.Client) -> tuple[int, di
     result = {"time": now.isoformat(), "position": acct.get("active", False)}
     if not acct.get("active"):
         result["action"] = "FLAT_NO_WATCH"
+        state["brake_done"] = {}
         return 0, state
     try:
         price = _mark_price(client, acct["symbol"])
@@ -125,8 +175,26 @@ def run_once(args, state: dict[str, Any], client: httpx.Client) -> tuple[int, di
         if val.get("effective_action") in ("EXIT", "REDUCE", "HIGH_RISK", "RISK_BLOCK_NEW_ADDS", "RISK_EXIT_STOP"):
             _log(Path(args.log), {"time": now.isoformat(), "event": "MODEL_RISK_ALERT",
                                   "effective_action": val.get("effective_action"), "price": price,
-                                  "note": "model advisory risk alert; no order placed by watcher"})
+                                  "note": "model risk alert; paper risk brake may reduce; live never auto"})
             result["action"] = "MODEL_RISK_ALERT"
+            key = f"{side}:{avg:.2f}:{acct['account'].get('position_entry_time','')}"
+            already = bool((state.get("brake_done") or {}).get(key))
+            brake = evaluate_model_brake(val.get("effective_action"), (val.get("clean") or {}).get("confidence"),
+                                         already_reduced=already)
+            _log(Path(args.log), {"time": now.isoformat(), "event": "MODEL_BRAKE_EVAL",
+                                  "effective_action": val.get("effective_action"), "confidence": brake["confidence"],
+                                  "reduce_fraction": brake["reduce_fraction"], "block_adds": brake["block_adds"],
+                                  "applied": brake["applied"], "reason": brake["reason"], "paper_only": True})
+            if brake["applied"] and brake["reduce_fraction"] > 0 and args.paper_risk_brake:
+                applied = _apply_paper_reduction(Path(args.account), brake["reduce_fraction"], price, now,
+                                                 brake["reason"], Path(args.log))
+                if applied.get("applied"):
+                    state.setdefault("brake_done", {})[key] = True
+                    result["action"] = "PAPER_MODEL_REDUCE"
+                    result["brake"] = applied
+                else:
+                    _log(Path(args.log), {"time": now.isoformat(), "event": "PAPER_BRAKE_SKIPPED",
+                                          "reason": applied.get("reason")})
     _save_state(Path(args.state), state)
     return (1 if breached else 0), state
 
@@ -144,8 +212,11 @@ def main() -> int:
     ap.add_argument("--near-pct", type=float, default=0.01)
     ap.add_argument("--model-url", default="http://127.0.0.1:18100")
     ap.add_argument("--proxy", default="http://127.0.0.1:7890")
+    ap.add_argument("--no-paper-risk-brake", action="store_true",
+                    help="disable model REDUCE/EXIT paper-only risk reduction")
     ap.add_argument("--once", action="store_true")
     args = ap.parse_args()
+    args.paper_risk_brake = not args.no_paper_risk_brake
     state = _load_state(Path(args.state))
     with httpx.Client(proxy=args.proxy, timeout=20.0) as client:
         while True:
