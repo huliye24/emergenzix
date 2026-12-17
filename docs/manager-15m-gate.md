@@ -1,8 +1,11 @@
-# 15m Module Status — Automatic Entries Disabled
+# 15m Module Status — Owner Override: Paper Enabled
 
 ## Decision
 
-15m scalping is **disabled for automatic paper/live entries** until it passes an out-of-sample promotion gate. The 4h module remains active in paper/research.
+**Owner override (2026-12-17): 15m scalping is enabled for paper/research only.**
+The out-of-sample promotion gate was NOT met; live remains disabled until it passes:
+≥30 OOS signals, OOS 2R hit ≥40%, positive OOS expectancy after costs.
+The 4h module remains active.
 
 ## Why (single-problem fix)
 
@@ -20,10 +23,11 @@ The filters did **not** improve out-of-sample results; applying them would be no
 
 - `backend/emergenzix_api/module_gate.py`:
   - `4h_v3`: enabled;
-  - `15m_scalp`: disabled by default;
-  - promotion requires: ≥30 OOS signals, OOS 2R hit ≥40%, positive OOS expectancy after costs.
-- `v4_signal.simple_15m_setup` returns `setup=NONE` while 15m is disabled.
+  - `15m_scalp`: **enabled by owner override for paper/research only**; live disabled;
+  - promotion requirements remain: ≥30 OOS signals, OOS 2R hit ≥40%, positive OOS expectancy after costs.
+- `v4_signal.simple_15m_setup` is enabled again for paper/research; live promotion still blocked.
 - Tests: `test_module_gate.py` 4/4; `test_v4_signal.py` 5/5.
+- The new `emx_kernel` currently has a 4h history runner; 15m signal/execution adapter into the new kernel is the next integration step.
 
 ## What remains active
 

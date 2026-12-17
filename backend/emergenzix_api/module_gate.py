@@ -1,7 +1,8 @@
 """Module-level promotion kill switch (v4 status).
 
-Current decision: 15m scalping is disabled for automatic paper/live entries until
-its out-of-sample evidence passes the 15m promotion gate. The 4h module continues.
+Current decision: 15m scalping is ENABLED for paper/research only by explicit owner
+override (2026-12-17). Its OOS evidence did not pass the promotion gate; live stays
+disabled until a passing OOS validation. The 4h module continues.
 No live orders are placed by this module.
 """
 from __future__ import annotations
@@ -12,11 +13,11 @@ from typing import Any
 DEFAULT_MODULE_STATUS: dict[str, dict[str, Any]] = {
     "4h_v3": {"enabled": True, "reason": "4h swing module continues in paper/research"},
     "15m_scalp": {
-        "enabled": False,
+        "enabled": True,
         "reason": (
-            "OOS evidence insufficient: 21 test short signals, 2R hit 33.3%; "
-            "extreme_cold/ATR filters did not improve out-of-sample (noise/overfit risk). "
-            "15m automatic entries are disabled until a passing OOS validation."
+            "Owner override: enabled for paper/research only. OOS gate not met "
+            "(21 test short signals, 2R hit 33.3%; extreme_cold/ATR filters did not improve OOS). "
+            "Live remains disabled; validate OOS before any live use."
         ),
     },
 }

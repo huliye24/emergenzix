@@ -9,10 +9,11 @@ from emergenzix_api.module_gate import (  # noqa: E402
 
 
 class ModuleGateTests(unittest.TestCase):
-    def test_4h_enabled_15m_disabled(self):
+    def test_4h_enabled_15m_owner_override(self):
         self.assertTrue(module_enabled("4h_v3"))
-        self.assertFalse(module_enabled("15m_scalp"))
-        self.assertIn("OOS evidence insufficient", module_status("15m_scalp")["reason"])
+        self.assertTrue(module_enabled("15m_scalp"))
+        self.assertIn("Owner override", module_status("15m_scalp")["reason"])
+        self.assertIn("Live remains disabled", module_status("15m_scalp")["reason"])
 
     def test_15m_current_oos_fails(self):
         ok, fails = evaluate_15m_promotion({"signals": 21, "hit_2R": 0.333, "expectancy_positive": False})
