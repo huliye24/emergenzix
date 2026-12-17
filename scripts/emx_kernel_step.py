@@ -23,6 +23,7 @@ from emergenzix_api.v4_signal import simple_4h_setup, atr  # noqa: E402
 from emergenzix_api.risk_kernel import TradeSignal, Side  # noqa: E402
 from emergenzix_api.decision_grammar import Module, Permission  # noqa: E402
 from emx_kernel import EventLedger, PaperEngine  # noqa: E402
+from emx_kernel.review_gate import evaluate_review_file  # noqa: E402
 
 
 def _conv(raw):
@@ -41,7 +42,10 @@ def main() -> int:
     ap.add_argument("--summary-out", required=True)
     ap.add_argument("--proxy", default="http://127.0.0.1:7890")
     ap.add_argument("--fee-bps", type=float, default=7.0)
+    ap.add_argument("--analyst-report", default=None)
+    ap.add_argument("--require-review", action="store_true")
     args = ap.parse_args()
+    gate = evaluate_review_file(args.analyst_report, required=args.require_review)
 
     start = datetime.fromisoformat(args.start.replace("Z", "+00:00")).astimezone(UTC)
     end = start + timedelta(hours=24)
@@ -80,7 +84,8 @@ def main() -> int:
             signals.append({"ts": r["t"], "symbol": args.symbol, "module": "4H_V3",
                             "permission": setup["permission"], "side": side.value,
                             "reference_price": r["close"], "stop_distance": float(setup["stop_distance"])})
-        engine.on_bar(bar, signal=sig)
+        engine.on_bar(bar, signal=sig, model_action=gate.model_action,
+                      model_confidence=gate.model_confidence)
     summary = {
         "window": f"{start.isoformat()} -> {end.isoformat()}", "symbol": args.symbol,
         "bars": len(bars), "signals": signals,
@@ -90,6 +95,9 @@ def main() -> int:
             "consecutive_losses")},
         "ledger_hash": ledger.last_hash, "events": len(ledger.events),
         "ledger_out": str(ledger_out),
+        "review_gate": {"stance": gate.stance, "valid": gate.valid,
+                        "allow_new_entries": gate.allow_new_entries,
+                        "risk_fraction": gate.risk_fraction, "reason": gate.reason},
     }
     Path(args.bars_out).write_text("\n".join(json.dumps(b) for b in bars) + ("\n" if bars else ""), encoding="utf-8")
     Path(args.signals_out).write_text("\n".join(json.dumps(s) for s in signals) + ("\n" if signals else ""), encoding="utf-8")

@@ -25,6 +25,7 @@ from emergenzix_api.risk_kernel import TradeSignal, Side  # noqa: E402
 from emergenzix_api.decision_grammar import Module, Permission  # noqa: E402
 from emx_kernel import EventLedger  # noqa: E402
 from emx_kernel.scalp15 import Scalp15Engine  # noqa: E402
+from emx_kernel.review_gate import evaluate_review_file  # noqa: E402
 
 BASE = "https://fapi.binance.com"
 
@@ -58,7 +59,10 @@ def main() -> int:
     ap.add_argument("--summary-out", required=True)
     ap.add_argument("--initial-equity", type=float, default=1569.77)
     ap.add_argument("--proxy", default="http://127.0.0.1:7890")
+    ap.add_argument("--analyst-report", default=None)
+    ap.add_argument("--require-review", action="store_true")
     args = ap.parse_args()
+    gate = evaluate_review_file(args.analyst_report, required=args.require_review)
     start = datetime.fromisoformat(args.start.replace("Z", "+00:00")).astimezone(UTC)
     end = start + timedelta(hours=24)
     start_ms, end_ms = int(start.timestamp() * 1000), int(end.timestamp() * 1000)
@@ -143,13 +147,17 @@ def main() -> int:
             sig = TradeSignal(symbol="BTCUSDT", module=Module.SCALP_15M,
                               permission=Permission(s["permission"]), side=Side(s["side"]),
                               reference_price=s["reference_price"], stop_distance=s["stop_distance"])
-        engine.on_bar(bar, signal=sig)
+        engine.on_bar(bar, signal=sig, model_action=gate.model_action,
+                      model_confidence=gate.model_confidence)
     summary = {"window": f"{start.isoformat()} -> {end.isoformat()}", "skipped": None,
                "4h_setups": [], "bars": len(bars), "signals": signals,
                "final": {"equity": round(engine.state.equity, 2), "realized": round(engine.state.realized, 2),
                          "unrealized": round(engine.state.unrealized, 2), "side": engine.state.side,
                          "qty": engine.state.qty, "batches": engine.state.batches,
                          "bars_in": engine.state.bars_in, "tp4_done": engine.state.tp4_done},
+               "review_gate": {"stance": gate.stance, "valid": gate.valid,
+                               "allow_new_entries": gate.allow_new_entries,
+                               "risk_fraction": gate.risk_fraction, "reason": gate.reason},
                "ledger_hash": ledger.last_hash, "events": len(ledger.events)}
     Path(args.bars_out).write_text("\n".join(json.dumps(b) for b in bars) + ("\n" if bars else ""), encoding="utf-8")
     Path(args.signals_out).write_text("\n".join(json.dumps(s) for s in signals) + ("\n" if signals else ""), encoding="utf-8")
