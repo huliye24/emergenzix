@@ -105,10 +105,14 @@ class BinanceAlgoClient:
 
     def place_market_order(self, *, symbol: str, side: str, quantity: str,
                            reduce_only: bool = True,
-                           position_side: str = "BOTH") -> tuple[int, Any]:
-        return self._request("POST", "/fapi/v1/order", {
+                           position_side: str = "BOTH",
+                           new_client_order_id: str | None = None) -> tuple[int, Any]:
+        params: dict[str, Any] = {
             "symbol": symbol, "side": side, "positionSide": position_side,
             "type": "MARKET", "quantity": quantity,
             "reduceOnly": "true" if reduce_only else "false",
             "newOrderRespType": "RESULT",
-        })
+        }
+        if new_client_order_id:
+            params["newClientOrderId"] = new_client_order_id
+        return self._request("POST", "/fapi/v1/order", params)
