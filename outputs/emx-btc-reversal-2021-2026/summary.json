@@ -1,0 +1,85 @@
+{
+ "symbol": "BTCUSDT",
+ "window": [
+  "2021-01-01",
+  "2026-12-18"
+ ],
+ "bars_4h": 15258,
+ "bars_1d": 2543,
+ "change_rule": {
+  "old": "extension>=2.5 ATR OR failed breakout/breakdown OR momentum divergence OR (volume spike AND high ATR); age is a feature, not an old/young threshold"
+ },
+ "groups": {
+  "YOUNG_YANG": {
+   "n": 747,
+   "p_up_3": 0.4953,
+   "p_up_6": 0.5355,
+   "avg_ret_3": -0.000289,
+   "avg_ret_6": 0.000772,
+   "avg_worst6": -0.025913,
+   "wilson_lower_up6": 0.4996
+  },
+  "OLD_YANG": {
+   "n": 4305,
+   "p_up_3": 0.4992,
+   "p_up_6": 0.511,
+   "avg_ret_3": 0.001044,
+   "avg_ret_6": 0.001834,
+   "avg_worst6": -0.021694,
+   "wilson_lower_up6": 0.4961
+  },
+  "YOUNG_YIN": {
+   "n": 854,
+   "p_up_3": 0.4801,
+   "p_up_6": 0.4215,
+   "avg_ret_3": -0.002191,
+   "avg_ret_6": -0.005394,
+   "avg_worst6": -0.026358,
+   "wilson_lower_up6": 0.3888
+  },
+  "OLD_YIN": {
+   "n": 3729,
+   "p_up_3": 0.5143,
+   "p_up_6": 0.5219,
+   "avg_ret_3": -0.000126,
+   "avg_ret_6": -5e-06,
+   "avg_worst6": -0.027596,
+   "wilson_lower_up6": 0.5058
+  },
+  "NEUTRAL": {
+   "n": 3422,
+   "p_up_3": 0.5155,
+   "p_up_6": 0.5129,
+   "avg_ret_3": 0.000671,
+   "avg_ret_6": 0.001387,
+   "avg_worst6": -0.016514,
+   "wilson_lower_up6": 0.4961
+  }
+ },
+ "last_evaluated": {
+  "time": 1797465600000,
+  "state64": "001111",
+  "change": "OLD_YIN",
+  "old": true,
+  "price": 44020.3,
+  "feature": {
+   "direction": "down",
+   "age": 281,
+   "extension_atr": 8.827,
+   "failed_breakout": false,
+   "failed_breakdown": false,
+   "bear_divergence": false,
+   "bull_divergence": false,
+   "volume_spike": false,
+   "vol_high": true
+  },
+  "ret3": 0.03904562213342477,
+  "ret6": 0.01817116194119528,
+  "up3": true,
+  "up6": true,
+  "down3": false,
+  "down6": false,
+  "worst6": -0.0038300511354989464
+ },
+ "current_state": "000001"
+}
