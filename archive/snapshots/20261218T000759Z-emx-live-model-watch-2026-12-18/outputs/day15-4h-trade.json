@@ -1,0 +1,27 @@
+{
+ "signal_time": "2026-12-01T16:00:00+00:00",
+ "signal_close": 60630.1,
+ "short_grade": "B",
+ "web_state": "between_nodes",
+ "nearest_resistance": 60985.0,
+ "model": {
+  "action": "ENTER_SHORT",
+  "confidence": 0.8,
+  "risk_flag": "normal",
+  "reason": "当前价格处于下降趋势中，且接近短期阻力位60985.0，符合短空策略。同时，成交量状态为平量，表明市场可能正在形成顶部结构，增加短空操作的合理性。"
+ },
+ "entry_time": "2026-12-01T20:00:00+00:00",
+ "entry": 60630.1,
+ "stop": 62752.15,
+ "stop_pct": 3.5,
+ "qty": 0.035,
+ "notional_usdt": 2122.05,
+ "margin_10x": 212.21,
+ "risk_budget_8pct": 75.29,
+ "actual_risk_at_stop": 74.27,
+ "actual_risk_pct": 7.43,
+ "day_end_close": 60008.0,
+ "unrealized": 21.77,
+ "equity_after_open_mark": 962.88,
+ "status": "OPEN"
+}
