@@ -10,6 +10,18 @@ The product dashboard shell source and adaptation boundary are recorded in
 [ADR-007](adr/ADR-007-dashboard-shell-source.md).
 The single-strategy, 30-day PAPER learning loop and temporary product freeze are
 recorded in [ADR-008](adr/ADR-008-first-strategy-learning-loop.md).
+The public, file-first, read-only help-center entry is recorded in
+[ADR-009](adr/ADR-009-file-first-help-center.md).
+The scalable strategy/experiment/run/artifact catalog and cloud-storage boundary
+are recorded in [ADR-010](adr/ADR-010-experiment-asset-catalog.md).
+The target language ownership and runtime migration boundary is recorded in
+[ADR-013](adr/ADR-013-language-ownership.md): Go is the target backbone for
+authoritative runtime services, TypeScript for interaction/visualization, Python
+for research/ML/experiments, and Rust only after a measured performance or
+security need. This is a target decision, not an implementation claim: the
+current runtime remains Python/FastAPI plus Next.js/React, and the legacy live
+system remains the authority for existing WDC/STXX positions until a separately
+reviewed cutover.
 
 ## 0. Active architecture slice
 
@@ -89,7 +101,7 @@ This is a logical diagram; planned components are not necessarily implemented.
 
 The responsive Next.js/React dashboard consumes the FastAPI API through server-side rewrites. The API validates requests and exposes strategy, backtest, and paper-account workflows. Its interactive OpenAPI documentation is available at `/docs` when the service is running.
 
-The web tier has a shared viewer-only visitor-code gate. It blocks visitor mutation requests, but it is not per-user operator authorization. The API remains private to the Compose network and must not be exposed directly to the public internet. Any future state-changing network deployment requires separately reviewed backend authentication, authorization, secret management, and operations controls. See ADR-006.
+The public web entry serves read-only documentation without a visitor-code gate. The API remains private to the Compose network and must not be exposed directly to the public internet. The separate research-operator session authorizes only the narrow immutable research mutations listed in ADR-006; all other state-changing network deployment requires separately reviewed backend authentication, authorization, secret management, and operations controls.
 
 ## 4. Domain boundaries
 

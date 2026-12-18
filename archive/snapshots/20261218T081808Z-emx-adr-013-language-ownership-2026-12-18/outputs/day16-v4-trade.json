@@ -1,0 +1,30 @@
+{
+ "window": "2026-12-02T12:00:00+00:00 -> 2026-12-03T12:00:00+00:00",
+ "signal": "2026-12-03T04:00:00+00:00",
+ "entry_time": "2026-12-03T08:00:00+00:00",
+ "entry": 56142.8,
+ "stop": 58107.8,
+ "tp1": 54177.8,
+ "tp2": 52212.8,
+ "tp4": 48282.8,
+ "qty": 0.029,
+ "tp_qty": 0.009,
+ "tp1_pnl": 17.68,
+ "tp2_pnl": 35.37,
+ "day_realized": 53.05,
+ "remaining_qty": 0.011,
+ "day_close": 52491.1,
+ "unrealized": 40.17,
+ "equity": 1519.78,
+ "status": "OPEN",
+ "model_guarded": {
+  "action": "ENTER_SHORT",
+  "confidence": 0.8
+ },
+ "entry_brake": {
+  "allow_entry": true,
+  "risk_fraction": 1.0
+ },
+ "risk_governor": "HALF_RISK 4%",
+ "note": "08:00 second short setup not executed (next open outside day window); 15m disabled"
+}
