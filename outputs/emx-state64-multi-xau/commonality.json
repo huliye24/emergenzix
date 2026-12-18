@@ -1,0 +1,185 @@
+{
+ "source_note": "Binance USD-M XAUUSDT; not COMEX GC=F.",
+ "coverage": {
+  "btc": {
+   "bars_4h": 15258,
+   "bars_1d": 2543,
+   "valid_observations": 15232,
+   "states_observed": 64,
+   "states_n_ge_20": 64,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 44820.2,
+    "close_time": 1797552000000,
+    "historical_n": 302
+   }
+  },
+  "eth": {
+   "bars_4h": 15258,
+   "bars_1d": 2543,
+   "valid_observations": 15232,
+   "states_observed": 64,
+   "states_n_ge_20": 63,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 1437.0,
+    "close_time": 1797552000000,
+    "historical_n": 303
+   }
+  },
+  "sol": {
+   "bars_4h": 13715,
+   "bars_1d": 2286,
+   "valid_observations": 13689,
+   "states_observed": 64,
+   "states_n_ge_20": 61,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 56.08,
+    "close_time": 1797552000000,
+    "historical_n": 356
+   }
+  },
+  "bnb": {
+   "bars_4h": 15016,
+   "bars_1d": 2503,
+   "valid_observations": 14990,
+   "states_observed": 64,
+   "states_n_ge_20": 64,
+   "current": {
+    "state": 7,
+    "label": "000111",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 1,
+     "taker_buy": 1,
+     "volatility": 1
+    },
+    "price": 435.86,
+    "close_time": 1797552000000,
+    "historical_n": 160
+   }
+  },
+  "xau": {
+   "bars_4h": 2230,
+   "bars_1d": 372,
+   "valid_observations": 2204,
+   "states_observed": 32,
+   "states_n_ge_20": 23,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 3696.45,
+    "close_time": 1797552000000,
+    "historical_n": 87
+   }
+  }
+ },
+ "common_states_n_ge_20_all_assets": 23,
+ "p_up_6_correlation_common_states": {
+  "btc": {
+   "btc": 1.0,
+   "eth": 0.2573,
+   "sol": -0.1935,
+   "bnb": 0.2402,
+   "xau": -0.3452
+  },
+  "eth": {
+   "btc": 0.2573,
+   "eth": 1.0,
+   "sol": -0.0392,
+   "bnb": 0.1205,
+   "xau": 0.1395
+  },
+  "sol": {
+   "btc": -0.1935,
+   "eth": -0.0392,
+   "sol": 1.0,
+   "bnb": 0.4638,
+   "xau": -0.1445
+  },
+  "bnb": {
+   "btc": 0.2402,
+   "eth": 0.1205,
+   "sol": 0.4638,
+   "bnb": 1.0,
+   "xau": -0.2648
+  },
+  "xau": {
+   "btc": -0.3452,
+   "eth": 0.1395,
+   "sol": -0.1445,
+   "bnb": -0.2648,
+   "xau": 1.0
+  }
+ },
+ "state_010111": {
+  "btc": {
+   "n": 45,
+   "p_up_3": 0.5333,
+   "p_up_6": 0.4444,
+   "avg_ret_6": -0.003714
+  },
+  "eth": {
+   "n": 44,
+   "p_up_3": 0.4318,
+   "p_up_6": 0.5682,
+   "avg_ret_6": 0.008806
+  },
+  "sol": {
+   "n": 29,
+   "p_up_3": 0.5172,
+   "p_up_6": 0.4483,
+   "avg_ret_6": -0.022197
+  },
+  "bnb": {
+   "n": 32,
+   "p_up_3": 0.5625,
+   "p_up_6": 0.4062,
+   "avg_ret_6": -0.000498
+  },
+  "xau": {
+   "n": 24,
+   "p_up_3": 0.5417,
+   "p_up_6": 0.625,
+   "avg_ret_6": 0.003012
+  }
+ }
+}
