@@ -517,6 +517,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "000100",
+   "date": 1797408000000,
+   "close": 10496.599609375,
+   "state_n": 202
+  },
   "symbol": "^FTSE",
   "kind": "uk_index",
   "source": "Yahoo Finance",
@@ -1041,6 +1047,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "000000",
+   "date": 1797408000000,
+   "close": 23940.80078125,
+   "state_n": 266
+  },
   "symbol": "^FTMC",
   "kind": "uk_index",
   "source": "Yahoo Finance",
@@ -1565,6 +1577,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "000100",
+   "date": 1797408000000,
+   "close": 5658.14990234375,
+   "state_n": 149
+  },
   "symbol": "^FTAS",
   "kind": "uk_index",
   "source": "Yahoo Finance",
@@ -2089,6 +2107,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "000100",
+   "date": 1797408000000,
+   "close": 1154.5999755859375,
+   "state_n": 242
+  },
   "symbol": "HSBA.L",
   "kind": "uk_equity",
   "source": "Yahoo Finance",
@@ -2613,6 +2637,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "100001",
+   "date": 1797408000000,
+   "close": 525.4000244140625,
+   "state_n": 85
+  },
   "symbol": "BP.L",
   "kind": "uk_equity",
   "source": "Yahoo Finance",
@@ -3137,6 +3167,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "110100",
+   "date": 1797408000000,
+   "close": 13666.0,
+   "state_n": 99
+  },
   "symbol": "AZN.L",
   "kind": "uk_equity",
   "source": "Yahoo Finance",
@@ -3661,6 +3697,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "100101",
+   "date": 1797408000000,
+   "close": 3490.0,
+   "state_n": 157
+  },
   "symbol": "SHEL.L",
   "kind": "uk_equity",
   "source": "Yahoo Finance",
@@ -4185,6 +4227,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "110010",
+   "date": 1797408000000,
+   "close": 5066.0,
+   "state_n": 50
+  },
   "symbol": "ULVR.L",
   "kind": "uk_equity",
   "source": "Yahoo Finance",
@@ -4709,6 +4757,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "000100",
+   "date": 1797408000000,
+   "close": 88.22000122070312,
+   "state_n": 282
+  },
   "symbol": "LLOY.L",
   "kind": "uk_equity",
   "source": "Yahoo Finance",

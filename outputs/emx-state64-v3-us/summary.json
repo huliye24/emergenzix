@@ -517,6 +517,12 @@
    }
   ],
   "nonempty": 63,
+  "current": {
+   "label": "001110",
+   "date": 1797431400000,
+   "close": 6974.080078125,
+   "state_n": 119
+  },
   "symbol": "^GSPC",
   "kind": "us_index",
   "source": "Yahoo Finance",
@@ -1041,6 +1047,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "001110",
+   "date": 1797431400000,
+   "close": 47916.421875,
+   "state_n": 137
+  },
   "symbol": "^DJI",
   "kind": "us_index",
   "source": "Yahoo Finance",
@@ -1565,6 +1577,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "001110",
+   "date": 1797431400000,
+   "close": 23448.5,
+   "state_n": 117
+  },
   "symbol": "^IXIC",
   "kind": "us_index",
   "source": "Yahoo Finance",
@@ -2089,6 +2107,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "001110",
+   "date": 1797431400000,
+   "close": 2606.77001953125,
+   "state_n": 151
+  },
   "symbol": "^RUT",
   "kind": "us_index",
   "source": "Yahoo Finance",
@@ -2613,6 +2637,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "001110",
+   "date": 1797431400000,
+   "close": 696.1500244140625,
+   "state_n": 97
+  },
   "symbol": "SPY",
   "kind": "us_etf",
   "source": "Yahoo Finance",
@@ -3137,6 +3167,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "001010",
+   "date": 1797431400000,
+   "close": 479.42999267578125,
+   "state_n": 268
+  },
   "symbol": "DIA",
   "kind": "us_etf",
   "source": "Yahoo Finance",
@@ -3661,6 +3697,12 @@
    }
   ],
   "nonempty": 64,
+  "current": {
+   "label": "001010",
+   "date": 1797431400000,
+   "close": 638.9400024414062,
+   "state_n": 203
+  },
   "symbol": "QQQ",
   "kind": "us_etf",
   "source": "Yahoo Finance",

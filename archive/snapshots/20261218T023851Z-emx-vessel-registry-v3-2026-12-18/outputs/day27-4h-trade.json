@@ -1,0 +1,41 @@
+{
+ "signal_time": "2026-12-13T20:00:00+00:00",
+ "signal_close": 47575.1,
+ "short_grade": "B",
+ "web_state": "between_nodes",
+ "nearest_resistance": 48146.9,
+ "model_guarded": {
+  "called": true,
+  "raw": "{\n  \"action\": \"HOLD\",\n  \"confidence\": 0.7,\n  \"risk_flag\": \"normal\",\n  \"reason\": \"4小时趋势向下，且价格接近V2区间下限，建议继续持有\"\n}",
+  "validation": {
+   "model_action": "HOLD",
+   "effective_action": "HOLD",
+   "advisory_only": true,
+   "overridden": false,
+   "invalid": false,
+   "risk_flag": "normal",
+   "clean": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "4小时趋势向下，且价格接近V2区间下限，建议继续持有"
+   },
+   "note": "model advisory; risk engine authoritative"
+  },
+  "prompt_chars": 293,
+  "advisory_only": true
+ },
+ "entry_time": "2026-12-14T00:00:00+00:00",
+ "entry": 47575.1,
+ "stop": 49240.23,
+ "stop_pct": 3.5,
+ "qty": 0.069,
+ "notional_usdt": 3282.68,
+ "margin_10x": 328.27,
+ "risk_budget_8pct": 115.28,
+ "actual_risk_at_stop": 114.89,
+ "day_end_close": 46875.0,
+ "unrealized": 48.31,
+ "equity_after_open_mark": 1489.35,
+ "status": "OPEN"
+}

@@ -517,6 +517,12 @@
    }
   ],
   "nonempty": 60,
+  "current": {
+   "label": "000001",
+   "date": 1797397200000,
+   "close": 1.0679999589920044,
+   "state_n": 114
+  },
   "symbol": "6E=F",
   "kind": "fx_future_continuous",
   "source": "Yahoo Finance",
@@ -1041,6 +1047,12 @@
    }
   ],
   "nonempty": 53,
+  "current": {
+   "label": "000001",
+   "date": 1797397200000,
+   "close": 1.2747000455856323,
+   "state_n": 92
+  },
   "symbol": "6B=F",
   "kind": "fx_future_continuous",
   "source": "Yahoo Finance",
@@ -1565,6 +1577,12 @@
    }
   ],
   "nonempty": 54,
+  "current": {
+   "label": "000000",
+   "date": 1797397200000,
+   "close": 0.006180999800562859,
+   "state_n": 161
+  },
   "symbol": "6J=F",
   "kind": "fx_future_continuous",
   "source": "Yahoo Finance",
@@ -2089,6 +2107,12 @@
    }
   ],
   "nonempty": 52,
+  "current": {
+   "label": "000001",
+   "date": 1797397200000,
+   "close": 0.6381999850273132,
+   "state_n": 85
+  },
   "symbol": "6A=F",
   "kind": "fx_future_continuous",
   "source": "Yahoo Finance",
@@ -2613,6 +2637,12 @@
    }
   ],
   "nonempty": 20,
+  "current": {
+   "label": "000001",
+   "date": 1797397200000,
+   "close": 0.6916499733924866,
+   "state_n": 108
+  },
   "symbol": "6C=F",
   "kind": "fx_future_continuous",
   "source": "Yahoo Finance",
@@ -3137,6 +3167,12 @@
    }
   ],
   "nonempty": 62,
+  "current": {
+   "label": "000001",
+   "date": 1797397200000,
+   "close": 1.1577500104904175,
+   "state_n": 86
+  },
   "symbol": "6S=F",
   "kind": "fx_future_continuous",
   "source": "Yahoo Finance",
@@ -3661,6 +3697,12 @@
    }
   ],
   "nonempty": 45,
+  "current": {
+   "label": "000000",
+   "date": 1797397200000,
+   "close": 0.5336999893188477,
+   "state_n": 142
+  },
   "symbol": "6N=F",
   "kind": "fx_future_continuous",
   "source": "Yahoo Finance",

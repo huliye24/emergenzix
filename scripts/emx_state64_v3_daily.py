@@ -29,10 +29,11 @@ def build(daily: list[dict], start_ms: int, end_ms: int) -> dict:
     atr14 = atr(daily, 14)
     states = {f"{i:06b}": {"n": 0, "up3": 0, "up6": 0, "ret3": 0.0, "ret6": 0.0} for i in range(64)}
     valid = 0
-    for i in range(20, len(daily)):
+
+    def label_at(i: int) -> str:
         vol_high = i >= 20 and float(daily[i]["volume"]) > statistics.median(float(x["volume"]) for x in daily[i - 20:i])
         atr_high = i >= 20 and float(atr14[i]) > statistics.median(float(x) for x in atr14[i - 20:i])
-        st = encode_state([
+        return encode_state([
             1 if t200[i] == "up" else 0,
             1 if t50[i] == "up" else 0,
             1 if i and closes[i] > closes[i - 1] else 0,
@@ -40,6 +41,9 @@ def build(daily: list[dict], start_ms: int, end_ms: int) -> dict:
             1 if float(daily[i]["close"]) > (float(daily[i]["high"]) + float(daily[i]["low"])) / 2 else 0,
             1 if atr_high else 0,
         ])["label"]
+
+    for i in range(20, len(daily)):
+        st = label_at(i)
         if i + 6 >= len(daily):
             continue
         ent = float(daily[i + 1]["open"])
@@ -62,8 +66,14 @@ def build(daily: list[dict], start_ms: int, end_ms: int) -> dict:
                      "avg_ret_3": round(s["ret3"] / n, 6) if n else None,
                      "avg_ret_6": round(s["ret6"] / n, 6) if n else None})
     rows.sort(key=lambda x: (-x["n"], x["label"]))
+    current = None
+    if len(daily) > 120:
+        i = len(daily) - 1
+        st = label_at(i)
+        current = {"label": st, "date": int(daily[i]["t"]), "close": float(daily[i]["close"]),
+                   "state_n": states[st]["n"]}
     return {"bars": len(daily), "valid": valid, "states": rows,
-            "nonempty": sum(x["n"] > 0 for x in rows)}
+            "nonempty": sum(x["n"] > 0 for x in rows), "current": current}
 
 
 def main() -> int:
