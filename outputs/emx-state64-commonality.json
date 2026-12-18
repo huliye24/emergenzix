@@ -1,0 +1,121 @@
+{
+ "symbols": {
+  "btc": {
+   "bars_4h": 15258,
+   "bars_1d": 2543,
+   "valid_observations": 15232,
+   "nonempty_states": 64,
+   "states_n_ge_20": 64,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 44820.2,
+    "close_time": 1797552000000,
+    "historical_n": 302
+   }
+  },
+  "eth": {
+   "bars_4h": 15258,
+   "bars_1d": 2543,
+   "valid_observations": 15232,
+   "nonempty_states": 64,
+   "states_n_ge_20": 63,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 1437.0,
+    "close_time": 1797552000000,
+    "historical_n": 303
+   }
+  },
+  "wdc": {
+   "bars_4h": 1233,
+   "bars_1d": 206,
+   "valid_observations": 1207,
+   "nonempty_states": 27,
+   "states_n_ge_20": 16,
+   "current": {
+    "state": 23,
+    "label": "010111",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 1,
+     "momentum": 0,
+     "volume": 1,
+     "taker_buy": 1,
+     "volatility": 1
+    },
+    "price": 366.5,
+    "close_time": 1797552000000,
+    "historical_n": 4
+   }
+  },
+  "stxx": {
+   "bars_4h": 1138,
+   "bars_1d": 190,
+   "valid_observations": 1112,
+   "nonempty_states": 32,
+   "states_n_ge_20": 17,
+   "current": {
+    "state": 23,
+    "label": "010111",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 1,
+     "momentum": 0,
+     "volume": 1,
+     "taker_buy": 1,
+     "volatility": 1
+    },
+    "price": 609.84,
+    "close_time": 1797552000000,
+    "historical_n": 12
+   }
+  }
+ },
+ "btc_eth_p_up_6_correlation": 0.3468,
+ "btc_eth_same_direction": 46,
+ "btc_eth_mae_p_up_6": 0.0401,
+ "state_010111": {
+  "btc": {
+   "n": 45,
+   "p_up_3": 0.5333,
+   "p_up_6": 0.4444,
+   "avg_ret_6": -0.003714
+  },
+  "eth": {
+   "n": 44,
+   "p_up_3": 0.4318,
+   "p_up_6": 0.5682,
+   "avg_ret_6": 0.008806
+  },
+  "wdc": {
+   "n": 4,
+   "p_up_3": 0.75,
+   "p_up_6": 0.75,
+   "avg_ret_6": -0.00488
+  },
+  "stxx": {
+   "n": 12,
+   "p_up_3": 0.4167,
+   "p_up_6": 0.3333,
+   "avg_ret_6": -0.02029
+  }
+ }
+}
