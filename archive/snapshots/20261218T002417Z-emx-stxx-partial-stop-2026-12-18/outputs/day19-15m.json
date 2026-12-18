@@ -1,0 +1,76 @@
+{
+ "period": {
+  "start": "2026-12-05T12:00:00+00:00",
+  "end": "2026-12-06T12:00:00+00:00"
+ },
+ "symbol": "BTCUSDT",
+ "4h_trend": "down",
+ "signals": [
+  "2026-12-05T12:00:00+00:00",
+  "2026-12-05T12:15:00+00:00",
+  "2026-12-05T22:45:00+00:00"
+ ],
+ "model_logs": [
+  {
+   "time": "2026-12-05T12:00:00+00:00",
+   "model": {
+    "action": "ENTER_SHORT",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "当前价格为42719.9美元，4小时主趋势向下，并且15分钟信号显示Donchian20突破、EMA200呈熊市形态以及连续三次15分钟下跌。这些指标表明市场处于明显的卖压中，适合进行空头操作。"
+   }
+  },
+  {
+   "time": "2026-12-05T22:45:00+00:00",
+   "model": {
+    "action": "ENTER_SHORT",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "当前价格处于下降趋势中，并且出现了Donchian20突破、EMA200看跌以及连续三根15分钟K线下跌的信号，表明市场情绪偏向于卖压。"
+   }
+  }
+ ],
+ "trades": [
+  {
+   "type": "entry",
+   "px": 42690.096,
+   "qty": 0.02,
+   "stop": 44104.19,
+   "model": "ENTER_SHORT",
+   "time": "2026-12-05T12:15:00+00:00"
+  },
+  {
+   "type": "stop",
+   "px": 43356.44613964285,
+   "qty": 0.02,
+   "adds": 0,
+   "reason": "hard/trailing stop",
+   "time": "2026-12-05T14:15:00+00:00"
+  },
+  {
+   "type": "entry",
+   "px": 42848.9847,
+   "qty": 0.042,
+   "stop": 43552.66,
+   "model": "ENTER_SHORT",
+   "time": "2026-12-05T23:00:00+00:00"
+  },
+  {
+   "type": "stop",
+   "px": 43518.538096071425,
+   "qty": 0.042,
+   "adds": 0,
+   "reason": "hard/trailing stop",
+   "time": "2026-12-06T01:15:00+00:00"
+  }
+ ],
+ "final": {
+  "qty_btc": 0,
+  "avg": 0,
+  "stop": 0,
+  "realized": -41.45,
+  "unrealized": 0.0,
+  "equity": 1403.73,
+  "last_close": 44956.6
+ }
+}
