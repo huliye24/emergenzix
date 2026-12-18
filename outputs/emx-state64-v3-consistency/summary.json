@@ -1,0 +1,1805 @@
+{
+ "assets": {
+  "BTCUSDT": {
+   "market": "crypto",
+   "valid": 2151,
+   "bars": 2177
+  },
+  "ETHUSDT": {
+   "market": "crypto",
+   "valid": 2151,
+   "bars": 2177
+  },
+  "SOLUSDT": {
+   "market": "crypto",
+   "valid": 2151,
+   "bars": 2177
+  },
+  "BNBUSDT": {
+   "market": "crypto",
+   "valid": 2151,
+   "bars": 2177
+  },
+  "WDCUSDT": {
+   "market": "crypto_short_history",
+   "valid": 180,
+   "bars": 206
+  },
+  "STXXUSDT": {
+   "market": "crypto_short_history",
+   "valid": 164,
+   "bars": 190
+  },
+  "WDC": {
+   "market": "us_equity",
+   "valid": 1227,
+   "bars": 1253
+  },
+  "STX": {
+   "market": "us_equity",
+   "valid": 1227,
+   "bars": 1253
+  },
+  "GC=F": {
+   "market": "commodity",
+   "valid": 1231,
+   "bars": 1257
+  },
+  "^FTSE": {
+   "market": "uk_equity",
+   "valid": 5025,
+   "bars": 5051
+  },
+  "^FTMC": {
+   "market": "uk_equity",
+   "valid": 5026,
+   "bars": 5052
+  },
+  "^FTAS": {
+   "market": "uk_equity",
+   "valid": 5026,
+   "bars": 5052
+  },
+  "HSBA.L": {
+   "market": "uk_equity",
+   "valid": 5026,
+   "bars": 5052
+  },
+  "BP.L": {
+   "market": "uk_equity",
+   "valid": 5026,
+   "bars": 5052
+  },
+  "AZN.L": {
+   "market": "uk_equity",
+   "valid": 5027,
+   "bars": 5053
+  },
+  "SHEL.L": {
+   "market": "uk_equity",
+   "valid": 5027,
+   "bars": 5053
+  },
+  "ULVR.L": {
+   "market": "uk_equity",
+   "valid": 5027,
+   "bars": 5053
+  },
+  "LLOY.L": {
+   "market": "uk_equity",
+   "valid": 5027,
+   "bars": 5053
+  },
+  "6E=F": {
+   "market": "fx_future",
+   "valid": 1230,
+   "bars": 1256
+  },
+  "6B=F": {
+   "market": "fx_future",
+   "valid": 1230,
+   "bars": 1256
+  },
+  "6J=F": {
+   "market": "fx_future",
+   "valid": 1231,
+   "bars": 1257
+  },
+  "6A=F": {
+   "market": "fx_future",
+   "valid": 1231,
+   "bars": 1257
+  },
+  "6C=F": {
+   "market": "fx_future",
+   "valid": 1230,
+   "bars": 1256
+  },
+  "6S=F": {
+   "market": "fx_future",
+   "valid": 1231,
+   "bars": 1257
+  },
+  "6N=F": {
+   "market": "fx_future",
+   "valid": 1231,
+   "bars": 1257
+  }
+ },
+ "asset_market_totals": {
+  "crypto": 8604,
+  "crypto_short_history": 344,
+  "us_equity": 2454,
+  "commodity": 1231,
+  "uk_equity": 45237,
+  "fx_future": 8614
+ },
+ "states": [
+  {
+   "label": "001010",
+   "total_n": 4273,
+   "assets_present": 25,
+   "eligible_assets_n20": 24,
+   "p_up_6_mean": 0.5034,
+   "p_up_6_median": 0.5018,
+   "up_asset_ratio": 0.542,
+   "direction_consensus": 0.542,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000000",
+   "total_n": 4163,
+   "assets_present": 25,
+   "eligible_assets_n20": 21,
+   "p_up_6_mean": 0.5146,
+   "p_up_6_median": 0.5077,
+   "up_asset_ratio": 0.571,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000101",
+   "total_n": 3707,
+   "assets_present": 25,
+   "eligible_assets_n20": 23,
+   "p_up_6_mean": 0.5028,
+   "p_up_6_median": 0.5034,
+   "up_asset_ratio": 0.522,
+   "direction_consensus": 0.522,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001111",
+   "total_n": 3365,
+   "assets_present": 25,
+   "eligible_assets_n20": 21,
+   "p_up_6_mean": 0.5151,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.524,
+   "direction_consensus": 0.524,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000100",
+   "total_n": 3262,
+   "assets_present": 25,
+   "eligible_assets_n20": 21,
+   "p_up_6_mean": 0.5196,
+   "p_up_6_median": 0.5168,
+   "up_asset_ratio": 0.667,
+   "direction_consensus": 0.667,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001110",
+   "total_n": 2957,
+   "assets_present": 25,
+   "eligible_assets_n20": 22,
+   "p_up_6_mean": 0.4845,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001011",
+   "total_n": 2905,
+   "assets_present": 25,
+   "eligible_assets_n20": 23,
+   "p_up_6_mean": 0.5205,
+   "p_up_6_median": 0.5052,
+   "up_asset_ratio": 0.522,
+   "direction_consensus": 0.522,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000001",
+   "total_n": 2717,
+   "assets_present": 25,
+   "eligible_assets_n20": 21,
+   "p_up_6_mean": 0.5052,
+   "p_up_6_median": 0.4825,
+   "up_asset_ratio": 0.429,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "100101",
+   "total_n": 1685,
+   "assets_present": 21,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5352,
+   "p_up_6_median": 0.5384,
+   "up_asset_ratio": 0.688,
+   "direction_consensus": 0.688,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "111111",
+   "total_n": 1636,
+   "assets_present": 19,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5434,
+   "p_up_6_median": 0.5396,
+   "up_asset_ratio": 0.75,
+   "direction_consensus": 0.75,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6A=F,6S=F"
+  },
+  {
+   "label": "111010",
+   "total_n": 1612,
+   "assets_present": 20,
+   "eligible_assets_n20": 15,
+   "p_up_6_mean": 0.5316,
+   "p_up_6_median": 0.519,
+   "up_asset_ratio": 0.733,
+   "direction_consensus": 0.733,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F"
+  },
+  {
+   "label": "101010",
+   "total_n": 1557,
+   "assets_present": 22,
+   "eligible_assets_n20": 17,
+   "p_up_6_mean": 0.5048,
+   "p_up_6_median": 0.5362,
+   "up_asset_ratio": 0.588,
+   "direction_consensus": 0.588,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "100000",
+   "total_n": 1498,
+   "assets_present": 22,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5221,
+   "p_up_6_median": 0.5028,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "101011",
+   "total_n": 1453,
+   "assets_present": 21,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.4691,
+   "p_up_6_median": 0.4894,
+   "up_asset_ratio": 0.438,
+   "direction_consensus": 0.562,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F"
+  },
+  {
+   "label": "110101",
+   "total_n": 1411,
+   "assets_present": 21,
+   "eligible_assets_n20": 15,
+   "p_up_6_mean": 0.5507,
+   "p_up_6_median": 0.5529,
+   "up_asset_ratio": 0.867,
+   "direction_consensus": 0.867,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F"
+  },
+  {
+   "label": "111011",
+   "total_n": 1388,
+   "assets_present": 21,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5496,
+   "p_up_6_median": 0.5587,
+   "up_asset_ratio": 0.625,
+   "direction_consensus": 0.625,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "110000",
+   "total_n": 1352,
+   "assets_present": 20,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5096,
+   "p_up_6_median": 0.5079,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F"
+  },
+  {
+   "label": "101111",
+   "total_n": 1349,
+   "assets_present": 20,
+   "eligible_assets_n20": 14,
+   "p_up_6_mean": 0.527,
+   "p_up_6_median": 0.5128,
+   "up_asset_ratio": 0.571,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F"
+  },
+  {
+   "label": "100001",
+   "total_n": 1201,
+   "assets_present": 22,
+   "eligible_assets_n20": 13,
+   "p_up_6_mean": 0.488,
+   "p_up_6_median": 0.4839,
+   "up_asset_ratio": 0.462,
+   "direction_consensus": 0.538,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "100100",
+   "total_n": 1161,
+   "assets_present": 22,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.521,
+   "p_up_6_median": 0.5394,
+   "up_asset_ratio": 0.562,
+   "direction_consensus": 0.562,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "111110",
+   "total_n": 1154,
+   "assets_present": 21,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.4902,
+   "p_up_6_median": 0.4929,
+   "up_asset_ratio": 0.438,
+   "direction_consensus": 0.562,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "110001",
+   "total_n": 1095,
+   "assets_present": 21,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5248,
+   "p_up_6_median": 0.5401,
+   "up_asset_ratio": 0.688,
+   "direction_consensus": 0.688,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F"
+  },
+  {
+   "label": "001000",
+   "total_n": 1065,
+   "assets_present": 25,
+   "eligible_assets_n20": 19,
+   "p_up_6_mean": 0.5023,
+   "p_up_6_median": 0.4898,
+   "up_asset_ratio": 0.474,
+   "direction_consensus": 0.526,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000010",
+   "total_n": 1049,
+   "assets_present": 25,
+   "eligible_assets_n20": 20,
+   "p_up_6_mean": 0.5518,
+   "p_up_6_median": 0.5694,
+   "up_asset_ratio": 0.75,
+   "direction_consensus": 0.75,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "101110",
+   "total_n": 1029,
+   "assets_present": 22,
+   "eligible_assets_n20": 14,
+   "p_up_6_mean": 0.5013,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "110100",
+   "total_n": 1009,
+   "assets_present": 22,
+   "eligible_assets_n20": 15,
+   "p_up_6_mean": 0.4885,
+   "p_up_6_median": 0.4706,
+   "up_asset_ratio": 0.4,
+   "direction_consensus": 0.6,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "001101",
+   "total_n": 871,
+   "assets_present": 25,
+   "eligible_assets_n20": 14,
+   "p_up_6_mean": 0.5121,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001100",
+   "total_n": 780,
+   "assets_present": 24,
+   "eligible_assets_n20": 14,
+   "p_up_6_mean": 0.5242,
+   "p_up_6_median": 0.5238,
+   "up_asset_ratio": 0.571,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000111",
+   "total_n": 775,
+   "assets_present": 25,
+   "eligible_assets_n20": 15,
+   "p_up_6_mean": 0.5306,
+   "p_up_6_median": 0.5309,
+   "up_asset_ratio": 0.6,
+   "direction_consensus": 0.6,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000110",
+   "total_n": 718,
+   "assets_present": 25,
+   "eligible_assets_n20": 13,
+   "p_up_6_mean": 0.5035,
+   "p_up_6_median": 0.5081,
+   "up_asset_ratio": 0.615,
+   "direction_consensus": 0.615,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "011111",
+   "total_n": 708,
+   "assets_present": 23,
+   "eligible_assets_n20": 13,
+   "p_up_6_mean": 0.5291,
+   "p_up_6_median": 0.5294,
+   "up_asset_ratio": 0.615,
+   "direction_consensus": 0.615,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "011010",
+   "total_n": 680,
+   "assets_present": 24,
+   "eligible_assets_n20": 13,
+   "p_up_6_mean": 0.4699,
+   "p_up_6_median": 0.4878,
+   "up_asset_ratio": 0.385,
+   "direction_consensus": 0.615,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000011",
+   "total_n": 662,
+   "assets_present": 25,
+   "eligible_assets_n20": 11,
+   "p_up_6_mean": 0.5042,
+   "p_up_6_median": 0.4524,
+   "up_asset_ratio": 0.455,
+   "direction_consensus": 0.545,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001001",
+   "total_n": 644,
+   "assets_present": 25,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.6088,
+   "p_up_6_median": 0.587,
+   "up_asset_ratio": 0.889,
+   "direction_consensus": 0.889,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "010000",
+   "total_n": 590,
+   "assets_present": 23,
+   "eligible_assets_n20": 11,
+   "p_up_6_mean": 0.4894,
+   "p_up_6_median": 0.4706,
+   "up_asset_ratio": 0.455,
+   "direction_consensus": 0.545,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "010001",
+   "total_n": 477,
+   "assets_present": 23,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.5675,
+   "p_up_6_median": 0.5676,
+   "up_asset_ratio": 0.667,
+   "direction_consensus": 0.667,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "011110",
+   "total_n": 474,
+   "assets_present": 23,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.4874,
+   "p_up_6_median": 0.5058,
+   "up_asset_ratio": 0.556,
+   "direction_consensus": 0.556,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "010101",
+   "total_n": 465,
+   "assets_present": 23,
+   "eligible_assets_n20": 10,
+   "p_up_6_mean": 0.5104,
+   "p_up_6_median": 0.4847,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "011011",
+   "total_n": 449,
+   "assets_present": 24,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.5765,
+   "p_up_6_median": 0.5521,
+   "up_asset_ratio": 0.889,
+   "direction_consensus": 0.889,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "110010",
+   "total_n": 436,
+   "assets_present": 20,
+   "eligible_assets_n20": 10,
+   "p_up_6_mean": 0.5378,
+   "p_up_6_median": 0.5597,
+   "up_asset_ratio": 0.6,
+   "direction_consensus": 0.6,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F"
+  },
+  {
+   "label": "111000",
+   "total_n": 416,
+   "assets_present": 19,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.4621,
+   "p_up_6_median": 0.4571,
+   "up_asset_ratio": 0.222,
+   "direction_consensus": 0.778,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6S=F"
+  },
+  {
+   "label": "111101",
+   "total_n": 416,
+   "assets_present": 18,
+   "eligible_assets_n20": 8,
+   "p_up_6_mean": 0.4856,
+   "p_up_6_median": 0.4857,
+   "up_asset_ratio": 0.375,
+   "direction_consensus": 0.625,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6A=F,6S=F"
+  },
+  {
+   "label": "101000",
+   "total_n": 403,
+   "assets_present": 22,
+   "eligible_assets_n20": 8,
+   "p_up_6_mean": 0.5147,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "100111",
+   "total_n": 400,
+   "assets_present": 21,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.515,
+   "p_up_6_median": 0.5625,
+   "up_asset_ratio": 0.556,
+   "direction_consensus": 0.556,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "110111",
+   "total_n": 387,
+   "assets_present": 17,
+   "eligible_assets_n20": 7,
+   "p_up_6_mean": 0.5526,
+   "p_up_6_median": 0.55,
+   "up_asset_ratio": 0.714,
+   "direction_consensus": 0.714,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6S=F"
+  },
+  {
+   "label": "010100",
+   "total_n": 378,
+   "assets_present": 23,
+   "eligible_assets_n20": 8,
+   "p_up_6_mean": 0.5058,
+   "p_up_6_median": 0.5429,
+   "up_asset_ratio": 0.625,
+   "direction_consensus": 0.625,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "101001",
+   "total_n": 377,
+   "assets_present": 19,
+   "eligible_assets_n20": 8,
+   "p_up_6_mean": 0.5023,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6S=F"
+  },
+  {
+   "label": "100010",
+   "total_n": 367,
+   "assets_present": 22,
+   "eligible_assets_n20": 6,
+   "p_up_6_mean": 0.538,
+   "p_up_6_median": 0.5232,
+   "up_asset_ratio": 0.667,
+   "direction_consensus": 0.667,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "111001",
+   "total_n": 350,
+   "assets_present": 18,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.5042,
+   "p_up_6_median": 0.4848,
+   "up_asset_ratio": 0.444,
+   "direction_consensus": 0.556,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6S=F"
+  },
+  {
+   "label": "101101",
+   "total_n": 337,
+   "assets_present": 21,
+   "eligible_assets_n20": 8,
+   "p_up_6_mean": 0.5054,
+   "p_up_6_median": 0.5177,
+   "up_asset_ratio": 0.625,
+   "direction_consensus": 0.625,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F"
+  },
+  {
+   "label": "110011",
+   "total_n": 328,
+   "assets_present": 20,
+   "eligible_assets_n20": 7,
+   "p_up_6_mean": 0.5802,
+   "p_up_6_median": 0.5413,
+   "up_asset_ratio": 0.714,
+   "direction_consensus": 0.714,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6A=F,6S=F"
+  },
+  {
+   "label": "100011",
+   "total_n": 314,
+   "assets_present": 20,
+   "eligible_assets_n20": 5,
+   "p_up_6_mean": 0.5074,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.6,
+   "direction_consensus": 0.6,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F,6N=F"
+  },
+  {
+   "label": "101100",
+   "total_n": 281,
+   "assets_present": 22,
+   "eligible_assets_n20": 6,
+   "p_up_6_mean": 0.5349,
+   "p_up_6_median": 0.54,
+   "up_asset_ratio": 0.833,
+   "direction_consensus": 0.833,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "110110",
+   "total_n": 280,
+   "assets_present": 21,
+   "eligible_assets_n20": 7,
+   "p_up_6_mean": 0.4962,
+   "p_up_6_median": 0.5217,
+   "up_asset_ratio": 0.571,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "111100",
+   "total_n": 275,
+   "assets_present": 19,
+   "eligible_assets_n20": 7,
+   "p_up_6_mean": 0.4887,
+   "p_up_6_median": 0.4762,
+   "up_asset_ratio": 0.429,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6S=F"
+  },
+  {
+   "label": "100110",
+   "total_n": 255,
+   "assets_present": 20,
+   "eligible_assets_n20": 6,
+   "p_up_6_mean": 0.642,
+   "p_up_6_median": 0.6183,
+   "up_asset_ratio": 1.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F"
+  },
+  {
+   "label": "010010",
+   "total_n": 193,
+   "assets_present": 22,
+   "eligible_assets_n20": 4,
+   "p_up_6_mean": 0.5702,
+   "p_up_6_median": 0.5626,
+   "up_asset_ratio": 1.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "011000",
+   "total_n": 176,
+   "assets_present": 21,
+   "eligible_assets_n20": 1,
+   "p_up_6_mean": 0.5417,
+   "p_up_6_median": 0.5417,
+   "up_asset_ratio": 1.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F,6N=F"
+  },
+  {
+   "label": "010011",
+   "total_n": 151,
+   "assets_present": 22,
+   "eligible_assets_n20": 1,
+   "p_up_6_mean": 0.4545,
+   "p_up_6_median": 0.4545,
+   "up_asset_ratio": 0.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "010111",
+   "total_n": 142,
+   "assets_present": 21,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F"
+  },
+  {
+   "label": "011101",
+   "total_n": 140,
+   "assets_present": 21,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F,6N=F"
+  },
+  {
+   "label": "011100",
+   "total_n": 123,
+   "assets_present": 18,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6B=F,6J=F,6A=F"
+  },
+  {
+   "label": "011001",
+   "total_n": 118,
+   "assets_present": 23,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6N=F"
+  },
+  {
+   "label": "010110",
+   "total_n": 95,
+   "assets_present": 18,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "ETHUSDT,BNBUSDT,WDC,STX,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F,6N=F"
+  }
+ ],
+ "market_counts_by_state": {
+  "000000": {
+   "crypto": 604,
+   "crypto_short_history": 39,
+   "us_equity": 86,
+   "commodity": 39,
+   "uk_equity": 2503,
+   "fx_future": 892
+  },
+  "000001": {
+   "crypto": 228,
+   "crypto_short_history": 15,
+   "us_equity": 59,
+   "commodity": 21,
+   "uk_equity": 1682,
+   "fx_future": 712
+  },
+  "000010": {
+   "crypto": 110,
+   "crypto_short_history": 10,
+   "us_equity": 45,
+   "commodity": 10,
+   "uk_equity": 696,
+   "fx_future": 178
+  },
+  "000011": {
+   "crypto": 36,
+   "crypto_short_history": 5,
+   "us_equity": 19,
+   "commodity": 8,
+   "uk_equity": 475,
+   "fx_future": 119
+  },
+  "000100": {
+   "crypto": 354,
+   "crypto_short_history": 31,
+   "us_equity": 90,
+   "commodity": 47,
+   "uk_equity": 1989,
+   "fx_future": 751
+  },
+  "000101": {
+   "crypto": 385,
+   "crypto_short_history": 39,
+   "us_equity": 93,
+   "commodity": 41,
+   "uk_equity": 2291,
+   "fx_future": 858
+  },
+  "000110": {
+   "crypto": 86,
+   "crypto_short_history": 5,
+   "us_equity": 30,
+   "commodity": 4,
+   "uk_equity": 464,
+   "fx_future": 129
+  },
+  "000111": {
+   "crypto": 90,
+   "crypto_short_history": 12,
+   "us_equity": 29,
+   "commodity": 6,
+   "uk_equity": 510,
+   "fx_future": 128
+  },
+  "001000": {
+   "crypto": 119,
+   "crypto_short_history": 7,
+   "us_equity": 20,
+   "commodity": 17,
+   "uk_equity": 707,
+   "fx_future": 195
+  },
+  "001001": {
+   "crypto": 52,
+   "crypto_short_history": 4,
+   "us_equity": 13,
+   "commodity": 9,
+   "uk_equity": 463,
+   "fx_future": 103
+  },
+  "001010": {
+   "crypto": 593,
+   "crypto_short_history": 54,
+   "us_equity": 112,
+   "commodity": 47,
+   "uk_equity": 2755,
+   "fx_future": 712
+  },
+  "001011": {
+   "crypto": 213,
+   "crypto_short_history": 27,
+   "us_equity": 72,
+   "commodity": 22,
+   "uk_equity": 1963,
+   "fx_future": 608
+  },
+  "001100": {
+   "crypto": 58,
+   "crypto_short_history": 4,
+   "us_equity": 23,
+   "commodity": 9,
+   "uk_equity": 496,
+   "fx_future": 190
+  },
+  "001101": {
+   "crypto": 55,
+   "crypto_short_history": 11,
+   "us_equity": 24,
+   "commodity": 9,
+   "uk_equity": 578,
+   "fx_future": 194
+  },
+  "001110": {
+   "crypto": 386,
+   "crypto_short_history": 34,
+   "us_equity": 71,
+   "commodity": 34,
+   "uk_equity": 1799,
+   "fx_future": 633
+  },
+  "001111": {
+   "crypto": 350,
+   "crypto_short_history": 28,
+   "us_equity": 77,
+   "commodity": 40,
+   "uk_equity": 2109,
+   "fx_future": 761
+  },
+  "010000": {
+   "crypto": 102,
+   "crypto_short_history": 2,
+   "us_equity": 25,
+   "commodity": 3,
+   "uk_equity": 407,
+   "fx_future": 51
+  },
+  "010001": {
+   "crypto": 113,
+   "crypto_short_history": 0,
+   "us_equity": 25,
+   "commodity": 9,
+   "uk_equity": 299,
+   "fx_future": 31
+  },
+  "010010": {
+   "crypto": 17,
+   "crypto_short_history": 2,
+   "us_equity": 7,
+   "commodity": 4,
+   "uk_equity": 153,
+   "fx_future": 10
+  },
+  "010011": {
+   "crypto": 21,
+   "crypto_short_history": 1,
+   "us_equity": 3,
+   "commodity": 2,
+   "uk_equity": 115,
+   "fx_future": 9
+  },
+  "010100": {
+   "crypto": 56,
+   "crypto_short_history": 1,
+   "us_equity": 10,
+   "commodity": 2,
+   "uk_equity": 290,
+   "fx_future": 19
+  },
+  "010101": {
+   "crypto": 154,
+   "crypto_short_history": 3,
+   "us_equity": 17,
+   "commodity": 8,
+   "uk_equity": 248,
+   "fx_future": 35
+  },
+  "010110": {
+   "crypto": 4,
+   "crypto_short_history": 0,
+   "us_equity": 6,
+   "commodity": 0,
+   "uk_equity": 79,
+   "fx_future": 6
+  },
+  "010111": {
+   "crypto": 33,
+   "crypto_short_history": 2,
+   "us_equity": 5,
+   "commodity": 2,
+   "uk_equity": 94,
+   "fx_future": 6
+  },
+  "011000": {
+   "crypto": 23,
+   "crypto_short_history": 0,
+   "us_equity": 5,
+   "commodity": 4,
+   "uk_equity": 136,
+   "fx_future": 8
+  },
+  "011001": {
+   "crypto": 17,
+   "crypto_short_history": 1,
+   "us_equity": 4,
+   "commodity": 1,
+   "uk_equity": 81,
+   "fx_future": 14
+  },
+  "011010": {
+   "crypto": 123,
+   "crypto_short_history": 1,
+   "us_equity": 24,
+   "commodity": 5,
+   "uk_equity": 484,
+   "fx_future": 43
+  },
+  "011011": {
+   "crypto": 91,
+   "crypto_short_history": 4,
+   "us_equity": 21,
+   "commodity": 7,
+   "uk_equity": 290,
+   "fx_future": 36
+  },
+  "011100": {
+   "crypto": 17,
+   "crypto_short_history": 0,
+   "us_equity": 5,
+   "commodity": 1,
+   "uk_equity": 96,
+   "fx_future": 4
+  },
+  "011101": {
+   "crypto": 33,
+   "crypto_short_history": 0,
+   "us_equity": 5,
+   "commodity": 3,
+   "uk_equity": 88,
+   "fx_future": 11
+  },
+  "011110": {
+   "crypto": 64,
+   "crypto_short_history": 1,
+   "us_equity": 19,
+   "commodity": 3,
+   "uk_equity": 358,
+   "fx_future": 29
+  },
+  "011111": {
+   "crypto": 213,
+   "crypto_short_history": 1,
+   "us_equity": 25,
+   "commodity": 14,
+   "uk_equity": 410,
+   "fx_future": 45
+  },
+  "100000": {
+   "crypto": 202,
+   "crypto_short_history": 0,
+   "us_equity": 47,
+   "commodity": 48,
+   "uk_equity": 1074,
+   "fx_future": 127
+  },
+  "100001": {
+   "crypto": 81,
+   "crypto_short_history": 0,
+   "us_equity": 15,
+   "commodity": 24,
+   "uk_equity": 1006,
+   "fx_future": 75
+  },
+  "100010": {
+   "crypto": 58,
+   "crypto_short_history": 0,
+   "us_equity": 10,
+   "commodity": 16,
+   "uk_equity": 261,
+   "fx_future": 22
+  },
+  "100011": {
+   "crypto": 22,
+   "crypto_short_history": 0,
+   "us_equity": 1,
+   "commodity": 10,
+   "uk_equity": 272,
+   "fx_future": 9
+  },
+  "100100": {
+   "crypto": 145,
+   "crypto_short_history": 0,
+   "us_equity": 21,
+   "commodity": 38,
+   "uk_equity": 834,
+   "fx_future": 123
+  },
+  "100101": {
+   "crypto": 140,
+   "crypto_short_history": 0,
+   "us_equity": 43,
+   "commodity": 20,
+   "uk_equity": 1414,
+   "fx_future": 68
+  },
+  "100110": {
+   "crypto": 33,
+   "crypto_short_history": 0,
+   "us_equity": 7,
+   "commodity": 8,
+   "uk_equity": 192,
+   "fx_future": 15
+  },
+  "100111": {
+   "crypto": 49,
+   "crypto_short_history": 0,
+   "us_equity": 18,
+   "commodity": 6,
+   "uk_equity": 314,
+   "fx_future": 13
+  },
+  "101000": {
+   "crypto": 50,
+   "crypto_short_history": 0,
+   "us_equity": 16,
+   "commodity": 13,
+   "uk_equity": 291,
+   "fx_future": 33
+  },
+  "101001": {
+   "crypto": 25,
+   "crypto_short_history": 0,
+   "us_equity": 6,
+   "commodity": 3,
+   "uk_equity": 327,
+   "fx_future": 16
+  },
+  "101010": {
+   "crypto": 236,
+   "crypto_short_history": 0,
+   "us_equity": 42,
+   "commodity": 54,
+   "uk_equity": 1108,
+   "fx_future": 117
+  },
+  "101011": {
+   "crypto": 115,
+   "crypto_short_history": 0,
+   "us_equity": 28,
+   "commodity": 31,
+   "uk_equity": 1219,
+   "fx_future": 60
+  },
+  "101100": {
+   "crypto": 14,
+   "crypto_short_history": 0,
+   "us_equity": 21,
+   "commodity": 7,
+   "uk_equity": 216,
+   "fx_future": 23
+  },
+  "101101": {
+   "crypto": 14,
+   "crypto_short_history": 0,
+   "us_equity": 15,
+   "commodity": 5,
+   "uk_equity": 290,
+   "fx_future": 13
+  },
+  "101110": {
+   "crypto": 102,
+   "crypto_short_history": 0,
+   "us_equity": 33,
+   "commodity": 39,
+   "uk_equity": 747,
+   "fx_future": 108
+  },
+  "101111": {
+   "crypto": 140,
+   "crypto_short_history": 0,
+   "us_equity": 30,
+   "commodity": 16,
+   "uk_equity": 1101,
+   "fx_future": 62
+  },
+  "110000": {
+   "crypto": 248,
+   "crypto_short_history": 0,
+   "us_equity": 101,
+   "commodity": 34,
+   "uk_equity": 942,
+   "fx_future": 27
+  },
+  "110001": {
+   "crypto": 233,
+   "crypto_short_history": 0,
+   "us_equity": 74,
+   "commodity": 31,
+   "uk_equity": 743,
+   "fx_future": 14
+  },
+  "110010": {
+   "crypto": 61,
+   "crypto_short_history": 0,
+   "us_equity": 31,
+   "commodity": 8,
+   "uk_equity": 328,
+   "fx_future": 8
+  },
+  "110011": {
+   "crypto": 65,
+   "crypto_short_history": 0,
+   "us_equity": 34,
+   "commodity": 7,
+   "uk_equity": 215,
+   "fx_future": 7
+  },
+  "110100": {
+   "crypto": 156,
+   "crypto_short_history": 0,
+   "us_equity": 47,
+   "commodity": 36,
+   "uk_equity": 756,
+   "fx_future": 14
+  },
+  "110101": {
+   "crypto": 269,
+   "crypto_short_history": 0,
+   "us_equity": 118,
+   "commodity": 59,
+   "uk_equity": 946,
+   "fx_future": 19
+  },
+  "110110": {
+   "crypto": 25,
+   "crypto_short_history": 0,
+   "us_equity": 10,
+   "commodity": 8,
+   "uk_equity": 229,
+   "fx_future": 8
+  },
+  "110111": {
+   "crypto": 73,
+   "crypto_short_history": 0,
+   "us_equity": 41,
+   "commodity": 10,
+   "uk_equity": 262,
+   "fx_future": 1
+  },
+  "111000": {
+   "crypto": 73,
+   "crypto_short_history": 0,
+   "us_equity": 30,
+   "commodity": 10,
+   "uk_equity": 294,
+   "fx_future": 9
+  },
+  "111001": {
+   "crypto": 63,
+   "crypto_short_history": 0,
+   "us_equity": 40,
+   "commodity": 10,
+   "uk_equity": 233,
+   "fx_future": 4
+  },
+  "111010": {
+   "crypto": 260,
+   "crypto_short_history": 0,
+   "us_equity": 114,
+   "commodity": 52,
+   "uk_equity": 1162,
+   "fx_future": 24
+  },
+  "111011": {
+   "crypto": 262,
+   "crypto_short_history": 0,
+   "us_equity": 99,
+   "commodity": 55,
+   "uk_equity": 949,
+   "fx_future": 23
+  },
+  "111100": {
+   "crypto": 24,
+   "crypto_short_history": 0,
+   "us_equity": 20,
+   "commodity": 13,
+   "uk_equity": 214,
+   "fx_future": 4
+  },
+  "111101": {
+   "crypto": 67,
+   "crypto_short_history": 0,
+   "us_equity": 67,
+   "commodity": 19,
+   "uk_equity": 256,
+   "fx_future": 7
+  },
+  "111110": {
+   "crypto": 156,
+   "crypto_short_history": 0,
+   "us_equity": 66,
+   "commodity": 45,
+   "uk_equity": 861,
+   "fx_future": 26
+  },
+  "111111": {
+   "crypto": 343,
+   "crypto_short_history": 0,
+   "us_equity": 140,
+   "commodity": 65,
+   "uk_equity": 1073,
+   "fx_future": 15
+  }
+ },
+ "top_10_common": [
+  {
+   "label": "001010",
+   "total_n": 4273,
+   "assets_present": 25,
+   "eligible_assets_n20": 24,
+   "p_up_6_mean": 0.5034,
+   "p_up_6_median": 0.5018,
+   "up_asset_ratio": 0.542,
+   "direction_consensus": 0.542,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000000",
+   "total_n": 4163,
+   "assets_present": 25,
+   "eligible_assets_n20": 21,
+   "p_up_6_mean": 0.5146,
+   "p_up_6_median": 0.5077,
+   "up_asset_ratio": 0.571,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000101",
+   "total_n": 3707,
+   "assets_present": 25,
+   "eligible_assets_n20": 23,
+   "p_up_6_mean": 0.5028,
+   "p_up_6_median": 0.5034,
+   "up_asset_ratio": 0.522,
+   "direction_consensus": 0.522,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001111",
+   "total_n": 3365,
+   "assets_present": 25,
+   "eligible_assets_n20": 21,
+   "p_up_6_mean": 0.5151,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.524,
+   "direction_consensus": 0.524,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000100",
+   "total_n": 3262,
+   "assets_present": 25,
+   "eligible_assets_n20": 21,
+   "p_up_6_mean": 0.5196,
+   "p_up_6_median": 0.5168,
+   "up_asset_ratio": 0.667,
+   "direction_consensus": 0.667,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001110",
+   "total_n": 2957,
+   "assets_present": 25,
+   "eligible_assets_n20": 22,
+   "p_up_6_mean": 0.4845,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001011",
+   "total_n": 2905,
+   "assets_present": 25,
+   "eligible_assets_n20": 23,
+   "p_up_6_mean": 0.5205,
+   "p_up_6_median": 0.5052,
+   "up_asset_ratio": 0.522,
+   "direction_consensus": 0.522,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "000001",
+   "total_n": 2717,
+   "assets_present": 25,
+   "eligible_assets_n20": 21,
+   "p_up_6_mean": 0.5052,
+   "p_up_6_median": 0.4825,
+   "up_asset_ratio": 0.429,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "100101",
+   "total_n": 1685,
+   "assets_present": 21,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5352,
+   "p_up_6_median": 0.5384,
+   "up_asset_ratio": 0.688,
+   "direction_consensus": 0.688,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "111111",
+   "total_n": 1636,
+   "assets_present": 19,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5434,
+   "p_up_6_median": 0.5396,
+   "up_asset_ratio": 0.75,
+   "direction_consensus": 0.75,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6A=F,6S=F"
+  }
+ ],
+ "top_10_rare": [
+  {
+   "label": "010110",
+   "total_n": 95,
+   "assets_present": 18,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "ETHUSDT,BNBUSDT,WDC,STX,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "011001",
+   "total_n": 118,
+   "assets_present": 23,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6N=F"
+  },
+  {
+   "label": "011100",
+   "total_n": 123,
+   "assets_present": 18,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6B=F,6J=F,6A=F"
+  },
+  {
+   "label": "011101",
+   "total_n": 140,
+   "assets_present": 21,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F,6N=F"
+  },
+  {
+   "label": "010111",
+   "total_n": 142,
+   "assets_present": 21,
+   "eligible_assets_n20": 0,
+   "p_up_6_mean": null,
+   "p_up_6_median": null,
+   "up_asset_ratio": null,
+   "direction_consensus": null,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F"
+  },
+  {
+   "label": "010011",
+   "total_n": 151,
+   "assets_present": 22,
+   "eligible_assets_n20": 1,
+   "p_up_6_mean": 0.4545,
+   "p_up_6_median": 0.4545,
+   "up_asset_ratio": 0.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "011000",
+   "total_n": 176,
+   "assets_present": 21,
+   "eligible_assets_n20": 1,
+   "p_up_6_mean": 0.5417,
+   "p_up_6_median": 0.5417,
+   "up_asset_ratio": 1.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F,6N=F"
+  },
+  {
+   "label": "010010",
+   "total_n": 193,
+   "assets_present": 22,
+   "eligible_assets_n20": 4,
+   "p_up_6_mean": 0.5702,
+   "p_up_6_median": 0.5626,
+   "up_asset_ratio": 1.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "100110",
+   "total_n": 255,
+   "assets_present": 20,
+   "eligible_assets_n20": 6,
+   "p_up_6_mean": 0.642,
+   "p_up_6_median": 0.6183,
+   "up_asset_ratio": 1.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F"
+  },
+  {
+   "label": "111100",
+   "total_n": 275,
+   "assets_present": 19,
+   "eligible_assets_n20": 7,
+   "p_up_6_mean": 0.4887,
+   "p_up_6_median": 0.4762,
+   "up_asset_ratio": 0.429,
+   "direction_consensus": 0.571,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6S=F"
+  }
+ ],
+ "most_consistent": [
+  {
+   "label": "100110",
+   "total_n": 255,
+   "assets_present": 20,
+   "eligible_assets_n20": 6,
+   "p_up_6_mean": 0.642,
+   "p_up_6_median": 0.6183,
+   "up_asset_ratio": 1.0,
+   "direction_consensus": 1.0,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6A=F,6S=F"
+  },
+  {
+   "label": "001001",
+   "total_n": 644,
+   "assets_present": 25,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.6088,
+   "p_up_6_median": 0.587,
+   "up_asset_ratio": 0.889,
+   "direction_consensus": 0.889,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "011011",
+   "total_n": 449,
+   "assets_present": 24,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.5765,
+   "p_up_6_median": 0.5521,
+   "up_asset_ratio": 0.889,
+   "direction_consensus": 0.889,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "110101",
+   "total_n": 1411,
+   "assets_present": 21,
+   "eligible_assets_n20": 15,
+   "p_up_6_mean": 0.5507,
+   "p_up_6_median": 0.5529,
+   "up_asset_ratio": 0.867,
+   "direction_consensus": 0.867,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F"
+  },
+  {
+   "label": "101100",
+   "total_n": 281,
+   "assets_present": 22,
+   "eligible_assets_n20": 6,
+   "p_up_6_mean": 0.5349,
+   "p_up_6_median": 0.54,
+   "up_asset_ratio": 0.833,
+   "direction_consensus": 0.833,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "111000",
+   "total_n": 416,
+   "assets_present": 19,
+   "eligible_assets_n20": 9,
+   "p_up_6_mean": 0.4621,
+   "p_up_6_median": 0.4571,
+   "up_asset_ratio": 0.222,
+   "direction_consensus": 0.778,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6J=F,6S=F"
+  },
+  {
+   "label": "111111",
+   "total_n": 1636,
+   "assets_present": 19,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5434,
+   "p_up_6_median": 0.5396,
+   "up_asset_ratio": 0.75,
+   "direction_consensus": 0.75,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6A=F,6S=F"
+  },
+  {
+   "label": "000010",
+   "total_n": 1049,
+   "assets_present": 25,
+   "eligible_assets_n20": 20,
+   "p_up_6_mean": 0.5518,
+   "p_up_6_median": 0.5694,
+   "up_asset_ratio": 0.75,
+   "direction_consensus": 0.75,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "111010",
+   "total_n": 1612,
+   "assets_present": 20,
+   "eligible_assets_n20": 15,
+   "p_up_6_mean": 0.5316,
+   "p_up_6_median": 0.519,
+   "up_asset_ratio": 0.733,
+   "direction_consensus": 0.733,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F"
+  },
+  {
+   "label": "110111",
+   "total_n": 387,
+   "assets_present": 17,
+   "eligible_assets_n20": 7,
+   "p_up_6_mean": 0.5526,
+   "p_up_6_median": 0.55,
+   "up_asset_ratio": 0.714,
+   "direction_consensus": 0.714,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6S=F"
+  }
+ ],
+ "most_inconsistent": [
+  {
+   "label": "001110",
+   "total_n": 2957,
+   "assets_present": 25,
+   "eligible_assets_n20": 22,
+   "p_up_6_mean": 0.4845,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "100000",
+   "total_n": 1498,
+   "assets_present": 22,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5221,
+   "p_up_6_median": 0.5028,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "110000",
+   "total_n": 1352,
+   "assets_present": 20,
+   "eligible_assets_n20": 16,
+   "p_up_6_mean": 0.5096,
+   "p_up_6_median": 0.5079,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6S=F"
+  },
+  {
+   "label": "101110",
+   "total_n": 1029,
+   "assets_present": 22,
+   "eligible_assets_n20": 14,
+   "p_up_6_mean": 0.5013,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "001101",
+   "total_n": 871,
+   "assets_present": 25,
+   "eligible_assets_n20": 14,
+   "p_up_6_mean": 0.5121,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "010101",
+   "total_n": 465,
+   "assets_present": 23,
+   "eligible_assets_n20": 10,
+   "p_up_6_mean": 0.5104,
+   "p_up_6_median": 0.4847,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "101000",
+   "total_n": 403,
+   "assets_present": 22,
+   "eligible_assets_n20": 8,
+   "p_up_6_mean": 0.5147,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6S=F,6N=F"
+  },
+  {
+   "label": "101001",
+   "total_n": 377,
+   "assets_present": 19,
+   "eligible_assets_n20": 8,
+   "p_up_6_mean": 0.5023,
+   "p_up_6_median": 0.5,
+   "up_asset_ratio": 0.5,
+   "direction_consensus": 0.5,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6S=F"
+  },
+  {
+   "label": "000101",
+   "total_n": 3707,
+   "assets_present": 25,
+   "eligible_assets_n20": 23,
+   "p_up_6_mean": 0.5028,
+   "p_up_6_median": 0.5034,
+   "up_asset_ratio": 0.522,
+   "direction_consensus": 0.522,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  },
+  {
+   "label": "001011",
+   "total_n": 2905,
+   "assets_present": 25,
+   "eligible_assets_n20": 23,
+   "p_up_6_mean": 0.5205,
+   "p_up_6_median": 0.5052,
+   "up_asset_ratio": 0.522,
+   "direction_consensus": 0.522,
+   "present": "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,WDCUSDT,STXXUSDT,WDC,STX,GC=F,^FTSE,^FTMC,^FTAS,HSBA.L,BP.L,AZN.L,SHEL.L,ULVR.L,LLOY.L,6E=F,6B=F,6J=F,6A=F,6C=F,6S=F,6N=F"
+  }
+ ]
+}
