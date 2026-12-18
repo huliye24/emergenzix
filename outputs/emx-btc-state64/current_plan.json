@@ -1,0 +1,41 @@
+{
+ "btc_current": {
+  "state": 1,
+  "label": "000001",
+  "bits": {
+   "1d_trend": 0,
+   "4h_trend": 0,
+   "momentum": 0,
+   "volume": 0,
+   "taker_buy": 0,
+   "volatility": 1
+  },
+  "price": 44820.2,
+  "close_time": 1797552000000,
+  "historical_n": 302
+ },
+ "current_state_plan": {
+  "state": 1,
+  "label": "000001",
+  "bits": {
+   "1d_trend": 0,
+   "4h_trend": 0,
+   "momentum": 0,
+   "volume": 0,
+   "taker_buy": 0,
+   "volatility": 1
+  },
+  "n": 302,
+  "p_up_3": 0.4901,
+  "p_up_6": 0.4967,
+  "avg_ret_3": -0.001214,
+  "avg_ret_6": -0.000112,
+  "avg_max_drawdown_6": -0.022482,
+  "z_p_up_6": -0.115,
+  "p_value_normal_approx": 0.908686,
+  "tier": "NEUTRAL_NO_ADD",
+  "bonferroni_0_05_significant": false,
+  "plan": "NO_ADD; observe only; do not treat as entry"
+ },
+ "significance_note": "No state survives Bonferroni 0.05/64 in this sample."
+}
