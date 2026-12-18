@@ -34,6 +34,10 @@ def worker(symbol, meta, start, end, spx):
 
 
 def main() -> int:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--workers", type=int, default=2)
+    args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     with LIST.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -56,21 +60,33 @@ def main() -> int:
                 spx[int(sp[i]["t"])] = float(sp[i]["close"]) / float(sp[i - 1]["close"]) - 1
     pending = [(s, m) for s, m in meta.items() if s not in done]
     print("TOTAL", len(meta), "DONE", len(done), "PENDING", len(pending), flush=True)
-    with ProcessPoolExecutor(max_workers=8) as ex:
-        futs = {ex.submit(worker, s, m, start, end, spx): s for s, m in pending}
-        for fut in as_completed(futs):
-            s = futs[fut]
+    def save(symbol, p):
+        with PROFILES.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(p, ensure_ascii=False) + "\n")
+        print(json.dumps({"symbol": symbol, "valid": p["valid"], "current": p["current_state"]},
+                         ensure_ascii=False), flush=True)
+
+    if args.workers <= 1:
+        for s, m in pending:
             try:
-                p = fut.result()
-                with PROFILES.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(p, ensure_ascii=False) + "\n")
-                print(json.dumps({"symbol": s, "valid": p["valid"], "current": p["current_state"]},
-                                 ensure_ascii=False), flush=True)
+                save(s, worker(s, m, start, end, spx))
             except Exception as exc:
                 rec = {"symbol": s, "error": repr(exc)[:300]}
                 with ERRORS.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 print(json.dumps(rec, ensure_ascii=False), flush=True)
+    else:
+        with ProcessPoolExecutor(max_workers=args.workers) as ex:
+            futs = {ex.submit(worker, s, m, start, end, spx): s for s, m in pending}
+            for fut in as_completed(futs):
+                s = futs[fut]
+                try:
+                    save(s, fut.result())
+                except Exception as exc:
+                    rec = {"symbol": s, "error": repr(exc)[:300]}
+                    with ERRORS.open("a", encoding="utf-8") as f:
+                        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    print(json.dumps(rec, ensure_ascii=False), flush=True)
     print("DONE", flush=True)
     return 0
 
