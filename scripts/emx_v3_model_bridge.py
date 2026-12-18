@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from emergenzix_api.ai_watch_officer import _extract_json, call_brain  # noqa: E402
 from emergenzix_api.binance_algo_orders import BinanceAlgoClient  # noqa: E402
+from emergenzix_api.live_model_context import build_v3_live_context  # noqa: E402
 from emergenzix_api.model_guard import ask_guarded  # noqa: E402
 from emergenzix_api.v3_executor import plan_symbol  # noqa: E402
 
@@ -44,34 +45,6 @@ def _stops(client: BinanceAlgoClient) -> dict[str, list[dict[str, Any]]]:
         if o.get("symbol") in out:
             out[o["symbol"]].append(o)
     return out
-
-
-def _context(snapshot: dict[str, Any], symbol: str, position_amt: float,
-             wallet: float, stop: float | None) -> dict[str, Any]:
-    row = snapshot.get("symbols", {}).get(symbol, {})
-    dvl = row.get("dvl") or {}
-    v2 = dvl.get("v2") or {}
-    v3_action = (row.get("v3_action") or {}).get("action")
-    setup = v3_action in ENTRY_ACTIONS
-    return {
-        "time": datetime.now(UTC).isoformat(), "price": row.get("last_close"),
-        "4h_trend": (row.get("trend") or {}).get("state"),
-        "trend": (row.get("trend") or {}).get("state"),
-        "wave": (row.get("wave") or {}).get("state"),
-        "E": dvl.get("e_line"), "e_state": dvl.get("e_state"),
-        "v_state": v2.get("v_state"), "v2_low": v2.get("low"),
-        "v2_mid": v2.get("mid"), "v2_high": v2.get("high"),
-        "short_grade": dvl.get("short_entry_grade"),
-        "long_grade": dvl.get("entry_grade"),
-        "setup": setup,
-        "position": {"symbol": symbol, "side": "LONG" if position_amt > 0 else "SHORT",
-                     "qty": abs(position_amt), "stop": stop,
-                     "v3_action": v3_action},
-        "account_equity": wallet,
-        "rules": ("Legacy V3 live WDC/STXX. Follow V3 action + deterministic risk. "
-                  "Model is advisory only and cannot set size/leverage/stop or cancel hard stops. "
-                  "No averaging down. Output HOLD/ENTER/ADD/REDUCE/EXIT/HIGH_RISK."),
-    }
 
 
 def _shadow_action(symbol: str, plan: dict[str, Any], validation: dict[str, Any],
@@ -131,8 +104,9 @@ def main() -> int:
                            position_amt=max(0.0, positions.get(symbol, 0.0)),
                            open_algo_orders=stops_raw.get(symbol, []), wallet=wallet)
         stop = plan.get("stop_check", {}).get("expected_stop")
-        context = _context(snapshot, symbol, positions.get(symbol, 0.0), wallet, stop)
-        setup = bool(context.get("setup"))
+        context = build_v3_live_context(snapshot, symbol, position_amt=positions.get(symbol, 0.0),
+                                        stop=stop, wallet=wallet)
+        setup = bool(context.get("setup")) and positions.get(symbol, 0.0) == 0
         v3_action = (plan.get("v3_action") or "")
         res = ask_guarded(context, call_brain=call_brain, kind="watch" if positions.get(symbol, 0.0) else "4h",
                           setup=setup, has_position=positions.get(symbol, 0.0) != 0,

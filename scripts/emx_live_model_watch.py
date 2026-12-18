@@ -20,10 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from emergenzix_api.ai_watch_officer import _extract_json, call_brain  # noqa: E402
 from emergenzix_api.binance_algo_orders import BinanceAlgoClient  # noqa: E402
+from emergenzix_api.live_model_context import build_v3_live_context  # noqa: E402
 from emergenzix_api.model_guard import ask_guarded  # noqa: E402
-
-WDC_FIB = {"0.236": 366.41, "0.382": 355.52, "0.500": 346.72,
-           "0.618": 337.92, "0.786": 325.38, "1.000": 309.42}
 
 
 def _log(path: Path, event: dict[str, Any]) -> None:
@@ -96,8 +94,12 @@ def _account(client: BinanceAlgoClient) -> dict[str, Any]:
 
 def run_once(client: BinanceAlgoClient, *, state: dict[str, Any], log: Path,
              state_path: Path, model_url: str, model_interval: int,
-             near_interval: int, near_pct: float) -> None:
+             near_interval: int, near_pct: float, snapshot_path: Path) -> None:
     now = datetime.now(UTC)
+    try:
+        snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    except Exception:
+        snapshot = {}
     day = now.strftime("%Y-%m-%d")
     if state.get("date") != day:
         state = {"date": day, "calls": {}, "last_call_ts": {}}
@@ -133,22 +135,13 @@ def run_once(client: BinanceAlgoClient, *, state: dict[str, Any], log: Path,
         interval = near_interval if near else model_interval
         due = since is None or since >= interval
         if calls < 96 and due:
-            position_payload = {
-                "symbol": symbol, "side": side, "qty": pos["qty"],
-                "entry": pos["entry"], "mark": price, "stop": stop,
-                "leverage": pos["leverage"], "margin_type": pos["margin_type"],
-                "account_equity": account.get("totalMarginBalance"),
-                "available_balance": account.get("availableBalance"),
-                "fib_levels": WDC_FIB if symbol == "WDCUSDT" else None,
-            }
-            gstate = {"time": now.isoformat(), "price": price,
-                      "position": position_payload,
-                      "account_equity": account.get("totalMarginBalance"),
-                      "rules": ("Live Binance USD-M position. Hard stop is attached at exchange; "
-                                "model is advisory only and cannot place/cancel/modify orders. "
-                                "No averaging down. Do not hold through a breached stop. "
-                                "Output HOLD/REDUCE/EXIT/HIGH_RISK.")}
-            res = ask_guarded(gstate, call_brain=call_brain, kind="watch", setup=False,
+            # One canonical context shared with the V3 shadow bridge.
+            gstate = build_v3_live_context(
+                snapshot, symbol, position_amt=pos["qty"] if side == "long" else -pos["qty"],
+                stop=stop, wallet=float(account.get("totalWalletBalance") or 0.0), now=now)
+            position_payload = gstate["position"]
+            res = ask_guarded(gstate, call_brain=call_brain, kind="watch",
+                              setup=bool(gstate.get("setup")) and pos["qty"] == 0,
                               has_position=True, calls_today=calls, symbol_calls_today=calls,
                               position_side=side, price=price, stop=stop or None,
                               risk_allows_add=False, url=model_url, timeout=45,
@@ -174,6 +167,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--log", default=str(ROOT / "data/research/emx-live-model-watch.jsonl"))
     ap.add_argument("--state", default=str(ROOT / "data/research/emx-live-model-watch-state.json"))
+    ap.add_argument("--snapshot", default=str(ROOT / "data/research/wave-filter-latest.json"))
     ap.add_argument("--interval", type=int, default=60)
     ap.add_argument("--model-interval", type=int, default=900)
     ap.add_argument("--near-interval", type=int, default=300)
@@ -197,7 +191,8 @@ def main() -> int:
         try:
             run_once(client, state=state, log=Path(args.log), state_path=Path(args.state),
                      model_url=args.model_url, model_interval=args.model_interval,
-                     near_interval=args.near_interval, near_pct=args.near_pct)
+                     near_interval=args.near_interval, near_pct=args.near_pct,
+                     snapshot_path=Path(args.snapshot))
         except Exception as exc:
             _log(Path(args.log), {"time": datetime.now(UTC).isoformat(),
                                   "event": "LIVE_WATCH_ERROR", "error": repr(exc)[:300]})
