@@ -1,0 +1,101 @@
+symbol,company,sector,year_jiazi,month_jiazi,day_jiazi,hour_jiazi,year_stem,year_branch,month_stem,month_branch,day_stem,day_branch,hour_stem,hour_branch,year_stem_growth,year_branch_tail,month_stem_cycle_beta,month_branch_liquidity,day_stem_trend_vr20,day_branch_volatility,hour_stem_event_jump,hour_branch_state_entropy
+AAF.L,Airtel Africa,Telecommunications Service Providers,乙卯,辛未,辛酉,丙辰,乙,卯,辛,未,辛,酉,丙,辰,0.2093,0.6578,,8.506,0.969,0.4566,0.0159,0.9328
+AAL.L,Anglo American plc,Industrial Metals and Mining,戊申,丙辰,癸丑,辛丑,戊,申,丙,辰,癸,丑,辛,丑,0.0108,0.9399,,9.947,0.866,0.4657,0.0139,0.9295
+ABDN.L,Aberdeen Group,Investment Banking and Brokerage Services,己卯,己丑,癸巳,己卯,己,卯,己,丑,癸,巳,己,卯,-0.0322,0.8069,,9.117,0.8,0.3541,0.0152,0.9043
+ABF.L,Associated British Foods,Food Producers,己丑,丙申,甲午,甲申,己,丑,丙,申,甲,午,甲,申,0.0409,0.6563,,9.26,0.93,0.2567,0.0133,0.9231
+ADM.L,Admiral Group,Non-life Insurance,己丑,乙酉,甲戌,庚寅,己,丑,乙,酉,甲,戌,庚,寅,0.0708,0.5513,,9.051,0.72,0.2947,0.0111,0.9285
+ALW.L,Alliance Witan,Closed End Investments,癸酉,辛未,甲子,壬午,癸,酉,辛,未,甲,子,壬,午,0.0656,0.4356,,8.456,0.694,0.1954,0.0146,0.9143
+ANTO.L,Antofagasta plc,Industrial Metals and Mining,丁巳,辛丑,丁酉,辛卯,丁,巳,辛,丑,丁,酉,辛,卯,0.0869,0.7882,,9.359,0.751,0.445,0.0107,0.9306
+AUTO.L,Autotrader Group,Software and Computer Services,癸未,壬辰,辛丑,壬辰,癸,未,壬,辰,辛,丑,壬,辰,0.0695,0.5297,,9.181,0.926,0.2842,0.0115,0.9294
+AV.L,Aviva,Life Insurance,戊子,丁未,辛巳,丙辰,戊,子,丁,未,辛,巳,丙,辰,-0.0062,0.8088,,9.587,0.716,0.3587,0.0182,0.924
+AZN.L,AstraZeneca,"Pharmaceuticals, Biotechnology and Marijuana Producers",戊寅,辛酉,丙子,丙申,戊,寅,辛,酉,丙,子,丙,申,0.0811,0.4142,,10.121,0.822,0.2448,0.0141,0.9252
+BA.L,BAE Systems,Aerospace and Defense,甲午,己酉,庚辰,丙戌,甲,午,己,酉,庚,辰,丙,戌,0.0822,0.5183,,9.641,0.85,0.2591,0.0123,0.9264
+BAB.L,Babcock International,Aerospace and Defense,丙辰,庚辰,壬子,庚戌,丙,辰,庚,辰,壬,子,庚,戌,0.0633,0.8466,,8.855,0.991,0.3302,0.0176,0.9201
+BARC.L,Barclays,Banks,癸卯,戊午,丙辰,庚午,癸,卯,戊,午,丙,辰,庚,午,-0.0273,0.9352,,10.002,0.903,0.4697,0.0135,0.91
+BATS.L,British American Tobacco,Tobacco,甲申,戊午,庚午,丙寅,甲,申,戊,午,庚,午,丙,寅,0.0577,0.5983,,10.002,0.774,0.2335,0.0119,0.912
+BBOX.L,Tritax Big Box REIT,Real Estate Investment Trusts,戊辰,丙子,戊子,辛卯,戊,辰,丙,子,戊,子,辛,卯,0.0245,0.5036,,8.78,0.914,0.2257,0.0164,0.9049
+BBY.L,Balfour Beatty,Construction and Materials,庚子,甲戌,甲午,丙午,庚,子,甲,戌,甲,午,丙,午,0.0467,0.6694,,8.713,0.85,0.3059,0.0154,0.9257
+BGEO.L,Lion Finance Group,Banks,癸亥,丁卯,壬戌,乙未,癸,亥,丁,卯,壬,戌,乙,未,0.3919,0.9614,,8.064,0.998,12.3417,0.0002,0.9359
+BLND.L,British Land,Real Estate Investment Trusts,甲戌,乙未,甲申,癸未,甲,戌,乙,未,甲,申,癸,未,-0.0553,0.7955,,9.259,0.804,0.3083,0.0162,0.8949
+BNZL.L,Bunzl,General Industrials,壬午,戊子,甲戌,壬午,壬,午,戊,子,甲,戌,壬,午,0.0784,0.4994,,9.115,0.83,0.2256,0.0139,0.9193
+BP.L,BP,Non-Renewable Energy,癸酉,壬戌,甲辰,辛丑,癸,酉,壬,戌,甲,辰,辛,丑,-0.0045,0.7049,,10.214,0.931,0.2969,0.016,0.9198
+BRBY.L,Burberry Group,Personal Goods,乙未,己亥,乙卯,丙戌,乙,未,己,亥,乙,卯,丙,戌,0.0235,0.7838,,9.312,0.992,0.3749,0.0141,0.9209
+BT.A.L,BT Group,Telecommunications Service Providers,庚辰,己酉,辛卯,己丑,庚,辰,己,酉,辛,卯,己,丑,-0.0182,0.8042,,9.637,0.827,0.3105,0.0158,0.907
+BTRW.L,Barratt Redrow,Household Goods and Home Construction,甲辰,甲午,癸亥,庚子,甲,辰,甲,午,癸,亥,庚,子,-0.0514,0.9697,,9.236,1.252,0.4701,0.0154,0.9221
+CCC.L,Computacenter,Software and Computer Services,庚申,戊辰,癸卯,癸亥,庚,申,戊,辰,癸,卯,癸,亥,0.1429,0.7744,,8.099,0.842,0.378,0.0186,0.9314
+CCEP.L,Coca-Cola Europacific Partners,Beverages,丁酉,乙丑,乙亥,己未,丁,酉,乙,丑,乙,亥,己,未,0.0959,0.4766,,7.591,0.667,0.3128,0.0159,0.9435
+CCH.L,Coca-Cola HBC,Beverages,丁亥,庚寅,乙巳,戊午,丁,亥,庚,寅,乙,巳,戊,午,0.0734,0.5249,,9.139,1.028,0.2717,0.0168,0.9285
+CNA.L,Centrica,"Gas, Water and Multi-utilities",丁酉,乙巳,丙午,辛巳,丁,酉,乙,巳,丙,午,辛,巳,-0.0325,0.9249,,9.495,0.936,0.2957,0.0158,0.896
+CPG.L,Compass Group,Consumer Services,丙午,丙寅,丁丑,辛酉,丙,午,丙,寅,丁,丑,辛,酉,0.0905,0.5625,,7.792,0.776,0.2811,0.0166,0.9345
+CRDA.L,Croda International,Chemicals,丙辰,乙酉,丙戌,戊戌,丙,辰,乙,酉,丙,戌,戊,戌,0.0952,0.7657,,9.05,0.83,0.2792,0.0145,0.9257
+CTEC.L,Convatec,Medical Equipment and Services,甲戌,癸未,壬寅,乙丑,甲,戌,癸,未,壬,寅,乙,丑,0.0256,0.6554,,8.992,0.874,0.3184,0.0082,0.9133
+DCC.L,DCC Energy,Industrial Support Services,辛卯,辛巳,辛卯,癸丑,辛,卯,辛,巳,辛,卯,癸,丑,0.0555,0.6409,,8.915,0.89,0.2652,0.0164,0.9266
+DGE.L,Diageo,Beverages,乙酉,乙卯,戊辰,丙子,乙,酉,乙,卯,戊,辰,丙,子,0.0342,0.668,,9.924,0.765,0.2188,0.0141,0.9133
+DPLM.L,Diploma,Industrial Support Services,庚戌,戊辰,壬午,癸卯,庚,戌,戊,辰,壬,午,癸,卯,0.2075,0.595,,8.106,0.758,0.324,0.0152,0.925
+EDV.L,Endeavour Mining,Precious Metals and Mining,辛卯,癸酉,庚子,乙丑,辛,卯,癸,酉,庚,子,乙,丑,0.0371,0.6765,,8.613,0.768,0.4455,0.0125,0.8618
+EXPN.L,Experian,Industrial Support Services,乙巳,甲辰,癸未,庚子,乙,巳,甲,辰,癸,未,庚,子,0.0868,0.5663,,9.48,0.844,0.2699,0.0148,0.9237
+EZJ.L,EasyJet,Travel and Leisure,辛丑,戊戌,己未,乙酉,辛,丑,戊,戌,己,未,乙,酉,0.0005,0.8511,,9.295,1.0,0.4297,0.0146,0.9171
+FCIT.L,F & C Investment Trust,Closed End Investments,己卯,庚午,乙丑,己亥,己,卯,庚,午,乙,丑,己,亥,0.0793,0.4307,,8.343,0.745,0.192,0.0152,0.9227
+FRES.L,Fresnillo plc,Precious Metals and Mining,戊午,甲申,壬戌,戊寅,戊,午,甲,申,壬,戌,戊,寅,0.0813,0.8249,,9.021,1.232,0.4663,0.0147,0.9098
+GAW.L,Games Workshop,Leisure Goods,己未,乙丑,乙卯,壬戌,己,未,乙,丑,乙,卯,壬,戌,0.1972,0.7104,,7.753,1.137,0.3542,0.0174,0.9333
+GLEN.L,Glencore,Industrial Metals and Mining,戊戌,己未,丙辰,甲戌,戊,戌,己,未,丙,辰,甲,戌,-0.0104,0.8708,,10.032,0.955,0.4049,0.013,0.9187
+GSK.L,GSK plc,"Pharmaceuticals, Biotechnology and Marijuana Producers",甲子,辛酉,辛未,戊辰,甲,子,辛,酉,辛,未,戊,辰,0.0167,0.3549,,10.086,0.835,0.2142,0.0139,0.9052
+HLMA.L,Halma plc,Electronic and Electrical Equipment,甲辰,己卯,丙子,壬申,甲,辰,己,卯,丙,子,壬,申,0.1464,0.437,,8.837,0.779,0.2607,0.0131,0.9161
+HLN.L,Haleon,"Pharmaceuticals, Biotechnology and Marijuana Producers",丁卯,癸丑,己巳,甲子,丁,卯,癸,丑,己,巳,甲,子,0.0365,0.2348,,9.785,0.76,0.227,0.009,0.8989
+HSBA.L,HSBC,Banks,辛未,癸亥,己卯,丁未,辛,未,癸,亥,己,卯,丁,未,0.0176,0.6627,,10.223,0.788,0.2748,0.017,0.9199
+HSX.L,Hiscox,Non-life Insurance,丙午,甲戌,辛未,壬子,丙,午,甲,戌,辛,未,壬,子,0.0857,0.625,,8.663,0.689,0.2833,0.0156,0.9304
+HWDN.L,Howdens Joinery,Retailers,辛酉,庚辰,戊午,甲辰,辛,酉,庚,辰,戊,午,甲,辰,0.094,0.9304,,8.862,1.018,0.3869,0.0172,0.9189
+IAG.L,International Airlines Group,Travel and Leisure,壬寅,丙午,辛酉,辛未,壬,寅,丙,午,辛,酉,辛,未,-0.0071,0.8748,,9.542,1.146,0.4397,0.0107,0.9194
+ICG.L,ICG,Investment Banking and Brokerage Services,壬子,丁丑,庚申,丁酉,壬,子,丁,丑,庚,申,丁,酉,0.0339,0.8967,,8.81,1.05,0.403,0.0148,0.9221
+IGG.L,IG Group,Investment Banking and Brokerage Services,戊子,乙亥,庚寅,庚申,戊,子,乙,亥,庚,寅,庚,申,0.0601,0.6112,,8.768,0.779,0.3401,0.0174,0.929
+IHG.L,IHG Hotels & Resorts,Travel and Leisure,癸丑,甲子,乙酉,辛酉,癸,丑,甲,子,乙,酉,辛,酉,0.1078,0.6796,,7.403,0.76,0.3244,0.0168,0.932
+III.L,3i,Investment Banking and Brokerage Services,乙卯,甲午,甲寅,甲午,乙,卯,甲,午,甲,寅,甲,午,0.0639,0.8331,,9.204,0.933,0.3846,0.0131,0.9276
+IMB.L,Imperial Brands,Tobacco,己亥,辛亥,庚辰,己巳,己,亥,辛,亥,庚,辰,己,巳,0.0373,0.7055,,9.709,0.866,0.2355,0.0133,0.9109
+IMI.L,IMI,Electronic and Electrical Equipment,丁未,壬午,甲辰,丁巳,丁,未,壬,午,甲,辰,丁,巳,0.0834,0.6546,,8.931,0.907,0.3166,0.0158,0.9335
+INF.L,Informa,Media,丙申,丙戌,癸卯,壬子,丙,申,丙,戌,癸,卯,壬,子,0.0251,0.7702,,9.092,0.868,0.3263,0.016,0.9271
+INVP.L,Investec,Banks,丙戌,戊寅,丁未,壬戌,丙,戌,戊,寅,丁,未,壬,戌,0.0072,0.7865,,8.828,0.862,0.3821,0.0186,0.9308
+ITH.L,Ithaca Energy,Non-Renewable Energy,丁卯,丁卯,癸丑,癸巳,丁,卯,丁,卯,癸,丑,癸,巳,-0.0068,0.5906,,8.091,0.905,0.437,0.0174,0.8981
+ITRK.L,Intertek,Industrial Support Services,癸巳,丁亥,丁丑,庚戌,癸,巳,丁,亥,丁,丑,庚,戌,0.1034,0.4438,,9.098,0.827,0.2582,0.016,0.9266
+JD.L,JD Sports,Retailers,己未,壬申,己未,己酉,己,未,壬,申,己,未,己,酉,0.1743,0.7301,,8.528,1.015,0.3987,0.0152,0.9286
+KGF.L,Kingfisher plc,Retailers,壬午,庚子,乙未,乙酉,壬,午,庚,子,乙,未,乙,酉,0.021,0.7207,,9.337,0.833,0.3249,0.0148,0.9128
+LAND.L,Land Securities,Real Estate Investment Trusts,辛巳,丁酉,丙午,甲午,辛,巳,丁,酉,丙,午,甲,午,-0.0529,0.8376,,9.261,0.977,0.291,0.017,0.9016
+LGEN.L,Legal & General,Life Insurance,己酉,丙午,丙申,乙卯,己,酉,丙,午,丙,申,乙,卯,0.0305,0.8621,,9.499,0.807,0.3701,0.0178,0.9234
+LLOY.L,Lloyds Banking Group,Banks,戊戌,丁巳,戊戌,戊子,戊,戌,丁,巳,戊,戌,戊,子,-0.0686,0.9452,,9.976,0.74,0.4626,0.0162,0.9007
+LMP.L,LondonMetric Property,Real Estate Investment Trusts,戊辰,庚午,己卯,丁丑,戊,辰,庚,午,己,卯,丁,丑,0.0322,0.4516,,8.353,0.891,0.2096,0.0147,0.9089
+LSEG.L,London Stock Exchange Group,Finance and Credit Services,辛酉,壬寅,己亥,戊午,辛,酉,壬,寅,己,亥,戊,午,0.1138,0.813,,9.38,0.86,0.324,0.0192,0.9238
+MKS.L,Marks & Spencer,"Personal Care, Drug and Grocery Stores",乙未,辛丑,辛亥,戊辰,乙,未,辛,丑,辛,亥,戊,辰,-0.0234,0.8804,,9.343,0.965,0.3424,0.0144,0.8991
+MNG.L,M&G,Investment Banking and Brokerage Services,丙戌,辛卯,戊申,乙卯,丙,戌,辛,卯,戊,申,乙,卯,0.0472,0.6275,,9.152,0.872,0.3627,0.0166,0.9275
+MRO.L,Melrose Industries,Aerospace and Defense,戊午,壬午,丁巳,壬辰,戊,午,壬,午,丁,巳,壬,辰,0.1174,0.7208,,8.981,0.956,0.437,0.015,0.9181
+MTLN.L,Metlen Energy & Metals,"Gas, Water and Multi-utilities",甲子,甲子,己丑,甲子,甲,子,甲,子,己,丑,甲,子,-0.1389,0.4359,,6.778,0.573,0.4376,0.0115,0.8679
+NG.L,National Grid plc,"Gas, Water and Multi-utilities",乙丑,甲寅,丙寅,己卯,乙,丑,甲,寅,丙,寅,己,卯,0.0273,0.4032,,9.799,0.738,0.2143,0.0148,0.9069
+NWG.L,NatWest Group,Banks,辛丑,庚戌,壬子,甲戌,辛,丑,庚,戌,壬,子,甲,戌,-0.1128,0.9849,,9.646,0.851,0.4888,0.0139,0.91
+NXT.L,Next plc,Retailers,辛亥,癸卯,丁酉,己未,辛,亥,癸,卯,丁,酉,己,未,0.1108,0.6563,,9.427,0.862,0.3104,0.0172,0.9267
+PCT.L,Polar Capital Technology Trust,Closed End Investments,壬戌,己巳,戊午,丙子,壬,戌,己,巳,戊,午,丙,子,0.1689,0.9089,,8.114,0.908,2.9483,0.0008,0.9232
+PRU.L,Prudential plc,Life Insurance,乙酉,癸丑,丁亥,戊申,乙,酉,癸,丑,丁,亥,戊,申,0.0213,0.7448,,9.78,0.686,0.392,0.0158,0.924
+PSH.L,Pershing Square Holdings,Closed End Investments,壬辰,癸酉,戊寅,癸酉,壬,辰,癸,酉,戊,寅,癸,酉,0.1495,0.3152,,8.563,0.82,0.2599,0.0126,0.9186
+PSON.L,Pearson plc,Media,庚寅,庚子,壬午,乙未,庚,寅,庚,子,壬,午,乙,未,0.0266,0.7192,,9.339,0.816,0.2845,0.0148,0.9206
+REL.L,RELX,Software and Computer Services,壬辰,庚戌,癸酉,丁亥,壬,辰,庚,戌,癸,酉,丁,亥,0.0817,0.5132,,9.682,0.82,0.2327,0.0133,0.9237
+RIO.L,Rio Tinto,Industrial Metals and Mining,甲寅,壬戌,庚子,乙巳,甲,寅,壬,戌,庚,子,乙,巳,0.047,0.8518,,10.194,0.813,0.3951,0.0139,0.9362
+RKT.L,Reckitt,"Personal Care, Drug and Grocery Stores",壬申,乙卯,乙丑,癸未,壬,申,乙,卯,乙,丑,癸,未,0.0415,0.4952,,9.834,0.719,0.2234,0.0146,0.917
+RR.L,Rolls-Royce Holdings,Aerospace and Defense,壬戌,戊申,庚戌,丁未,壬,戌,戊,申,庚,戌,丁,未,0.1169,0.9119,,9.627,0.888,0.414,0.0162,0.923
+RTO.L,Rentokil Initial,Industrial Support Services,己酉,丙戌,己酉,己酉,己,酉,丙,戌,己,酉,己,酉,0.0404,0.8255,,9.062,0.994,0.3194,0.0148,0.9287
+SBRY.L,Sainsbury's,"Personal Care, Drug and Grocery Stores",辛未,丁酉,乙未,癸酉,辛,未,丁,酉,乙,未,癸,酉,-0.0143,0.7139,,9.267,0.892,0.2725,0.0139,0.9083
+SDLF.L,Standard Life,Life Insurance,丙寅,己卯,癸酉,戊子,丙,寅,己,卯,癸,酉,戊,子,0.0201,0.4879,,8.842,0.806,0.2525,0.0148,0.9153
+SGE.L,Sage Group,Software and Computer Services,庚辰,癸巳,癸未,癸卯,庚,辰,癸,巳,癸,未,癸,卯,0.0726,0.4657,,9.193,0.858,0.2594,0.0166,0.9201
+SGRO.L,Segro,Real Estate Investment Trusts,庚子,戊子,丁未,辛亥,庚,子,戊,子,丁,未,辛,亥,-0.0202,0.8929,,9.108,0.933,0.3086,0.0184,0.921
+SHEL.L,Shell plc,Non-Renewable Energy,癸未,己未,壬辰,丙午,癸,未,己,未,壬,辰,丙,午,0.0333,0.6725,,10.082,0.868,0.2733,0.015,0.9267
+SMIN.L,Smiths Group,General Industrials,丙子,己丑,戊子,丁丑,丙,子,己,丑,戊,子,丁,丑,0.0322,0.6302,,9.12,0.837,0.2766,0.0121,0.9211
+SMT.L,Scottish Mortgage Investment Trust,Closed End Investments,庚戌,丁丑,戊戌,丁酉,庚,戌,丁,丑,戊,戌,丁,酉,0.1421,0.6363,,8.791,0.917,0.2729,0.0158,0.9173
+SN.L,Smith & Nephew,Medical Equipment and Services,丁丑,癸卯,壬申,癸丑,丁,丑,癸,卯,壬,申,癸,丑,0.044,0.5496,,9.415,0.792,0.2564,0.0168,0.9241
+SPX.L,Spirax Group,Industrial Engineering,癸丑,丙子,丙戌,戊戌,癸,丑,丙,子,丙,戌,戊,戌,0.1035,0.6822,,8.768,0.85,0.2662,0.0131,0.9318
+SSE.L,SSE plc,Electricity,乙丑,丁未,丁卯,庚辰,乙,丑,丁,未,丁,卯,庚,辰,0.0258,0.4057,,9.594,0.708,0.2394,0.0156,0.9004
+STAN.L,Standard Chartered,Banks,癸卯,壬子,乙酉,甲寅,癸,卯,壬,子,乙,酉,甲,寅,0.0199,0.8185,,9.77,0.702,0.3793,0.0178,0.923
+STJ.L,St. James's Place,Investment Banking and Brokerage Services,丁未,癸未,壬辰,己丑,丁,未,癸,未,壬,辰,己,丑,0.0449,0.7678,,8.999,0.779,0.3568,0.0135,0.9235
+SVT.L,Severn Trent,"Gas, Water and Multi-utilities",己巳,壬辰,丁卯,丁卯,己,巳,壬,辰,丁,卯,丁,卯,0.0409,0.4102,,9.166,0.722,0.2248,0.0121,0.9141
+TSCO.L,Tesco,"Personal Care, Drug and Grocery Stores",丁丑,壬子,己丑,丁卯,丁,丑,壬,子,己,丑,丁,卯,0.0025,0.7171,,9.771,0.9,0.2534,0.0135,0.9057
+ULVR.L,Unilever,"Personal Care, Drug and Grocery Stores",庚午,丙辰,甲子,庚辰,庚,午,丙,辰,甲,子,庚,辰,0.0623,0.3749,,9.963,0.723,0.213,0.0143,0.9171
+UU.L,United Utilities,"Gas, Water and Multi-utilities",庚午,乙未,戊辰,庚午,庚,午,乙,未,戊,辰,庚,午,0.0339,0.4573,,9.237,0.754,0.2246,0.0139,0.9052
+VOD.L,Vodafone Group,Telecommunications Service Providers,丙子,庚申,庚午,辛未,丙,子,庚,申,庚,午,辛,未,-0.0114,0.7534,,10.085,0.739,0.2642,0.0145,0.8995
+WEIR.L,Weir,Industrial Engineering,壬子,辛卯,庚戌,甲辰,壬,子,辛,卯,庚,戌,甲,辰,0.0759,0.7587,,9.144,0.907,0.3829,0.0144,0.9314
+WPP.L,WPP,Media,甲午,甲辰,己酉,乙亥,甲,午,甲,辰,己,酉,乙,亥,-0.0281,0.8829,,9.466,0.927,0.3188,0.0145,0.9074
+WTB.L,Whitbread,Travel and Leisure,乙亥,戊戌,辛丑,壬寅,乙,亥,戊,戌,辛,丑,壬,寅,0.0262,0.6454,,9.271,0.888,0.3104,0.017,0.9178

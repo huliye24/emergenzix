@@ -22,10 +22,16 @@ PROFILES = OUT / "profiles.jsonl"
 ERRORS = OUT / "errors.jsonl"
 
 
+def yahoo_symbol(symbol: str) -> str:
+    if symbol.endswith(".L"):
+        return symbol[:-2].replace(".", "-") + ".L"
+    return symbol
+
+
 def worker(symbol, meta, start, end, spx):
     with httpx.Client(proxy="http://127.0.0.1:7890", timeout=30.0,
                       headers={"User-Agent": "Mozilla/5.0"}) as c:
-        rows = fetch(c, symbol, "1d", "20y")["rows"]
+        rows = fetch(c, yahoo_symbol(symbol), "1d", "20y")["rows"]
         p = profile(symbol, rows, start, end, spx)
         p["symbol"] = symbol
         p["company"] = meta.get("company")
