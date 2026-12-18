@@ -18,7 +18,8 @@ ENTRY_ACTIONS = ("ENTRY_A_CANDIDATE", "ENTRY_A_SHADOW_PLAN", "ENTRY_A_NEEDS_STOP
 
 def build_v3_live_context(snapshot: Mapping[str, Any], symbol: str, *,
                           position_amt: float, stop: float | None,
-                          wallet: float, now: datetime | None = None) -> dict[str, Any]:
+                          wallet: float, now: datetime | None = None,
+                          state64_v3: str | None = None) -> dict[str, Any]:
     now = now or datetime.now(UTC)
     row = (snapshot.get("symbols") or {}).get(symbol, {}) or {}
     dvl = row.get("dvl") or {}
@@ -48,6 +49,7 @@ def build_v3_live_context(snapshot: Mapping[str, Any], symbol: str, *,
         "account_equity": wallet,
         "scenario": scenario_context(symbol, float(row.get("last_close") or 0), position_amt),
         "upside_plan": ensure_upside_plan(symbol),
+        **({"state64_v3": state64_v3} if state64_v3 else {}),
         "rules": ("Legacy V3 live WDC/STXX. Follow V3 action + deterministic risk. "
                   "Model is advisory only; cannot set size/leverage/stop, cancel hard stops, "
                   "or average down. Output HOLD/ENTER/ADD/REDUCE/EXIT/HIGH_RISK."),

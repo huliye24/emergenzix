@@ -36,7 +36,7 @@ def compact_state(state: Mapping[str, Any]) -> dict[str, Any]:
     """Keep only short, decision-relevant fields to bound KV-cache/prompt size."""
     keep = ("time", "price", "4h_trend", "trend", "wave", "E", "e_state", "v_state",
             "v2_low", "v2_mid", "v2_high", "short_grade", "long_grade", "setup",
-            "position", "account_equity", "scenario", "upside_plan", "rules")
+            "position", "account_equity", "scenario", "upside_plan", "state64_v3", "rules")
     out = {k: state[k] for k in keep if k in state}
     # do not pass full histories/nested raw payloads
     for k in list(out):

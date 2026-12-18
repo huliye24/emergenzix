@@ -1,0 +1,131 @@
+{
+ "period": {
+  "start": "2026-12-15T12:00:00+00:00",
+  "end": "2026-12-16T12:00:00+00:00"
+ },
+ "symbol": "BTCUSDT",
+ "4h_trend": "down",
+ "signals": [
+  "2026-12-15T15:00:00+00:00",
+  "2026-12-15T22:30:00+00:00",
+  "2026-12-16T06:15:00+00:00"
+ ],
+ "model_logs": [
+  {
+   "time": "2026-12-15T15:00:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下行，且未触及止损，持有观望"
+   }
+  },
+  {
+   "time": "2026-12-15T22:30:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下行，且未触及止损，持有观望。"
+   }
+  },
+  {
+   "time": "2026-12-16T06:15:00+00:00",
+   "model": {
+    "action": "HOLD",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "当前趋势为下行，且未触及止损，持有观望。"
+   }
+  }
+ ],
+ "trades": [
+  {
+   "type": "entry",
+   "px": 44648.32427999999,
+   "qty": 0.064,
+   "stop": 45182.09,
+   "model": "HOLD",
+   "time": "2026-12-15T15:15:00+00:00"
+  },
+  {
+   "type": "stop",
+   "px": 45213.716748214276,
+   "qty": 0.064,
+   "adds": 0,
+   "reason": "hard/trailing stop",
+   "time": "2026-12-15T15:45:00+00:00"
+  },
+  {
+   "type": "entry",
+   "px": 44925.43017,
+   "qty": 0.097,
+   "stop": 45283.46,
+   "model": "HOLD",
+   "time": "2026-12-15T22:45:00+00:00"
+  },
+  {
+   "type": "add",
+   "px": 44362.62441,
+   "qty": 0.061,
+   "adds": 1,
+   "stop": 44927.45,
+   "new_avg": 44708.14,
+   "risk_at_stop": 34.65,
+   "time": "2026-12-15T23:30:00+00:00"
+  },
+  {
+   "type": "add",
+   "px": 44107.90284,
+   "qty": 0.052,
+   "adds": 2,
+   "stop": 44754.29,
+   "new_avg": 44559.51,
+   "risk_at_stop": 40.9,
+   "time": "2026-12-16T00:15:00+00:00"
+  },
+  {
+   "type": "stop",
+   "px": 44785.61371428571,
+   "qty": 0.21,
+   "adds": 2,
+   "reason": "hard/trailing stop",
+   "time": "2026-12-16T01:15:00+00:00"
+  },
+  {
+   "type": "entry",
+   "px": 44422.38255,
+   "qty": 0.097,
+   "stop": 44767.27,
+   "model": "HOLD",
+   "time": "2026-12-16T06:30:00+00:00"
+  },
+  {
+   "type": "add",
+   "px": 43981.59132,
+   "qty": 0.069,
+   "adds": 1,
+   "stop": 44459.31,
+   "new_avg": 44239.16,
+   "risk_at_stop": 36.54,
+   "time": "2026-12-16T07:15:00+00:00"
+  },
+  {
+   "type": "stop",
+   "px": 44490.42865785714,
+   "qty": 0.166,
+   "adds": 1,
+   "reason": "hard/trailing stop",
+   "time": "2026-12-16T07:30:00+00:00"
+  }
+ ],
+ "final": {
+  "qty_btc": 0,
+  "avg": 0,
+  "stop": 0,
+  "realized": -125.38,
+  "unrealized": 0.0,
+  "equity": 1495.42,
+  "last_close": 43955.6
+ }
+}

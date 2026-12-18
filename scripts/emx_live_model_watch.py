@@ -6,6 +6,7 @@ places, cancels, or modifies orders; exchange hard stops remain authoritative.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import sys
@@ -22,6 +23,50 @@ from emergenzix_api.ai_watch_officer import _extract_json, call_brain  # noqa: E
 from emergenzix_api.binance_algo_orders import BinanceAlgoClient  # noqa: E402
 from emergenzix_api.live_model_context import build_v3_live_context  # noqa: E402
 from emergenzix_api.model_guard import ask_guarded  # noqa: E402
+from emergenzix_api.state64_v3_current import current_state, rows_from_binance_klines  # noqa: E402
+
+_PLAYBOOK: dict[str, dict[str, str]] | None = None
+_ASSET_SUMMARY: dict[str, Any] | None = None
+
+
+def _playbook() -> dict[str, dict[str, str]]:
+    global _PLAYBOOK
+    if _PLAYBOOK is None:
+        _PLAYBOOK = {}
+        path = ROOT / "data/research/emx-vessel-registry-v3/playbook_v3.csv"
+        if path.exists():
+            with path.open(encoding="utf-8") as f:
+                _PLAYBOOK = {r["label"]: r for r in csv.DictReader(f)}
+    return _PLAYBOOK
+
+
+def _asset_summary() -> dict[str, Any]:
+    global _ASSET_SUMMARY
+    if _ASSET_SUMMARY is None:
+        _ASSET_SUMMARY = {}
+        path = ROOT / "data/research/emx-state64-v3-daily/summary.json"
+        if path.exists():
+            try:
+                _ASSET_SUMMARY = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                _ASSET_SUMMARY = {}
+    return _ASSET_SUMMARY
+
+
+def _state64_context(client: BinanceAlgoClient, symbol: str) -> str | None:
+    code, body = client._request("GET", "/fapi/v1/klines",
+                                 {"symbol": symbol, "interval": "1d", "limit": 400})
+    if code != 200 or not isinstance(body, list):
+        return None
+    st = current_state(rows_from_binance_klines(body))
+    label = st["label"]
+    row = _playbook().get(label, {})
+    asset = _asset_summary().get(symbol, {})
+    asset_row = next((x for x in asset.get("states", []) if x["label"] == label), {})
+    return (f"v3_daily state={label} asset_n={asset_row.get('n', 0)} "
+            f"asset_p6={asset_row.get('p_up_6')} tier={row.get('frequency_tier')} "
+            f"signal={row.get('signal')} plan={row.get('plan')}; "
+            f"v3-daily context only, not 4h, no order authority")
 
 
 def _log(path: Path, event: dict[str, Any]) -> None:
@@ -136,9 +181,14 @@ def run_once(client: BinanceAlgoClient, *, state: dict[str, Any], log: Path,
         due = since is None or since >= interval
         if calls < 96 and due:
             # One canonical context shared with the V3 shadow bridge.
+            try:
+                state64 = _state64_context(client, symbol)
+            except Exception:
+                state64 = None
             gstate = build_v3_live_context(
                 snapshot, symbol, position_amt=pos["qty"] if side == "long" else -pos["qty"],
-                stop=stop, wallet=float(account.get("totalWalletBalance") or 0.0), now=now)
+                stop=stop, wallet=float(account.get("totalWalletBalance") or 0.0), now=now,
+                state64_v3=state64)
             position_payload = gstate["position"]
             res = ask_guarded(gstate, call_brain=call_brain, kind="watch",
                               setup=bool(gstate.get("setup")) and pos["qty"] == 0,
@@ -151,7 +201,8 @@ def run_once(client: BinanceAlgoClient, *, state: dict[str, Any], log: Path,
             val = res.get("validation") or {}
             _log(log, {"time": now.isoformat(), "event": "LIVE_MODEL_WATCH",
                        "symbol": symbol, "price": price, "stop": stop,
-                       "position": position_payload, "model_action": val.get("model_action"),
+                       "position": position_payload, "state64_v3": state64,
+                       "model_action": val.get("model_action"),
                        "effective_action": val.get("effective_action"),
                        "confidence": (val.get("clean") or {}).get("confidence"),
                        "risk_flag": val.get("risk_flag"), "overridden": val.get("overridden"),
