@@ -29,6 +29,12 @@ allowed, but the runtime must be a bounded, contract-driven, replayable,
 fail-closed system with one authoritative writer per state. These are target
 invariants, not a claim that every property is implemented.
 
+The current Python runtime/risk/order boundary inventory is recorded in
+[RUNTIME_BOUNDARY_INVENTORY.md](RUNTIME_BOUNDARY_INVENTORY.md). It identifies
+multiple live order writers, shared state-file writers, missing versioned
+contracts, and the read-only Go market-data slice that should be implemented
+first. It is an inventory, not a migration completion claim.
+
 ## 0. Active architecture slice
 
 The current architecture target is one evidence-producing loop, not the full
