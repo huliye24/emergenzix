@@ -1,0 +1,21 @@
+{
+ "window": "2026-11-25T12:00:00+00:00 -> 2026-11-26T12:00:00+00:00",
+ "day_high": 61603.3,
+ "day_low": 57256.5,
+ "day_close": 60686.8,
+ "stop": 60765.58,
+ "tp1_target": 56655.82,
+ "tp1_hit": false,
+ "tp2_target": 54600.94,
+ "tp2_hit": false,
+ "stop_hit": true,
+ "exit": {
+  "price": 60765.58,
+  "qty": 0.065,
+  "pnl": -133.57,
+  "reason": "hard stop hit by day9 high 61603.3"
+ },
+ "realized_total": 53.09,
+ "equity": 1548.51,
+ "status": "FLAT"
+}
