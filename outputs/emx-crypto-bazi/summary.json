@@ -1,0 +1,32 @@
+{
+ "BTCUSDT": {
+  "name": "BTCUSDT",
+  "year_stem_growth": 0.1988,
+  "year_branch_tail": 0.7667,
+  "month_stem_cycle_beta": 1.069,
+  "month_branch_liquidity": 10.087,
+  "day_stem_trend_vr20": 1.048,
+  "day_branch_volatility": 0.5021,
+  "hour_stem_event_jump": 0.0201,
+  "hour_branch_state_entropy": 0.899,
+  "current_state": "001100",
+  "valid": 2517,
+  "symbol": "BTCUSDT",
+  "history_note": "Binance daily from 2020; shorter than 20y; beta is to S&P 500"
+ },
+ "ETHUSDT": {
+  "name": "ETHUSDT",
+  "year_stem_growth": 0.2684,
+  "year_branch_tail": 0.7935,
+  "month_stem_cycle_beta": 1.442,
+  "month_branch_liquidity": 9.819,
+  "day_stem_trend_vr20": 1.01,
+  "day_branch_volatility": 0.67,
+  "hour_stem_event_jump": 0.0153,
+  "hour_branch_state_entropy": 0.9119,
+  "current_state": "001111",
+  "valid": 2517,
+  "symbol": "ETHUSDT",
+  "history_note": "Binance daily from 2020; shorter than 20y; beta is to S&P 500"
+ }
+}
