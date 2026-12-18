@@ -75,8 +75,9 @@ def main() -> int:
             1 if vol_high else 0,
         ])
 
-    states = {f"{i:06b}": {"state": i, "n": 0, "up3": 0, "up6": 0,
-                            "ret3_sum": 0.0, "ret6_sum": 0.0, "dd6_sum": 0.0}
+    states = {f"{i:06b}": {"state": i, "n": 0, "up3": 0, "up6": 0, "down3": 0, "down6": 0,
+                            "ret3_sum": 0.0, "ret6_sum": 0.0, "neg6_sum": 0.0,
+                            "worst6": 0.0, "dd6_sum": 0.0}
               for i in range(64)}
     valid = 0
     for i in range(20, len(h4) - 6):
@@ -91,8 +92,14 @@ def main() -> int:
         s["n"] += 1
         s["up3"] += int(c3 > ent)
         s["up6"] += int(c6 > ent)
+        s["down3"] += int(c3 < ent)
+        s["down6"] += int(c6 < ent)
+        r6 = c6 / ent - 1.0
         s["ret3_sum"] += c3 / ent - 1.0
-        s["ret6_sum"] += c6 / ent - 1.0
+        s["ret6_sum"] += r6
+        if r6 < 0:
+            s["neg6_sum"] += r6
+        s["worst6"] = min(s["worst6"], r6)
         s["dd6_sum"] += min(lows) / ent - 1.0
         valid += 1
     out_states = []
@@ -103,8 +110,12 @@ def main() -> int:
             "n": n,
             "p_up_3": round(s["up3"] / n, 4) if n else None,
             "p_up_6": round(s["up6"] / n, 4) if n else None,
+            "p_down_3": round(s["down3"] / n, 4) if n else None,
+            "p_down_6": round(s["down6"] / n, 4) if n else None,
             "avg_ret_3": round(s["ret3_sum"] / n, 6) if n else None,
             "avg_ret_6": round(s["ret6_sum"] / n, 6) if n else None,
+            "avg_down_ret_6": round(s["neg6_sum"] / s["down6"], 6) if s["down6"] else None,
+            "worst_ret_6": round(s["worst6"], 6) if n else None,
             "avg_max_drawdown_6": round(s["dd6_sum"] / n, 6) if n else None,
         })
     out_states.sort(key=lambda x: (-x["n"], x["state"]))
@@ -119,9 +130,11 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     with (out / "states.csv").open("w", encoding="utf-8") as f:
-        f.write("label,n,p_up_3,p_up_6,avg_ret_3,avg_ret_6,avg_max_drawdown_6\n")
+        fields = ("label", "n", "p_up_3", "p_up_6", "p_down_3", "p_down_6", "avg_ret_3", "avg_ret_6",
+                  "avg_down_ret_6", "worst_ret_6", "avg_max_drawdown_6")
+        f.write(",".join(fields) + "\n")
         for s in out_states:
-            f.write(",".join(str(s[k]) for k in ("label", "n", "p_up_3", "p_up_6", "avg_ret_3", "avg_ret_6", "avg_max_drawdown_6")) + "\n")
+            f.write(",".join(str(s[k]) for k in fields) + "\n")
     print(json.dumps({"symbol": symbol, "bars_4h": len(h4), "bars_1d": len(d1),
                       "valid": valid, "current": current,
                       "nonempty_states": sum(1 for s in out_states if s["n"] > 0),
