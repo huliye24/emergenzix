@@ -1,0 +1,1750 @@
+{
+ "event": "emx-fx-state64-v3-2026-12-18",
+ "recorded_at": "2026-12-18T02:16:51.947239+00:00",
+ "git_commit": "65220ebf2f654bf8897ea266e8737d5d698e99dd",
+ "summary": "State64 v3-Daily on Yahoo CME FX futures (6E,6B,6J,6A,6C,6S,6N): 1230-1231 daily obs each; state coverage 60,53,54,52,20,62,45; 010110 observed in 5/7 (total 6/8614, 0.07%), outcomes inconsistent. Spot FX lacks volume; used futures. 010110 is rare but observed, not proven absent; no live orders.",
+ "root": "E:\\emergenzix",
+ "snapshot": "archive/snapshots/20261218T021651Z-emx-fx-state64-v3-2026-12-18",
+ "files": [
+  {
+   "path": "outputs/paper-account-btc-1117.json",
+   "sha256": "d048c3e8cc3d621bf2d6bdc63eaa3be116d6882832f3bde64242c84123a299bd",
+   "bytes": 34649
+  },
+  {
+   "path": "outputs/paper-account-btc-v4-restart-1117.json",
+   "sha256": "b713c70a7240be558cbacb29f3b72239de4fc0510712b679fcc879f2f63af3fc",
+   "bytes": 18161
+  },
+  {
+   "path": "outputs/day10-model-btc.json",
+   "sha256": "297e79e4792d8c913bd07de501cfdf52fe01ff36457cb56b3686e35ea974d750",
+   "bytes": 3313
+  },
+  {
+   "path": "outputs/day11-model-btc.json",
+   "sha256": "b896bb3ff4fef40697363f531496eff922fa741a2a2d90c0121f70d8689bbc42",
+   "bytes": 3161
+  },
+  {
+   "path": "outputs/day12-model-btc.json",
+   "sha256": "1cfb673b0d72f1bac0388d6a438d4c01f33398930e54da7db5ac3228a935287a",
+   "bytes": 3355
+  },
+  {
+   "path": "outputs/day13-model-btc.json",
+   "sha256": "fb6ea521de4110a5f4c5ac77521b7a9675c3efc74cce2e45a71961f0a5348287",
+   "bytes": 3243
+  },
+  {
+   "path": "outputs/day14-v4-trade.json",
+   "sha256": "bb3286e7b06f1bb8b556d2293a5b2334f569acf41a24b59b6520f467f0484ad1",
+   "bytes": 1510
+  },
+  {
+   "path": "outputs/day15-4h-trade.json",
+   "sha256": "d952e602aca60507a5f42d009ac9b10af02c2198843bb2ae67f50c3100c5e07c",
+   "bytes": 819
+  },
+  {
+   "path": "outputs/day16-v4-trade.json",
+   "sha256": "4bd66e0cbb8ec983ebd3f5ba3b90a37275f0318181652696cab3a9cbdbc4f995",
+   "bytes": 715
+  },
+  {
+   "path": "outputs/day18-15m.json",
+   "sha256": "8e650d968659bfb1f94a171bece50588b6c3c07932205c17817cad73d38ac1de",
+   "bytes": 2794
+  },
+  {
+   "path": "outputs/day19-15m.json",
+   "sha256": "1ca2f3dc9a71b0ef84783ebed88891d13bb872025076b180d39b33cc12376b62",
+   "bytes": 1787
+  },
+  {
+   "path": "outputs/day2-v4-trade.json",
+   "sha256": "439b3152c2ec3e53ac3703d7100e92f4ad75d89eb3212eaeae0a2d3c2922c639",
+   "bytes": 1405
+  },
+  {
+   "path": "outputs/day20-15m.json",
+   "sha256": "ee8d0c5e1edc8a1858d56fbbea8325414b76ae5aa2ed4ddbca83d33fbc5ae71d",
+   "bytes": 333
+  },
+  {
+   "path": "outputs/day21-15m.json",
+   "sha256": "988e519a6624185791c849ed5774fff4fb672bc8017e7be9a93f90f3fa5e2c81",
+   "bytes": 333
+  },
+  {
+   "path": "outputs/day22-15m.json",
+   "sha256": "f94cd110e3c4d89acb4fc0dcc952dabad2eff8a1741e350f1dafbdef53fb3b38",
+   "bytes": 333
+  },
+  {
+   "path": "outputs/day23-4h-trade.json",
+   "sha256": "2db11c567f275b4d86640cb14ca60c14b74f6143c83ad0847a6301440e71e18e",
+   "bytes": 808
+  },
+  {
+   "path": "outputs/day27-4h-trade.json",
+   "sha256": "fad53051718ef6a7dbadaad4bdb712aa43a826d3858c3b805dc0da35f15ec78e",
+   "bytes": 1178
+  },
+  {
+   "path": "outputs/day29-15m.json",
+   "sha256": "23f9f070a6b8661e6be9866aa2164947a057d62920b3977b6613a66062639b4b",
+   "bytes": 2581
+  },
+  {
+   "path": "outputs/day5-v4-exit.json",
+   "sha256": "0459ac3f2caa819a14a4c3f011dfa3f3ae11648e2d45071c6499f81595df4bfa",
+   "bytes": 552
+  },
+  {
+   "path": "outputs/day8-model-btc.json",
+   "sha256": "38d0be276664f2d6636414eb3d6506c9bde0d941f585491f87d45e42cdf0be4d",
+   "bytes": 3232
+  },
+  {
+   "path": "outputs/day8-v4-trade.json",
+   "sha256": "cb14a6288f31e255b5f70c20beffa3ffd11a3cd8f2b458c1b46e8c62fe9bd6bb",
+   "bytes": 1463
+  },
+  {
+   "path": "outputs/day9-model-btc.json",
+   "sha256": "90f853d72a14af62d4fd93c27295ae00cb8cc3168f776460f7cf864415f23087",
+   "bytes": 3184
+  },
+  {
+   "path": "outputs/day9-v4-exit.json",
+   "sha256": "58ebe04109f6366385277349387b80f69364c1d09fe13a448c098a2aa23cef67",
+   "bytes": 447
+  },
+  {
+   "path": "outputs/feedback-report-15m.md",
+   "sha256": "4bcc7db978b7fec4581af3a2dbe3a53f3016b4bb3641c3f64ecbb0f062396c65",
+   "bytes": 2760
+  },
+  {
+   "path": "outputs/feedback-report.md",
+   "sha256": "a38076e9cd2d0fae13a753ddaea9df4092f1ed4ead242ea4490ab23e9e19248c",
+   "bytes": 2430
+  },
+  {
+   "path": "outputs/feedback-summary-15m-btc.json",
+   "sha256": "6f7a8204432e22fae7e3c114dbbe38adae0328cda648c94e4484fcb9b1b8c14e",
+   "bytes": 543
+  },
+  {
+   "path": "outputs/feedback-summary.json",
+   "sha256": "1fd59c47174dd1a5eb30c298a0072863a67f99a523659a18f61da88e9762d5dd",
+   "bytes": 1668
+  },
+  {
+   "path": "outputs/model_15m_baseline.json",
+   "sha256": "31f24d76fdfbc47d2bb6c8cb63ae25603cff93053d9afa9d866d389a47b68190",
+   "bytes": 2107
+  },
+  {
+   "path": "outputs/decisions_4h.jsonl",
+   "sha256": "a5e1627266bc3756085fef3da305c089c4ec1e94c15bc5919a5fa429e2c6a083",
+   "bytes": 1409126
+  },
+  {
+   "path": "outputs/decisions_15m_btc.jsonl",
+   "sha256": "8155ba795484232e68d5c89ac1434a2ea703f23180d6faeae09d6dcba45ad494",
+   "bytes": 5915890
+  },
+  {
+   "path": "docs/manager-15m-gate.md",
+   "sha256": "807bc01aa5d954499fdab5b7c8e931a382ccbafbe2d4c42c9b65bfaa710830f7",
+   "bytes": 2121
+  },
+  {
+   "path": "docs/manager-15m-plan.md",
+   "sha256": "f2687c62c21eddbfb7605a020396c0e7a58f8a4186e1a5001d34670009062c06",
+   "bytes": 4725
+  },
+  {
+   "path": "docs/manager-4h-exit.md",
+   "sha256": "2bd5a75cc348fa29373250648973782cd0df3d95f16e94f02d7bd1299784b3e1",
+   "bytes": 1966
+  },
+  {
+   "path": "docs/manager-4h-pyramid.md",
+   "sha256": "e9f68bdfacb0073fc8e32e238a4276d68c078748b83b53f20df9bfd3d7e2a9fb",
+   "bytes": 2478
+  },
+  {
+   "path": "docs/manager-black-swan-policy.md",
+   "sha256": "c0f28c40336868aebf5c5fee0e2af31f6d6f1a1cd4af7313e751836c3cbbf0cd",
+   "bytes": 3470
+  },
+  {
+   "path": "docs/manager-candidate-review.md",
+   "sha256": "74a1e6166883e580f82697f070800038312b21082884d196bef6c857dccb7cf6",
+   "bytes": 2145
+  },
+  {
+   "path": "docs/manager-confirmation-baseline.md",
+   "sha256": "547f2b4ed6c35c8fb14fb32cd7a2f93e4ef25758eefc089566e357970798d469",
+   "bytes": 1404
+  },
+  {
+   "path": "docs/manager-decision-grammar.md",
+   "sha256": "feac4b985d44df3b0ad5166156a355167b812d58671f1608af0d091b68ebe2bc",
+   "bytes": 1498
+  },
+  {
+   "path": "docs/manager-derivatives-data.md",
+   "sha256": "641aefc7396fe9e389be2ce3f10ed053087be43b847489507d43c64e264ee45e",
+   "bytes": 2039
+  },
+  {
+   "path": "docs/manager-emx-kernel.md",
+   "sha256": "0536e2575834a8cbe69d2d9c957ee5e8104f6e7bba222f003c7b38d36df3d22c",
+   "bytes": 6369
+  },
+  {
+   "path": "docs/manager-engineering-audit.md",
+   "sha256": "ca14ae3f180152e5fd459eaeb11fcbd2c468c18e2b3f8a87025cacddf825ec9d",
+   "bytes": 11668
+  },
+  {
+   "path": "docs/manager-entry-risk-brake.md",
+   "sha256": "9560b6ad925303f65b836d6cc34f425faad34b65e6ef5d73e5c3b8b7d19fa66a",
+   "bytes": 1793
+  },
+  {
+   "path": "docs/manager-forward-loop.md",
+   "sha256": "ee79295c74b4d78914537690ed75f7d8c75e07e0700b3e9e3d40c2751dfbea8d",
+   "bytes": 1558
+  },
+  {
+   "path": "docs/manager-forward-watcher.md",
+   "sha256": "0c2a400fe0c66477ab46869d91b354f5ebd911fc04adb95193fbb46377b796b6",
+   "bytes": 2290
+  },
+  {
+   "path": "docs/manager-h1-result.md",
+   "sha256": "52ac6cdbe7ad698b8098cfe11291b046af09c601f5765c4f2a29ad62e84473fe",
+   "bytes": 2148
+  },
+  {
+   "path": "docs/manager-h2-result.md",
+   "sha256": "8d3e1d522cecc0cb7b826fb32339fa90b14a66e33643fa6bbb65cf5232eedd46",
+   "bytes": 1510
+  },
+  {
+   "path": "docs/manager-h3-oi-confirmation.md",
+   "sha256": "a3f10fd4c784dd7fa01b699485780db24ec1b067e419e9bc2aa54fcbae8a64ad",
+   "bytes": 2360
+  },
+  {
+   "path": "docs/manager-history-archive.md",
+   "sha256": "bf0bf97e16edf8eb14e0a3074b6f52cf6e734f2e825576e8bda98482d31f185a",
+   "bytes": 2392
+  },
+  {
+   "path": "docs/manager-model-analyst.md",
+   "sha256": "5edbce810a357df72bc3f03d50f9f01f4dae11733a92efd28322805f7719b139",
+   "bytes": 2504
+  },
+  {
+   "path": "docs/manager-model-constraints.md",
+   "sha256": "4e4737d6d653c04b3d5908f457a8a0e899faf2a17d7377d1cc208f7739c2ac5d",
+   "bytes": 2575
+  },
+  {
+   "path": "docs/manager-model-watch.md",
+   "sha256": "fddb64c530e1a5050579d819f7bd2583cdea69cde8c05d8c6281018eb88f2eaf",
+   "bytes": 2623
+  },
+  {
+   "path": "docs/manager-portfolio-risk.md",
+   "sha256": "54992bc2c79b7b5d7c2d75603f52c757a9a0f28a81233914ffe6be05176c8385",
+   "bytes": 1792
+  },
+  {
+   "path": "docs/manager-radar-outcome-baseline.md",
+   "sha256": "6cf8fc8396ca52f7597b37606d1d9f088fc8a65d021e2748dff1fc6677bddf12",
+   "bytes": 1797
+  },
+  {
+   "path": "docs/manager-restart-reflection-day14.md",
+   "sha256": "bab8ec753b9d67020345dc2c9aa221dde016ef2c0f52fc7060eceb606f3de1cd",
+   "bytes": 2854
+  },
+  {
+   "path": "docs/manager-restart-reflection-day9.md",
+   "sha256": "078e1cf152c54a2604a0a3794e2689be9a69c0d23af2cdaa8675dab6b8874f9d",
+   "bytes": 4529
+  },
+  {
+   "path": "docs/manager-review-gate.md",
+   "sha256": "978171878af3c78c5b19cbab82b32266fe95023bffbca2cecd3ce28bd666e7ef",
+   "bytes": 1493
+  },
+  {
+   "path": "docs/manager-risk-governor.md",
+   "sha256": "93cbab334da0e5d4cfe580d52cbe3290c64cbbb51377696b2b8a24f19c347bc5",
+   "bytes": 1799
+  },
+  {
+   "path": "docs/manager-risk-kernel.md",
+   "sha256": "574c8a994fcce029a78d5f053abc9eda0cacbf3b7433e133f361aeded2f06c47",
+   "bytes": 2664
+  },
+  {
+   "path": "docs/manager-state64-v1.md",
+   "sha256": "30e454383f073a978041f3f839a1731cd1785b26e2faf264a52820eb3bcda3a0",
+   "bytes": 2819
+  },
+  {
+   "path": "docs/manager-stop-reflection-day28.md",
+   "sha256": "48014a49bd57790cf055d901c3cc87cc9e55b8ab2202c7d2e746343ea0d0008d",
+   "bytes": 4148
+  },
+  {
+   "path": "docs/manager-system-v4.md",
+   "sha256": "aa3872ed660317096af4445db434f569532079450760604eb3c8dde4e233eba0",
+   "bytes": 2771
+  },
+  {
+   "path": "docs/EMERGENZIX_TRADING_SYSTEM.md",
+   "sha256": "dcde98f6d77f06dbb6e9cec77d883128f5633e0bd196529069bf3714fe9d5cb6",
+   "bytes": 19682
+  },
+  {
+   "path": "backend/emergenzix_api/decision_grammar.py",
+   "sha256": "b6596853f0067e47b656e8f71f115de4ffd922881cd577efe6baac9e66334c78",
+   "bytes": 3342
+  },
+  {
+   "path": "backend/emergenzix_api/model_guard.py",
+   "sha256": "09897b3f5a9dc9de8a0f62601700d61fc3d541825cfc82fec1b0d3b76a09bbe2",
+   "bytes": 7777
+  },
+  {
+   "path": "backend/emergenzix_api/model_brake.py",
+   "sha256": "e1971302ab261ccc64845ca0b7667822ba3dfaab87dbf2976c77d33cb5ec1acb",
+   "bytes": 3519
+  },
+  {
+   "path": "backend/emergenzix_api/module_gate.py",
+   "sha256": "deba0bc9b2f507188010fa9b51aeb957eb9252c4b80d608a665c6999a2a8f7dd",
+   "bytes": 1848
+  },
+  {
+   "path": "backend/emergenzix_api/pyramid.py",
+   "sha256": "e405e6852b3e00aef9b903e68466e064719e94232c24ad35a0c9ab4f3d31e3fe",
+   "bytes": 4621
+  },
+  {
+   "path": "backend/emergenzix_api/fourh_exit.py",
+   "sha256": "752795f6bef9c8202715d040077ffbce489739b913fd476e3b18550f5cdb1d08",
+   "bytes": 2474
+  },
+  {
+   "path": "backend/emergenzix_api/risk_governor.py",
+   "sha256": "e61504ef725860b1235af5c86c9b82c182aefb75d2d0e51c9284b31e477b8acc",
+   "bytes": 2338
+  },
+  {
+   "path": "backend/emergenzix_api/tail_risk.py",
+   "sha256": "a993dfe1bd8493377b55002c01bc55e6a7fd8cf9742fc083c55f672694898d59",
+   "bytes": 2026
+  },
+  {
+   "path": "backend/emergenzix_api/risk_kernel.py",
+   "sha256": "e8ffdafdc796b319c401ac595914b25497648e4b113f21f036d8bc7fd504125c",
+   "bytes": 8845
+  },
+  {
+   "path": "backend/emergenzix_api/v4_signal.py",
+   "sha256": "cc0de197561ccf780566fa53afb8d7494cd1578dbb4701af161a500b96580e7d",
+   "bytes": 6373
+  },
+  {
+   "path": "backend/emx_kernel/__init__.py",
+   "sha256": "f1ab85a1640810c647cba02023bdd5e514acc26ff0e63c851262410489c8ed32",
+   "bytes": 1119
+  },
+  {
+   "path": "backend/emx_kernel/analyst.py",
+   "sha256": "e3e1824bd9bf6fcad891158296475e813cccc12cf282283be7fd0ff6147d27f6",
+   "bytes": 7021
+  },
+  {
+   "path": "backend/emx_kernel/candidate_review.py",
+   "sha256": "ed14bc52fc8949c323362f1f2aedb11a4874652a9c89c9d89c84ca957787f7ba",
+   "bytes": 9141
+  },
+  {
+   "path": "backend/emx_kernel/data.py",
+   "sha256": "9f5771e87d6c60852dc038c27cb52169d81a26ad85cecf829507563828d4dbca",
+   "bytes": 2966
+  },
+  {
+   "path": "backend/emx_kernel/engine.py",
+   "sha256": "7b588097fc9dc5b3f424c5cb72de69e97ef0444790a77a28cb5a3a1fb4655d62",
+   "bytes": 19971
+  },
+  {
+   "path": "backend/emx_kernel/forward.py",
+   "sha256": "dc99bcde99415ddc9e928c3a71b2285771ea097e7c96c82909b6df43b53f09d8",
+   "bytes": 996
+  },
+  {
+   "path": "backend/emx_kernel/ledger.py",
+   "sha256": "63904bd7bf0e51c36d65233f84c86091a2e0f08f702ba69efc6a057070efc2eb",
+   "bytes": 3426
+  },
+  {
+   "path": "backend/emx_kernel/mtf.py",
+   "sha256": "bb1fafaaa8fb894e5295e8c77b410c68e3dffcd7c22d61c2d97c20af77de6c24",
+   "bytes": 12810
+  },
+  {
+   "path": "backend/emx_kernel/mtf_context.py",
+   "sha256": "6e91f767947446852856c0976c7f42e4bb9b97d3db91b34a1258243880f9c04b",
+   "bytes": 2955
+  },
+  {
+   "path": "backend/emx_kernel/portfolio.py",
+   "sha256": "368ad381d2de07cf54c4b4655ea486dd4f38fa741201db592b722c5f02533c59",
+   "bytes": 8282
+  },
+  {
+   "path": "backend/emx_kernel/replay.py",
+   "sha256": "8f9705d5aff10797324b29d3d64bb16518e71e53eb99c80bcd2249ca5472986b",
+   "bytes": 2047
+  },
+  {
+   "path": "backend/emx_kernel/review_gate.py",
+   "sha256": "7b96ab7a7a84641235ae03fdd03eecc4b1af1f0c1441d06bfa02702a954fdfcc",
+   "bytes": 2677
+  },
+  {
+   "path": "backend/emx_kernel/scalp15.py",
+   "sha256": "300b374eea4c6b032be32ae4886b3b453b4da3d5b16929f3cf68681eadb64173",
+   "bytes": 15606
+  },
+  {
+   "path": "backend/emx_kernel/sim_runtime.py",
+   "sha256": "1e57f9a0b6165dbd6948820af8450028fdf401fa3d8d1e126e75efb0d82cdd2c",
+   "bytes": 700
+  },
+  {
+   "path": "backend/emx_kernel/watch_state.py",
+   "sha256": "fda2c3ab453fece47b68efe545c8153c131dd89cdf5e8cf7f6d6e3475ebe5ce5",
+   "bytes": 1872
+  },
+  {
+   "path": "backend/emx_kernel/longterm/__init__.py",
+   "sha256": "cc2188493bdd7210d6cbf2dd4c5b9d2af5610358d6e1a8b100e02e2c0ff4a3f2",
+   "bytes": 317
+  },
+  {
+   "path": "backend/emx_kernel/longterm/confirmation.py",
+   "sha256": "20f6e8f299ab737aa78d1c30598122fb7293f4dafd00f2cb0ff1fa49b6a83b30",
+   "bytes": 1448
+  },
+  {
+   "path": "backend/emx_kernel/longterm/derivatives.py",
+   "sha256": "2a567a794c1c9d6a894119f71f7315efbddaaa2419e067e5fadb4344410426a2",
+   "bytes": 7007
+  },
+  {
+   "path": "backend/emx_kernel/longterm/forward.py",
+   "sha256": "d6a1f99c032d2f925f5346672f7bc5a861a05d9c33863843d5c08dcd5fb7eb17",
+   "bytes": 3417
+  },
+  {
+   "path": "backend/emx_kernel/longterm/oi_confirmation.py",
+   "sha256": "805d940880907afe8cbfd07c7bae8fa8e684ac6b6c7b68f602b90f8c7e5d5a31",
+   "bytes": 1770
+  },
+  {
+   "path": "backend/emx_kernel/longterm/outcomes.py",
+   "sha256": "a1c9603dd3bbfb6778ef038e5c984213e8416f98e1d789dc8ba59df57eb5fb73",
+   "bytes": 5666
+  },
+  {
+   "path": "backend/emx_kernel/longterm/radar_policy.py",
+   "sha256": "27ac0e44fa0d373bcce4bb3fbdf68849798c45102e1c59a2d3637e5b6b44a9e1",
+   "bytes": 2469
+  },
+  {
+   "path": "backend/emx_kernel/longterm/research.py",
+   "sha256": "49806e870c3fafd7f46b17083e5d1ae4eebe1eb671d2d574fe557ad666a9bdd9",
+   "bytes": 13562
+  },
+  {
+   "path": "backend/emx_kernel/longterm/scanner.py",
+   "sha256": "ba2f75377d9137935931c758d35f789038a5f483e27923c90344dc1fd2a457f1",
+   "bytes": 8963
+  },
+  {
+   "path": "scripts/emx_longtrend_h1.py",
+   "sha256": "cdf4fa5f316d85dab5901817c223542083b442a7772d0cca636646be3646ceb9",
+   "bytes": 5209
+  },
+  {
+   "path": "scripts/emx_longtrend_h2.py",
+   "sha256": "35a915296a77a60ae31cf06e6dadd2b64980ebf6f3a1e54be5e4818222badab4",
+   "bytes": 2920
+  },
+  {
+   "path": "scripts/emx_longtrend_radar.py",
+   "sha256": "ac0c931fd2ff11a734fdcb4586e537d9efe939a6ede664d2c020ad649f65e175",
+   "bytes": 1999
+  },
+  {
+   "path": "scripts/emx_kernel_replay.py",
+   "sha256": "a39f04aa375798448c5accceb86e2bf943ab785edb5caf4685f9ec50fdd4639f",
+   "bytes": 1532
+  },
+  {
+   "path": "scripts/emx_kernel_15m_step.py",
+   "sha256": "d4804a1dd78a21ecd32e47c2535e4f36efd3ae4c4a8bc6b3471373b98ecf89bd",
+   "bytes": 8634
+  },
+  {
+   "path": "scripts/emx_kernel_analyst.py",
+   "sha256": "0b5cd2dea7d7b85e3ea30a6d05c644aedddbe4f15b4c00095c07a0a32df7918d",
+   "bytes": 2783
+  },
+  {
+   "path": "scripts/emx_kernel_watch.py",
+   "sha256": "1c4520e5540672465e274a84c9a9479c03ed60f9d5421517c6038aaea7e50392",
+   "bytes": 5809
+  },
+  {
+   "path": "scripts/emx_kernel_forward_loop.py",
+   "sha256": "ead2378b226b860b8f6d4fc805777e86a52a32e541afda6fc5380e7c0f42ea84",
+   "bytes": 10465
+  },
+  {
+   "path": "backend/emergenzix_api/feedback.py",
+   "sha256": "fc74b3072631e7f2e9f97f387fe4657c09f98a60d715af37f742b41ace2079d1",
+   "bytes": 4020
+  },
+  {
+   "path": "backend/emergenzix_api/wave_filter.py",
+   "sha256": "2548bd8e2002d2f6f1f101e0b236097f80ea6029b1520f818180c2b90e813fa0",
+   "bytes": 14326
+  },
+  {
+   "path": "backend/emergenzix_api/duel_value_filter.py",
+   "sha256": "70c5761d53a321cd29183ecffd0f18df5dcc6b6272994f8c51e091042f4b3a27",
+   "bytes": 24983
+  },
+  {
+   "path": "backend/emergenzix_api/history_archive.py",
+   "sha256": "7831d16828e42d530356173525c4f66e560e1cae5ff68b85cda3970e1a58caba",
+   "bytes": 5118
+  },
+  {
+   "path": "scripts/archive_history.py",
+   "sha256": "a5ec2b99ef8c345dd012440bb989d6286d3106f8bc81c78c97546d08e7822098",
+   "bytes": 1057
+  }
+ ],
+ "state": {
+  "paper_account": {
+   "created_at": "2026-12-17T09:09:53.684149+00:00",
+   "simulated_time": "2026-11-17T12:00:00+00:00",
+   "symbol": "BTCUSDT",
+   "mode": "SIMULATION_ONLY_NO_LIVE_ORDER",
+   "initial_equity": 1000.0,
+   "entry_price": 0.0,
+   "direction": "short",
+   "model_decision": {
+    "direction": "short",
+    "confidence": 0.5,
+    "reason": "趋势down且V3无交易信号，选择short以测试市场"
+   },
+   "model_raw": "{\"direction\":\"short\",\"confidence\":0.5,\"reason\":\"趋势down且V3无交易信号，选择short以测试市场\"}",
+   "v3_grade_at_entry": {
+    "long": "NO_TRADE",
+    "short": "NO_TRADE"
+   },
+   "override": "owner forced small test position; V3 NO_TRADE, not an A/B signal",
+   "stop": 0.0,
+   "stop_distance": 2242.91,
+   "stop_distance_pct": 0.0,
+   "risk_budget_pct": 8.0,
+   "risk_budget_usdt": 80.0,
+   "qty_btc": 0.0,
+   "notional_usdt": 2242.91,
+   "leverage_cap": 10.0,
+   "margin_at_cap": 224.29,
+   "actual_risk_at_stop_usdt": 0.0,
+   "actual_risk_at_stop_pct": 0.0,
+   "status": "ACTIVE_FLAT",
+   "note": "paper simulation; no exchange order; BTC/step=0.001; 1% test risk; 3.5% min stop; deterministic sizing",
+   "day1_mark_time": "2026-11-18T12:00:00+00:00",
+   "day1_mark_price": 64205.0,
+   "unrealized_pnl_usdt": 0.0,
+   "paper_equity": 1495.42,
+   "stop_hit": true,
+   "risk_note": "Corrected: normal risk budget 8%; 15% only after confirmed uptrend; V3 at this time NO_TRADE/down so 8% applies.",
+   "day2_mark_time": "2026-11-19T12:00:00+00:00",
+   "day2_mark_price": 63917.2,
+   "day2_high": 64360.7,
+   "day2_low": 62030.8,
+   "day2_actions": [
+    "NO_ADD",
+    "NO_REDUCE",
+    "HOLD"
+   ],
+   "day2_note": "day2 12:00 Nov18 -> 12:00 Nov19 UTC: 6 4h bars all NO_TRADE long/short; no add/reduce; hard stop 66326.01 not hit",
+   "day3_mark_time": "2026-11-20T12:00:00+00:00",
+   "day3_mark_price": 61786.3,
+   "day3_high": 64055.0,
+   "day3_low": 61255.6,
+   "day3_actions": [
+    "NO_ADD",
+    "NO_REDUCE",
+    "HOLD"
+   ],
+   "day3_note": "11/19 12:00-11/20 12:00 UTC: 6 4h bars all NO_TRADE long/short; no add/reduce; hard stop 66326.01 not hit; V2 low ~54308 not reached",
+   "day4_mark_time": "2026-11-21T12:00:00+00:00",
+   "day4_mark_price": 58178.0,
+   "day4_high": 62158.0,
+   "day4_low": 55126.7,
+   "day4_actions": [
+    "ADD_SMALL_0.007",
+    "HOLD"
+   ],
+   "day4_note": "按确认的修正规则：在58178小步加0.007 BTC（不是0.031）；止损66326.01 -> 64083.1（保本位，渐进收紧）；总仓0.042 BTC，新均价63098.92，硬止损风险41.34 USDT（4.13%），保留8%以内后续加仓空间。",
+   "adds": [
+    {
+     "time": "2026-11-21T12:00:00+00:00",
+     "type": "corrected_small_ladder_add",
+     "add_price": 58178.0,
+     "add_qty_btc": 0.007,
+     "stop_before": 66326.01,
+     "stop_after": 64083.1,
+     "reason": "第4天小步加仓：仅加初始仓位1/5；止损由66326.01收紧至保本位64083.1；止损离当前价约10.1%，总硬止损风险4.13%<=8%，保留后续加仓空间",
+     "total_qty_after": 0.042,
+     "new_avg_after": 63098.9167,
+     "hard_stop_risk_usdt": 41.3357,
+     "hard_stop_risk_pct": 4.134,
+     "trailing_level": "stop at breakeven (entry); no forced stop jump"
+    }
+   ],
+   "avg_entry": 0.0,
+   "invalidated_adds": [
+    {
+     "time": "2026-11-21T12:00:00+00:00",
+     "type": "profit_funded_add",
+     "add_price": 58178.0,
+     "add_qty_btc": 0.031,
+     "stop_before": 66326.01,
+     "stop_after": 62468.79,
+     "reason": "账面盈利+止损收紧释放风险；总硬止损风险<=8%；V3趋势仍down，属所有者规则覆盖的模拟试仓",
+     "total_qty_after": 0.066,
+     "new_avg_after": 61309.4924,
+     "hard_stop_risk_usdt": 76.5136,
+     "hard_stop_risk_pct": 7.651,
+     "existing_profit_at_new_stop": 56.5008,
+     "calc": "8% cap=80; existing profit at new stop=56.50; add loss budget=80+56.50=136.50; qty=floor(136.50/(62468.79-58178)/0.001)*0.001=0.031"
+    }
+   ],
+   "day5_mark_time": "2026-11-22T12:00:00+00:00",
+   "day5_mark_price": 61036.1,
+   "day5_high": 61363.0,
+   "day5_low": 58103.0,
+   "day5_actions": [
+    "NO_ADD",
+    "NO_REDUCE",
+    "HOLD"
+   ],
+   "day5_note": "11/21 12:00-11/22 12:00 UTC: 6 4h bars all NO_TRADE long/short; price rebounded to 61363 high, close 61036.1; stop 64083.1 not hit; no add (no A/B, rebound unfavorable); no reduce (last E bullish but v_state flat, not V up; V2 low not reached)",
+   "position_display": "空仓",
+   "position_usdt_current": 0.0,
+   "position_usdt_cost": 0.0,
+   "margin_usdt_current_10x": 0.0,
+   "margin_usdt_cost_10x": 265.02,
+   "risk_at_stop_usdt": 0.0,
+   "risk_at_stop_pct": 0.0,
+   "day6_mark_time": "2026-11-23T12:00:00+00:00",
+   "day6_mark_price": 61398.1,
+   "day6_high": 61945.5,
+   "day6_low": 60351.2,
+   "day6_actions": [
+    "NO_ADD",
+    "NO_REDUCE",
+    "HOLD"
+   ],
+   "day6_note": "11/22 12:00-11/23 12:00 UTC: 6 4h bars all NO_TRADE; E neutral; vstate flat; price high 61945.5, close 61398.1; stop 64083.1 not hit; no add/reduce",
+   "day7_mark_time": "2026-11-24T12:00:00+00:00",
+   "day7_high": 64572.8,
+   "day7_low": 59366.0,
+   "day7_close": 60400.0,
+   "day7_actions": [
+    "STOPPED_OUT",
+    "FLAT"
+   ],
+   "day7_note": "11/23 12:00 4h bar high 64572.8 hit short stop 64083.10; position closed; subsequent low 59366, close 60400 (whipsaw); day7 V3 all NO_TRADE; flat after stop",
+   "exit_price": 64083.1,
+   "exit_reason": "hard stop 64083.10 hit by 11/23 12:00 bar high 64572.8",
+   "realized_pnl_usdt": 495.42,
+   "day8_mark_time": "2026-11-25T12:00:00+00:00",
+   "day8_mark_price": 58613.0,
+   "day8_actions": [
+    "NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day8_equity_usdt": 958.66,
+   "day8_note": "11/24 12:00-11/25 12:00 UTC: all 6 4h bars V3 NO_TRADE long/short; GPU model asked at each 4h checkpoint -> 6x HOLD; no entry; TP/trailing rules armed for next A/B; position flat.",
+   "model_participation_day8": {
+    "checkpoints": 6,
+    "actions": [
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD"
+    ],
+    "valid_json": 6,
+    "invalid": 0
+   },
+   "tp_trailing_rules_armed": {
+    "tp": "partial at 1R/2R/V2_mid/V2_low",
+    "trailing": "4h ATR/structure; stop only tightens",
+    "model": "advisory only; risk engine authoritative"
+   },
+   "day9_mark_time": "2026-11-26T12:00:00+00:00",
+   "day9_mark_price": 60686.8,
+   "day9_high": 61603.3,
+   "day9_low": 57256.5,
+   "day9_actions": [
+    "NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day9_equity_usdt": 958.66,
+   "day9_note": "11/25 12:00-11/26 12:00 UTC: all 6 4h bars V3 NO_TRADE long/short; trend down, E neutral/bullish brief, vstate flat; GPU model 6x HOLD; no entry; flat",
+   "model_participation_day9": {
+    "checkpoints": 6,
+    "actions": [
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD"
+    ],
+    "valid_json": 6,
+    "invalid": 0
+   },
+   "day10_mark_time": "2026-11-27T12:00:00+00:00",
+   "day10_mark_price": 61629.4,
+   "day10_high": 62206.9,
+   "day10_low": 59877.6,
+   "day10_actions": [
+    "NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day10_equity_usdt": 958.66,
+   "day10_note": "11/26 12:00-11/27 12:00 UTC: 6 4h bars V3 NO_TRADE; trend down, wave normal->extreme_hot, E neutral then bullish at last bar, vstate flat; model 6x HOLD; flat, no entry",
+   "model_participation_day10": {
+    "checkpoints": 6,
+    "actions": [
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD"
+    ],
+    "valid_json": 6,
+    "invalid": 0
+   },
+   "day11_mark_time": "2026-11-28T12:00:00+00:00",
+   "day11_mark_price": 59210.0,
+   "day11_high": 61678.0,
+   "day11_low": 58750.0,
+   "day11_actions": [
+    "NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day11_equity_usdt": 958.66,
+   "day11_note": "11/27 12:00-11/28 12:00 UTC: 6 4h bars V3 NO_TRADE; trend down, wave hot/normal, E neutral, vstate flat; model 6x HOLD; flat, no entry",
+   "model_participation_day11": {
+    "checkpoints": 6,
+    "actions": [
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD"
+    ],
+    "valid_json": 6,
+    "invalid": 0
+   },
+   "day12_mark_time": "2026-11-29T12:00:00+00:00",
+   "day12_mark_price": 59071.6,
+   "day12_high": 59682.5,
+   "day12_low": 58200.1,
+   "day12_actions": [
+    "NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day12_equity_usdt": 958.66,
+   "day12_note": "11/28 12:00-11/29 12:00 UTC: 6 4h bars V3 NO_TRADE; trend down, wave normal, E neutral, vstate flat; model 6x HOLD; flat, no entry",
+   "model_participation_day12": {
+    "checkpoints": 6,
+    "actions": [
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD"
+    ],
+    "valid_json": 6,
+    "invalid": 0
+   },
+   "day13_mark_time": "2026-11-30T12:00:00+00:00",
+   "day13_mark_price": 59358.7,
+   "day13_high": 60985.0,
+   "day13_low": 58678.4,
+   "day13_actions": [
+    "NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day13_equity_usdt": 958.66,
+   "day13_note": "11/29 12:00-11/30 12:00 UTC: 6 4h bars V3 NO_TRADE; trend down, wave normal/hot/cold/extreme_cold, E neutral, vstate flat; model 6x HOLD; flat, no entry",
+   "model_participation_day13": {
+    "checkpoints": 6,
+    "actions": [
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD",
+     "HOLD"
+    ],
+    "valid_json": 6,
+    "invalid": 0
+   },
+   "day14_mark_time": "2026-12-01T12:00:00+00:00",
+   "day14_mark_price": 61198.4,
+   "day14_high": 61479.0,
+   "day14_low": 57831.0,
+   "day14_actions": [
+    "4H_V3_NO_SIGNAL",
+    "15M_SHORT_ENTRY",
+    "15M_ADD1",
+    "15M_STOP"
+   ],
+   "day14_realized_pnl_usdt": -17.55,
+   "day14_equity_usdt": 941.11,
+   "day14_note": "4h V3 NO_TRADE, 4h trend down -> 15m short-only module active. One 15m short signal 11/30 18:00 UTC (58536.8, ATR 375.33); GPU model ENTER_SHORT conf0.8. Enter 18:15 at 58536.8, stop 59099.79, qty 0.034 BTC; add1 20:30 at 57825.89 qty0.034; trailing stop hit 21:00 at 58439.25; realized -17.55 USDT. Flat at day end; price later rallied to 61198.4.",
+   "day14_15m_trade": {
+    "signal_time": "2026-11-30T18:00:00+00:00",
+    "entry_time": "2026-11-30T18:15:00+00:00",
+    "entry": 58536.8,
+    "initial_stop": 59099.79,
+    "qty_btc": 0.034,
+    "adds": [
+     {
+      "time": "2026-11-30T20:30:00+00:00",
+      "price": 57825.89,
+      "qty": 0.034,
+      "new_avg": 58181.11,
+      "stop": 58428.75
+     }
+    ],
+    "exit_time": "2026-11-30T21:00:00+00:00",
+    "exit_price": 58439.25,
+    "realized_pnl_usdt": -17.55,
+    "model_action": "ENTER_SHORT",
+    "model_confidence": 0.8
+   },
+   "model_participation_day14": {
+    "15m_candidate": {
+     "signal_time": "2026-11-30T18:00:00+00:00",
+     "action": "ENTER_SHORT",
+     "confidence": 0.8,
+     "risk_flag": "normal"
+    }
+   },
+   "rules_armed": {
+    "15m": "docs/manager-15m-plan.md (5 batches x 2%, total 10%; strict 4h trend)",
+    "tp": "partial +4R; trailing 2.5 ATR15m",
+    "time_stop": "96 bars"
+   },
+   "day15_mark_time": "2026-12-02T12:00:00+00:00",
+   "day15_mark_price": 60008.0,
+   "day15_high": 61389.9,
+   "day15_low": 59475.1,
+   "day15_actions": [
+    "4H_SHORT_B_ENTRY",
+    "OPEN"
+   ],
+   "day15_note": "12/1 12:00-12/2 12:00 UTC: 4h V3 short B at 16:00 (60630.1); model ENTER_SHORT conf0.8; entry next 4h open 20:00 at 60630.1; stop 62752.15 (3.5%, 8% risk budget); qty 0.035 BTC; day end close 60008.0, unrealized +21.77; still open; 15m module not active because 4h A/B priority.",
+   "position_entry_time": "2026-12-14T00:00:00+00:00",
+   "position_side": "short",
+   "model_participation_day15": {
+    "4h_short_B_signal": "2026-12-01T16:00:00+00:00",
+    "model_action": "ENTER_SHORT",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "15m_active": false
+   },
+   "day15_4h_trade": {
+    "signal_time": "2026-12-01T16:00:00+00:00",
+    "entry_time": "2026-12-01T20:00:00+00:00",
+    "entry": 60630.1,
+    "stop": 62752.15,
+    "qty_btc": 0.035,
+    "risk_budget_pct": 8,
+    "actual_risk_at_stop_usdt": 74.27,
+    "day_end_close": 60008.0,
+    "unrealized_usdt": 21.77
+   },
+   "day16_mark_time": "2026-12-03T12:00:00+00:00",
+   "day16_mark_price": 52491.1,
+   "day16_high": 60177.8,
+   "day16_low": 52058.1,
+   "day16_actions": [
+    "TP1_1R_PARTIAL",
+    "TP2_2R_PARTIAL",
+    "TRAIL_STOP_TO_BREAKEVEN",
+    "REMAINDER_OPEN",
+    "MODEL_HOLD_AT_08:00",
+    "NEW_4H_SHORT_B_SIGNAL"
+   ],
+   "day16_note": "12/2 12:00-12/3 12:00 UTC: 4h short from day15; price fell to low 52058.1. 4h TP rules: TP1 1R=58508.05 close 0.011 BTC; TP2 2R=56386.00 close 0.011 BTC; remaining 0.013 BTC stop tightened to breakeven 60630.1. Mark 52491.1 -> unrealized +105.81; total equity 1116.94. New 4h short B signal at 08:00 (next open / day17), model check HOLD 0.7.",
+   "day16_tp": {
+    "tp1": {
+     "r": 1,
+     "price": 58508.05,
+     "qty": 0.011,
+     "pnl": 23.34
+    },
+    "tp2": {
+     "r": 2,
+     "price": 56386.0,
+     "qty": 0.011,
+     "pnl": 46.69
+    },
+    "remaining_qty": 0.013,
+    "remaining_stop": 60630.1,
+    "total_realized_tp": 70.03
+   },
+   "model_participation_day16": {
+    "checkpoint": "2026-12-03T08:00:00+00:00",
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "after_tp_partials": true
+   },
+   "day16_4h_signal": {
+    "time": "2026-12-03T08:00:00+00:00",
+    "short_grade": "B",
+    "note": "signal for next 4h open (day17 starts 12:00 UTC); not entered on day16"
+   },
+   "day17_mark_time": "2026-12-04T12:00:00+00:00",
+   "day17_mark_price": 51100.5,
+   "day17_high": 55029.4,
+   "day17_low": 50078.3,
+   "day17_actions": [
+    "TP3_V2LOW_FULL_EXIT",
+    "FLAT",
+    "MODEL_REDUCE_AT_04:00"
+   ],
+   "day17_note": "12/3 12:00-12/4 12:00 UTC: 4h V3 NO_TRADE all day; 4h trend down; price low 50078.3 broke V2_low ~50564.1 with wave extreme_cold; remaining 0.013 BTC short harvested at V2_low 50564.1 (T3), realized TP3 +130.86; position flat. Model at 04:00: REDUCE conf0.8; deterministic V2_low rule exited fully. New 4h short B signal from day16 08:00 not added because 4h pyramid-add rule not yet defined.",
+   "day17_tp3": {
+    "price": 50564.1,
+    "qty": 0.013,
+    "pnl": 130.86,
+    "trigger": "V2_low ~50564.1 + wave extreme_cold"
+   },
+   "model_participation_day17": {
+    "checkpoint": "2026-12-04T04:00:00+00:00",
+    "action": "REDUCE",
+    "confidence": 0.8,
+    "risk_flag": "normal"
+   },
+   "day17_4h_signal_note": "new shorter B from day16 08:00 not added: 4h pyramid-add rules not defined; no forced add",
+   "day18_mark_time": "2026-12-05T12:00:00+00:00",
+   "day18_mark_price": 43448.4,
+   "day18_high": 52775.0,
+   "day18_low": 41689.5,
+   "day18_actions": [
+    "4H_V3_NO_SIGNAL",
+    "15M_MODULE_SHORT_ONLY",
+    "15M_EPISODE_1_PYRAMID_TP4_STOP",
+    "15M_EPISODE_2_STOP"
+   ],
+   "day18_realized_pnl_usdt": 303.18,
+   "day18_equity_usdt": 1445.18,
+   "day18_note": "12/4 12:00-12/5 12:00 UTC: 4h V3 all NO_TRADE, 4h trend down -> 15m short-only module. 5 signals, 2 episodes. Episode1: entry 50584.47 short, adds at 1R/2R/3R, TP4 50% at 46974.78, add4, trailing stop 44814.51. Episode2: new signal 10:15, model ENTER_SHORT, entry 43603.06, stop 44322.63 same bar. Day18 realized +303.18; total realized +445.18; equity 1445.18; flat.",
+   "day18_15m": {
+    "signals": [
+     "2026-12-04T16:30:00+00:00",
+     "2026-12-04T17:15:00+00:00",
+     "2026-12-04T17:45:00+00:00",
+     "2026-12-04T20:15:00+00:00",
+     "2026-12-05T10:15:00+00:00"
+    ],
+    "trades": [
+     {
+      "type": "entry",
+      "px": 50584.46607,
+      "qty": 0.025,
+      "stop": 51522.32,
+      "model": "ENTER_SHORT",
+      "time": "2026-12-04T16:45:00+00:00"
+     },
+     {
+      "type": "add",
+      "px": 49553.088540000004,
+      "qty": 0.024,
+      "adds": 1,
+      "stop": 50559.11,
+      "new_avg": 50079.3,
+      "risk_at_stop": 23.51,
+      "time": "2026-12-04T18:45:00+00:00"
+     },
+     {
+      "type": "add",
+      "px": 48731.564009999995,
+      "qty": 0.021,
+      "adds": 2,
+      "stop": 49920.11,
+      "new_avg": 49674.98,
+      "risk_at_stop": 17.16,
+      "time": "2026-12-04T20:00:00+00:00"
+     },
+     {
+      "type": "add",
+      "px": 47697.88809,
+      "qty": 0.018,
+      "adds": 3,
+      "stop": 49086.09,
+      "new_avg": 49270.58,
+      "risk_at_stop": -16.23,
+      "time": "2026-12-04T20:30:00+00:00"
+     },
+     {
+      "type": "tp4",
+      "px": 46974.78035571427,
+      "qty": 0.044,
+      "remaining": 0.044,
+      "time": "2026-12-04T22:30:00+00:00"
+     },
+     {
+      "type": "add",
+      "px": 45958.60644,
+      "qty": 0.033,
+      "adds": 4,
+      "stop": 46875.56,
+      "new_avg": 47851.16,
+      "risk_at_stop": -75.12,
+      "time": "2026-12-04T23:00:00+00:00"
+     },
+     {
+      "type": "stop",
+      "px": 44814.50892678571,
+      "qty": 0.077,
+      "adds": 4,
+      "reason": "hard/trailing stop",
+      "time": "2026-12-04T23:15:00+00:00"
+     },
+     {
+      "type": "entry",
+      "px": 43603.05648,
+      "qty": 0.044,
+      "stop": 44291.63,
+      "model": "ENTER_SHORT",
+      "time": "2026-12-05T10:30:00+00:00"
+     },
+     {
+      "type": "stop",
+      "px": 44322.63271142857,
+      "qty": 0.044,
+      "adds": 0,
+      "reason": "hard/trailing stop",
+      "time": "2026-12-05T10:30:00+00:00"
+     }
+    ],
+    "final": {
+     "qty_btc": 0,
+     "avg": 0,
+     "stop": 0,
+     "realized": 303.18,
+     "unrealized": 0.0,
+     "equity": 1445.18,
+     "last_close": 43448.4
+    },
+    "model_logs": [
+     {
+      "time": "2026-12-04T16:30:00+00:00",
+      "model": {
+       "action": "ENTER_SHORT",
+       "confidence": 0.8,
+       "risk_flag": "normal",
+       "reason": "当前价格为50620.0，4小时主趋势向下，并且15分钟信号显示Donchian20突破、EMA200看跌以及连续三次下跌。这些指标表明市场处于明显的卖压中，适合进行空头操作。"
+      }
+     },
+     {
+      "time": "2026-12-05T10:15:00+00:00",
+      "model": {
+       "action": "ENTER_SHORT",
+       "confidence": 0.8,
+       "risk_flag": "normal",
+       "reason": "当前价格为43633.7，4小时主趋势向下，并且15分钟信号显示Donchian20突破、EMA200呈熊市形态以及连续三次下跌。这些指标表明市场处于明显的卖压中，适合进行空头操作。"
+      }
+     }
+    ]
+   },
+   "model_participation_day18": {
+    "15m_entries": 2,
+    "actions": [
+     "ENTER_SHORT",
+     "ENTER_SHORT"
+    ],
+    "4h_v3": "NO_TRADE"
+   },
+   "day19_mark_time": "2026-12-06T12:00:00+00:00",
+   "day19_mark_price": 44956.6,
+   "day19_high": 45370.0,
+   "day19_low": 40797.1,
+   "day19_actions": [
+    "4H_V3_NO_SIGNAL",
+    "15M_MODULE_SHORT_ONLY",
+    "15M_EPISODE_1_STOP",
+    "15M_EPISODE_2_STOP"
+   ],
+   "day19_realized_pnl_usdt": -41.45,
+   "day19_equity_usdt": 1403.73,
+   "day19_note": "12/5 12:00-12/6 12:00 UTC: 4h V3 all NO_TRADE, 4h trend down -> 15m short-only. 3 signals, 2 episodes; model ENTER_SHORT twice. Episode1 short 42690.10 stop 43356.45; episode2 short 42848.98 stop 43518.54; both stopped, realized -41.45; flat.",
+   "day19_15m": {
+    "signals": [
+     "2026-12-05T12:00:00+00:00",
+     "2026-12-05T12:15:00+00:00",
+     "2026-12-05T22:45:00+00:00"
+    ],
+    "trades": [
+     {
+      "type": "entry",
+      "px": 42690.096,
+      "qty": 0.02,
+      "stop": 44104.19,
+      "model": "ENTER_SHORT",
+      "time": "2026-12-05T12:15:00+00:00"
+     },
+     {
+      "type": "stop",
+      "px": 43356.44613964285,
+      "qty": 0.02,
+      "adds": 0,
+      "reason": "hard/trailing stop",
+      "time": "2026-12-05T14:15:00+00:00"
+     },
+     {
+      "type": "entry",
+      "px": 42848.9847,
+      "qty": 0.042,
+      "stop": 43552.66,
+      "model": "ENTER_SHORT",
+      "time": "2026-12-05T23:00:00+00:00"
+     },
+     {
+      "type": "stop",
+      "px": 43518.538096071425,
+      "qty": 0.042,
+      "adds": 0,
+      "reason": "hard/trailing stop",
+      "time": "2026-12-06T01:15:00+00:00"
+     }
+    ],
+    "final": {
+     "qty_btc": 0,
+     "avg": 0,
+     "stop": 0,
+     "realized": -41.45,
+     "unrealized": 0.0,
+     "equity": 1403.73,
+     "last_close": 44956.6
+    },
+    "model_logs": [
+     {
+      "time": "2026-12-05T12:00:00+00:00",
+      "model": {
+       "action": "ENTER_SHORT",
+       "confidence": 0.8,
+       "risk_flag": "normal",
+       "reason": "当前价格为42719.9美元，4小时主趋势向下，并且15分钟信号显示Donchian20突破、EMA200呈熊市形态以及连续三次15分钟下跌。这些指标表明市场处于明显的卖压中，适合进行空头操作。"
+      }
+     },
+     {
+      "time": "2026-12-05T22:45:00+00:00",
+      "model": {
+       "action": "ENTER_SHORT",
+       "confidence": 0.8,
+       "risk_flag": "normal",
+       "reason": "当前价格处于下降趋势中，并且出现了Donchian20突破、EMA200看跌以及连续三根15分钟K线下跌的信号，表明市场情绪偏向于卖压。"
+      }
+     }
+    ]
+   },
+   "model_participation_day19": {
+    "15m_entries": 2,
+    "actions": [
+     "ENTER_SHORT",
+     "ENTER_SHORT"
+    ],
+    "4h_v3": "NO_TRADE"
+   },
+   "day20_mark_time": "2026-12-07T12:00:00+00:00",
+   "day20_mark_price": 47570.1,
+   "day20_high": 48750.0,
+   "day20_low": 44820.5,
+   "day20_actions": [
+    "4H_V3_NO_SIGNAL",
+    "15M_MODULE_SHORT_ONLY",
+    "15M_NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day20_realized_pnl_usdt": 0.0,
+   "day20_equity_usdt": 1403.73,
+   "day20_note": "12/6 12:00-12/7 12:00 UTC: 4h V3 all NO_TRADE, 4h trend down -> 15m short-only active; 0 15m signals; no model entry candidate; flat; equity unchanged 1403.73.",
+   "day20_15m": {
+    "period": {
+     "start": "2026-12-06T12:00:00+00:00",
+     "end": "2026-12-07T12:00:00+00:00"
+    },
+    "symbol": "BTCUSDT",
+    "4h_trend": "down",
+    "signals": [],
+    "model_logs": [],
+    "trades": [],
+    "final": {
+     "qty_btc": 0.0,
+     "avg": 0,
+     "stop": 0,
+     "realized": 0.0,
+     "unrealized": 0.0,
+     "equity": 1403.73,
+     "last_close": 47570.1
+    }
+   },
+   "model_participation_day20": {
+    "15m_entries": 0,
+    "4h_v3": "NO_TRADE",
+    "note": "no candidate entry"
+   },
+   "day21_mark_time": "2026-12-08T12:00:00+00:00",
+   "day21_mark_price": 47848.8,
+   "day21_high": 48250.0,
+   "day21_low": 46045.3,
+   "day21_actions": [
+    "4H_V3_NO_SIGNAL",
+    "15M_MODULE_SHORT_ONLY",
+    "15M_NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day21_realized_pnl_usdt": 0.0,
+   "day21_equity_usdt": 1403.73,
+   "day21_note": "12/7 12:00-12/8 12:00 UTC: 4h V3 all NO_TRADE, 4h trend down -> 15m short-only active; 0 15m signals; no model entry candidate; flat equity 1403.73.",
+   "day21_15m": {
+    "period": {
+     "start": "2026-12-07T12:00:00+00:00",
+     "end": "2026-12-08T12:00:00+00:00"
+    },
+    "symbol": "BTCUSDT",
+    "4h_trend": "down",
+    "signals": [],
+    "model_logs": [],
+    "trades": [],
+    "final": {
+     "qty_btc": 0.0,
+     "avg": 0,
+     "stop": 0,
+     "realized": 0.0,
+     "unrealized": 0.0,
+     "equity": 1403.73,
+     "last_close": 47848.8
+    }
+   },
+   "model_participation_day21": {
+    "15m_entries": 0,
+    "4h_v3": "NO_TRADE",
+    "note": "no candidate entry"
+   },
+   "day22_mark_time": "2026-12-09T12:00:00+00:00",
+   "day22_mark_price": 48555.9,
+   "day22_high": 49217.0,
+   "day22_low": 46182.9,
+   "day22_actions": [
+    "4H_V3_NO_SIGNAL",
+    "15M_MODULE_SHORT_ONLY",
+    "15M_NO_SIGNAL",
+    "HOLD_FLAT"
+   ],
+   "day22_realized_pnl_usdt": 0.0,
+   "day22_equity_usdt": 1403.73,
+   "day22_note": "12/8 12:00-12/9 12:00 UTC: 4h V3 all NO_TRADE, 4h trend down -> 15m short-only active; 0 15m signals; no model entry candidate; flat equity 1403.73.",
+   "day22_15m": {
+    "period": {
+     "start": "2026-12-08T12:00:00+00:00",
+     "end": "2026-12-09T12:00:00+00:00"
+    },
+    "symbol": "BTCUSDT",
+    "4h_trend": "down",
+    "signals": [],
+    "model_logs": [],
+    "trades": [],
+    "final": {
+     "qty_btc": 0.0,
+     "avg": 0,
+     "stop": 0,
+     "realized": 0.0,
+     "unrealized": 0.0,
+     "equity": 1403.73,
+     "last_close": 48555.9
+    }
+   },
+   "model_participation_day22": {
+    "15m_entries": 0,
+    "4h_v3": "NO_TRADE",
+    "note": "no candidate entry"
+   },
+   "day23_mark_time": "2026-12-10T12:00:00+00:00",
+   "day23_mark_price": 48212.2,
+   "day23_high": 51104.4,
+   "day23_low": 47481.2,
+   "day23_actions": [
+    "4H_SHORT_B_SETUP",
+    "MODEL_ENTER_SHORT",
+    "RISK_PASS",
+    "ENTER_SHORT",
+    "OPEN"
+   ],
+   "day23_note": "12/9 12:00-12/10 12:00 UTC: 4h V3 short B setup at 12/10 04:00 (48454.0 close); model ENTER_SHORT 0.8; entry next 4h open 08:00 at 48454.0; stop 50149.89 (3.5%), qty 0.066 BTC, risk budget 8% (actual 111.93=7.97%); day end close 48212.2; unrealized +15.96; open. 15m inactive due 4h A/B priority.",
+   "model_participation_day23": {
+    "4h_short_B": "2026-12-10T04:00:00+00:00",
+    "model_action": "ENTER_SHORT",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "15m_active": false
+   },
+   "day23_4h_trade": {
+    "signal_time": "2026-12-10T04:00:00+00:00",
+    "signal_close": 48454.0,
+    "short_grade": "B",
+    "web_state": "between_nodes",
+    "nearest_resistance": 48750.0,
+    "model": {
+     "action": "ENTER_SHORT",
+     "confidence": 0.8,
+     "risk_flag": "normal",
+     "reason": "根据4小时图的趋势为下跌，并且确认下跌趋势，同时价格接近短期阻力位48750.0，符合短空条件。当前账户权益为1403.73，风险控制在正常范围内。"
+    },
+    "entry_time": "2026-12-10T08:00:00+00:00",
+    "entry": 48454.0,
+    "stop": 50149.89,
+    "stop_pct": 3.5,
+    "qty": 0.066,
+    "notional_usdt": 3197.96,
+    "margin_10x": 319.8,
+    "risk_budget_8pct": 112.3,
+    "actual_risk_at_stop": 111.93,
+    "actual_risk_pct": 11.19,
+    "day_end_close": 48212.2,
+    "unrealized": 15.96,
+    "equity_after_open_mark": 1419.69,
+    "status": "OPEN"
+   },
+   "decision_grammar_day23": {
+    "regime": "4h down; V3 short B",
+    "permission": "SHORT_ONLY",
+    "module": "4H_V3",
+    "setup": "SHORT_ENTRY_SETUP",
+    "signal": "SHORT_ENTRY_SIGNAL",
+    "intent": "ENTER_SHORT",
+    "position": "SHORT"
+   },
+   "day24_mark_time": "2026-12-11T12:00:00+00:00",
+   "day24_mark_price": 46921.7,
+   "day24_high": 48811.6,
+   "day24_low": 46176.8,
+   "day24_actions": [
+    "TP1_1R_PARTIAL",
+    "STOP_TO_BREAKEVEN",
+    "MODEL_REDUCE_AT_00:00",
+    "REMAINDER_OPEN",
+    "NEW_4H_SHORT_B_NOT_ADDED"
+   ],
+   "day24_realized_pnl_usdt": 37.31,
+   "day24_note": "12/10 12:00-12/11 12:00 UTC: existing 4h short 0.066 @48454; TP1 1R target 46758.11 hit (low 46176.8); sold 0.022 BTC, +37.31 realized; remaining 0.044 BTC, stop tightened 50149.89 -> 48454.0 breakeven; day end 46921.7, unrealized +67.42, equity 1508.46. New 4h short B setup at 20:00 was not added (4h pyramid-add rule undefined). Model REDUCE 0.7 at 00:00; deterministic TP1 executed.",
+   "day24_tp1": {
+    "price": 46758.11,
+    "qty": 0.022,
+    "pnl": 37.31,
+    "remaining_qty": 0.044,
+    "new_stop": 48454.0
+   },
+   "model_participation_day24": {
+    "checkpoint": "2026-12-11T00:00:00+00:00",
+    "action": "REDUCE",
+    "confidence": 0.7,
+    "risk_flag": "normal"
+   },
+   "day24_new_signal": {
+    "time": "2026-12-10T20:00:00+00:00",
+    "short_grade": "B",
+    "note": "not added; 4h pyramid-add rule undefined"
+   },
+   "decision_grammar_day24": {
+    "regime": "4h down; V3 position management",
+    "permission": "SHORT_ONLY",
+    "module": "4H_V3",
+    "setup": "SHORT_ENTRY_SETUP (new, not added)",
+    "signal": "HOLD_REMAINDER",
+    "intent": "TP1_PARTIAL",
+    "position": "SHORT"
+   },
+   "day25_mark_time": "2026-12-12T12:00:00+00:00",
+   "day25_mark_price": 47646.7,
+   "day25_high": 47832.8,
+   "day25_low": 45620.9,
+   "day25_actions": [
+    "HOLD_REMAINDER",
+    "NO_TP2",
+    "MODEL_REDUCE_AT_08:00",
+    "NEW_4H_SHORT_B_NOT_ADDED"
+   ],
+   "day25_note": "12/11 12:00-12/12 12:00 UTC: remaining short 0.044 BTC @48454 stop 48454; low 45620.9 (above TP2 45062.22), high 47832.8 below stop; close 47646.7; unrealized +35.52; no TP2/stop. New 4h short B setups at 04:00/08:00 not added (4h pyramid-add rule undefined). Model REDUCE 0.7 at 08:00; deterministic HOLD remainder.",
+   "model_participation_day25": {
+    "checkpoint": "2026-12-12T08:00:00+00:00",
+    "action": "REDUCE",
+    "confidence": 0.7,
+    "risk_flag": "normal"
+   },
+   "day25_new_signals": [
+    "2026-12-12T04:00:00+00:00 short B",
+    "2026-12-12T08:00:00+00:00 short B"
+   ],
+   "decision_grammar_day25": {
+    "regime": "4h down; V3 position management",
+    "permission": "SHORT_ONLY",
+    "module": "4H_V3",
+    "setup": "SHORT_ENTRY_SETUP (new, not added)",
+    "signal": "HOLD_REMAINDER",
+    "intent": "HOLD",
+    "position": "SHORT"
+   },
+   "day26_mark_time": "2026-12-13T12:00:00+00:00",
+   "day26_mark_price": 47661.1,
+   "day26_high": 48723.0,
+   "day26_low": 47380.0,
+   "day26_actions": [
+    "REMAINDER_STOP_BREAKEVEN",
+    "FLAT",
+    "MODEL_HOLD_INCORRECT"
+   ],
+   "day26_note": "12/12 12:00-12/13 12:00 UTC: remaining short 0.044 BTC @48454 stop 48454; 12-13 04:00 bar high 48723 hit stop 48454, closed at breakeven; TP2 45062 not reached; flat. Model at 04:00 said HOLD/not touched, but price 48628.1 was above short stop 48454; risk engine correctly stopped; model advisory ignored.",
+   "day26_stop": {
+    "price": 48454.0,
+    "qty": 0.044,
+    "realized": 0.0,
+    "reason": "breakeven stop hit by high 48723"
+   },
+   "model_participation_day26": {
+    "checkpoint": "2026-12-13T04:00:00+00:00",
+    "action": "HOLD",
+    "confidence": 0.7,
+    "risk_flag": "normal",
+    "note": "model missed stop; price 48628.1 > short stop 48454; risk engine overrode"
+   },
+   "decision_grammar_day26": {
+    "regime": "4h down; position management",
+    "permission": "SHORT_ONLY",
+    "module": "4H_V3",
+    "setup": "NONE",
+    "signal": "EXIT_STOP",
+    "intent": "EXIT",
+    "position": "FLAT"
+   },
+   "day27_mark_time": "2026-12-14T12:00:00+00:00",
+   "day27_mark_price": 46875.0,
+   "day27_high": 48166.2,
+   "day27_low": 46666.7,
+   "day27_actions": [
+    "4H_SHORT_B_SETUP",
+    "MODEL_GUARDED_HOLD_ADVISORY",
+    "RISK_ENGINE_ENTRY",
+    "ENTER_SHORT",
+    "OPEN"
+   ],
+   "day27_note": "12/13 12:00-12/14 12:00 UTC: 4h V3 short B setup at 12/13 20:00 (47575.1); guarded model HOLD 0.7 (advisory only, not a veto); risk engine executed next open 12/14 00:00 at 47575.1; stop 49240.23 (3.5%), qty 0.069 BTC, risk budget 8% (actual 114.89=7.97% of 1441.04); day end 46875.0, unrealized +48.31, equity 1489.35; open.",
+   "model_participation_day27": {
+    "checkpoint": "2026-12-13T20:00:00+00:00",
+    "guarded": {
+     "called": true,
+     "raw": "{\n  \"action\": \"HOLD\",\n  \"confidence\": 0.7,\n  \"risk_flag\": \"normal\",\n  \"reason\": \"4小时趋势向下，且价格接近V2区间下限，建议继续持有\"\n}",
+     "validation": {
+      "model_action": "HOLD",
+      "effective_action": "HOLD",
+      "advisory_only": true,
+      "overridden": false,
+      "invalid": false,
+      "risk_flag": "normal",
+      "clean": {
+       "action": "HOLD",
+       "confidence": 0.7,
+       "risk_flag": "normal",
+       "reason": "4小时趋势向下，且价格接近V2区间下限，建议继续持有"
+      },
+      "note": "model advisory; risk engine authoritative"
+     },
+     "prompt_chars": 293,
+     "advisory_only": true
+    }
+   },
+   "decision_grammar_day27": {
+    "regime": "4h down; V3 short B",
+    "permission": "SHORT_ONLY",
+    "module": "4H_V3",
+    "setup": "SHORT_ENTRY_SETUP",
+    "signal": "SHORT_ENTRY_SIGNAL",
+    "intent": "ENTER_SHORT",
+    "position": "SHORT"
+   },
+   "day28_mark_time": "2026-12-15T12:00:00+00:00",
+   "day28_mark_price": 45330.9,
+   "day28_high": 47280.1,
+   "day28_low": 43656.6,
+   "day28_actions": [
+    "TP1_1R_PARTIAL",
+    "TP2_2R_PARTIAL",
+    "T3_V2LOW_EXTREME_EXIT",
+    "FLAT",
+    "MODEL_GUARDED_EXIT"
+   ],
+   "day28_realized_pnl_usdt": 179.76,
+   "day28_note": "12/14 12:00-12/15 12:00 UTC: existing 0.069 short @47575.1; TP1 45909.97 0.023, TP2 44244.84 0.023, T3 V2low 44755.26 + extreme_cold 0.023; all closed; day low 43656.6; realized +179.76; total realized 620.80; equity 1620.80; flat. Guarded model EXIT warning 0.8 (advisory; reasoning about short below avg cost was incorrect, but action aligned with TP).",
+   "day28_tp": {
+    "tp1": {
+     "price": 45909.97,
+     "qty": 0.023,
+     "pnl": 38.3
+    },
+    "tp2": {
+     "price": 44244.84,
+     "qty": 0.023,
+     "pnl": 76.6
+    },
+    "t3": {
+     "price": 44755.26,
+     "qty": 0.023,
+     "pnl": 64.86
+    },
+    "day_realized": 179.76
+   },
+   "model_participation_day28": {
+    "checkpoint": "2026-12-15T04:00:00+00:00",
+    "model_action": "EXIT",
+    "effective_action": "EXIT",
+    "confidence": 0.8,
+    "risk_flag": "warning",
+    "advisory_only": true,
+    "note": "reason misstates short average; deterministic TP executed"
+   },
+   "decision_grammar_day28": {
+    "regime": "4h down; extreme_cold",
+    "permission": "SHORT_ONLY",
+    "module": "4H_V3",
+    "setup": "NONE",
+    "signal": "EXIT_TP",
+    "intent": "TP1/TP2/T3",
+    "position": "FLAT"
+   },
+   "day29_mark_time": "2026-12-16T12:00:00+00:00",
+   "day29_mark_price": 43955.6,
+   "day29_high": 46168.9,
+   "day29_low": 43367.8,
+   "day29_actions": [
+    "4H_V3_NO_TRADE",
+    "15M_MODULE_SHORT_ONLY",
+    "3_EPISODES_ALL_STOPPED",
+    "MODEL_ADVISORY_HOLD",
+    "HOLD_FLAT"
+   ],
+   "day29_realized_pnl_usdt": -125.38,
+   "day29_equity_usdt": 1495.42,
+   "day29_note": "12/15 12:00-12/16 12:00 UTC: 4h V3 NO_TRADE, 4h trend down -> 15m short-only. 3 signals, model guarded 3x HOLD (advisory only; deterministic setup still entered); 3 episodes: entry 44648.32 -> stop 45213.72; entry 44925.43 +2 adds -> stop 44785.61; entry 44422.38 +1 add -> stop 44490.43; all stopped; realized -125.38; flat equity 1495.42.",
+   "day29_15m": {
+    "period": {
+     "start": "2026-12-15T12:00:00+00:00",
+     "end": "2026-12-16T12:00:00+00:00"
+    },
+    "symbol": "BTCUSDT",
+    "4h_trend": "down",
+    "signals": [
+     "2026-12-15T15:00:00+00:00",
+     "2026-12-15T22:30:00+00:00",
+     "2026-12-16T06:15:00+00:00"
+    ],
+    "model_logs": [
+     {
+      "time": "2026-12-15T15:00:00+00:00",
+      "model": {
+       "action": "HOLD",
+       "confidence": 0.8,
+       "risk_flag": "normal",
+       "reason": "当前趋势为下行，且未触及止损，持有观望"
+      }
+     },
+     {
+      "time": "2026-12-15T22:30:00+00:00",
+      "model": {
+       "action": "HOLD",
+       "confidence": 0.7,
+       "risk_flag": "normal",
+       "reason": "当前趋势为下行，且未触及止损，持有观望。"
+      }
+     },
+     {
+      "time": "2026-12-16T06:15:00+00:00",
+      "model": {
+       "action": "HOLD",
+       "confidence": 0.8,
+       "risk_flag": "normal",
+       "reason": "当前趋势为下行，且未触及止损，持有观望。"
+      }
+     }
+    ],
+    "trades": [
+     {
+      "type": "entry",
+      "px": 44648.32427999999,
+      "qty": 0.064,
+      "stop": 45182.09,
+      "model": "HOLD",
+      "time": "2026-12-15T15:15:00+00:00"
+     },
+     {
+      "type": "stop",
+      "px": 45213.716748214276,
+      "qty": 0.064,
+      "adds": 0,
+      "reason": "hard/trailing stop",
+      "time": "2026-12-15T15:45:00+00:00"
+     },
+     {
+      "type": "entry",
+      "px": 44925.43017,
+      "qty": 0.097,
+      "stop": 45283.46,
+      "model": "HOLD",
+      "time": "2026-12-15T22:45:00+00:00"
+     },
+     {
+      "type": "add",
+      "px": 44362.62441,
+      "qty": 0.061,
+      "adds": 1,
+      "stop": 44927.45,
+      "new_avg": 44708.14,
+      "risk_at_stop": 34.65,
+      "time": "2026-12-15T23:30:00+00:00"
+     },
+     {
+      "type": "add",
+      "px": 44107.90284,
+      "qty": 0.052,
+      "adds": 2,
+      "stop": 44754.29,
+      "new_avg": 44559.51,
+      "risk_at_stop": 40.9,
+      "time": "2026-12-16T00:15:00+00:00"
+     },
+     {
+      "type": "stop",
+      "px": 44785.61371428571,
+      "qty": 0.21,
+      "adds": 2,
+      "reason": "hard/trailing stop",
+      "time": "2026-12-16T01:15:00+00:00"
+     },
+     {
+      "type": "entry",
+      "px": 44422.38255,
+      "qty": 0.097,
+      "stop": 44767.27,
+      "model": "HOLD",
+      "time": "2026-12-16T06:30:00+00:00"
+     },
+     {
+      "type": "add",
+      "px": 43981.59132,
+      "qty": 0.069,
+      "adds": 1,
+      "stop": 44459.31,
+      "new_avg": 44239.16,
+      "risk_at_stop": 36.54,
+      "time": "2026-12-16T07:15:00+00:00"
+     },
+     {
+      "type": "stop",
+      "px": 44490.42865785714,
+      "qty": 0.166,
+      "adds": 1,
+      "reason": "hard/trailing stop",
+      "time": "2026-12-16T07:30:00+00:00"
+     }
+    ],
+    "final": {
+     "qty_btc": 0,
+     "avg": 0,
+     "stop": 0,
+     "realized": -125.38,
+     "unrealized": 0.0,
+     "equity": 1495.42,
+     "last_close": 43955.6
+    }
+   },
+   "model_participation_day29": {
+    "15m_calls": 3,
+    "actions": [
+     "HOLD",
+     "HOLD",
+     "HOLD"
+    ],
+    "advisory_only": true,
+    "note": "deterministic 15m entries executed despite HOLD"
+   },
+   "decision_grammar_day29": {
+    "regime": "4h down; V3 NO_TRADE",
+    "permission": "SHORT_ONLY",
+    "module": "15M_SCALP",
+    "setup": "multiple short setups",
+    "signal": "SHORT_ENTRY_SIGNAL",
+    "intent": "ENTER_SHORT",
+    "position": "FLAT after stops"
+   }
+  },
+  "module_status": {
+   "4h_v3": {
+    "enabled": true,
+    "reason": "4h swing module continues in paper/research"
+   },
+   "15m_scalp": {
+    "enabled": true,
+    "reason": "Owner override: enabled for paper/research only. OOS gate not met (21 test short signals, 2R hit 33.3%; extreme_cold/ATR filters did not improve OOS). Live remains disabled; validate OOS before any live use."
+   }
+  }
+ }
+}
