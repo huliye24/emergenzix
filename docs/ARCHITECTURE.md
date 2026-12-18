@@ -35,6 +35,11 @@ multiple live order writers, shared state-file writers, missing versioned
 contracts, and the read-only Go market-data slice that should be implemented
 first. It is an inventory, not a migration completion claim.
 
+The phased migration plan is recorded in
+[RUNTIME_MIGRATION_PLAN.md](RUNTIME_MIGRATION_PLAN.md). The first implementation
+step is a read-only Go market-data service; risk/order authority migration is
+deferred until contracts, shadow reconciliation, and cutover gates pass.
+
 ## 0. Active architecture slice
 
 The current architecture target is one evidence-producing loop, not the full
