@@ -1,0 +1,1186 @@
+{
+ "symbol": "ETHUSDT",
+ "start": "2020-01-01",
+ "end": "2026-12-18",
+ "bars_4h": 15258,
+ "bars_1d": 2543,
+ "valid_observations": 15232,
+ "version": "v2",
+ "bit_names": [
+  "1d_trend",
+  "4h_trend",
+  "momentum",
+  "volume",
+  "close_location",
+  "volatility"
+ ],
+ "current": {
+  "state": 1,
+  "label": "000001",
+  "bits": {
+   "1d_trend": 0,
+   "4h_trend": 0,
+   "momentum": 0,
+   "volume": 0,
+   "close_location": 0,
+   "volatility": 1
+  },
+  "price": 1437.0,
+  "close_time": 1797552000000,
+  "historical_n": 335
+ },
+ "states": [
+  {
+   "state": 10,
+   "label": "001010",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 723,
+   "p_up_3": 0.4744,
+   "p_up_6": 0.4938,
+   "avg_ret_3": -0.001661,
+   "avg_ret_6": -0.00188,
+   "avg_max_drawdown_6": -0.027455
+  },
+  {
+   "state": 0,
+   "label": "000000",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 661,
+   "p_up_3": 0.5159,
+   "p_up_6": 0.5431,
+   "avg_ret_3": -0.000916,
+   "avg_ret_6": -0.001286,
+   "avg_max_drawdown_6": -0.028681
+  },
+  {
+   "state": 15,
+   "label": "001111",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 636,
+   "p_up_3": 0.5031,
+   "p_up_6": 0.4953,
+   "avg_ret_3": 0.001711,
+   "avg_ret_6": 0.002127,
+   "avg_max_drawdown_6": -0.030554
+  },
+  {
+   "state": 5,
+   "label": "000101",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 600,
+   "p_up_3": 0.5367,
+   "p_up_6": 0.535,
+   "avg_ret_3": 0.000712,
+   "avg_ret_6": 0.002994,
+   "avg_max_drawdown_6": -0.037199
+  },
+  {
+   "state": 63,
+   "label": "111111",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 600,
+   "p_up_3": 0.5233,
+   "p_up_6": 0.4933,
+   "avg_ret_3": 0.002047,
+   "avg_ret_6": 0.004574,
+   "avg_max_drawdown_6": -0.035735
+  },
+  {
+   "state": 58,
+   "label": "111010",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 599,
+   "p_up_3": 0.5109,
+   "p_up_6": 0.5392,
+   "avg_ret_3": 0.002057,
+   "avg_ret_6": 0.003849,
+   "avg_max_drawdown_6": -0.029407
+  },
+  {
+   "state": 53,
+   "label": "110101",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 530,
+   "p_up_3": 0.5491,
+   "p_up_6": 0.5453,
+   "avg_ret_3": 0.001651,
+   "avg_ret_6": 0.004741,
+   "avg_max_drawdown_6": -0.038664
+  },
+  {
+   "state": 42,
+   "label": "101010",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 506,
+   "p_up_3": 0.504,
+   "p_up_6": 0.498,
+   "avg_ret_3": -0.000361,
+   "avg_ret_6": 5e-06,
+   "avg_max_drawdown_6": -0.02868
+  },
+  {
+   "state": 48,
+   "label": "110000",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 470,
+   "p_up_3": 0.5489,
+   "p_up_6": 0.5255,
+   "avg_ret_3": 0.003482,
+   "avg_ret_6": 0.004136,
+   "avg_max_drawdown_6": -0.029363
+  },
+  {
+   "state": 14,
+   "label": "001110",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 464,
+   "p_up_3": 0.5323,
+   "p_up_6": 0.5259,
+   "avg_ret_3": 0.002826,
+   "avg_ret_6": 0.001616,
+   "avg_max_drawdown_6": -0.027574
+  },
+  {
+   "state": 32,
+   "label": "100000",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 448,
+   "p_up_3": 0.5268,
+   "p_up_6": 0.5469,
+   "avg_ret_3": 0.000812,
+   "avg_ret_6": 0.000553,
+   "avg_max_drawdown_6": -0.028624
+  },
+  {
+   "state": 4,
+   "label": "000100",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 426,
+   "p_up_3": 0.5282,
+   "p_up_6": 0.5751,
+   "avg_ret_3": 0.000269,
+   "avg_ret_6": 0.002697,
+   "avg_max_drawdown_6": -0.032616
+  },
+  {
+   "state": 37,
+   "label": "100101",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 403,
+   "p_up_3": 0.5434,
+   "p_up_6": 0.5335,
+   "avg_ret_3": 0.001023,
+   "avg_ret_6": 0.001344,
+   "avg_max_drawdown_6": -0.035141
+  },
+  {
+   "state": 47,
+   "label": "101111",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 402,
+   "p_up_3": 0.5373,
+   "p_up_6": 0.5398,
+   "avg_ret_3": 0.002513,
+   "avg_ret_6": 0.00332,
+   "avg_max_drawdown_6": -0.029941
+  },
+  {
+   "state": 59,
+   "label": "111011",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 402,
+   "p_up_3": 0.49,
+   "p_up_6": 0.5224,
+   "avg_ret_3": 0.000544,
+   "avg_ret_6": -0.000819,
+   "avg_max_drawdown_6": -0.034584
+  },
+  {
+   "state": 11,
+   "label": "001011",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 363,
+   "p_up_3": 0.4766,
+   "p_up_6": 0.4821,
+   "avg_ret_3": -0.001525,
+   "avg_ret_6": -0.000871,
+   "avg_max_drawdown_6": -0.029955
+  },
+  {
+   "state": 1,
+   "label": "000001",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 335,
+   "p_up_3": 0.4896,
+   "p_up_6": 0.5194,
+   "avg_ret_3": -0.001907,
+   "avg_ret_6": -0.000618,
+   "avg_max_drawdown_6": -0.031633
+  },
+  {
+   "state": 62,
+   "label": "111110",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 335,
+   "p_up_3": 0.5313,
+   "p_up_6": 0.5045,
+   "avg_ret_3": 0.003264,
+   "avg_ret_6": 0.0042,
+   "avg_max_drawdown_6": -0.029115
+  },
+  {
+   "state": 49,
+   "label": "110001",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 330,
+   "p_up_3": 0.5394,
+   "p_up_6": 0.5515,
+   "avg_ret_3": 0.001982,
+   "avg_ret_6": 0.004434,
+   "avg_max_drawdown_6": -0.030974
+  },
+  {
+   "state": 52,
+   "label": "110100",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 319,
+   "p_up_3": 0.558,
+   "p_up_6": 0.5423,
+   "avg_ret_3": -0.00057,
+   "avg_ret_6": 0.002922,
+   "avg_max_drawdown_6": -0.033578
+  },
+  {
+   "state": 46,
+   "label": "101110",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 311,
+   "p_up_3": 0.4984,
+   "p_up_6": 0.4598,
+   "avg_ret_3": 0.001506,
+   "avg_ret_6": 0.000131,
+   "avg_max_drawdown_6": -0.028504
+  },
+  {
+   "state": 36,
+   "label": "100100",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 310,
+   "p_up_3": 0.5194,
+   "p_up_6": 0.5226,
+   "avg_ret_3": 0.000587,
+   "avg_ret_6": 0.002162,
+   "avg_max_drawdown_6": -0.03262
+  },
+  {
+   "state": 26,
+   "label": "011010",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 294,
+   "p_up_3": 0.517,
+   "p_up_6": 0.5034,
+   "avg_ret_3": 0.000687,
+   "avg_ret_6": 0.000704,
+   "avg_max_drawdown_6": -0.025777
+  },
+  {
+   "state": 31,
+   "label": "011111",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 266,
+   "p_up_3": 0.485,
+   "p_up_6": 0.5038,
+   "avg_ret_3": 0.003071,
+   "avg_ret_6": 0.004408,
+   "avg_max_drawdown_6": -0.027999
+  },
+  {
+   "state": 43,
+   "label": "101011",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 261,
+   "p_up_3": 0.4406,
+   "p_up_6": 0.4904,
+   "avg_ret_3": -0.002676,
+   "avg_ret_6": -0.001619,
+   "avg_max_drawdown_6": -0.029599
+  },
+  {
+   "state": 21,
+   "label": "010101",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 254,
+   "p_up_3": 0.5472,
+   "p_up_6": 0.5906,
+   "avg_ret_3": 0.001742,
+   "avg_ret_6": 0.002167,
+   "avg_max_drawdown_6": -0.028374
+  },
+  {
+   "state": 16,
+   "label": "010000",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 237,
+   "p_up_3": 0.5443,
+   "p_up_6": 0.5359,
+   "avg_ret_3": 0.001839,
+   "avg_ret_6": 0.002174,
+   "avg_max_drawdown_6": -0.025795
+  },
+  {
+   "state": 33,
+   "label": "100001",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 211,
+   "p_up_3": 0.5261,
+   "p_up_6": 0.5166,
+   "avg_ret_3": 0.001472,
+   "avg_ret_6": 0.001939,
+   "avg_max_drawdown_6": -0.029921
+  },
+  {
+   "state": 8,
+   "label": "001000",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 189,
+   "p_up_3": 0.4815,
+   "p_up_6": 0.5185,
+   "avg_ret_3": -0.000804,
+   "avg_ret_6": -0.002949,
+   "avg_max_drawdown_6": -0.02661
+  },
+  {
+   "state": 2,
+   "label": "000010",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 183,
+   "p_up_3": 0.4918,
+   "p_up_6": 0.5519,
+   "avg_ret_3": -0.000787,
+   "avg_ret_6": 0.003903,
+   "avg_max_drawdown_6": -0.026229
+  },
+  {
+   "state": 27,
+   "label": "011011",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 181,
+   "p_up_3": 0.5249,
+   "p_up_6": 0.4972,
+   "avg_ret_3": 0.001226,
+   "avg_ret_6": 0.003556,
+   "avg_max_drawdown_6": -0.025992
+  },
+  {
+   "state": 20,
+   "label": "010100",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 162,
+   "p_up_3": 0.4753,
+   "p_up_6": 0.4877,
+   "avg_ret_3": -0.000979,
+   "avg_ret_6": -0.001829,
+   "avg_max_drawdown_6": -0.02927
+  },
+  {
+   "state": 7,
+   "label": "000111",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 158,
+   "p_up_3": 0.557,
+   "p_up_6": 0.5063,
+   "avg_ret_3": 0.001453,
+   "avg_ret_6": -0.00105,
+   "avg_max_drawdown_6": -0.032923
+  },
+  {
+   "state": 17,
+   "label": "010001",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 157,
+   "p_up_3": 0.5541,
+   "p_up_6": 0.5541,
+   "avg_ret_3": 0.003817,
+   "avg_ret_6": 0.005484,
+   "avg_max_drawdown_6": -0.02587
+  },
+  {
+   "state": 30,
+   "label": "011110",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 154,
+   "p_up_3": 0.4481,
+   "p_up_6": 0.4286,
+   "avg_ret_3": -0.001433,
+   "avg_ret_6": -0.004899,
+   "avg_max_drawdown_6": -0.030391
+  },
+  {
+   "state": 50,
+   "label": "110010",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 154,
+   "p_up_3": 0.4805,
+   "p_up_6": 0.513,
+   "avg_ret_3": 0.001048,
+   "avg_ret_6": 0.001738,
+   "avg_max_drawdown_6": -0.026526
+  },
+  {
+   "state": 55,
+   "label": "110111",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 145,
+   "p_up_3": 0.4897,
+   "p_up_6": 0.5172,
+   "avg_ret_3": 0.001359,
+   "avg_ret_6": 0.004383,
+   "avg_max_drawdown_6": -0.040142
+  },
+  {
+   "state": 13,
+   "label": "001101",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 128,
+   "p_up_3": 0.5312,
+   "p_up_6": 0.5156,
+   "avg_ret_3": 0.005628,
+   "avg_ret_6": 0.00618,
+   "avg_max_drawdown_6": -0.029301
+  },
+  {
+   "state": 6,
+   "label": "000110",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 117,
+   "p_up_3": 0.5385,
+   "p_up_6": 0.5299,
+   "avg_ret_3": 0.002858,
+   "avg_ret_6": 0.00015,
+   "avg_max_drawdown_6": -0.028822
+  },
+  {
+   "state": 40,
+   "label": "101000",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 117,
+   "p_up_3": 0.4701,
+   "p_up_6": 0.4701,
+   "avg_ret_3": -0.001843,
+   "avg_ret_6": -0.001677,
+   "avg_max_drawdown_6": -0.029169
+  },
+  {
+   "state": 34,
+   "label": "100010",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 113,
+   "p_up_3": 0.5664,
+   "p_up_6": 0.6018,
+   "avg_ret_3": 0.001631,
+   "avg_ret_6": 0.005259,
+   "avg_max_drawdown_6": -0.024789
+  },
+  {
+   "state": 56,
+   "label": "111000",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 108,
+   "p_up_3": 0.5093,
+   "p_up_6": 0.5926,
+   "avg_ret_3": 0.002132,
+   "avg_ret_6": 0.006268,
+   "avg_max_drawdown_6": -0.023792
+  },
+  {
+   "state": 39,
+   "label": "100111",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 105,
+   "p_up_3": 0.4762,
+   "p_up_6": 0.5238,
+   "avg_ret_3": -0.003763,
+   "avg_ret_6": 0.000142,
+   "avg_max_drawdown_6": -0.042602
+  },
+  {
+   "state": 3,
+   "label": "000011",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 90,
+   "p_up_3": 0.4667,
+   "p_up_6": 0.5333,
+   "avg_ret_3": -0.001232,
+   "avg_ret_6": 0.00019,
+   "avg_max_drawdown_6": -0.027271
+  },
+  {
+   "state": 9,
+   "label": "001001",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 87,
+   "p_up_3": 0.5057,
+   "p_up_6": 0.5172,
+   "avg_ret_3": 0.00376,
+   "avg_ret_6": 0.000457,
+   "avg_max_drawdown_6": -0.025559
+  },
+  {
+   "state": 12,
+   "label": "001100",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 86,
+   "p_up_3": 0.4651,
+   "p_up_6": 0.4302,
+   "avg_ret_3": -0.000385,
+   "avg_ret_6": -0.001812,
+   "avg_max_drawdown_6": -0.02626
+  },
+  {
+   "state": 61,
+   "label": "111101",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 82,
+   "p_up_3": 0.5,
+   "p_up_6": 0.4756,
+   "avg_ret_3": 0.006015,
+   "avg_ret_6": 0.008395,
+   "avg_max_drawdown_6": -0.034092
+  },
+  {
+   "state": 54,
+   "label": "110110",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 81,
+   "p_up_3": 0.5309,
+   "p_up_6": 0.5062,
+   "avg_ret_3": -0.001336,
+   "avg_ret_6": 0.001749,
+   "avg_max_drawdown_6": -0.036165
+  },
+  {
+   "state": 45,
+   "label": "101101",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 80,
+   "p_up_3": 0.625,
+   "p_up_6": 0.5875,
+   "avg_ret_3": 0.005218,
+   "avg_ret_6": 0.004414,
+   "avg_max_drawdown_6": -0.028433
+  },
+  {
+   "state": 23,
+   "label": "010111",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 76,
+   "p_up_3": 0.3816,
+   "p_up_6": 0.4605,
+   "avg_ret_3": -0.007564,
+   "avg_ret_6": -0.00721,
+   "avg_max_drawdown_6": -0.036201
+  },
+  {
+   "state": 51,
+   "label": "110011",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 76,
+   "p_up_3": 0.4737,
+   "p_up_6": 0.4474,
+   "avg_ret_3": -0.001341,
+   "avg_ret_6": 0.000162,
+   "avg_max_drawdown_6": -0.033118
+  },
+  {
+   "state": 38,
+   "label": "100110",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 75,
+   "p_up_3": 0.5733,
+   "p_up_6": 0.6267,
+   "avg_ret_3": 0.00371,
+   "avg_ret_6": 0.009377,
+   "avg_max_drawdown_6": -0.026732
+  },
+  {
+   "state": 57,
+   "label": "111001",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 70,
+   "p_up_3": 0.5429,
+   "p_up_6": 0.5143,
+   "avg_ret_3": 0.006785,
+   "avg_ret_6": 0.007077,
+   "avg_max_drawdown_6": -0.027095
+  },
+  {
+   "state": 18,
+   "label": "010010",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 67,
+   "p_up_3": 0.4328,
+   "p_up_6": 0.4925,
+   "avg_ret_3": -0.001812,
+   "avg_ret_6": -0.001205,
+   "avg_max_drawdown_6": -0.024821
+  },
+  {
+   "state": 44,
+   "label": "101100",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 67,
+   "p_up_3": 0.4776,
+   "p_up_6": 0.4478,
+   "avg_ret_3": 0.001594,
+   "avg_ret_6": 0.005403,
+   "avg_max_drawdown_6": -0.022089
+  },
+  {
+   "state": 60,
+   "label": "111100",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 59,
+   "p_up_3": 0.4068,
+   "p_up_6": 0.4915,
+   "avg_ret_3": 0.002697,
+   "avg_ret_6": 0.009629,
+   "avg_max_drawdown_6": -0.029382
+  },
+  {
+   "state": 24,
+   "label": "011000",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 57,
+   "p_up_3": 0.5614,
+   "p_up_6": 0.5263,
+   "avg_ret_3": 0.004903,
+   "avg_ret_6": 0.007743,
+   "avg_max_drawdown_6": -0.025659
+  },
+  {
+   "state": 29,
+   "label": "011101",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 55,
+   "p_up_3": 0.4909,
+   "p_up_6": 0.5091,
+   "avg_ret_3": -0.00218,
+   "avg_ret_6": 0.001959,
+   "avg_max_drawdown_6": -0.029575
+  },
+  {
+   "state": 41,
+   "label": "101001",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 55,
+   "p_up_3": 0.4727,
+   "p_up_6": 0.5636,
+   "avg_ret_3": -0.003631,
+   "avg_ret_6": -0.001336,
+   "avg_max_drawdown_6": -0.032408
+  },
+  {
+   "state": 35,
+   "label": "100011",
+   "bits": {
+    "1d_trend": 1,
+    "4h_trend": 0,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 54,
+   "p_up_3": 0.5556,
+   "p_up_6": 0.5556,
+   "avg_ret_3": 0.00141,
+   "avg_ret_6": 0.001244,
+   "avg_max_drawdown_6": -0.023769
+  },
+  {
+   "state": 22,
+   "label": "010110",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 1,
+    "close_location": 1,
+    "volatility": 0
+   },
+   "n": 46,
+   "p_up_3": 0.4783,
+   "p_up_6": 0.4783,
+   "avg_ret_3": -0.004184,
+   "avg_ret_6": -0.00099,
+   "avg_max_drawdown_6": -0.031172
+  },
+  {
+   "state": 19,
+   "label": "010011",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 0,
+    "volume": 0,
+    "close_location": 1,
+    "volatility": 1
+   },
+   "n": 41,
+   "p_up_3": 0.4634,
+   "p_up_6": 0.4634,
+   "avg_ret_3": -0.000313,
+   "avg_ret_6": -0.002154,
+   "avg_max_drawdown_6": -0.032072
+  },
+  {
+   "state": 28,
+   "label": "011100",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 1,
+    "close_location": 0,
+    "volatility": 0
+   },
+   "n": 36,
+   "p_up_3": 0.5278,
+   "p_up_6": 0.5278,
+   "avg_ret_3": 0.001749,
+   "avg_ret_6": 0.000765,
+   "avg_max_drawdown_6": -0.022557
+  },
+  {
+   "state": 25,
+   "label": "011001",
+   "bits": {
+    "1d_trend": 0,
+    "4h_trend": 1,
+    "momentum": 1,
+    "volume": 0,
+    "close_location": 0,
+    "volatility": 1
+   },
+   "n": 25,
+   "p_up_3": 0.48,
+   "p_up_6": 0.52,
+   "avg_ret_3": 0.000437,
+   "avg_ret_6": -0.000624,
+   "avg_max_drawdown_6": -0.028728
+  }
+ ]
+}

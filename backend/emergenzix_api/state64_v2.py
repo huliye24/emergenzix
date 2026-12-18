@@ -18,3 +18,9 @@ def encode_state(bits: Iterable[int]) -> dict:
     label = "".join(str(x) for x in values)
     return {"state": int(label, 2), "label": label,
             "bits": dict(zip(BIT_NAMES, values))}
+
+
+def decode_state(state: int) -> dict:
+    label = format(int(state) & 63, "06b")
+    return {"state": int(state), "label": label,
+            "bits": dict(zip(BIT_NAMES, [int(x) for x in label]))}

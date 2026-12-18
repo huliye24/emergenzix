@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from emx_kernel.longterm.research import D1_MS, H4_MS, LongTermConfig, _trends, atr  # noqa: E402
-from emergenzix_api.state64 import BIT_NAMES, decode_state, encode_state  # noqa: E402
+from emergenzix_api.state64 import BIT_NAMES as V1_NAMES, decode_state as decode_v1, encode_state as encode_v1  # noqa: E402
+from emergenzix_api.state64_v2 import BIT_NAMES as V2_NAMES, decode_state as decode_v2, encode_state as encode_v2  # noqa: E402
 from emx_longtrend_h1 import fetch_klines  # noqa: E402
 import httpx  # noqa: E402
 
@@ -27,6 +28,7 @@ SYMBOL = "WDCUSDT"  # overridden by --symbol
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbol", default=SYMBOL)
+    ap.add_argument("--version", choices=("v1", "v2"), default="v1")
     ap.add_argument("--start", default="2020-01-01")
     ap.add_argument("--end", default=datetime.now(UTC).date().isoformat())
     ap.add_argument("--proxy", default="http://127.0.0.1:7890")
@@ -37,6 +39,9 @@ def main() -> int:
     now_ms = int(datetime.now(UTC).timestamp() * 1000)
     cfg = LongTermConfig()
     symbol = args.symbol.upper()
+    encode = encode_v2 if args.version == "v2" else encode_v1
+    decode = decode_v2 if args.version == "v2" else decode_v1
+    bit_names = V2_NAMES if args.version == "v2" else V1_NAMES
     with httpx.Client(proxy=args.proxy, timeout=30.0) as c:
         h4_all = fetch_klines(c, symbol, "4h", start_ms, end_ms)
         d1_all = fetch_klines(c, symbol, "1d", start_ms, end_ms)
@@ -59,12 +64,14 @@ def main() -> int:
         tbq = float(h4[i].get("taker_buy_quote") or 0.0)
         taker = qv > 0 and tbq / qv > 0.5
         vol_high = i >= 20 and float(atr4[i]) > statistics.median(float(x) for x in atr4[i - 20:i])
-        return encode_state([
+        flow_bit = (1 if float(h4[i]["close"]) > (float(h4[i]["high"]) + float(h4[i]["low"])) / 2 else 0) \
+            if args.version == "v2" else (1 if taker else 0)
+        return encode([
             1 if dtr == "up" else 0,
             1 if tr4[i] == "up" else 0,
             1 if i > 0 and h_closes[i] > h_closes[i - 1] else 0,
             1 if volume_high else 0,
-            1 if taker else 0,
+            flow_bit,
             1 if vol_high else 0,
         ])
 
@@ -92,7 +99,7 @@ def main() -> int:
     for label, s in states.items():
         n = s["n"]
         out_states.append({
-            "state": s["state"], "label": label, "bits": decode_state(s["state"])["bits"],
+            "state": s["state"], "label": label, "bits": decode(s["state"])["bits"],
             "n": n,
             "p_up_3": round(s["up3"] / n, 4) if n else None,
             "p_up_6": round(s["up6"] / n, 4) if n else None,
@@ -107,7 +114,7 @@ def main() -> int:
                "historical_n": states[bits_at(last_i)["label"]]["n"]}
     summary = {"symbol": symbol, "start": args.start, "end": args.end,
                "bars_4h": len(h4), "bars_1d": len(d1), "valid_observations": valid,
-               "bit_names": BIT_NAMES, "current": current, "states": out_states}
+               "version": args.version, "bit_names": bit_names, "current": current, "states": out_states}
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
