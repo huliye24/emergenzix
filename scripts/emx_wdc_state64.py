@@ -21,11 +21,12 @@ from emergenzix_api.state64 import BIT_NAMES, decode_state, encode_state  # noqa
 from emx_longtrend_h1 import fetch_klines  # noqa: E402
 import httpx  # noqa: E402
 
-SYMBOL = "WDCUSDT"
+SYMBOL = "WDCUSDT"  # overridden by --symbol
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--symbol", default=SYMBOL)
     ap.add_argument("--start", default="2020-01-01")
     ap.add_argument("--end", default=datetime.now(UTC).date().isoformat())
     ap.add_argument("--proxy", default="http://127.0.0.1:7890")
@@ -35,9 +36,10 @@ def main() -> int:
     end_ms = int(datetime.fromisoformat(args.end).replace(tzinfo=UTC).timestamp() * 1000)
     now_ms = int(datetime.now(UTC).timestamp() * 1000)
     cfg = LongTermConfig()
+    symbol = args.symbol.upper()
     with httpx.Client(proxy=args.proxy, timeout=30.0) as c:
-        h4_all = fetch_klines(c, SYMBOL, "4h", start_ms, end_ms)
-        d1_all = fetch_klines(c, SYMBOL, "1d", start_ms, end_ms)
+        h4_all = fetch_klines(c, symbol, "4h", start_ms, end_ms)
+        d1_all = fetch_klines(c, symbol, "1d", start_ms, end_ms)
     h4 = [r for r in h4_all if int(r["t"]) + H4_MS <= now_ms]
     d1 = [r for r in d1_all if int(r["t"]) + D1_MS <= now_ms]
     if len(h4) < 40 or len(d1) < 25:
@@ -103,7 +105,7 @@ def main() -> int:
     current = {**bits_at(last_i), "price": float(h4[last_i]["close"]),
                "close_time": int(h4[last_i]["t"]) + H4_MS,
                "historical_n": states[bits_at(last_i)["label"]]["n"]}
-    summary = {"symbol": SYMBOL, "start": args.start, "end": args.end,
+    summary = {"symbol": symbol, "start": args.start, "end": args.end,
                "bars_4h": len(h4), "bars_1d": len(d1), "valid_observations": valid,
                "bit_names": BIT_NAMES, "current": current, "states": out_states}
     out = Path(args.out_dir)
@@ -113,7 +115,7 @@ def main() -> int:
         f.write("label,n,p_up_3,p_up_6,avg_ret_3,avg_ret_6,avg_max_drawdown_6\n")
         for s in out_states:
             f.write(",".join(str(s[k]) for k in ("label", "n", "p_up_3", "p_up_6", "avg_ret_3", "avg_ret_6", "avg_max_drawdown_6")) + "\n")
-    print(json.dumps({"symbol": SYMBOL, "bars_4h": len(h4), "bars_1d": len(d1),
+    print(json.dumps({"symbol": symbol, "bars_4h": len(h4), "bars_1d": len(d1),
                       "valid": valid, "current": current,
                       "nonempty_states": sum(1 for s in out_states if s["n"] > 0),
                       "top": out_states[:8]}, ensure_ascii=False, indent=1))
