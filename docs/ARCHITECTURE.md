@@ -23,6 +23,12 @@ current runtime remains Python/FastAPI plus Next.js/React, and the legacy live
 system remains the authority for existing WDC/STXX positions until a separately
 reviewed cutover.
 
+The engineering-system invariants for an AI-era codebase are recorded in
+[ADR-014](adr/ADR-014-engineering-system-principles.md): research scripts are
+allowed, but the runtime must be a bounded, contract-driven, replayable,
+fail-closed system with one authoritative writer per state. These are target
+invariants, not a claim that every property is implemented.
+
 ## 0. Active architecture slice
 
 The current architecture target is one evidence-producing loop, not the full
