@@ -1,4 +1,4 @@
-"""Build 20-year eight-trait profiles for S&P 500 current constituents (research only)."""
+﻿"""Build 20-year eight-trait profiles for S&P 500 current constituents (research only)."""
 from __future__ import annotations
 
 import argparse
@@ -6,7 +6,7 @@ import csv
 import json
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -76,7 +76,7 @@ def main() -> int:
                 spx[int(sp[i]["t"])] = float(sp[i]["close"]) / float(sp[i - 1]["close"]) - 1
     pending = [(s, m) for s, m in uniq.items() if s not in done]
     print("TOTAL", len(uniq), "DONE", len(done), "PENDING", len(pending), flush=True)
-    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+    with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futs = {ex.submit(worker, s, m, start, end, spx): s for s, m in pending}
         for fut in as_completed(futs):
             s = futs[fut]
