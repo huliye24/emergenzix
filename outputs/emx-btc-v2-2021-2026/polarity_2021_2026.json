@@ -1,0 +1,83 @@
+{
+ "window": [
+  "2021-01-01",
+  "2026-12-18"
+ ],
+ "counts": {
+  "PURE_YIN": 4,
+  "YIN_LEAN": 16,
+  "BALANCED": 24,
+  "YANG_LEAN": 16,
+  "PURE_YANG": 4
+ },
+ "groups": {
+  "PURE_YANG": {
+   "states": 4,
+   "observations": 818.0,
+   "p_up_6_pooled": 0.4829,
+   "long_tiers": {
+    "NO_LONG_RESONANCE": 4
+   },
+   "down_tiers": {
+    "NO_DOWN_RESONANCE": 4
+   }
+  },
+  "YANG_LEAN": {
+   "states": 16,
+   "observations": 2826.0,
+   "p_up_6_pooled": 0.5167,
+   "long_tiers": {
+    "SPARSE": 3,
+    "NO_LONG_RESONANCE": 12,
+    "LONG_CANDIDATE": 1
+   },
+   "down_tiers": {
+    "SPARSE": 3,
+    "DOWN_WATCH": 1,
+    "NO_DOWN_RESONANCE": 12
+   }
+  },
+  "BALANCED": {
+   "states": 24,
+   "observations": 4426.0,
+   "p_up_6_pooled": 0.5106,
+   "long_tiers": {
+    "NO_LONG_RESONANCE": 20,
+    "SPARSE": 4
+   },
+   "down_tiers": {
+    "DOWN_WATCH": 2,
+    "NO_DOWN_RESONANCE": 18,
+    "SPARSE": 4
+   }
+  },
+  "YIN_LEAN": {
+   "states": 16,
+   "observations": 3725.0,
+   "p_up_6_pooled": 0.513,
+   "long_tiers": {
+    "NO_LONG_RESONANCE": 12,
+    "LONG_WATCH": 1,
+    "SPARSE": 2,
+    "CONFIRMED_LONG": 1
+   },
+   "down_tiers": {
+    "NO_DOWN_RESONANCE": 12,
+    "DOWN_WATCH": 2,
+    "SPARSE": 2
+   }
+  },
+  "PURE_YIN": {
+   "states": 4,
+   "observations": 1241.0,
+   "p_up_6_pooled": 0.5012,
+   "long_tiers": {
+    "NO_LONG_RESONANCE": 4
+   },
+   "down_tiers": {
+    "NO_DOWN_RESONANCE": 4
+   }
+  }
+ },
+ "current": "000001"
+}
