@@ -1,0 +1,80 @@
+{
+ "AAPL": {
+  "name": "AAPL",
+  "year_stem_growth": 0.2638,
+  "year_branch_tail": 0.6087,
+  "month_stem_cycle_beta": 1.052,
+  "month_branch_liquidity": 9.842,
+  "day_stem_trend_vr20": 0.94,
+  "day_branch_volatility": 0.3115,
+  "hour_stem_event_jump": 0.0161,
+  "hour_branch_state_entropy": 0.9047,
+  "current_state": "100110",
+  "valid": 5004
+ },
+ "MSFT": {
+  "name": "MSFT",
+  "year_stem_growth": 0.1419,
+  "year_branch_tail": 0.5912,
+  "month_stem_cycle_beta": 1.044,
+  "month_branch_liquidity": 9.357,
+  "day_stem_trend_vr20": 0.688,
+  "day_branch_volatility": 0.2821,
+  "hour_stem_event_jump": 0.0163,
+  "hour_branch_state_entropy": 0.914,
+  "current_state": "001100",
+  "valid": 5004
+ },
+ "AMZN": {
+  "name": "AMZN",
+  "year_stem_growth": 0.275,
+  "year_branch_tail": 0.6525,
+  "month_stem_cycle_beta": 1.141,
+  "month_branch_liquidity": 9.478,
+  "day_stem_trend_vr20": 0.812,
+  "day_branch_volatility": 0.3761,
+  "hour_stem_event_jump": 0.0167,
+  "hour_branch_state_entropy": 0.9082,
+  "current_state": "100110",
+  "valid": 5004
+ },
+ "GOOGL": {
+  "name": "GOOGL",
+  "year_stem_growth": 0.1701,
+  "year_branch_tail": 0.6529,
+  "month_stem_cycle_beta": 1.029,
+  "month_branch_liquidity": 9.331,
+  "day_stem_trend_vr20": 0.86,
+  "day_branch_volatility": 0.3003,
+  "hour_stem_event_jump": 0.0151,
+  "hour_branch_state_entropy": 0.914,
+  "current_state": "001110",
+  "valid": 5004
+ },
+ "META": {
+  "name": "META",
+  "year_stem_growth": 0.2186,
+  "year_branch_tail": 0.7674,
+  "month_stem_cycle_beta": 1.266,
+  "month_branch_liquidity": 9.595,
+  "day_stem_trend_vr20": 0.868,
+  "day_branch_volatility": 0.4001,
+  "hour_stem_event_jump": 0.0136,
+  "hour_branch_state_entropy": 0.9003,
+  "current_state": "011011",
+  "valid": 3640
+ },
+ "NVDA": {
+  "name": "NVDA",
+  "year_stem_growth": 0.302,
+  "year_branch_tail": 0.8508,
+  "month_stem_cycle_beta": 1.579,
+  "month_branch_liquidity": 9.013,
+  "day_stem_trend_vr20": 0.911,
+  "day_branch_volatility": 0.4948,
+  "hour_stem_event_jump": 0.0125,
+  "hour_branch_state_entropy": 0.9223,
+  "current_state": "001110",
+  "valid": 5004
+ }
+}

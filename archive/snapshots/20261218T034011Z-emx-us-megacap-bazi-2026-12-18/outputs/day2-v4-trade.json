@@ -1,0 +1,52 @@
+{
+ "signal_time": "2026-11-18T12:00:00+00:00",
+ "setup": {
+  "module": "4H_V3",
+  "regime": {
+   "trend": "down",
+   "slope_pct": -2.889,
+   "permission": "SHORT_ONLY"
+  },
+  "permission": "SHORT_ONLY",
+  "setup": "SHORT_ENTRY_SETUP",
+  "reference_price": 63094.9,
+  "atr": 1103.12,
+  "stop_distance": 2208.32,
+  "risk_pct": 8.0,
+  "note": "model advisory only; no model veto; no DVL/spectral/whale/web in decision"
+ },
+ "model_guarded": {
+  "called": true,
+  "raw": "{\n  \"action\": \"ENTER_SHORT\",\n  \"confidence\": 0.8,\n  \"risk_flag\": \"normal\",\n  \"reason\": \"4小时趋势向下，符合做空设置\"\n}",
+  "validation": {
+   "model_action": "ENTER_SHORT",
+   "effective_action": "ENTER_SHORT",
+   "advisory_only": true,
+   "overridden": false,
+   "invalid": false,
+   "risk_flag": "normal",
+   "clean": {
+    "action": "ENTER_SHORT",
+    "confidence": 0.8,
+    "risk_flag": "normal",
+    "reason": "4小时趋势向下，符合做空设置"
+   },
+   "note": "model advisory; risk engine authoritative"
+  },
+  "prompt_chars": 206,
+  "advisory_only": true
+ },
+ "entry_time": "2026-11-18T16:00:00+00:00",
+ "entry": 63094.9,
+ "stop": 65303.22,
+ "stop_pct": 3.5,
+ "qty": 0.054,
+ "notional_usdt": 3407.12,
+ "margin_10x": 340.71,
+ "risk_budget_8pct": 119.63,
+ "actual_risk_at_stop": 119.25,
+ "day_end_close": 63917.2,
+ "unrealized": -44.4,
+ "equity_after_open_mark": 1451.02,
+ "status": "OPEN"
+}
