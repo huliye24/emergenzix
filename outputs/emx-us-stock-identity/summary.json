@@ -1,0 +1,129 @@
+{
+ "window": [
+  "2006-01-01",
+  "2026-12-18"
+ ],
+ "wdc": {
+  "name": "WDC",
+  "bars": 5030,
+  "valid": 5004,
+  "current_state": "001110",
+  "current_state_n": 166,
+  "ann_vol": 0.4851,
+  "mean_daily_ret": 0.001083,
+  "max_drawdown": 0.7516,
+  "median_atr_pct": 0.0343,
+  "beta_to_spx": 1.414,
+  "corr_to_spx": 0.573,
+  "median_volume": 5389439.0,
+  "state_entropy": 0.9226,
+  "top_states": [
+   {
+    "label": "000000",
+    "n": 235,
+    "p_up_3": 0.5277,
+    "p_up_6": 0.5191,
+    "avg_ret_3": 0.004673,
+    "avg_ret_6": 0.006921
+   },
+   {
+    "label": "001010",
+    "n": 235,
+    "p_up_3": 0.4553,
+    "p_up_6": 0.4298,
+    "avg_ret_3": -0.004243,
+    "avg_ret_6": -0.004256
+   },
+   {
+    "label": "111111",
+    "n": 235,
+    "p_up_3": 0.5404,
+    "p_up_6": 0.5617,
+    "avg_ret_3": 0.007674,
+    "avg_ret_6": 0.009677
+   },
+   {
+    "label": "111010",
+    "n": 213,
+    "p_up_3": 0.4977,
+    "p_up_6": 0.5915,
+    "avg_ret_3": 0.001013,
+    "avg_ret_6": 0.006478
+   },
+   {
+    "label": "110101",
+    "n": 195,
+    "p_up_3": 0.5795,
+    "p_up_6": 0.5897,
+    "avg_ret_3": 0.009608,
+    "avg_ret_6": 0.017744
+   }
+  ],
+  "states_observed": 64
+ },
+ "stx": {
+  "name": "STX",
+  "bars": 5030,
+  "valid": 5004,
+  "current_state": "001110",
+  "current_state_n": 146,
+  "ann_vol": 0.4773,
+  "mean_daily_ret": 0.001061,
+  "max_drawdown": 0.8913,
+  "median_atr_pct": 0.033,
+  "beta_to_spx": 1.212,
+  "corr_to_spx": 0.499,
+  "median_volume": 4019350.0,
+  "state_entropy": 0.9221,
+  "top_states": [
+   {
+    "label": "111111",
+    "n": 249,
+    "p_up_3": 0.5261,
+    "p_up_6": 0.5542,
+    "avg_ret_3": 0.00176,
+    "avg_ret_6": 0.005921
+   },
+   {
+    "label": "111010",
+    "n": 233,
+    "p_up_3": 0.5794,
+    "p_up_6": 0.6137,
+    "avg_ret_3": 0.00625,
+    "avg_ret_6": 0.017545
+   },
+   {
+    "label": "001010",
+    "n": 224,
+    "p_up_3": 0.4911,
+    "p_up_6": 0.4643,
+    "avg_ret_3": -0.000657,
+    "avg_ret_6": -0.005099
+   },
+   {
+    "label": "000101",
+    "n": 204,
+    "p_up_3": 0.5441,
+    "p_up_6": 0.5245,
+    "avg_ret_3": 0.00436,
+    "avg_ret_6": 0.005808
+   },
+   {
+    "label": "001111",
+    "n": 202,
+    "p_up_3": 0.5396,
+    "p_up_6": 0.5,
+    "avg_ret_3": 0.003555,
+    "avg_ret_6": 0.004104
+   }
+  ],
+  "states_observed": 64
+ },
+ "compare": {
+  "common_states": 64,
+  "state_p_up_6_corr": 0.233,
+  "wdc_current": "001110",
+  "stx_current": "001110",
+  "wdc_identity": "US storage / cyclical / beta-sensitive"
+ }
+}
