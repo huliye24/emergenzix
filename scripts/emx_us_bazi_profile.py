@@ -58,14 +58,15 @@ def profile(name, rows, start_ms, end_ms, spx):
     dollar_volume = statistics.median(dv) if dv else 0
     vr = var_ratio(rs, 20)
     jump = sum(1 for x in rs if abs(x) > 3 * statistics.pstdev(rs)) / len(rs) if len(rs) > 1 else 0
-    # beta to S&P 500 aligned by timestamp
+    # beta to S&P 500 aligned by trading date (UK and US timestamps differ)
+    spx_by_date = {datetime.fromtimestamp(int(t) / 1000, tz=UTC).date(): x for t, x in spx.items()}
     pairs = []
     for i in range(1, len(daily)):
-        t = int(daily[i]["t"])
-        if t in spx:
+        d = datetime.fromtimestamp(int(daily[i]["t"]) / 1000, tz=UTC).date()
+        if d in spx_by_date:
             a, b = float(daily[i - 1]["close"]), float(daily[i]["close"])
             if a > 0:
-                pairs.append((b / a - 1, spx[t]))
+                pairs.append((b / a - 1, spx_by_date[d]))
     if len(pairs) > 2:
         xs, ys = [p[0] for p in pairs], [p[1] for p in pairs]
         mx, my = statistics.mean(xs), statistics.mean(ys)
