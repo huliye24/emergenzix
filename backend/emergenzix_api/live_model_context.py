@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any, Mapping
 
+from .scenario_registry import scenario_context
 from .upside_plan import ensure_upside_plan
 
 WDC_FIB = {"0.236": 366.41, "0.382": 355.52, "0.500": 346.72,
@@ -45,6 +46,7 @@ def build_v3_live_context(snapshot: Mapping[str, Any], symbol: str, *,
             "fib_levels": WDC_FIB if symbol == "WDCUSDT" else None,
         },
         "account_equity": wallet,
+        "scenario": scenario_context(symbol, float(row.get("last_close") or 0), position_amt),
         "upside_plan": ensure_upside_plan(symbol),
         "rules": ("Legacy V3 live WDC/STXX. Follow V3 action + deterministic risk. "
                   "Model is advisory only; cannot set size/leverage/stop, cancel hard stops, "

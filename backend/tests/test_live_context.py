@@ -24,6 +24,7 @@ class LiveContextTests(unittest.TestCase):
         self.assertEqual(ctx["price"], 366.5)
         self.assertEqual(ctx["upside_plan"]["first_breakout"], 384.02)
         self.assertEqual(ctx["upside_plan"]["extensions"], [404.31, 430.12, 458.62])
+        self.assertEqual(ctx["scenario"]["scenario"], "SHALLOW_PULLBACK")
 
     def test_entry_setup_is_derived_from_v3_action(self):
         snap = {"symbols": {"WDCUSDT": {"last_close": 360.0,
