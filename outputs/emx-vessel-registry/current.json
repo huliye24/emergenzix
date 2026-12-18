@@ -1,0 +1,110 @@
+{
+ "SOLUSDT": {
+  "market": "crypto_perp",
+  "current_state": "000001",
+  "current_state_n": 375,
+  "p_up_3": 0.4907,
+  "p_up_6": 0.5307,
+  "wilson_lower_6": 0.4801,
+  "p_value_normal_approx": 0.234437,
+  "bonferroni_pass_0_05": false,
+  "signal": "NO_PROVEN_EDGE",
+  "rank_in_current_state": 1
+ },
+ "BTCUSDT": {
+  "market": "crypto_perp",
+  "current_state": "000001",
+  "current_state_n": 354,
+  "p_up_3": 0.5,
+  "p_up_6": 0.5141,
+  "wilson_lower_6": 0.4622,
+  "p_value_normal_approx": 0.59571,
+  "bonferroni_pass_0_05": false,
+  "signal": "NO_PROVEN_EDGE",
+  "rank_in_current_state": 3
+ },
+ "ETHUSDT": {
+  "market": "crypto_perp",
+  "current_state": "000001",
+  "current_state_n": 335,
+  "p_up_3": 0.4896,
+  "p_up_6": 0.5194,
+  "wilson_lower_6": 0.466,
+  "p_value_normal_approx": 0.477607,
+  "bonferroni_pass_0_05": false,
+  "signal": "NO_PROVEN_EDGE",
+  "rank_in_current_state": 2
+ },
+ "GC=F": {
+  "market": "comex_gold",
+  "current_state": "000001",
+  "current_state_n": 51,
+  "p_up_3": 0.5098,
+  "p_up_6": 0.4902,
+  "wilson_lower_6": 0.3586,
+  "p_value_normal_approx": 0.888682,
+  "bonferroni_pass_0_05": false,
+  "signal": "NO_PROVEN_EDGE",
+  "rank_in_current_state": 4
+ },
+ "STX": {
+  "market": "us_equity",
+  "current_state": "000001",
+  "current_state_n": 18,
+  "p_up_3": 0.6667,
+  "p_up_6": 0.6111,
+  "wilson_lower_6": 0.3862,
+  "p_value_normal_approx": 0.345827,
+  "bonferroni_pass_0_05": false,
+  "signal": "SPARSE_NO_ACTION",
+  "rank_in_current_state": null
+ },
+ "BNBUSDT": {
+  "market": "crypto_perp",
+  "current_state": "000101",
+  "current_state_n": 632,
+  "p_up_3": 0.5253,
+  "p_up_6": 0.5538,
+  "wilson_lower_6": 0.5148,
+  "p_value_normal_approx": 0.00683,
+  "bonferroni_pass_0_05": false,
+  "signal": "OBSERVATION_CANDIDATE",
+  "rank_in_current_state": null
+ },
+ "WDC": {
+  "market": "us_equity",
+  "current_state": "000111",
+  "current_state_n": 6,
+  "p_up_3": 0.3333,
+  "p_up_6": 0.3333,
+  "wilson_lower_6": 0.0968,
+  "p_value_normal_approx": 0.414123,
+  "bonferroni_pass_0_05": false,
+  "signal": "SPARSE_NO_ACTION",
+  "rank_in_current_state": null
+ },
+ "STXXUSDT": {
+  "market": "crypto_perp",
+  "current_state": "010101",
+  "current_state_n": 25,
+  "p_up_3": 0.52,
+  "p_up_6": 0.32,
+  "wilson_lower_6": 0.172,
+  "p_value_normal_approx": 0.071861,
+  "bonferroni_pass_0_05": false,
+  "signal": "NO_PROVEN_EDGE",
+  "rank_in_current_state": null
+ },
+ "WDCUSDT": {
+  "market": "crypto_perp",
+  "current_state": "010101",
+  "current_state_n": 6,
+  "p_up_3": 0.6667,
+  "p_up_6": 0.5,
+  "wilson_lower_6": 0.1876,
+  "p_value_normal_approx": 1.0,
+  "bonferroni_pass_0_05": false,
+  "signal": "SPARSE_NO_ACTION",
+  "rank_in_current_state": null
+ }
+}
