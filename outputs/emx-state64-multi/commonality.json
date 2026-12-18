@@ -1,0 +1,226 @@
+{
+ "coverage": {
+  "btc": {
+   "bars_4h": 15258,
+   "bars_1d": 2543,
+   "valid_observations": 15232,
+   "states_observed": 64,
+   "states_n_ge_20": 64,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 44820.2,
+    "close_time": 1797552000000,
+    "historical_n": 302
+   }
+  },
+  "eth": {
+   "bars_4h": 15258,
+   "bars_1d": 2543,
+   "valid_observations": 15232,
+   "states_observed": 64,
+   "states_n_ge_20": 63,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 1437.0,
+    "close_time": 1797552000000,
+    "historical_n": 303
+   }
+  },
+  "sol": {
+   "bars_4h": 13715,
+   "bars_1d": 2286,
+   "valid_observations": 13689,
+   "states_observed": 64,
+   "states_n_ge_20": 61,
+   "current": {
+    "state": 1,
+    "label": "000001",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 0,
+     "taker_buy": 0,
+     "volatility": 1
+    },
+    "price": 56.08,
+    "close_time": 1797552000000,
+    "historical_n": 356
+   }
+  },
+  "bnb": {
+   "bars_4h": 15016,
+   "bars_1d": 2503,
+   "valid_observations": 14990,
+   "states_observed": 64,
+   "states_n_ge_20": 64,
+   "current": {
+    "state": 7,
+    "label": "000111",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 0,
+     "momentum": 0,
+     "volume": 1,
+     "taker_buy": 1,
+     "volatility": 1
+    },
+    "price": 435.86,
+    "close_time": 1797552000000,
+    "historical_n": 160
+   }
+  },
+  "wdc": {
+   "bars_4h": 1233,
+   "bars_1d": 206,
+   "valid_observations": 1207,
+   "states_observed": 27,
+   "states_n_ge_20": 16,
+   "current": {
+    "state": 23,
+    "label": "010111",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 1,
+     "momentum": 0,
+     "volume": 1,
+     "taker_buy": 1,
+     "volatility": 1
+    },
+    "price": 366.5,
+    "close_time": 1797552000000,
+    "historical_n": 4
+   }
+  },
+  "stxx": {
+   "bars_4h": 1138,
+   "bars_1d": 190,
+   "valid_observations": 1112,
+   "states_observed": 32,
+   "states_n_ge_20": 17,
+   "current": {
+    "state": 23,
+    "label": "010111",
+    "bits": {
+     "1d_trend": 0,
+     "4h_trend": 1,
+     "momentum": 0,
+     "volume": 1,
+     "taker_buy": 1,
+     "volatility": 1
+    },
+    "price": 609.84,
+    "close_time": 1797552000000,
+    "historical_n": 12
+   }
+  }
+ },
+ "p_up_6_correlation": {
+  "btc": {
+   "btc": 1.0,
+   "eth": 0.3468,
+   "sol": -0.0621,
+   "bnb": 0.2067
+  },
+  "eth": {
+   "btc": 0.3468,
+   "eth": 1.0,
+   "sol": 0.1232,
+   "bnb": 0.2313
+  },
+  "sol": {
+   "btc": -0.0621,
+   "eth": 0.1232,
+   "sol": 1.0,
+   "bnb": 0.3232
+  },
+  "bnb": {
+   "btc": 0.2067,
+   "eth": 0.2313,
+   "sol": 0.3232,
+   "bnb": 1.0
+  }
+ },
+ "state_010111": {
+  "btc": {
+   "n": 45,
+   "p_up_3": 0.5333,
+   "p_up_6": 0.4444,
+   "avg_ret_6": -0.003714
+  },
+  "eth": {
+   "n": 44,
+   "p_up_3": 0.4318,
+   "p_up_6": 0.5682,
+   "avg_ret_6": 0.008806
+  },
+  "sol": {
+   "n": 29,
+   "p_up_3": 0.5172,
+   "p_up_6": 0.4483,
+   "avg_ret_6": -0.022197
+  },
+  "bnb": {
+   "n": 32,
+   "p_up_3": 0.5625,
+   "p_up_6": 0.4062,
+   "avg_ret_6": -0.000498
+  },
+  "wdc": {
+   "n": 4,
+   "p_up_3": 0.75,
+   "p_up_6": 0.75,
+   "avg_ret_6": -0.00488
+  },
+  "stxx": {
+   "n": 12,
+   "p_up_3": 0.4167,
+   "p_up_6": 0.3333,
+   "avg_ret_6": -0.02029
+  }
+ },
+ "state_000001": {
+  "btc": {
+   "n": 302,
+   "p_up_3": 0.4901,
+   "p_up_6": 0.4967,
+   "avg_ret_6": -0.000112
+  },
+  "eth": {
+   "n": 303,
+   "p_up_3": 0.5149,
+   "p_up_6": 0.5446,
+   "avg_ret_6": 0.000363
+  },
+  "sol": {
+   "n": 356,
+   "p_up_3": 0.4831,
+   "p_up_6": 0.514,
+   "avg_ret_6": 0.002668
+  },
+  "bnb": {
+   "n": 326,
+   "p_up_3": 0.4479,
+   "p_up_6": 0.4816,
+   "avg_ret_6": -0.002669
+  }
+ }
+}
