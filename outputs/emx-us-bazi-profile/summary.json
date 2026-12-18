@@ -1,0 +1,32 @@
+{
+ "window": [
+  "2006-01-01",
+  "2026-12-18"
+ ],
+ "wdc": {
+  "name": "WDC",
+  "year_stem_growth": 0.1676,
+  "year_branch_tail": 0.7516,
+  "month_stem_cycle_beta": 1.412,
+  "month_branch_liquidity": 8.299,
+  "day_stem_trend_vr20": 0.945,
+  "day_branch_volatility": 0.4851,
+  "hour_stem_event_jump": 0.0157,
+  "hour_branch_state_entropy": 0.9226,
+  "current_state": "001110",
+  "valid": 5004
+ },
+ "stx": {
+  "name": "STX",
+  "year_stem_growth": 0.1655,
+  "year_branch_tail": 0.8913,
+  "month_stem_cycle_beta": 1.209,
+  "month_branch_liquidity": 8.225,
+  "day_stem_trend_vr20": 1.089,
+  "day_branch_volatility": 0.4773,
+  "hour_stem_event_jump": 0.0167,
+  "hour_branch_state_entropy": 0.9221,
+  "current_state": "001110",
+  "valid": 5004
+ }
+}
