@@ -3,7 +3,7 @@
 
 Roles:
   Controller: this script (state machine, gates, artifacts)
-  Builder:    GLM-4.7-Flash via Codex CLI
+  Builder:    Qwen3-Coder-30B-A3B via Codex CLI
   Reviewer:   Devstral Small 2 (direct API)
   Manager:    DeepSeek V4 Pro (next task / final report)
 
@@ -323,11 +323,11 @@ def main() -> int:
     log(f"planner accepted micro-task ({len(task)} chars)")
 
     for attempt in range(1, args.max_attempts + 1):
-        log(f"attempt {attempt}/{args.max_attempts}: GLM implementation")
+        log(f"attempt {attempt}/{args.max_attempts}: Qwen implementation")
         task_path = run_dir / f"task-attempt-{attempt}.md"
         task_path.write_text(task)
         (run_dir / f"attempt-{attempt}.task.md").write_text(task)
-        env = {"GLM_API_KEY": "local-glm"}
+        env = {"QWEN_API_KEY": "local-qwen"}
         codex_prompt = (
             f"Read {task_path} and implement it exactly. Do not commit. "
             "Run the requested tests. Do not touch live, keys or out-of-scope files."
