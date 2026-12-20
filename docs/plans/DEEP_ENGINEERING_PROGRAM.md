@@ -128,6 +128,20 @@ Required:
 - Paper/live separation: no research process can place live orders.
 - No model (LLM/R1/GLM/Devstral) can authorize an order.
 
+### 2.6 Four operating principles
+
+These apply to every work package and every model:
+
+1. **Correctness First** — correctness outranks speed and output volume.
+   A smaller correct change is accepted; a fast unsafe change is rejected.
+2. **Modularity** — each module has a clear boundary, owned state and explicit
+   contract. No hidden coupling, no duplicate formula, no cross-layer import.
+3. **Reproducibility** — every research, backtest, formal run and test has a
+   deterministic command, pinned inputs/manifest and inspectable output.
+4. **Independent Verification** — the implementer may not be the final
+   verifier. A separate reviewer must check the contract and evidence, and the
+   architect must run the acceptance gate.
+
 ## 3. Mathematical contract (initial)
 
 Let a tranche `i` have signed quantity `q_i`, entry `e_i`, stop `s_i`, side
