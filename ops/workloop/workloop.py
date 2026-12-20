@@ -17,6 +17,7 @@ import os
 import shutil
 import signal
 import subprocess
+import uuid
 import sys
 import time
 import urllib.parse
@@ -302,7 +303,7 @@ def main() -> int:
     ap.add_argument("--reviewer", choices=["deepseek"], default="deepseek")
     args = ap.parse_args()
 
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     run_dir = ROOT / "workloop" / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     original_task = args.task.read_text()
