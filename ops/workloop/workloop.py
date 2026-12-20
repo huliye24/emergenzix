@@ -160,6 +160,24 @@ TEST OUTPUT:
 """
 
 
+def wechat_notify(text: str) -> str:
+    key = Path("/home/ubuntu/.ssh/emx-notify")
+    if not key.exists():
+        return "wechat skipped: notification key missing"
+    cmd = [
+        "ssh", "-i", str(key), "-o", "StrictHostKeyChecking=no",
+        "-o", "UserKnownHostsFile=/dev/null", "-o", "BatchMode=yes",
+        "-o", "ConnectTimeout=8", "ubuntu@172.31.43.176",
+    ]
+    try:
+        p = subprocess.run(cmd, input=text[:3500], text=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=90)
+        return f"wechat rc={p.returncode} output={p.stdout[-500:]}"
+    except Exception as exc:  # noqa: BLE001
+        return f"wechat failed: {type(exc).__name__}"
+
+
 def telegram_notify(text: str, run_dir: Path) -> str:
     if not TELEGRAM_ENV.exists():
         return "telegram skipped: env file missing"
@@ -255,7 +273,7 @@ def main() -> int:
     }
     (run_dir / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
     msg = f"[EMX-WORKLOOP]\nrun={run_id}\nstatus={status}\ntask={args.task.name}\nattempts={len(attempts)}\nartifacts={run_dir}"
-    sent = telegram_notify(msg, run_dir)
+    sent = wechat_notify(msg)
     (run_dir / "telegram.log").write_text(sent + "\n")
     log(f"done status={status} artifacts={run_dir} telegram={sent}")
     return 0 if accepted else 2
