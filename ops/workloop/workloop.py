@@ -4,7 +4,7 @@
 Roles:
   Controller: this script (state machine, gates, artifacts)
   Builder:    GPT-OSS-20B via Codex CLI
-  Reviewer:   Devstral Small 2 (direct API)
+  Reviewer:   Cloud DeepSeek V4 Pro (independent API review)
   Manager:    DeepSeek V4 Pro (next task / final report)
 
 No live orders, no live keys, no automatic merge.
@@ -28,9 +28,6 @@ PLATFORM = ROOT / "emx-platform"
 WORK = ROOT / "emx-work"
 DEEPSEEK_KEY = Path("/home/ubuntu/.config/emx/deepseek.key")
 TELEGRAM_ENV = Path("/home/ubuntu/.config/emx/telegram.env")
-DEVSTRAL_URL = "http://172.31.6.54:8200/v1/chat/completions"
-DEVSTRAL_MODEL = "devstral-small-2-24b"
-DEVSTRAL_KEY = "local-devstral"
 DEEPSEEK_URL = "https://api.deepseek.com/v1/chat/completions"
 DEEPSEEK_MODEL = "deepseek-v4-pro"
 
@@ -284,7 +281,7 @@ def main() -> int:
     ap.add_argument("--task", type=Path, required=True)
     ap.add_argument("--worktree", type=Path, required=True)
     ap.add_argument("--max-attempts", type=int, default=2)
-    ap.add_argument("--reviewer", choices=["devstral"], default="devstral")
+    ap.add_argument("--reviewer", choices=["deepseek"], default="deepseek")
     args = ap.parse_args()
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -348,8 +345,9 @@ def main() -> int:
         last_diff = diff
         (run_dir / f"attempt-{attempt}.diff.txt").write_text(diff)
         (run_dir / f"attempt-{attempt}.tests.log").write_text(tests)
-        log("calling Devstral review")
-        review = chat(DEVSTRAL_URL, DEVSTRAL_KEY, DEVSTRAL_MODEL, review_prompt(task, diff, tests))
+        log("calling DeepSeek independent review")
+        review = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
+                      review_prompt(task, diff, tests), 12000)
         (run_dir / f"attempt-{attempt}.review.md").write_text(review)
         passed = "VERDICT: PASS" in review and "exit=0" in tests
         attempts.append({"attempt": attempt, "builder_exit": code, "review_pass": passed})
