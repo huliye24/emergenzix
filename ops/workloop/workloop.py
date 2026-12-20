@@ -281,6 +281,7 @@ def main() -> int:
     ap.add_argument("--task", type=Path, required=True)
     ap.add_argument("--worktree", type=Path, required=True)
     ap.add_argument("--max-attempts", type=int, default=2)
+    ap.add_argument("--mode", choices=["direct", "filtered"], default="direct")
     ap.add_argument("--reviewer", choices=["deepseek"], default="deepseek")
     args = ap.parse_args()
 
@@ -295,29 +296,33 @@ def main() -> int:
     last_tests = ""
     last_diff = ""
 
-    # DeepSeek V4 Pro must reduce the raw task to ONE micro-task before GLM
-    # ever sees it. This is a hard gate, not a suggestion.
-    log("calling DeepSeek V4 Pro planner/filter")
-    task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
-                planner_prompt(original_task, args.worktree), 12000)
-    task = normalize_task(task, args.worktree)
-    (run_dir / "task-planned.md").write_text(task)
-    ok, why = validate_task(task)
-    if not ok:
-        log(f"planner task rejected: {why}")
-        status = "PLAN_REJECTED"
-        report = f"Planner output rejected: {why}\n\n{(task or '')[:2000]}"
-        (run_dir / "final-report.md").write_text(report)
-        (run_dir / "result.json").write_text(json.dumps({
-            "run_id": run_id, "status": status, "task_initial": str(args.task),
-            "worktree": str(args.worktree), "reason": why,
-            "planned_task": task, "final_report": report,
-        }, ensure_ascii=False, indent=2))
-        sent = wechat_notify(f"[EMX-WORKLOOP]\nrun={run_id}\nstatus={status}\ntask={args.task.name}\nartifacts={run_dir}")
-        (run_dir / "telegram.log").write_text(sent + "\n")
-        log(f"done status={status} artifacts={run_dir} telegram={sent}")
-        return 2
-    log(f"planner accepted micro-task ({len(task)} chars)")
+    if args.mode == "filtered":
+        # Optional legacy mode: DeepSeek V4 Pro plans and reviews; not default.
+        log("calling DeepSeek V4 Pro planner/filter")
+        task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
+                    planner_prompt(original_task, args.worktree), 12000)
+        task = normalize_task(task, args.worktree)
+        (run_dir / "task-planned.md").write_text(task)
+        ok, why = validate_task(task)
+        if not ok:
+            log(f"planner task rejected: {why}")
+            status = "PLAN_REJECTED"
+            report = f"Planner output rejected: {why}\n\n{(task or '')[:2000]}"
+            (run_dir / "final-report.md").write_text(report)
+            (run_dir / "result.json").write_text(json.dumps({
+                "run_id": run_id, "status": status, "task_initial": str(args.task),
+                "worktree": str(args.worktree), "reason": why,
+                "planned_task": task, "final_report": report,
+            }, ensure_ascii=False, indent=2))
+            sent = wechat_notify(f"[EMX-WORKLOOP]\nrun={run_id}\nstatus={status}\ntask={args.task.name}\nartifacts={run_dir}")
+            (run_dir / "telegram.log").write_text(sent + "\n")
+            log(f"done status={status} artifacts={run_dir} telegram={sent}")
+            return 2
+        log(f"planner accepted micro-task ({len(task)} chars)")
+    else:
+        task = original_task
+        (run_dir / "task-direct.md").write_text(task)
+        log(f"direct mode: GPT-OSS receives task ({len(task)} chars)")
 
     for attempt in range(1, args.max_attempts + 1):
         log(f"attempt {attempt}/{args.max_attempts}: GPT-OSS implementation")
@@ -327,6 +332,7 @@ def main() -> int:
         env = {"GPT_OSS_API_KEY": "local-gpt-oss"}
         codex_prompt = (
             f"Read {task_path} and implement it exactly. Do not commit. "
+            "Use shell commands (e.g. bash heredoc) to write files; do not rely on apply_patch. "
             "Run the requested tests. Do not touch live, keys or out-of-scope files."
         )
         code, out = run_cmd(
@@ -337,40 +343,58 @@ def main() -> int:
         (run_dir / f"attempt-{attempt}.builder.log").write_text(out)
         log(f"builder exit={code}")
         tests = ""
-        for cmd in (["go", "test", "./..."], ["go", "vet", "./..."]):
+        tests_ok = True
+        for cmd in (["go", "test", "-count=1", "./..."], ["go", "vet", "./..."]):
             rc, o = run_cmd(cmd, args.worktree / "platform" / "core", None, 300)
             tests += f"\n$ {' '.join(cmd)}\nexit={rc}\n{o}"
+            if rc != 0:
+                tests_ok = False
         last_tests = tests
         diff = snapshot(args.worktree)
         last_diff = diff
+        changed = "# untracked:" in diff or "# diff:" in diff
         (run_dir / f"attempt-{attempt}.diff.txt").write_text(diff)
         (run_dir / f"attempt-{attempt}.tests.log").write_text(tests)
-        log("calling DeepSeek independent review")
-        review = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
-                      review_prompt(task, diff, tests), 12000)
-        (run_dir / f"attempt-{attempt}.review.md").write_text(review)
-        passed = "VERDICT: PASS" in review and "exit=0" in tests
-        attempts.append({"attempt": attempt, "builder_exit": code, "review_pass": passed})
-        log(f"review passed={passed}")
+        if args.mode == "filtered":
+            log("calling DeepSeek independent review")
+            review = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
+                          review_prompt(task, diff, tests), 12000)
+            (run_dir / f"attempt-{attempt}.review.md").write_text(review)
+            passed = "VERDICT: PASS" in review and tests_ok and changed
+        else:
+            review = "SKIPPED: direct GPT mode (automated tests + diff gate)"
+            (run_dir / f"attempt-{attempt}.review.md").write_text(review + "\n")
+            passed = code == 0 and tests_ok and changed
+        attempts.append({"attempt": attempt, "builder_exit": code, "changed": changed,
+                         "review_pass": passed})
+        log(f"tests/changed passed={passed}")
         if passed:
             accepted = True
             break
         if attempt < args.max_attempts:
-            log("calling DeepSeek V4 Pro planner for next micro-task")
-            next_task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
-                             next_task_prompt(original_task, task, review, tests, diff), 12000)
-            next_task = normalize_task(next_task, args.worktree)
-            (run_dir / f"attempt-{attempt}.next-task.md").write_text(next_task)
-            ok, why = validate_task(next_task)
-            if not ok:
-                log(f"next task rejected: {why}")
-                review += f"\n\nCONTROLLER: planner output rejected: {why}"
-                break
-            task = next_task
+            if args.mode == "filtered":
+                log("calling DeepSeek V4 Pro planner for next micro-task")
+                next_task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
+                                 next_task_prompt(original_task, task, review, tests, diff), 12000)
+                next_task = normalize_task(next_task, args.worktree)
+                (run_dir / f"attempt-{attempt}.next-task.md").write_text(next_task)
+                ok, why = validate_task(next_task)
+                if not ok:
+                    log(f"next task rejected: {why}")
+                    review += f"\n\nCONTROLLER: planner output rejected: {why}"
+                    break
+                task = next_task
+            else:
+                # Direct retry: give GPT-OSS the same task plus failure evidence.
+                task = original_task + "\n\nPREVIOUS ATTEMPT FAILED; tests/changes:\n" + tests[-3000:]
+                (run_dir / f"attempt-{attempt}.next-task.md").write_text(task)
 
     status = "ACCEPTED" if accepted else "ESCALATED"
-    report = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
-                  final_prompt(original_task, task, review, last_tests, status), 8000)
+    if args.mode == "filtered":
+        report = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
+                      final_prompt(original_task, task, review, last_tests, status), 8000)
+    else:
+        report = f"Direct GPT-OSS mode\nstatus={status}\nattempts={len(attempts)}\nlast_tests:\n{last_tests[-2500:]}"
     (run_dir / "final-report.md").write_text(report)
     result = {
         "run_id": run_id, "status": status, "task_initial": str(args.task),
