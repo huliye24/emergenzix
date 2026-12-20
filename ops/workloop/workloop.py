@@ -71,6 +71,16 @@ def snapshot(worktree: Path) -> str:
                     parts.append(f"\n# untracked: {path}\n" + f.read_text(errors="replace"))
                 except OSError:
                     pass
+            elif f.is_dir():
+                # git status reports a new directory as one entry; the reviewer
+                # must still receive every untracked file inside it.
+                for p in sorted(f.rglob("*")):
+                    if p.is_file():
+                        rel = p.relative_to(worktree)
+                        try:
+                            parts.append(f"\n# untracked: {rel}\n" + p.read_text(errors="replace"))
+                        except OSError:
+                            pass
         elif line.startswith(" M ") or line.startswith("M  "):
             _, d = run_cmd(["git", "diff", "--", path], worktree, None, 30)
             parts.append(f"\n# diff: {path}\n" + d)
@@ -207,13 +217,19 @@ DIFF:
 """
 
 
-def final_prompt(task: str, review: str, tests: str, status: str) -> str:
+def final_prompt(original_task: str, task: str, review: str, tests: str,
+                 status: str) -> str:
     return f"""Report the final result of this workloop run concisely.
 State: status, what was implemented, tests, independent review verdict, remaining
 limitations and next step. Do not claim anything not evidenced in the inputs.
+This was a micro-task slice. Do not jump to a downstream work package such as
+W2a; the next step is the next micro-task in the same W1a scope unless the
+original task clearly records W1a as complete.
 
 STATUS: {status}
-TASK:
+ORIGINAL SCOPE:
+{original_task[:4000]}
+CURRENT MICRO-TASK:
 {task}
 REVIEW:
 {review}
@@ -356,7 +372,7 @@ def main() -> int:
 
     status = "ACCEPTED" if accepted else "ESCALATED"
     report = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
-                  final_prompt(task, review, last_tests, status), 8000)
+                  final_prompt(original_task, task, review, last_tests, status), 8000)
     (run_dir / "final-report.md").write_text(report)
     result = {
         "run_id": run_id, "status": status, "task_initial": str(args.task),
