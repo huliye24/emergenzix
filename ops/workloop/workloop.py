@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -41,12 +42,28 @@ def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str] | None, timeout: int)
     if env:
         e.update(env)
     try:
-        p = subprocess.run(cmd, cwd=str(cwd), env=e, text=True,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
-        return p.returncode, p.stdout
-    except subprocess.TimeoutExpired as exc:
-        out = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        return 124, out + f"\nTIMEOUT after {timeout}s\n"
+        # New process group: Codex is a node wrapper around a Rust child; on
+        # timeout we must kill the whole group or an orphan can keep editing.
+        p = subprocess.Popen(cmd, cwd=str(cwd), env=e, text=True,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             start_new_session=True)
+        try:
+            out, _ = p.communicate(timeout=timeout)
+            return p.returncode, out
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(os.getpgid(p.pid), signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                out, _ = p.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                out, _ = p.communicate()
+            return 124, out + f"\nTIMEOUT after {timeout}s\n"
     except Exception as exc:  # noqa: BLE001
         return 125, f"EXEC ERROR: {type(exc).__name__}: {exc}"
 
