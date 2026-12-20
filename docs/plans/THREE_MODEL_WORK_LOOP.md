@@ -4,6 +4,33 @@ Status: Active engineering protocol
 Scope: Emergenzix/Kairos Go platform (research/paper safe)  
 Related: [Deep Engineering Program](DEEP_ENGINEERING_PROGRAM.md)
 
+## 0. Latest operating order (amendment)
+
+The architect issues the initial task. The normal loop order is:
+
+```text
+Architect issues initial task card
+  -> Cloud DeepSeek V4 Pro planner/filter reduces it to ONE micro-task
+     (hard cap: 1800 chars, one objective, 1-2 files, small diff)
+  -> Controller validates the task before GLM sees it
+  -> GLM-4.7-Flash + Codex implements the micro-task
+  -> Devstral (French model) independently reviews
+  -> review + diff + test output go to Cloud DeepSeek V4 Pro
+  -> DeepSeek V4 Pro writes the next micro-task/plan for GLM
+  -> GLM implements again
+  -> repeat until accepted
+  -> DeepSeek V4 Pro reports the final result and saves the engineering
+```
+
+Controller hard limits: builder timeout 8 minutes, at most 2 attempts,
+oversized planner output is rejected, no dirty-worktree carryover is accepted,
+and every failure is recorded. GLM is never given the raw broad task.
+
+The architect does not implement ordinary steps while the loop is running.
+The architect's role is initial task definition, safety supervision, gate
+checking and final arbitration. DeepSeek V4 Pro is the loop controller and
+final reporting/saving agent.
+
 ## 1. Why three models
 
 A single model writing and approving its own work is not independent

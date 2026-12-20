@@ -105,6 +105,8 @@ def review_prompt(task: str, diff: str, tests: str) -> str:
     return f"""You are an independent code reviewer. Do not modify files.
 Review the implementation against the task contract and test results.
 You may not approve tautological tests, skipped tests, or scope violations.
+If the task is documentation/specification only, review the contract itself and
+do not demand production code changes.
 
 TASK:
 {task}
@@ -122,16 +124,65 @@ RATIONALE: one short paragraph
 """
 
 
-def next_task_prompt(task: str, review: str, tests: str, diff: str) -> str:
-    return f"""You are the loop manager for the Emergenzix engineering loop.
-The builder's work was reviewed and failed the gate. Produce the next compact
-task card for GLM+Codex. Keep the same scope unless the architect changes it.
-Do not widen risk limits. Do not change acceptance criteria to make a failing
-test pass. Output only a markdown task card with allowed files, exact fixes,
-commands and acceptance checklist. Include Correctness First, Modularity,
-Reproducibility and Independent Verification.
+def planner_prompt(original_task: str) -> str:
+    return f"""You are the task planner/filter for the Emergenzix workloop.
+Reduce the raw task to ONE small micro-task that GLM+Codex can complete safely.
+The raw task may be too broad; split it and give GLM only the first slice.
 
-CURRENT TASK:
+Hard limits for the returned task card:
+- at most 1800 characters
+- exactly one primary objective
+- at most one or two files
+- target small diff (<= 150 lines)
+- one focused verification command
+- no repo-wide rewrite, no unrelated refactor, no risk-limit widening
+- preserve the raw task's scope; if it contains docs + tests, prefer a capstone
+  micro-task such as contract/spec first, then tests in a later loop
+- state Correctness First, Modularity, Reproducibility, Independent Verification
+- no commit, no live, no keys
+
+Return ONLY one markdown task card. The controller will validate the size and
+reject oversized output before it reaches GLM.
+
+RAW TASK:
+{original_task}
+"""
+
+
+def validate_task(task: str) -> tuple[bool, str]:
+    if not task or len(task.strip()) < 80:
+        return False, "task card is empty or too short"
+    if len(task) > 1800:
+        return False, f"task card is too large ({len(task)} chars > 1800)"
+    return True, "ok"
+
+
+
+def next_task_prompt(original_task: str, task: str, review: str, tests: str,
+                     diff: str) -> str:
+    return f"""You are the task planner/filter for the Emergenzix workloop.
+The previous micro-task failed review. Produce ONE small next micro-task for
+GLM+Codex that fixes the most important concrete finding, or an accepted
+micro-task's next slice. Do not repeat the whole original task.
+
+Hard limits:
+- at most 1800 characters
+- exactly one primary objective
+- at most one or two files
+- target small diff (<= 150 lines)
+- no risk-limit widening, no acceptance-criteria weakening, no test bypass
+- do not change risk.go unless the review proves an implementation bug
+- prefer a single failing case or a single invariant per loop
+- state the four principles and required verification command
+- no commit, no live, no keys
+
+Return ONLY one markdown task card. Oversized output will be rejected before
+GLM sees it.
+
+ORIGINAL SCOPE:
+{original_task[:6000]}
+
+CURRENT MICRO-TASK:
 {task}
 
 REVIEW:
@@ -205,7 +256,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", type=Path, required=True)
     ap.add_argument("--worktree", type=Path, required=True)
-    ap.add_argument("--max-attempts", type=int, default=3)
+    ap.add_argument("--max-attempts", type=int, default=2)
     ap.add_argument("--reviewer", choices=["devstral"], default="devstral")
     args = ap.parse_args()
 
@@ -214,12 +265,34 @@ def main() -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
     original_task = args.task.read_text()
     (run_dir / "task-initial.md").write_text(original_task)
-    task = original_task
     attempts = []
     accepted = False
     review = ""
     last_tests = ""
     last_diff = ""
+
+    # DeepSeek V4 Pro must reduce the raw task to ONE micro-task before GLM
+    # ever sees it. This is a hard gate, not a suggestion.
+    log("calling DeepSeek V4 Pro planner/filter")
+    task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
+                planner_prompt(original_task), 12000)
+    (run_dir / "task-planned.md").write_text(task)
+    ok, why = validate_task(task)
+    if not ok:
+        log(f"planner task rejected: {why}")
+        status = "PLAN_REJECTED"
+        report = f"Planner output rejected: {why}\n\n{(task or '')[:2000]}"
+        (run_dir / "final-report.md").write_text(report)
+        (run_dir / "result.json").write_text(json.dumps({
+            "run_id": run_id, "status": status, "task_initial": str(args.task),
+            "worktree": str(args.worktree), "reason": why,
+            "planned_task": task, "final_report": report,
+        }, ensure_ascii=False, indent=2))
+        sent = wechat_notify(f"[EMX-WORKLOOP]\nrun={run_id}\nstatus={status}\ntask={args.task.name}\nartifacts={run_dir}")
+        (run_dir / "telegram.log").write_text(sent + "\n")
+        log(f"done status={status} artifacts={run_dir} telegram={sent}")
+        return 2
+    log(f"planner accepted micro-task ({len(task)} chars)")
 
     for attempt in range(1, args.max_attempts + 1):
         log(f"attempt {attempt}/{args.max_attempts}: GLM implementation")
@@ -234,7 +307,7 @@ def main() -> int:
         code, out = run_cmd(
             ["codex", "exec", "--sandbox", "danger-full-access",
              "-c", 'approval_policy="never"', codex_prompt],
-            args.worktree, env, 1200,
+            args.worktree, env, 480,
         )
         (run_dir / f"attempt-{attempt}.builder.log").write_text(out)
         log(f"builder exit={code}")
@@ -257,10 +330,16 @@ def main() -> int:
             accepted = True
             break
         if attempt < args.max_attempts:
-            log("calling DeepSeek V4 Pro for next task")
-            task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
-                        next_task_prompt(task, review, tests, diff), 12000)
-            (run_dir / f"attempt-{attempt}.next-task.md").write_text(task)
+            log("calling DeepSeek V4 Pro planner for next micro-task")
+            next_task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
+                             next_task_prompt(original_task, task, review, tests, diff), 12000)
+            (run_dir / f"attempt-{attempt}.next-task.md").write_text(next_task)
+            ok, why = validate_task(next_task)
+            if not ok:
+                log(f"next task rejected: {why}")
+                review += f"\n\nCONTROLLER: planner output rejected: {why}"
+                break
+            task = next_task
 
     status = "ACCEPTED" if accepted else "ESCALATED"
     report = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
@@ -268,8 +347,9 @@ def main() -> int:
     (run_dir / "final-report.md").write_text(report)
     result = {
         "run_id": run_id, "status": status, "task_initial": str(args.task),
-        "worktree": str(args.worktree), "attempts": attempts,
-        "review": review, "last_tests": last_tests, "final_report": report,
+        "worktree": str(args.worktree), "planned_task": task,
+        "attempts": attempts, "review": review,
+        "last_tests": last_tests, "final_report": report,
     }
     (run_dir / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
     msg = f"[EMX-WORKLOOP]\nrun={run_id}\nstatus={status}\ntask={args.task.name}\nattempts={len(attempts)}\nartifacts={run_dir}"
