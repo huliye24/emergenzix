@@ -11,7 +11,7 @@ The architect issues the initial task. The normal loop order is:
 ```text
 Architect issues initial task card
   -> Cloud DeepSeek V4 Pro planner/filter reduces it to ONE micro-task
-     (hard cap: 1800 chars, one objective, 1-2 files, small diff)
+     (hard cap: 2200 chars, one objective, 1-2 files, small diff)
   -> Controller validates the task before GLM sees it
   -> GLM-4.7-Flash + Codex implements the micro-task
   -> Devstral (French model) independently reviews
@@ -23,8 +23,9 @@ Architect issues initial task card
 ```
 
 Controller hard limits: builder timeout 8 minutes, at most 2 attempts,
-oversized planner output is rejected, no dirty-worktree carryover is accepted,
-and every failure is recorded. GLM is never given the raw broad task.
+oversized planner output is rejected, stale worktree paths in planner output
+are normalized to the actual run worktree, no dirty-worktree carryover is
+accepted, and every failure is recorded. GLM is never given the raw broad task.
 
 The architect does not implement ordinary steps while the loop is running.
 The architect's role is initial task definition, safety supervision, gate

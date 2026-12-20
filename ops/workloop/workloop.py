@@ -124,13 +124,17 @@ RATIONALE: one short paragraph
 """
 
 
-def planner_prompt(original_task: str) -> str:
+def planner_prompt(original_task: str, worktree: Path) -> str:
     return f"""You are the task planner/filter for the Emergenzix workloop.
 Reduce the raw task to ONE small micro-task that GLM+Codex can complete safely.
 The raw task may be too broad; split it and give GLM only the first slice.
 
+Current worktree for this run: {worktree}
+Use relative repository paths in the task card. Do NOT copy any old absolute
+worktree path from the raw task; the controller will execute in {worktree}.
+
 Hard limits for the returned task card:
-- at most 1800 characters
+- at most 2200 characters
 - exactly one primary objective
 - at most one or two files
 - target small diff (<= 150 lines)
@@ -149,11 +153,18 @@ RAW TASK:
 """
 
 
+def normalize_task(task: str, worktree: Path) -> str:
+    """Replace any stale emx-work path with the actual run worktree."""
+    import re
+    return re.sub(r"/data/kairos-lab/emx-work/[A-Za-z0-9_-]+",
+                  str(worktree), task)
+
+
 def validate_task(task: str) -> tuple[bool, str]:
     if not task or len(task.strip()) < 80:
         return False, "task card is empty or too short"
-    if len(task) > 1800:
-        return False, f"task card is too large ({len(task)} chars > 1800)"
+    if len(task) > 2200:
+        return False, f"task card is too large ({len(task)} chars > 2200)"
     return True, "ok"
 
 
@@ -275,7 +286,8 @@ def main() -> int:
     # ever sees it. This is a hard gate, not a suggestion.
     log("calling DeepSeek V4 Pro planner/filter")
     task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
-                planner_prompt(original_task), 12000)
+                planner_prompt(original_task, args.worktree), 12000)
+    task = normalize_task(task, args.worktree)
     (run_dir / "task-planned.md").write_text(task)
     ok, why = validate_task(task)
     if not ok:
@@ -333,6 +345,7 @@ def main() -> int:
             log("calling DeepSeek V4 Pro planner for next micro-task")
             next_task = chat(DEEPSEEK_URL, deepseek_key(), DEEPSEEK_MODEL,
                              next_task_prompt(original_task, task, review, tests, diff), 12000)
+            next_task = normalize_task(next_task, args.worktree)
             (run_dir / f"attempt-{attempt}.next-task.md").write_text(next_task)
             ok, why = validate_task(next_task)
             if not ok:
