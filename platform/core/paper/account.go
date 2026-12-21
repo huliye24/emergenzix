@@ -124,7 +124,10 @@ func (a *Account) ApplyOrder(o Order) error {
         a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: unknown side", o.ID)})
         return fmt.Errorf("unknown side")
     }
-    a.Equity = a.Cash + a.RealizedPnL
+    a.Equity = a.Cash
+    for _, p := range a.Positions {
+        a.Equity += p.AvgPrice * p.Quantity
+    }
     a.ledger = append(a.ledger, LedgerEntry{Type: "FILL", Info: fmt.Sprintf("Order %s filled", o.ID)})
     return nil
 }

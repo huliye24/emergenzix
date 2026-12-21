@@ -85,6 +85,11 @@ var Rules = []Rule{
 		Note:  "KTB cache tools depend on domain only",
 	},
 	{
+		Path:  "paper",
+		Allow: []string{"domain"},
+		Note:  "paper ledger depends on domain only",
+	},
+	{
 		Path: "architecture",
 		Note: "the enforcer itself may not import core packages",
 	},
