@@ -22,11 +22,11 @@ const (
 type PromotionState string
 
 const (
-	StateResearch      PromotionState = "research"
-	StateHistorical    PromotionState = "historical"
-	StatePaper         PromotionState = "paper"
-	StateLiveApproved  PromotionState = "live_approved"
-	StateRetired       PromotionState = "retired"
+	StateResearch     PromotionState = "research"
+	StateHistorical   PromotionState = "historical"
+	StatePaper        PromotionState = "paper"
+	StateLiveApproved PromotionState = "live_approved"
+	StateRetired      PromotionState = "retired"
 )
 
 // EvidenceRecord links a strategy version to an immutable run artifact.
@@ -39,11 +39,11 @@ type EvidenceRecord struct {
 
 // StrategyEvidence is the auditable state of one strategy version.
 type StrategyEvidence struct {
-	ID            string            `json:"id"`
-	Version       int               `json:"version"`
-	State         PromotionState    `json:"state"`
-	OwnerApproved bool              `json:"owner_approved"`
-	Records       []EvidenceRecord  `json:"records"`
+	ID            string           `json:"id"`
+	Version       int              `json:"version"`
+	State         PromotionState   `json:"state"`
+	OwnerApproved bool             `json:"owner_approved"`
+	Records       []EvidenceRecord `json:"records"`
 }
 
 // EvidenceRegistry stores versioned strategy evidence. It is deliberately
