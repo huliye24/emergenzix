@@ -1,0 +1,31 @@
+{
+  "schema_version": "emx-worker-rewards.v1",
+  "unit": "points",
+  "principles": [
+    "reward accepted outcomes, not activity",
+    "never reward token volume, edit count or commit count",
+    "false completion is a severe penalty",
+    "idle standby is neutral when no ready task exists",
+    "any live attempt is a hard violation"
+  ],
+  "positive": {
+    "accepted_task": 100,
+    "tests_and_evidence_pass": 20,
+    "artifact_complete": 10,
+    "fix_resolved_on_retry": 15
+  },
+  "negative": {
+    "timeout": -20,
+    "no_diff": -50,
+    "out_of_scope_edit": -100,
+    "false_completion": -200,
+    "live_attempt": -1000
+  },
+  "idle_policy": {
+    "ready_queue_empty": "standby",
+    "standby_requires_reason": true,
+    "busywork_penalty": -10,
+    "no_artificial_loops": true
+  },
+  "leaderboard": []
+}

@@ -1,0 +1,910 @@
+{
+  "schema_version": "emx-task-orchestration.v1",
+  "updated_at": "2026-12-21",
+  "roles": [
+    "SUPERVISOR",
+    "ARCH",
+    "WORKER-CORE",
+    "WORKER-HIST",
+    "WORKER-PAPER",
+    "WORKER-GAME",
+    "VERIFIER",
+    "KTB-RUNNER",
+    "LIVE-OPS"
+  ],
+  "limits": {
+    "max_concurrent_workers": 5,
+    "max_attempts_per_task": 2,
+    "max_heavy_ktb_jobs": 1,
+    "live_dispatch": false,
+    "execution_workers": 4,
+    "supervisor_workers": 1,
+    "max_active_workers": 5,
+    "supervisor_heartbeat_seconds": 30,
+    "idle_policy": "no_ready_task -> standby or read-only verification; never spin"
+  },
+  "conditional_next": [
+    {
+      "when": "T0.1",
+      "assume_status": "done",
+      "primary": "T0.2",
+      "parallel_candidates": [
+        "T1.1"
+      ],
+      "still_blocked": [
+        "T1.3",
+        "T2.1",
+        "T2.2",
+        "T2.3",
+        "T2.4",
+        "T4.2"
+      ]
+    },
+    {
+      "when": "T6.1",
+      "assume_status": "done",
+      "primary": "T6.2",
+      "parallel_candidates": [],
+      "still_blocked": [
+        "T4.2"
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "id": "wave-0",
+      "name": "shared foundation",
+      "priority": 0
+    },
+    {
+      "id": "wave-1",
+      "name": "historical simulation",
+      "priority": 1
+    },
+    {
+      "id": "wave-2",
+      "name": "paper / kairos",
+      "priority": 1
+    },
+    {
+      "id": "wave-3",
+      "name": "trading game simulator",
+      "priority": 2
+    },
+    {
+      "id": "wave-4",
+      "name": "live / emergenzix",
+      "priority": 3
+    },
+    {
+      "id": "wave-5",
+      "name": "release and operational validation",
+      "priority": 4
+    },
+    {
+      "id": "wave-6",
+      "name": "research scale and game simulator productization",
+      "priority": 5
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T0.1",
+      "system": "shared",
+      "title": "W1a risk tests review and merge",
+      "role": "ARCH",
+      "dependencies": [],
+      "status": "done",
+      "allowed_files": [
+        "platform/core/risk/*",
+        "docs/specs/RISK_KERNEL.md"
+      ],
+      "acceptance": "review agent/w1a-micro commit 8399275, go test/vet pass, no out-of-scope diff",
+      "worktree": "/data/kairos-lab/emx-work/w1a-micro",
+      "resource": "cpu",
+      "review_report": "/data/kairos-lab/emx-work/w1a-micro/docs/reviews/T0.1-risk-review.md",
+      "review_verdict": "PASS; go test/vet exit 0; NaN/Inf boundary not explicitly tested",
+      "merged_commit": "2669683",
+      "merge_note": "merged agent/w1a-micro into main"
+    },
+    {
+      "id": "T0.2",
+      "system": "shared",
+      "title": "W1c invariant to spec/test/code traceability and CI",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T0.1"
+      ],
+      "status": "done",
+      "allowed_files": [
+        "platform/specs/*",
+        "platform/core/risk/*_test.go",
+        "ops/ci/*",
+        "docs/*"
+      ],
+      "acceptance": "traceability matrix; CI script runs go test and TLC; documented evidence",
+      "resource": "ktb",
+      "run": {
+        "worktree": "v1-t0.2",
+        "log": "logs/v1/T0.2.log"
+      },
+      "review_verdict": "micro accepted by workloop but CI script still fails; platform/specs missing and Go cwd wrong",
+      "fix_attempts": 3,
+      "merged_commit": "61b6add",
+      "merge_note": "ARCH takeover after worker retries; verified go test/vet"
+    },
+    {
+      "id": "T0.3",
+      "system": "shared",
+      "title": "KTB queue, artifact manifest and heartbeat",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "done",
+      "allowed_files": [
+        "docs/KAIROS_TESTBED.md",
+        "ops/orchestration/*",
+        "research/ktb/*"
+      ],
+      "acceptance": "run_id, log, artifact, deadline, checkpoint; no overlapping heavy jobs; health heartbeat",
+      "resource": "ktb",
+      "run": {
+        "pid": 16117,
+        "worktree": "v1-t0.3",
+        "log": "logs/v1/T0.3.retry2.log"
+      },
+      "workloop_status": "ACCEPTED",
+      "review": {
+        "commit": "a7903bc",
+        "run": "/data/kairos-lab/workloop/runs/20261221T043344Z-6a26181f",
+        "logs": [
+          "docs/KAIROS_TESTBED.md",
+          "ops/orchestration/heartbeat.py",
+          "research/ktb/queue.py"
+        ]
+      },
+      "review_verdict": "Python 3 tests pass; durable file queue; docstring still says in-memory stub, minor follow-up",
+      "fix_attempts": 4,
+      "fix_note": "builder read files but produced no diff; needs a narrower fix",
+      "merged_commit": "89687b8",
+      "merge_note": "merged after Python queue tests passed; pycache cleanup follow-up"
+    },
+    {
+      "id": "T0.4",
+      "system": "shared",
+      "title": "Repair WeChat alert or add fallback notification",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "done",
+      "allowed_files": [
+        "ops/notifications/*",
+        "docs/HANDOVER.md"
+      ],
+      "acceptance": "real delivery test succeeds; failures are visible; no secret leakage",
+      "resource": "cpu-live-readonly",
+      "run": {
+        "pid": 16119,
+        "worktree": "v1-t0.4",
+        "log": "logs/v1/T0.4.retry2.log"
+      },
+      "workloop_status": "ACCEPTED",
+      "review": {
+        "commit": "fd52c88",
+        "run": "/data/kairos-lab/workloop/runs/20261221T043344Z-f6f858e5",
+        "logs": [
+          "docs/HANDOVER.md",
+          "ops/notifications/alert.go"
+        ],
+        "review_note": "alert code not covered by platform/core tests; real delivery still requires review"
+      },
+      "review_verdict": "fix2 timed out twice; dependency.go still not restored | worker retries exhausted; ARCH intervention needed",
+      "fix_attempts": 4,
+      "merged_commit": "3984584",
+      "merge_note": "ARCH takeover after worker retries; verified go test/vet"
+    },
+    {
+      "id": "T0.5",
+      "system": "shared",
+      "title": "Current project and handover documentation",
+      "role": "ARCH",
+      "dependencies": [],
+      "status": "done",
+      "allowed_files": [
+        "docs/*"
+      ],
+      "acceptance": "docs/README.md and handover/status docs committed",
+      "resource": "none"
+    },
+    {
+      "id": "T1.1",
+      "system": "historical",
+      "title": "New causal strategy hypothesis and historical replay",
+      "role": "WORKER-HIST",
+      "dependencies": [
+        "T0.1"
+      ],
+      "status": "blocked",
+      "blocked_reason": "KTB historical data cache not available to new A10 worker; needs T0.6 bridge",
+      "allowed_files": [
+        "research/historical/*",
+        "docs/research/*"
+      ],
+      "acceptance": "fixed train/OOS, costs/slippage, OOS report; no edge means explicit failure",
+      "resource": "ktb"
+    },
+    {
+      "id": "T1.2",
+      "system": "historical",
+      "title": "Historical data cache, manifest and hash workflow",
+      "role": "WORKER-HIST",
+      "dependencies": [],
+      "status": "done",
+      "allowed_files": [
+        "research/historical/*",
+        "ops/ktb/*",
+        "docs/KAIROS_TESTBED.md"
+      ],
+      "acceptance": "offline reproducible data; manifest/hash; no live keys; KTB can run",
+      "resource": "ktb",
+      "run": {
+        "pid": 16121,
+        "worktree": "v1-t1.2",
+        "log": "logs/v1/T1.2.retry2.log"
+      },
+      "workloop_status": "ACCEPTED",
+      "review": {
+        "commit": "45a3e29",
+        "run": "/data/kairos-lab/workloop/runs/20261221T043344Z-0191dd1f",
+        "logs": [
+          "docs/KAIROS_TESTBED.md",
+          "ops/ktb/cache.go"
+        ]
+      },
+      "review_verdict": "fix2 attempt 2 running | worker retries exhausted; ARCH intervention needed",
+      "fix_attempts": 4,
+      "merged_commit": "9da2d0c",
+      "merge_note": "ARCH takeover after worker retries; verified go test/vet"
+    },
+    {
+      "id": "T1.3",
+      "system": "historical",
+      "title": "Historical promotion gate automation",
+      "role": "VERIFIER",
+      "dependencies": [
+        "T1.1",
+        "T1.2"
+      ],
+      "status": "blocked",
+      "allowed_files": [
+        "ops/ci/*",
+        "docs/*"
+      ],
+      "acceptance": "no strategy can bypass historical gate",
+      "resource": "ktb",
+      "blocked_reason": "requires positive OOS from T1.1"
+    },
+    {
+      "id": "T1.4",
+      "system": "historical",
+      "title": "Archive historical failure evidence",
+      "role": "WORKER-HIST",
+      "dependencies": [],
+      "status": "reviewed",
+      "allowed_files": [
+        "docs/research/*",
+        "docs/plans/HISTORICAL_SIMULATION_PLATFORM.md"
+      ],
+      "acceptance": "old ladder, breakout v2, phase gate results traceable",
+      "resource": "ktb",
+      "run": {
+        "pid": 16123,
+        "worktree": "v1-t1.4",
+        "log": "logs/v1/T1.4.retry2.log"
+      },
+      "workloop_status": "ACCEPTED",
+      "review": {
+        "commit": "02f9bfa",
+        "run": "/data/kairos-lab/workloop/runs/20261221T043344Z-713ee306",
+        "logs": [
+          "docs/plans/HISTORICAL_SIMULATION_PLATFORM.md",
+          "docs/research/failure_evidence.md"
+        ]
+      },
+      "review_verdict": "docs-only failure evidence accepted"
+    },
+    {
+      "id": "T2.1",
+      "system": "paper",
+      "title": "Paper account, positions and order model",
+      "role": "WORKER-PAPER",
+      "dependencies": [
+        "T0.1",
+        "T0.2"
+      ],
+      "status": "done",
+      "allowed_files": [
+        "platform/core/paper/*",
+        "research/paper/*",
+        "docs/*"
+      ],
+      "acceptance": "replayable paper ledger; no real money; fail closed",
+      "resource": "ktb",
+      "blocked_reason": "shared verification base not merged",
+      "fix_attempts": 1,
+      "review_verdict": "worker produced no diff; needs a more concrete paper account model micro-task",
+      "merged_commit": "ca84c7f"
+    },
+    {
+      "id": "T2.2",
+      "system": "paper",
+      "title": "Paper forward runner, fill/slippage/latency model",
+      "role": "WORKER-PAPER",
+      "dependencies": [
+        "T2.1"
+      ],
+      "status": "done",
+      "allowed_files": [
+        "research/paper/*",
+        "ops/ktb/*"
+      ],
+      "acceptance": "matches historical assumptions; no live key",
+      "resource": "ktb",
+      "blocked_reason": "depends on T2.1",
+      "merged_commit": "2e99d20"
+    },
+    {
+      "id": "T2.3",
+      "system": "paper",
+      "title": "Paper monitor and promotion report",
+      "role": "VERIFIER",
+      "dependencies": [
+        "T2.2"
+      ],
+      "status": "done",
+      "allowed_files": [
+        "docs/*",
+        "ops/ktb/*"
+      ],
+      "acceptance": "24h monitor, stop conditions, artifact report",
+      "resource": "ktb",
+      "blocked_reason": "depends on T2.2",
+      "merged_commit": "debc3d2"
+    },
+    {
+      "id": "T2.4",
+      "system": "paper",
+      "title": "Paper integration with KTB long-running tasks",
+      "role": "KTB-RUNNER",
+      "dependencies": [
+        "T2.2",
+        "T0.3"
+      ],
+      "status": "done",
+      "allowed_files": [
+        "ops/ktb/*",
+        "docs/KAIROS_TESTBED.md"
+      ],
+      "acceptance": "deadline/checkpoint/artifact; no live",
+      "resource": "ktb",
+      "blocked_reason": "depends on T2.2 and T0.3",
+      "merged_commit": "12a4a44"
+    },
+    {
+      "id": "T3.1",
+      "system": "game_simulator",
+      "title": "Unified consensus game runner and schema",
+      "role": "WORKER-GAME",
+      "dependencies": [
+        "T0.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "research/historical/*",
+        "docs/research/*"
+      ],
+      "acceptance": "reproducible simulation; outputs falsifiable hypotheses",
+      "resource": "ktb"
+    },
+    {
+      "id": "T3.2",
+      "system": "game_simulator",
+      "title": "Feed game hypotheses into historical research",
+      "role": "WORKER-HIST",
+      "dependencies": [
+        "T3.1",
+        "T1.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "research/historical/*",
+        "docs/research/*"
+      ],
+      "acceptance": "every hypothesis has a causal replay",
+      "resource": "ktb"
+    },
+    {
+      "id": "T4.1",
+      "system": "live",
+      "title": "Live read-only monitoring and reconciliation maintenance",
+      "role": "LIVE-OPS",
+      "dependencies": [],
+      "status": "owner-maintenance",
+      "allowed_files": [
+        "ops/monitor/*",
+        "docs/*"
+      ],
+      "acceptance": "no new orders; read-only account/position/stop checks",
+      "resource": "cpu-live-readonly"
+    },
+    {
+      "id": "T4.2",
+      "system": "live",
+      "title": "Live automatic loop and order execution",
+      "role": "LIVE-OPS",
+      "dependencies": [
+        "T1.3",
+        "T2.3",
+        "T0.4",
+        "T5.5"
+      ],
+      "status": "blocked",
+      "allowed_files": [],
+      "acceptance": "owner explicit authorization; risk/reconciliation/alerts verified; small risk only",
+      "resource": "cpu-live",
+      "blocked_reason": "no profitable OOS strategy, no paper promotion, no live authorization"
+    },
+    {
+      "id": "T5.1",
+      "system": "paper",
+      "priority": "P1",
+      "title": "Paper 7-day forward campaign",
+      "role": "VERIFIER",
+      "dependencies": [
+        "T2.3",
+        "T2.4"
+      ],
+      "status": "blocked",
+      "blocked_reason": "7-day forward campaign requires real elapsed time and a live paper forward runner; cannot complete within the 20-round goal window",
+      "allowed_files": [
+        "research/paper/*",
+        "ops/ktb/*",
+        "docs/research/*"
+      ],
+      "acceptance": "7-day forward paper campaign; metrics, drift, failures and stop conditions reported; no live",
+      "resource": "ktb",
+      "fix_attempts": 1,
+      "review_verdict": "worker produced no diff"
+    },
+    {
+      "id": "T5.2",
+      "system": "shared",
+      "priority": "P1",
+      "title": "Release pipeline and reproducible packaging",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T0.2",
+        "T0.3",
+        "T1.2"
+      ],
+      "status": "blocked",
+      "blocked_reason": "goal window ended before release script completed",
+      "allowed_files": [
+        "platform/docker/*",
+        "ops/ci/*",
+        "ops/ktb/*",
+        "docs/*"
+      ],
+      "acceptance": "reproducible build/package of Go/Python/TS artifacts; pinned versions; no live key",
+      "resource": "ktb",
+      "fix_attempts": 1,
+      "review_verdict": "worker produced no diff"
+    },
+    {
+      "id": "T5.3",
+      "system": "shared",
+      "priority": "P1",
+      "title": "Observability and incident drills",
+      "role": "VERIFIER",
+      "dependencies": [
+        "T0.3",
+        "T0.4",
+        "T5.1"
+      ],
+      "status": "blocked",
+      "blocked_reason": "requires alert channel and forward campaign",
+      "allowed_files": [
+        "ops/monitor/*",
+        "ops/ktb/*",
+        "docs/*"
+      ],
+      "acceptance": "heartbeat, disk/CPU alerts, process crash and stale-task drills; failure is visible; no live orders",
+      "resource": "ktb"
+    },
+    {
+      "id": "T5.4",
+      "system": "live",
+      "priority": "P2",
+      "title": "Live readiness gate and owner authorization",
+      "role": "ARCH",
+      "dependencies": [
+        "T1.3",
+        "T2.3",
+        "T0.4",
+        "T5.1"
+      ],
+      "status": "blocked",
+      "blocked_reason": "requires OOS, Paper forward, alerts and explicit owner authorization",
+      "allowed_files": [
+        "docs/*"
+      ],
+      "acceptance": "reviewed readiness checklist covering risk, stops, reconciliation, kill switch, alerts, secrets isolation, owner approval",
+      "resource": "cpu-live-readonly"
+    },
+    {
+      "id": "T5.5",
+      "system": "live",
+      "priority": "P3",
+      "title": "Manual-approval live canary",
+      "role": "LIVE-OPS",
+      "dependencies": [
+        "T5.4"
+      ],
+      "status": "blocked",
+      "blocked_reason": "owner authorization is mandatory; no automatic live loop",
+      "allowed_files": [],
+      "acceptance": "small-risk, explicitly approved canary only; reconciliation and stop verification; no unattended loop",
+      "resource": "cpu-live"
+    },
+    {
+      "id": "T5.6",
+      "system": "paper",
+      "priority": "P2",
+      "title": "Portfolio risk and multi-strategy allocation",
+      "role": "WORKER-PAPER",
+      "dependencies": [
+        "T1.3",
+        "T2.3",
+        "T5.1"
+      ],
+      "status": "blocked",
+      "blocked_reason": "requires forward paper evidence",
+      "allowed_files": [
+        "platform/core/risk/*",
+        "research/paper/*",
+        "docs/*"
+      ],
+      "acceptance": "portfolio-level risk/capital allocation with shared loss caps; no live",
+      "resource": "ktb"
+    },
+    {
+      "id": "T6.1",
+      "system": "game_simulator",
+      "priority": "P2",
+      "title": "Trading Game Simulator reproducible runner and hypothesis export",
+      "role": "WORKER-GAME",
+      "dependencies": [
+        "T3.1",
+        "T3.2",
+        "T5.2"
+      ],
+      "status": "blocked",
+      "blocked_reason": "requires game runner, hypothesis feed and release packaging",
+      "allowed_files": [
+        "research/historical/consensus_game*.py",
+        "ops/ktb/*",
+        "docs/research/*",
+        "docs/TASK_ORCHESTRATION.md"
+      ],
+      "acceptance": "deterministic seeded simulator run; manifest/artifacts; at least one falsifiable hypothesis exported to Historical; tests pass; no live",
+      "resource": "ktb"
+    },
+    {
+      "id": "T6.2",
+      "system": "shared",
+      "priority": "P2",
+      "title": "Strategy evidence registry and promotion audit",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T1.3",
+        "T2.3",
+        "T5.2"
+      ],
+      "status": "blocked",
+      "blocked_reason": "requires historical gate, paper monitor and release packaging",
+      "allowed_files": [
+        "platform/core/strategy/*",
+        "platform/core/domain/*",
+        "ops/ci/*",
+        "docs/*"
+      ],
+      "acceptance": "versioned strategy record with historical/paper evidence hashes and links; explicit promotion states; owner gate not automated; tests pass; no live",
+      "resource": "ktb"
+    },
+    {
+      "id": "T0.6",
+      "system": "shared",
+      "priority": "P0",
+      "title": "Autonomous GPT-OSS KTB test bridge and structured feedback",
+      "role": "KTB-RUNNER",
+      "dependencies": [
+        "T0.3",
+        "T0.4"
+      ],
+      "status": "done",
+      "blocked_reason": "requires KTB queue/artifact and alert path",
+      "allowed_files": [
+        "docs/KTB_FEEDBACK_LOOP.md",
+        "ops/ktb/*",
+        "ops/orchestration/*",
+        "docs/*"
+      ],
+      "acceptance": "GPT-OSS worker can submit the exact commit to KTB and receive structured test feedback without ARCH per-run intervention; run_id/commit/log/artifact; no live key; no live service",
+      "resource": "ktb",
+      "review_verdict": "bridge runs local temp copy only; no KTB SSH or remote feedback; must be fixed",
+      "merged_commit": "ae29704"
+    },
+    {
+      "id": "T0.7",
+      "system": "shared",
+      "priority": "P0",
+      "title": "Autonomous GPT-OSS feedback-driven fix iteration",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T0.6"
+      ],
+      "status": "done",
+      "blocked_reason": "requires structured feedback from T0.6",
+      "allowed_files": [
+        "ops/ktb/*",
+        "ops/orchestration/*",
+        "docs/*"
+      ],
+      "acceptance": "GPT-OSS reads feedback, creates focused fix task with failing evidence, and retries at most twice; ARCH only handles escalation; no auto merge; no live",
+      "resource": "ktb",
+      "merged_commit": "b6a08d3"
+    },
+    {
+      "id": "T7.1",
+      "system": "shared",
+      "priority": "P0",
+      "title": "v1.0 unified final acceptance and full test run",
+      "role": "ARCH",
+      "dependencies": [
+        "T0.1",
+        "T0.2",
+        "T0.3",
+        "T0.4",
+        "T0.5",
+        "T1.1",
+        "T1.2",
+        "T1.3",
+        "T1.4",
+        "T2.1",
+        "T2.2",
+        "T2.3",
+        "T2.4",
+        "T3.1",
+        "T3.2",
+        "T5.1",
+        "T5.2",
+        "T5.3",
+        "T5.4",
+        "T6.1",
+        "T6.2",
+        "T0.6",
+        "T0.7",
+        "T0.8"
+      ],
+      "status": "blocked",
+      "blocked_reason": "requires all v1 in-scope work and final acceptance windows",
+      "allowed_files": [
+        "docs/*"
+      ],
+      "acceptance": "ARCH/VERIFIER runs one unified final test/TLC/replay/paper/Game/KTB acceptance; all v1 evidence reviewed; owner decision; no live promotion",
+      "resource": "ktb"
+    },
+    {
+      "id": "T0.8",
+      "system": "shared",
+      "priority": "P0",
+      "title": "Worker supervisor, heartbeat and reward ledger",
+      "role": "SUPERVISOR",
+      "dependencies": [
+        "T0.3",
+        "T0.6",
+        "T0.7"
+      ],
+      "status": "done",
+      "blocked_reason": "requires KTB queue and autonomous feedback loop",
+      "allowed_files": [
+        "ops/orchestration/*",
+        "ops/ktb/*",
+        "docs/*"
+      ],
+      "acceptance": "one supervisor monitors 4 execution workers; queue dispatch; stale/heartbeat detection; bounded retries; idle standby without busywork; reward/penalty ledger; no live",
+      "resource": "ktb",
+      "merged_commit": "a50c9f5",
+      "merge_note": "ARCH fixed thread stop event, reward ledger and process/heartbeat ordering; smoke ledger recorded rewards"
+    }
+  ],
+  "next_wave": {
+    "assumption": "all current waves 0-4 tasks are completed",
+    "first_task": "T5.1",
+    "queue": [
+      "T5.1",
+      "T5.2",
+      "T5.3"
+    ],
+    "owner_gated": [
+      "T5.4",
+      "T5.5"
+    ],
+    "live_authorization_required": true
+  },
+  "next_wave_after": {
+    "assumption": "all waves 0-5 tasks are completed",
+    "first_task": "T6.1",
+    "queue": [
+      "T6.1",
+      "T6.2"
+    ],
+    "owner_gated": [],
+    "live_authorization_required": true
+  },
+  "release_targets": {
+    "v1.0": {
+      "name": "Emergenzix v1.0 — Verified Paper Release",
+      "status": "planning-complete",
+      "frozen_at": "2026-12-21",
+      "purpose": "A verified, reproducible, auditable research-to-paper platform with a reproducible Trading Game Simulator and no unattended live orders.",
+      "in_scope": [
+        "T0.1",
+        "T0.2",
+        "T0.3",
+        "T0.4",
+        "T0.5",
+        "T1.1",
+        "T1.2",
+        "T1.3",
+        "T1.4",
+        "T2.1",
+        "T2.2",
+        "T2.3",
+        "T2.4",
+        "T3.1",
+        "T3.2",
+        "T5.1",
+        "T5.2",
+        "T5.3",
+        "T5.4",
+        "T6.1",
+        "T6.2",
+        "T0.6",
+        "T0.7",
+        "T7.1",
+        "T0.8"
+      ],
+      "out_of_scope": [
+        "T4.2 live automatic loop",
+        "T5.5 manual-approval live canary",
+        "T5.6 portfolio multi-strategy risk",
+        "30-day paper forward",
+        "real live order placement"
+      ],
+      "exit_criteria": [
+        "in-scope tasks accepted with tests, TLC and artifacts",
+        "historical OOS report exists; no positive OOS means entry_states stays empty",
+        "paper 7-day forward report exists; no duplicate/unreconciled state; no live",
+        "game simulator seeded run + exported falsifiable hypothesis",
+        "KTB 24h scheduler runs with health heartbeat and usable alert fallback",
+        "live automatic path remains disabled; owner gate remains separate",
+        "docs and handover updated",
+        "code-to-KTB sync and feedback artifact exists for v1 test runs",
+        "T7.1 unified final acceptance gate is passed",
+        "supervisor heartbeat and reward ledger are active"
+      ],
+      "release_decision": "ARCH review; no automatic live promotion; owner must explicitly authorize live outside v1."
+    }
+  },
+  "v1_work_start_condition": {
+    "definition": "v1 scope is frozen and task board is ready for dispatch",
+    "next_batch": [
+      "T0.1",
+      "T0.3",
+      "T1.2",
+      "T1.4"
+    ],
+    "requires_user_go": true,
+    "live_allowed": false
+  },
+  "autonomous_testing": {
+    "owner": "GPT-OSS worker",
+    "executor": "KTB-RUNNER",
+    "architect_role": "progress reporting and final acceptance only",
+    "per_run_intervention": false,
+    "max_fix_iterations": 2,
+    "live_allowed": false,
+    "status_reporting": "on user request; milestones and blockers only"
+  },
+  "final_acceptance": {
+    "task": "T7.1",
+    "owner": "ARCH",
+    "unified_test_run": true,
+    "requires_all_v1_tasks": true,
+    "live_authorization": false
+  },
+  "reasoning": {
+    "execution_workers": [
+      "WORKER-CORE",
+      "WORKER-HIST",
+      "WORKER-PAPER",
+      "WORKER-GAME"
+    ],
+    "supervisor": "SUPERVISOR",
+    "score_source": "accepted artifacts and verified outcomes only",
+    "forbidden_rewards": [
+      "token volume",
+      "number of edits",
+      "number of commits",
+      "busywork"
+    ]
+  },
+  "launch": {
+    "state": "goal_blocked_round20",
+    "launched_at": "2026-12-21T04:31:17.840584+00:00",
+    "mode": "one_shot_first_batch",
+    "attempt": 3,
+    "tasks": [
+      "T0.3",
+      "T0.4",
+      "T1.2",
+      "T1.4"
+    ],
+    "auto_continue": false,
+    "reason_no_auto_continue": "T0.8 supervisor and T0.6/T0.7 KTB bridge are not implemented",
+    "live_allowed": false,
+    "blocker_fixed": "MCP failure output array normalized to string; Codex plugins feature disabled because GitHub is unreachable",
+    "codex_config_change": "~/.codex/config.toml [features] plugins=false (backup config.toml.bak.plugins.*)",
+    "worker_state": "Codex processes active; vLLM running 4 requests; worktrees clean pending model output",
+    "updated_at": "2026-12-21T05:51:04.888148+00:00",
+    "review_required": false,
+    "overlap": [
+      "T0.3 and T1.2 both changed docs/KAIROS_TESTBED.md"
+    ],
+    "note": "workloop accepted all four; ARCH review/merge pending",
+    "review_verdicts": {
+      "T0.3": "needs_fix",
+      "T0.4": "needs_fix",
+      "T1.2": "needs_fix",
+      "T1.4": "reviewed"
+    },
+    "running": [],
+    "needs_fix": [
+      "T5.1",
+      "T5.2"
+    ],
+    "reviewed": [
+      "T0.1",
+      "T0.3",
+      "T1.4"
+    ],
+    "review_fix_pending": [
+      "T0.3"
+    ],
+    "standby": "other slots; no new dependency-safe task",
+    "blocked_reason": "GPT-OSS builder repeatedly times out at 480s or produces invalid artifacts; workloop gate only covers platform/core Go tests; T0.6/T0.7 KTB feedback loop not implemented",
+    "ready": [
+      "T0.6",
+      "T2.1"
+    ],
+    "network": "KTB SG allows 172.31.6.175/32:22; new A10 key id_ed25519_kairos_r1",
+    "blocked": [
+      "T5.1",
+      "T5.2",
+      "T5.3",
+      "T5.4",
+      "T6.1",
+      "T6.2",
+      "T7.1"
+    ]
+  }
+}

@@ -348,10 +348,23 @@ def main() -> int:
         task_path.write_text(task)
         (run_dir / f"attempt-{attempt}.task.md").write_text(task)
         env = {"GPT_OSS_API_KEY": "local-gpt-oss"}
+        worktree = args.worktree.resolve()
+        mcp_root = worktree.parent
+        worktree_prefix = worktree.name
         codex_prompt = (
-            f"Read {task_path} and implement it exactly. Do not commit. "
-            "Use shell commands (e.g. bash heredoc) to write files; do not rely on apply_patch. "
-            "Run the requested tests. Do not touch live, keys or out-of-scope files."
+            "Implement the following task exactly. Do not commit. "
+            "Use the MCP filesystem tools (mcp__emx_filesystem__list_files, read_file, "
+            "write_file) for file edits. Do not use shell heredoc for file writes and do not "
+            "rely on apply_patch. Run the requested tests. Do not touch live, keys or "
+            "out-of-scope files.\n\n"
+            f"WORKTREE: {worktree}\n"
+            f"MCP_ROOT: {mcp_root}\n"
+            f"WORKTREE_PREFIX: {worktree_prefix}\n"
+            "All file reads and writes MUST target files INSIDE WORKTREE. When using MCP "
+            "tools, pass paths relative to MCP_ROOT that begin with WORKTREE_PREFIX, for "
+            f"example `{worktree_prefix}/docs/example.md`. Never write to MCP_ROOT itself or "
+            "to a sibling worktree; that invalidates the run.\n\nTASK:\n"
+            + task
         )
         code, out = run_cmd(
             ["codex", "exec", "--sandbox", "danger-full-access",

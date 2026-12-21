@@ -1,0 +1,38 @@
+# Task cards
+
+所有任务卡统一放在 `ops/orchestration/tasks/`。
+命名：`<TaskID>-<slug>.md`。
+
+| ID | 优先级 | 状态 | 角色 | 文件 |
+|---|---|---|---|---|
+| T0.1 | P0 | review | ARCH | [T0.1-w1a-risk-review-merge.md](T0.1-w1a-risk-review-merge.md) |
+| T0.2 | P0 | blocked | WORKER-CORE | [T0.2-w1c-risk-traceability-ci.md](T0.2-w1c-risk-traceability-ci.md) |
+| T0.3 | P0 | ready | WORKER-CORE | [T0.3-ktb-queue-artifacts-heartbeat.md](T0.3-ktb-queue-artifacts-heartbeat.md) |
+| T0.4 | P0 | ready | WORKER-CORE | [T0.4-alert-channel-repair.md](T0.4-alert-channel-repair.md) |
+| T0.5 | P0 | done | ARCH | [T0.5-project-handover-docs.md](T0.5-project-handover-docs.md) |
+| T0.6 | P0 | blocked | KTB-RUNNER | [T0.6-ktb-code-sync-feedback.md](T0.6-ktb-code-sync-feedback.md) |
+| T0.7 | P0 | blocked | WORKER-CORE | [T0.7-ktb-feedback-fix-iteration.md](T0.7-ktb-feedback-fix-iteration.md) |
+| T0.8 | P0 | blocked | SUPERVISOR | [T0.8-worker-supervisor-reward-ledger.md](T0.8-worker-supervisor-reward-ledger.md) |
+| T1.1 | P1 | blocked | WORKER-HIST | [T1.1-historical-new-strategy.md](T1.1-historical-new-strategy.md) |
+| T1.2 | P1 | ready | WORKER-HIST | [T1.2-historical-data-cache-manifest.md](T1.2-historical-data-cache-manifest.md) |
+| T1.3 | P1 | blocked | VERIFIER | [T1.3-historical-promotion-gate.md](T1.3-historical-promotion-gate.md) |
+| T1.4 | P1 | ready | WORKER-HIST | [T1.4-historical-failure-evidence.md](T1.4-historical-failure-evidence.md) |
+| T2.1 | P1 | blocked | WORKER-PAPER | [T2.1-paper-account-model.md](T2.1-paper-account-model.md) |
+| T2.2 | P1 | blocked | WORKER-PAPER | [T2.2-paper-forward-runner.md](T2.2-paper-forward-runner.md) |
+| T2.3 | P1 | blocked | VERIFIER | [T2.3-paper-monitor-promotion.md](T2.3-paper-monitor-promotion.md) |
+| T2.4 | P1 | blocked | KTB-RUNNER | [T2.4-paper-ktb-integration.md](T2.4-paper-ktb-integration.md) |
+| T3.1 | P2 | backlog | WORKER-GAME | [T3.1-game-simulator-runner.md](T3.1-game-simulator-runner.md) |
+| T3.2 | P2 | backlog | WORKER-HIST | [T3.2-game-hypotheses-historical.md](T3.2-game-hypotheses-historical.md) |
+| T4.1 | P3 | owner-maintenance | LIVE-OPS | [T4.1-live-readonly-monitoring.md](T4.1-live-readonly-monitoring.md) |
+| T4.2 | P3 | blocked | LIVE-OPS | [T4.2-live-automatic-loop.md](T4.2-live-automatic-loop.md) |
+| T5.1 | P1 | blocked | VERIFIER | [T5.1-paper-30d-forward-campaign.md](T5.1-paper-30d-forward-campaign.md) |
+| T5.2 | P1 | blocked | WORKER-CORE | [T5.2-release-pipeline-packaging.md](T5.2-release-pipeline-packaging.md) |
+| T5.3 | P1 | blocked | VERIFIER | [T5.3-observability-incident-drills.md](T5.3-observability-incident-drills.md) |
+| T5.4 | P2 | blocked | ARCH | [T5.4-live-readiness-owner-gate.md](T5.4-live-readiness-owner-gate.md) |
+| T5.5 | P3 | blocked | LIVE-OPS | [T5.5-manual-approval-live-canary.md](T5.5-manual-approval-live-canary.md) |
+| T5.6 | P2 | blocked | WORKER-PAPER | [T5.6-portfolio-multi-strategy-risk.md](T5.6-portfolio-multi-strategy-risk.md) |
+| T6.1 | P2 | blocked | WORKER-GAME | [T6.1-game-simulator-reproducible-runner.md](T6.1-game-simulator-reproducible-runner.md) |
+| T6.2 | P2 | blocked | WORKER-CORE | [T6.2-strategy-evidence-registry-promotion-audit.md](T6.2-strategy-evidence-registry-promotion-audit.md) |
+| T7.1 | P0 | blocked | ARCH | [T7.1-v1-unified-final-acceptance.md](T7.1-v1-unified-final-acceptance.md) |
+
+机器可读来源：`../board.json`。
