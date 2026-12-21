@@ -76,6 +76,10 @@ var Rules = []Rule{
 		Note:  "the backtest harness wires features, risk, ledger and strategies",
 	},
 	{
+		Path: "notifications",
+		Note: "alert transports are standalone and may not import other core packages",
+	},
+	{
 		Path: "architecture",
 		Note: "the enforcer itself may not import core packages",
 	},
