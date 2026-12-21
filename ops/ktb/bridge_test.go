@@ -31,8 +31,8 @@ func TestRunBridge_SimpleCommands(t *testing.T) {
         t.Errorf("log does not contain expected outputs: %s", res.Log)
     }
     // Verify artifact file exists
-    if len(res.Artifacts) != 1 {
-        t.Fatalf("expected 1 artifact, got %d", len(res.Artifacts))
+    if len(res.Artifacts) != 2 {
+        t.Fatalf("expected 2 artifacts, got %d", len(res.Artifacts))
     }
     if _, err := os.Stat(res.Artifacts[0]); err != nil {
         t.Errorf("artifact file does not exist: %v", err)
