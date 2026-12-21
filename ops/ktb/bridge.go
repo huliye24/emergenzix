@@ -13,6 +13,7 @@ import (
 )
 
 // Result holds the outcome of a KTB run.
+// Added monitoring metadata for duration and timestamps.
 type Result struct {
     RunID     string            `json:"run_id"`
     Commit    string            `json:"commit"`
@@ -20,6 +21,10 @@ type Result struct {
     ExitCodes map[string]int    `json:"exit_codes"`
     Log       string            `json:"log"`
     Artifacts []string          `json:"artifacts"`
+    // Monitoring fields
+    StartTime string            `json:"start_time"`
+    EndTime   string            `json:"end_time"`
+    Duration  string            `json:"duration"`
 }
 
 // RunBridge executes the supplied test commands in a packaged copy of the repo.
@@ -28,6 +33,9 @@ type Result struct {
 func RunBridge(ctx context.Context, taskID string, commit string, commands []string) (*Result, error) {
     // Generate a run ID using timestamp.
     runID := fmt.Sprintf("%s-%d", taskID, time.Now().UnixNano())
+
+    // Record start time
+    start := time.Now()
 
     // Create temp directory for copy.
     tmpDir, err := ioutil.TempDir("", "ktb-bridge-")
@@ -87,9 +95,31 @@ func RunBridge(ctx context.Context, taskID string, commit string, commands []str
         combinedLog.Write(errBuf.Bytes())
     }
 
+    // Record end time
+    end := time.Now()
+    duration := end.Sub(start)
+
     logPath := filepath.Join(tmpDir, "artifact_log.txt")
     if err := ioutil.WriteFile(logPath, combinedLog.Bytes(), 0o644); err != nil {
         return nil, fmt.Errorf("writing log: %w", err)
+    }
+
+    // Generate monitor report Markdown
+    reportPath := filepath.Join(tmpDir, fmt.Sprintf("monitor-%s.md", runID))
+    var report bytes.Buffer
+    report.WriteString("# Monitor Report\n\n")
+    report.WriteString(fmt.Sprintf("Run ID: %s\n", runID))
+    report.WriteString(fmt.Sprintf("Task ID: %s\n", taskID))
+    report.WriteString(fmt.Sprintf("Commit: %s\n", commit))
+    report.WriteString(fmt.Sprintf("Start Time: %s\n", start.Format(time.RFC3339Nano)))
+    report.WriteString(fmt.Sprintf("End Time: %s\n", end.Format(time.RFC3339Nano)))
+    report.WriteString(fmt.Sprintf("Duration: %s\n", duration))
+    report.WriteString("\nCommands and exit codes:\n")
+    for cmd, code := range exitCodes {
+        report.WriteString(fmt.Sprintf("- %s: %d\n", cmd, code))
+    }
+    if err := ioutil.WriteFile(reportPath, report.Bytes(), 0o644); err != nil {
+        return nil, fmt.Errorf("writing monitor report: %w", err)
     }
 
     res := &Result{
@@ -98,7 +128,10 @@ func RunBridge(ctx context.Context, taskID string, commit string, commands []str
         Commands:  commands,
         ExitCodes: exitCodes,
         Log:       combinedLog.String(),
-        Artifacts: []string{logPath},
+        Artifacts: []string{logPath, reportPath},
+        StartTime: start.Format(time.RFC3339Nano),
+        EndTime:   end.Format(time.RFC3339Nano),
+        Duration:  duration.String(),
     }
     return res, nil
 }
