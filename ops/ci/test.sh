@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-set -e
-# Run Go tests
+set -euo pipefail
+REPO_ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+
+cd "$REPO_ROOT/platform/core"
 go test -count=1 ./...
-# Run TLC (test linter checker) if available
-if command -v tlc > /dev/null; then
-    tlc
-else
-    echo "tlc not found, skipping"
+go vet ./...
+
+cd "$REPO_ROOT"
+if ! command -v tlc >/dev/null 2>&1; then
+  echo "ERROR: tlc is not installed" >&2
+  exit 1
 fi
+tlc -config platform/specs/RiskKernel.cfg platform/specs/RiskKernel.tla
