@@ -1,0 +1,191 @@
+{
+ "run_at": "2026-12-21T06:42:13.268523+00:00",
+ "strategy": "state64_breakout_v2",
+ "cache": "/data/kairos-lab/emx-work/data/state64-cache.json",
+ "runs": {
+  "train": {
+   "capital": 29.5,
+   "final_equity": 21.6835,
+   "net_pnl": -7.8165,
+   "max_drawdown_pct": 30.2066,
+   "trades": 4,
+   "wins": 1,
+   "losses": 3,
+   "win_rate_pct": 25.0,
+   "profit_factor": 0.093,
+   "max_open_risk_usdt": 5.3294,
+   "halted": true,
+   "halted_at": 1664769599999,
+   "states": {
+    "000100": {
+     "trades": 4,
+     "wins": 1,
+     "net_pnl": -7.81649007,
+     "win_rate_pct": 25.0
+    }
+   },
+   "trades_detail": [
+    {
+     "symbol": "BTCUSDT",
+     "side": -1,
+     "entry": 19543.590500000002,
+     "stop": 20297.17978571429,
+     "qty": -0.006,
+     "entry_ms": 1661731199999,
+     "entry_state": "000100",
+     "exit": 20301.239221671432,
+     "exit_ms": 1661788799999,
+     "reason": "stop",
+     "pnl": -4.665426819193597
+    },
+    {
+     "symbol": "ETHUSDT",
+     "side": -1,
+     "entry": 1379.584028,
+     "stop": 1364.4228571428573,
+     "qty": -0.059000000000000004,
+     "entry_ms": 1663531199999,
+     "entry_state": "000100",
+     "exit": 1364.6957417142858,
+     "exit_ms": 1663603199999,
+     "reason": "stop",
+     "pnl": 0.7974526376505682
+    },
+    {
+     "symbol": "BTCUSDT",
+     "side": -1,
+     "entry": 18762.446760000003,
+     "stop": 19112.65714285714,
+     "qty": -0.006,
+     "entry_ms": 1663559999999,
+     "entry_state": "000100",
+     "exit": 19116.47967428571,
+     "exit_ms": 1663603199999,
+     "reason": "stop",
+     "pnl": -2.2378342650171055
+    },
+    {
+     "symbol": "ETHUSDT",
+     "side": -1,
+     "entry": 1275.704808,
+     "stop": 1324.0440937142857,
+     "qty": -0.10300000000000001,
+     "entry_ms": 1664755199999,
+     "entry_state": "000100",
+     "exit": 1291.03,
+     "exit_ms": 1664769599999,
+     "reason": "loss_cap",
+     "pnl": -1.7106816186120017
+    }
+   ]
+  },
+  "oos": {
+   "capital": 29.5,
+   "final_equity": 20.0439,
+   "net_pnl": -9.4561,
+   "max_drawdown_pct": 40.3462,
+   "trades": 6,
+   "wins": 1,
+   "losses": 5,
+   "win_rate_pct": 16.67,
+   "profit_factor": 0.237,
+   "max_open_risk_usdt": 4.9314,
+   "halted": true,
+   "halted_at": 1747627199999,
+   "states": {
+    "000100": {
+     "trades": 3,
+     "wins": 1,
+     "net_pnl": -1.51989009,
+     "win_rate_pct": 33.33
+    },
+    "111110": {
+     "trades": 3,
+     "wins": 0,
+     "net_pnl": -7.93616225,
+     "win_rate_pct": 0.0
+    }
+   },
+   "trades_detail": [
+    {
+     "symbol": "ETHUSDT",
+     "side": -1,
+     "entry": 2145.980718,
+     "stop": 2270.572857142857,
+     "qty": -0.024,
+     "entry_ms": 1740715199999,
+     "entry_state": "000100",
+     "exit": 2271.0269717142855,
+     "exit_ms": 1740801599999,
+     "reason": "stop",
+     "pnl": -3.054114181419429
+    },
+    {
+     "symbol": "ETHUSDT",
+     "side": -1,
+     "entry": 2095.4408280000002,
+     "stop": 2129.8142857142857,
+     "qty": -0.038,
+     "entry_ms": 1741535999999,
+     "entry_state": "000100",
+     "exit": 2130.2402485714283,
+     "exit_ms": 1741607999999,
+     "reason": "stop",
+     "pnl": -1.4026659221691238
+    },
+    {
+     "symbol": "ETHUSDT",
+     "side": -1,
+     "entry": 1624.894956,
+     "stop": 1566.5071428571428,
+     "qty": -0.052000000000000005,
+     "entry_ms": 1743969599999,
+     "entry_state": "000100",
+     "exit": 1566.820444285714,
+     "exit_ms": 1744041599999,
+     "reason": "stop",
+     "pnl": 2.936890008735445
+    },
+    {
+     "symbol": "BTCUSDT",
+     "side": 1,
+     "entry": 96149.12598,
+     "stop": 95148.92857142858,
+     "qty": 0.001,
+     "entry_ms": 1746100799999,
+     "entry_state": "111110",
+     "exit": 95129.8987857143,
+     "exit_ms": 1746403199999,
+     "reason": "stop",
+     "pnl": -1.1148667066685614
+    },
+    {
+     "symbol": "BTCUSDT",
+     "side": 1,
+     "entry": 105505.29684,
+     "stop": 103585.74326857143,
+     "qty": 0.002,
+     "entry_ms": 1747583999999,
+     "entry_state": "111110",
+     "exit": 103565.02611991772,
+     "exit_ms": 1747612799999,
+     "reason": "stop",
+     "pnl": -4.089611763124472
+    },
+    {
+     "symbol": "BTCUSDT",
+     "side": 1,
+     "entry": 106428.88152000001,
+     "stop": 103823.07794857143,
+     "qty": 0.001,
+     "entry_ms": 1747612799999,
+     "entry_state": "111110",
+     "exit": 103802.31333298172,
+     "exit_ms": 1747627199999,
+     "reason": "stop",
+     "pnl": -2.73168378444478
+    }
+   ]
+  }
+ }
+}
