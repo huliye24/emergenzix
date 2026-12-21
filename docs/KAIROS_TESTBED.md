@@ -15,5 +15,26 @@ The heartbeat is a lightweight JSON payload written to
 `<run_dir>/heartbeat.json` every 30 seconds. It contains the `run_id`, a `status`
 (`running`/`finished`/`error`), and a `timestamp`.
 
+**Durable Queue Contract**
+
+The KTB queue is backed by a JSON file (`queue.json`) located in the
+corresponding run directory. Jobs are persisted in the order they were
+enqueued, and each job records:
+
+- `run_id`
+- `task_id`
+- `payload`
+- `deadline`
+- `state` (`pending`, `running`, `finished`)
+- `artifact_dir`
+- `finished` flag
+
+The queue implements a *no‑overlap* rule: a second heavy job cannot be
+enqueued while another has state `running`. On dequeue the job state changes
+to `running`. When the job completes, it should be marked `finished`.  The
+`checkpoint()` method serialises the entire queue to `queue.json` and returns
+the JSON string. `load_checkpoint(data)` restores the queue from a string
+and `load_from_file()` reads the JSON file during initialisation.
+
 Use this document as a reference when implementing or testing KTB‑related
 components.
