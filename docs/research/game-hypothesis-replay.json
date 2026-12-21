@@ -1,0 +1,45 @@
+{
+  "source": "consensus_game_runner hypotheses",
+  "note": "proxy signals for research only; not live entry_states",
+  "hypotheses": {
+    "late_entrant_fragility": {
+      "hypothesis": "Late entrants raise peak exposure before fragile phases.",
+      "proxy": "historical State64 replay with late-entry proxy feature",
+      "observations": 1923,
+      "outcomes": 570,
+      "support_rate": 0.296411856474259,
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT"
+      ],
+      "method": "causal proxy replay using closed 4h bars",
+      "forward_bars": 12
+    },
+    "smart_exit_before_unwind": {
+      "hypothesis": "Smart-money exits precede price unwind in seeded runs.",
+      "proxy": "historical State64 replay with smart-exit proxy feature",
+      "observations": 2392,
+      "outcomes": 1206,
+      "support_rate": 0.504180602006689,
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT"
+      ],
+      "method": "causal proxy replay using closed 4h bars",
+      "forward_bars": 12
+    },
+    "shock_regime_amplification": {
+      "hypothesis": "Liquidity shocks increase late-entry liquidations.",
+      "proxy": "historical replay on high-volatility regimes",
+      "observations": 1464,
+      "outcomes": 642,
+      "support_rate": 0.4385245901639344,
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT"
+      ],
+      "method": "causal proxy replay using closed 4h bars",
+      "forward_bars": 12
+    }
+  }
+}
