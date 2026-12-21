@@ -6,7 +6,7 @@ package paper
 // Data map not used currently but reserved for future.
 
 type LedgerEntry struct {
-    Type string
-    Info string
-    Data map[string]interface{}
+	Type string
+	Info string
+	Data map[string]interface{}
 }

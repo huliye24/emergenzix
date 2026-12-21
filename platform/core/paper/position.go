@@ -1,6 +1,6 @@
 package paper
 
 type Position struct {
-    Quantity float64
-    AvgPrice float64
+	Quantity float64
+	AvgPrice float64
 }

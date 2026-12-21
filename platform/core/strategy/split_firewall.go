@@ -29,11 +29,11 @@ func (w SplitFirewallWindow) Valid() bool {
 // The struct is intentionally minimal yet sufficient for validation.
 
 type SplitFirewallDatum struct {
-	SeedID          string
-	ScenarioFamily  string
-	DecisionTime    time.Time
-	LabelWindow     SplitFirewallWindow
-	LabelTime       time.Time
+	SeedID            string
+	ScenarioFamily    string
+	DecisionTime      time.Time
+	LabelWindow       SplitFirewallWindow
+	LabelTime         time.Time
 	SnapshotAvailable time.Time
 }
 
@@ -45,12 +45,12 @@ type Partitions map[string][]SplitFirewallDatum
 // ValidatePartitions verifies that the supplied partitions satisfy all rules
 // described in the task specification. The function returns an error describing
 // the first violation detected. The rules enforced are:
-//   • Label windows must be half‑open: LabelWindow.End > LabelWindow.Start.
-//   • LabelTime must fall within [LabelWindow.Start, LabelWindow.End).
-//   • Windows from different partitions must not overlap.
-//   • ScenarioFamily must be unique across all partitions.
-//   • SeedID must be unique across all partitions.
-//   • SnapshotAvailable must be <= LabelWindow.End (i.e. snapshot must be
+//   - Label windows must be half‑open: LabelWindow.End > LabelWindow.Start.
+//   - LabelTime must fall within [LabelWindow.Start, LabelWindow.End).
+//   - Windows from different partitions must not overlap.
+//   - ScenarioFamily must be unique across all partitions.
+//   - SeedID must be unique across all partitions.
+//   - SnapshotAvailable must be <= LabelWindow.End (i.e. snapshot must be
 //     available before the window ends). In practice the tests enforce that
 //     SnapshotAvailable is less than or equal to LabelWindow.End.
 //
@@ -102,7 +102,10 @@ func ValidatePartitions(p Partitions) error {
 		if x.Datum.SnapshotAvailable.After(x.Datum.LabelWindow.End) {
 			return fmt.Errorf("SnapshotAvailable %s after window end for %s SeedID %s", x.Datum.SnapshotAvailable, x.Part, x.Datum.SeedID)
 		}
-		windows = append(windows, struct{ w SplitFirewallWindow; idx int }{w: x.Datum.LabelWindow, idx: i})
+		windows = append(windows, struct {
+			w   SplitFirewallWindow
+			idx int
+		}{w: x.Datum.LabelWindow, idx: i})
 	}
 
 	// Check overlap between all windows (across partitions).
