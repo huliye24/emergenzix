@@ -35,7 +35,6 @@ func TestRunBridge_MonitorReport(t *testing.T) {
     if err != nil {
         t.Fatalf("reading report: %v", err)
     }
-    content := string(data)
     if !bytes.Contains(data, []byte(res.RunID)) {
         t.Errorf("report missing runID")
     }
