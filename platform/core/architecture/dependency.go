@@ -80,6 +80,11 @@ var Rules = []Rule{
 		Note: "alert transports are standalone and may not import other core packages",
 	},
 	{
+		Path:  "ktb",
+		Allow: []string{"domain"},
+		Note:  "KTB cache tools depend on domain only",
+	},
+	{
 		Path: "architecture",
 		Note: "the enforcer itself may not import core packages",
 	},
