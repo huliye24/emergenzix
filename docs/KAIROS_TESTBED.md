@@ -38,3 +38,10 @@ and `load_from_file()` reads the JSON file during initialisation.
 
 Use this document as a reference when implementing or testing KTB‑related
 components.
+
+**Paper Integration**
+
+Long‑running paper simulations can be submitted to the KTB queue using the
+``ktb.paper_long_run`` helper.  It forwards the supplied commands to the
+existing :mod:`ktb_runner`, ensuring that the resulting log and feedback
+files are handled by KTB in the same way as other long‑running jobs.
