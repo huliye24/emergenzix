@@ -12,10 +12,16 @@ import (
 type Stage string
 
 const (
-	StageGame       Stage = "game"
-	StageHistorical Stage = "historical"
-	StagePaper      Stage = "paper"
-	StageLiveReview Stage = "live_review"
+	StageCandidate      Stage = "candidate"
+	StageGame           Stage = "game"
+	StageHistorical     Stage = "historical"
+	StagePaper          Stage = "paper"
+	StageOwnerReview    Stage = "owner_review"
+	StageApprovedShadow Stage = "approved_for_shadow"
+	StageApprovedLive   Stage = "approved_for_live"
+	StageRetired        Stage = "retired"
+	StageFeedback       Stage = "feedback"
+	StageLiveReview     Stage = "live_review"
 )
 
 // LoopResult indicates the outcome of an iteration.
