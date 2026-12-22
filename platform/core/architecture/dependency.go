@@ -55,6 +55,11 @@ var Rules = []Rule{
 		Note:  "one ledger with domain-only inputs",
 	},
 	{
+		Path:  "language",
+		Allow: []string{"domain"},
+		Note:  "market language layer depends on domain only",
+	},
+	{
 		Path:    "feature",
 		Subtree: true,
 		Allow:   []string{"domain"},
