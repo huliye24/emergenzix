@@ -103,5 +103,6 @@ As of 2026-12-22:
 - [T95 · Owner-approved live graduation](T95_LIVE_GRADUATION.md)
 - [T96 · Isolated runtime fabric](T96_RUNTIME_FABRIC.md)
 - [T97 · First live pilot](T97_FIRST_LIVE_PILOT.md)
+- [T98 · KSL production operations](T98_KSL_PRODUCTION_OPERATIONS.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
