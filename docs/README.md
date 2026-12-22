@@ -37,6 +37,7 @@
 - [T96_RUNTIME_FABRIC.md](T96_RUNTIME_FABRIC.md) — isolated four-host research runtime, with KRA on `kairos-arena-01`
 - [T97_FIRST_LIVE_PILOT.md](T97_FIRST_LIVE_PILOT.md) — first owner-approved live canary
 - [T98_KSL_PRODUCTION_OPERATIONS.md](T98_KSL_PRODUCTION_OPERATIONS.md) — KSL ledger, owner queue, fleet, budget and production operations
+- [T99_KSL_PORTFOLIO_ROLLOUT.md](T99_KSL_PORTFOLIO_ROLLOUT.md) — multi-candidate campaign, per-symbol portfolio shortlist and staged fleet rollout
 
 ## 当前一句话状态
 
