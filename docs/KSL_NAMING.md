@@ -10,12 +10,14 @@ research → historical → paper → owner gate → live → feedback system.
 | **KSL** | Kairos Strategy Loop | Whole four-system strategy lifecycle and feedback loop | Not a host; spans KRA, KTB, Kairos Paper and Emergenzix |
 | **KRA** | Kairos Research Arena | Trading Game Simulator, population/opponent runs, game evidence | `kairos-arena-01` |
 | **KTB** | Kairos Testbed | Independent tests, soak and heavy test lease | `kairos-testbed-01` |
+| **KIL** | Kairos Improvement Loop | Daily bounded micro-improvements with Improver/Verifier agents | `kairos-kil-01` |
 | **Kairos Paper** | Kairos Paper | Forward paper validation, virtual funds, drift observation | Kairos GPU side |
 | **Emergenzix** | Emergenzix | Owner-authorized live trading system | CPU live host |
 
 KSL is the umbrella. KRA is a subsystem, not a synonym for KSL and not live.
-KTB is a testbed, not a strategy runtime. Existing names KTB, Kairos Paper and
-Emergenzix remain unchanged.
+KTB is a testbed, not a strategy runtime. KIL is the daily micro-improvement
+loop; it may propose and verify changes but cannot self-approve, merge or touch
+live. Existing names KTB, Kairos Paper and Emergenzix remain unchanged.
 
 ## Loop
 
@@ -63,11 +65,12 @@ live -> research     only redacted, owner-authorized, version-pinned receipts
 ```text
 KRA   kairos-arena-01     CPU-only game/arena node (16 vCPU, 61 GiB, /data 984G)
 KTB   kairos-testbed-01   testbed and heavy test lease
+KIL   kairos-kil-01       CPU-only KIL scheduler/agent/worktree node (16 vCPU, 61 GiB, /data 984G)
 Kairos Paper  kairos-r1   GPU/paper/model side
 Emergenzix    moodify-cpu live control plane (untouched by research)
 ```
 
-KRA access details and SSH aliases are maintained in the handover/server docs;
+KRA/KIL access details and SSH aliases are maintained in the handover/server docs;
 this file records the role boundary, not credentials.
 
 ## Current implementation status
@@ -83,8 +86,15 @@ As of 2026-12-22:
 - The running KRA CLI is **not yet** the T96.4 long-running Arena worker; it has
   no production queue/heartbeat/systemd lifecycle yet. T96.4, T96.7 and T96.8
   remain the worker/isolation/owner-runbook chain.
+- `kairos-kil-01` is provisioned as the KIL host with the repository at
+  `/data/kairos-lab/emx-platform` and workspace `/data/kairos-lab/kil`
+  (queue/state/worktrees/evidence/logs). Go 1.22.2 and Python 3.12 are installed.
+  T101.1 is ready; T101.2–T101.7 are backlog. The daily KIL systemd loop is not
+  installed or enabled yet.
 - The T93–T97 strategy chain is not complete. KSL does not yet automatically
   produce a live-approved strategy. T5.4/T7.1 and the live gates remain open.
+- KRA and KIL are separate CPU nodes. KIL does not run KTB heavy tests, does not
+  read live keys and does not modify `emx-state64-live.service`.
 
 ## Naming rules
 
@@ -92,8 +102,10 @@ As of 2026-12-22:
 2. Use **KRA** for the Trading Game Simulator and its `kairos-arena-01` node.
 3. Use **KTB** only for the independent testbed.
 4. Use **Kairos Paper** for paper forward; use **Emergenzix** only for live.
-5. Do not call the Arena node "live", "KTB2", or "Emergenzix game".
-6. Prefix new KSL/KRA identifiers with `KSL`/`KRA` in prose and evidence metadata;
+5. Use **KIL** only for the daily micro-improvement loop; Improver and Verifier
+   are separate agent roles, never one self-approving actor.
+6. Do not call the Arena node "live", "KTB2", or "Emergenzix game".
+7. Prefix new KSL/KRA/KIL identifiers with `KSL`/`KRA`/`KIL` in prose and evidence metadata;
    code identifiers follow each task card's required prefix.
 
 ## Related documents
