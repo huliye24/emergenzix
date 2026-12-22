@@ -119,6 +119,10 @@ def claim_task(task: dict) -> tuple[bool, dict, Path, Path]:
             return False, {}, Path(), Path()
     task_cards = sorted(TASKS.glob(f"{task['id']}-*.md"))
     if not task_cards:
+        exact_card = TASKS / f"{task['id']}.md"
+        if exact_card.exists():
+            task_cards = [exact_card]
+    if not task_cards:
         os.close(fd)
         claim_path.unlink(missing_ok=True)
         return False, {}, Path(), Path()
@@ -188,8 +192,11 @@ def main() -> int:
         if args.task_id:
             candidates = [t for t in candidates if t["id"] == args.task_id]
         if not candidates:
-            print(json.dumps({"at": now(), "state": "standby", "reason": "no ready micro-task"}))
-            return 0 if args.once or args.loop else 0
+            print(json.dumps({"at": now(), "state": "standby", "reason": "no ready micro-task"}), flush=True)
+            if args.once or not args.loop:
+                return 0
+            time.sleep(max(1, args.sleep))
+            continue
         task = candidates[0]
         ok, claim, worktree, task_file = claim_task(task)
         if not ok:
