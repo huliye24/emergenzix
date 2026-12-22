@@ -36,7 +36,7 @@ import "fmt"
 // Go 1.22 – no special requirements.
 
 type Action struct {
-    Intent string
+	Intent string
 }
 
 // LeagueDiversity compares two frozen training action vectors, each keyed by a unique
@@ -52,20 +52,20 @@ type Action struct {
 //
 // The function is pure and free from side effects.
 func LeagueDiversity(v1, v2 map[string]Action) (mismatch, union int, err error) {
-    if len(v1) != len(v2) {
-        return 0, 0, fmt.Errorf("vectors have differing number of keys")
-    }
-    for id, a1 := range v1 {
-        a2, ok := v2[id]
-        if !ok {
-            return 0, 0, fmt.Errorf("key %s missing in second vector", id)
-        }
-        if a1.Intent != a2.Intent {
-            mismatch++
-        }
-        if a1.Intent != "WAIT" {
-            union++
-        }
-    }
-    return mismatch, union, nil
+	if len(v1) != len(v2) {
+		return 0, 0, fmt.Errorf("vectors have differing number of keys")
+	}
+	for id, a1 := range v1 {
+		a2, ok := v2[id]
+		if !ok {
+			return 0, 0, fmt.Errorf("key %s missing in second vector", id)
+		}
+		if a1.Intent != a2.Intent {
+			mismatch++
+		}
+		if a1.Intent != "WAIT" {
+			union++
+		}
+	}
+	return mismatch, union, nil
 }
