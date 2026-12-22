@@ -120,5 +120,6 @@ As of 2026-12-22:
 - [T100 · KSL v1.0 release](T100_KSL_V1_RELEASE.md)
 - [T101 · KIL improvement loop](T101_KSL_IMPROVEMENT_LOOP.md)
 - [T102 · KSL daily operations](T102_KSL_DAILY_OPERATIONS.md)
+- [T103 · KSL duty activation](T103_KSL_DUTY_ACTIVATION.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
