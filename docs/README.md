@@ -42,6 +42,7 @@
 - [T101_KSL_IMPROVEMENT_LOOP.md](T101_KSL_IMPROVEMENT_LOOP.md) — KIL daily micro-improvement loop with Improver/Verifier agents
 - [T102_KSL_DAILY_OPERATIONS.md](T102_KSL_DAILY_OPERATIONS.md) — KSL daily operations cadence for KRA/KIL/KTB/Kairos/Paper duty shifts
 - [T103_KSL_DUTY_ACTIVATION.md](T103_KSL_DUTY_ACTIVATION.md) — duty manifest, read-only probes, receipts, missed-shift detection and timer activation
+- [T156_NIGHT_DEVELOPMENT.md](T156_NIGHT_DEVELOPMENT.md) — night-safe micro development batch (no real-time long tests or live)
 
 ## 当前一句话状态
 
