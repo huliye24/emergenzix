@@ -122,5 +122,7 @@ As of 2026-12-22:
 - [T102 · KSL daily operations](T102_KSL_DAILY_OPERATIONS.md)
 - [T103 · KSL duty activation](T103_KSL_DUTY_ACTIVATION.md)
 - [T156 · nightly development](T156_NIGHT_DEVELOPMENT.md)
+- [T157 · nightly development 2](T157_NIGHT_DEVELOPMENT_2.md)
+- [T158 · night operations](T158_NIGHT_OPERATIONS.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)

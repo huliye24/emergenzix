@@ -43,6 +43,8 @@
 - [T102_KSL_DAILY_OPERATIONS.md](T102_KSL_DAILY_OPERATIONS.md) — KSL daily operations cadence for KRA/KIL/KTB/Kairos/Paper duty shifts
 - [T103_KSL_DUTY_ACTIVATION.md](T103_KSL_DUTY_ACTIVATION.md) — duty manifest, read-only probes, receipts, missed-shift detection and timer activation
 - [T156_NIGHT_DEVELOPMENT.md](T156_NIGHT_DEVELOPMENT.md) — night-safe micro development batch (no real-time long tests or live)
+- [T157_NIGHT_DEVELOPMENT_2.md](T157_NIGHT_DEVELOPMENT_2.md) — night-safe micro development batch 2
+- [T158_NIGHT_OPERATIONS.md](T158_NIGHT_OPERATIONS.md) — night shift operations and maintenance templates
 
 ## 当前一句话状态
 
