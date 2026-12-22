@@ -96,7 +96,7 @@ func ValidateManifest(m ExperimentManifest) error {
 
 // Runner orchestrates multi‑strategy experiments.
 // It isolates each arm’s state and logs immutable evidence.
-func NewRunner(dataLoader func(string)([]Bar,error), factory StrategyFactory) *Runner {
+func NewRunner(dataLoader func(string) ([]Bar, error), factory StrategyFactory) *Runner {
 	return &Runner{DataLoader: dataLoader, StrategyFactory: factory}
 }
 
@@ -152,6 +152,6 @@ func (r *Runner) Run(ctx context.Context, m ExperimentManifest) (*ExperimentResu
 //go:generate -n
 
 type Runner struct {
-	DataLoader      func(string)([]Bar,error)
+	DataLoader      func(string) ([]Bar, error)
 	StrategyFactory StrategyFactory
 }
