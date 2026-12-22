@@ -39,6 +39,7 @@
 - [T98_KSL_PRODUCTION_OPERATIONS.md](T98_KSL_PRODUCTION_OPERATIONS.md) — KSL ledger, owner queue, fleet, budget and production operations
 - [T99_KSL_PORTFOLIO_ROLLOUT.md](T99_KSL_PORTFOLIO_ROLLOUT.md) — multi-candidate campaign, per-symbol portfolio shortlist and staged fleet rollout
 - [T100_KSL_V1_RELEASE.md](T100_KSL_V1_RELEASE.md) — KSL v1.0 scope, preflight, release manifest and owner signoff
+- [T101_KSL_IMPROVEMENT_LOOP.md](T101_KSL_IMPROVEMENT_LOOP.md) — KIL daily micro-improvement loop with Improver/Verifier agents
 
 ## 当前一句话状态
 
