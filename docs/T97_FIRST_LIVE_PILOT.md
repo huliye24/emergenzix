@@ -4,6 +4,9 @@ Status: architecture proposal, 2026-12-22. This is the controlled first step fro
 T94 research evidence and T95 owner-approved release into one minimal live canary.
 It does not authorize automatic live trading.
 
+
+Naming: this document is part of **KSL (Kairos Strategy Loop)**; the Arena CPU subsystem is **KRA (Kairos Research Arena)**. See [KSL naming](KSL_NAMING.md).
+
 ## Gate
 
 Before any live canary, all must be true:

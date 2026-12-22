@@ -4,6 +4,7 @@
 
 ## 建议阅读顺序
 
+0. [META_RULES.md](META_RULES.md) — **最高元规则 M0**：未来函数、数据泄漏、风险计算错误使回测/结果无效
 1. [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) — 项目是什么、四个系统、边界与原则
 2. [CURRENT_STATUS.md](CURRENT_STATUS.md) — 2026-12-21 当前状态与未完成事项
 3. [HANDOVER.md](HANDOVER.md) — 服务器、SSH、服务、检查命令、交接清单
@@ -14,15 +15,43 @@
 8. [V1_ENDPOINT.md](V1_ENDPOINT.md) — 第一个版本的范围、排除项、exit criteria 和开工条件
 9. [KTB_FEEDBACK_LOOP.md](KTB_FEEDBACK_LOOP.md) — 代码同步到 KTB、测试反馈、修复迭代的闭环
 10. [WORKER_SUPERVISOR.md](WORKER_SUPERVISOR.md) — 4 个执行 worker + 1 个 supervisor 的调度和奖励机制
+11. [STRATEGY_FACTORY.md](STRATEGY_FACTORY.md) — Game → Historical → Kairos → Live 的策略工厂、BTC/ETH 策略分散、多账户和 live 反馈闭环
+12. [STRATEGY_FACTORY_DEVELOPER.md](STRATEGY_FACTORY_DEVELOPER.md) — Strategy Factory 的契约、状态机、模块、测试矩阵和 T8 任务映射
+13. [ADR-015](adr/ADR-015-strategy-factory-live-policy-envelope.md) — 提案中的 owner 预授权 live policy envelope（Proposed，未启用 live）
+14. [SELF_EVOLUTION_ARCHITECTURE.md](SELF_EVOLUTION_ARCHITECTURE.md) — Self-Evolving Research Engine：数据/受限 AI/训练/评估/漂移/live 反馈闭环与 T10 任务群
+15. [EXECUTION_REALISM.md](EXECUTION_REALISM.md) — 执行真实性、订单簿/延迟/部分成交、冲击成本、容量、多 venue 与 T11 任务群
+16. [AUTONOMOUS_TASK_CLAIM_REPORT.md](AUTONOMOUS_TASK_CLAIM_REPORT.md) — Coordinator-Reporter AI：claim/lease、worker handoff、证据报告与 T12 任务群
+17. [MODEL_SERVING.md](MODEL_SERVING.md) — 模型制品、特征契约、确定性推理、shadow/canary、健康/漂移/回滚与 T13 任务群
+18. [INITIAL_PAPER_RELEASE_2026-12.md](INITIAL_PAPER_RELEASE_2026-12.md) — 2026-12 初步交付物 `v1.0-paper.1`：范围、排除项、时间表和 T14 任务群
+19. [TEST_CPU_LONG_RUNS.md](TEST_CPU_LONG_RUNS.md) — 测试 CPU/KTB 长时间验证：seed sweep、race soak、TLC、资源隔离与 T15 任务群
+20. [GO_TEST_MATRIX.md](GO_TEST_MATRIX.md) — Go-first 运行路径、现有 Go 包测试清单、CPU/GPU/live 测试边界与 T16 任务群
+21. [GO_LIVE_EXECUTION.md](GO_LIVE_EXECUTION.md) — Go 实盘执行与风险控制面：决策→风控→订单状态机→适配器→对账/审计→kill switch 与 T17 任务群
+22. [MULTI_ACCOUNT_PORTFOLIO_RISK.md](MULTI_ACCOUNT_PORTFOLIO_RISK.md) — 多账户注册、单账户/跨账户风险、分配、相关性、容量、账户隔离与 T18 任务群
+
+## KSL / KRA naming and the T93-T97 chain
+
+- [KSL_NAMING.md](KSL_NAMING.md) — canonical names: **KSL** (Kairos Strategy Loop), **KRA** (Kairos Research Arena), KTB, Kairos Paper, Emergenzix; host roles and handoff boundaries
+- [T93_HORIZON_SEARCH.md](T93_HORIZON_SEARCH.md) — 1m/5m/15m/tick/orderbook horizon search and per-symbol selection
+- [T94_CLOSED_LOOP_STRATEGY.md](T94_CLOSED_LOOP_STRATEGY.md) — four-system closed-loop strategy production
+- [T95_LIVE_GRADUATION.md](T95_LIVE_GRADUATION.md) — owner-approved live graduation and rollback
+- [T96_RUNTIME_FABRIC.md](T96_RUNTIME_FABRIC.md) — isolated four-host research runtime, with KRA on `kairos-arena-01`
+- [T97_FIRST_LIVE_PILOT.md](T97_FIRST_LIVE_PILOT.md) — first owner-approved live canary
 
 ## 当前一句话状态
 
 ```text
-实盘：关闭，0 持仓、0 挂单
-State64：BTC/ETH = 000000，entry_states 为空
+实盘：State64 v1 自动开仓已按 owner 授权启用（32 个趋势对齐状态）；当前 0 持仓、0 挂单；T5.4 通用 readiness 仍未通过
+State64：BTC/ETH = 001010（趋势对齐，允许）；等待下一个新 4h bar
 策略证据：旧 State64 ladder 与新 breakout 候选均未通过 OOS
 Kairos Testbed：kairos-testbed-01，24h 调度器运行中
 正式验证：RiskKernel.tla 已通过 TLC
+```
+
+## KRA / Kairos Strategy Loop status
+
+```text
+2026-12-22: KRA (Kairos Research Arena) deployed on kairos-arena-01; deterministic game CLI and 1M seed sweep running.
+KSL (Kairos Strategy Loop) overall is not complete; KTB is separate; no automatic live promotion or live key access.
 ```
 
 ## 相关但非“当前状态”入口

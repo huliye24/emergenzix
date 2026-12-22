@@ -3,6 +3,9 @@
 Status: architecture proposal, 2026-12-22. T95 is the release/owner-gate layer after T94.
 It does not authorize automatic live trading or modify the running live service.
 
+
+Naming: this document is part of **KSL (Kairos Strategy Loop)**; the Arena CPU subsystem is **KRA (Kairos Research Arena)**. See [KSL naming](KSL_NAMING.md).
+
 ## Relationship to T94
 
 T94 closes the research loop and ends at `eligible_for_owner_review`. T95 asks the next question:

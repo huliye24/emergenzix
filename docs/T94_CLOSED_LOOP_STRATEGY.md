@@ -4,6 +4,9 @@ Status: architecture proposal, 2026-12-22. Only offline research and owner-revie
 Related: T61/T62 game feedback, T74 Kairos release feedback, T86 coevolution, T87 strategy library/game
 master, T91 BTC/ETH policy, T92 timing, T93 horizon search, T5.4 live readiness, ADR-016/020/025.
 
+
+Naming: this document is part of **KSL (Kairos Strategy Loop)**; the Arena CPU subsystem is **KRA (Kairos Research Arena)**. See [KSL naming](KSL_NAMING.md).
+
 ## The missing loop
 
 The four systems currently produce separate artifacts:

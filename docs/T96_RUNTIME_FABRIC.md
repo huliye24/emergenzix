@@ -3,6 +3,9 @@
 Status: architecture proposal, 2026-12-22. T96 is the operational layer below T93-T95.
 It defines how the four systems run on separate hosts without sharing live authority.
 
+
+Naming: this document is part of **KSL (Kairos Strategy Loop)**; the Arena CPU subsystem is **KRA (Kairos Research Arena)**. See [KSL naming](KSL_NAMING.md).
+
 ## Host roles
 
 | Role | Host | Runs | Must not run |
@@ -10,7 +13,7 @@ It defines how the four systems run on separate hosts without sharing live autho
 | CPU_LIVE | `moodify-cpu` | owner-authorized Emergenzix live services | paper, game, history, research workers, model tasks |
 | KAIROS_A10 | `kairos-r1` | Kairos Paper forward, GLM, research/dev orchestration | CPU live or unapproved strategy cutover |
 | KTB_CPU | `kairos-testbed-01` | KTB tests, soak, heavy test lease | live, unauthorized game/history production loads |
-| ARENA_CPU | `kairos-arena-01` (when provisioned) | Trading Game Simulator, population/opponent batches | KTB heavy lease, Kairos live state, live keys |
+| ARENA_CPU | `kairos-arena-01` (provisioned 2026-12-22) | Trading Game Simulator, population/opponent batches | KTB heavy lease, Kairos live state, live keys |
 
 The new Arena CPU is intentionally dedicated to the Trading Game Simulator. KTB
 remains a testbed; the Arena host does not become a second KTB.

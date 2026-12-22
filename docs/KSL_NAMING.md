@@ -1,0 +1,107 @@
+# KSL / KRA Naming and Integration Contract
+
+Status: naming contract, 2026-12-22. This is the canonical name map for the
+research → historical → paper → owner gate → live → feedback system.
+
+## Canonical names
+
+| Short name | Full name | Role | Host / system |
+|---|---|---|---|
+| **KSL** | Kairos Strategy Loop | Whole four-system strategy lifecycle and feedback loop | Not a host; spans KRA, KTB, Kairos Paper and Emergenzix |
+| **KRA** | Kairos Research Arena | Trading Game Simulator, population/opponent runs, game evidence | `kairos-arena-01` |
+| **KTB** | Kairos Testbed | Independent tests, soak and heavy test lease | `kairos-testbed-01` |
+| **Kairos Paper** | Kairos Paper | Forward paper validation, virtual funds, drift observation | Kairos GPU side |
+| **Emergenzix** | Emergenzix | Owner-authorized live trading system | CPU live host |
+
+KSL is the umbrella. KRA is a subsystem, not a synonym for KSL and not live.
+KTB is a testbed, not a strategy runtime. Existing names KTB, Kairos Paper and
+Emergenzix remain unchanged.
+
+## Loop
+
+```text
+KRA (Trading Game Simulator)
+        ↓ candidates, opponents, negative results
+Historical Simulator
+        ↓ same-environment OOS, costs, no-lookahead
+Kairos Paper
+        ↓ independent forward evidence and drift
+owner gate (T94/T95/T97, T5.4)
+        ↓ exact version, scope, expiry, rollback
+Emergenzix live
+        ↓ owner-approved, redacted facts
+KRA + research feedback
+        ↺
+```
+
+KSL may generate candidates, evidence and owner-review packages. It does not
+automatically promote a strategy, change the live version, read live keys or
+place live orders. A strategy score, game result or paper result never
+authorizes an order.
+
+## Integration boundaries
+
+```text
+KRA -> historical    immutable game result/manifest/evidence hash
+historical -> paper  frozen OOS evidence and cost/risk versions
+paper -> owner gate  forward evidence, drift and gaps
+live -> research     only redacted, owner-authorized, version-pinned receipts
+```
+
+- **KRA** runs only the Trading Game Simulator. It must not run KTB heavy tests,
+  read live keys, hold live positions or modify live services.
+- **KTB** remains a testbed. KTB heavy jobs use their own lease; KRA is not a
+  second KTB.
+- **Kairos Paper** never inherits live positions.
+- **Emergenzix live** is changed only by the owner's explicit version-scoped
+  approval and manual cutover. Research code has no live mutation path.
+- KRA and KTB may share frozen artifacts read-only after hash verification, but
+  they do not share writable state or accounts.
+
+## Host map
+
+```text
+KRA   kairos-arena-01     CPU-only game/arena node (16 vCPU, 61 GiB, /data 984G)
+KTB   kairos-testbed-01   testbed and heavy test lease
+Kairos Paper  kairos-r1   GPU/paper/model side
+Emergenzix    moodify-cpu live control plane (untouched by research)
+```
+
+KRA access details and SSH aliases are maintained in the handover/server docs;
+this file records the role boundary, not credentials.
+
+## Current implementation status
+
+As of 2026-12-22:
+
+- `kairos-arena-01` is provisioned and deployed with the repository at
+  `/data/kairos-lab/emx-platform`, workspace `/data/kairos-lab/arena`, Go 1.22.2
+  and Python 3.12.
+- `emx-game-run` runs the deterministic consensus-game CLI.
+- A bounded 1,000,000-seed × 600-step game sweep was started in 16 shards with
+  output under `/data/kairos-lab/arena/evidence`.
+- The running KRA CLI is **not yet** the T96.4 long-running Arena worker; it has
+  no production queue/heartbeat/systemd lifecycle yet. T96.4, T96.7 and T96.8
+  remain the worker/isolation/owner-runbook chain.
+- The T93–T97 strategy chain is not complete. KSL does not yet automatically
+  produce a live-approved strategy. T5.4/T7.1 and the live gates remain open.
+
+## Naming rules
+
+1. Use **KSL** for the overall loop, not for a single process or host.
+2. Use **KRA** for the Trading Game Simulator and its `kairos-arena-01` node.
+3. Use **KTB** only for the independent testbed.
+4. Use **Kairos Paper** for paper forward; use **Emergenzix** only for live.
+5. Do not call the Arena node "live", "KTB2", or "Emergenzix game".
+6. Prefix new KSL/KRA identifiers with `KSL`/`KRA` in prose and evidence metadata;
+   code identifiers follow each task card's required prefix.
+
+## Related documents
+
+- [T93 · Horizon search](T93_HORIZON_SEARCH.md)
+- [T94 · Closed-loop strategy production](T94_CLOSED_LOOP_STRATEGY.md)
+- [T95 · Owner-approved live graduation](T95_LIVE_GRADUATION.md)
+- [T96 · Isolated runtime fabric](T96_RUNTIME_FABRIC.md)
+- [T97 · First live pilot](T97_FIRST_LIVE_PILOT.md)
+- [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
+- [Kairos Testbed](KAIROS_TESTBED.md)
