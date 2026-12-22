@@ -105,5 +105,6 @@ As of 2026-12-22:
 - [T97 · First live pilot](T97_FIRST_LIVE_PILOT.md)
 - [T98 · KSL production operations](T98_KSL_PRODUCTION_OPERATIONS.md)
 - [T99 · KSL portfolio rollout](T99_KSL_PORTFOLIO_ROLLOUT.md)
+- [T100 · KSL v1.0 release](T100_KSL_V1_RELEASE.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
