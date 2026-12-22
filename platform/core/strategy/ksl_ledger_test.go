@@ -40,13 +40,12 @@ func TestLedgerMissingEvidence(t *testing.T) {
 
 func TestLedgerIllegalTransition(t *testing.T) {
 	l := NewLedger()
-	rec := newSampleRecord("cand3", StageCandidate)
+	rec := newSampleRecord("cand3", StageApprovedShadow)
 	if err := l.AddRecord(rec); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	// Attempt to insert lower stage again
-	lowerRec := newSampleRecord("cand3", StageCandidate)
-	lowerRec.Stage = StageCandidate
+	// Attempt to insert a lower stage for an existing ledger entry.
+	lowerRec := newSampleRecord("cand3", StagePaper)
 	if err := l.AddRecord(lowerRec); err != errIllegalTransition {
 		t.Fatalf("expected illegal transition error, got %v", err)
 	}

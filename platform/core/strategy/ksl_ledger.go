@@ -5,29 +5,6 @@ import (
 	"time"
 )
 
-// Stage represents the lifecycle stage of an entry.
-// The zero value corresponds to the undefined state.
-// The order of constants defines a natural progression.
-// Values that are used by the ledger are exported for
-// test and downstream consumption.
-//
-// Note: this enum is intentionally small; it can be
-// extended if new stages are added in future tasks.
-
-type Stage int
-
-const (
-	StageCandidate Stage = iota
-	StageGame
-	StageHistorical
-	StagePaper
-	StageOwnerReview
-	StageApprovedShadow
-	StageApprovedLive
-	StageRetired
-	StageFeedback
-)
-
 // String returns a human readable representation of a Stage.
 func (s Stage) String() string {
 	switch s {
@@ -115,14 +92,45 @@ var errIllegalTransition = errors.New("illegal transition")
 // eligible for live slots.
 var errLiveUnavailable = errors.New("live not eligible")
 
+func stageRank(s Stage) int {
+	switch s {
+	case StageCandidate:
+		return 1
+	case StageGame:
+		return 2
+	case StageHistorical:
+		return 3
+	case StagePaper:
+		return 4
+	case StageOwnerReview:
+		return 5
+	case StageApprovedShadow:
+		return 6
+	case StageApprovedLive:
+		return 7
+	case StageRetired:
+		return 8
+	case StageFeedback:
+		return 9
+	default:
+		return -1
+	}
+}
+
 // validateStage ensures that a new record follows the allowed progression.
 // For simplicity we only enforce that later stages cannot be inserted for a
 // different ID exported. Since the ledger is append‑only, duplicates are
 // rejected via idx map.
 func (l *Ledger) validateStage(id string, newStage Stage) error {
+	if stageRank(newStage) < 0 {
+		return errIllegalTransition
+	}
 	if idx, ok := l.idx[id]; ok {
 		existing := l.records[idx]
-		if newStage <= existing.Stage {
+		if newStage == existing.Stage {
+			return errDuplicateID
+		}
+		if stageRank(newStage) < stageRank(existing.Stage) {
 			return errIllegalTransition
 		}
 	}
@@ -150,10 +158,6 @@ func (l *Ledger) AddRecord(rec *Record) error {
 
 	if rec.EvidenceHashes == nil || len(rec.EvidenceHashes) == 0 {
 		return errMissingEvidence
-	}
-
-	if _, dup := l.idx[rec.ID]; dup {
-		return errDuplicateID
 	}
 
 	if err := l.validateStage(rec.ID, rec.Stage); err != nil {
