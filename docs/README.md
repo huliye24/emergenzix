@@ -40,6 +40,7 @@
 - [T99_KSL_PORTFOLIO_ROLLOUT.md](T99_KSL_PORTFOLIO_ROLLOUT.md) — multi-candidate campaign, per-symbol portfolio shortlist and staged fleet rollout
 - [T100_KSL_V1_RELEASE.md](T100_KSL_V1_RELEASE.md) — KSL v1.0 scope, preflight, release manifest and owner signoff
 - [T101_KSL_IMPROVEMENT_LOOP.md](T101_KSL_IMPROVEMENT_LOOP.md) — KIL daily micro-improvement loop with Improver/Verifier agents
+- [T102_KSL_DAILY_OPERATIONS.md](T102_KSL_DAILY_OPERATIONS.md) — KSL daily operations cadence for KRA/KIL/KTB/Kairos/Paper duty shifts
 
 ## 当前一句话状态
 
