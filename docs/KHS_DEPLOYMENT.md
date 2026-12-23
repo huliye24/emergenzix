@@ -8,7 +8,7 @@ verified.
 ## Host
 
 ```text
-name:     kairos-history-01 (public 161.189.226.2, private 172.31.1.177)
+name:     kairos-history-01 (public 43.192.2.119, private 172.31.1.177)
 OS:       Ubuntu 24.04.5 LTS
 CPU/RAM:  16 vCPU / 61 GiB
 /data:    984G ext4 nvme1n1 (UUID 6a562007-9732-433f-98ad-be04c680d4fe)

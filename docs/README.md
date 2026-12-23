@@ -32,6 +32,7 @@
 
 - [KSL_NAMING.md](KSL_NAMING.md)
 - [KHS_DEPLOYMENT.md](KHS_DEPLOYMENT.md) — KHS historical simulator node deployment status
+- [CLOUD_HOSTS.md](CLOUD_HOSTS.md) — current 2 GPU + 6 CPU Elastic IP/host map
 - [PAPER_DEPLOYMENT.md](PAPER_DEPLOYMENT.md) — Kairos Paper migration to the sixth CPU node — canonical names: **KSL** (Kairos Strategy Loop), **KRA** (Kairos Research Arena), KTB, Kairos Paper, Emergenzix; host roles and handoff boundaries
 - [T93_HORIZON_SEARCH.md](T93_HORIZON_SEARCH.md) — 1m/5m/15m/tick/orderbook horizon search and per-symbol selection
 - [T94_CLOSED_LOOP_STRATEGY.md](T94_CLOSED_LOOP_STRATEGY.md) — four-system closed-loop strategy production

@@ -5,7 +5,7 @@ Status: migrated from A10 to the sixth CPU node, 2026-12-23.
 ## Host
 
 ```text
-name:     kairos-paper-01 (public 43.192.63.83, private 172.31.0.45)
+name:     kairos-paper-01 (public 52.83.254.82, private 172.31.0.45)
 OS:       Ubuntu 24.04.5 LTS
 CPU/RAM:  16 vCPU / 61 GiB
 /data:    984G ext4 nvme1n1 (UUID dc66a913-1e33-45a6-b8c6-d09b327807db)

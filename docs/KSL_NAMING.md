@@ -68,6 +68,8 @@ KTB   kairos-testbed-01   testbed and heavy test lease
 KIL   kairos-kil-01       CPU-only KIL scheduler/agent/worktree node (16 vCPU, 61 GiB, /data 984G)
 KHS   kairos-history-01   CPU-only historical simulator node (16 vCPU, 61 GiB, /data 984G)
 Kairos Paper  kairos-paper-01   CPU-only paper node (16 vCPU, 61 GiB, /data 984G)
+
+GPU nodes run models only; CPU nodes run live/KTB/KRA/KIL/KHS/Paper. Current EIPs: see [CLOUD_HOSTS.md](CLOUD_HOSTS.md).
 Emergenzix    moodify-cpu live control plane (untouched by research)
 ```
 
