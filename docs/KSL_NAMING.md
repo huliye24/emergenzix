@@ -137,5 +137,6 @@ As of 2026-12-22:
 - [T245 · KOS advanced rules](T245_KOS_ADVANCED_RULES.md)
 - [T246 · horizontal tech research 4](T246_HORIZONTAL_TECH_RESEARCH_4.md)
 - [T247 · horizontal tech research 5](T247_HORIZONTAL_TECH_RESEARCH_5.md)
+- [T248 · horizontal tech research 6](T248_HORIZONTAL_TECH_RESEARCH_6.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
