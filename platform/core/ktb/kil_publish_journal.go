@@ -8,10 +8,10 @@ import (
 
 // State represents the stage of the publish journal.
 // Zero value is Unknown.
-type State int
+type KILJournalState int
 
 const (
-	Unknown State = iota
+	Unknown KILJournalState = iota
 	Prepared
 	CardVisible
 	BoardVisible
@@ -46,7 +46,7 @@ type KILPublishJournal struct {
 	cardNumber   string
 	digest       string
 	boardVersion int
-	state        State
+	state        KILJournalState
 }
 
 // NewJournal creates a new publish journal from the supplied data.
@@ -116,7 +116,7 @@ func (j *KILPublishJournal) Ack() error {
 }
 
 // State returns the current state of the journal.
-func (j *KILPublishJournal) State() State {
+func (j *KILPublishJournal) State() KILJournalState {
 	return j.state
 }
 
