@@ -69,6 +69,7 @@
 - [T256_VERTICAL_RISK_EXECUTION.md](T256_VERTICAL_RISK_EXECUTION.md) — vertical risk/execution safety chain (Paper only, no live)
 - [T257_ENGINEERING_DATA_FOUNDATION.md](T257_ENGINEERING_DATA_FOUNDATION.md) — engineering data inventory, importer, quality, resampling, gaps, manifest, split, readiness
 - [T258_ENGINEERING_DATA_ACQUISITION.md](T258_ENGINEERING_DATA_ACQUISITION.md) — engineering data adapters, gaps, backfill, reconciliation, dataset build, owner acquisition runbook
+- [T259_ENGINEERING_FEATURES.md](T259_ENGINEERING_FEATURES.md) — engineering feature/label pipeline (catalog, basic features, labels, manifest, PIT, parity, cache, readiness)
 
 ## 当前一句话状态
 

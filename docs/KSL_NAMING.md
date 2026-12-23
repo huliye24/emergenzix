@@ -148,5 +148,6 @@ As of 2026-12-22:
 - [T256 · vertical risk and execution](T256_VERTICAL_RISK_EXECUTION.md)
 - [T257 · engineering data foundation](T257_ENGINEERING_DATA_FOUNDATION.md)
 - [T258 · engineering data acquisition](T258_ENGINEERING_DATA_ACQUISITION.md)
+- [T259 · engineering features](T259_ENGINEERING_FEATURES.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
