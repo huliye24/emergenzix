@@ -134,5 +134,6 @@ As of 2026-12-22:
 - [T242 · deep detail optimization 5](T242_DEEP_DETAIL_OPTIMIZATION_5.md)
 - [T243 · KOS optimal stopping](T243_OPTIMAL_STOPPING_37.md)
 - [T244 · KOS rule systems](T244_KOS_RULE_SYSTEMS.md)
+- [T245 · KOS advanced rules](T245_KOS_ADVANCED_RULES.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
