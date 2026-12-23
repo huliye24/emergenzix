@@ -2,12 +2,12 @@
 
 Status: Elastic IPs refreshed 2026-12-23; SSH aliases updated locally.
 
-## GPU nodes — models only
+## GPU nodes — GPT-OSS only
 
 | Alias | Public EIP | Private IP | Role |
 |---|---|---|---|
-| `kairos-r1` | 43.193.10.182 | 172.31.6.175 | GLM model side |
-| `moodify-gpu` | 43.192.236.139 | 172.31.6.54 | Devstral model side |
+| `kairos-r1` | 43.193.10.182 | 172.31.6.175 | GPT-OSS-20B vLLM TP=2 head + proxy + Ray head |
+| `moodify-gpu` | 43.192.236.139 | 172.31.6.54 | GPT-OSS-20B Ray worker (1 A10 GPU) |
 
 ## CPU nodes — computation/research
 
