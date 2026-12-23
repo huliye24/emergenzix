@@ -54,6 +54,7 @@
 - [T241_DEEP_DETAIL_OPTIMIZATION_4.md](T241_DEEP_DETAIL_OPTIMIZATION_4.md) — deep-detail optimization batch 4
 - [T242_DEEP_DETAIL_OPTIMIZATION_5.md](T242_DEEP_DETAIL_OPTIMIZATION_5.md) — deep-detail optimization batch 5 (concurrency/read paths)
 - [T243_OPTIMAL_STOPPING_37.md](T243_OPTIMAL_STOPPING_37.md) — KOS 37% optimal-stopping contract and integration
+- [T244_KOS_RULE_SYSTEMS.md](T244_KOS_RULE_SYSTEMS.md) — KOS rule-family registry (Secretary, Bandit, SPRT, CUSUM, Multiple, VOI)
 
 ## 当前一句话状态
 
