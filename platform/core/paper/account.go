@@ -2,6 +2,7 @@ package paper
 
 import (
 	"fmt"
+	"math"
 	"sync"
 )
 
@@ -74,9 +75,22 @@ func (a *Account) ApplyOrder(o Order) error {
 		return fmt.Errorf("account halted")
 	}
 
-	if o.Quantity <= 0 {
-		a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: quantity %f", o.ID, o.Quantity)})
+	// Validate Order ID
+	if o.ID == "" {
+		a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: "Order rejected: empty ID"})
+		return fmt.Errorf("empty order ID")
+	}
+
+	// Validate quantity
+	if math.IsNaN(o.Quantity) || math.IsInf(o.Quantity, 0) || o.Quantity <= 0 {
+		a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: invalid quantity %f", o.ID, o.Quantity)})
 		return fmt.Errorf("invalid quantity")
+	}
+
+	// Validate price
+	if math.IsNaN(o.Price) || math.IsInf(o.Price, 0) || o.Price <= 0 {
+		a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: invalid price %f", o.ID, o.Price)})
+		return fmt.Errorf("invalid price")
 	}
 
 	if _, ok := a.knownInstruments[o.Instrument]; !ok {
@@ -88,31 +102,40 @@ func (a *Account) ApplyOrder(o Order) error {
 		a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: duplicate ID", o.ID)})
 		return fmt.Errorf("duplicate order id")
 	}
-	a.orderIDs[o.ID] = struct{}{}
-
-	pos, ok := a.Positions[o.Instrument]
-	if !ok {
-		pos = &Position{Quantity: 0, AvgPrice: 0}
-		a.Positions[o.Instrument] = pos
-	}
 
 	switch o.Side {
 	case SideBuy:
 		cost := o.Quantity * o.Price
+		if math.IsNaN(cost) || math.IsInf(cost, 0) {
+			// Overflow resulted in infinite cost
+			a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: cost overflow", o.ID)})
+			return fmt.Errorf("cost overflow")
+		}
 		if a.Cash-cost < 0 {
 			a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: insufficient cash", o.ID)})
 			return fmt.Errorf("insufficient cash")
 		}
 		a.Cash -= cost
+		pos, ok := a.Positions[o.Instrument]
+		if !ok {
+			pos = &Position{Quantity: 0, AvgPrice: 0}
+			a.Positions[o.Instrument] = pos
+		}
 		totalCost := pos.AvgPrice*pos.Quantity + cost
 		pos.Quantity += o.Quantity
 		pos.AvgPrice = totalCost / pos.Quantity
 	case SideSell:
-		if pos.Quantity < o.Quantity {
+		pos := a.Positions[o.Instrument]
+		if pos == nil || pos.Quantity < o.Quantity {
 			a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: insufficient quantity", o.ID)})
 			return fmt.Errorf("insufficient quantity")
 		}
 		proceeds := o.Quantity * o.Price
+		if math.IsNaN(proceeds) || math.IsInf(proceeds, 0) {
+			// Overflow in proceeds
+			a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: proceeds overflow", o.ID)})
+			return fmt.Errorf("proceeds overflow")
+		}
 		a.Cash += proceeds
 		pnl := (o.Price - pos.AvgPrice) * o.Quantity
 		a.RealizedPnL += pnl
@@ -124,6 +147,8 @@ func (a *Account) ApplyOrder(o Order) error {
 		a.ledger = append(a.ledger, LedgerEntry{Type: "REJECT", Info: fmt.Sprintf("Order %s rejected: unknown side", o.ID)})
 		return fmt.Errorf("unknown side")
 	}
+
+	a.orderIDs[o.ID] = struct{}{}
 	a.Equity = a.Cash
 	for _, p := range a.Positions {
 		a.Equity += p.AvgPrice * p.Quantity
