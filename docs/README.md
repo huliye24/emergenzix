@@ -46,6 +46,7 @@
 - [T157_NIGHT_DEVELOPMENT_2.md](T157_NIGHT_DEVELOPMENT_2.md) — night-safe micro development batch 2
 - [T158_NIGHT_OPERATIONS.md](T158_NIGHT_OPERATIONS.md) — night shift operations and maintenance templates
 - [T235_HORIZONTAL_TECH_RESEARCH.md](T235_HORIZONTAL_TECH_RESEARCH.md) — cross-system horizontal technical research batch
+- [T236_HORIZONTAL_TECH_RESEARCH_2.md](T236_HORIZONTAL_TECH_RESEARCH_2.md) — horizontal technical research 2 (schema, backup, observability, cache, conservation, AI boundary, performance, contracts)
 
 ## 当前一句话状态
 
