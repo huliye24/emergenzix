@@ -52,6 +52,7 @@
 - [T239_DEEP_DETAIL_OPTIMIZATION_2.md](T239_DEEP_DETAIL_OPTIMIZATION_2.md) — deep-detail optimization batch 2
 - [T240_DEEP_DETAIL_OPTIMIZATION_3.md](T240_DEEP_DETAIL_OPTIMIZATION_3.md) — deep-detail optimization batch 3
 - [T241_DEEP_DETAIL_OPTIMIZATION_4.md](T241_DEEP_DETAIL_OPTIMIZATION_4.md) — deep-detail optimization batch 4
+- [T242_DEEP_DETAIL_OPTIMIZATION_5.md](T242_DEEP_DETAIL_OPTIMIZATION_5.md) — deep-detail optimization batch 5 (concurrency/read paths)
 
 ## 当前一句话状态
 
