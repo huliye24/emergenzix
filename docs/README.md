@@ -48,6 +48,7 @@
 - [T235_HORIZONTAL_TECH_RESEARCH.md](T235_HORIZONTAL_TECH_RESEARCH.md) — cross-system horizontal technical research batch
 - [T236_HORIZONTAL_TECH_RESEARCH_2.md](T236_HORIZONTAL_TECH_RESEARCH_2.md) — horizontal technical research 2 (schema, backup, observability, cache, conservation, AI boundary, performance, contracts)
 - [T237_HORIZONTAL_TECH_RESEARCH_3.md](T237_HORIZONTAL_TECH_RESEARCH_3.md) — horizontal technical research 3 (permissions, audit, data quality, build reproducibility, backpressure, leases, fairness, fuzz)
+- [T238_DEEP_DETAIL_OPTIMIZATION.md](T238_DEEP_DETAIL_OPTIMIZATION.md) — measured deep-detail micro-optimization batch
 
 ## 当前一句话状态
 
