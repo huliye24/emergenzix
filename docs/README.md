@@ -45,6 +45,7 @@
 - [T156_NIGHT_DEVELOPMENT.md](T156_NIGHT_DEVELOPMENT.md) — night-safe micro development batch (no real-time long tests or live)
 - [T157_NIGHT_DEVELOPMENT_2.md](T157_NIGHT_DEVELOPMENT_2.md) — night-safe micro development batch 2
 - [T158_NIGHT_OPERATIONS.md](T158_NIGHT_OPERATIONS.md) — night shift operations and maintenance templates
+- [T235_HORIZONTAL_TECH_RESEARCH.md](T235_HORIZONTAL_TECH_RESEARCH.md) — cross-system horizontal technical research batch
 
 ## 当前一句话状态
 

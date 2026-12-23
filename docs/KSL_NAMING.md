@@ -124,5 +124,6 @@ As of 2026-12-22:
 - [T156 · nightly development](T156_NIGHT_DEVELOPMENT.md)
 - [T157 · nightly development 2](T157_NIGHT_DEVELOPMENT_2.md)
 - [T158 · night operations](T158_NIGHT_OPERATIONS.md)
+- [T235 · horizontal tech research](T235_HORIZONTAL_TECH_RESEARCH.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
