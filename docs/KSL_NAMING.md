@@ -66,6 +66,7 @@ live -> research     only redacted, owner-authorized, version-pinned receipts
 KRA   kairos-arena-01     CPU-only game/arena node (16 vCPU, 61 GiB, /data 984G)
 KTB   kairos-testbed-01   testbed and heavy test lease
 KIL   kairos-kil-01       CPU-only KIL scheduler/agent/worktree node (16 vCPU, 61 GiB, /data 984G)
+KHS   kairos-history-01   CPU-only historical simulator node (16 vCPU, 61 GiB, /data 984G)
 Kairos Paper  kairos-r1   GPU/paper/model side
 Emergenzix    moodify-cpu live control plane (untouched by research)
 ```
@@ -86,6 +87,7 @@ As of 2026-12-22:
 - The running KRA CLI is **not yet** the T96.4 long-running Arena worker; it has
   no production queue/heartbeat/systemd lifecycle yet. T96.4, T96.7 and T96.8
   remain the worker/isolation/owner-runbook chain.
+- `kairos-history-01` is provisioned for KHS on 2026-12-23 with the repository, Go 1.22.2 and read-only BTC/ETH snapshots; standalone `emx-history` worker remains pending T131.2+.
 - `kairos-kil-01` is provisioned as the KIL host with the repository at
   `/data/kairos-lab/emx-platform` and workspace `/data/kairos-lab/kil`
   (queue/state/worktrees/evidence/logs). Go 1.22.2 and Python 3.12 are installed.
