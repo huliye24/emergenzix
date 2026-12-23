@@ -68,6 +68,7 @@
 - [T255_VERTICAL_KOS_RUNTIME.md](T255_VERTICAL_KOS_RUNTIME.md) — vertical KOS decision runtime (input, decision, ledger, harness, adapters, adversarial, owner report)
 - [T256_VERTICAL_RISK_EXECUTION.md](T256_VERTICAL_RISK_EXECUTION.md) — vertical risk/execution safety chain (Paper only, no live)
 - [T257_ENGINEERING_DATA_FOUNDATION.md](T257_ENGINEERING_DATA_FOUNDATION.md) — engineering data inventory, importer, quality, resampling, gaps, manifest, split, readiness
+- [T258_ENGINEERING_DATA_ACQUISITION.md](T258_ENGINEERING_DATA_ACQUISITION.md) — engineering data adapters, gaps, backfill, reconciliation, dataset build, owner acquisition runbook
 
 ## 当前一句话状态
 
