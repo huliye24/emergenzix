@@ -140,5 +140,6 @@ As of 2026-12-22:
 - [T248 · horizontal tech research 6](T248_HORIZONTAL_TECH_RESEARCH_6.md)
 - [T249 · causal and experimental validity](T249_CAUSAL_EXPERIMENTAL_VALIDITY.md)
 - [T250 · daily operations and maintenance](T250_DAILY_OPERATIONS.md)
+- [T251 · weekly/monthly operations](T251_WEEKLY_MONTHLY_OPERATIONS.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
