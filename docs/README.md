@@ -56,6 +56,7 @@
 - [T243_OPTIMAL_STOPPING_37.md](T243_OPTIMAL_STOPPING_37.md) — KOS 37% optimal-stopping contract and integration
 - [T244_KOS_RULE_SYSTEMS.md](T244_KOS_RULE_SYSTEMS.md) — KOS rule-family registry (Secretary, Bandit, SPRT, CUSUM, Multiple, VOI)
 - [T245_KOS_ADVANCED_RULES.md](T245_KOS_ADVANCED_RULES.md) — KOS advanced rules (Bayes, contextual bandit, racing, BOCPD, EVSI, calibration, Pareto)
+- [T246_HORIZONTAL_TECH_RESEARCH_4.md](T246_HORIZONTAL_TECH_RESEARCH_4.md) — horizontal research 4 (trace, drift, kill switch, recovery, quota, retention, topology, telemetry)
 
 ## 当前一句话状态
 
