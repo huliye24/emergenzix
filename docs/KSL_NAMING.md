@@ -11,7 +11,7 @@ research → historical → paper → owner gate → live → feedback system.
 | **KRA** | Kairos Research Arena | Trading Game Simulator, population/opponent runs, game evidence | `kairos-arena-01` |
 | **KTB** | Kairos Testbed | Independent tests, soak and heavy test lease | `kairos-testbed-01` |
 | **KIL** | Kairos Improvement Loop | Daily bounded micro-improvements with Improver/Verifier agents | `kairos-kil-01` |
-| **Kairos Paper** | Kairos Paper | Forward paper validation, virtual funds, drift observation | Kairos GPU side |
+| **Kairos Paper** | Kairos Paper | Forward paper validation, virtual funds, drift observation | `kairos-paper-01` |
 | **Emergenzix** | Emergenzix | Owner-authorized live trading system | CPU live host |
 
 KSL is the umbrella. KRA is a subsystem, not a synonym for KSL and not live.
@@ -68,7 +68,6 @@ KTB   kairos-testbed-01   testbed and heavy test lease
 KIL   kairos-kil-01       CPU-only KIL scheduler/agent/worktree node (16 vCPU, 61 GiB, /data 984G)
 KHS   kairos-history-01   CPU-only historical simulator node (16 vCPU, 61 GiB, /data 984G)
 Kairos Paper  kairos-paper-01   CPU-only paper node (16 vCPU, 61 GiB, /data 984G)
-Kairos Paper  kairos-r1   GPU/paper/model side
 Emergenzix    moodify-cpu live control plane (untouched by research)
 ```
 
