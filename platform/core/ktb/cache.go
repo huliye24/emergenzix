@@ -7,9 +7,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/huliye24/emergenzix/platform/core/domain"
 )
+
+var manifestMu sync.Mutex
 
 // getCacheDir retrieves the cache directory from the environment variable.
 func getCacheDir() string {
@@ -98,6 +101,8 @@ func getManifest() (map[string]string, error) {
 }
 
 func updateManifest(instrument, hash string) error {
+	manifestMu.Lock()
+	defer manifestMu.Unlock()
 	cacheDir := getCacheDir()
 	m, err := getManifest()
 	if err != nil {
