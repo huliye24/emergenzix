@@ -62,6 +62,7 @@
 - [T249_CAUSAL_EXPERIMENTAL_VALIDITY.md](T249_CAUSAL_EXPERIMENTAL_VALIDITY.md) — causal/experimental validity (DAG, DID, synthetic control, IV/RDD, sensitivity, transport, selection, claim ledger)
 - [T250_DAILY_OPERATIONS.md](T250_DAILY_OPERATIONS.md) — daily operations/maintenance templates (T250.1-T250.8)
 - [T251_WEEKLY_MONTHLY_OPERATIONS.md](T251_WEEKLY_MONTHLY_OPERATIONS.md) — weekly/monthly maintenance and operations templates
+- [T252_VERTICAL_ARCHITECTURE.md](T252_VERTICAL_ARCHITECTURE.md) — vertical architecture chain (KRA -> KSL -> KTB -> Paper -> KIL -> KOS -> owner)
 
 ## 当前一句话状态
 
