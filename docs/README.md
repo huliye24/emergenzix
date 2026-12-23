@@ -67,6 +67,7 @@
 - [T254_VERTICAL_LIFECYCLE.md](T254_VERTICAL_LIFECYCLE.md) — strategy lifecycle vertical (family, KRA tournament, soak, Paper forward, KIL, knowledge, owner gate)
 - [T255_VERTICAL_KOS_RUNTIME.md](T255_VERTICAL_KOS_RUNTIME.md) — vertical KOS decision runtime (input, decision, ledger, harness, adapters, adversarial, owner report)
 - [T256_VERTICAL_RISK_EXECUTION.md](T256_VERTICAL_RISK_EXECUTION.md) — vertical risk/execution safety chain (Paper only, no live)
+- [T257_ENGINEERING_DATA_FOUNDATION.md](T257_ENGINEERING_DATA_FOUNDATION.md) — engineering data inventory, importer, quality, resampling, gaps, manifest, split, readiness
 
 ## 当前一句话状态
 

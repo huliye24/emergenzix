@@ -146,5 +146,6 @@ As of 2026-12-22:
 - [T254 · vertical strategy lifecycle](T254_VERTICAL_LIFECYCLE.md)
 - [T255 · vertical KOS decision runtime](T255_VERTICAL_KOS_RUNTIME.md)
 - [T256 · vertical risk and execution](T256_VERTICAL_RISK_EXECUTION.md)
+- [T257 · engineering data foundation](T257_ENGINEERING_DATA_FOUNDATION.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
