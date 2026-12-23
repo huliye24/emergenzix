@@ -144,5 +144,6 @@ As of 2026-12-22:
 - [T252 · vertical architecture progression](T252_VERTICAL_ARCHITECTURE.md)
 - [T253 · vertical deployment and recovery](T253_VERTICAL_DEPLOYMENT_RECOVERY.md)
 - [T254 · vertical strategy lifecycle](T254_VERTICAL_LIFECYCLE.md)
+- [T255 · vertical KOS decision runtime](T255_VERTICAL_KOS_RUNTIME.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
