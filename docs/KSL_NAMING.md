@@ -142,5 +142,6 @@ As of 2026-12-22:
 - [T250 · daily operations and maintenance](T250_DAILY_OPERATIONS.md)
 - [T251 · weekly/monthly operations](T251_WEEKLY_MONTHLY_OPERATIONS.md)
 - [T252 · vertical architecture progression](T252_VERTICAL_ARCHITECTURE.md)
+- [T253 · vertical deployment and recovery](T253_VERTICAL_DEPLOYMENT_RECOVERY.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)

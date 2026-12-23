@@ -63,6 +63,7 @@
 - [T250_DAILY_OPERATIONS.md](T250_DAILY_OPERATIONS.md) — daily operations/maintenance templates (T250.1-T250.8)
 - [T251_WEEKLY_MONTHLY_OPERATIONS.md](T251_WEEKLY_MONTHLY_OPERATIONS.md) — weekly/monthly maintenance and operations templates
 - [T252_VERTICAL_ARCHITECTURE.md](T252_VERTICAL_ARCHITECTURE.md) — vertical architecture chain (KRA -> KSL -> KTB -> Paper -> KIL -> KOS -> owner)
+- [T253_VERTICAL_DEPLOYMENT_RECOVERY.md](T253_VERTICAL_DEPLOYMENT_RECOVERY.md) — vertical deployment/recovery chain (KHS, Paper migration, A10 model-only, admission, incident loop, scorecard, owner gate)
 
 ## 当前一句话状态
 
