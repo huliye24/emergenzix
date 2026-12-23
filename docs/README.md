@@ -60,6 +60,7 @@
 - [T247_HORIZONTAL_TECH_RESEARCH_5.md](T247_HORIZONTAL_TECH_RESEARCH_5.md) — horizontal research 5 (calendar, SBOM, egress, attestation, sandbox, migration, incident replay, policy)
 - [T248_HORIZONTAL_TECH_RESEARCH_6.md](T248_HORIZONTAL_TECH_RESEARCH_6.md) — horizontal research 6 (PIT join, CAS, quorum, identity, randomization, fault injection, model provenance, disclosure)
 - [T249_CAUSAL_EXPERIMENTAL_VALIDITY.md](T249_CAUSAL_EXPERIMENTAL_VALIDITY.md) — causal/experimental validity (DAG, DID, synthetic control, IV/RDD, sensitivity, transport, selection, claim ledger)
+- [T250_DAILY_OPERATIONS.md](T250_DAILY_OPERATIONS.md) — daily operations/maintenance templates (T250.1-T250.8)
 
 ## 当前一句话状态
 
