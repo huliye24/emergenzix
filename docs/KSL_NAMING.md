@@ -126,5 +126,6 @@ As of 2026-12-22:
 - [T158 · night operations](T158_NIGHT_OPERATIONS.md)
 - [T235 · horizontal tech research](T235_HORIZONTAL_TECH_RESEARCH.md)
 - [T236 · horizontal tech research 2](T236_HORIZONTAL_TECH_RESEARCH_2.md)
+- [T237 · horizontal tech research 3](T237_HORIZONTAL_TECH_RESEARCH_3.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
