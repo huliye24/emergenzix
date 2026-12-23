@@ -31,7 +31,8 @@
 ## KSL / KRA naming and the T93-T97 chain
 
 - [KSL_NAMING.md](KSL_NAMING.md)
-- [KHS_DEPLOYMENT.md](KHS_DEPLOYMENT.md) — KHS historical simulator node deployment status — canonical names: **KSL** (Kairos Strategy Loop), **KRA** (Kairos Research Arena), KTB, Kairos Paper, Emergenzix; host roles and handoff boundaries
+- [KHS_DEPLOYMENT.md](KHS_DEPLOYMENT.md) — KHS historical simulator node deployment status
+- [PAPER_DEPLOYMENT.md](PAPER_DEPLOYMENT.md) — Kairos Paper migration to the sixth CPU node — canonical names: **KSL** (Kairos Strategy Loop), **KRA** (Kairos Research Arena), KTB, Kairos Paper, Emergenzix; host roles and handoff boundaries
 - [T93_HORIZON_SEARCH.md](T93_HORIZON_SEARCH.md) — 1m/5m/15m/tick/orderbook horizon search and per-symbol selection
 - [T94_CLOSED_LOOP_STRATEGY.md](T94_CLOSED_LOOP_STRATEGY.md) — four-system closed-loop strategy production
 - [T95_LIVE_GRADUATION.md](T95_LIVE_GRADUATION.md) — owner-approved live graduation and rollback
