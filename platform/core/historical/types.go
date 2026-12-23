@@ -113,13 +113,26 @@ func (r *Runner) Run(ctx context.Context, m ExperimentManifest) (*ExperimentResu
 		if err != nil {
 			return nil, fmt.Errorf("load bars for %s: %w", symbol, err)
 		}
+
+		// Ensure each arm receives a copy of the bars to avoid shared mutation.
+		copyBars := make([]Bar, len(bars))
+		copy(copyBars, bars)
+
+		paramsCopy := make(map[string]string, len(m.Parameters))
+		for k, v := range m.Parameters {
+			paramsCopy[k] = v
+		}
 		rnd := rand.New(rand.NewSource(m.RandomSeed + int64(i)))
-		strat := r.StrategyFactory(m.StrategyID, m.StrategyVersion, m.Parameters)
-		decisions, err := strat.Run(ctx, bars, rnd)
+		strat := r.StrategyFactory(m.StrategyID, m.StrategyVersion, paramsCopy)
+		decisions, err := strat.Run(ctx, copyBars, rnd)
+		// Make a defensive copy of decisions to protect against reuse by strategy.
+		decCopy := make([]Decision, len(decisions))
+		copy(decCopy, decisions)
+
 		ar := ArmResult{
 			Symbol:     symbol,
 			StrategyID: m.StrategyID,
-			Decisions:  decisions,
+			Decisions:  decCopy,
 		}
 		if err != nil {
 			ar.Failure = err.Error()
