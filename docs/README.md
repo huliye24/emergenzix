@@ -59,6 +59,7 @@
 - [T246_HORIZONTAL_TECH_RESEARCH_4.md](T246_HORIZONTAL_TECH_RESEARCH_4.md) — horizontal research 4 (trace, drift, kill switch, recovery, quota, retention, topology, telemetry)
 - [T247_HORIZONTAL_TECH_RESEARCH_5.md](T247_HORIZONTAL_TECH_RESEARCH_5.md) — horizontal research 5 (calendar, SBOM, egress, attestation, sandbox, migration, incident replay, policy)
 - [T248_HORIZONTAL_TECH_RESEARCH_6.md](T248_HORIZONTAL_TECH_RESEARCH_6.md) — horizontal research 6 (PIT join, CAS, quorum, identity, randomization, fault injection, model provenance, disclosure)
+- [T249_CAUSAL_EXPERIMENTAL_VALIDITY.md](T249_CAUSAL_EXPERIMENTAL_VALIDITY.md) — causal/experimental validity (DAG, DID, synthetic control, IV/RDD, sensitivity, transport, selection, claim ledger)
 
 ## 当前一句话状态
 
