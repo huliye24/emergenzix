@@ -55,8 +55,8 @@ func (d *DecisionLedger) Append(entry Decision) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	for _, e := range d.entries {
-		if e.Timestamp == entry.Timestamp {
-			return // already recorded; idempotent
+		if e.Instrument == entry.Instrument && e.Timestamp == entry.Timestamp {
+			return // already recorded; idempotent for this symbol/timestamp
 		}
 	}
 	d.entries = append(d.entries, entry)
