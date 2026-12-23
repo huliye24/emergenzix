@@ -130,5 +130,6 @@ As of 2026-12-22:
 - [T238 · deep detail optimization](T238_DEEP_DETAIL_OPTIMIZATION.md)
 - [T239 · deep detail optimization 2](T239_DEEP_DETAIL_OPTIMIZATION_2.md)
 - [T240 · deep detail optimization 3](T240_DEEP_DETAIL_OPTIMIZATION_3.md)
+- [T241 · deep detail optimization 4](T241_DEEP_DETAIL_OPTIMIZATION_4.md)
 - [T92 · Multi-timeframe timing](T92_MULTITIMEFRAME_TIMING.md)
 - [Kairos Testbed](KAIROS_TESTBED.md)
