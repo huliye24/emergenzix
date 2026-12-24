@@ -1,6 +1,10 @@
 package state64
 
 import (
+	"fmt"
+	"math"
+	"math/rand"
+	"reflect"
 	"testing"
 
 	"github.com/huliye24/emergenzix/platform/core/domain"
@@ -85,5 +89,79 @@ func TestState64NoFutureBars(t *testing.T) {
 	if got.Label != base.Label || got.State != base.State ||
 		got.Last4HCloseMs != base.Last4HCloseMs || got.Last1DCloseMs != base.Last1DCloseMs {
 		t.Fatalf("future bars changed result: base=%+v got=%+v", base, got)
+	}
+}
+
+func originalATRSeries(bars []domain.Bar) []float64 {
+	out := make([]float64, len(bars))
+	var trs []float64
+	prev := 0.0
+	for i, b := range bars {
+		tr := b.High - b.Low
+		if i > 0 {
+			tr = math.Max(tr, math.Max(math.Abs(b.High-prev), math.Abs(b.Low-prev)))
+		}
+		trs = append(trs, tr)
+		start := len(trs) - 14
+		if start < 0 {
+			start = 0
+		}
+		sum := 0.0
+		for _, v := range trs[start:] {
+			sum += v
+		}
+		out[i] = sum / float64(len(trs)-start)
+		prev = b.Close
+	}
+	return out
+}
+
+func atrBenchBars(n int, random bool) []domain.Bar {
+	bars := make([]domain.Bar, n)
+	r := rand.New(rand.NewSource(37))
+	for i := range bars {
+		close := 100 + float64(i)*0.37
+		spread := 0.1 + float64(i%7)*0.3
+		if i%11 == 0 {
+			close += 50
+		}
+		if random {
+			close = 100 + r.Float64()*1000
+			spread = r.Float64() * 15
+		}
+		bars[i] = domain.Bar{Close: close, High: close + spread, Low: close - spread*0.7}
+	}
+	return bars
+}
+func TestATRSeriesReference(t *testing.T) {
+	for _, n := range []int{0, 1, 13, 14, 15, 220, 10000} {
+		for _, random := range []bool{false, true} {
+			bars := atrBenchBars(n, random)
+			copyBars := append([]domain.Bar{}, bars...)
+			got, want := atrSeries(bars), originalATRSeries(bars)
+			if len(got) != len(want) || !reflect.DeepEqual(bars, copyBars) {
+				t.Fatal("length or mutation")
+			}
+			for i := range got {
+				if math.Float64bits(got[i]) != math.Float64bits(want[i]) {
+					t.Fatalf("n=%d random=%v i=%d got=%g want=%g", n, random, i, got[i], want[i])
+				}
+			}
+		}
+	}
+}
+
+var atrBenchResult []float64
+
+func BenchmarkATRSeries(b *testing.B) {
+	for _, n := range []int{220, 10000} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			bars := atrBenchBars(n, true)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				atrBenchResult = atrSeries(bars)
+			}
+		})
 	}
 }

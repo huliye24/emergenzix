@@ -10,6 +10,9 @@ GITHUB_TOKEN or /home/ubuntu/.config/emx/github.env (mode 600).
 from __future__ import annotations
 
 import argparse
+import research_director as director
+import http.client, time, gzip
+from issue_evidence import evidence
 import fcntl
 import hashlib
 import json
@@ -60,7 +63,17 @@ def token() -> str | None:
     return None
 
 
-def api(method: str, path: str, body: dict | None = None, expect=(200, 201, 204)):
+def api(method,path,body=None,expect=(200,201,204)):
+    # Retry incomplete reads only. A failed write is reconciled on the next poll.
+    for i in range(3):
+        try:
+            return _request(method,path,body,expect)
+        except (EOFError,gzip.BadGzipFile,http.client.IncompleteRead, TimeoutError, ConnectionError, urllib.error.URLError, json.JSONDecodeError):
+            if method!="GET" or i==2:raise
+            time.sleep(1+i)
+
+
+def _request(method: str, path: str, body: dict | None = None, expect=(200, 201, 204)):
     tok = token()
     if not tok:
         raise RuntimeError("GITHUB_TOKEN missing (env or ~/.config/emx/github.env)")
@@ -69,23 +82,38 @@ def api(method: str, path: str, body: dict | None = None, expect=(200, 201, 204)
         f"{API}{path}", data=data, method=method,
         headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json",
-                 "User-Agent": "emx-gpt-oss-issue-sync/1"})
+                 "Accept-Encoding": "gzip", "User-Agent": "emx-gpt-oss-issue-sync/1"})
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
-            raw = r.read().decode("utf-8")
+            raw = r.read()
+            raw = (gzip.decompress(raw) if r.headers.get("Content-Encoding")=="gzip" else raw).decode("utf-8")
             return r.status, (json.loads(raw) if raw else None)
     except urllib.error.HTTPError as e:
         raw = e.read().decode("utf-8", "replace")
         if e.code in expect:
             return e.code, (json.loads(raw) if raw else None)
-        raise RuntimeError(f"GitHub {method} {path} -> {e.code}: {raw[:500]}") from e
+        raise RuntimeError(f"GitHub {method} {path} -> {e.code}") from e
 
 
 def load_state() -> dict:
     try:
-        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    except Exception:
+        with STATE_FILE.open("r", encoding="utf8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
         return {"schema_version": "emx.github-issues.v1", "issues": {}}
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("invalid issue state") from exc
+    if not isinstance(data, dict):
+        raise RuntimeError("invalid issue state")
+    if data.get("schema_version") != "emx.github-issues.v1":
+        raise RuntimeError("invalid issue state")
+    issues = data.get("issues")
+    if not isinstance(issues, dict):
+        raise RuntimeError("invalid issue state")
+    for v in issues.values():
+        if not isinstance(v, dict):
+            raise RuntimeError("invalid issue state")
+    return data
 
 
 def save_state(state: dict) -> None:
@@ -139,7 +167,7 @@ def parse_issue(issue: dict, board: dict) -> tuple[dict | None, str | None]:
         if not line or line.lower() in {"none", "无", "-"}:
             continue
         p = line.split()[0].strip("`,")
-        if not ALLOWED_RE.match(p) or ".." in p or "/live" in p or "secret" in p.lower():
+        if not ALLOWED_RE.fullmatch(p) or ".." in p or "live" in p.lower() or "secret" in p.lower() or not p.endswith(".go"):
             return None, f"invalid allowed file (must be platform/core/...): {p}"
         if p not in allowed:
             allowed.append(p)
@@ -172,11 +200,13 @@ def parse_issue(issue: dict, board: dict) -> tuple[dict | None, str | None]:
     }, None
 
 
+import functools
+@functools.lru_cache(maxsize=32)
 def ensure_label(name: str, color: str, description: str) -> None:
     try:
         api("POST", f"/repos/{REPO}/labels", {"name": name, "color": color, "description": description}, expect=(201, 422))
     except RuntimeError:
-        pass
+        raise
 
 
 def issue_label_names(issue: dict) -> set[str]:
@@ -387,6 +417,9 @@ def public_receipt(issue: dict, task: dict) -> dict:
         else:
             out["failure_class"] = "unknown"
 
+    projection,_=evidence(WORK,task,report)
+    if out["allowed_files"]==UNKNOWN:projection.pop("changed_files",None)
+    out.update(projection)
     repair = bounded_json(WORK / "reports" / "repair" / f"{tid}.json")
     repair_state = bounded_json(WORK / "repairs" / "state.json").get("tasks")
     rep = repair_state.get(tid) if isinstance(repair_state, dict) else None
@@ -410,15 +443,18 @@ def public_receipt(issue: dict, task: dict) -> dict:
     return out
 
 
-def receipt_comment_exists(number: int, marker: str) -> bool:
+def receipt_comment_exists(number: int, expected_body: str) -> bool:
     # If state was lost after publishing, reconcile against the actual issue.
     # Never guess on API errors or a pagination limit.
     for page in range(1, 101):
         _, comments = api("GET", f"/repos/{REPO}/issues/{number}/comments?per_page=100&page={page}")
         if not isinstance(comments, list):
             raise RuntimeError("could not reconcile receipt comments")
-        if any(isinstance(c, dict) and isinstance(c.get("body"), str)
-               and marker in c["body"] for c in comments):
+        if any(isinstance(c, dict)
+                and c.get("body") == expected_body
+                and isinstance(c.get("user"), dict)
+                and c["user"].get("login") == REPO.split("/")[0]
+                for c in comments):
             return True
         if len(comments) < 100:
             return False
@@ -432,13 +468,18 @@ def sync_public_receipt(issue: dict, task: dict, rec: dict) -> None:
     if rec.get("last_receipt_digest") == digest:
         return
     marker = f"<!-- emx-public-receipt-v1:{digest} -->"
-    if not receipt_comment_exists(int(issue["number"]), marker):
-        body = ("GPT-OSS structured status receipt (not independent acceptance).\n\n"
-                + "```json\n" + json.dumps(receipt, indent=2, sort_keys=True, ensure_ascii=True)
-                + "\n```\n\n"
-                + "Wrapper exit is not a KTB test result; UNKNOWN is not a pass. "
-                  "No merge, close, or live authority.\n" + marker)
+    if rec.get("cutover_claim") and rec["cutover_claim"]==task.get("claim_id") and rec.get("cutover_status")==task.get("status"):
+        rec["last_receipt_digest"]=digest
+        rec.pop("cutover_claim",None)
+        return
+    body = ("GPT-OSS structured status receipt (not independent acceptance).\n\n"
+            + "```json\n" + json.dumps(receipt, indent=2, sort_keys=True, ensure_ascii=True)
+            + "\n```\n\n"
+            + "Wrapper exit is not a KTB test result; UNKNOWN is not a pass. "
+              "No merge, close, or live authority.\n" + marker)
+    if not receipt_comment_exists(int(issue["number"]), body):
         comment(issue, body)
+    director.note_return(WORK,receipt,digest,task)
     rec["last_receipt_digest"] = digest
 
 
@@ -448,6 +489,8 @@ def sync(issue: dict, board: dict, state: dict, dry_run: bool) -> str:
     rec = state.setdefault("issues", {}).get(key, {})
     tid = f"T900.{number}"
     task = next((t for t in board.get("tasks", []) if t.get("id") == tid), None)
+    if task is None and (issue.get("user") or {}).get("login")!=REPO.split("/")[0] and issue.get("author_association") not in {"OWNER","MEMBER","COLLABORATOR"}:
+        return "untrusted issue author; no intake"
     if task is None:
         parsed, err = parse_issue(issue, board)
         if err:
@@ -481,10 +524,10 @@ def sync(issue: dict, board: dict, state: dict, dry_run: bool) -> str:
     if dry_run:
         return f"{tid}: exists status={status}"
     want_label = STATUS_LABELS.get(status)
-    if want_label and rec.get("last_status") != status:
+    if want_label and (rec.get("last_status") != status or (issue_label_names(issue) & set(STATUS_LABELS.values())) != {want_label}):
         ensure_label(want_label, "1d76db", "GPT-OSS task status")
         set_status_label(issue, status)
-        if status == "running":
+        if status == "running" and rec.get("last_status")!=status:
             comment(issue, f"GPT-OSS task `{tid}` status = `running`.\n\nKTB/workloop is running.")
         rec.update({"task_id": tid, "last_status": status, "last_synced_at": now()})
         state["issues"][key] = rec
@@ -492,7 +535,8 @@ def sync(issue: dict, board: dict, state: dict, dry_run: bool) -> str:
     if status in TERMINAL_RECEIPT_STATUSES:
         previous = rec.get("last_receipt_digest")
         sync_public_receipt(issue, task, rec)
-        if rec.get("last_receipt_digest") != previous:
+        if rec.get("last_receipt_digest") != previous or rec.get("receipt_claim") != task.get("claim_id"):
+            rec["receipt_claim"] = task.get("claim_id")
             state["issues"][key] = rec
             save_state(state)
     return f"{tid}: status={status}"
@@ -515,7 +559,7 @@ def fetch_open_issues() -> list[dict]:
     out = []
     seen = set()
     for page in range(1, 101):
-        _, items = api("GET", f"/repos/{REPO}/issues?state=open&per_page=100&page={page}")
+        _, items = api("GET", f"/repos/{REPO}/issues?state=open&sort=created&direction=asc&per_page=100&page={page}")
         if not isinstance(items, list):
             raise RuntimeError("incomplete open issue listing")
         for item in items:
@@ -550,6 +594,28 @@ def select_issue_batch(issues: list[dict], state: dict, limit: int) -> tuple[lis
     return selected, selected[-1]["number"], ceiling
 
 
+def feedback_batch(issues, state, board, limit):
+    """Reserve up to three places for transitions without advancing past unseen IDs."""
+    cards = {t.get("github_issue"): t for t in board.get("tasks", []) if t.get("github_task")}
+    urgent = []
+    for issue in issues:
+        number = issue["number"]
+        card = cards.get(number)
+        rec = state.get("issues", {}).get(str(number), {})
+        if not card or card.get("id") != f"T900.{number}" or rec.get("task_id") != card["id"]:
+            continue
+        status = card.get("status")
+        if status == "running" or status in TERMINAL_RECEIPT_STATUSES:
+            if rec.get("last_status") != status or (status != "running" and
+                    rec.get("receipt_claim") and card.get("claim_id") != rec["receipt_claim"]):
+                urgent.append(issue)
+    urgent.sort(key=lambda row: (cards[row["number"]]["status"] == "running", row["number"]))
+    urgent = urgent[:min(3, max(0, limit // 4))]
+    ordinary, cursor, ceiling = select_issue_batch(issues, state, limit - len(urgent))
+    priority_ids = {item["number"] for item in urgent}
+    return urgent + [item for item in ordinary if item["number"] not in priority_ids], cursor, ceiling
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true")
@@ -566,19 +632,30 @@ def main() -> int:
         return 2
     board = json.loads(BOARD.read_text(encoding="utf-8"))
     state = load_state()
-    selected, next_cursor, next_ceiling = select_issue_batch(
-        eligible_issues(issues, args.label), state, args.max_issues)
+    plan = None
+    if not args.dry_run:
+        try:
+            plan = director.publish(WORK,board,eligible_issues(issues,args.label),issues,api,REPO)
+        except Exception as exc:
+            print(json.dumps({"at":now(),"state":"director_degraded","error":type(exc).__name__}),flush=True)
+            plan = {"admit":[]}
+    known = {t.get("github_issue") for t in board["tasks"] if t.get("github_task")}
+    selected, next_cursor, next_ceiling = feedback_batch(
+        eligible_issues(issues, args.label), state, board, args.max_issues)
     if not selected:
         print(json.dumps({"at": now(), "state": "standby", "reason": "no gpt-oss issues"}, ensure_ascii=False), flush=True)
         return 0
     for issue in selected:
         try:
-            result = sync(issue, board, state, args.dry_run)
+            if plan is not None and issue["number"] not in known and issue["number"] not in plan["admit"]:
+                result = "intake held; remains on GitHub"
+            else:
+                result = sync(issue, board, state, args.dry_run)
             print(json.dumps({"at": now(), "state": "synced", "issue": issue.get("number"), "result": result}, ensure_ascii=False), flush=True)
         except Exception as e:
             print(json.dumps({"at": now(), "state": "error", "issue": issue.get("number"), "error": str(e)}, ensure_ascii=False), flush=True)
     if not args.dry_run:
-        state.update({"scan_cursor": next_cursor, "scan_ceiling": next_ceiling})
+        state.update({"scan_cursor": next_cursor, "scan_ceiling": next_ceiling, "last_successful_scan": now(), "last_batch":[i["number"] for i in selected]})
         save_state(state)
     return 0
 
