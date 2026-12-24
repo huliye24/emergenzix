@@ -1,0 +1,121 @@
+{
+  "schema_version": "kra.strategy_source_snapshot.v1",
+  "snapshot_utc": "2026-12-23T09:15:00Z",
+  "live_trading_paused": true,
+  "source_kinds": {
+    "manual": "Owner/manual live or hand-authored strategy definitions; preserve immutable original and evolution.",
+    "ai_generated": "KRA/KSL AI-generated candidate; must register through same family/tournament/history/Paper interface, never privileged."
+  },
+  "live_import": {
+    "source_kind": "manual",
+    "origin": "live_read_only_snapshot",
+    "source_state": "live remains halted/disabled; no key, order, or live mutation included"
+  },
+  "strategies": [
+    {
+      "id": "live_state64_ladder_btc_eth",
+      "family": "state64_ladder",
+      "source_kind": "manual",
+      "origin": "live_config_snapshot",
+      "version": "state64-live.v1",
+      "generation": 2,
+      "parent": "legacy_ai_entry_btc_eth_amd",
+      "symbols": ["BTCUSDT", "ETHUSDT"],
+      "service": "emx-state64-live.service",
+      "service_state": "active_but_halted_at_2026-12-22T21:14:19Z",
+      "risk_state": {
+        "halted": true,
+        "current_equity_usdt": 19.48346782,
+        "session_start_equity_usdt": 29.54539422,
+        "loss_limit_usdt": 6.9,
+        "hard_loss_limit_usdt": 7.45
+      },
+      "parameters": {
+        "capital_usdt": 29.5,
+        "risk_budget_usdt": 7.45,
+        "tranche_risk_usdt": 5,
+        "max_tranches": 1,
+        "stop_atr": 2.5,
+        "add_atr": 0.5,
+        "entry_states_count": 32,
+        "add_states_count": 0
+      },
+      "evolution": [
+        {
+          "from": "legacy_ai_entry_btc_eth_amd",
+          "to": "state64_ladder",
+          "at": "2026-12-16T05:20:00Z",
+          "reason": "new State64 ladder rule supersedes old 8%/10x AI entry"
+        }
+      ],
+      "preserve": "immutable original definition and this evolution record; research copy only"
+    },
+    {
+      "id": "live_wdc_reduce_only",
+      "family": "legacy_ai_entry_wdc",
+      "source_kind": "manual",
+      "origin": "live_service_snapshot",
+      "version": "legacy-live-1",
+      "generation": 1,
+      "parent": "legacy_ai_entry_btc_eth_amd",
+      "symbols": ["WDCUSDT"],
+      "service": "emx-live-WDCUSDT.service",
+      "service_state": "disabled",
+      "parameters": {
+        "mode": "reduce_only",
+        "interval_seconds": 60
+      },
+      "evolution": [],
+      "preserve": "immutable original definition; disabled live service remains stopped"
+    },
+    {
+      "id": "live_stxx_reduce_only",
+      "family": "legacy_ai_entry_stxx",
+      "source_kind": "manual",
+      "origin": "live_service_snapshot",
+      "version": "legacy-live-1",
+      "generation": 1,
+      "parent": "legacy_ai_entry_btc_eth_amd",
+      "symbols": ["STXXUSDT"],
+      "service": "emx-live-STXXUSDT.service",
+      "service_state": "disabled",
+      "parameters": {
+        "mode": "reduce_only",
+        "interval_seconds": 60
+      },
+      "evolution": [],
+      "preserve": "immutable original definition; disabled live service remains stopped"
+    },
+    {
+      "id": "legacy_ai_entry_btc_eth_amd",
+      "family": "legacy_ai_entry",
+      "source_kind": "manual",
+      "origin": "live_config_snapshot",
+      "version": "legacy-ai-entry-1",
+      "generation": 1,
+      "parent": null,
+      "symbols": ["BTCUSDT", "ETHUSDT", "AMDUSDT"],
+      "config_state": "disabled_superseded",
+      "parameters": {
+        "risk_pct_per_trade": 0.08,
+        "max_gross_leverage": 10.0,
+        "min_stop_pct": 0.035,
+        "max_stop_pct": 0.12,
+        "disabled_reason": "new State64 ladder rule supersedes old 8%/10x AI entry"
+      },
+      "evolution": [
+        {
+          "from": "legacy_ai_entry_btc_eth_amd",
+          "to": "state64_ladder",
+          "at": "2026-12-16T05:20:00Z",
+          "reason": "new State64 ladder rule supersedes old 8%/10x AI entry"
+        }
+      ],
+      "preserve": "original strategy retained for historical comparison and lineage"
+    }
+  ],
+  "ai_generated": {
+    "registration_required": true,
+    "note": "No fabricated AI candidate is seeded here. KRA game-master generated candidates must register with source_kind=ai_generated through the same T232/T254/T252 interfaces and source-blind tournament."
+  }
+}

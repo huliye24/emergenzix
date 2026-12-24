@@ -25,3 +25,13 @@ Source/Historical data plane
 - The owner gate is manual, version-scoped and read-only in this chain;
   T5.4 live-readiness and T100.8 remain blocked.
 - No automatic merge, promotion, deployment or live order.
+
+## Unified source update (2026-12-23)
+
+Manual (`source_kind=manual`, including read-only live snapshots) and AI-generated
+(`source_kind=ai_generated`) strategies enter the same KRA family, tournament,
+historical validation and Kairos Paper loop. Preserve each immutable original
+definition and evolution record; score source-blind; retain failed arms. Live
+remains paused/no live order authority. Seed:
+`/data/kairos-lab/arena/inputs/kra_live_strategy_snapshot_20261223.json`.
+See [KRA_SOURCE_UNIFICATION.md](KRA_SOURCE_UNIFICATION.md). No new task cards.

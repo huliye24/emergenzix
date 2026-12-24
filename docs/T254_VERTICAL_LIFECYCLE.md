@@ -25,3 +25,13 @@ KSL strategy family/version lineage
   retained.
 - Owner promotion/live remains manual and blocked by T5.4/T100.8; no automatic
   merge, cutover or live order.
+
+## Unified source update (2026-12-23)
+
+Manual (`source_kind=manual`, including read-only live snapshots) and AI-generated
+(`source_kind=ai_generated`) strategies enter the same KRA family, tournament,
+historical validation and Kairos Paper loop. Preserve each immutable original
+definition and evolution record; score source-blind; retain failed arms. Live
+remains paused/no live order authority. Seed:
+`/data/kairos-lab/arena/inputs/kra_live_strategy_snapshot_20261223.json`.
+See [KRA_SOURCE_UNIFICATION.md](KRA_SOURCE_UNIFICATION.md). No new task cards.
