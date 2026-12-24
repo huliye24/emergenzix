@@ -51,3 +51,15 @@ live_stxx_reduce_only legacy_ai_entry_btc_eth_amd
 - No fabricated missing parameters or AI candidates; missing orderbook/OI remains UNKNOWN.
 - Source-blind scoring; live remains paused; no live key/order/authority.
 - Existing task cards only (T232/T254/T252); no new cards.
+
+## Paper-derived additions (2026-12-24)
+
+```text
+AlphaGen  arXiv:2306.12964v1  synergistic formulaic alpha sets via RL
+Alpha2    arXiv:2406.16505v2  logical program search, diversity/validity
+AlphaFormer  End-to-End Symbolic Regression of Alpha Factors
+```
+
+Catalog counts: 11 theories, 3 methods, 3 papers. Paper PDFs are read-only at
+`/data/kairos-lab/arena/inputs/papers/20261224/`. See [T318](T318_PAPER_ALPHA_MINING.md).
+Stock-market claims are not crypto/live evidence; live remains paused.

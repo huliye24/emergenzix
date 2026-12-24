@@ -34,6 +34,7 @@
 - [AUTO_REPAIR_LOOP.md](AUTO_REPAIR_LOOP.md) — bounded GPT-OSS needs_fix auto-repair loop
 - [T316_AUTONOMOUS_OPERATIONS.md](T316_AUTONOMOUS_OPERATIONS.md) — automation roadmap (review, merge, self-heal, timers, owner inbox, concurrency, report)
 - [T317_S3_DATA_ARCHIVE.md](T317_S3_DATA_ARCHIVE.md) — two-target S3 data archive plan and task batch
+- [T318_PAPER_ALPHA_MINING.md](T318_PAPER_ALPHA_MINING.md) — AlphaGen/Alpha2/AlphaFormer paper-derived KRA methods and cards
 - [KRA_SOURCE_UNIFICATION.md](KRA_SOURCE_UNIFICATION.md) — manual + AI-generated KRA source unification (existing cards)
 - [KRA_EXISTING_LIBRARY.md](KRA_EXISTING_LIBRARY.md) — existing theories and strategies catalog for KRA — manual + AI-generated KRA source unification (existing cards)
 - [KHS_DEPLOYMENT.md](KHS_DEPLOYMENT.md) — KHS historical simulator node deployment status
