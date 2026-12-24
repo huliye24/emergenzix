@@ -36387,7 +36387,7 @@
       "related_tasks": [
         "T16.8"
       ],
-      "status": "needs_fix",
+      "status": "reported",
       "blocked_reason": null,
       "allowed_files": [
         "platform/core/ktb/upgrade_health_plane.go",
@@ -36399,13 +36399,13 @@
       "topic": "runtime_upgrade_review",
       "source_doc": "docs/adr/ADR-022-continuous-execution.md, docs/LIVE_MULTI_STRATEGY_ROUTING.md",
       "acceptance": "Go 1.22 package ktb, HealthPlane prefix. Pure evaluator of independent last-progress timestamps for market stream, scheduler, risk watcher, protection, reconciliation, and ledger writer. Per-stream thresholds supplied by fixture. Healthy process with stale data is degraded. Missing/future timestamps are UNKNOWN. Test fresh idle with no trades, stale execution feed with apparent heartbeat, startup grace, expiry equality and recovery after full reconciliation.\n\nStandalone pure offline contract with in-memory synthetic fixtures, no unmerged dependencies. Table tests and standard library only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No production code paths, accounts, credentials, networking, deployments, real orders, notifications, self-dispatch or merge. Report observed evidence only.",
-      "claim_id": "claim-b717e0032892",
-      "claimed_at": "2026-12-21T20:01:19.807303+00:00",
+      "claim_id": "claim-4fa13c8ba0a3",
+      "claimed_at": "2026-12-24T08:54:39.186034+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t48.6",
-      "auto_claim_updated_at": "2026-12-21T20:03:22.280995+00:00",
-      "reported_at": "2026-12-21T20:03:22.272416+00:00",
+      "auto_claim_updated_at": "2026-12-24T08:56:39.442634+00:00",
+      "reported_at": "2026-12-24T08:56:39.397351+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T48.6.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T72.5",
@@ -37026,11 +37026,11 @@
       "topic": "runtime_upgrade_review",
       "source_doc": "docs/adr/ADR-022-continuous-execution.md, docs/LIVE_MULTI_STRATEGY_ROUTING.md",
       "acceptance": "Go 1.22 package ktb, IncidentOutbox prefix. In-memory incident lifecycle keyed by cause/account alias/symbol/epoch. Distinguish detected, queued, delivery-confirmed, acknowledged and resolved. Deduplicate repeats without hiding persisting exposure. Test notification outage, restart replay, no receipt, recurring failure after recovery and redaction. No external send, account IDs, secrets or HTTP.\n\nStandalone pure offline contract with in-memory synthetic fixtures, no unmerged dependencies. Table tests and standard library only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No production code paths, accounts, credentials, networking, deployments, real orders, notifications, self-dispatch or merge. Report observed evidence only.",
-      "claim_id": "claim-832fe52aec08",
-      "claimed_at": "2026-12-21T20:21:11.386890+00:00",
+      "claim_id": "claim-9d16333c2d1f",
+      "claimed_at": "2026-12-24T09:01:59.400624+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t48.7",
-      "auto_claim_updated_at": "2026-12-21T20:25:51.480401+00:00",
-      "reported_at": "2026-12-21T20:25:51.471774+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:06:12.882333+00:00",
+      "reported_at": "2026-12-24T09:06:12.837542+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T48.7.json",
       "auto_claim_result": 2
     },
@@ -38056,7 +38056,7 @@
       "related_tasks": [
         "T45.3"
       ],
-      "status": "needs_fix",
+      "status": "reported",
       "blocked_reason": null,
       "allowed_files": [
         "platform/core/paper/upgrade_writer_fence.go",
@@ -38068,13 +38068,13 @@
       "topic": "runtime_upgrade_review",
       "source_doc": "docs/adr/ADR-022-continuous-execution.md, docs/LIVE_MULTI_STRATEGY_ROUTING.md",
       "acceptance": "Go 1.22 package paper, WriterFence prefix. Simulate fencing by monotone epoch per account alias and instrument. Compare token at durable intent insertion and again at fake consumption, not only at startup. Reject queued stale token, split-brain, unknown lease, clock rollback and superseded revision. Existing position owner remains pinned. Test interleaving two writers and deterministic replay; never use real locks on services.\n\nStandalone pure offline contract with in-memory synthetic fixtures, no unmerged dependencies. Table tests and standard library only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No production code paths, accounts, credentials, networking, deployments, real orders, notifications, self-dispatch or merge. Report observed evidence only.",
-      "claim_id": "claim-f5717a57af94",
-      "claimed_at": "2026-12-21T22:35:07.166927+00:00",
+      "claim_id": "claim-e302369f48cb",
+      "claimed_at": "2026-12-24T09:12:27.150470+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t50.1",
-      "auto_claim_updated_at": "2026-12-21T22:36:03.445695+00:00",
-      "reported_at": "2026-12-21T22:36:03.436785+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:15:40.458734+00:00",
+      "reported_at": "2026-12-24T09:15:40.413182+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T50.1.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T27.5",
@@ -56528,11 +56528,11 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-43fe43aaa74f",
-      "claimed_at": "2026-12-22T20:39:27.300293+00:00",
+      "claim_id": "claim-6ed9dc8137b7",
+      "claimed_at": "2026-12-24T09:36:07.402489+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t146.1",
-      "auto_claim_updated_at": "2026-12-22T20:47:29.956826+00:00",
-      "reported_at": "2026-12-22T20:47:29.937479+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:39:37.466942+00:00",
+      "reported_at": "2026-12-24T09:39:37.421992+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T146.1.json",
       "auto_claim_result": 2
     },
@@ -56561,11 +56561,11 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-c67b58798906",
-      "claimed_at": "2026-12-22T20:40:44.182198+00:00",
+      "claim_id": "claim-ad8f20f0db9a",
+      "claimed_at": "2026-12-24T09:25:02.418170+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t147.1",
-      "auto_claim_updated_at": "2026-12-22T20:42:17.754569+00:00",
-      "reported_at": "2026-12-22T20:42:17.727445+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:30:50.709734+00:00",
+      "reported_at": "2026-12-24T09:30:50.664543+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T147.1.json",
       "auto_claim_result": 2
     },
@@ -56675,7 +56675,7 @@
       "title": "KSL 用精确持仓数量发现最后一档残余",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/watch146_residual_units.go",
         "platform/core/strategy/watch146_residual_units_test.go"
@@ -56693,13 +56693,13 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-2bd9b07c1d82",
-      "claimed_at": "2026-12-22T20:50:58.249476+00:00",
+      "claim_id": "claim-bc7cce93fd82",
+      "claimed_at": "2026-12-24T09:49:37.397958+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t146.2",
-      "auto_claim_updated_at": "2026-12-22T20:53:58.419866+00:00",
-      "reported_at": "2026-12-22T20:53:58.399750+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:52:27.893792+00:00",
+      "reported_at": "2026-12-24T09:52:27.848357+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T146.2.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T147.2",
@@ -56726,11 +56726,11 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-61ae7e2956f5",
-      "claimed_at": "2026-12-22T20:51:37.297800+00:00",
+      "claim_id": "claim-64d3cd915d81",
+      "claimed_at": "2026-12-24T09:58:37.398592+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t147.2",
-      "auto_claim_updated_at": "2026-12-22T20:58:48.242365+00:00",
-      "reported_at": "2026-12-22T20:58:48.222875+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:05:44.929848+00:00",
+      "reported_at": "2026-12-24T10:05:44.884111+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T147.2.json",
       "auto_claim_result": 2
     },
@@ -56859,11 +56859,11 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-c0036a6a2eed",
-      "claimed_at": "2026-12-22T20:59:37.304216+00:00",
+      "claim_id": "claim-cb6c5796190b",
+      "claimed_at": "2026-12-24T10:11:47.404428+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t146.3",
-      "auto_claim_updated_at": "2026-12-22T21:07:42.312130+00:00",
-      "reported_at": "2026-12-22T21:07:42.287454+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:13:39.892884+00:00",
+      "reported_at": "2026-12-24T10:13:39.847507+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T146.3.json",
       "auto_claim_result": 2
     },
@@ -57059,11 +57059,11 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-3d92d9da403a",
-      "claimed_at": "2026-12-22T21:15:51.592913+00:00",
+      "claim_id": "claim-ab8202525228",
+      "claimed_at": "2026-12-24T10:22:55.403577+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t147.4",
-      "auto_claim_updated_at": "2026-12-22T21:21:26.050817+00:00",
-      "reported_at": "2026-12-22T21:21:26.030035+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:25:01.501751+00:00",
+      "reported_at": "2026-12-24T10:25:01.455462+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T147.4.json",
       "auto_claim_result": 2
     },
@@ -57174,7 +57174,7 @@
       "title": "KSL 识别撤改、部分成交与晚到回执造成的假终态",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/watch146_order_race.go",
         "platform/core/strategy/watch146_order_race_test.go"
@@ -57192,13 +57192,13 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-de0e0178d82d",
-      "claimed_at": "2026-12-22T21:24:26.309748+00:00",
+      "claim_id": "claim-f89dfb84f83a",
+      "claimed_at": "2026-12-24T10:32:23.404193+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t146.5",
-      "auto_claim_updated_at": "2026-12-22T21:28:56.174387+00:00",
-      "reported_at": "2026-12-22T21:28:56.155097+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:35:53.665772+00:00",
+      "reported_at": "2026-12-24T10:35:53.620315+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T146.5.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T147.5",
@@ -57207,7 +57207,7 @@
       "title": "KSL 核验是系统先发现还是人先发现",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/watch147_first_observer.go",
         "platform/core/strategy/watch147_first_observer_test.go"
@@ -57225,13 +57225,13 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-cb09ef08a1d7",
-      "claimed_at": "2026-12-22T21:28:04.685038+00:00",
+      "claim_id": "claim-a66efaeae7f3",
+      "claimed_at": "2026-12-24T10:42:05.408525+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t147.5",
-      "auto_claim_updated_at": "2026-12-22T21:31:01.867064+00:00",
-      "reported_at": "2026-12-22T21:31:01.847737+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:44:10.167243+00:00",
+      "reported_at": "2026-12-24T10:44:10.120828+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T147.5.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T150.5",
@@ -57392,11 +57392,11 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-050f696d4f71",
-      "claimed_at": "2026-12-22T21:33:52.312915+00:00",
+      "claim_id": "claim-135bfbfa6de3",
+      "claimed_at": "2026-12-24T10:57:46.398995+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t147.6",
-      "auto_claim_updated_at": "2026-12-22T21:38:57.728999+00:00",
-      "reported_at": "2026-12-22T21:38:57.710167+00:00",
+      "auto_claim_updated_at": "2026-12-24T11:01:26.446311+00:00",
+      "reported_at": "2026-12-24T11:01:26.400206+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T147.6.json",
       "auto_claim_result": 2
     },
@@ -75365,7 +75365,7 @@
       "dependencies": [
         "T252.3"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/vertical_252_paper_admit.go",
         "platform/core/strategy/vertical_252_paper_admit_test.go"
@@ -75399,7 +75399,14 @@
         "live_dispatch": false
       },
       "live_dispatch": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "claim_id": "claim-a4b0211f7f1a",
+      "claimed_at": "2026-12-24T08:47:07.464727+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t252.4",
+      "auto_claim_updated_at": "2026-12-24T08:54:38.050990+00:00",
+      "reported_at": "2026-12-24T08:54:38.006039+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T252.4.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T252.5",
@@ -75803,7 +75810,7 @@
         "T254.1",
         "T252.2"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/game_simulator/vertical_254_tournament.go",
         "platform/core/game_simulator/vertical_254_tournament_test.go"
@@ -75837,7 +75844,14 @@
         "live_dispatch": false
       },
       "live_dispatch": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "claim_id": "claim-757c43338be0",
+      "claimed_at": "2026-12-24T09:06:13.380474+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t254.2",
+      "auto_claim_updated_at": "2026-12-24T09:07:53.012539+00:00",
+      "reported_at": "2026-12-24T09:07:52.966697+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T254.2.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T254.3",
@@ -80348,7 +80362,7 @@
       "title": "KSL: reject invalid evidence identity hashes before canonical hashing",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "reported",
+      "status": "done",
       "allowed_files": [
         "platform/core/strategy/ksl_evidence_hash.go",
         "platform/core/strategy/ksl_evidence_hash_test.go"
@@ -80371,7 +80385,9 @@
       "auto_claim_updated_at": "2026-12-24T05:02:19.843551+00:00",
       "reported_at": "2026-12-24T05:02:19.797008+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.99.json",
-      "auto_claim_result": 0
+      "auto_claim_result": 0,
+      "done_at": "2026-12-24T09:00:00Z",
+      "review_note": "Verified worktree KTB; integrated into A10 main commit 89c4084; full go test/vet passed"
     },
     {
       "id": "T900.97",
@@ -80380,7 +80396,7 @@
       "title": "KTB: require terminal package-pass receipt before acceptance",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "reported",
+      "status": "done",
       "allowed_files": [
         "platform/core/ktb/v1_receipt_census.go",
         "platform/core/ktb/v1_t155_receipt_census_test.go"
@@ -80403,7 +80419,9 @@
       "auto_claim_updated_at": "2026-12-24T05:07:03.069068+00:00",
       "reported_at": "2026-12-24T05:07:03.025033+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.97.json",
-      "auto_claim_result": 0
+      "auto_claim_result": 0,
+      "done_at": "2026-12-24T09:00:00Z",
+      "review_note": "Verified worktree KTB; integrated into A10 main commit 89c4084; full go test/vet passed"
     },
     {
       "id": "T900.102",
@@ -80732,7 +80750,7 @@
       "title": "Strategy repair SR1: preregistered candidate-vs-baseline repair comparison",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/historical/ksl_strategy_repair_comparison.go",
         "platform/core/historical/ksl_strategy_repair_comparison_test.go"
@@ -80749,13 +80767,13 @@
       "acceptance": "- Typed inputs: baseline and candidate IDs/versions, verified immutable data/split/measurement contract identities for both, preregistration time before evaluation, one caller-defined allowlisted repair hypothesis ID, holdout start/end, identical opportunity cohort and cost model IDs, paired net-advantage interval for candidate minus baseline, fixed minimum-effect threshold and risk-constraint results for BOTH. Require distinct versions and identical frozen comparison inputs, valid chronological preregistration, finite ordered bounds, minimum sample support and verified evidence; missing, stale or synthetic-only data remain unverified for actual research. No use of evaluation holdout for selecting/adjusting parameters.\n- Report reviewable improvement only when the lower paired interval is strictly above the preregistered effect floor and candidate satisfies original risk constraints with no risk-budget relaxation or material degradation against predefined tolerances. Otherwise return inconclusive, worse/no improvement, risk regression or invalid evidence. If evaluation set was already used for tuning, demand a newly preregistered untouched holdout; do not quietly reuse it. No claim of future profitability, no live approval, and retain failed/negative comparisons, no repeated retuning until favorable.\n- Tests: improvement, zero/equal, interval crossing threshold, harmful candidate, risk breach despite positive return, insufficient support, differing cost/cohort/window, same version, late preregistration, holdout reuse, nonfinite input, unknown receipts, deterministic result. All fixtures synthetic/offline and no strategy mutations.\n- Go 1.22 stdlib, two files; KTB go test ./... and go vet ./.... No code changing production strategy, weights, thresholds, risk, trading or deployment; output is only evidence for independent human/ARCH review. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T05:53:24.138739+00:00",
       "github_task": true,
-      "claim_id": "claim-c9869a0ac631",
-      "claimed_at": "2026-12-24T07:36:26.420800+00:00",
+      "claim_id": "claim-b520a4e74f6d",
+      "claimed_at": "2026-12-24T10:53:43.403865+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.121",
-      "auto_claim_updated_at": "2026-12-24T07:38:05.180328+00:00",
-      "reported_at": "2026-12-24T07:38:05.134875+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:56:14.749379+00:00",
+      "reported_at": "2026-12-24T10:56:14.704119+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.121.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T900.120",
@@ -80796,7 +80814,7 @@
       "title": "Code repair CR1: bounded regression repair evidence gate",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/ktb/ksl_code_repair_gate.go",
         "platform/core/ktb/ksl_code_repair_gate_test.go"
@@ -80813,13 +80831,13 @@
       "acceptance": "- Require task identity, baseline/candidate exact tree SHAs, expected attempt sequence, caller-validated baseline failing check ID, candidate result for the same check, full-suite test and vet receipts bound to candidate task/attempt/tree, changed paths, and original allowed path list. Enforce <=2 repair attempts, exact safe path membership under platform/core/, no live/secret/traversal; reject empty, mismatched, duplicate, future/out-of-cutoff, unknown or unverified evidence. Candidate tree must differ from baseline; do not accept a skipped or unrelated check as fixed.\n- Return typed outcomes: eligible for independent review, needs reproduction, needs evidence, scope violation, regression/failure, attempt budget exhausted. No automatic accept/done, retry, task creation, permission, merge or deployment. Distinguish a failed original test becoming green from full-suite regression; a fix that only changes acceptance/tests is not by itself evidence (include caller's independent invariant/unchanged-contract check).\n- Tests: baseline genuinely failed→same check passes with full suite; missing baseline, old/wrong tree or task, no change, skipped test, failed full suite or vet, duplicate receipts, out-of-scope path, malformed path, changed acceptance, exact limit vs exceeding it, and deterministic output. Inputs immutable, no network, filesystem, subprocess or clock.\n- Go 1.22 stdlib, only two allowed files; KTB go test ./... and go vet ./.... Synthetic fixture is proof of guard behavior only; no actual repair claimed. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T05:53:40.853501+00:00",
       "github_task": true,
-      "claim_id": "claim-2ed4c484e0b4",
-      "claimed_at": "2026-12-24T07:48:19.425476+00:00",
+      "claim_id": "claim-03ffd086d1cc",
+      "claimed_at": "2026-12-24T08:58:11.400884+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.119",
-      "auto_claim_updated_at": "2026-12-24T07:53:58.528761+00:00",
-      "reported_at": "2026-12-24T07:53:58.483685+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:00:27.779187+00:00",
+      "reported_at": "2026-12-24T09:00:27.732582+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.119.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T900.118",
@@ -80845,11 +80863,11 @@
       "acceptance": "- Typed inputs: task ID, attempt number, tested tree identifier (or explicitly unknown), module from an explicit caller allowlist, fixed failure-class enum (compile, test, vet, timeout, dependency, provenance, scope, environment, unknown), optional stable allowlisted check identifier, receipt-valid flag, outcome. Do not accept arbitrary error message, log, environment path, or credentials. Invalid/unverified evidence counted separately or rejected as documented; missing tree/attempt never becomes confirmed recurrence.\n- Group by normalized (module, class, stable check identifier), not unique error text, and report distinct task count, distinct attempt count, and number of repeated failures across attempts. Deduplicate exactly identical task/attempt/tree/check records; reject contradictory duplicates rather than cherry-pick. Distinguish recurrence within one task from spread across different tasks, and keep unknown groups separate. Output sorted by stable key; no claims of causal root-cause proof.\n- Tests for repeated same-task attempts, same failure across multiple tasks, duplicate polls, conflicting duplicates, different checks/class/module, unverified/missing metadata, recovery receipt not erasing prior failures, unknown and shuffled input. Output must contain only enum/check IDs and aggregates, no raw logs, sensitive paths or account/order data.\n- Go 1.22 standard library, two allowed files; KTB go test ./... and go vet ./.... Read-only, no retry/close/merge, no strategy/risk/live/service changes, no deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T05:53:48.215180+00:00",
       "github_task": true,
-      "claim_id": "claim-c1f8e6c8d385",
-      "claimed_at": "2026-12-24T08:12:36.433848+00:00",
+      "claim_id": "claim-ced5fff763aa",
+      "claimed_at": "2026-12-24T09:53:59.401822+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.118",
-      "auto_claim_updated_at": "2026-12-24T08:20:36.256771+00:00",
-      "reported_at": "2026-12-24T08:20:36.211781+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:57:05.975653+00:00",
+      "reported_at": "2026-12-24T09:57:05.930440+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.118.json",
       "auto_claim_result": 2
     },
@@ -81052,7 +81070,7 @@
       "title": "Deep detail D5: remove quadratic KRA event batch sorting on unique sequences",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/kra_event_batch.go",
         "platform/core/strategy/kra_event_batch_test.go"
@@ -81069,13 +81087,13 @@
       "acceptance": "- Baseline and candidate benchmarks at 32, 1,000, 5,000 events (ordered, reverse and seeded shuffled unique Seq); report ns/op, B/op, allocs/op, same fixtures/settings; include duplicate-heavy guard fixture.\n- Reference original nested loop in tests and compare full KRAEvent order (Seq, Time, State), every split output and CompareSplits result for sorted/reverse/shuffled, duplicate Seq with different payload/timestamp (including equal keys interleaved with smaller values), nil/empty, max uint64 and repeated timestamps. Preserve input copy and nonmutation. A stable or unstable generic sort is NOT automatically equivalent for duplicate Seq; use proven equivalent fallback if necessary.\n- Only retain candidate with measured unique-workload speed gain, no material small/duplicate latency regression or behavior changes. Do not introduce new duplicate rejection, timestamp normalization or change mutability of returned views.\n- Go 1.22 stdlib only, KTB go test ./... + go vet ./.... Only two allowed files. No actual game sweep, strategy/risk/trading effects or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:00:00.536115+00:00",
       "github_task": true,
-      "claim_id": "claim-9a2e20d4f4cb",
-      "claimed_at": "2026-12-24T06:17:44.020938+00:00",
+      "claim_id": "claim-ea9c61c5c403",
+      "claimed_at": "2026-12-24T08:39:27.422252+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.129",
-      "auto_claim_updated_at": "2026-12-24T06:23:39.600210+00:00",
-      "reported_at": "2026-12-24T06:23:39.552254+00:00",
+      "auto_claim_updated_at": "2026-12-24T08:46:43.770107+00:00",
+      "reported_at": "2026-12-24T08:46:43.725185+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.129.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T900.128",
@@ -81197,11 +81215,11 @@
       "acceptance": "- Baseline before candidate, benchmark 1k/100k chronological error slots, windows 8/64/256, missing-slot and no-confirmation/early-confirmation fixtures; report ns/op, B/op, allocs/op under identical inputs/settings.\n- Preserve returned slot/direction/ok exactly: complete disjoint windows, zero resets pending, strict abs(diff)>threshold, same/zero next diff confirms, opposite next diff cancels, no partial-window confirmation, and existing invalid-parameter handling. Preserve original integer addition/difference order and supported integer behavior; no formula, threshold, decision timing or error protocol changes.\n- Compare test-only original on empty, short, zero slots, sign flips, equality boundary, consecutive misses, truncated tail, nonbinary signed integers accepted by existing function, large deterministic generated history and early return. No mutation. Do not precompute information from future windows before the detector would read them.\n- Require measured improvement without material regression on short/early-hit workloads; otherwise retain original. Go stdlib, only two allowed files; KTB go test ./... + go vet ./.... No live signal, risk, order behavior, or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:05:34.354736+00:00",
       "github_task": true,
-      "claim_id": "claim-1155d98e891a",
-      "claimed_at": "2026-12-24T06:33:25.309178+00:00",
+      "claim_id": "claim-f4957084aa99",
+      "claimed_at": "2026-12-24T11:02:57.418965+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.133",
-      "auto_claim_updated_at": "2026-12-24T06:36:59.673536+00:00",
-      "reported_at": "2026-12-24T06:36:59.626654+00:00",
+      "auto_claim_updated_at": "2026-12-24T11:11:03.660184+00:00",
+      "reported_at": "2026-12-24T11:11:03.614623+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.133.json",
       "auto_claim_result": 2
     },
@@ -81212,7 +81230,7 @@
       "title": "Deep technical D8: streaming recurrence aggregation without version slices",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/kil_recurrence.go",
         "platform/core/strategy/kil_recurrence_test.go"
@@ -81229,13 +81247,13 @@
       "acceptance": "- Benchmark baseline before candidate on fixed 1k/100k records at both high recurrence (few fingerprints) and high-cardinality guard, report ns/op, B/op, allocs/op using identical Go 1.22 fixtures and settings.\n- Preserve exact existing behavior: first encountered valid record is baseline, not smallest/latest version; records with later version > baseline count even if duplicate, equal/regressing versions do not; invalid empty module/fingerprint/nonpositive version skipped. Preserve all report fields, rate calculation, map keys, empty input result, no input mutation. Do not sort or deduplicate records or change metric semantics.\n- Original-reference equivalence tests for shuffled/out-of-order baseline, repeated equal/higher/lower versions, same fingerprint across modules, invalid rows, arbitrary delimiter-containing keys, empty and deterministic random cases. No new shared state.\n- Require measurable scratch memory reduction on high recurrence without material high-cardinality regression; else retain original and record negative evidence. KTB go test ./... and go vet ./.... Standard library only, two allowed files. No strategy decisions, queue changes, live or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:05:42.807294+00:00",
       "github_task": true,
-      "claim_id": "claim-66f3e4c711a2",
-      "claimed_at": "2026-12-24T06:36:11.421666+00:00",
+      "claim_id": "claim-2c85afc00714",
+      "claimed_at": "2026-12-24T09:17:12.421776+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.132",
-      "auto_claim_updated_at": "2026-12-24T06:39:27.146631+00:00",
-      "reported_at": "2026-12-24T06:39:27.100187+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:19:49.508975+00:00",
+      "reported_at": "2026-12-24T09:19:49.464217+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.132.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T900.140",
@@ -81308,7 +81326,7 @@
       "title": "Deep detail D13: eliminate repeated backward validation scans in BTC ablation",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/historical/btc_ablation.go",
         "platform/core/historical/btc_ablation_test.go"
@@ -81325,13 +81343,13 @@
       "acceptance": "- Baseline and candidate benchmarks: 32, 1,000 and 10,000 chronological events with many C-arm reinforcement pairs and no prior validation, sparse validation, and early B/C hit fixtures; same seed/data/settings, report ns/op, B/op, allocs/op. Include small/early-hit guards.\n- Preserve exact initial non-BTC rejection, existing stable equal-time chronological ordering, consecutive pair and <=4h requirement, Arm/Phase/Dir matching, B direct eligibility, C requires strictly preceding same-direction C Validation in sorted order, and arbitrary enum values accepted by existing implementation. No look-ahead: later/same-slot-after events must not affect earlier eligibility. No caller mutation, no new rejection/thresholds.\n- Add test-only original-reference comparisons on shuffled/equal-time events, validation immediately before and after, mixed arms/symbol/directions, nonstandard enum values, gap equality and edge times, long seeded histories, and existing test suite. Return exactly same bool.\n- Accept only measurable long no-validation improvement and no material small/early-return regression; otherwise retain original. Go 1.22 stdlib, KTB go test ./... and go vet ./.... Only two files, research synthetic fixtures; no trading rules, risk, realtime or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:23:23.725969+00:00",
       "github_task": true,
-      "claim_id": "claim-3741b957e6ac",
-      "claimed_at": "2026-12-24T06:42:52.462710+00:00",
+      "claim_id": "claim-b853afcaf1cd",
+      "claimed_at": "2026-12-24T09:32:22.421155+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.138",
-      "auto_claim_updated_at": "2026-12-24T06:46:49.029609+00:00",
-      "reported_at": "2026-12-24T06:46:48.978412+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:34:36.198183+00:00",
+      "reported_at": "2026-12-24T09:34:36.152797+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.138.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T900.141",
@@ -81372,7 +81390,7 @@
       "title": "Vertical V7: all-or-nothing strategy registry symbol registration",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/strategy_router.go",
         "platform/core/strategy/strategy_router_test.go"
@@ -81389,13 +81407,13 @@
       "acceptance": "- Validate the complete registration request under the existing mutex before any mutation: existing valid spec checks, duplicates against existing registered (symbol,id,version), duplicates within same request. Any error leaves all existing items unchanged and creates no empty symbol entries; successful call registers all requested symbols exactly once. Keep existing ID normalization/duplicate error semantics and supported inputs (do not introduce unrelated symbol validator or replace permissions).\n- Tests reproduce partial mutation on later duplicate; assert earlier new symbol remains absent, existing variants/bindings stay unchanged, repeated symbols reject atomically, same version under distinct symbols allowed, disabled/enabled valid registrations, exact deterministic List/Resolve and Route behavior on unchanged snapshots. Concurrent registration test with race detection verifies at most one winner and no partial updates.\n- Go 1.22 stdlib; two allowed files, go test ./... and go vet ./..., targeted go test -race in strategy. No selection priority change, enabling stale signals, authority, actual Paper/live, trading action or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:28:29.748674+00:00",
       "github_task": true,
-      "claim_id": "claim-0f64199dd1bd",
-      "claimed_at": "2026-12-24T06:46:50.392126+00:00",
+      "claim_id": "claim-62bedb847fa4",
+      "claimed_at": "2026-12-24T09:43:49.417825+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.148",
-      "auto_claim_updated_at": "2026-12-24T06:50:48.460482+00:00",
-      "reported_at": "2026-12-24T06:50:48.413061+00:00",
+      "auto_claim_updated_at": "2026-12-24T09:48:05.813646+00:00",
+      "reported_at": "2026-12-24T09:48:05.768849+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.148.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T900.147",
@@ -81613,11 +81631,11 @@
       "acceptance": "- Input finite nonempty chronological series of length n>=2, explicit integer lag 0<=L<n, bounded n*(L+1) work without overflow. Demean by sample mean; gamma_k=(1/n)*sum_{t=k}^{n-1}(x_t-mean)*(x_{t-k}-mean); long-run variance gamma0+2*sum_{k=1}^L(1-k/(L+1))*gamma_k; report mean, LRV, estimated SE of mean sqrt(LRV/n), n and lag. Guard overflow, reject substantially negative LRV; if clamping floating roundoff, document scale-sensitive tolerance and test it.\n- Preserve chronological order; no automatic lag selection, t-statistic/p-value/CI or guarantee under nonstationarity; flag constant-series zero variance as degenerate.\n- Tests: lag 0 against direct population variance/n for SE, constant series, hand lag-1 vector, positive/negative autocovariance, synthetic deterministic alternating/serially dependent inputs, invalid lag/NaN/work budget, no input mutation. Compare against straightforward reference on small samples.\n- Go 1.22 standard library only; synthetic deterministic fixtures, focused package tests plus KTB go test ./... and go vet ./.... No actual model fitting, evaluation-holdout tuning, strategy/risk/entry thresholds, account data, network, trading or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:35:37.289072+00:00",
       "github_task": true,
-      "claim_id": "claim-7899b2ec2e5b",
-      "claimed_at": "2026-12-24T07:00:12.967734+00:00",
+      "claim_id": "claim-f9f095e618f7",
+      "claimed_at": "2026-12-24T10:07:16.419034+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.153",
-      "auto_claim_updated_at": "2026-12-24T07:08:10.998585+00:00",
-      "reported_at": "2026-12-24T07:08:10.954788+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:10:16.361588+00:00",
+      "reported_at": "2026-12-24T10:10:16.315031+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.153.json",
       "auto_claim_result": 2
     },
@@ -81645,11 +81663,11 @@
       "acceptance": "- Input paired lower/upper bounds and realized values, explicit alpha in (0,1), equal nonempty lengths; all finite, lower<=upper, bounded N and finite intermediate arithmetic. Score per row = U-L + (2/alpha)*(L-y) if y<L, plus (2/alpha)*(y-U) if y>U; mean score, inclusive empirical coverage, average width and count. Reject crossing interval or overflow rather than silently repairing.\n- Test exact hand-calculated covered/missed low/missed high examples and boundaries, zero-width allowed, width/penalty tradeoff, mixed positive/negative values, invalid alpha/NaN/Inf/mismatch/overflow, no mutation. No claim of nominal coverage from an empirical sample or guaranteed coverage under dependence.\n- Lower score is preferred only on identical frozen outcomes/alpha; no tuning on released test data.\n- Go 1.22 standard library only; synthetic deterministic fixtures, focused package tests plus KTB go test ./... and go vet ./.... No actual model fitting, evaluation-holdout tuning, strategy/risk/entry thresholds, account data, network, trading or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:35:45.394729+00:00",
       "github_task": true,
-      "claim_id": "claim-a90b9a3e0160",
-      "claimed_at": "2026-12-24T07:08:57.226420+00:00",
+      "claim_id": "claim-d6fbccb173a0",
+      "claimed_at": "2026-12-24T10:18:51.935507+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.152",
-      "auto_claim_updated_at": "2026-12-24T07:11:50.347529+00:00",
-      "reported_at": "2026-12-24T07:11:50.302552+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:21:23.201984+00:00",
+      "reported_at": "2026-12-24T10:21:23.156145+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.152.json",
       "auto_claim_result": 2
     },
@@ -81709,11 +81727,11 @@
       "acceptance": "- Reject empty, nonfinite or overly large provided samples. Sort defensive copies, traverse combined distinct support points with two pointers, accumulate abs(Fa-Fb)*point gap. Handle ties as one coordinate before integrating the next segment; O((n+m)log(n+m)) sorting and bounded linear scan, guard nonfinite gap/products/sum; no input mutation.\n- Return distance in the same units as observations plus both sample sizes. No fixed universal alarm threshold or inference; same empirical distribution yields 0, singleton distance equals absolute difference, translation and scaling invariance/equivariance as appropriate.\n- Tests: unequal lengths, identical empirical distributions with repetitions, repeated ties, shifted/disjoint supports, simple hand-integrated CDF, symmetry, negative values, extreme finite overflow and invalid samples. Reproducible synthetic benchmark 1k and 10k samples.\n- Go 1.22 standard library only; synthetic deterministic fixtures, focused package tests plus KTB go test ./... and go vet ./.... No actual model fitting, evaluation-holdout tuning, strategy/risk/entry thresholds, account data, network, trading or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:36:02.501973+00:00",
       "github_task": true,
-      "claim_id": "claim-e6c18bd559fd",
-      "claimed_at": "2026-12-24T07:38:32.460430+00:00",
+      "claim_id": "claim-d4d7b320e7f6",
+      "claimed_at": "2026-12-24T10:37:24.193402+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.150",
-      "auto_claim_updated_at": "2026-12-24T07:40:48.723108+00:00",
-      "reported_at": "2026-12-24T07:40:48.678181+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:40:33.486492+00:00",
+      "reported_at": "2026-12-24T10:40:33.441774+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.150.json",
       "auto_claim_result": 2
     },
@@ -81724,7 +81742,7 @@
       "title": "Horizontal research H4: Jensen-Shannon categorical state drift",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/historical/research_js_divergence.go",
         "platform/core/historical/research_js_divergence_test.go"
@@ -81741,13 +81759,13 @@
       "acceptance": "- Accept equal-length nonempty state-count arrays with explicit nonzero totals; reject negative counts, length mismatch, integer total overflow and oversized vocabulary. Normalize each separately; midpoint m=(p+q)/2; report JSD=(KL(p||m)+KL(q||m))/2 in base-2 bits, define zero terms as 0 without arbitrary smoothing, bounds [0,1] within documented numerical tolerance.\n- Return sample denominators and explicit units; identical distributions even with different sample sizes yield 0, disjoint mass yields 1, symmetry and permutation invariance within floating tolerance. Zero-total is undefined/error, never silently 0.\n- Tests: identical, disjoint, partial overlap hand calculation, one cell, zero counts, asymmetric totals, permutation, overflow/invalid and input nonmutation. Diagnostic only; no significance inference or automatic drift threshold.\n- Go 1.22 standard library only; synthetic deterministic fixtures, focused package tests plus KTB go test ./... and go vet ./.... No actual model fitting, evaluation-holdout tuning, strategy/risk/entry thresholds, account data, network, trading or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:36:11.125186+00:00",
       "github_task": true,
-      "claim_id": "claim-948d9bc6df66",
-      "claimed_at": "2026-12-24T07:24:46.329363+00:00",
+      "claim_id": "claim-1fc25d6ddc43",
+      "claimed_at": "2026-12-24T10:26:34.417715+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t900.149",
-      "auto_claim_updated_at": "2026-12-24T07:28:22.608769+00:00",
-      "reported_at": "2026-12-24T07:28:22.562130+00:00",
+      "auto_claim_updated_at": "2026-12-24T10:30:50.735278+00:00",
+      "reported_at": "2026-12-24T10:30:50.689180+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.149.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T900.159",
@@ -81756,7 +81774,7 @@
       "title": "Deep detail D16: bound scratch allocation of KTB cache hash verification",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/ktb/cache.go",
         "platform/core/ktb/cache_test.go"
@@ -81772,7 +81790,14 @@
       "blocked_reason": null,
       "acceptance": "- Baseline then candidate using synthetic cache files created inside t.TempDir/b.TempDir at 4KiB, 1MiB, 16MiB; identical bytes/settings, report ns/op, B/op, allocs/op. Guarantee file close on all paths; no production datasets, no double-open or second source read.\n- Compute SHA-256 over the same complete raw bytes (including whitespace/non-UTF8), compare exactly the existing lowercase hex digest string (do not normalize uppercase/invalid expected hash). Return mismatched hash false without inventing error; preserve OS error class (errors.Is/PathError) for missing/unreadable files and reject any I/O error; never pass a partial read. No data decoding or metadata-only check substituted.\n- Tests for empty file, exact hash, mismatched/uppercase/invalid expected string, altered bytes, missing path, binary content, and large deterministic synthetic fixture. Avoid network, secrets, external paths; preserve legacy path behavior only inside synthetic fixtures, do not add traversal tests against real filesystem.\n- Adopt if measurable B/op reduction on large file with no material time regression or integrity regression; otherwise preserve original. Go 1.22 stdlib, KTB go test ./... + go vet ./.... Two allowed files; no real cache edits, strategy, risk, live or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:44:01.965913+00:00",
-      "github_task": true
+      "github_task": true,
+      "claim_id": "claim-ed27a6b5f80b",
+      "claimed_at": "2026-12-24T10:31:07.470737+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t900.159",
+      "auto_claim_updated_at": "2026-12-24T10:31:32.425902+00:00",
+      "reported_at": "2026-12-24T10:31:32.367638+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.159.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T900.158",
@@ -81781,7 +81806,7 @@
       "title": "Deep detail D15: index PAPER decision ledger idempotency keys",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "reported",
       "allowed_files": [
         "platform/core/paper/decision.go",
         "platform/core/paper/decision_test.go"
@@ -81797,7 +81822,14 @@
       "blocked_reason": null,
       "acceptance": "- Baseline then candidate at 100/1k/10k deterministic decisions, mostly unique and duplicate-heavy, plus same-symbol/multiple-symbol small guard. Report ns/op, B/op, allocs/op with identical Go 1.22 fixtures/settings; account for extra index memory.\n- Exact existing key semantics: same instrument/timestamp is ignored even if type/info differs, same timestamp different instrument allowed, empty instrument/zero timestamp behavior unchanged. Preserve first-entry order, nil-vs-empty output where supported, Entries defensive copy, constructor and zero-value ledger supported behavior. All index writes and entries append inside same mutex; no new concurrent contract or copying a used mutex.\n- Original-reference tests for duplicate and conflicting payload, unusual delimiter-containing symbols, interleaving multiple symbols and timestamps, zero-value, large random sequence, entries mutation isolation, concurrent Append/Entries with go test -race. Do not touch ProcessClose or direction semantics.\n- Keep index only if measured improvement without material small/duplicate latency regression; otherwise original and negative benchmark. Go stdlib, KTB go test ./... and go vet ./.... Two allowed files; synthetic only; no actual PAPER service/order, strategy/risk/live or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:44:11.099175+00:00",
-      "github_task": true
+      "github_task": true,
+      "claim_id": "claim-1678006fdcb6",
+      "claimed_at": "2026-12-24T10:13:52.472171+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t900.158",
+      "auto_claim_updated_at": "2026-12-24T10:18:51.254216+00:00",
+      "reported_at": "2026-12-24T10:18:51.208399+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.158.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T900.161",
@@ -81806,7 +81838,7 @@
       "title": "Deep detail D18: index immutable per-version strategy evidence run identities",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "running",
       "allowed_files": [
         "platform/core/strategy/evidence.go",
         "platform/core/strategy/evidence_test.go"
@@ -81822,7 +81854,11 @@
       "blocked_reason": null,
       "acceptance": "- Baseline then candidate for 100/1k/10k records on one version and spread across many versions, include duplicate workload and small guard; report ns/op, B/op, allocs/op under identical deterministic inputs, Go version/settings. Document index memory cost.\n- Preserve exact validation order/text: whitespace-only RunID/ArtifactPath rejection, existing kind/hash checks, strategy ID+version lookup, duplicate same (Kind, raw RunID) within one version; same RunID different Kind or version is allowed. No normalization beyond existing behavior. Preserve immutable records, insertion order, Get copy, Register/Promote/retired/owner rules and lock discipline. Constructor and currently supported zero-value behavior unchanged; no copy of used mutex.\n- Tests against reference linear scan covering valid/invalid hashes, duplicate across/different versions/kinds, delimiter-containing and whitespace RunIDs, unregistered version, large seeded fixture, error nonmutation, Get mutation isolation and concurrent reads/writes/race tests. Existing promotion behavior tests remain unchanged; do not add approval paths or weaken evidence gates.\n- Only adopt measurable large append gain without material small-case or concurrency regression; else keep original. Go 1.22 stdlib; KTB go test ./... + go vet ./.... Only two allowed files, no live or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:45:48.646713+00:00",
-      "github_task": true
+      "github_task": true,
+      "claim_id": "claim-87499b3cd7ee",
+      "claimed_at": "2026-12-24T11:11:11.961615+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t900.161",
+      "auto_claim_updated_at": "2026-12-24T11:11:12.009385+00:00"
     },
     {
       "id": "T900.160",
@@ -81831,7 +81867,7 @@
       "title": "Deep detail D17: stream path-set hash serialization for KIL tree drift",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/ktb/kil_tree_drift.go",
         "platform/core/ktb/kil_tree_drift_test.go"
@@ -81847,7 +81883,14 @@
       "blocked_reason": null,
       "acceptance": "- Baseline then candidate hashing fixed 100/1k/10k-path records, short/long path strings, report ns/op, B/op, allocs/op with same deterministic Go 1.22 settings. Include small-record guard and keep existing NewTreeRecord preprocessing outside hash-only benchmark.\n- Preserve byte-for-byte SHA-256 including current order of exported Paths, NUL separators between entries only, empty/nil paths, duplicates and manually constructed unsorted Paths, arbitrary characters including embedded NUL (legacy ambiguity documented but is separate protocol issue; do not change digest or input policy). Same lowercase hex output and no mutation; leave NewTreeRecord/Diff logic untouched.\n- Test-only original buffer reference and golden cases for empty, singleton, long, Unicode, delimiter, duplicate, sorted/unsorted and seeded random paths; compare exact results. No shared buffer or new persistent cache that goes stale after exported Paths mutation.\n- Accept only measurable memory benefit with no material latency regression/semantic change; else retain original and document negative result. Go stdlib, go test ./... + go vet ./.... Two files only; no actual worktree scanning, KTB acceptance claims, strategy/risk/live or deployment. GitHub issue sourced task; KTB required; no live.",
       "created_at": "2026-12-24T06:45:56.405539+00:00",
-      "github_task": true
+      "github_task": true,
+      "claim_id": "claim-2dd7d3eb1ed3",
+      "claimed_at": "2026-12-24T10:44:43.469229+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t900.160",
+      "auto_claim_updated_at": "2026-12-24T10:52:48.171737+00:00",
+      "reported_at": "2026-12-24T10:52:48.127364+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.160.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T900.171",
@@ -83106,7 +83149,7 @@
       "title": "牛市挑战：因果 regime 定义与冻结日历",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/regime_322_contract.go",
         "platform/core/strategy/regime_322_contract_test.go"
@@ -83119,7 +83162,14 @@
       "source_doc": "docs/T322_BULL_TREND_CHALLENGER.md",
       "design": "docs/T322_BULL_TREND_CHALLENGER.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Bull322Regime. Synthetic bars/clock: causal regime labels, frozen thresholds, warmup, no future bars, timestamp cutoff, split calendar. Reject look-ahead labels, post-hoc threshold changes, missing bars treated as trend and cross-symbol mixed regimes. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Bull322Regime. Synthetic bars/clock: causal regime labels, frozen thresholds, warmup, no future bars, timestamp cutoff, split calendar. Reject look-ahead labels, post-hoc threshold changes, missing bars treated as trend and cross-symbol mixed regimes. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy.",
+      "claim_id": "claim-13cda2e0d027",
+      "claimed_at": "2026-12-24T09:20:12.468227+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t322.1",
+      "auto_claim_updated_at": "2026-12-24T09:25:01.397789+00:00",
+      "reported_at": "2026-12-24T09:25:01.352328+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T322.1.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T322.2",
@@ -83130,7 +83180,7 @@
       "dependencies": [
         "T322.1"
       ],
-      "status": "backlog",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/regime_322_batch.go",
         "platform/core/strategy/regime_322_batch_test.go"
@@ -83143,7 +83193,14 @@
       "source_doc": "docs/T322_BULL_TREND_CHALLENGER.md",
       "design": "docs/T322_BULL_TREND_CHALLENGER.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Bull322Batch. Fake candidates: trend, breakout, momentum, second-wave family; source_kind manual/ai_generated; dedupe and original/evolution. Reject look-ahead parameter, rename-only duplicate, baseline relabeled as live and candidate without hypothesis. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Bull322Batch. Fake candidates: trend, breakout, momentum, second-wave family; source_kind manual/ai_generated; dedupe and original/evolution. Reject look-ahead parameter, rename-only duplicate, baseline relabeled as live and candidate without hypothesis. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy.",
+      "claim_id": "claim-3ec80b1e66dd",
+      "claimed_at": "2026-12-24T09:39:44.471939+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t322.2",
+      "auto_claim_updated_at": "2026-12-24T09:43:04.144837+00:00",
+      "reported_at": "2026-12-24T09:43:04.099243+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T322.2.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T322.3",
@@ -83155,7 +83212,7 @@
         "T322.1",
         "T322.2"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/regime_322_khs.go",
         "platform/core/strategy/regime_322_khs_test.go"
@@ -83168,7 +83225,14 @@
       "source_doc": "docs/T322_BULL_TREND_CHALLENGER.md",
       "design": "docs/T322_BULL_TREND_CHALLENGER.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Bull322KHS. Fake KHS manifests: BTC/ETH 1h/4h/1d, bull/chop/transition, costs, OOS split, missing bars. Reject future bars, gross-only return, single-regime cherry-pick and insufficient sample claim. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Bull322KHS. Fake KHS manifests: BTC/ETH 1h/4h/1d, bull/chop/transition, costs, OOS split, missing bars. Reject future bars, gross-only return, single-regime cherry-pick and insufficient sample claim. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy.",
+      "claim_id": "claim-43cf059cf630",
+      "claimed_at": "2026-12-24T09:57:43.459625+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t322.3",
+      "auto_claim_updated_at": "2026-12-24T09:58:32.137575+00:00",
+      "reported_at": "2026-12-24T09:58:32.092581+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T322.3.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T322.4",
