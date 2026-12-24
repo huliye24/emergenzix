@@ -31,6 +31,7 @@
 ## KSL / KRA naming and the T93-T97 chain
 
 - [KSL_NAMING.md](KSL_NAMING.md)
+- [GITHUB_ISSUE_GPT_OSS.md](GITHUB_ISSUE_GPT_OSS.md) — GitHub issue to GPT-OSS task pipeline
 - [AUTO_REPAIR_LOOP.md](AUTO_REPAIR_LOOP.md) — bounded GPT-OSS needs_fix auto-repair loop
 - [T316_AUTONOMOUS_OPERATIONS.md](T316_AUTONOMOUS_OPERATIONS.md) — automation roadmap (review, merge, self-heal, timers, owner inbox, concurrency, report)
 - [T317_S3_DATA_ARCHIVE.md](T317_S3_DATA_ARCHIVE.md) — two-target S3 data archive plan and task batch
