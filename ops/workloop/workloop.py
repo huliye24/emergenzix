@@ -476,7 +476,7 @@ def main() -> int:
                  "-c", f'mcp_servers.emx_filesystem.url="http://127.0.0.1:{mcp_port}/mcp"',
                  "-c", 'developer_instructions="Use MCP filesystem tools for all file reads and writes. apply_patch is disabled and unsupported; every file write must use mcp__emx_filesystem__write_file. No-diff runs fail. The MCP root is the assigned worktree. Never access live keys, live services, or sibling worktrees."',
                  codex_prompt],
-                worktree, builder_env, 480, clean_env=True,
+                worktree, builder_env, 1200 if os.environ.get("KSL_DISPATCH_SLOT") else 480, clean_env=True,
             )
         finally:
             stop_mcp_server(mcp_proc, mcp_handle)
@@ -497,6 +497,8 @@ def main() -> int:
                 "--command", "cd platform/core && go test -count=1 ./...",
                 "--command", "cd platform/core && go vet ./...",
             ]
+            if os.environ.get("KSL_DISPATCH_SLOT"):
+                ktb_cmd = ["/usr/bin/flock", "-w", "600", str(WORK / "ktb-duty.lock"), *ktb_cmd]
             rc, o = run_cmd(ktb_cmd, worktree, None, 1200)
             tests += f"\n$ KTB {task_id}\nexit={rc}\n{o}"
             try:

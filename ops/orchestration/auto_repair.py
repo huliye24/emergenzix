@@ -5,7 +5,7 @@ Safety contract:
 - only needs_fix + go_runtime micro tasks whose dependencies are satisfied
 - no live/owner/acceptance-frozen tasks
 - separate repair budget (default 2), persisted under emx-work/repairs/
-- one repair at a time through the same ktb-duty lock as normal claims
+- legacy CLI owns ktb-duty, dispatch slots serialize only reservations and KTB
 - KTB verification stays inside workloop --ktb-tests
 - never marks done, never merges, never promotes live
 """
@@ -210,12 +210,28 @@ def main() -> int:
                 ac.eligible(t,by_id,programs) and director.permitted(t,view) for t in by_id.values()):
             print(json.dumps({"state":"standby","reason":"reserved existing card slot"}),flush=True)
             return 0
+    reservation = reserve_repair(task, state, max_repairs)
+    if not reservation:
+        return 0
+    claim, worktree, task_file, triage, attempt = reservation
+    report = ac.run_one(task, claim, worktree, task_file, args.timeout)
+    return finish_repair(task, triage, attempt, report, max_repairs)
+
+
+def reserve_repair(task, state, max_repairs):
+    """Caller serializes selection and reservation, including the budget debit."""
+    if not 1 <= max_repairs <= MAX_REPAIRS:
+        raise ValueError("repair budget")
+    used = state.get("tasks", {}).get(task["id"], {}).get("attempts", 0)
+    if type(used) is not int or not 0 <= used < max_repairs:
+        return None
+    triage = classify(task["id"])
     guidance=""
     prior=ac.REPORTS/(task['id']+".json")
     report=director.read(prior)
     matches=(re.fullmatch(r"claim-[0-9a-f]{12}",task.get("claim_id") or "") and
              report.get("claim",{}).get("claim_id")==task.get("claim_id"))
-    if task.get("github_task") and not matches:return 0
+    if task.get("github_task") and not matches:return None
     fields,lines=evidence(WORK,task,report,local_diagnostics=True) if matches else ({},[])
     if fields and matches:
         cause=fields.get("failure_detail_code","unverified")
@@ -231,7 +247,7 @@ def main() -> int:
     ok, claim, worktree, task_file = ac.claim_task(task)
     if not ok:
         print(json.dumps({"at": now(), "state": "claim_race", "task": task["id"]}, ensure_ascii=False), flush=True)
-        return 1
+        return None
     if guidance:
         with task_file.open('a') as handle:handle.write(guidance)
     state['repair_streak']=int(state.get('repair_streak',0))+1
@@ -246,7 +262,15 @@ def main() -> int:
                       "attempt": rec["attempts"], "max_repairs": max_repairs,
                       "triage": triage, "worktree": str(worktree)}, ensure_ascii=False), flush=True)
 
-    report = ac.run_one(task, claim, worktree, task_file, args.timeout)
+    return claim, worktree, task_file, triage, rec["attempts"]
+
+
+def finish_repair(task, triage, attempt, report, max_repairs):
+    """Reload under dispatch lock to avoid clobbering another slot's debit."""
+    state = load_state()
+    rec = state["tasks"][task["id"]]
+    if rec["attempts"] != attempt or report["task_id"] != task["id"]:
+        raise RuntimeError("stale repair attempt")
     rec["last_finished_at"] = now()
     rec["last_accepted"] = bool(report.get("accepted"))
     rec["last_report"] = str(REPORTS / f"{task['id']}.json")

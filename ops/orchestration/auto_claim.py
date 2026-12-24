@@ -97,7 +97,17 @@ def _stale_claim(task: dict, claim_path: Path) -> bool:
 def claim_task(task: dict) -> tuple[bool, dict, Path, Path]:
     with (WORK/"claim-selection.lock").open("a") as guard:
         fcntl.flock(guard,fcntl.LOCK_EX)
-        current=next((t for t in load_board()["tasks"] if t["id"]==task["id"]),None)
+        rows = load_board()["tasks"]
+        current = next((t for t in rows if t["id"] == task["id"]), None)
+        if current and os.environ.get("KSL_DISPATCH_SLOT"):
+            import fnmatch
+            active = [t for t in rows if t["status"] == "running"]
+            if any(fnmatch.fnmatchcase(p, q) for t in active for q in t.get("allowed_files", [])
+                   for p in current["allowed_files"]):
+                return False, {}, Path(), Path()
+            if any(current.get(k) for k in ("v1_hold", "live_dispatch", "auto_merge",
+                                            "owner_one_time", "owner_retry_authorizations")):
+                return False, {}, Path(), Path()
         if not current or current.get("status") not in ("backlog","ready","needs_fix") or any(current.get(k)!=task.get(k) for k in ("claim_id","status","allowed_files","dependencies","blocked_reason")):
             return False,{},Path(),Path()
         return _reserve(current)
