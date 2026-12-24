@@ -74,3 +74,8 @@ emx-github-issue-sync.timer   (poll every 60s)
 A10 KSL `main` was pushed to `agent/ksl-20261224` because GitHub `main` had
 diverged; the poller executes tasks from the A10 board checkout, not from
 GitHub `main`.
+
+## Handoff
+
+Current operator handoff and exact issue rules: [AGENT_WORKFORCE_HANDOFF.md](AGENT_WORKFORCE_HANDOFF.md).
+The current pipeline is single-A10; P1 distributed worker/lease is not implemented yet.
