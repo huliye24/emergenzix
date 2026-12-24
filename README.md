@@ -241,6 +241,15 @@ The backtest runs **without network access, exchange credentials, API ports or l
 
 The current GitHub Issue -> GPT-OSS task path and the P1 orchestration migration are documented in [Agent workforce handoff](docs/AGENT_WORKFORCE_HANDOFF.md). Write task Issues with the [GPT-OSS task template](.github/ISSUE_TEMPLATE/gpt-oss-task.md): required sections are `Objective`, `Acceptance`, and `Allowed files`; only `platform/core/` files are accepted. The current single-A10 path uses `gpt-oss` / `[GPT-OSS]`, not `agent:ready`; P1's distributed worker/lease system is not implemented yet. No live key, account credential, or order instruction may be put in an Issue. The runtime also publishes a public-safe daily `[DATA-FEEDBACK]` Issue for GPT planning; see [Data feedback loop](docs/DATA_FEEDBACK_LOOP.md).
 
+## The Garden Principle / 无用之用
+
+Function is the floor; beauty is the reason to stay. Once the trading, risk and
+evidence foundations are safe, we deliberately keep room for the non-utilitarian:
+clear writing, diagrams, typography, naming, quiet interfaces, exploratory
+branches and preserved failures. The farm feeds the house; the garden gives the
+house a reason to exist. Beauty must be honest — it never hides a failure, an
+unknown or a risk. See [The Garden Principle](docs/GARDEN_PRINCIPLE.md).
+
 ## Safety boundaries
 
 - The API only provides **PAPER** execution; the CCXT integration is read-only public market data, with no exchange order adapter or LIVE order endpoint.
