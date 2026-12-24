@@ -97,9 +97,23 @@ def _request(method: str, path: str, body: dict | None = None, expect=(200, 201,
 
 def load_state() -> dict:
     try:
-        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    except Exception:
+        with STATE_FILE.open("r", encoding="utf8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
         return {"schema_version": "emx.github-issues.v1", "issues": {}}
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("invalid issue state") from exc
+    if not isinstance(data, dict):
+        raise RuntimeError("invalid issue state")
+    if data.get("schema_version") != "emx.github-issues.v1":
+        raise RuntimeError("invalid issue state")
+    issues = data.get("issues")
+    if not isinstance(issues, dict):
+        raise RuntimeError("invalid issue state")
+    for v in issues.values():
+        if not isinstance(v, dict):
+            raise RuntimeError("invalid issue state")
+    return data
 
 
 def save_state(state: dict) -> None:
@@ -429,15 +443,18 @@ def public_receipt(issue: dict, task: dict) -> dict:
     return out
 
 
-def receipt_comment_exists(number: int, marker: str) -> bool:
+def receipt_comment_exists(number: int, expected_body: str) -> bool:
     # If state was lost after publishing, reconcile against the actual issue.
     # Never guess on API errors or a pagination limit.
     for page in range(1, 101):
         _, comments = api("GET", f"/repos/{REPO}/issues/{number}/comments?per_page=100&page={page}")
         if not isinstance(comments, list):
             raise RuntimeError("could not reconcile receipt comments")
-        if any(isinstance(c, dict) and isinstance(c.get("body"), str)
-               and marker in c["body"] for c in comments):
+        if any(isinstance(c, dict)
+                and c.get("body") == expected_body
+                and isinstance(c.get("user"), dict)
+                and c["user"].get("login") == REPO.split("/")[0]
+                for c in comments):
             return True
         if len(comments) < 100:
             return False
@@ -455,12 +472,12 @@ def sync_public_receipt(issue: dict, task: dict, rec: dict) -> None:
         rec["last_receipt_digest"]=digest
         rec.pop("cutover_claim",None)
         return
-    if not receipt_comment_exists(int(issue["number"]), marker):
-        body = ("GPT-OSS structured status receipt (not independent acceptance).\n\n"
-                + "```json\n" + json.dumps(receipt, indent=2, sort_keys=True, ensure_ascii=True)
-                + "\n```\n\n"
-                + "Wrapper exit is not a KTB test result; UNKNOWN is not a pass. "
-                  "No merge, close, or live authority.\n" + marker)
+    body = ("GPT-OSS structured status receipt (not independent acceptance).\n\n"
+            + "```json\n" + json.dumps(receipt, indent=2, sort_keys=True, ensure_ascii=True)
+            + "\n```\n\n"
+            + "Wrapper exit is not a KTB test result; UNKNOWN is not a pass. "
+              "No merge, close, or live authority.\n" + marker)
+    if not receipt_comment_exists(int(issue["number"]), body):
         comment(issue, body)
     director.note_return(WORK,receipt,digest,task)
     rec["last_receipt_digest"] = digest

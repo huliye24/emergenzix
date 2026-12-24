@@ -42,7 +42,7 @@ class PublicReceiptTest(unittest.TestCase):
         # Any unexpected GitHub write or credential lookup fails the test.
         def mock_api(method, path, body=None, expect=(200, 201, 204)):
             if method == "GET" and "/comments?" in path:
-                return 200, [{"body": c} for c in self.comments]
+                return 200, [{"body": c, "user": {"login": sync.REPO.split("/")[0]}} for c in self.comments]
             if method == "POST" and path.endswith("/comments"):
                 self.comments.append(body["body"])
                 return 201, {"id": len(self.comments)}
@@ -61,6 +61,70 @@ class PublicReceiptTest(unittest.TestCase):
 
     def publish(self, state):
         return sync.sync(self.issue, {"tasks": [self.task]}, state, False)
+
+    def test_load_state_missing(self):
+        with patch.object(sync, 'STATE_FILE', self.work / 'state.json'):
+            state = sync.load_state()
+            self.assertEqual(state, {"schema_version": "emx.github-issues.v1", "issues": {}})
+
+    def test_load_state_valid(self):
+        valid = {"schema_version": "emx.github-issues.v1", "issues": {"1": {"id": 1}}}
+        with patch.object(sync, 'STATE_FILE', self.work / 'state.json'):
+            sync.STATE_FILE.write_text(json.dumps(valid), encoding='utf8')
+            state = sync.load_state()
+            self.assertEqual(state, valid)
+
+    def test_load_state_invalid_json(self):
+        with patch.object(sync, 'STATE_FILE', self.work / 'state.json'):
+            sync.STATE_FILE.write_text("{invalid", encoding='utf8')
+            with self.assertRaises(RuntimeError):
+                sync.load_state()
+
+    def test_load_state_invalid_schema(self):
+        bad = {"schema_version": "wrong", "issues": {}}
+        with patch.object(sync, 'STATE_FILE', self.work / 'state.json'):
+            sync.STATE_FILE.write_text(json.dumps(bad), encoding='utf8')
+            with self.assertRaises(RuntimeError):
+                sync.load_state()
+
+    def test_load_state_invalid_issues(self):
+        bad = {"schema_version": "emx.github-issues.v1", "issues": [1,2]}
+        with patch.object(sync, 'STATE_FILE', self.work / 'state.json'):
+            sync.STATE_FILE.write_text(json.dumps(bad), encoding='utf8')
+            with self.assertRaises(RuntimeError):
+                sync.load_state()
+
+    def test_receipt_comment_exists_impostor(self):
+        comments = [{"body": "full body", "user": {"login": "other"}}]
+        with patch.object(sync, 'api', return_value=(200, comments)):
+            self.assertFalse(sync.receipt_comment_exists(113, "full body"))
+
+    def test_receipt_comment_exists_partial_body(self):
+        comments = [{"body": "partial", "user": {"login": sync.REPO.split("/")[0]}}]
+        with patch.object(sync, 'api', return_value=(200, comments)):
+            self.assertFalse(sync.receipt_comment_exists(113, "full body"))
+
+    def test_receipt_comment_exists_real(self):
+        comments = [{"body": "full body", "user": {"login": sync.REPO.split("/")[0]}}]
+        with patch.object(sync, 'api', return_value=(200, comments)):
+            self.assertTrue(sync.receipt_comment_exists(113, "full body"))
+
+    def test_load_state_raises_runtime_error(self):
+        with patch.object(sync, 'STATE_FILE', self.work/'state.json'):
+            for value in ([], {"schema_version":"emx.github-issues.v1","issues":{"2":[]}}):
+                sync.STATE_FILE.write_text(json.dumps(value))
+                with self.assertRaises(RuntimeError):
+                    sync.load_state()
+
+    def test_receipt_comment_exists(self):
+        owner = sync.REPO.split("/")[0]
+        comments = [{'id': 1, 'body': 'prefix full body', 'user': {'login': owner}}]
+        comments.append({"body": "full body", "user": None})
+        comments.extend([{"body": "full body", "user": {"login": "another"}}] * 98)
+        for secondpage, expected in (([], False), ([{"body": "full body", "user": {"login": owner}}], True)):
+            with patch.object(sync, "api", side_effect=[(200, comments), (200, secondpage)]) as api:
+                self.assertEqual(sync.receipt_comment_exists(113, "full body"), expected)
+                self.assertEqual(api.call_count, 2)
 
     def prepare_repair(self, attempt=1):
         self.put("reports/repair/T900.113.json", {
