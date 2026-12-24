@@ -40,6 +40,7 @@
 - [T320_CRYPTO_ALPHA_PILOT.md](T320_CRYPTO_ALPHA_PILOT.md) — first reproducible crypto alpha pilot (paper methods -> KRA/Paper)
 - [T321_STRATEGY_LIBRARY.md](T321_STRATEGY_LIBRARY.md) — strategy library 37, 2 active slots, weekly batch
 - [T322_BULL_TREND_CHALLENGER.md](T322_BULL_TREND_CHALLENGER.md) — bull/trend regime challenger batch
+- [T323_CONSENSUS_REFLEXIVITY.md](T323_CONSENSUS_REFLEXIVITY.md) — BTC long / ETH short consensus-divergence-reflexivity research
 - [KRA_SOURCE_UNIFICATION.md](KRA_SOURCE_UNIFICATION.md) — manual + AI-generated KRA source unification (existing cards)
 - [KRA_EXISTING_LIBRARY.md](KRA_EXISTING_LIBRARY.md) — existing theories and strategies catalog for KRA — manual + AI-generated KRA source unification (existing cards)
 - [KHS_DEPLOYMENT.md](KHS_DEPLOYMENT.md) — KHS historical simulator node deployment status
