@@ -1,6 +1,7 @@
 package strategy
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -113,5 +114,40 @@ func TestKSLEvidenceHashUnsupportedValue(t *testing.T) {
 func TestKSLEvidenceHashNilInput(t *testing.T) {
 	if _, err := KSLEvidenceHash(nil); err == nil {
 		t.Fatalf("expected error for nil input")
+	}
+}
+
+// New tests for invalid identity and hash
+func TestKSLEvidenceHashInvalidIDEmpty(t *testing.T) {
+	evidence := map[string]interface{}{
+		"id":      "",
+		"version": 1,
+		"hash":    nightHash,
+	}
+	if _, err := KSLEvidenceHash(evidence); err == nil {
+		t.Fatalf("expected error for empty id")
+	}
+}
+
+func TestKSLEvidenceHashInvalidIDWhitespace(t *testing.T) {
+	evidence := map[string]interface{}{
+		"id":      "   ",
+		"version": 1,
+		"hash":    nightHash,
+	}
+	if _, err := KSLEvidenceHash(evidence); err == nil {
+		t.Fatalf("expected error for whitespace-only id")
+	}
+}
+
+func TestKSLEvidenceHashInvalidHashNonHex(t *testing.T) {
+	nonHex := strings.Repeat("g", 64)
+	evidence := map[string]interface{}{
+		"id":      "state64",
+		"version": 1,
+		"hash":    nonHex,
+	}
+	if _, err := KSLEvidenceHash(evidence); err == nil {
+		t.Fatalf("expected error for non-hex hash")
 	}
 }

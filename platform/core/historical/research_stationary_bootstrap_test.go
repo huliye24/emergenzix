@@ -98,3 +98,35 @@ func TestStationaryBootstrapInvalidInputs(t *testing.T) {
 		})
 	}
 }
+
+func TestStationaryBootstrapCancellation(t *testing.T) {
+	xs := []float64{math.MaxFloat64, -math.MaxFloat64, 1e-20}
+	perms := [][]float64{
+		{xs[0], xs[1], xs[2]},
+		{xs[0], xs[2], xs[1]},
+		{xs[2], xs[0], xs[1]},
+	}
+	for _, perm := range perms {
+		report, err := StationaryBootstrapPairedMean(perm, 42, 3, 64)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		expected := float64(1e-20) / 3
+		if report.SampleMean != expected {
+			t.Fatalf("expected SampleMean %v, got %v", expected, report.SampleMean)
+		}
+		found := false
+		for _, m := range report.ReplicateMeans {
+			if math.IsNaN(m) || math.IsInf(m, 0) {
+				t.Fatalf("non-finite replicate: %v", m)
+			}
+			if m == expected {
+				found = true
+
+			}
+		}
+		if !found {
+			t.Fatalf("no replicate mean equals expected %v", expected)
+		}
+	}
+}

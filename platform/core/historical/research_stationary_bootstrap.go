@@ -3,6 +3,7 @@ package historical
 import (
 	"errors"
 	"math"
+	"math/big"
 	"math/rand"
 	"sort"
 )
@@ -51,49 +52,36 @@ func StationaryBootstrapPairedMean(differences []float64, seed int64, meanBlockL
 	if replicates <= 0 || replicates > maxReplicates || n > maxWork/replicates {
 		return result, errors.New("replicate work budget exceeded or invalid")
 	}
-	scale := 0.0
+	// 2200 bits cover the full binary64 exponent span plus the carry
+	// from at most 100000 terms. Sum before dividing to preserve residuals.
+	const sumPrecision = 2200
+	sum := new(big.Float).SetPrec(sumPrecision)
+	term := new(big.Float).SetPrec(sumPrecision)
+	divisor := new(big.Float).SetPrec(sumPrecision)
+	quot := new(big.Float).SetPrec(sumPrecision)
+	divisor.SetInt64(int64(n))
+	mean := func() float64 {
+		v, _ := quot.Quo(sum, divisor).Float64()
+		return v
+	}
 	for _, x := range differences {
 		if math.IsNaN(x) || math.IsInf(x, 0) {
 			return result, errors.New("non-finite difference")
 		}
-		if a := math.Abs(x); a > scale {
-			scale = a
-		}
+		sum.Add(sum, term.SetFloat64(x))
 	}
-	// Scale first to bound the summation even for very large finite inputs.
-	// Compensated sum keeps a deterministic summation order. The true mean
-	// lies inside [-scale,scale]; clamp only a rounding excursion in the
-	// normalized mean to avoid overflowing near MaxFloat64.
-	mean := func(sum float64) float64 {
-		return math.Max(-1, math.Min(1, sum/float64(n))) * scale
-	}
-	scaled := func(x float64) float64 {
-		if scale == 0 {
-			return 0
-		}
-		return x / scale
-	}
-	add := func(sum, correction, x float64) (float64, float64) {
-		y := x - correction
-		next := sum + y
-		return next, (next - sum) - y
-	}
-	sum, correction := 0.0, 0.0
-	for _, x := range differences {
-		sum, correction = add(sum, correction, scaled(x))
-	}
-	result.SampleMean = mean(sum)
+	result.SampleMean = mean()
 	r := rand.New(rand.NewSource(seed))
 	p := 1 / meanBlockLength
 	result.ReplicateMeans = make([]float64, replicates)
 	for k := range result.ReplicateMeans {
 		idx := r.Intn(n)
-		sum, correction = add(0, 0, scaled(differences[idx]))
+		sum.SetFloat64(differences[idx])
 		for j := 1; j < n; j++ {
 			idx = stationaryBootstrapNext(idx, n, p, r)
-			sum, correction = add(sum, correction, scaled(differences[idx]))
+			sum.Add(sum, term.SetFloat64(differences[idx]))
 		}
-		result.ReplicateMeans[k] = mean(sum)
+		result.ReplicateMeans[k] = mean()
 	}
 	sorted := append([]float64(nil), result.ReplicateMeans...)
 	sort.Float64s(sorted)

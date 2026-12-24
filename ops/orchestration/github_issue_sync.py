@@ -10,7 +10,11 @@ GITHUB_TOKEN or /home/ubuntu/.config/emx/github.env (mode 600).
 from __future__ import annotations
 
 import argparse
+import research_director as director
+import http.client, time, gzip
+from issue_evidence import evidence
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -59,7 +63,17 @@ def token() -> str | None:
     return None
 
 
-def api(method: str, path: str, body: dict | None = None, expect=(200, 201, 204)):
+def api(method,path,body=None,expect=(200,201,204)):
+    # Retry incomplete reads only. A failed write is reconciled on the next poll.
+    for i in range(3):
+        try:
+            return _request(method,path,body,expect)
+        except (EOFError,gzip.BadGzipFile,http.client.IncompleteRead, TimeoutError, ConnectionError, urllib.error.URLError, json.JSONDecodeError):
+            if method!="GET" or i==2:raise
+            time.sleep(1+i)
+
+
+def _request(method: str, path: str, body: dict | None = None, expect=(200, 201, 204)):
     tok = token()
     if not tok:
         raise RuntimeError("GITHUB_TOKEN missing (env or ~/.config/emx/github.env)")
@@ -68,16 +82,17 @@ def api(method: str, path: str, body: dict | None = None, expect=(200, 201, 204)
         f"{API}{path}", data=data, method=method,
         headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json",
-                 "User-Agent": "emx-gpt-oss-issue-sync/1"})
+                 "Accept-Encoding": "gzip", "User-Agent": "emx-gpt-oss-issue-sync/1"})
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
-            raw = r.read().decode("utf-8")
+            raw = r.read()
+            raw = (gzip.decompress(raw) if r.headers.get("Content-Encoding")=="gzip" else raw).decode("utf-8")
             return r.status, (json.loads(raw) if raw else None)
     except urllib.error.HTTPError as e:
         raw = e.read().decode("utf-8", "replace")
         if e.code in expect:
             return e.code, (json.loads(raw) if raw else None)
-        raise RuntimeError(f"GitHub {method} {path} -> {e.code}: {raw[:500]}") from e
+        raise RuntimeError(f"GitHub {method} {path} -> {e.code}") from e
 
 
 def load_state() -> dict:
@@ -138,7 +153,7 @@ def parse_issue(issue: dict, board: dict) -> tuple[dict | None, str | None]:
         if not line or line.lower() in {"none", "无", "-"}:
             continue
         p = line.split()[0].strip("`,")
-        if not ALLOWED_RE.match(p) or ".." in p or "/live" in p or "secret" in p.lower():
+        if not ALLOWED_RE.fullmatch(p) or ".." in p or "live" in p.lower() or "secret" in p.lower() or not p.endswith(".go"):
             return None, f"invalid allowed file (must be platform/core/...): {p}"
         if p not in allowed:
             allowed.append(p)
@@ -171,11 +186,13 @@ def parse_issue(issue: dict, board: dict) -> tuple[dict | None, str | None]:
     }, None
 
 
+import functools
+@functools.lru_cache(maxsize=32)
 def ensure_label(name: str, color: str, description: str) -> None:
     try:
         api("POST", f"/repos/{REPO}/labels", {"name": name, "color": color, "description": description}, expect=(201, 422))
     except RuntimeError:
-        pass
+        raise
 
 
 def issue_label_names(issue: dict) -> set[str]:
@@ -276,12 +293,187 @@ def create_task(issue: dict, parsed: dict) -> None:
         tmp.replace(BOARD)
 
 
+TERMINAL_RECEIPT_STATUSES = {"reported", "needs_fix", "done", "reviewed", "blocked"}
+CLAIM_ID_RE = re.compile(r"claim-[0-9a-f]{12}\Z")
+TRIAGE_CLASSES = {
+    "timeout": "timeout", "syntax/escape": "compile",
+    "type/name conflict": "compile", "test assertion": "test",
+    "merge/worktree": "environment", "unclassified": "unknown",
+}
+UNKNOWN = "UNKNOWN"
+
+
+def bounded_json(path: Path) -> dict:
+    """Read only a known receipt file, never a path supplied by a worker."""
+    try:
+        # Reject symlinks escaping the operational work directory.
+        if not path.resolve().is_relative_to(WORK.resolve()):
+            return {}
+        with path.open("rb") as f:
+            raw = f.read(256 * 1024 + 1)
+        if len(raw) > 256 * 1024:
+            return {}
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError, RuntimeError):
+        return {}
+
+
+def receipt_time(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        result = datetime.fromisoformat(value)
+        return result if result.tzinfo is not None else None
+    except ValueError:
+        return None
+
+
+def public_receipt(issue: dict, task: dict) -> dict:
+    """Allowlisted status evidence, never an acceptance decision.
+
+    auto_claim's report binds a claim, task and wrapper exit. It does not
+    contain the tested tree or independent KTB command receipts. Keep those
+    fields explicitly UNKNOWN until an authoritative source is available.
+    """
+    tid = f"T900.{int(issue['number'])}"
+    status = task.get("status")
+    claim = task.get("claim_id")
+    safe_claim = claim if isinstance(claim, str) and CLAIM_ID_RE.fullmatch(claim) else UNKNOWN
+    out = {
+        "task_id": tid, "status": status if status in TERMINAL_RECEIPT_STATUSES else UNKNOWN,
+        "claim_attempt_id": safe_claim, "repair_attempt": UNKNOWN,
+        "wrapper_exit_code": UNKNOWN, "failure_class": UNKNOWN,
+        "failure_detail_code": UNKNOWN, "repair_class": UNKNOWN,
+        "tested_commit": UNKNOWN, "tested_tree": UNKNOWN,
+        "changed_files": UNKNOWN, "allowed_files": UNKNOWN,
+        "ktb_go_test_exit": UNKNOWN, "ktb_go_vet_exit": UNKNOWN,
+        "ktb_package_counts": UNKNOWN, "provenance": UNKNOWN,
+    }
+    # Allowed paths were already explicitly published in the issue. Do not
+    # reflect arbitrary board or report data; only exact matching safe paths.
+    section = pick(sections(issue.get("body") or ""), "allowed files", "allowed-files", "允许文件", "允许修改文件")
+    public_paths = []
+    for line in section.splitlines():
+        p = line.strip().lstrip("-*").strip().strip("`").strip()
+        if (ALLOWED_RE.fullmatch(p) and ".." not in p and "/live" not in p
+                and "secret" not in p.lower() and p.endswith(".go")):
+            public_paths.append(p)
+    allowed = task.get("allowed_files")
+    if isinstance(allowed, list) and all(isinstance(x, str) for x in allowed):
+        if public_paths and set(allowed) == set(public_paths):
+            out["allowed_files"] = sorted(set(public_paths))
+    if task.get("id") != tid or safe_claim == UNKNOWN:
+        return out
+
+    report = bounded_json(WORK / "reports" / "auto_claim" / f"{tid}.json")
+    claim_info = report.get("claim")
+    if not isinstance(claim_info, dict):
+        return out
+    claimed = receipt_time(task.get("claimed_at"))
+    started = receipt_time(report.get("started_at"))
+    finished = receipt_time(report.get("finished_at"))
+    reported = receipt_time(task.get("reported_at"))
+    current = receipt_time(now())
+    rc = report.get("returncode")
+    accepted = report.get("accepted")
+    if (report.get("task_id") != tid or claim_info.get("task_id") != tid
+            or claim_info.get("claim_id") != safe_claim
+            or receipt_time(claim_info.get("claimed_at")) != claimed
+            or any(t is None for t in (claimed, started, finished, reported, current))
+            or not (claimed <= started <= finished <= reported <= current)
+            or type(rc) is not int or not 0 <= rc <= 255
+            or type(task.get("auto_claim_result")) is not int
+            or task.get("auto_claim_result") != rc or type(accepted) is not bool
+            or (accepted and rc != 0)
+            or (status == "reported" and not accepted)
+            or (status == "needs_fix" and accepted)):
+        return out
+    out["provenance"] = "matched_auto_claim_wrapper_only"
+    out["wrapper_exit_code"] = rc
+    # Never emit output_tail itself. Match only fixed controller diagnostics.
+    tail = report.get("output_tail")
+    if not accepted:
+        if rc == 124:
+            out["failure_class"] = "timeout"
+            out["failure_detail_code"] = "wrapper_timeout"
+        elif isinstance(tail, str) and "unrecognized arguments: --ktb-tests" in tail:
+            out["failure_class"] = "environment"
+            out["failure_detail_code"] = "workloop_cli_contract"
+        else:
+            out["failure_class"] = "unknown"
+
+    projection,_=evidence(WORK,task,report)
+    if out["allowed_files"]==UNKNOWN:projection.pop("changed_files",None)
+    out.update(projection)
+    repair = bounded_json(WORK / "reports" / "repair" / f"{tid}.json")
+    repair_state = bounded_json(WORK / "repairs" / "state.json").get("tasks")
+    rep = repair_state.get(tid) if isinstance(repair_state, dict) else None
+    if isinstance(rep, dict):
+        rep_start, rep_end, rep_at = (receipt_time(rep.get("last_started_at")),
+                                      receipt_time(rep.get("last_finished_at")),
+                                      receipt_time(repair.get("at")))
+        attempt = repair.get("repair_attempt")
+        # Older repair report has no claim_id. Time-window agreement with the
+        # matching claim plus matching repair state is the only available bind.
+        if (repair.get("task_id") == tid and type(attempt) is int and 1 <= attempt <= 2
+                and type(rep.get("attempts")) is int and attempt == rep.get("attempts")
+                and type(repair.get("accepted")) is bool and repair["accepted"] == accepted
+                and type(rep.get("last_accepted")) is bool and rep["last_accepted"] == accepted
+                and all(t is not None for t in (rep_start, rep_end, rep_at))
+                and claimed <= rep_start <= started <= finished <= rep_end <= rep_at <= current):
+            out["repair_attempt"] = attempt
+            triage = repair.get("triage")
+            if isinstance(triage, str) and triage == rep.get("last_triage"):
+                out["repair_class"] = TRIAGE_CLASSES.get(triage, UNKNOWN)
+    return out
+
+
+def receipt_comment_exists(number: int, marker: str) -> bool:
+    # If state was lost after publishing, reconcile against the actual issue.
+    # Never guess on API errors or a pagination limit.
+    for page in range(1, 101):
+        _, comments = api("GET", f"/repos/{REPO}/issues/{number}/comments?per_page=100&page={page}")
+        if not isinstance(comments, list):
+            raise RuntimeError("could not reconcile receipt comments")
+        if any(isinstance(c, dict) and isinstance(c.get("body"), str)
+               and marker in c["body"] for c in comments):
+            return True
+        if len(comments) < 100:
+            return False
+    raise RuntimeError("receipt reconciliation page limit")
+
+
+def sync_public_receipt(issue: dict, task: dict, rec: dict) -> None:
+    receipt = public_receipt(issue, task)
+    payload = json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    if rec.get("last_receipt_digest") == digest:
+        return
+    marker = f"<!-- emx-public-receipt-v1:{digest} -->"
+    if rec.get("cutover_claim") and rec["cutover_claim"]==task.get("claim_id") and rec.get("cutover_status")==task.get("status"):
+        rec["last_receipt_digest"]=digest
+        rec.pop("cutover_claim",None)
+        return
+    if not receipt_comment_exists(int(issue["number"]), marker):
+        body = ("GPT-OSS structured status receipt (not independent acceptance).\n\n"
+                + "```json\n" + json.dumps(receipt, indent=2, sort_keys=True, ensure_ascii=True)
+                + "\n```\n\n"
+                + "Wrapper exit is not a KTB test result; UNKNOWN is not a pass. "
+                  "No merge, close, or live authority.\n" + marker)
+        comment(issue, body)
+    director.note_return(WORK,receipt,digest,task)
+    rec["last_receipt_digest"] = digest
+
+
 def sync(issue: dict, board: dict, state: dict, dry_run: bool) -> str:
     number = int(issue["number"])
     key = str(number)
     rec = state.setdefault("issues", {}).get(key, {})
     tid = f"T900.{number}"
     task = next((t for t in board.get("tasks", []) if t.get("id") == tid), None)
+    if task is None and (issue.get("user") or {}).get("login")!=REPO.split("/")[0] and issue.get("author_association") not in {"OWNER","MEMBER","COLLABORATOR"}:
+        return "untrusted issue author; no intake"
     if task is None:
         parsed, err = parse_issue(issue, board)
         if err:
@@ -315,18 +507,21 @@ def sync(issue: dict, board: dict, state: dict, dry_run: bool) -> str:
     if dry_run:
         return f"{tid}: exists status={status}"
     want_label = STATUS_LABELS.get(status)
-    if want_label and rec.get("last_status") != status:
+    if want_label and (rec.get("last_status") != status or (issue_label_names(issue) & set(STATUS_LABELS.values())) != {want_label}):
         ensure_label(want_label, "1d76db", "GPT-OSS task status")
         set_status_label(issue, status)
-        if status in {"running", "reported", "needs_fix", "done", "blocked"}:
-            comment(issue, f"GPT-OSS task `{tid}` status = `{status}`.\n\n" +
-                    ("KTB/workloop is running." if status == "running" else
-                     "Completed work is reported; no automatic merge or live promotion." if status == "reported" else
-                     "Failure is queued for bounded repair; max repair attempts are enforced." if status == "needs_fix" else
-                     "Task reached a terminal/blocked board state; review the board/KTB receipt."))
+        if status == "running" and rec.get("last_status")!=status:
+            comment(issue, f"GPT-OSS task `{tid}` status = `running`.\n\nKTB/workloop is running.")
         rec.update({"task_id": tid, "last_status": status, "last_synced_at": now()})
         state["issues"][key] = rec
         save_state(state)
+    if status in TERMINAL_RECEIPT_STATUSES:
+        previous = rec.get("last_receipt_digest")
+        sync_public_receipt(issue, task, rec)
+        if rec.get("last_receipt_digest") != previous or rec.get("receipt_claim") != task.get("claim_id"):
+            rec["receipt_claim"] = task.get("claim_id")
+            state["issues"][key] = rec
+            save_state(state)
     return f"{tid}: status={status}"
 
 
@@ -342,6 +537,68 @@ def eligible_issues(issues: list[dict], label: str) -> list[dict]:
     return out
 
 
+def fetch_open_issues() -> list[dict]:
+    """Read the complete open issue collection, or fail rather than drop pages."""
+    out = []
+    seen = set()
+    for page in range(1, 101):
+        _, items = api("GET", f"/repos/{REPO}/issues?state=open&sort=created&direction=asc&per_page=100&page={page}")
+        if not isinstance(items, list):
+            raise RuntimeError("incomplete open issue listing")
+        for item in items:
+            if not isinstance(item, dict) or type(item.get("number")) is not int or item["number"] <= 0:
+                raise RuntimeError("invalid issue listing row")
+            if item["number"] in seen:
+                raise RuntimeError("issue listing changed during pagination")
+            seen.add(item["number"])
+            out.append(item)
+        if len(items) < 100:
+            return out
+    raise RuntimeError("open issue listing page limit")
+
+
+def select_issue_batch(issues: list[dict], state: dict, limit: int) -> tuple[list[dict], int, int]:
+    """Bound each poll and complete a fixed-ceiling round before admitting new arrivals."""
+    if limit <= 0:
+        raise ValueError("max-issues must be positive")
+    ordered = sorted(issues, key=lambda item: item["number"])
+    if not ordered:
+        return [], 0, 0
+    cursor, ceiling = state.get("scan_cursor"), state.get("scan_ceiling")
+    if type(cursor) is not int or type(ceiling) is not int or not (0 <= cursor < ceiling):
+        cursor, ceiling = 0, ordered[-1]["number"]
+    remaining = [item for item in ordered if cursor < item["number"] <= ceiling]
+    if not remaining:
+        cursor, ceiling = 0, ordered[-1]["number"]
+        remaining = ordered
+    selected = remaining[:limit]
+    if len(selected) == len(remaining):
+        return selected, 0, 0
+    return selected, selected[-1]["number"], ceiling
+
+
+def feedback_batch(issues, state, board, limit):
+    """Reserve up to three places for transitions without advancing past unseen IDs."""
+    cards = {t.get("github_issue"): t for t in board.get("tasks", []) if t.get("github_task")}
+    urgent = []
+    for issue in issues:
+        number = issue["number"]
+        card = cards.get(number)
+        rec = state.get("issues", {}).get(str(number), {})
+        if not card or card.get("id") != f"T900.{number}" or rec.get("task_id") != card["id"]:
+            continue
+        status = card.get("status")
+        if status == "running" or status in TERMINAL_RECEIPT_STATUSES:
+            if rec.get("last_status") != status or (status != "running" and
+                    rec.get("receipt_claim") and card.get("claim_id") != rec["receipt_claim"]):
+                urgent.append(issue)
+    urgent.sort(key=lambda row: (cards[row["number"]]["status"] == "running", row["number"]))
+    urgent = urgent[:min(3, max(0, limit // 4))]
+    ordinary, cursor, ceiling = select_issue_batch(issues, state, limit - len(urgent))
+    priority_ids = {item["number"] for item in urgent}
+    return urgent + [item for item in ordinary if item["number"] not in priority_ids], cursor, ceiling
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true")
@@ -349,23 +606,40 @@ def main() -> int:
     ap.add_argument("--label", default=LABEL)
     ap.add_argument("--max-issues", type=int, default=20)
     args = ap.parse_args()
+    if args.max_issues <= 0:
+        ap.error("--max-issues must be positive")
     try:
-        _, issues = api("GET", f"/repos/{REPO}/issues?state=open&per_page=100")
+        issues = fetch_open_issues()
     except Exception as e:
         print(json.dumps({"at": now(), "state": "error", "error": str(e)}, ensure_ascii=False), flush=True)
         return 2
     board = json.loads(BOARD.read_text(encoding="utf-8"))
     state = load_state()
-    selected = eligible_issues(issues if isinstance(issues, list) else [], args.label)[:args.max_issues]
+    plan = None
+    if not args.dry_run:
+        try:
+            plan = director.publish(WORK,board,eligible_issues(issues,args.label),issues,api,REPO)
+        except Exception as exc:
+            print(json.dumps({"at":now(),"state":"director_degraded","error":type(exc).__name__}),flush=True)
+            plan = {"admit":[]}
+    known = {t.get("github_issue") for t in board["tasks"] if t.get("github_task")}
+    selected, next_cursor, next_ceiling = feedback_batch(
+        eligible_issues(issues, args.label), state, board, args.max_issues)
     if not selected:
         print(json.dumps({"at": now(), "state": "standby", "reason": "no gpt-oss issues"}, ensure_ascii=False), flush=True)
         return 0
     for issue in selected:
         try:
-            result = sync(issue, board, state, args.dry_run)
+            if plan is not None and issue["number"] not in known and issue["number"] not in plan["admit"]:
+                result = "intake held; remains on GitHub"
+            else:
+                result = sync(issue, board, state, args.dry_run)
             print(json.dumps({"at": now(), "state": "synced", "issue": issue.get("number"), "result": result}, ensure_ascii=False), flush=True)
         except Exception as e:
             print(json.dumps({"at": now(), "state": "error", "issue": issue.get("number"), "error": str(e)}, ensure_ascii=False), flush=True)
+    if not args.dry_run:
+        state.update({"scan_cursor": next_cursor, "scan_ceiling": next_ceiling, "last_successful_scan": now(), "last_batch":[i["number"] for i in selected]})
+        save_state(state)
     return 0
 
 

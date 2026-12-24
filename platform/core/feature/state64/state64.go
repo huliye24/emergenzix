@@ -93,23 +93,37 @@ func trendSeries(closes []float64) []string {
 
 func atrSeries(bars []domain.Bar) []float64 {
 	out := make([]float64, len(bars))
-	var trs []float64
+	var trs [14]float64
+	next, count := 0, 0
 	prev := 0.0
 	for i, b := range bars {
 		tr := b.High - b.Low
 		if i > 0 {
 			tr = math.Max(tr, math.Max(math.Abs(b.High-prev), math.Abs(b.Low-prev)))
 		}
-		trs = append(trs, tr)
-		start := len(trs) - 14
-		if start < 0 {
-			start = 0
+		trs[next] = tr
+		next++
+		if next == len(trs) {
+			next = 0
+		}
+		if count < len(trs) {
+			count++
 		}
 		sum := 0.0
-		for _, v := range trs[start:] {
-			sum += v
+		// Preserve the exact oldest-to-newest order, including warm-up.
+		if count < len(trs) {
+			for _, v := range trs[:count] {
+				sum += v
+			}
+		} else {
+			for _, v := range trs[next:] {
+				sum += v
+			}
+			for _, v := range trs[:next] {
+				sum += v
+			}
 		}
-		out[i] = sum / float64(len(trs)-start)
+		out[i] = sum / float64(count)
 		prev = b.Close
 	}
 	return out
