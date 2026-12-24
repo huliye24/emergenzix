@@ -26569,7 +26569,7 @@
       "title": "KRA 检查盈利来自理论还是碰巧同向敞口",
       "role": "WORKER-GAME",
       "dependencies": [],
-      "status": "ready",
+      "status": "running",
       "allowed_files": [
         "platform/core/strategy/cycle_232_mechanism.go",
         "platform/core/strategy/cycle_232_mechanism_test.go"
@@ -26592,7 +26592,11 @@
         "status": "ready",
         "blocked_reason": null,
         "group": "scope_freeze"
-      }
+      },
+      "claim_id": "claim-42d601c45db4",
+      "claimed_at": "2026-12-24T02:32:07.400673+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t232.4",
+      "auto_claim_updated_at": "2026-12-24T02:32:07.444662+00:00"
     },
     {
       "id": "T232.5",
@@ -79251,6 +79255,200 @@
       "design": "docs/T318_PAPER_ALPHA_MINING.md",
       "blocked_reason": null,
       "acceptance": "Go 1.22 package strategy, prefix Paper318Report. Immutable report with dataset/hash/seed/config, ablations (synergy vs IC-only, validity/diversity, pretraining), OOS/cost results, missing/negative arms. Reject cherry-picked runs, missing seeds, claims beyond evidence and live authority. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy."
+    },
+    {
+      "id": "T319.1",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "消化：论文主张、证据与限制台账",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "ready",
+      "allowed_files": [
+        "platform/core/strategy/paper_319_claims.go",
+        "platform/core/strategy/paper_319_claims_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "paper_digestion",
+      "topic": "paper_digestion",
+      "source_doc": "docs/T319_PAPER_DIGESTION.md",
+      "design": "docs/T319_PAPER_DIGESTION.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Claims. Claim record: paper, claim, evidence page/section/figure/table, dataset, metric, seed/hyperparams if reported, assumptions, limits, support status supported|partial|unknown|unsupported. Reject missing evidence, invented numbers, stock→crypto transfer without note and live claim. Synthetic fixtures only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+    },
+    {
+      "id": "T319.2",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "消化：三篇论文方法对照矩阵",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T319.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/paper_319_matrix.go",
+        "platform/core/strategy/paper_319_matrix_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "paper_digestion",
+      "topic": "paper_digestion",
+      "source_doc": "docs/T319_PAPER_DIGESTION.md",
+      "design": "docs/T319_PAPER_DIGESTION.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Matrix. Deterministic matrix for AlphaGen/Alpha2/AlphaFormer; missing cell = UNKNOWN; compare IC-only vs synergy, GP/RL/MCTS/Transformer, validity/diversity/pretraining. Reject headline-return ranking, invented cells, missing paper/claim IDs and source-privilege ranking. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+    },
+    {
+      "id": "T319.3",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "消化：复现实验协议与基线",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T319.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/paper_319_protocol.go",
+        "platform/core/strategy/paper_319_protocol_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "paper_digestion",
+      "topic": "paper_digestion",
+      "source_doc": "docs/T319_PAPER_DIGESTION.md",
+      "design": "docs/T319_PAPER_DIGESTION.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Protocol. Fake clock/data manifest; preregister train/validation/test by time, horizons, IC/RankIC, costs, seeds, baselines, ablations, stop rule. Reject test leakage, cherry-picked windows, missing baseline, post-hoc metric change and gross-only claim. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+    },
+    {
+      "id": "T319.4",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "消化：Crypto 数据适配与维度契约",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T319.2"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/paper_319_crypto.go",
+        "platform/core/strategy/paper_319_crypto_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "paper_digestion",
+      "topic": "paper_digestion",
+      "source_doc": "docs/T319_PAPER_DIGESTION.md",
+      "design": "docs/T319_PAPER_DIGESTION.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Crypto. Fake KHS capability matrix: OHLCV, timeframe, funding, OI, taker, book, date range; mark missing/partial; lookahead-safe labels, lifecycle/listing, quote units, cost model. Reject future features, unavailable-data substitution and stock metric equivalence. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+    },
+    {
+      "id": "T319.5",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "消化：合成数据与预训练防泄漏",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T319.2"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/paper_319_synthetic.go",
+        "platform/core/strategy/paper_319_synthetic_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "paper_digestion",
+      "topic": "paper_digestion",
+      "source_doc": "docs/T319_PAPER_DIGESTION.md",
+      "design": "docs/T319_PAPER_DIGESTION.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Synthetic. Fake generators/synthetic series/evaluator; preserve generator ID/seed/horizon/quality; test real-vs-synthetic separation, temporal causality, duplicate/near-duplicate rejection, quality cherry-pick and train/test leakage. Synthetic only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+    },
+    {
+      "id": "T319.6",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "消化：搜索、奖励与多样性消融",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T319.2",
+        "T319.3"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/paper_319_ablation.go",
+        "platform/core/strategy/paper_319_ablation_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "paper_digestion",
+      "topic": "paper_digestion",
+      "source_doc": "docs/T319_PAPER_DIGESTION.md",
+      "design": "docs/T319_PAPER_DIGESTION.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Ablation. Fake runs/seeds/rewards/compute; compare synergy-vs-IC-only, valid-vs-invalid pruning, diversity on/off, pretrained-vs-scratch, factor count; retain negatives and multiple-testing correction. Reject post-hoc winner selection, missing seed and claim without ablation. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+    },
+    {
+      "id": "T319.7",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "消化：KRA 结论注册与候选准入",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T319.3",
+        "T319.4",
+        "T319.5",
+        "T319.6"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/paper_319_kra.go",
+        "platform/core/strategy/paper_319_kra_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "paper_digestion",
+      "topic": "paper_digestion",
+      "source_doc": "docs/T319_PAPER_DIGESTION.md",
+      "design": "docs/T319_PAPER_DIGESTION.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Paper319KRA. Fake KRA registry/history/Paper records; preserve paper/method/original/evolution; candidate source_kind=ai_generated; same tournament/history/Paper; source-blind. Reject adopted claim without evidence, live authority, skipped KTB/Paper and source overwrite. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+    },
+    {
+      "id": "T319.8",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "消化：Owner 可读结论、停止开关与下一步",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T319.7"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/paper_319_digest.go",
+        "platform/core/strategy/paper_319_digest_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "paper_digestion",
+      "topic": "paper_digestion",
+      "source_doc": "docs/T319_PAPER_DIGESTION.md",
+      "design": "docs/T319_PAPER_DIGESTION.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Digest. Immutable report with evidence IDs, supported/unknown/rejected claims, negative arms, budget, stop/kill rule and owner actions; reject unsupported recommendation, hidden missing data, live promotion and auto-run without stop condition. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
     }
   ],
   "next_wave": {
