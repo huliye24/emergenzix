@@ -61,11 +61,25 @@ type HistoryRecord struct {
 type KILFeedbackLink struct {
 	records []HistoryRecord
 	idx     map[string][]int
+	runs    *feedbackRunIndex
+}
+
+// A tuple key deliberately avoids ambiguous delimiter concatenation.
+type feedbackRunTree struct {
+	run, tree string
+}
+
+type feedbackRunIndex struct {
+	owner  *KILFeedbackLink
+	keys   map[feedbackRunTree]struct{}
+	shared bool
 }
 
 // New creates an empty lineage index.
 func New() *KILFeedbackLink {
-	return &KILFeedbackLink{idx: make(map[string][]int)}
+	k := &KILFeedbackLink{idx: make(map[string][]int)}
+	k.runs = &feedbackRunIndex{owner: k, keys: make(map[feedbackRunTree]struct{})}
+	return k
 }
 
 // Allowed outcomes.
@@ -85,16 +99,38 @@ func (k *KILFeedbackLink) Add(r HistoryRecord) error {
 		return errors.New("unknown outcome: " + r.Outcome)
 	}
 
-	// Check uniqueness of (run ID, tree)
-	for _, existing := range k.records {
-		if existing.RunID == r.RunID && existing.Tree == r.Tree {
+	// A public KILFeedbackLink value can be shallow-copied. Such copies
+	// share the original backing array and lookup maps, so an append through
+	// either can overwrite a record in its sibling's slice. Once a copied
+	// instance attempts an append, fall back to the legacy scan for all
+	// instances sharing this index; an independent map on the copy would
+	// otherwise become stale. As before, concurrent mutation is unsupported.
+	if k.runs != nil && !k.runs.shared && k.runs.owner != k {
+		k.runs.shared = true
+		// Neither the now-stale keys nor the original owner is needed.
+		k.runs.keys = nil
+		k.runs.owner = nil
+	}
+	indexed := k.runs != nil && !k.runs.shared
+	key := feedbackRunTree{run: r.RunID, tree: r.Tree}
+	if indexed {
+		if _, exists := k.runs.keys[key]; exists {
 			return errors.New("duplicate runID and tree pair")
+		}
+	} else {
+		for _, existing := range k.records {
+			if existing.RunID == r.RunID && existing.Tree == r.Tree {
+				return errors.New("duplicate runID and tree pair")
+			}
 		}
 	}
 
 	k.records = append(k.records, r)
 	idxKey := r.ProblemKey + "|" + r.ProposalID
 	k.idx[idxKey] = append(k.idx[idxKey], len(k.records)-1)
+	if indexed {
+		k.runs.keys[key] = struct{}{}
+	}
 	return nil
 }
 
