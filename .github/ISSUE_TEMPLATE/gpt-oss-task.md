@@ -6,27 +6,29 @@ labels: gpt-oss
 assignees: ''
 ---
 
+<!--
+Task-writing guidance (leave this note before the first section).
+- One concrete objective. Do not include live keys, accounts, orders, or shell commands.
+- Concrete behaviors and tests. KTB will run go test -count=1 ./... and go vet ./....
+- Required. Every path must be under platform/core/ and should include the implementation + test file.
+- Existing board IDs only, or none. Unknown IDs are rejected.
+- strategy | historical | paper | feature/state64 | domain | risk | ktb
+Replace the example paths and acceptance checklist with the actual task.
+-->
+
 ## Objective
 
-<!-- One concrete objective. Do not include live keys, accounts, orders, or shell commands. -->
-
 ## Acceptance
-
-<!-- Concrete behaviors and tests. KTB will run go test -count=1 ./... and go vet ./.... -->
 
 - [ ] Normal path
 - [ ] Failure path / safety boundary
 
 ## Allowed files
 
-<!-- Required. Every path must be under platform/core/ and should include the implementation + test file. -->
-
 - platform/core/strategy/example.go
 - platform/core/strategy/example_test.go
 
 ## Dependencies
-
-<!-- Existing board IDs only, or none. Unknown IDs are rejected. -->
 
 - none
 
@@ -35,8 +37,6 @@ assignees: ''
 go_runtime
 
 ## System
-
-<!-- strategy | historical | paper | feature/state64 | domain | risk | ktb -->
 
 strategy
 
