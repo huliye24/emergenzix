@@ -43,7 +43,7 @@ title: [GPT-OSS] <short task title>
 label: gpt-oss
 ```
 
-The body must contain these sections:
+The body must contain these sections. Keep explanatory HTML comments before the first section: the current parser reads raw Markdown, and comments inside `Allowed files` or `System` invalidate the task.
 
 ```markdown
 ## Objective
@@ -84,8 +84,8 @@ Rules enforced by the current intake script:
   rejected rather than silently dropped.
 - Unsatisfied dependencies keep the task in `backlog`; satisfied dependencies
   make it `ready`.
-- Never put live keys, account credentials, order instructions, or shell
-  commands in an Issue.
+- Never put live keys, account credentials, order instructions, or arbitrary shell execution instructions in an Issue.
+  Acceptance may describe the fixed KTB checks.
 
 The generated task ID is stable:
 
@@ -261,12 +261,12 @@ For a new operator/agent, verify:
 [ ] Latest poll result:
     python3 /data/kairos-lab/emx-platform/ops/orchestration/github_issue_sync.py --once
 [ ] No unintended open gpt-oss issues:
-    GitHub Issues -> label gpt-oss (currently should be empty for new tasks)
+    GitHub Issues -> label gpt-oss; confirm every queued/running task is intended
 [ ] No duplicate claimers:
     only one GitHub sync timer and one authoritative board/coordinator
 [ ] Token is mounted from env/secret, never printed or committed
 [ ] KTB and GPT-OSS service health are checked before claiming work
-[ ] live remains paused and untouched
+[ ] live remains untouched; do not infer its operating state from this handoff
 ```
 
 If changing the claim layer, first write down which component is the single
