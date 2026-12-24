@@ -237,6 +237,17 @@ Existing issue-body fields (`Objective`, `Acceptance`, `Allowed files`,
 `Dependencies`, `Program`, `System`) should be preserved in P1 so ChatGPT can
 keep writing the same task shape. P1 only changes the label/state/lease layer.
 
+## 5.1 Daily data feedback
+
+The runtime publishes a public-safe daily Issue titled `[DATA-FEEDBACK] YYYY-MM-DD`
+with label `data-feedback` (never `gpt-oss`/`agent:ready`). It reports board
+counts/deltas, running/reported/needs_fix IDs, bounded repair state, timer
+health and KRA catalog counts. It contains no live balances, account state,
+keys, orders or credentials. See [Data feedback loop](DATA_FEEDBACK_LOOP.md).
+
+Read the latest feedback Issue before writing the next task; prefer waiting for
+more evidence over creating code from a single anecdote.
+
 ## 6. Handoff checklist
 
 For a new operator/agent, verify:
