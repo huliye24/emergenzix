@@ -145,7 +145,7 @@ cared about the details, and trusts it.
 
 ## Relationship to the rest of the system
 
-- [META_RULES.md](META_RULES.md) — truth and safety come before beauty.
+- [AGENTS.md](../AGENTS.md) — engineering and safety rules come before beauty.
 - [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) — the garden does not expand the product by
   itself; it deepens it.
 - [CORE_ENGINE_CHARTER.md](CORE_ENGINE_CHARTER.md) — the research farm.
