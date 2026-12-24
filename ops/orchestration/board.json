@@ -1983,7 +1983,7 @@
       "title": "KTB 同时检查生产代码和测试辅助名称冲突",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "running",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/ktb/recovery_277_symbols.go",
         "platform/core/ktb/recovery_277_symbols_test.go"
@@ -2038,7 +2038,10 @@
       ],
       "claim_id": "claim-c4d54e090649",
       "claimed_at": "2026-12-24T02:17:22.268675+00:00",
-      "auto_claim_updated_at": "2026-12-24T02:17:22.312733+00:00"
+      "auto_claim_updated_at": "2026-12-24T02:22:06.686567+00:00",
+      "reported_at": "2026-12-24T02:22:06.640480+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T277.3.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T219.3",
@@ -2047,7 +2050,7 @@
       "title": "HIST 按交易所公布进度补齐月末和今日",
       "role": "WORKER-HIST",
       "dependencies": [],
-      "status": "running",
+      "status": "reported",
       "allowed_files": [
         "platform/core/historical/lab_219_tail.go",
         "platform/core/historical/lab_219_tail_test.go"
@@ -2106,7 +2109,10 @@
       ],
       "claim_id": "claim-ad1fe59e04b6",
       "claimed_at": "2026-12-24T02:17:51.833812+00:00",
-      "auto_claim_updated_at": "2026-12-24T02:17:51.879966+00:00"
+      "auto_claim_updated_at": "2026-12-24T02:23:15.684517+00:00",
+      "reported_at": "2026-12-24T02:23:15.640236+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T219.3.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T270.2",
@@ -2115,7 +2121,7 @@
       "title": "KRA 根据上一轮结果选择下一轮对手",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "running",
       "allowed_files": [
         "platform/core/strategy/fleet_270_curriculum.go",
         "platform/core/strategy/fleet_270_curriculum_test.go"
@@ -2178,7 +2184,10 @@
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T270.2",
           "scope": "original allowed files, isolated worktree, KTB and independent review, live paused"
         }
-      ]
+      ],
+      "claim_id": "claim-09e1cccec1ba",
+      "claimed_at": "2026-12-24T02:22:07.884395+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:22:07.935279+00:00"
     },
     {
       "id": "T270.4",
@@ -78824,6 +78833,198 @@
       "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
       "blocked_reason": null,
       "acceptance": "Go 1.22 package strategy, prefix Auto316Report. Immutable weekly report from events; include repaired/reviewed/merged/quarantined counts, owner exceptions, SLO and kill switch; reject missing evidence, silent auto-resume and live authority. Read-only; no send. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+    },
+    {
+      "id": "T317.1",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "S3：建立双目标登记与只读凭据边界",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "ready",
+      "allowed_files": [
+        "platform/core/strategy/ops_317_targets.go",
+        "platform/core/strategy/ops_317_targets_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "s3_data_archive",
+      "topic": "s3_data_archive",
+      "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
+      "design": "docs/T317_S3_DATA_ARCHIVE.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix S3_317. Validate target registry (id, bucket, region, prefix, mode, credential_ref), reject secret literals, unknown targets, prefix escape, wildcard and cross-account assumptions. Known research bucket may be referenced; second bucket must be owner-supplied. Fake registry only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
+    },
+    {
+      "id": "T317.2",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "S3：数据清单与禁止上传边界",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T317.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_317_inventory.go",
+        "platform/core/strategy/ops_317_inventory_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "s3_data_archive",
+      "topic": "s3_data_archive",
+      "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
+      "design": "docs/T317_S3_DATA_ARCHIVE.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix S3_317Inventory. Inventory entry has source, dataset_id, class, sensitivity, hash, size, allowed_targets. Reject live/secret/credential/token/order/unknown; preserve source/evolution and quarantine files; no real data reads. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
+    },
+    {
+      "id": "T317.3",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "S3：内容寻址上传计划与幂等清单",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T317.2"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_317_plan.go",
+        "platform/core/strategy/ops_317_plan_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "s3_data_archive",
+      "topic": "s3_data_archive",
+      "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
+      "design": "docs/T317_S3_DATA_ARCHIVE.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix S3_317Plan. Deterministic plan/manifest; reject hash mismatch, path traversal, missing source, duplicate key with different hash, target overwrite and silent retry reset. Fake storage; no AWS network. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
+    },
+    {
+      "id": "T317.4",
+      "system": "historical",
+      "priority": "P1",
+      "title": "S3：历史行情与 KHS 数据打包归档",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T317.3"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/historical/s3_317_history.go",
+        "platform/core/historical/s3_317_history_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "s3_data_archive",
+      "topic": "s3_data_archive",
+      "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
+      "design": "docs/T317_S3_DATA_ARCHIVE.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package historical, prefix S3_317History. Fake KHS manifests: BTC/ETH, timeframe, raw/derived, gaps/quarantine; reject incomplete partition publication, future data, cross-symbol mixing and live/account data. No real upload. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
+    },
+    {
+      "id": "T317.5",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "S3：KRA/KTB/Paper 证据与策略档案归档",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T317.3"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_317_research.go",
+        "platform/core/strategy/ops_317_research_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "s3_data_archive",
+      "topic": "s3_data_archive",
+      "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
+      "design": "docs/T317_S3_DATA_ARCHIVE.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix S3_317Research. Fake KRA/KTB/Paper receipts; validate source_kind manual|ai_generated, original/evolution preserved, source-blind evidence, no live keys/order authority, no overwrite; negative arms retained. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
+    },
+    {
+      "id": "T317.6",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "S3：回读校验、恢复演练与不完整发布拒绝",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T317.3"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_317_readback.go",
+        "platform/core/strategy/ops_317_readback_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "s3_data_archive",
+      "topic": "s3_data_archive",
+      "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
+      "design": "docs/T317_S3_DATA_ARCHIVE.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix S3_317Readback. Fake bucket reader: same hash, wrong hash, missing object, wrong target, incomplete partition, restore roundtrip; fail closed, report exact missing IDs, never delete source. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
+    },
+    {
+      "id": "T317.7",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "S3：增量同步、配额与定时摘要",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T317.3",
+        "T317.6"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_317_sync.go",
+        "platform/core/strategy/ops_317_sync_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "s3_data_archive",
+      "topic": "s3_data_archive",
+      "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
+      "design": "docs/T317_S3_DATA_ARCHIVE.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix S3_317Sync. Fake clock/queue/budgets: new/changed/unchanged/deleted-local, quota stop, retry, resume, quarantine, owner digest; reject unbounded retry, silent overwrite, disable target or live authority. No real timer/network. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
+    },
+    {
+      "id": "T317.8",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "S3：访问、加密、生命周期与安全审计",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T317.1",
+        "T317.7"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_317_audit.go",
+        "platform/core/strategy/ops_317_audit_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "s3_data_archive",
+      "topic": "s3_data_archive",
+      "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
+      "design": "docs/T317_S3_DATA_ARCHIVE.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix S3_317Audit. Fake policy/object metadata: public ACL, missing encryption/versioning, broad role, secret/log leak, wrong region, unapproved lifecycle; fail closed and require owner action. No real AWS calls. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
     }
   ],
   "next_wave": {
