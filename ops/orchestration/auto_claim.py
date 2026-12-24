@@ -8,6 +8,7 @@ It never merges and never marks a task done; ARCH/VERIFIER remains the acceptor.
 from __future__ import annotations
 
 import argparse
+import research_director as director
 import fcntl
 import json
 import os
@@ -94,6 +95,14 @@ def _stale_claim(task: dict, claim_path: Path) -> bool:
     return current.get("claim_id") != existing.get("claim_id")
 
 def claim_task(task: dict) -> tuple[bool, dict, Path, Path]:
+    with (WORK/"claim-selection.lock").open("a") as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        current=next((t for t in load_board()["tasks"] if t["id"]==task["id"]),None)
+        if not current or current.get("status") not in ("backlog","ready","needs_fix") or any(current.get(k)!=task.get(k) for k in ("claim_id","status","allowed_files","dependencies","blocked_reason")):
+            return False,{},Path(),Path()
+        return _reserve(current)
+
+def _reserve(task):
     CLAIMS.mkdir(parents=True, exist_ok=True)
     claim_path = CLAIMS / f"{task['id']}.json"
     for attempt in range(2):
@@ -146,21 +155,34 @@ def claim_task(task: dict) -> tuple[bool, dict, Path, Path]:
     return True, claim, worktree, task_file
 
 
+def workloop_command(task_file: Path, worktree: Path) -> list[str]:
+    return [sys.executable, str(PLATFORM / "ops" / "workloop" / "workloop.py"),
+            "--task", str(task_file), "--worktree", str(worktree),
+            "--mode", "direct", "--max-attempts", "1", "--ktb-tests"]
+
+
 def run_one(task: dict, claim: dict, worktree: Path, task_file: Path, timeout: int) -> dict:
     log_path = REPORTS / f"{task['id']}.log"
     REPORTS.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, str(PLATFORM / "ops" / "workloop" / "workloop.py"),
-           "--task", str(task_file), "--worktree", str(worktree),
-           "--mode", "direct", "--max-attempts", "1", "--ktb-tests"]
+    cmd = workloop_command(task_file, worktree)
     started = now()
     try:
         proc = subprocess.run(cmd, text=True, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, timeout=timeout)
         rc, output = proc.returncode, proc.stdout
     except subprocess.TimeoutExpired as exc:
-        rc, output = 124, (exc.stdout or "") + f"\nAUTO_CLAIM_TIMEOUT after {timeout}s\n"
+        rc, output = 124, (exc.stdout.decode(errors="replace") if isinstance(exc.stdout,bytes) else (exc.stdout or "")) + f"\nAUTO_CLAIM_TIMEOUT after {timeout}s\n"
     log_path.write_text(output, encoding="utf-8")
     accepted = rc == 0 and "status=ACCEPTED" in output
+    if task.get('github_task') and accepted:
+        from issue_evidence import evidence
+        bound={**task,**claim}
+        sample=dict(task_id=task['id'],claim=claim,started_at=started,finished_at=now(),accepted=True,output_tail=output[-4000:])
+        fields,_=evidence(WORK,bound,sample)
+        valid=(fields.get("tested_tree") and fields.get("changed_files") and fields.get("ktb_go_test_exit")==fields.get("ktb_go_vet_exit")==0 and fields.get("ktb_package_counts",{}).get("ok",0)>0)
+        if not valid:
+            accepted=False
+            output+="\nT900 evidence incomplete or changed paths outside allowed scope"
     report = {
         "task_id": task["id"], "claim": claim, "worktree": str(worktree),
         "started_at": started, "finished_at": now(), "returncode": rc,
@@ -189,6 +211,20 @@ def main() -> int:
         board = load_board()
         by_id = {t["id"]: t for t in board.get("tasks", [])}
         candidates = [t for t in board.get("tasks", []) if eligible(t, by_id, programs)]
+        view=director.current(WORK)
+        candidates=[t for t in candidates if director.permitted(t,view)]
+        candidates.sort(key=lambda t:(t["id"] not in view.get("priority",[]),
+                          t.get("priority")!="P0",t.get("github_issue") or 0))
+        if not args.task_id and candidates:
+            import auto_repair as repair
+            state=repair.load_state()
+            next_repair=repair.pick_candidate(board,state,programs,2,None,view)
+            if director.prefer_repairs(state,view,next_repair):
+                print(json.dumps(dict(at=now(),state="standby",reason="original repair priority",
+                                       task=next_repair["id"])),flush=True)
+                if args.once or not args.loop:return 0
+                time.sleep(max(1,args.sleep))
+                continue
         if args.task_id:
             candidates = [t for t in candidates if t["id"] == args.task_id]
         if not candidates:
@@ -205,6 +241,9 @@ def main() -> int:
                 return 1
             time.sleep(2)
             continue
+        if not args.task_id and state.get("repair_streak"):
+            state["repair_streak"]=0
+            repair.save_state(state)
         print(json.dumps({"at": now(), "state": "claimed", "task": task["id"],
                           "claim_id": claim["claim_id"], "worktree": str(worktree)}))
         report = run_one(task, claim, worktree, task_file, args.timeout)

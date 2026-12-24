@@ -16,6 +16,7 @@ import json
 import os
 import shutil
 import signal
+import socket
 import subprocess
 import uuid
 import sys
@@ -38,10 +39,15 @@ def log(msg: str) -> None:
     print(f"[{datetime.now(timezone.utc).isoformat()}] {msg}", flush=True)
 
 
-def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str] | None, timeout: int) -> tuple[int, str]:
-    e = os.environ.copy()
-    if env:
+def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str] | None, timeout: int,
+            clean_env: bool = False) -> tuple[int, str]:
+    e = dict(env or {}) if clean_env else os.environ.copy()
+    if env and not clean_env:
         e.update(env)
+    if clean_env:
+        e.setdefault("PATH", "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin")
+        e.setdefault("LANG", "C.UTF-8")
+        e.setdefault("LC_ALL", "C.UTF-8")
     try:
         # New process group: Codex is a node wrapper around a Rust child; on
         # timeout we must kill the whole group or an orphan can keep editing.
@@ -67,6 +73,69 @@ def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str] | None, timeout: int)
             return 124, out + f"\nTIMEOUT after {timeout}s\n"
     except Exception as exc:  # noqa: BLE001
         return 125, f"EXEC ERROR: {type(exc).__name__}: {exc}"
+
+
+def _free_port() -> int:
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+def start_mcp_server(worktree: Path, run_dir: Path, attempt: int):
+    """Start a per-run MCP filesystem server rooted at this worktree."""
+    port = _free_port()
+    mcp_dir = run_dir / f"mcp-attempt-{attempt}"
+    mcp_dir.mkdir(parents=True, exist_ok=True)
+    log_path = mcp_dir / "server.log"
+    handle = log_path.open("w", encoding="utf-8")
+    env = {
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "HOME": str(mcp_dir),
+        "PYTHONPATH": str(ROOT),
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+    }
+    proc = subprocess.Popen(
+        ["/usr/bin/python3", "-m", "mcp_filesystem",
+         "--workspace", str(worktree),
+         "--audit-log", str(mcp_dir / "audit.jsonl"),
+         "--host", "127.0.0.1", "--port", str(port)],
+        cwd=str(ROOT), env=env, text=True,
+        stdout=handle, stderr=subprocess.STDOUT, start_new_session=True,
+    )
+    deadline = time.time() + 15
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            handle.close()
+            raise RuntimeError(f"mcp server exited: {log_path.read_text(errors='replace')[-2000:]}")
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                return proc, port, log_path, handle
+        except OSError:
+            time.sleep(0.2)
+    proc.terminate()
+    handle.close()
+    raise RuntimeError(f"mcp server did not start: {log_path.read_text(errors='replace')[-2000:]}")
+
+
+def stop_mcp_server(proc, handle) -> None:
+    try:
+        os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    try:
+        handle.close()
+    except OSError:
+        pass
 
 
 def snapshot(worktree: Path) -> str:
@@ -294,14 +363,20 @@ def telegram_notify(text: str, run_dir: Path) -> str:
         return f"telegram failed: {type(exc).__name__}"
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", type=Path, required=True)
     ap.add_argument("--worktree", type=Path, required=True)
     ap.add_argument("--max-attempts", type=int, default=2)
     ap.add_argument("--mode", choices=["direct", "filtered"], default="direct")
     ap.add_argument("--reviewer", choices=["deepseek"], default="deepseek")
-    args = ap.parse_args()
+    ap.add_argument("--ktb-tests", action="store_true",
+                    help="run Go test/vet on KTB instead of the local CPU")
+    return ap
+
+
+def main() -> int:
+    args = build_parser().parse_args()
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     run_dir = ROOT / "workloop" / "runs" / run_id
@@ -347,39 +422,82 @@ def main() -> int:
         task_path = run_dir / f"task-attempt-{attempt}.md"
         task_path.write_text(task)
         (run_dir / f"attempt-{attempt}.task.md").write_text(task)
-        env = {"GPT_OSS_API_KEY": "local-gpt-oss"}
         worktree = args.worktree.resolve()
-        mcp_root = worktree.parent
-        worktree_prefix = worktree.name
+        mcp_proc, mcp_port, mcp_log, mcp_handle = start_mcp_server(worktree, run_dir, attempt)
+        codex_home = run_dir / f"codex-home-{attempt}"
+        codex_home.mkdir(parents=True, exist_ok=True)
+        home_dir = run_dir / f"builder-home-{attempt}"
+        home_dir.mkdir(parents=True, exist_ok=True)
+        global_config = Path("/home/ubuntu/.codex/config.toml")
+        if global_config.is_file():
+            (codex_home / "config.toml").write_text(
+                global_config.read_text(encoding="utf-8").replace(
+                    "http://127.0.0.1:8765/mcp",
+                    f"http://127.0.0.1:{mcp_port}/mcp",
+                ), encoding="utf-8")
+        builder_env = {
+            "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "HOME": str(home_dir),
+            "CODEX_HOME": str(codex_home),
+            "XDG_CONFIG_HOME": str(home_dir / ".config"),
+            "GPT_OSS_API_KEY": "local-gpt-oss",
+            "LANG": "C.UTF-8",
+            "LC_ALL": "C.UTF-8",
+            "TMPDIR": str(home_dir / "tmp"),
+        }
+        (home_dir / "tmp").mkdir(exist_ok=True)
         codex_prompt = (
             "Implement the following task exactly. Do not commit. "
             "Use the MCP filesystem tools (mcp__emx_filesystem__list_files, read_file, "
-            "write_file) for file edits. Do not use shell heredoc for file writes and do not "
-            "rely on apply_patch. Run the requested tests. Do not touch live, keys or "
-            "out-of-scope files.\n\n"
+            "write_file) for file edits. Every file edit MUST be a "
+            "mcp__emx_filesystem__write_file call. The apply_patch tool is disabled and "
+            "unsupported; NEVER call apply_patch. Do not use shell heredoc for file writes. "
+            "A run that leaves no changed files is a failure: create or update every "
+            "required implementation and test file under the allowed paths. If you believe "
+            "no change is needed, re-read the task; no-diff is not accepted. Before "
+            "finishing, list every created/modified path and run the requested tests. "
+            "Do not touch live, keys or out-of-scope files.\n\n"
             f"WORKTREE: {worktree}\n"
-            f"MCP_ROOT: {mcp_root}\n"
-            f"WORKTREE_PREFIX: {worktree_prefix}\n"
-            "All file reads and writes MUST target files INSIDE WORKTREE. When using MCP "
-            "tools, pass paths relative to MCP_ROOT that begin with WORKTREE_PREFIX, for "
-            f"example `{worktree_prefix}/docs/example.md`. Never write to MCP_ROOT itself or "
-            "to a sibling worktree; that invalidates the run.\n\nTASK:\n"
+            f"MCP_ROOT: {worktree}\n"
+            "MCP_ROOT is the worktree. Pass MCP paths relative to MCP_ROOT, for example "
+            "`docs/example.md`. Never read or write outside MCP_ROOT. Do not access "
+            "keys, live configuration, or sibling worktrees.\n\nTASK:\n"
             + task
         )
-        code, out = run_cmd(
-            ["codex", "exec", "--sandbox", "danger-full-access",
-             "-c", 'approval_policy="never"', codex_prompt],
-            args.worktree, env, 480,
-        )
+        try:
+            code, out = run_cmd(
+                ["codex", "exec", "--approve-for-me",
+                 "-c", f'mcp_servers.emx_filesystem.url="http://127.0.0.1:{mcp_port}/mcp"',
+                 "-c", 'developer_instructions="Use MCP filesystem tools for all file reads and writes. apply_patch is disabled and unsupported; every file write must use mcp__emx_filesystem__write_file. No-diff runs fail. The MCP root is the assigned worktree. Never access live keys, live services, or sibling worktrees."',
+                 codex_prompt],
+                worktree, builder_env, 480, clean_env=True,
+            )
+        finally:
+            stop_mcp_server(mcp_proc, mcp_handle)
         (run_dir / f"attempt-{attempt}.builder.log").write_text(out)
+        (run_dir / f"attempt-{attempt}.mcp.json").write_text(json.dumps({
+            "root": str(worktree), "port": mcp_port, "log": str(mcp_log),
+        }, ensure_ascii=False, indent=2))
         log(f"builder exit={code}")
         tests = ""
         tests_ok = True
-        for cmd in (["go", "test", "-count=1", "./..."], ["go", "vet", "./..."]):
-            rc, o = run_cmd(cmd, args.worktree / "platform" / "core", None, 300)
-            tests += f"\n$ {' '.join(cmd)}\nexit={rc}\n{o}"
-            if rc != 0:
-                tests_ok = False
+        if args.ktb_tests:
+            task_id = args.task.stem.split("-", 1)[0]
+            ktb_cmd = [
+                "python3", str(PLATFORM / "ops" / "ktb" / "ktb_runner.py"),
+                "--task", task_id, "--worktree", str(worktree),
+                "--command", "cd platform/core && go test -count=1 ./...",
+                "--command", "cd platform/core && go vet ./...",
+            ]
+            rc, o = run_cmd(ktb_cmd, worktree, None, 1200)
+            tests += f"\n$ KTB {task_id}\nexit={rc}\n{o}"
+            tests_ok = rc == 0 and '"status": "passed"' in o
+        else:
+            for cmd in (["go", "test", "-count=1", "./..."], ["go", "vet", "./..."]):
+                rc, o = run_cmd(cmd, worktree / "platform" / "core", None, 300)
+                tests += f"\n$ {' '.join(cmd)}\nexit={rc}\n{o}"
+                if rc != 0:
+                    tests_ok = False
         last_tests = tests
         diff = snapshot(args.worktree)
         last_diff = diff
