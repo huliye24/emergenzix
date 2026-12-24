@@ -50,15 +50,48 @@ def issue_snapshot(archive, worktree, commit):
     return {"archive_sha256":checksum,"tested_tree":tree,"changed_files":changed}
 
 
+COMMANDS = ("cd platform/core && go test -count=1 ./...", "cd platform/core && go vet ./...")
+
+
+def archive_source(worktree, archive):
+    subprocess.run(["tar", "--exclude=.git", "--exclude=.env", "--exclude=*.pem",
+                    "--exclude=*.key", "-czf", str(archive), "-C", str(worktree), "."],
+                   check=True, capture_output=True)
+
+
+def candidate(worktree, commit):
+    if subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=worktree, text=True).strip() != commit:
+        raise ValueError("worktree base changed")
+    with tempfile.TemporaryDirectory() as folder:
+        archive = Path(folder) / "candidate.tgz"
+        archive_source(worktree, archive)
+        return issue_snapshot(archive, worktree, commit)
+
+
+def require_scope(snapshot, allowed):
+    paths = snapshot["changed_files"]
+    if not paths or not allowed or not set(paths).issubset(allowed):
+        raise ValueError("empty change or outside claim scope")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--task", required=True)
     parser.add_argument("--worktree", required=True)
     parser.add_argument("--commit", default="")
+    parser.add_argument("--claim-id")
+    parser.add_argument("--allowed-file", action="append", default=[])
     parser.add_argument("--command", action="append", required=True)
     args = parser.parse_args()
 
     worktree = Path(args.worktree).resolve()
+    if args.claim_id or args.task.startswith("T900."):
+        if (not re.fullmatch(r"claim-[0-9a-f]{12}", args.claim_id or "")
+                or not re.fullmatch(r"T[0-9]+[.][0-9]+", args.task)
+                or tuple(args.command) != COMMANDS or not args.allowed_file
+                or not re.fullmatch("[a-f0-9]{40}", args.commit)
+                or run(["git", "-C", str(worktree), "rev-parse", "HEAD"]).stdout.strip() != args.commit):
+            parser.error("invalid claim, revision or KTB plan")
     commit = args.commit or run(
         ["git", "-C", str(worktree), "rev-parse", "HEAD"]
     ).stdout.strip()
@@ -69,15 +102,12 @@ def main() -> int:
     with tempfile.NamedTemporaryFile(suffix=".tgz", delete=False) as tf:
         archive = tf.name
     try:
-        tar = run([
-            "tar", "--exclude=.git", "--exclude=.env", "--exclude=*.pem",
-            "--exclude=*.key", "-czf", archive, "-C", str(worktree), ".",
-        ])
-        if tar.returncode != 0:
-            raise RuntimeError(f"tar failed: {tar.stderr}")
+        archive_source(worktree, archive)
         binding = {}
-        if re.fullmatch(r"T900\.\d+", args.task):
-            binding=issue_snapshot(archive,worktree,commit)
+        if args.claim_id:
+            binding = issue_snapshot(archive, worktree, commit)
+            require_scope(binding, args.allowed_file)
+            binding["claim_id"] = args.claim_id
         mk = ssh(f"mkdir -p {shlex.quote(remote)} {shlex.quote(str(Path(feedback_path).parent))}")
         if mk.returncode != 0:
             raise RuntimeError(f"remote mkdir failed: {mk.stderr}")

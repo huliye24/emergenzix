@@ -33,10 +33,17 @@ def evidence(work, task, report, *, local_diagnostics=False):
         ref=json.loads(m[2]);rid=ref['run_id']
         if not re.fullmatch(re.escape(tid)+r'-\d{8}T\d{6}Z-[0-9a-f]{8}',rid):return {},[]
         path=work/'reports'/'ktb-issue'/(rid+'.json')
-        if not path.exists():path=Path('/tmp')/(rid+'.json')
+        if not path.exists() and not report.get("strict_claim"):path=Path('/tmp')/(rid+'.json')
         r=load(path)
         if (r['task_id']!=tid or r['run_id']!=rid or r['commit']!=ref['commit'] or r['status']!=ref['status']
             or not start<=datetime.fromisoformat(r['created_at'])<=finish):return {},[]
+        if report.get("strict_claim"):
+            if r.get("claim_id") != task["claim_id"] or ref.get("claim_id") != task["claim_id"]:
+                return {}, []
+            if report.get("accepted") and (result.get("status") != "ACCEPTED" or
+                    len(result["attempts"]) != 1 or result["attempts"][0]["builder_exit"] != 0
+                    or result["attempts"][0]["changed"] is not True):
+                return {}, []
         a,b=r['commands']
         if [a['command'],b['command']]!=['cd platform/core && go test -count=1 ./...','cd platform/core && go vet ./...']:return {},[]
         if any(type(c['exit_code'])!=int or not 0<=c['exit_code']<=255 for c in (a,b)):return {},[]
@@ -47,7 +54,7 @@ def evidence(work, task, report, *, local_diagnostics=False):
             fields['tested_archive_sha256']=r['archive_sha256']
             if re.fullmatch('[0-9a-f]{40}',r.get('tested_tree','')) and r['tested_tree']==ref.get('tested_tree'):
                 fields['tested_tree']=r['tested_tree']
-                if r.get('changed_files') and set(r['changed_files'])<=set(task['allowed_files']):fields['changed_files']=sorted(r['changed_files'])
+                if isinstance(r.get('changed_files'),list) and r['changed_files'] and set(r['changed_files'])<=set(task['allowed_files']):fields['changed_files']=sorted(r['changed_files'])
         if not r.get('test_truncated') and len(a['stdout'])<20000:
             fields['ktb_package_counts']={k:len(re.findall('(?m)^'+p+r'\s+github\.com/huliye24/emergenzix/',a['stdout'])) for k,p in [('ok','ok'),('fail','FAIL'),('no_tests',r'\?')]}
         hints=[]
@@ -67,5 +74,5 @@ def evidence(work, task, report, *, local_diagnostics=False):
                 else:kind,detail='compile_or_test','go_test_failed'
             fields.update(failure_class=kind,failure_detail_code=detail)
         return fields,list(dict.fromkeys(hints))[:6]
-    except (KeyError, TypeError, IndexError, ValueError, OSError, RuntimeError):
+    except (KeyError, TypeError, AttributeError, IndexError, ValueError, OSError, RuntimeError):
         return {},[]
