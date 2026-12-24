@@ -88,3 +88,22 @@ A micro-task is complete only when:
 - The diff contains no unrelated changes or secrets.
 - Documentation and status statements are accurate.
 - Remaining risks or limitations are reported.
+
+## 10. Garden principle (non-utilitarian quality)
+
+Function is the floor, not the ceiling. Correctness, risk controls, evidence and
+reversibility always come first; once the functional contract is safe, spend
+deliberate care on clarity, craft, narrative and beauty. See
+[docs/GARDEN_PRINCIPLE.md](docs/GARDEN_PRINCIPLE.md).
+
+- Protect a bounded, labelled share of work for genuinely non-utilitarian
+  quality: documentation with a point of view, diagrams, typography, naming,
+  exploratory research and preserved negative results.
+- Beauty must be honest: never make a dashboard or report hide failures,
+  uncertainty, unknown state or a failing arm.
+- Do not rewrite working trading/risk logic for elegance; do not use "garden"
+  as an excuse to expand scope, skip tests or bypass a task boundary.
+- Garden work needs an owner-approved budget and a stop condition. Do not spend
+  live authority, account credentials or trading permissions on it.
+- Leave the room cleaner than you found it.
+

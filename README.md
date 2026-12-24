@@ -237,6 +237,15 @@ python -m emergenzix_api.freqtrade_research_cli --capital 100 --period 1w --star
 
 The backtest runs **without network access, exchange credentials, API ports or live trading**. The separate historical-data download requires an explicit action. The upstream sample strategy is a demonstration and has NOT been compared with NEMT or the S-003 staged-entry proposal. [Full isolated setup and limitations](ops/freqtrade/README.md).
 
+## The Garden Principle / 无用之用
+
+Function is the floor; beauty is the reason to stay. Once the trading, risk and
+evidence foundations are safe, we deliberately keep room for the non-utilitarian:
+clear writing, diagrams, typography, naming, quiet interfaces, exploratory
+branches and preserved failures. The farm feeds the house; the garden gives the
+house a reason to exist. Beauty must be honest — it never hides a failure, an
+unknown or a risk. See [The Garden Principle](docs/GARDEN_PRINCIPLE.md).
+
 ## Safety boundaries
 
 - The API only provides **PAPER** execution; the CCXT integration is read-only public market data, with no exchange order adapter or LIVE order endpoint.
