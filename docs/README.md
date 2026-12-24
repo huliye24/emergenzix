@@ -31,6 +31,7 @@
 ## KSL / KRA naming and the T93-T97 chain
 
 - [KSL_NAMING.md](KSL_NAMING.md)
+- [AUTO_REPAIR_LOOP.md](AUTO_REPAIR_LOOP.md) — bounded GPT-OSS needs_fix auto-repair loop
 - [KRA_SOURCE_UNIFICATION.md](KRA_SOURCE_UNIFICATION.md) — manual + AI-generated KRA source unification (existing cards)
 - [KRA_EXISTING_LIBRARY.md](KRA_EXISTING_LIBRARY.md) — existing theories and strategies catalog for KRA — manual + AI-generated KRA source unification (existing cards)
 - [KHS_DEPLOYMENT.md](KHS_DEPLOYMENT.md) — KHS historical simulator node deployment status
