@@ -26,7 +26,8 @@ func AttributeLatency(rows []LatencyRow) (LatencyDelta, error) {
 		return delta, errors.New("no latency rows provided")
 	}
 	var pairID, symbol string
-	values := make(map[string]int64, 4)
+	var values [4]int64
+	var presence uint8
 	for idx, r := range rows {
 		if r.PairID == "" {
 			return delta, errors.New("PairID is required")
@@ -49,22 +50,32 @@ func AttributeLatency(rows []LatencyRow) (LatencyDelta, error) {
 			return delta, errors.New("mixed PairID or Symbol")
 		}
 		key := r.Arm + r.Delay
+		var slot uint8
 		switch key {
-		case "BF", "BS", "CF", "CS":
+		case "BF":
+			slot = 0
+		case "BS":
+			slot = 1
+		case "CF":
+			slot = 2
+		case "CS":
+			slot = 3
 		default:
 			return delta, errors.New("unknown Arm or Delay combination")
 		}
-		if _, exists := values[key]; exists {
+		bit := uint8(1) << slot
+		if presence&bit != 0 {
 			return delta, errors.New("duplicate Arm+Delay combination")
 		}
 		// No dropped rows: a no_fill/skip is the observed zero outcome.
-		values[key] = r.NetBP
+		values[slot] = r.NetBP
+		presence |= bit
 	}
-	if len(values) != 4 {
+	if presence != 0b1111 {
 		return delta, errors.New("exactly four rows required")
 	}
-	delta.FastBP = values["CF"] - values["BF"]
-	delta.SlowBP = values["CS"] - values["BS"]
+	delta.FastBP = values[2] - values[0]
+	delta.SlowBP = values[3] - values[1]
 	delta.DecayBP = delta.FastBP - delta.SlowBP
 	return delta, nil
 }
