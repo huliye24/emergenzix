@@ -36,7 +36,8 @@ Safety filters:
 - Original attempt fields are not reset; repair has its own max 2 budget.
 - KTB verification remains mandatory in workloop.
 - Never marks done, never merges, never promotes live.
-- Runs through the same `ktb-duty.lock` as normal claims; one at a time.
+- Runs through the same `ktb-duty.lock` as normal claims; if busy it exits 0
+  and the timer retries at the next window (never reports a false failure).
 - After 2 repair failures the task is quarantined and no longer auto-selected.
 
 ## Systemd

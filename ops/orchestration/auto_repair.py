@@ -12,6 +12,7 @@ Safety contract:
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import sys
 import time
@@ -142,6 +143,18 @@ def main() -> int:
                           "title": task.get("title"), "triage": triage,
                           "repair_attempts": (state.get("tasks", {}).get(task["id"], {}) or {}).get("attempts", 0),
                           "max_repairs": max_repairs}, ensure_ascii=False), flush=True)
+        return 0
+
+    # Serialize with normal GPT-OSS claims using the same duty lock. If a
+    # normal claim/repair already owns it, this is a normal standby exit, not
+    # a failed service; keep the timer healthy for the next window.
+    WORK.mkdir(parents=True, exist_ok=True)
+    lock_handle = (WORK / "ktb-duty.lock").open("w")
+    try:
+        fcntl.flock(lock_handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print(json.dumps({"at": now(), "state": "standby", "reason": "duty lock busy",
+                          "task": task["id"]}, ensure_ascii=False), flush=True)
         return 0
 
     ok, claim, worktree, task_file = ac.claim_task(task)
