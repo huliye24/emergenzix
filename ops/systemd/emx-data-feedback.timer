@@ -1,0 +1,11 @@
+[Unit]
+Description=Publish daily data feedback Issue for GPT task planning
+
+[Timer]
+OnCalendar=*-*-* 00:10:00 UTC
+Persistent=true
+AccuracySec=60s
+Unit=emx-data-feedback.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Emergenzix public-safe daily data feedback to GitHub Issues
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/data/kairos-lab/emx-platform
+EnvironmentFile=/home/ubuntu/.config/emx/github.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 ops/orchestration/feedback_to_github.py --once
+TimeoutStartSec=120
+NoNewPrivileges=true

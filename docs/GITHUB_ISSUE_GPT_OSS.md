@@ -79,3 +79,5 @@ GitHub `main`.
 
 Current operator handoff and exact issue rules: [AGENT_WORKFORCE_HANDOFF.md](AGENT_WORKFORCE_HANDOFF.md).
 The current pipeline is single-A10; P1 distributed worker/lease is not implemented yet.
+
+Data feedback for planning: [DATA_FEEDBACK_LOOP.md](DATA_FEEDBACK_LOOP.md). Daily public-safe feedback Issues use `data-feedback` (not executable).
