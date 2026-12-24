@@ -1484,7 +1484,7 @@
       "title": "KSL 把原有 A10 研究卡分解为推理和 CPU 执行",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "running",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/ktb/fleet_268_placement.go",
         "platform/core/ktb/fleet_268_placement_test.go"
@@ -1549,7 +1549,10 @@
       ],
       "claim_id": "claim-581595a7a36c",
       "claimed_at": "2026-12-24T02:06:17.263356+00:00",
-      "auto_claim_updated_at": "2026-12-24T02:06:17.305592+00:00"
+      "auto_claim_updated_at": "2026-12-24T02:09:48.085931+00:00",
+      "reported_at": "2026-12-24T02:09:48.045103+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T268.4.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T268.6",
@@ -1558,7 +1561,7 @@
       "title": "KSL 按实际可用资源发放运行配额",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "running",
+      "status": "reported",
       "allowed_files": [
         "platform/core/ktb/fleet_268_capacity.go",
         "platform/core/ktb/fleet_268_capacity_test.go"
@@ -1623,7 +1626,10 @@
       ],
       "claim_id": "claim-462a22646add",
       "claimed_at": "2026-12-24T02:06:27.492120+00:00",
-      "auto_claim_updated_at": "2026-12-24T02:06:27.537548+00:00"
+      "auto_claim_updated_at": "2026-12-24T02:10:09.599742+00:00",
+      "reported_at": "2026-12-24T02:10:09.556765+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T268.6.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T273.4",
@@ -1632,7 +1638,7 @@
       "title": "GPT-OSS/KTB 给 KTB 单重槽与轻量检查明确排队顺序",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "reported",
       "allowed_files": [
         "platform/core/ktb/fleet_273_heavy.go",
         "platform/core/ktb/fleet_273_heavy_test.go"
@@ -1694,7 +1700,13 @@
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T273.4",
           "scope": "original allowed files, isolated worktree, KTB and independent review, live paused"
         }
-      ]
+      ],
+      "claim_id": "claim-d9cc0fa45cd5",
+      "claimed_at": "2026-12-24T02:10:10.779411+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:12:45.787217+00:00",
+      "reported_at": "2026-12-24T02:12:45.740979+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T273.4.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T273.2",
@@ -1760,7 +1772,7 @@
       "title": "KSL 把小任务与大行情切片解耦",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/ktb/fleet_269_manifest.go",
         "platform/core/ktb/fleet_269_manifest_test.go"
@@ -1822,7 +1834,13 @@
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T269.2",
           "scope": "original allowed files, isolated worktree, KTB and independent review, live paused"
         }
-      ]
+      ],
+      "claim_id": "claim-ea9ca4148dca",
+      "claimed_at": "2026-12-24T02:10:35.082996+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:17:04.105686+00:00",
+      "reported_at": "2026-12-24T02:17:04.064241+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T269.2.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T270.5",
@@ -1831,7 +1849,7 @@
       "title": "KRA 用现有对局模块实际执行一个有界分片",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "reported",
       "allowed_files": [
         "research/game/arena/cmd/fleet-shard/fleet_270_shard.go",
         "research/game/arena/cmd/fleet-shard/fleet_270_shard_test.go"
@@ -1893,7 +1911,13 @@
           "basis": "本轮用户授权复验并优先打通三机；复验确认原验收未满足",
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T270.5/review-repair"
         }
-      ]
+      ],
+      "claim_id": "claim-59481ede95f8",
+      "claimed_at": "2026-12-24T02:12:46.980248+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:17:21.083654+00:00",
+      "reported_at": "2026-12-24T02:17:21.039650+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T270.5.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T274.4",
@@ -1959,7 +1983,7 @@
       "title": "KTB 同时检查生产代码和测试辅助名称冲突",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "running",
       "allowed_files": [
         "platform/core/ktb/recovery_277_symbols.go",
         "platform/core/ktb/recovery_277_symbols_test.go"
@@ -2011,7 +2035,10 @@
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T277.3",
           "scope": "original allowed files, isolated worktree, KTB and independent review, live paused"
         }
-      ]
+      ],
+      "claim_id": "claim-c4d54e090649",
+      "claimed_at": "2026-12-24T02:17:22.268675+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:17:22.312733+00:00"
     },
     {
       "id": "T219.3",
@@ -2020,7 +2047,7 @@
       "title": "HIST 按交易所公布进度补齐月末和今日",
       "role": "WORKER-HIST",
       "dependencies": [],
-      "status": "ready",
+      "status": "running",
       "allowed_files": [
         "platform/core/historical/lab_219_tail.go",
         "platform/core/historical/lab_219_tail_test.go"
@@ -2076,7 +2103,10 @@
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T219.3",
           "scope": "original allowed files, isolated worktree, KTB and independent review, live paused"
         }
-      ]
+      ],
+      "claim_id": "claim-ad1fe59e04b6",
+      "claimed_at": "2026-12-24T02:17:51.833812+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:17:51.879966+00:00"
     },
     {
       "id": "T270.2",
@@ -78603,6 +78633,197 @@
         "blocked_reason": null,
         "group": "scope_freeze"
       }
+    },
+    {
+      "id": "T316.1",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "自动化：修复队列生产化与隔离",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "ready",
+      "allowed_files": [
+        "platform/core/strategy/ops_316_repair.go",
+        "platform/core/strategy/ops_316_repair_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "autonomous_operations",
+      "topic": "autonomous_operations",
+      "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Repair. Validate repair ledger, max 2 repair budget, original attempt preservation, triage, duty-lock busy standby, quarantine after 2 failures, KTB-only acceptance and no live. Fake board/workloop; no network/live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+    },
+    {
+      "id": "T316.2",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "自动化：reported 卡的自动复核",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T316.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_316_review.go",
+        "platform/core/strategy/ops_316_review_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "autonomous_operations",
+      "topic": "autonomous_operations",
+      "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Review. Immutable review record binding task/card/tree/KTB/receipt/diff/negative cases; reject stale receipt, empty check, source mismatch, missing acceptance and live. Fake verifier; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+    },
+    {
+      "id": "T316.3",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "自动化：研究分支自动合并",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T316.2"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_316_merge.go",
+        "platform/core/strategy/ops_316_merge_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "autonomous_operations",
+      "topic": "autonomous_operations",
+      "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Merge. Merge plan/preconditions/rollback/evidence; reject dirty tree, conflict, unverified commit, owner/live card, scope drift and force push. Synthetic git fixtures; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+    },
+    {
+      "id": "T316.4",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "自动化：队列自愈、依赖解冻与 stale claim",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T316.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_316_queue.go",
+        "platform/core/strategy/ops_316_queue_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "autonomous_operations",
+      "topic": "autonomous_operations",
+      "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Queue. Fake clock/board: stale heartbeat, orphan claim, dependency satisfied, maintenance/owner card, quarantine. Reject duplicate owner, auto-unblock owner/live card and silent reset; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+    },
+    {
+      "id": "T316.5",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "自动化：日常/周度运营 timer 安装",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "ready",
+      "allowed_files": [
+        "platform/core/strategy/ops_316_timers.go",
+        "platform/core/strategy/ops_316_timers_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "autonomous_operations",
+      "topic": "autonomous_operations",
+      "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Timers. Validate timer/unit/scope/schedule/receipt, read-only commands, no live/service restart/data delete; synthetic timer fixtures and explicit owner escalation. No actual host mutation in tests. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+    },
+    {
+      "id": "T316.6",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "自动化：Owner 例外收件箱",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T316.1",
+        "T316.2"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_316_owner.go",
+        "platform/core/strategy/ops_316_owner_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "autonomous_operations",
+      "topic": "autonomous_operations",
+      "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Owner. Deterministic exception classification with evidence/severity/next action; reject ordinary no-op noise, hidden failure, automatic live approval and missing audit; no external send. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+    },
+    {
+      "id": "T316.7",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "自动化：Worker 并发与资源自适应",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T316.4",
+        "T316.5"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_316_concurrency.go",
+        "platform/core/strategy/ops_316_concurrency_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "autonomous_operations",
+      "topic": "autonomous_operations",
+      "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Concurrency. Fake metrics: latency, memory, queue age, failure, quarantine; bounded cap and hysteresis. Reject overload, dropped high-risk work, hidden scale-up and live promotion; no real workers/network. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+    },
+    {
+      "id": "T316.8",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "自动化：Owner 周报、停止开关与退出机制",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T316.6",
+        "T316.7"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/ops_316_report.go",
+        "platform/core/strategy/ops_316_report_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "autonomous_operations",
+      "topic": "autonomous_operations",
+      "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Report. Immutable weekly report from events; include repaired/reviewed/merged/quarantined counts, owner exceptions, SLO and kill switch; reject missing evidence, silent auto-resume and live authority. Read-only; no send. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
     }
   ],
   "next_wave": {
