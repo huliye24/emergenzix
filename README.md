@@ -237,6 +237,10 @@ python -m emergenzix_api.freqtrade_research_cli --capital 100 --period 1w --star
 
 The backtest runs **without network access, exchange credentials, API ports or live trading**. The separate historical-data download requires an explicit action. The upstream sample strategy is a demonstration and has NOT been compared with NEMT or the S-003 staged-entry proposal. [Full isolated setup and limitations](ops/freqtrade/README.md).
 
+## Agent workforce handoff
+
+The current GitHub Issue -> GPT-OSS task path and the P1 orchestration migration are documented in [Agent workforce handoff](docs/AGENT_WORKFORCE_HANDOFF.md). Write task Issues with the [GPT-OSS task template](.github/ISSUE_TEMPLATE/gpt-oss-task.md): required sections are `Objective`, `Acceptance`, and `Allowed files`; only `platform/core/` files are accepted. The current single-A10 path uses `gpt-oss` / `[GPT-OSS]`, not `agent:ready`; P1's distributed worker/lease system is not implemented yet. No live key, account credential, or order instruction may be put in an Issue. The runtime also publishes a public-safe daily `[DATA-FEEDBACK]` Issue for GPT planning; see [Data feedback loop](docs/DATA_FEEDBACK_LOOP.md).
+
 ## The Garden Principle / 无用之用
 
 Function is the floor; beauty is the reason to stay. Once the trading, risk and
@@ -260,6 +264,7 @@ Emergenzix follows **One Engine. Infinite Evolution.** The first proving ground 
 
 ## Repository guide
 
+- [Agent workforce handoff](docs/AGENT_WORKFORCE_HANDOFF.md)
 - [Product scope](docs/PRODUCT_SCOPE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture](docs/ARCHITECTURE.md)
