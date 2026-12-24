@@ -83413,7 +83413,7 @@
       "title": "数据：ETH 短线 15m/1h 与衍生品特征缺口审计",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "done",
       "allowed_files": [
         "platform/core/historical/historical_323_eth_data.go",
         "platform/core/historical/historical_323_eth_data_test.go"
@@ -83426,7 +83426,9 @@
       "source_doc": "docs/T323_CONSENSUS_REFLEXIVITY.md",
       "design": "docs/T323_CONSENSUS_REFLEXIVITY.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package historical, prefix Consensus323Data. Fake KHS capability matrix for BTC/ETH and timeframes/features; mark available/missing/stale/partial; use only point-in-time feature availability. Reject silent substitution, future features, account/live data and unsupported timeframe. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+      "acceptance": "Go 1.22 package historical, prefix Consensus323Data. Fake KHS capability matrix for BTC/ETH and timeframes/features; mark available/missing/stale/partial; use only point-in-time feature availability. Reject silent substitution, future features, account/live data and unsupported timeframe. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy.",
+      "done_at": "2026-12-24T20:22:00Z",
+      "review_note": "KTB passed; ETH short-horizon data capability audit implemented and tested"
     },
     {
       "id": "T323.3",
