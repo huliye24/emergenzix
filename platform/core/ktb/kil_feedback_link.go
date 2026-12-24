@@ -105,7 +105,8 @@ func (k *KILFeedbackLink) Add(r HistoryRecord) error {
 	// instance attempts an append, fall back to the legacy scan for all
 	// instances sharing this index; an independent map on the copy would
 	// otherwise become stale. As before, concurrent mutation is unsupported.
-	if k.runs != nil && !k.runs.shared && k.runs.owner != k {
+	// Restoring an earlier snapshot keeps the owner pointer but rewinds records.
+	if k.runs != nil && !k.runs.shared && (k.runs.owner != k || len(k.runs.keys) != len(k.records)) {
 		k.runs.shared = true
 		// Neither the now-stale keys nor the original owner is needed.
 		k.runs.keys = nil

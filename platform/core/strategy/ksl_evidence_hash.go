@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 )
 
 // KSLEvidenceHash generates a stable SHA-256 hash for evidence data.
@@ -28,8 +29,12 @@ func KSLEvidenceHash(data map[string]interface{}) (string, error) {
 		}
 		switch k {
 		case "id":
-			if _, ok := v.(string); !ok {
+			strID, ok := v.(string)
+			if !ok {
 				return "", fmt.Errorf("%q must be a string", k)
+			}
+			if strings.TrimSpace(strID) == "" {
+				return "", errors.New("id cannot be empty or whitespace-only")
 			}
 		case "version":
 			switch v.(type) {
@@ -42,6 +47,9 @@ func KSLEvidenceHash(data map[string]interface{}) (string, error) {
 			s, ok := v.(string)
 			if !ok || len(s) != 64 {
 				return "", errors.New("hash must be a 64-character hex string")
+			}
+			if _, err := hex.DecodeString(s); err != nil {
+				return "", fmt.Errorf("hash must be a valid hex string: %w", err)
 			}
 		}
 	}

@@ -249,3 +249,25 @@ func BenchmarkKILFeedbackLinkAppend(b *testing.B) {
 		}
 	}
 }
+
+func TestFeedbackRestoreThenAppend(t *testing.T) {
+	k := New()
+	a, b := testFeedbackRecord(1), testFeedbackRecord(2)
+	if err := k.Add(a); err != nil {
+		t.Fatal(err)
+	}
+	saved := *k
+	if err := k.Add(b); err != nil {
+		t.Fatal(err)
+	}
+	*k = saved
+	if err := k.Add(b); err != nil {
+		t.Fatal(err)
+	}
+	if err := k.Add(b); err == nil {
+		t.Fatal("expected error")
+	}
+	if err := k.Add(a); err == nil {
+		t.Fatal("expected error")
+	}
+}

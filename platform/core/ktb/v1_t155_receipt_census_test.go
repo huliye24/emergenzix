@@ -117,3 +117,54 @@ func TestV1T155_1_ReceiptCensusOnlyParentPass(t *testing.T) {
 		t.Fatalf("parent test should be marked passed")
 	}
 }
+
+// TestV1T155_1_ReceiptCensusFalsePositive tests package-level pass missing scenarios.
+func TestV1T155_1_ReceiptCensusFalsePositive(t *testing.T) {
+	tests := []struct {
+		name       string
+		pkg        string
+		jsonLines  string
+		shouldPass bool
+	}{{
+		name:       "no tests lastAction fail",
+		pkg:        "pkgNoTestFail",
+		jsonLines:  "{\"Time\":\"2021-01-01T00:00:00Z\",\"Action\":\"fail\",\"Package\":\"pkgNoTestFail\",\"Test\":\"\",\"ID\":\"pkgNoTestFail\"}\n",
+		shouldPass: false,
+	}, {
+		name:       "no tests lastAction start",
+		pkg:        "pkgNoTestStart",
+		jsonLines:  "{\"Time\":\"2021-01-01T00:00:00Z\",\"Action\":\"start\",\"Package\":\"pkgNoTestStart\",\"Test\":\"\",\"ID\":\"pkgNoTestStart\"}\n",
+		shouldPass: false,
+	}, {
+		name: "direct test passes missing package pass",
+		pkg:  "pkgDirectMissing",
+		jsonLines: "{\"Time\":\"2021-01-01T00:00:00Z\",\"Action\":\"run\",\"Package\":\"pkgDirectMissing\",\"Test\":\"Test1\",\"ID\":\"1\"}\n" +
+			"{\"Time\":\"2021-01-01T00:00:01Z\",\"Action\":\"pass\",\"Package\":\"pkgDirectMissing\",\"Test\":\"Test1\",\"ID\":\"1\"}\n",
+		shouldPass: false,
+	}, {
+		name: "direct test passes with package pass",
+		pkg:  "pkgDirectFull",
+		jsonLines: "{\"Time\":\"2021-01-01T00:00:00Z\",\"Action\":\"run\",\"Package\":\"pkgDirectFull\",\"Test\":\"Test1\",\"ID\":\"1\"}\n" +
+			"{\"Time\":\"2021-01-01T00:00:01Z\",\"Action\":\"pass\",\"Package\":\"pkgDirectFull\",\"Test\":\"Test1\",\"ID\":\"1\"}\n" +
+			"{\"Time\":\"2021-01-01T00:00:02Z\",\"Action\":\"pass\",\"Package\":\"pkgDirectFull\",\"Test\":\"\",\"ID\":\"pkgDirectFull\"}\n",
+		shouldPass: true,
+	}}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			reader := bytes.NewBufferString(tt.jsonLines)
+			census := NewReceiptCensus()
+			if err := census.Parse(reader); err != nil {
+				t.Fatalf("Parse error: %v", err)
+			}
+			pkg, ok := census.Packages[tt.pkg]
+			if !ok {
+				t.Fatalf("package %s not found", tt.pkg)
+			}
+			passed := pkg.PackagePassed()
+			if passed != tt.shouldPass {
+				t.Fatalf("expected package pass %v, got %v", tt.shouldPass, passed)
+			}
+		})
+	}
+}
