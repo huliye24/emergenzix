@@ -298,3 +298,7 @@ ops/orchestration/github_issue_sync.py        (A10 issue intake, on agent/ksl-20
 The current working implementation lives on A10's `main` and was pushed to
 GitHub `agent/ksl-20261224`; product `main` has diverged and must not be
 force-pushed over.
+
+## CPU nodes and deployment handoff
+
+Six CPU hosts, their real services, static parameters, data gaps and task-authoring rules are documented in [CPU_NODES_DEPLOYMENT.md](CPU_NODES_DEPLOYMENT.md). Machine-readable inventory: [ops/hosts/cpu_nodes.json](../ops/hosts/cpu_nodes.json). Always distinguish **host online** from **role worker running**; KRA/KIL/KHS are online but their long-running workers are not installed yet.
