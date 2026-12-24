@@ -74,53 +74,41 @@ func GenerateFixtures(candidates []string, controls []string, worlds []string) (
 	const capital = 100000.0
 	fixtures := make([]Fixture, 0, len(worlds)*(len(candidates)+len(controls)))
 
+	if len(worlds) == 0 {
+		return fixtures, nil
+	}
+	// Snapshot strings are immutable, but rival slices
+	// must be copied for each fixture to preserve caller-owned independent lists.
+	type rivalTemplate struct {
+		own      string
+		rivals   []string
+		snapshot string
+	}
+	templates := make([]rivalTemplate, 0, len(candidates)+len(controls))
+	for _, group := range [][]string{candidates, controls} {
+		for _, own := range group {
+			rivals := make([]string, 0, len(group)-1)
+			for _, other := range group {
+				if other != own {
+					rivals = append(rivals, other)
+				}
+			}
+			sort.Strings(rivals)
+			snap, _ := json.Marshal(rivals)
+			templates = append(templates, rivalTemplate{own, rivals, string(snap)})
+		}
+	}
 	for wIdx, wID := range worlds {
 		seed := int64(wIdx * 1000)
 		riskID := fmt.Sprintf("risk%s", wID)
 		costID := fmt.Sprintf("cost%s", wID)
 
-		// Candidate fixtures
-		for _, cand := range candidates {
-			rivals := make([]string, 0, len(candidates)-1)
-			for _, other := range candidates {
-				if other != cand {
-					rivals = append(rivals, other)
-				}
-			}
-			sort.Strings(rivals)
-			snapshotBytes, _ := json.Marshal(rivals)
-			snapshot := string(snapshotBytes)
+		for _, tpl := range templates {
+			rivals := make([]string, len(tpl.rivals), cap(tpl.rivals))
+			copy(rivals, tpl.rivals)
 			fixtures = append(fixtures, Fixture{
-				WorldID:       wID,
-				OwnID:         cand,
-				RivalIDs:      rivals,
-				Capital:       capital,
-				RivalSnapshot: snapshot,
-				ExogenousSeed: seed,
-				RiskID:        riskID,
-				CostID:        costID,
-			})
-		}
-		// Control fixtures
-		for _, ctrl := range controls {
-			rivals := make([]string, 0, len(controls)-1)
-			for _, other := range controls {
-				if other != ctrl {
-					rivals = append(rivals, other)
-				}
-			}
-			sort.Strings(rivals)
-			snapshotBytes, _ := json.Marshal(rivals)
-			snapshot := string(snapshotBytes)
-			fixtures = append(fixtures, Fixture{
-				WorldID:       wID,
-				OwnID:         ctrl,
-				RivalIDs:      rivals,
-				Capital:       capital,
-				RivalSnapshot: snapshot,
-				ExogenousSeed: seed,
-				RiskID:        riskID,
-				CostID:        costID,
+				WorldID: wID, OwnID: tpl.own, RivalIDs: rivals, Capital: capital,
+				RivalSnapshot: tpl.snapshot, ExogenousSeed: seed, RiskID: riskID, CostID: costID,
 			})
 		}
 	}
