@@ -31,6 +31,7 @@
 ## KSL / KRA naming and the T93-T97 chain
 
 - [KSL_NAMING.md](KSL_NAMING.md)
+- [KRA_SOURCE_UNIFICATION.md](KRA_SOURCE_UNIFICATION.md) — manual + AI-generated KRA source unification (existing cards)
 - [KHS_DEPLOYMENT.md](KHS_DEPLOYMENT.md) — KHS historical simulator node deployment status
 - [CLOUD_HOSTS.md](CLOUD_HOSTS.md) — current 2 GPU + 6 CPU Elastic IP/host map
 - [GPT_OSS_CLUSTER.md](GPT_OSS_CLUSTER.md) — two-A10 GPT-OSS-20B TP=2 Ray cluster and model-only cleanup
