@@ -23,6 +23,14 @@ KRA family freeze -> tournament -> historical validation -> Kairos Paper loop
 
 Scoring, seeds, opponents, costs, denied/negative arms, and retirement rules are source-blind. Manual/live origin never grants live authority; AI origin never grants promotion authority.
 
+## Existing theory/strategy catalog
+
+```text
+/data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json
+```
+
+8 theories and 17 strategies (10 Paper baselines, 3 Paper system/shadow, 4 live origins); original definitions and evolution are preserved; live remains paused.
+
 ## Live strategy seed
 
 Read-only seed:

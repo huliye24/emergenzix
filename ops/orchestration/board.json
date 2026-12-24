@@ -856,7 +856,7 @@
       "title": "KSL 约束 GPT-OSS 读取的研究上下文和输出格式",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "running",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/kf140_model_envelope.go",
         "platform/core/strategy/kf140_model_envelope_test.go"
@@ -932,7 +932,10 @@
       ],
       "claim_id": "claim-61cc46833c15",
       "claimed_at": "2026-12-24T01:58:15.295902+00:00",
-      "auto_claim_updated_at": "2026-12-24T01:58:15.345870+00:00"
+      "auto_claim_updated_at": "2026-12-24T02:05:30.634731+00:00",
+      "reported_at": "2026-12-24T02:05:30.592383+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T140.3.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T182.1",
@@ -1010,7 +1013,7 @@
       "title": "HIST 维护两棵独立策略家族树",
       "role": "WORKER-HIST",
       "dependencies": [],
-      "status": "running",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/historical/lab_223_families.go",
         "platform/core/historical/lab_223_families_test.go"
@@ -1087,7 +1090,10 @@
       ],
       "claim_id": "claim-aac38906f47d",
       "claimed_at": "2026-12-24T01:58:33.342243+00:00",
-      "auto_claim_updated_at": "2026-12-24T01:58:33.391610+00:00"
+      "auto_claim_updated_at": "2026-12-24T02:03:16.713107+00:00",
+      "reported_at": "2026-12-24T02:03:16.667690+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T223.2.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T223.5",
@@ -1096,7 +1102,7 @@
       "title": "HIST 用计算预算决定下一轮实验",
       "role": "WORKER-HIST",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/historical/lab_223_quota.go",
         "platform/core/historical/lab_223_quota_test.go"
@@ -1170,7 +1176,13 @@
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T223.5",
           "scope": "original allowed files, isolated worktree, KTB and independent review, live paused"
         }
-      ]
+      ],
+      "claim_id": "claim-eb785c620574",
+      "claimed_at": "2026-12-24T02:03:17.903767+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:06:26.295980+00:00",
+      "reported_at": "2026-12-24T02:06:26.249526+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T223.5.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T179.1",
@@ -1472,7 +1484,7 @@
       "title": "KSL 把原有 A10 研究卡分解为推理和 CPU 执行",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "running",
       "allowed_files": [
         "platform/core/ktb/fleet_268_placement.go",
         "platform/core/ktb/fleet_268_placement_test.go"
@@ -1534,7 +1546,10 @@
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T268.4",
           "scope": "original allowed files, isolated worktree, KTB and independent review, live paused"
         }
-      ]
+      ],
+      "claim_id": "claim-581595a7a36c",
+      "claimed_at": "2026-12-24T02:06:17.263356+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:06:17.305592+00:00"
     },
     {
       "id": "T268.6",
@@ -1543,7 +1558,7 @@
       "title": "KSL 按实际可用资源发放运行配额",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "running",
       "allowed_files": [
         "platform/core/ktb/fleet_268_capacity.go",
         "platform/core/ktb/fleet_268_capacity_test.go"
@@ -1605,7 +1620,10 @@
           "backup": "/data/kairos-lab/emx-work/v1-resume-20261224/T268.6",
           "scope": "original allowed files, isolated worktree, KTB and independent review, live paused"
         }
-      ]
+      ],
+      "claim_id": "claim-462a22646add",
+      "claimed_at": "2026-12-24T02:06:27.492120+00:00",
+      "auto_claim_updated_at": "2026-12-24T02:06:27.537548+00:00"
     },
     {
       "id": "T273.4",
@@ -26397,7 +26415,7 @@
       "design": "docs/T232_FAMILY_NURSERY.md",
       "card": "ops/orchestration/tasks/T232.1-genome.md",
       "objective": "冻结家族中可变与不可变的部分。交付此项实现、可复算的正常用例与针对失败路径的反例。",
-      "acceptance": "绑定母版机制、可变算子、参数单位、方向、风险上限与放弃条件。改变核心失效条件时另立机制。验证改名不换代，改参数不能继承验证资格。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C1 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "绑定母版机制、可变算子、参数单位、方向、风险上限与放弃条件。改变核心失效条件时另立机制。验证改名不换代，改参数不能继承验证资格。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C1 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "blocked_reason": null,
       "night_safe": true,
       "live_dispatch": false,
@@ -26429,7 +26447,7 @@
       "design": "docs/T232_FAMILY_NURSERY.md",
       "card": "ops/orchestration/tasks/T232.2-neighborhood.md",
       "objective": "在看收益前生成母版邻近参数对照。交付此项实现、可复算的正常用例与针对失败路径的反例。",
-      "acceptance": "按参数单位、离散步长及约束生成双侧扰动与原值。边界不对称要记录，重复舍入合并，单点没有有效邻域则不能声称稳健。所有尝试纳入家族账。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C2 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "按参数单位、离散步长及约束生成双侧扰动与原值。边界不对称要记录，重复舍入合并，单点没有有效邻域则不能声称稳健。所有尝试纳入家族账。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C2 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "blocked_reason": null,
       "night_safe": true,
       "live_dispatch": false,
@@ -26461,7 +26479,7 @@
       "design": "docs/T232_FAMILY_NURSERY.md",
       "card": "ops/orchestration/tasks/T232.3-plateau.md",
       "objective": "识别平稳有效区域与孤立峰值。交付此项实现、可复算的正常用例与针对失败路径的反例。",
-      "acceptance": "按同一预登记窗口统计相邻参数的配对净差、最差邻点、连通范围及成本压力。最优点很高但相邻点全负时降级。不得删除失败或缺失格点美化曲面。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C3 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "按同一预登记窗口统计相邻参数的配对净差、最差邻点、连通范围及成本压力。最优点很高但相邻点全负时降级。不得删除失败或缺失格点美化曲面。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C3 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "blocked_reason": null,
       "night_safe": true,
       "live_dispatch": false,
@@ -26493,7 +26511,7 @@
       "design": "docs/T232_FAMILY_NURSERY.md",
       "card": "ops/orchestration/tasks/T232.4-mechanism.md",
       "objective": "检查盈利来自理论还是碰巧同向敞口。交付此项实现、可复算的正常用例与针对失败路径的反例。",
-      "acceptance": "在给定研究赛程逐一移除共识、分化或时钟信息，设置保持方向、频率和持有期分布的对照。无法匹配则标未知。删除核心后优势不变不得声称发现了该机制。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C4 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "在给定研究赛程逐一移除共识、分化或时钟信息，设置保持方向、频率和持有期分布的对照。无法匹配则标未知。删除核心后优势不变不得声称发现了该机制。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C4 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "blocked_reason": null,
       "night_safe": true,
       "live_dispatch": false,
@@ -26525,7 +26543,7 @@
       "design": "docs/T232_FAMILY_NURSERY.md",
       "card": "ops/orchestration/tasks/T232.5-specialist.md",
       "objective": "给专用分支扣除等待和错过行情的代价。交付此项实现、可复算的正常用例与针对失败路径的反例。",
-      "acceptance": "在完整机会集合中同时列出分支覆盖率、错过收益、避免损失、空仓时长及误触发。对照母版和同频简单过滤器。只靠少做交易改善胜率不能直接晋级。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C5 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "在完整机会集合中同时列出分支覆盖率、错过收益、避免损失、空仓时长及误触发。对照母版和同频简单过滤器。只靠少做交易改善胜率不能直接晋级。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C5 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "blocked_reason": null,
       "night_safe": true,
       "live_dispatch": false,
@@ -26557,7 +26575,7 @@
       "design": "docs/T232_FAMILY_NURSERY.md",
       "card": "ops/orchestration/tasks/T232.6-cross.md",
       "objective": "用预先冻结的双因素组合检验交互。交付此项实现、可复算的正常用例与针对失败路径的反例。",
-      "acceptance": "用母版、仅改入场、仅改退出和同时改动四组同窗实验分离两项主效应与交互。若单项都好但组合恶化则禁止直接拼接。少一组时只报已观察差异。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C6 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "用母版、仅改入场、仅改退出和同时改动四组同窗实验分离两项主效应与交互。若单项都好但组合恶化则禁止直接拼接。少一组时只报已观察差异。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C6 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "blocked_reason": null,
       "night_safe": true,
       "live_dispatch": false,
@@ -26597,7 +26615,7 @@
       "design": "docs/T232_FAMILY_NURSERY.md",
       "card": "ops/orchestration/tasks/T232.7-nursery.md",
       "objective": "决定继续培育、缩小范围、休眠或另立家族。交付此项实现、可复算的正常用例与针对失败路径的反例。",
-      "acceptance": "输出子代动作、证据出处、最小反例、必须新增的独立样本和剩余预算。向已有家族目录交付，原始母版不可变。任何结果均无自动交易资格。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C7 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "输出子代动作、证据出处、最小反例、必须新增的独立样本和剩余预算。向已有家族目录交付，原始母版不可变。任何结果均无自动交易资格。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C7 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "blocked_reason": null,
       "night_safe": true,
       "live_dispatch": false,
@@ -26631,7 +26649,7 @@
       "design": "docs/T232_FAMILY_NURSERY.md",
       "card": "ops/orchestration/tasks/T232.8-challenge.md",
       "objective": "用筛选偏差挑战家族评审。交付此项实现、可复算的正常用例与针对失败路径的反例。",
-      "acceptance": "构造高胜率负净收益、孤峰、相邻稳健、单次暴涨主导、机制移除无差异、组合互损及零候选七组固定输入。逐一核对理由和后续研究动作，缺数据不得默认通过。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C8 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "构造高胜率负净收益、孤峰、相邻稳健、单次暴涨主导、机制移除无差异、组合互损及零候选七组固定输入。逐一核对理由和后续研究动作，缺数据不得默认通过。 Go 1.22，标准库，package strategy。新增符号含测试辅助使用 Cycle232C8 前缀，命令 main 除外。复用实际接口，缺上游报告具体卡号和缺失符号，不伪造依赖。KTB 记录候选树、目标测试名和结果。platform/core 内 go test -count=1 ./... 和 go vet ./...，核心禁止网络、进程控制和违规跨包依赖。 仅隔离工作树、合成夹具或临时目录。禁止真实网络、账户、交易、模型请求、服务操作、改板、自动合并和发布。 Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "blocked_reason": null,
       "night_safe": true,
       "live_dispatch": false,
@@ -74996,7 +75014,7 @@
       "source_doc": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "design": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package historical, prefix Vert252DataPlane. Immutable envelope with source/known/received/cutoff/schema/hash/symbol; reject future, stale, conflicting duplicate, mixed symbol and unverified source. Synthetic loader; no network/live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package historical, prefix Vert252DataPlane. Immutable envelope with source/known/received/cutoff/schema/hash/symbol; reject future, stale, conflicting duplicate, mixed symbol and unverified source. Synthetic loader; no network/live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "ready",
         "blocked_reason": null,
@@ -75025,7 +75043,7 @@
       "source_doc": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "design": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Vert252KRAIntake. Immutable candidate packet with strategy/hypothesis/evidence/denominator/lineage; reject missing arms, hidden winner, cross-symbol reuse and unverified source. Fake KRA adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package strategy, prefix Vert252KRAIntake. Immutable candidate packet with strategy/hypothesis/evidence/denominator/lineage; reject missing arms, hidden winner, cross-symbol reuse and unverified source. Fake KRA adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75054,7 +75072,7 @@
       "source_doc": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "design": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package historical, prefix Vert252Verify. Candidate/receipt with source commit, allowed files, tree hash, tests/vet and rerun; reject same-version collision, missing test, green-only-on-one-host and self-approval. Fake runner; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package historical, prefix Vert252Verify. Candidate/receipt with source commit, allowed files, tree hash, tests/vet and rerun; reject same-version collision, missing test, green-only-on-one-host and self-approval. Fake runner; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75083,7 +75101,7 @@
       "source_doc": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "design": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Vert252PaperAdmit. Admission requires verification receipt, frozen risk/params, Paper paper-only state and owner-visible reason; reject live key, unverified receipt, duplicate start and auto-promotion. Fake Paper adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package strategy, prefix Vert252PaperAdmit. Admission requires verification receipt, frozen risk/params, Paper paper-only state and owner-visible reason; reject live key, unverified receipt, duplicate start and auto-promotion. Fake Paper adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75112,7 +75130,7 @@
       "source_doc": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "design": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package historical, prefix Vert252Feedback. Feedback request with evidence hash, denominator, fingerprint, impact and owner; reject cherry-picked winners, duplicate suppression loss, live account data and auto-fix. Fake adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package historical, prefix Vert252Feedback. Feedback request with evidence hash, denominator, fingerprint, impact and owner; reject cherry-picked winners, duplicate suppression loss, live account data and auto-fix. Fake adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75143,7 +75161,7 @@
       "source_doc": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "design": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Vert252KOSLoop. Register KOS rule/evidence, evaluate continue/hold/commit only on frozen candidates; reject rule shopping, changed threshold, missing negative results and automatic live. Fake scheduler/clock; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package strategy, prefix Vert252KOSLoop. Register KOS rule/evidence, evaluate continue/hold/commit only on frozen candidates; reject rule shopping, changed threshold, missing negative results and automatic live. Fake scheduler/clock; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75175,7 +75193,7 @@
       "source_doc": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "design": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "blocked_reason": "requires T252.4,T252.5,T5.4,T100.8",
-      "acceptance": "Go 1.22 package strategy, prefix Vert252OwnerGate. Immutable owner packet with evidence/risk/version/rollback/expiry; explicit manual decision and audit; reject implicit approval, expired packet, research->live write and automatic cutover. Blocked until T5.4/T100.8. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge."
+      "acceptance": "Go 1.22 package strategy, prefix Vert252OwnerGate. Immutable owner packet with evidence/risk/version/rollback/expiry; explicit manual decision and audit; reject implicit approval, expired packet, research->live write and automatic cutover. Blocked until T5.4/T100.8. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused)."
     },
     {
       "id": "T252.8",
@@ -75201,7 +75219,7 @@
       "source_doc": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "design": "docs/T252_VERTICAL_ARCHITECTURE.md",
       "blocked_reason": "requires T252.6,T252.7,T250.8,T251.8",
-      "acceptance": "Docs/evidence only. End-to-end runbook, scorecard, rollback and owner escalation; explicitly no auto-live, no skipped gates, no claim that scheduled/running equals verified. Blocked until T252.6/T252.7/T250.8/T251.8. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge."
+      "acceptance": "Docs/evidence only. End-to-end runbook, scorecard, rollback and owner escalation; explicitly no auto-live, no skipped gates, no claim that scheduled/running equals verified. Blocked until T252.6/T252.7/T250.8/T251.8. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused)."
     },
     {
       "id": "T253.1",
@@ -75452,7 +75470,7 @@
       "source_doc": "docs/T254_VERTICAL_LIFECYCLE.md",
       "design": "docs/T254_VERTICAL_LIFECYCLE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Vert254Family. Immutable family/version graph with parent/mechanism/capability/owner/status; transition draft->tested->paper->retired only with evidence. Reject cycles, self-inheritance, performance/risk inheritance, duplicate version and live promotion. Fake adapters; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package strategy, prefix Vert254Family. Immutable family/version graph with parent/mechanism/capability/owner/status; transition draft->tested->paper->retired only with evidence. Reject cycles, self-inheritance, performance/risk inheritance, duplicate version and live promotion. Fake adapters; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "ready",
         "blocked_reason": null,
@@ -75482,7 +75500,7 @@
       "source_doc": "docs/T254_VERTICAL_LIFECYCLE.md",
       "design": "docs/T254_VERTICAL_LIFECYCLE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Vert254Tournament. Stratified opponents/fair controls, fixed seeds, all arms/negative results, elimination/retention; reject adaptive leakage, hidden winner, unfair funding and live action. Fake arena adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package strategy, prefix Vert254Tournament. Stratified opponents/fair controls, fixed seeds, all arms/negative results, elimination/retention; reject adaptive leakage, hidden winner, unfair funding and live action. Fake arena adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75512,7 +75530,7 @@
       "source_doc": "docs/T254_VERTICAL_LIFECYCLE.md",
       "design": "docs/T254_VERTICAL_LIFECYCLE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package historical, prefix Vert254Soak. Campaign duration, node/resource lease, checkpoint/heartbeat, restart/resume, evidence; reject micro-claim, unbounded run, hidden node use and scheduled-as-running. Fake clock/adapters; no real-time long test or live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package historical, prefix Vert254Soak. Campaign duration, node/resource lease, checkpoint/heartbeat, restart/resume, evidence; reject micro-claim, unbounded run, hidden node use and scheduled-as-running. Fake clock/adapters; no real-time long test or live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75542,7 +75560,7 @@
       "source_doc": "docs/T254_VERTICAL_LIFECYCLE.md",
       "design": "docs/T254_VERTICAL_LIFECYCLE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Vert254Forward. Immutable campaign phase, checkpoint, missed bar, reconciliation and finish evidence; reject live position/key, silent restart, duplicate start and auto promotion. Fake Paper adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package strategy, prefix Vert254Forward. Immutable campaign phase, checkpoint, missed bar, reconciliation and finish evidence; reject live position/key, silent restart, duplicate start and auto promotion. Fake Paper adapter; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75572,7 +75590,7 @@
       "source_doc": "docs/T254_VERTICAL_LIFECYCLE.md",
       "design": "docs/T254_VERTICAL_LIFECYCLE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package historical, prefix Vert254KIL. Proposal/verify/negative result/knowledge entry with fingerprint and denominator; reject self-approval, duplicate suppression loss and unverified fix. Fake KIL/KTB adapters; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package historical, prefix Vert254KIL. Proposal/verify/negative result/knowledge entry with fingerprint and denominator; reject self-approval, duplicate suppression loss and unverified fix. Fake KIL/KTB adapters; no live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75602,7 +75620,7 @@
       "source_doc": "docs/T254_VERTICAL_LIFECYCLE.md",
       "design": "docs/T254_VERTICAL_LIFECYCLE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package historical, prefix Vert254Knowledge. Immutable knowledge entries linking claims/evidence/counterexamples; retrieval by mechanism/regime; reject orphan claim, hidden failure and live data. Read-only synthetic; no network. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards.",
+      "acceptance": "Go 1.22 package historical, prefix Vert254Knowledge. Immutable knowledge entries linking claims/evidence/counterexamples; retrieval by mechanism/regime; reject orphan claim, hidden failure and live data. Read-only synthetic; no network. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Source unification (2026-12-23): manual/live and AI-generated sources share family/tournament/history/Paper; preserve original definition and evolution; source-blind scoring; live seed is read-only and live remains paused; no new cards. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused).",
       "v1_hold": {
         "status": "backlog",
         "blocked_reason": null,
@@ -75635,7 +75653,7 @@
       "source_doc": "docs/T254_VERTICAL_LIFECYCLE.md",
       "design": "docs/T254_VERTICAL_LIFECYCLE.md",
       "blocked_reason": "requires T254.3,T254.4,T252.7,T5.4,T100.8",
-      "acceptance": "Go 1.22 package strategy, prefix Vert254Owner. Frozen version/hash/evidence/risk/rollback/expiry and manual owner decision; reject partial evidence, expired package, automatic cutover and live write. Blocked until T5.4/T100.8. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge."
+      "acceptance": "Go 1.22 package strategy, prefix Vert254Owner. Frozen version/hash/evidence/risk/rollback/expiry and manual owner decision; reject partial evidence, expired package, automatic cutover and live write. Blocked until T5.4/T100.8. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused)."
     },
     {
       "id": "T254.8",
@@ -75661,7 +75679,7 @@
       "source_doc": "docs/T254_VERTICAL_LIFECYCLE.md",
       "design": "docs/T254_VERTICAL_LIFECYCLE.md",
       "blocked_reason": "requires T254.6,T254.7,T253.8,T251.8",
-      "acceptance": "Docs/evidence only. Lifecycle states, gates, rollback, owner escalation and scorecard; explicitly no scheduled-as-running, no auto-live, no skipping KTB/risk/owner. Blocked until dependencies. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge."
+      "acceptance": "Docs/evidence only. Lifecycle states, gates, rollback, owner escalation and scorecard; explicitly no scheduled-as-running, no auto-live, no skipping KTB/risk/owner. Blocked until dependencies. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. Existing theory/strategy catalog: /data/kairos-lab/arena/inputs/kra_existing_theory_strategy_catalog_20261223.json (8 theories, 17 strategies; preserve original/evolution; live paused)."
     },
     {
       "id": "T255.1",

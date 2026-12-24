@@ -1,0 +1,152 @@
+{
+  "schema_version": "kra.existing_theory_strategy_catalog.v1",
+  "generated_utc": "2026-12-23T09:30:00Z",
+  "live_paused": true,
+  "source_policy": "manual existing library; AI-generated candidates register through the same schema; no live authority",
+  "assets": {
+    "sources": [
+      {
+        "id": "live_strategy_snapshot",
+        "path": "/data/kairos-lab/arena/inputs/kra_live_strategy_snapshot_20261223.json",
+        "kind": "manual_live_read_only",
+        "note": "State64 BTC/ETH, WDC/STXX reduce-only, legacy AI entry"
+      },
+      {
+        "id": "paper_go_strategies",
+        "path": "/data/kairos-lab/paper-go-src/strategy.go",
+        "kind": "paper_baseline",
+        "note": "10 baseline controls"
+      },
+      {
+        "id": "paper_system_accounts",
+        "path": "/data/kairos-lab/paper-go-src/README.md",
+        "kind": "paper_system",
+        "note": "ETH State64 and WDC/STXX shadow accounts"
+      },
+      {
+        "id": "btc_second_wave",
+        "path": "/data/kairos-lab/data/btc-second-wave/summary_v2.json",
+        "kind": "research_theory",
+        "note": "BTC second-wave study"
+      }
+    ],
+    "theories": [
+      {
+        "id": "theory_consensus_continuation",
+        "name": "共识延续",
+        "source_kind": "manual",
+        "origin": "kra_market_hypotheses",
+        "source_docs": ["docs/T232_FAMILY_NURSERY.md", "docs/T179_KRA_MARKET_HYPOTHESES.md"],
+        "statement": "After a comparable shock, consensus/divergence patterns may continue in the same direction while the underlying crowd state persists.",
+        "observable_proxies": ["State64 phase/consensus features", "trend", "volume/taker flow"],
+        "rival": "theory_crowding_reversal",
+        "falsifiers": ["continuation fails out-of-sample", "effect disappears after removing consensus/clock input", "adjacent parameter plateaus absent"],
+        "related_strategies": ["live_state64_ladder_btc_eth", "sys_eth_state64", "s02_ema_cross", "s06_momentum", "s10_dual_momentum"]
+      },
+      {
+        "id": "theory_crowding_reversal",
+        "name": "拥挤反转",
+        "source_kind": "manual",
+        "origin": "kra_market_hypotheses",
+        "source_docs": ["docs/T232_FAMILY_NURSERY.md", "docs/T179_KRA_MARKET_HYPOTHESES.md"],
+        "statement": "Crowded positioning or extreme divergence may reverse when the crowd/exposure state becomes stretched.",
+        "observable_proxies": ["crowding/positioning proxy", "divergence score", "pullback/flow extremes"],
+        "rival": "theory_consensus_continuation",
+        "falsifiers": ["reversal not better than simple trend/filter control", "results concentrated in a few events", "adjacent parameters unstable"],
+        "related_strategies": ["s05_rsi_reversion", "s08_bollinger_reversion", "theory_consensus_continuation"]
+      },
+      {
+        "id": "theory_consensus_repair_liquidity",
+        "name": "共识修复与公开深度恢复",
+        "source_kind": "manual",
+        "origin": "kra_mechanism_trial",
+        "source_docs": ["docs/T201_KRA_MECHANISM_TRIAL.md", "docs/T198_T208_THEORY_DISCOVERY.md"],
+        "statement": "After a comparable selloff, divergence convergence alone may not explain continuation; public quoting-depth recovery may matter. This is an offline mechanism hypothesis, not proven real-market causality.",
+        "observable_proxies": ["information-update speed", "order replenishment/depth recovery", "post-shock continuation"],
+        "falsifiers": ["only simulation exhibits effect", "interaction disappears under placebo/shock controls", "depth proxy unavailable (must remain UNKNOWN)"],
+        "related_strategies": ["sys_eth_state64", "s09_taker_flow", "live_state64_ladder_btc_eth"]
+      },
+      {
+        "id": "theory_second_wave",
+        "name": "第二波延续",
+        "source_kind": "manual",
+        "origin": "btc_second_wave_research",
+        "source_docs": ["/data/kairos-lab/data/btc-second-wave/summary_v2.json"],
+        "statement": "A validated first-wave move can be followed by a second wave; test only with frozen rules, out-of-sample split and costs.",
+        "observable_proxies": ["first/second wave", "R multiple", "validation rate", "regime layer"],
+        "falsifiers": ["OOS second-wave edge not positive", "no stable adjacent parameters", "gross edge eaten by fees/slippage"],
+        "related_strategies": ["s04_second_wave"]
+      },
+      {
+        "id": "theory_trend_momentum",
+        "name": "趋势/动量基准",
+        "source_kind": "manual",
+        "origin": "paper_baseline_control",
+        "source_docs": ["/data/kairos-lab/paper-go-src/strategy.go"],
+        "statement": "Simple trend and momentum controls serve as generic baselines, not live strategy claims.",
+        "observable_proxies": ["EMA", "donchian/momentum returns", "risk-adjusted trend"],
+        "falsifiers": ["no edge after costs", "worse than buy/hold or cash control"],
+        "related_strategies": ["s02_ema_cross", "s06_momentum", "s10_dual_momentum"]
+      },
+      {
+        "id": "theory_mean_reversion",
+        "name": "均值回归基准",
+        "source_kind": "manual",
+        "origin": "paper_baseline_control",
+        "source_docs": ["/data/kairos-lab/paper-go-src/strategy.go"],
+        "statement": "RSI/Bollinger mean-reversion controls test whether stretched moves revert; not proof of a live edge.",
+        "observable_proxies": ["RSI", "z-score/Bollinger bands"],
+        "falsifiers": ["edge fails after costs", "works only in a single regime", "adjacent-parameter instability"],
+        "related_strategies": ["s05_rsi_reversion", "s08_bollinger_reversion"]
+      },
+      {
+        "id": "theory_breakout",
+        "name": "突破基准",
+        "source_kind": "manual",
+        "origin": "paper_baseline_control",
+        "source_docs": ["/data/kairos-lab/paper-go-src/strategy.go"],
+        "statement": "Donchian/volatility breakouts test range expansion; not a live strategy claim.",
+        "observable_proxies": ["range break", "volatility breakout", "ATR"],
+        "falsifiers": ["false breakout costs", "no OOS edge", "worse than simple trend control"],
+        "related_strategies": ["s03_donchian_breakout", "s07_volatility_breakout"]
+      },
+      {
+        "id": "theory_order_flow",
+        "name": "订单流基准",
+        "source_kind": "manual",
+        "origin": "paper_baseline_control",
+        "source_docs": ["/data/kairos-lab/paper-go-src/strategy.go"],
+        "statement": "Taker-flow proxy is a generic public-flow control; missing order-book/OI data remains UNKNOWN.",
+        "observable_proxies": ["taker buy quote ratio", "volume", "public flow"],
+        "falsifiers": ["effect not replicated without future/taker leakage", "insufficient public data"],
+        "related_strategies": ["s09_taker_flow"]
+      }
+    ],
+    "strategies": [
+      {"id":"s01_buy_hold","family":"baseline_buy_hold","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":null,"status":"paper_baseline","params":{"entry":"buy_hold"},"evolution":[]},
+      {"id":"s02_ema_cross","family":"baseline_ema_cross","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_trend_momentum","status":"paper_baseline","params":{"fast":12,"slow":26},"evolution":[]},
+      {"id":"s03_donchian_breakout","family":"baseline_donchian","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_breakout","status":"paper_baseline","params":{"entry":"donchian"},"evolution":[]},
+      {"id":"s04_second_wave","family":"baseline_second_wave","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_second_wave","status":"paper_baseline","params":{"entry":"second_wave"},"evolution":[]},
+      {"id":"s05_rsi_reversion","family":"baseline_rsi","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_mean_reversion","status":"paper_baseline","params":{"period":14},"evolution":[]},
+      {"id":"s06_momentum","family":"baseline_momentum","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_trend_momentum","status":"paper_baseline","params":{"entry":"momentum"},"evolution":[]},
+      {"id":"s07_volatility_breakout","family":"baseline_vol_breakout","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_breakout","status":"paper_baseline","params":{"ema":20},"evolution":[]},
+      {"id":"s08_bollinger_reversion","family":"baseline_bollinger","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_mean_reversion","status":"paper_baseline","params":{"entry":"bollinger"},"evolution":[]},
+      {"id":"s09_taker_flow","family":"baseline_taker_flow","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_order_flow","status":"paper_baseline","params":{"entry":"taker_flow"},"evolution":[]},
+      {"id":"s10_dual_momentum","family":"baseline_dual_momentum","source_kind":"manual","origin":"paper_baseline","source":"paper-go-src/strategy.go","theory":"theory_trend_momentum","status":"paper_baseline","params":{"entry":"dual_momentum"},"evolution":[]},
+      {"id":"sys_eth_state64","family":"state64_ladder_eth","source_kind":"manual","origin":"paper_system","source":"paper-go-src/README.md","theory":"theory_consensus_repair_liquidity","status":"paper_system","params":{"kind":"system","stop":"2.5x ATR4h assumption","pullback":{"min_profit":0.01,"pullback":0.004,"step":0.005,"slice":0.25}},"evolution":[]},
+      {"id":"sys_wdc_ladder_shadow","family":"legacy_ai_entry_wdc","source_kind":"manual","origin":"paper_system_shadow","source":"paper-go-src/README.md","theory":"theory_consensus_continuation","status":"paper_system_shadow","params":{"kind":"system_shadow","position":"0.05 @357.32","ladder":[346.72,337.92,331.80],"hard_stop":295.5},"evolution":[]},
+      {"id":"sys_stxx_ladder_shadow","family":"legacy_ai_entry_stxx","source_kind":"manual","origin":"paper_system_shadow","source":"paper-go-src/README.md","theory":"theory_consensus_continuation","status":"paper_system_shadow","params":{"kind":"system_shadow","position":"0.02 @584.66","ladder":[563.67,546.49,534.56],"hard_stop":485.0},"evolution":[]},
+      {"id":"live_state64_ladder_btc_eth","family":"state64_ladder","source_kind":"manual","origin":"live_read_only_snapshot","source":"kra_live_strategy_snapshot_20261223.json","theory":"theory_consensus_continuation","status":"paused_halted","params":{"symbols":["BTCUSDT","ETHUSDT"],"tranche_risk_usdt":5,"max_tranches":1,"stop_atr":2.5},"evolution":[{"from":"legacy_ai_entry_btc_eth_amd","to":"state64_ladder","reason":"new State64 ladder rule supersedes old 8%/10x AI entry"}]},
+      {"id":"live_wdc_reduce_only","family":"legacy_ai_entry_wdc","source_kind":"manual","origin":"live_read_only_snapshot","source":"kra_live_strategy_snapshot_20261223.json","theory":"theory_consensus_continuation","status":"disabled","params":{"mode":"reduce_only","symbols":["WDCUSDT"]},"evolution":[]},
+      {"id":"live_stxx_reduce_only","family":"legacy_ai_entry_stxx","source_kind":"manual","origin":"live_read_only_snapshot","source":"kra_live_strategy_snapshot_20261223.json","theory":"theory_consensus_continuation","status":"disabled","params":{"mode":"reduce_only","symbols":["STXXUSDT"]},"evolution":[]},
+      {"id":"legacy_ai_entry_btc_eth_amd","family":"legacy_ai_entry","source_kind":"manual","origin":"live_read_only_snapshot","source":"kra_live_strategy_snapshot_20261223.json","theory":"theory_trend_momentum","status":"disabled_superseded","params":{"symbols":["BTCUSDT","ETHUSDT","AMDUSDT"],"risk_pct_per_trade":0.08,"max_gross_leverage":10.0},"evolution":[{"from":"legacy_ai_entry_btc_eth_amd","to":"state64_ladder","reason":"new State64 ladder rule supersedes old 8%/10x AI entry"}]}
+    ]
+  },
+  "rules": {
+    "original_preserved": true,
+    "evolution_preserved": true,
+    "live_paused": true,
+    "ai_generated_registration": "Same schema, source_kind=ai_generated, same tournament/history/Paper, no privilege.",
+    "no_live_authority": true
+  }
+}
