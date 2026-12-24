@@ -25,10 +25,14 @@ import workloop
 
 class WorkloopCLITest(unittest.TestCase):
     def test_auto_claim_command_is_supported(self):
-        cmd = auto_claim.workloop_command(Path('/tmp/T900.123.md'), Path('/tmp/v1-t900.123'))
+        cmd = auto_claim.workloop_command(Path('/tmp/T900.123.md'), Path('/tmp/v1-t900.123'),
+            'claim-012345abcdef', 'c'*40, ['platform/core/strategy/a.go'])
         self.assertIn('--ktb-tests', cmd)
         args = workloop.build_parser().parse_args(cmd[2:])
         self.assertTrue(args.ktb_tests)
+        self.assertEqual(args.ktb_file, ['platform/core/strategy/a.go'])
+        self.assertEqual(args.ktb_base, 'c'*40)
+        self.assertEqual(args.ktb_claim, 'claim-012345abcdef')
         self.assertEqual(args.mode, 'direct')
         self.assertEqual(args.max_attempts, 1)
 
@@ -64,7 +68,7 @@ class EvidenceContractTest(unittest.TestCase):
         test_cmd = 'cd platform/core && go test -count=1 ./...'
         vet_cmd = 'cd platform/core && go vet ./...'
         ktb = {
-            'task_id': 'T900.123', 'run_id': self.rid, 'commit': commit,
+            'task_id': 'T900.123', 'run_id': self.rid, 'commit': commit, 'claim_id': self.claim_id,
             'status': ktb_status, 'archive_sha256': archive, 'tested_tree': tested_tree,
             'changed_files': changed,
             'commands': [
@@ -73,10 +77,10 @@ class EvidenceContractTest(unittest.TestCase):
             ],
             'created_at': '2026-12-24T05:00:20+00:00',
         }
-        ref = {k: ktb[k] for k in ('run_id', 'commit', 'status', 'archive_sha256', 'tested_tree')}
+        ref = {k: ktb[k] for k in ('run_id', 'commit', 'status', 'archive_sha256', 'tested_tree', 'claim_id')}
         tests = '$ KTB T900.123\nexit=%d\n%s\n' % (0 if ktb_status == 'passed' else 1, json.dumps(ref))
         result = {
-            'run_id': self.run_id, 'worktree': str(self.worktree), 'last_tests': tests,
+            'status': 'ACCEPTED', 'run_id': self.run_id, 'worktree': str(self.worktree), 'last_tests': tests,
             'attempts': [{'attempt': 1, 'builder_exit': 0, 'changed': True, 'review_pass': True}],
         }
         (self.run / 'result.json').write_text(json.dumps(result))
@@ -91,7 +95,7 @@ class EvidenceContractTest(unittest.TestCase):
                       'claimed_at': self.claimed_at, 'worktree': str(self.worktree)},
             'started_at': '2026-12-24T05:00:00+00:00',
             'finished_at': '2026-12-24T05:00:30+00:00',
-            'accepted': accepted,
+            'accepted': accepted, 'strict_claim': True,
             'output_tail': f'[x] done status=ACCEPTED artifacts=/data/kairos-lab/workloop/runs/{self.run_id} telegram=skipped\n',
         }
 
@@ -125,6 +129,78 @@ class EvidenceContractTest(unittest.TestCase):
         fields, _ = self.call(test_exit=1, vet_exit=1, ktb_status='failed')
         self.assertEqual(fields['ktb_go_test_exit'], 1)
         self.assertEqual(fields['ktb_go_vet_exit'], 1)
+
+
+    def test_current_tree_is_authoritative(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ktb"))
+        self.addCleanup(sys.path.pop, 0)
+        import ktb_runner
+        good, _ = self.call()
+        with patch.object(ktb_runner, "candidate", return_value={
+                "tested_tree": "a"*40, "changed_files": sorted(self.allowed)}):
+            def check(fields):
+                return auto_claim.exact_candidate(fields, self.worktree, 'c'*40, self.allowed)
+            self.assertTrue(check(good))
+            wrong, _ = self.call(tested_tree="d"*40)
+            self.assertFalse(check(wrong))  # Both receipts agree with each other.
+            self.assertFalse(check(dict(good, tested_commit="e"*40)))
+            self.assertFalse(check(dict(good, ktb_go_test_exit=1)))
+            self.assertFalse(check(dict(good, ktb_go_vet_exit=1)))
+            self.assertFalse(check(dict(good, changed_files=[])))
+            self.assertFalse(check(dict(good, changed_files=["platform/core/other.go"])))
+            self.assertFalse(check({}))
+
+    def test_stale_mixed_and_wrong_command_receipts(self):
+        self.art()
+        path = self.work / 'reports' / 'ktb-issue' / (self.rid + '.json')
+        initial = json.loads(path.read_bytes())
+        with patch.object(issue_evidence, 'Path', side_effect=lambda p: Path(
+                str(p).replace('/data/kairos-lab/workloop/runs', str(self.work / 'runs')))):
+            for changes in (dict(claim_id="claim-ffffffffffff"),
+                            dict(created_at="2026-12-24T04:58:00+00:00"),
+                            dict(commands=list(reversed(initial["commands"]))),
+                            dict(task_id="T900.111"), dict(commit="e"*40)):
+                path.write_text(json.dumps(dict(initial, **changes)))
+                self.assertEqual(issue_evidence.evidence(self.work,self.task,self.report()), ({}, []))
+
+    def test_unsupported_plan_stops_before_upload(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ktb"))
+        self.addCleanup(sys.path.pop, 0)
+        import ktb_runner
+        with patch.object(sys,"argv",["ktb_runner.py","--task","T900.123",
+                "--worktree",str(self.worktree),"--claim-id",self.claim_id,
+                "--commit","c"*40,"--allowed-file",self.allowed[0],
+                "--command","go test ./..."]), patch.object(ktb_runner,"run") as runner:
+            with self.assertRaises(SystemExit):
+                ktb_runner.main()
+            runner.assert_not_called()
+
+    def test_scope_failure_before_ssh(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ktb"))
+        self.addCleanup(sys.path.pop, 0)
+        import ktb_runner
+        argv=["ktb_runner.py","--task","T900.123","--worktree",str(self.worktree),
+              "--claim-id",self.claim_id,"--commit","c"*40,"--allowed-file",self.allowed[0]]
+        for cmd in ktb_runner.COMMANDS:
+            argv.extend(["--command",cmd])
+        with patch.object(sys,"argv",argv), patch.object(ktb_runner,"run") as runner, \
+                patch.object(ktb_runner,"ssh") as ssh, patch.object(ktb_runner,"archive_source"), \
+                patch.object(ktb_runner,"issue_snapshot",return_value={"changed_files":["outside"]}):
+            runner.return_value.stdout="c"*40
+            with self.assertRaises(ValueError):
+                ktb_runner.main()
+            ssh.assert_not_called()
+
+    def test_wrapper_text_alone_is_insufficient(self):
+        with patch.object(auto_claim, "REPORTS",self.work / "reports"), \
+                patch.object(auto_claim, "WORK",self.work), patch.object(auto_claim,"update_task") as update, \
+                patch.object(auto_claim.subprocess,"run") as run:
+            run.return_value.stdout="status=ACCEPTED"
+            run.return_value.returncode=0
+            result=auto_claim.run_one(self.task,self.report()["claim"],self.worktree,
+                                      self.work / "T900.123.md", 10)
+            self.assertFalse(result["accepted"])
+            self.assertEqual(update.call_args.kwargs["status"],"needs_fix")
 
 
 if __name__ == '__main__':

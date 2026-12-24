@@ -372,11 +372,17 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--reviewer", choices=["deepseek"], default="deepseek")
     ap.add_argument("--ktb-tests", action="store_true",
                     help="run Go test/vet on KTB instead of the local CPU")
+    ap.add_argument("--ktb-claim")
+    ap.add_argument("--ktb-base")
+    ap.add_argument("--ktb-file", action="append", default=[])
     return ap
 
 
 def main() -> int:
-    args = build_parser().parse_args()
+    parser = build_parser()
+    args = parser.parse_args()
+    if args.ktb_tests and not (args.ktb_claim and args.ktb_base and args.ktb_file):
+        parser.error("KTB requires a bounded claim, base and allowed file list")
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     run_dir = ROOT / "workloop" / "runs" / run_id
@@ -486,12 +492,20 @@ def main() -> int:
             ktb_cmd = [
                 "python3", str(PLATFORM / "ops" / "ktb" / "ktb_runner.py"),
                 "--task", task_id, "--worktree", str(worktree),
+                "--claim-id", args.ktb_claim, "--commit", args.ktb_base,
+                *[item for path in args.ktb_file for item in ("--allowed-file", path)],
                 "--command", "cd platform/core && go test -count=1 ./...",
                 "--command", "cd platform/core && go vet ./...",
             ]
             rc, o = run_cmd(ktb_cmd, worktree, None, 1200)
             tests += f"\n$ KTB {task_id}\nexit={rc}\n{o}"
-            tests_ok = rc == 0 and '"status": "passed"' in o
+            try:
+                ref = json.loads(o)
+                tests_ok = (rc == 0 and ref["status"] == "passed" and
+                            ref["claim_id"] == args.ktb_claim and ref["commit"] == args.ktb_base
+                            and bool(ref["tested_tree"]) and bool(ref["archive_sha256"]))
+            except (KeyError, TypeError, ValueError):
+                tests_ok = False
         else:
             for cmd in (["go", "test", "-count=1", "./..."], ["go", "vet", "./..."]):
                 rc, o = run_cmd(cmd, worktree / "platform" / "core", None, 300)

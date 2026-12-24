@@ -155,16 +155,39 @@ def _reserve(task):
     return True, claim, worktree, task_file
 
 
-def workloop_command(task_file: Path, worktree: Path) -> list[str]:
+def workloop_command(task_file: Path, worktree: Path, claim_id: str, base: str, allowed: list[str]) -> list[str]:
     return [sys.executable, str(PLATFORM / "ops" / "workloop" / "workloop.py"),
             "--task", str(task_file), "--worktree", str(worktree),
-            "--mode", "direct", "--max-attempts", "1", "--ktb-tests"]
+            "--mode", "direct", "--max-attempts", "1", "--ktb-tests",
+            "--ktb-claim", claim_id, "--ktb-base", base,
+            *[item for path in allowed for item in ("--ktb-file", path)]]
+
+
+def exact_candidate(fields, worktree, base, allowed):
+    # Recompute from the worktree after the remote test, independently of both receipts.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ktb"))
+    try:
+        import ktb_runner
+        counts = fields["ktb_package_counts"]
+        if (not base or fields["tested_commit"] != base or fields["ktb_go_test_exit"] != 0
+                or fields["ktb_go_vet_exit"] != 0 or counts["ok"] <= 0 or counts["fail"] != 0):
+            return False
+        actual = ktb_runner.candidate(worktree, base)
+        ktb_runner.require_scope(actual, allowed)
+        return (fields["tested_tree"] == actual["tested_tree"] and
+                fields["changed_files"] == actual["changed_files"])
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, RuntimeError):
+        return False
+    finally:
+        sys.path.pop(0)
 
 
 def run_one(task: dict, claim: dict, worktree: Path, task_file: Path, timeout: int) -> dict:
     log_path = REPORTS / f"{task['id']}.log"
     REPORTS.mkdir(parents=True, exist_ok=True)
-    cmd = workloop_command(task_file, worktree)
+    base = run(["git", "rev-parse", "HEAD"], cwd=worktree, timeout=30).stdout.strip()
+    allowed = task.get("allowed_files") or []
+    cmd = workloop_command(task_file, worktree, claim["claim_id"], base, allowed)
     started = now()
     try:
         proc = subprocess.run(cmd, text=True, stdout=subprocess.PIPE,
@@ -174,17 +197,17 @@ def run_one(task: dict, claim: dict, worktree: Path, task_file: Path, timeout: i
         rc, output = 124, (exc.stdout.decode(errors="replace") if isinstance(exc.stdout,bytes) else (exc.stdout or "")) + f"\nAUTO_CLAIM_TIMEOUT after {timeout}s\n"
     log_path.write_text(output, encoding="utf-8")
     accepted = rc == 0 and "status=ACCEPTED" in output
-    if task.get('github_task') and accepted:
+    if accepted:
         from issue_evidence import evidence
         bound={**task,**claim}
-        sample=dict(task_id=task['id'],claim=claim,started_at=started,finished_at=now(),accepted=True,output_tail=output[-4000:])
-        fields,_=evidence(WORK,bound,sample)
-        valid=(fields.get("tested_tree") and fields.get("changed_files") and fields.get("ktb_go_test_exit")==fields.get("ktb_go_vet_exit")==0 and fields.get("ktb_package_counts",{}).get("ok",0)>0)
+        sample=dict(task_id=task['id'],claim=claim,strict_claim=True,started_at=started,finished_at=now(),accepted=True,output_tail=output[-4000:])
+        fields, _ = evidence(WORK, bound, sample, local_diagnostics=True)
+        valid = exact_candidate(fields, worktree, base, allowed)
         if not valid:
             accepted=False
-            output+="\nT900 evidence incomplete or changed paths outside allowed scope"
+            output+="\nKTB evidence incomplete or changed paths outside allowed scope"
     report = {
-        "task_id": task["id"], "claim": claim, "worktree": str(worktree),
+        "task_id": task["id"], "claim": claim, "worktree": str(worktree), "strict_claim": True,
         "started_at": started, "finished_at": now(), "returncode": rc,
         "accepted": accepted, "log": str(log_path),
         "output_tail": output[-4000:],
