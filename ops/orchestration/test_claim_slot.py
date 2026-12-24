@@ -98,3 +98,28 @@ class TestSlots(unittest.TestCase):
                 with slots.exclusive(p/"two", True) as other:
                     self.assertTrue(other)
 
+
+    def test_inherited_collision_is_not_debited(self):
+        with tempfile.TemporaryDirectory() as td, patch.object(slots.ac, "WORK", Path(td)):
+            root = Path(td) / "v1-t50.1/platform/core/ktb"
+            root.mkdir(parents=True)
+            (root/"kil_backpressure.go").write_text("package ktb\ntype State int\n")
+            old = root/"kil_publish_journal.go"
+            old.write_text("package ktb\ntype State int\n")
+            state = {"tasks": {"T50.1": {"attempts": 1}}}
+            b = board([fixture(1), fixture(2, "ready")])
+            self.assertEqual(slots.choose(b, state, {}, set())["id"], "T50.2")
+            self.assertEqual(state["tasks"]["T50.1"]["attempts"], 1)
+            old.write_text("package ktb\ntype KILJournalState int\n")
+            self.assertEqual(slots.choose(b, state, {}, set())["id"], "T50.1")
+
+    def test_await_prior_receipt_before_repair(self):
+        task = dict(fixture(1), id="T900.1", github_task=True, github_issue=1, claim_id="claim-000000000001")
+        state = {"1": dict(task_id=task["id"], last_status="needs_fix",
+                           last_receipt_digest="9" * 64, receipt_claim=task["claim_id"])}
+        self.assertTrue(slots.acknowledged(task, state))
+        for patch_ in (dict(receipt_claim="old"), dict(last_status="running"), dict(last_receipt_digest=None)):
+            self.assertFalse(slots.acknowledged(task, {"1": {**state["1"], **patch_}}))
+        self.assertFalse(slots.acknowledged(task, {}))
+        self.assertTrue(slots.acknowledged(dict(task, status="ready"), {}))
+        self.assertTrue(slots.acknowledged(fixture(2), {}))

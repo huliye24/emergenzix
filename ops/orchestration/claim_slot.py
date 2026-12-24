@@ -40,6 +40,28 @@ def limit(board):
     return min(values)
 
 
+def baseline_conflict(root):
+    """Reject the pre-T279.5 duplicate declaration before a reservation is charged."""
+    if not root.exists():
+        return False
+    if root.is_symlink() or not root.is_dir():
+        return True
+    for name in ("kil_publish_journal.go", "kil_backpressure.go"):
+        file = root / "platform/core/ktb" / name
+        try:
+            if file.resolve() != file:
+                return True
+            if not file.exists():
+                return False
+            if not file.is_file() or file.stat().st_size > 4_000_000:
+                return True
+            if not re.search(rb"(?m)^\s*type\s+State\s+", file.read_bytes()):
+                return False
+        except (OSError, RuntimeError):
+            return True
+    return True
+
+
 def safe(task):
     paths = task.get("allowed_files")
     return (bool(re.fullmatch(r"T[0-9]{1,4}\.[0-9]{1,5}", task["id"]))
@@ -49,7 +71,18 @@ def safe(task):
                     for p in paths)
             and not any(task.get(k) for k in ("live_dispatch", "auto_merge", "deploy", "v1_hold",
                                                "owner_one_time", "owner_retry_authorizations"))
-            and not (ac.WORK / ("v1-" + task["id"].lower())).is_symlink())
+            and not (ac.WORK / ("v1-" + task["id"].lower())).is_symlink()
+            and not baseline_conflict(ac.WORK / ("v1-" + task["id"].lower())))
+
+
+def acknowledged(task, issues):
+    """Do not supersede a failed claim before its receipt has been synced."""
+    if not task.get("github_task") or task["status"] != "needs_fix":
+        return True
+    rec = issues.get(str(task["github_issue"]), {})
+    return (isinstance(rec, dict) and rec.get("task_id") == task["id"] and rec.get("last_status") == "needs_fix"
+            and bool(task.get("claim_id")) and rec.get("receipt_claim") == task["claim_id"]
+            and bool(re.fullmatch("[0-9a-f]{64}", str(rec.get("last_receipt_digest", "")))))
 
 
 def choose(board, state, view, reserved):
@@ -62,9 +95,15 @@ def choose(board, state, view, reserved):
     occupied = {p for t in busy for p in t.get("allowed_files", [])}
     if any(t.get("claim_id") and not t.get("allowed_files") for t in busy):
         return None
+    sync = director.read(ac.WORK / "github/issues.json")
+    issues = sync.get("issues", {}) if isinstance(sync, dict) else {}
+    if not isinstance(issues, dict):
+        issues = {}
+
     def free(t):
         return (t["id"] not in reserved and t.get("status") in ("needs_fix", "ready", "backlog")
                 and t.get("program") in PROGRAMS and safe(t) and director.permitted(t, view)
+                and acknowledged(t, issues)
                 and not any(fnmatch.fnmatchcase(p, q) for p in t["allowed_files"] for q in occupied))
     pool = [t for t in by_id.values() if free(t)]
     # Keep all records for dependency lookup, exclude busy paths only from dispatch.
@@ -105,6 +144,9 @@ def dispatch(slot):
                 if row["phase"] == "running":
                     reserved.add(row["task"])
             state = repair.load_state()
+            if baseline_conflict(ac.PLATFORM):
+                emit("blocked_baseline", slot=slot)
+                return 0
             task = choose(board, state, director.current(ac.WORK), reserved)
             if not task:
                 emit("standby", slot=slot)
