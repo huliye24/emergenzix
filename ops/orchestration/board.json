@@ -26611,7 +26611,7 @@
       "title": "KRA 给专用分支扣除等待和错过行情的代价",
       "role": "WORKER-GAME",
       "dependencies": [],
-      "status": "running",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/cycle_232_specialist.go",
         "platform/core/strategy/cycle_232_specialist_test.go"
@@ -26638,7 +26638,10 @@
       "claim_id": "claim-d6da7a1de3e5",
       "claimed_at": "2026-12-24T02:36:28.304690+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t232.5",
-      "auto_claim_updated_at": "2026-12-24T02:36:28.351665+00:00"
+      "auto_claim_updated_at": "2026-12-24T02:44:36.750181+00:00",
+      "reported_at": "2026-12-24T02:44:36.706468+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T232.5.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T232.6",
@@ -26647,7 +26650,7 @@
       "title": "KRA 用预先冻结的双因素组合检验交互",
       "role": "WORKER-GAME",
       "dependencies": [],
-      "status": "running",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/cycle_232_cross.go",
         "platform/core/strategy/cycle_232_cross_test.go"
@@ -26674,7 +26677,10 @@
       "claim_id": "claim-3e131a0be28e",
       "claimed_at": "2026-12-24T02:36:57.413137+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t232.6",
-      "auto_claim_updated_at": "2026-12-24T02:36:57.457226+00:00"
+      "auto_claim_updated_at": "2026-12-24T02:40:00.060589+00:00",
+      "reported_at": "2026-12-24T02:40:00.015445+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T232.6.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T232.7",
@@ -36005,11 +36011,11 @@
       "kind": "micro",
       "program": "go_runtime",
       "origin_program": "self_evolution",
-      "claim_id": "claim-a8aff562e5f4",
-      "claimed_at": "2026-12-24T02:23:47.284277+00:00",
+      "claim_id": "claim-e3f10f8ee46a",
+      "claimed_at": "2026-12-24T03:05:37.274978+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t10.2",
-      "auto_claim_updated_at": "2026-12-24T02:25:30.993362+00:00",
-      "reported_at": "2026-12-24T02:25:30.931297+00:00",
+      "auto_claim_updated_at": "2026-12-24T03:11:30.934072+00:00",
+      "reported_at": "2026-12-24T03:11:30.882460+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T10.2.json",
       "auto_claim_result": 2
     },
@@ -47834,7 +47840,7 @@
         "T101.3",
         "T96.4"
       ],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/improvement_executor.go",
         "platform/core/strategy/improvement_executor_test.go"
@@ -47848,13 +47854,13 @@
       "design": "docs/T101_KSL_IMPROVEMENT_LOOP.md",
       "blocked_reason": null,
       "acceptance": "Go 1.22 package strategy, prefix KILExecutor. Apply one bounded change proposal in an isolated worktree, run test/vet/benchmark, write before/after and rollback; reject oversized diff, files outside allowlist, generated secrets, live/account/network and skipped checks. Never merge or deploy. Verify upstream APIs/fixtures first; missing or blocked -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic/approved offline fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge. The two daily agents may propose and verify; only ARCH/owner accepts; no automatic live.",
-      "claim_id": "claim-537bb6dc0283",
-      "claimed_at": "2026-12-22T12:47:44.501348+00:00",
+      "claim_id": "claim-adc0535c6dbc",
+      "claimed_at": "2026-12-24T03:41:36.264419+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t101.4",
-      "auto_claim_updated_at": "2026-12-22T12:50:53.650185+00:00",
-      "reported_at": "2026-12-22T12:50:53.635870+00:00",
+      "auto_claim_updated_at": "2026-12-24T03:44:47.197143+00:00",
+      "reported_at": "2026-12-24T03:44:47.154860+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T101.4.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T101.5",
@@ -48835,7 +48841,7 @@
       "title": "KSL 识别同一候选的矛盾回执",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/ksl_evidence_fork.go",
         "platform/core/strategy/ksl_evidence_fork_test.go"
@@ -48853,13 +48859,13 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-8d0a9b69f29e",
-      "claimed_at": "2026-12-22T12:31:24.281123+00:00",
+      "claim_id": "claim-099f02c74a01",
+      "claimed_at": "2026-12-24T03:54:52.263507+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t104.5",
-      "auto_claim_updated_at": "2026-12-22T12:39:26.887273+00:00",
-      "reported_at": "2026-12-22T12:39:26.873985+00:00",
+      "auto_claim_updated_at": "2026-12-24T03:56:42.777474+00:00",
+      "reported_at": "2026-12-24T03:56:42.735156+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T104.5.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T105.7",
@@ -48934,7 +48940,7 @@
       "title": "KSL 按谱系登记密封验证消费记录",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "needs_fix",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/ksl_blind_budget.go",
         "platform/core/strategy/ksl_blind_budget_test.go"
@@ -48952,13 +48958,13 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-cc55c4746996",
-      "claimed_at": "2026-12-22T12:51:39.632009+00:00",
+      "claim_id": "claim-9370c59143b5",
+      "claimed_at": "2026-12-24T04:06:45.466986+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t104.6",
-      "auto_claim_updated_at": "2026-12-22T12:53:09.808336+00:00",
-      "reported_at": "2026-12-22T12:53:09.786831+00:00",
+      "auto_claim_updated_at": "2026-12-24T04:11:00.728721+00:00",
+      "reported_at": "2026-12-24T04:11:00.685609+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T104.6.json",
-      "auto_claim_result": 2
+      "auto_claim_result": 0
     },
     {
       "id": "T104.7",
@@ -48985,11 +48991,11 @@
       "blocked_reason": null,
       "live_dispatch": false,
       "auto_merge": false,
-      "claim_id": "claim-67f01d9c13b7",
-      "claimed_at": "2026-12-22T12:53:46.286808+00:00",
+      "claim_id": "claim-b0c71fd635af",
+      "claimed_at": "2026-12-24T04:43:37.262114+00:00",
       "worktree": "/data/kairos-lab/emx-work/v1-t104.7",
-      "auto_claim_updated_at": "2026-12-22T13:01:54.172885+00:00",
-      "reported_at": "2026-12-22T13:01:54.158379+00:00",
+      "auto_claim_updated_at": "2026-12-24T04:45:13.210160+00:00",
+      "reported_at": "2026-12-24T04:45:13.167233+00:00",
       "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T104.7.json",
       "auto_claim_result": 2
     },
@@ -75091,7 +75097,7 @@
       "title": "纵向：Source→Historical 数据平面契约",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "reported",
       "allowed_files": [
         "platform/core/historical/vertical_252_data_plane.go",
         "platform/core/historical/vertical_252_data_plane_test.go"
@@ -75109,7 +75115,14 @@
         "status": "ready",
         "blocked_reason": null,
         "group": "scope_freeze"
-      }
+      },
+      "claim_id": "claim-e0256c2eb0fd",
+      "claimed_at": "2026-12-24T02:40:45.650322+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t252.1",
+      "auto_claim_updated_at": "2026-12-24T02:43:58.003607+00:00",
+      "reported_at": "2026-12-24T02:43:57.958861+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T252.1.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T252.2",
@@ -75120,7 +75133,7 @@
       "dependencies": [
         "T252.1"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/vertical_252_kra_intake.go",
         "platform/core/strategy/vertical_252_kra_intake_test.go"
@@ -75138,7 +75151,14 @@
         "status": "backlog",
         "blocked_reason": null,
         "group": "scope_freeze"
-      }
+      },
+      "claim_id": "claim-79498330cd63",
+      "claimed_at": "2026-12-24T02:44:38.047137+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t252.2",
+      "auto_claim_updated_at": "2026-12-24T02:52:46.743613+00:00",
+      "reported_at": "2026-12-24T02:52:46.696646+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T252.2.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T252.3",
@@ -75547,7 +75567,7 @@
       "title": "纵向：策略家族血缘与版本生命周期",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/vertical_254_family.go",
         "platform/core/strategy/vertical_254_family_test.go"
@@ -75565,7 +75585,14 @@
         "status": "ready",
         "blocked_reason": null,
         "group": "scope_freeze"
-      }
+      },
+      "claim_id": "claim-635a550a3199",
+      "claimed_at": "2026-12-24T02:44:45.620062+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t254.1",
+      "auto_claim_updated_at": "2026-12-24T02:48:21.652725+00:00",
+      "reported_at": "2026-12-24T02:48:21.598443+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T254.1.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T254.2",
@@ -78701,7 +78728,7 @@
       "title": "自动化：修复队列生产化与隔离",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/ops_316_repair.go",
         "platform/core/strategy/ops_316_repair_test.go"
@@ -78714,7 +78741,14 @@
       "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
       "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Auto316Repair. Validate repair ledger, max 2 repair budget, original attempt preservation, triage, duty-lock busy standby, quarantine after 2 failures, KTB-only acceptance and no live. Fake board/workloop; no network/live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Repair. Validate repair ledger, max 2 repair budget, original attempt preservation, triage, duty-lock busy standby, quarantine after 2 failures, KTB-only acceptance and no live. Fake board/workloop; no network/live. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture.",
+      "claim_id": "claim-2ba0c557ed81",
+      "claimed_at": "2026-12-24T02:49:07.417394+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t316.1",
+      "auto_claim_updated_at": "2026-12-24T02:53:38.475358+00:00",
+      "reported_at": "2026-12-24T02:53:38.429850+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T316.1.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T316.2",
@@ -78795,7 +78829,7 @@
       "title": "自动化：日常/周度运营 timer 安装",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/ops_316_timers.go",
         "platform/core/strategy/ops_316_timers_test.go"
@@ -78808,7 +78842,14 @@
       "source_doc": "docs/T316_AUTONOMOUS_OPERATIONS.md",
       "design": "docs/T316_AUTONOMOUS_OPERATIONS.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Auto316Timers. Validate timer/unit/scope/schedule/receipt, read-only commands, no live/service restart/data delete; synthetic timer fixtures and explicit owner escalation. No actual host mutation in tests. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture."
+      "acceptance": "Go 1.22 package strategy, prefix Auto316Timers. Validate timer/unit/scope/schedule/receipt, read-only commands, no live/service restart/data delete; synthetic timer fixtures and explicit owner escalation. No actual host mutation in tests. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, live effects, account access, service changes, notifications, self-dispatch or merge unless explicitly within the card's test fixture.",
+      "claim_id": "claim-3686cccde2e8",
+      "claimed_at": "2026-12-24T02:52:48.064600+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t316.5",
+      "auto_claim_updated_at": "2026-12-24T02:54:54.901411+00:00",
+      "reported_at": "2026-12-24T02:54:54.851139+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T316.5.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T316.6",
@@ -78892,7 +78933,7 @@
       "title": "S3：建立双目标登记与只读凭据边界",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/ops_317_targets.go",
         "platform/core/strategy/ops_317_targets_test.go"
@@ -78905,7 +78946,14 @@
       "source_doc": "docs/T317_S3_DATA_ARCHIVE.md",
       "design": "docs/T317_S3_DATA_ARCHIVE.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix S3_317. Validate target registry (id, bucket, region, prefix, mode, credential_ref), reject secret literals, unknown targets, prefix escape, wildcard and cross-account assumptions. Known research bucket may be referenced; second bucket must be owner-supplied. Fake registry only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data."
+      "acceptance": "Go 1.22 package strategy, prefix S3_317. Validate target registry (id, bucket, region, prefix, mode, credential_ref), reject secret literals, unknown targets, prefix escape, wildcard and cross-account assumptions. Known research bucket may be referenced; second bucket must be owner-supplied. Fake registry only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No live keys/accounts/orders, no real S3 network, no credentials in code/logs and no production data.",
+      "claim_id": "claim-5d7519e9de95",
+      "claimed_at": "2026-12-24T02:54:27.396909+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t317.1",
+      "auto_claim_updated_at": "2026-12-24T03:02:32.886707+00:00",
+      "reported_at": "2026-12-24T03:02:32.844443+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T317.1.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T317.2",
@@ -79084,7 +79132,7 @@
       "title": "Alpha 论文：方法登记与 KRA 来源映射",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/ops_318_registry.go",
         "platform/core/strategy/ops_318_registry_test.go"
@@ -79097,7 +79145,14 @@
       "source_doc": "docs/T318_PAPER_ALPHA_MINING.md",
       "design": "docs/T318_PAPER_ALPHA_MINING.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper318Registry. Registry records paper_id, method_id, source_kind, origin, claims, limits, required_adaptation, no_live. Reject missing metadata, unregistered paper, secret/live fields, stock-to-crypto transfer claims and duplicate conflicting method IDs. Synthetic fixtures only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Paper318Registry. Registry records paper_id, method_id, source_kind, origin, claims, limits, required_adaptation, no_live. Reject missing metadata, unregistered paper, secret/live fields, stock-to-crypto transfer claims and duplicate conflicting method IDs. Synthetic fixtures only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy.",
+      "claim_id": "claim-e3308a57e1c0",
+      "claimed_at": "2026-12-24T02:54:56.231224+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t318.1",
+      "auto_claim_updated_at": "2026-12-24T02:59:30.193385+00:00",
+      "reported_at": "2026-12-24T02:59:30.143102+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T318.1.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T318.2",
@@ -79108,7 +79163,7 @@
       "dependencies": [
         "T318.1"
       ],
-      "status": "backlog",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/ops_318_alpha_ir.go",
         "platform/core/strategy/ops_318_alpha_ir_test.go"
@@ -79121,7 +79176,14 @@
       "source_doc": "docs/T318_PAPER_ALPHA_MINING.md",
       "design": "docs/T318_PAPER_ALPHA_MINING.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper318AlphaIR. Operators/operands/constants with dimension and arity; reject type/dimension mismatch, unknown operator, wrong RPN stack, future-window input and missing feature. Synthetic feature fixtures only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Paper318AlphaIR. Operators/operands/constants with dimension and arity; reject type/dimension mismatch, unknown operator, wrong RPN stack, future-window input and missing feature. Synthetic feature fixtures only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy.",
+      "claim_id": "claim-52ad06d31655",
+      "claimed_at": "2026-12-24T02:59:31.529593+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t318.2",
+      "auto_claim_updated_at": "2026-12-24T03:02:39.763401+00:00",
+      "reported_at": "2026-12-24T03:02:39.718074+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T318.2.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T318.3",
@@ -79132,7 +79194,7 @@
       "dependencies": [
         "T318.2"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/ops_318_synergy.go",
         "platform/core/strategy/ops_318_synergy_test.go"
@@ -79145,7 +79207,14 @@
       "source_doc": "docs/T318_PAPER_ALPHA_MINING.md",
       "design": "docs/T318_PAPER_ALPHA_MINING.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper318Synergy. Fake alpha values/returns/combination model; compute set marginal contribution, IC-only counterexample, duplicate reducer, invalid alpha excluded. Reject look-ahead labels, reward from validation/test leakage and unbounded reward. No real data. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Paper318Synergy. Fake alpha values/returns/combination model; compute set marginal contribution, IC-only counterexample, duplicate reducer, invalid alpha excluded. Reject look-ahead labels, reward from validation/test leakage and unbounded reward. No real data. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy.",
+      "claim_id": "claim-ecfa4309e648",
+      "claimed_at": "2026-12-24T03:02:41.063037+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t318.3",
+      "auto_claim_updated_at": "2026-12-24T03:10:49.695123+00:00",
+      "reported_at": "2026-12-24T03:10:49.647950+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T318.3.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T318.4",
@@ -79156,7 +79225,7 @@
       "dependencies": [
         "T318.2"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/ops_318_diversity.go",
         "platform/core/strategy/ops_318_diversity_test.go"
@@ -79169,7 +79238,14 @@
       "source_doc": "docs/T318_PAPER_ALPHA_MINING.md",
       "design": "docs/T318_PAPER_ALPHA_MINING.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper318Diversity. Fake search tree/program: dimension invalid prefix, arity invalid, duplicate/near-identical alpha, diversity penalty, prune ratio; reject invalid partial program being evaluated, diversity metric gaming and nondeterministic tie break. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Paper318Diversity. Fake search tree/program: dimension invalid prefix, arity invalid, duplicate/near-identical alpha, diversity penalty, prune ratio; reject invalid partial program being evaluated, diversity metric gaming and nondeterministic tie break. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy.",
+      "claim_id": "claim-838849952f42",
+      "claimed_at": "2026-12-24T03:03:22.413610+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t318.4",
+      "auto_claim_updated_at": "2026-12-24T03:05:06.071526+00:00",
+      "reported_at": "2026-12-24T03:05:06.026609+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T318.4.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T318.5",
@@ -79180,7 +79256,7 @@
       "dependencies": [
         "T318.2"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/ops_318_synthetic.go",
         "platform/core/strategy/ops_318_synthetic_test.go"
@@ -79193,7 +79269,14 @@
       "source_doc": "docs/T318_PAPER_ALPHA_MINING.md",
       "design": "docs/T318_PAPER_ALPHA_MINING.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper318Synthetic. Fake GRU/Transformer/diffusion synthetic candidates and quality metrics; select by predeclared rules, reject real future window, missing provenance, degenerate series, duplicate seeds, quality-only cherry-pick. Synthetic data only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Paper318Synthetic. Fake GRU/Transformer/diffusion synthetic candidates and quality metrics; select by predeclared rules, reject real future window, missing provenance, degenerate series, duplicate seeds, quality-only cherry-pick. Synthetic data only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy.",
+      "claim_id": "claim-4c0920ba2a96",
+      "claimed_at": "2026-12-24T03:10:51.033153+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t318.5",
+      "auto_claim_updated_at": "2026-12-24T03:14:10.157530+00:00",
+      "reported_at": "2026-12-24T03:14:10.109272+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T318.5.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T318.6",
@@ -79204,7 +79287,7 @@
       "dependencies": [
         "T318.2"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/ops_318_eval.go",
         "platform/core/strategy/ops_318_eval_test.go"
@@ -79217,7 +79300,14 @@
       "source_doc": "docs/T318_PAPER_ALPHA_MINING.md",
       "design": "docs/T318_PAPER_ALPHA_MINING.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper318Eval. Synthetic returns/alphas; positive/negative controls; compute IC/RankIC, cost/turnover, OOS split, multiple-testing penalty, missing-data handling. Reject future bars, test-set repeated trial without correction and gross-only claim. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Paper318Eval. Synthetic returns/alphas; positive/negative controls; compute IC/RankIC, cost/turnover, OOS split, multiple-testing penalty, missing-data handling. Reject future bars, test-set repeated trial without correction and gross-only claim. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access or automated merge/deploy.",
+      "claim_id": "claim-136a4629efbb",
+      "claimed_at": "2026-12-24T03:11:57.421487+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t318.6",
+      "auto_claim_updated_at": "2026-12-24T03:19:37.687573+00:00",
+      "reported_at": "2026-12-24T03:19:37.642055+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T318.6.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T318.7",
@@ -79277,7 +79367,7 @@
       "title": "消化：论文主张、证据与限制台账",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/paper_319_claims.go",
         "platform/core/strategy/paper_319_claims_test.go"
@@ -79290,7 +79380,14 @@
       "source_doc": "docs/T319_PAPER_DIGESTION.md",
       "design": "docs/T319_PAPER_DIGESTION.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper319Claims. Claim record: paper, claim, evidence page/section/figure/table, dataset, metric, seed/hyperparams if reported, assumptions, limits, support status supported|partial|unknown|unsupported. Reject missing evidence, invented numbers, stock→crypto transfer without note and live claim. Synthetic fixtures only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Claims. Claim record: paper, claim, evidence page/section/figure/table, dataset, metric, seed/hyperparams if reported, assumptions, limits, support status supported|partial|unknown|unsupported. Reject missing evidence, invented numbers, stock→crypto transfer without note and live claim. Synthetic fixtures only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability.",
+      "claim_id": "claim-76ebdc115c6e",
+      "claimed_at": "2026-12-24T03:14:11.492311+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t319.1",
+      "auto_claim_updated_at": "2026-12-24T03:16:45.366742+00:00",
+      "reported_at": "2026-12-24T03:16:45.307642+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T319.1.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T319.2",
@@ -79301,7 +79398,7 @@
       "dependencies": [
         "T319.1"
       ],
-      "status": "backlog",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/paper_319_matrix.go",
         "platform/core/strategy/paper_319_matrix_test.go"
@@ -79314,7 +79411,14 @@
       "source_doc": "docs/T319_PAPER_DIGESTION.md",
       "design": "docs/T319_PAPER_DIGESTION.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper319Matrix. Deterministic matrix for AlphaGen/Alpha2/AlphaFormer; missing cell = UNKNOWN; compare IC-only vs synergy, GP/RL/MCTS/Transformer, validity/diversity/pretraining. Reject headline-return ranking, invented cells, missing paper/claim IDs and source-privilege ranking. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Matrix. Deterministic matrix for AlphaGen/Alpha2/AlphaFormer; missing cell = UNKNOWN; compare IC-only vs synergy, GP/RL/MCTS/Transformer, validity/diversity/pretraining. Reject headline-return ranking, invented cells, missing paper/claim IDs and source-privilege ranking. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability.",
+      "claim_id": "claim-d3426c2a0e29",
+      "claimed_at": "2026-12-24T03:16:46.699183+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t319.2",
+      "auto_claim_updated_at": "2026-12-24T03:19:45.729984+00:00",
+      "reported_at": "2026-12-24T03:19:45.684997+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T319.2.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T319.3",
@@ -79325,7 +79429,7 @@
       "dependencies": [
         "T319.1"
       ],
-      "status": "backlog",
+      "status": "reported",
       "allowed_files": [
         "platform/core/strategy/paper_319_protocol.go",
         "platform/core/strategy/paper_319_protocol_test.go"
@@ -79338,7 +79442,14 @@
       "source_doc": "docs/T319_PAPER_DIGESTION.md",
       "design": "docs/T319_PAPER_DIGESTION.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper319Protocol. Fake clock/data manifest; preregister train/validation/test by time, horizons, IC/RankIC, costs, seeds, baselines, ablations, stop rule. Reject test leakage, cherry-picked windows, missing baseline, post-hoc metric change and gross-only claim. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Protocol. Fake clock/data manifest; preregister train/validation/test by time, horizons, IC/RankIC, costs, seeds, baselines, ablations, stop rule. Reject test leakage, cherry-picked windows, missing baseline, post-hoc metric change and gross-only claim. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability.",
+      "claim_id": "claim-f45a09ac6a13",
+      "claimed_at": "2026-12-24T03:19:47.034546+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t319.3",
+      "auto_claim_updated_at": "2026-12-24T03:27:53.836049+00:00",
+      "reported_at": "2026-12-24T03:27:53.789095+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T319.3.json",
+      "auto_claim_result": 0
     },
     {
       "id": "T319.4",
@@ -79349,7 +79460,7 @@
       "dependencies": [
         "T319.2"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/paper_319_crypto.go",
         "platform/core/strategy/paper_319_crypto_test.go"
@@ -79362,7 +79473,14 @@
       "source_doc": "docs/T319_PAPER_DIGESTION.md",
       "design": "docs/T319_PAPER_DIGESTION.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper319Crypto. Fake KHS capability matrix: OHLCV, timeframe, funding, OI, taker, book, date range; mark missing/partial; lookahead-safe labels, lifecycle/listing, quote units, cost model. Reject future features, unavailable-data substitution and stock metric equivalence. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Crypto. Fake KHS capability matrix: OHLCV, timeframe, funding, OI, taker, book, date range; mark missing/partial; lookahead-safe labels, lifecycle/listing, quote units, cost model. Reject future features, unavailable-data substitution and stock metric equivalence. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability.",
+      "claim_id": "claim-375a51b8fdd7",
+      "claimed_at": "2026-12-24T03:20:27.404264+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t319.4",
+      "auto_claim_updated_at": "2026-12-24T03:28:32.631813+00:00",
+      "reported_at": "2026-12-24T03:28:32.584510+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T319.4.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T319.5",
@@ -79373,7 +79491,7 @@
       "dependencies": [
         "T319.2"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/paper_319_synthetic.go",
         "platform/core/strategy/paper_319_synthetic_test.go"
@@ -79386,7 +79504,14 @@
       "source_doc": "docs/T319_PAPER_DIGESTION.md",
       "design": "docs/T319_PAPER_DIGESTION.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper319Synthetic. Fake generators/synthetic series/evaluator; preserve generator ID/seed/horizon/quality; test real-vs-synthetic separation, temporal causality, duplicate/near-duplicate rejection, quality cherry-pick and train/test leakage. Synthetic only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Synthetic. Fake generators/synthetic series/evaluator; preserve generator ID/seed/horizon/quality; test real-vs-synthetic separation, temporal causality, duplicate/near-duplicate rejection, quality cherry-pick and train/test leakage. Synthetic only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability.",
+      "claim_id": "claim-bcedb82d9feb",
+      "claimed_at": "2026-12-24T03:27:55.167949+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t319.5",
+      "auto_claim_updated_at": "2026-12-24T03:35:29.117295+00:00",
+      "reported_at": "2026-12-24T03:35:29.070657+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T319.5.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T319.6",
@@ -79398,7 +79523,7 @@
         "T319.2",
         "T319.3"
       ],
-      "status": "backlog",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/paper_319_ablation.go",
         "platform/core/strategy/paper_319_ablation_test.go"
@@ -79411,7 +79536,14 @@
       "source_doc": "docs/T319_PAPER_DIGESTION.md",
       "design": "docs/T319_PAPER_DIGESTION.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Paper319Ablation. Fake runs/seeds/rewards/compute; compare synergy-vs-IC-only, valid-vs-invalid pruning, diversity on/off, pretrained-vs-scratch, factor count; retain negatives and multiple-testing correction. Reject post-hoc winner selection, missing seed and claim without ablation. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability."
+      "acceptance": "Go 1.22 package strategy, prefix Paper319Ablation. Fake runs/seeds/rewards/compute; compare synergy-vs-IC-only, valid-vs-invalid pruning, diversity on/off, pretrained-vs-scratch, factor count; retain negatives and multiple-testing correction. Reject post-hoc winner selection, missing seed and claim without ablation. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real market ingestion, live effects, account access, automated merge/deploy or claims of real profitability.",
+      "claim_id": "claim-698445eadfb6",
+      "claimed_at": "2026-12-24T03:29:22.414191+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t319.6",
+      "auto_claim_updated_at": "2026-12-24T03:32:03.792199+00:00",
+      "reported_at": "2026-12-24T03:32:03.747088+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T319.6.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T319.7",
@@ -79471,7 +79603,7 @@
       "title": "试点：冻结 Crypto Alpha 数据与切分",
       "role": "WORKER-CORE",
       "dependencies": [],
-      "status": "ready",
+      "status": "needs_fix",
       "allowed_files": [
         "platform/core/strategy/pilot_320_data.go",
         "platform/core/strategy/pilot_320_data_test.go"
@@ -79484,7 +79616,14 @@
       "source_doc": "docs/T320_CRYPTO_ALPHA_PILOT.md",
       "design": "docs/T320_CRYPTO_ALPHA_PILOT.md",
       "blocked_reason": null,
-      "acceptance": "Go 1.22 package strategy, prefix Pilot320Data. Synthetic manifests: BTC/ETH 1h/4h/1d, listing dates, gaps, funding/OI/taker availability; point-in-time labels, no future bars, deterministic split. Reject look-ahead, post-hoc window, cross-symbol mixing and missing cost. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only unless the card explicitly consumes a read-only frozen manifest. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+      "acceptance": "Go 1.22 package strategy, prefix Pilot320Data. Synthetic manifests: BTC/ETH 1h/4h/1d, listing dates, gaps, funding/OI/taker availability; point-in-time labels, no future bars, deterministic split. Reject look-ahead, post-hoc window, cross-symbol mixing and missing cost. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only unless the card explicitly consumes a read-only frozen manifest. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real orders, live effects, account access or automatic merge/deploy.",
+      "claim_id": "claim-74d619379c6b",
+      "claimed_at": "2026-12-24T03:32:53.426133+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t320.1",
+      "auto_claim_updated_at": "2026-12-24T03:40:58.977084+00:00",
+      "reported_at": "2026-12-24T03:40:58.933565+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T320.1.json",
+      "auto_claim_result": 2
     },
     {
       "id": "T320.2",
@@ -79655,6 +79794,289 @@
       "design": "docs/T320_CRYPTO_ALPHA_PILOT.md",
       "blocked_reason": null,
       "acceptance": "Go 1.22 package strategy, prefix Pilot320Decision. Immutable decision record with evidence IDs, negative arms, budget, stop/kill conditions and next step; reject unsupported continue, hidden failures, automatic live promotion and unbounded spend. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only unless the card explicitly consumes a read-only frozen manifest. KTB from platform/core runs go test -count=1 ./... and go vet ./... . No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+    },
+    {
+      "id": "T900.83",
+      "system": "historical",
+      "priority": "P1",
+      "title": "E0: Implement BTC data readiness and chronological evaluation contract",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "needs_fix",
+      "allowed_files": [
+        "platform/core/historical/btc_readiness.go",
+        "platform/core/historical/btc_readiness_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "github_issue",
+      "topic": "github_issue",
+      "source_doc": "https://github.com/huliye24/emergenzix/issues/83",
+      "github_issue": 83,
+      "github_url": "https://github.com/huliye24/emergenzix/issues/83",
+      "blocked_reason": null,
+      "acceptance": "- A serializable machine-readable report lists blocking violations, and readiness is false on any violation; no empty input can be reported ready.\n- Validate BTC instrument/interval and nonempty source identity; verify finite positive OHLC, coherent high/low, finite nonnegative volume, chronological unique aligned Unix-millisecond timestamps and expected cadence, requested range coverage, and no unfinished/future bars relative to explicit cutoff. Reject missing, stale (relative to declared expected end), ambiguous or inconsistent input. Do not silently sort or repair.\n- Compute a reproducible SHA-256 fingerprint from a documented canonical encoding of the provided bar content and frozen protocol metadata; changes to bar values, horizon or partition boundaries change the corresponding fingerprint. Do not claim a metadata-only hash verifies SEALED_TEST contents.\n- Accept explicit positive forecast horizons and TRAIN / DEVELOPMENT / SEALED_TEST half-open chronological boundaries; reject overlap and insufficient purge/embargo separation for maximum target horizon. Separate metadata validation from authorized feature/target access: training or development intervals may not cross into SEALED_TEST; no sealed bar access. Document the timestamp convention and separation math in Go comments.\n- Include deterministic table-driven tests for valid fixtures, missing/duplicate/out-of-order/misaligned data, nonfinite OHLCV, stale/cutoff violations, fingerprint stability/sensitivity and overlapping or insufficiently purged partitions. Use only synthetic fixtures; preserve negative outcomes. Tests must demonstrate read-only behavior and no permissions.\n- `cd platform/core && go test ./historical && go test ./... && go vet ./...` pass. KTB verifies changes; deliver code/test evidence, not a claim of real BTC data readiness. GitHub issue sourced task; KTB required; no live.",
+      "created_at": "2026-12-24T04:33:23.041276+00:00",
+      "github_task": true,
+      "claim_id": "claim-5f53ce32068c",
+      "claimed_at": "2026-12-24T04:33:26.076533+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t900.83",
+      "auto_claim_updated_at": "2026-12-24T04:34:59.884597+00:00",
+      "reported_at": "2026-12-24T04:34:59.840312+00:00",
+      "report_path": "/data/kairos-lab/emx-work/reports/auto_claim/T900.83.json",
+      "auto_claim_result": 2
+    },
+    {
+      "id": "T900.96",
+      "system": "ktb",
+      "priority": "P1",
+      "title": "KSL vertical slice A: read-only critical-path blocker report",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "running",
+      "allowed_files": [
+        "platform/core/ktb/ksl_vertical_blockers.go",
+        "platform/core/ktb/ksl_vertical_blockers_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "github_issue",
+      "topic": "github_issue",
+      "source_doc": "https://github.com/huliye24/emergenzix/issues/96",
+      "github_issue": 96,
+      "github_url": "https://github.com/huliye24/emergenzix/issues/96",
+      "blocked_reason": null,
+      "acceptance": "- Given target IDs, return a deterministic, deduplicated list of unresolved prerequisite IDs and their reasons, including transitive dependencies. Results do not depend on input ordering.\n- Unknown task IDs, missing prerequisites, duplicate contradictory task IDs, and dependency cycles are explicit blockers, never a green result. Treat running, needs_fix, blocked, backlog, reported without independent review evidence, and unknown statuses as unresolved. A terminal status without required verification evidence is not accepted.\n- For valid dependency trees, identify the lowest unresolved prerequisite(s) whose own prerequisites are independently verified; owner-gated tasks are labeled as requiring owner action, never suggested for automatic execution.\n- Table-driven tests: satisfied chain, one failing transitive leaf, diamond deduplication, cycle, missing ID, duplicate conflict, unverified reported, owner gate, input permutations. No modification of input or board.\n- Go 1.22, standard library only. Use `cd platform/core && go test ./ktb && go test ./... && go vet ./...`. KTB must verify. No network, external processes, board mutation, self-dispatch, credentials, service changes, merge, or order authority. GitHub issue sourced task; KTB required; no live.",
+      "created_at": "2026-12-24T04:45:25.372103+00:00",
+      "github_task": true,
+      "claim_id": "claim-3e1e6283cfa2",
+      "claimed_at": "2026-12-24T04:45:32.235225+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t900.96",
+      "auto_claim_updated_at": "2026-12-24T04:45:32.274186+00:00"
+    },
+    {
+      "id": "T900.95",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "KSL vertical slice B: validate frozen cross-system evidence receipts",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "running",
+      "allowed_files": [
+        "platform/core/strategy/ksl_vertical_receipts.go",
+        "platform/core/strategy/ksl_vertical_receipts_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "github_issue",
+      "topic": "github_issue",
+      "source_doc": "https://github.com/huliye24/emergenzix/issues/95",
+      "github_issue": 95,
+      "github_url": "https://github.com/huliye24/emergenzix/issues/95",
+      "blocked_reason": null,
+      "acceptance": "- Require exactly one canonical receipt per required stage plus the expected candidate ID/version, BTC instrument, frozen data/protocol and cost/risk identity, and explicit cutoff/observation window. Each receipt binds the appropriate predecessor receipt digest; independent KTB binds the exact evaluated chain. Validate nonempty IDs, SHA-256 hex, and recompute digests over the supplied canonical payload bytes; reject mismatched hash, mixed candidate/version/symbol or inconsistent lineage, missing stage, duplicate/conflicting receipt, stale/future receipt or invalid chronology. Document temporal conventions (historical dataset cutoff is distinct from later Paper observation time).\n- A complete coherent synthetic bundle reports FIXTURE_ONLY; incomplete, negative, revoked or suspicious evidence reports HOLD with reasons. A coherent externally supplied bundle may return only COHERENT_FOR_MANUAL_REVIEW (structural validation, not authentication, actual runtime proof, profitability, or promotion). Never grant owner approval, access permissions or order authority. No sealed data or private data in inputs.\n- Deterministic report and evidence hash independent of receipt input ordering; retain negative/error reasons, no mutation of inputs.\n- Table-driven fixed-clock tests for complete fixture, missing Paper, digest tampering, cross-candidate/symbol, parent mismatch, duplicate, stale or revoked receipt, negative result, and same-input replay. Include explicit assertions that a fixture can never produce runtime readiness or permissions.\n- Go 1.22, standard library only. `cd platform/core && go test ./strategy && go test ./... && go vet ./...` pass with KTB verification. No network, real data retrieval, training, external process, credentials, services, order APIs, merge or deployment. GitHub issue sourced task; KTB required; no live.",
+      "created_at": "2026-12-24T04:45:33.884705+00:00",
+      "github_task": true,
+      "claim_id": "claim-dfa443d8dbee",
+      "claimed_at": "2026-12-24T04:45:47.402999+00:00",
+      "worktree": "/data/kairos-lab/emx-work/v1-t900.95",
+      "auto_claim_updated_at": "2026-12-24T04:45:47.446252+00:00"
+    },
+    {
+      "id": "T321.1",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "策略库：37 条容量与 2 个执行槽",
+      "role": "WORKER-CORE",
+      "dependencies": [],
+      "status": "ready",
+      "allowed_files": [
+        "platform/core/strategy/strategy_321_library.go",
+        "platform/core/strategy/strategy_321_library_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "strategy_library_37",
+      "topic": "strategy_library_37",
+      "source_doc": "docs/T321_STRATEGY_LIBRARY.md",
+      "design": "docs/T321_STRATEGY_LIBRARY.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Strategy321Library. Library records include id, family, source_kind, origin, theory, version, original/evolution, evidence, status and active_slot. Enforce max_active=2, library target 37 informational, no status skip, no live authority. Synthetic fixtures only. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+    },
+    {
+      "id": "T321.2",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "策略库：每周候选批次",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T321.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/strategy_321_batch.go",
+        "platform/core/strategy/strategy_321_batch_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "strategy_library_37",
+      "topic": "strategy_library_37",
+      "source_doc": "docs/T321_STRATEGY_LIBRARY.md",
+      "design": "docs/T321_STRATEGY_LIBRARY.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Strategy321Batch. Fake week/clock: batch size 3-5, source kinds, family/theory links, dedupe, no fabricated evidence, no empty/oversized batch. Reject duplicate/near-duplicate IDs, source privilege and automatic live eligibility. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+    },
+    {
+      "id": "T321.3",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "策略库：KTB/KHS/Paper 证据链包",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T321.2"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/strategy_321_evidence.go",
+        "platform/core/strategy/strategy_321_evidence_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "strategy_library_37",
+      "topic": "strategy_library_37",
+      "source_doc": "docs/T321_STRATEGY_LIBRARY.md",
+      "design": "docs/T321_STRATEGY_LIBRARY.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Strategy321Evidence. Fake receipts/manifests: task/tree/commit/test targets, OOS ranges/costs/gaps, Paper campaign/soak; bind hashes and source IDs. Reject stale/missing/mismatched evidence, look-ahead, source overwrite and unverified live claim. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+    },
+    {
+      "id": "T321.4",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "策略库：KOS 选择与挑战者队列",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T321.3"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/strategy_321_kos.go",
+        "platform/core/strategy/strategy_321_kos_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "strategy_library_37",
+      "topic": "strategy_library_37",
+      "source_doc": "docs/T321_STRATEGY_LIBRARY.md",
+      "design": "docs/T321_STRATEGY_LIBRARY.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Strategy321KOS. Fake agent states/evidence/slots: rank, reject, challenger queue, incumbent replacement proposal, tie-break deterministic. Reject active>2, missing evidence, stale version, auto live switch and source privilege. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+    },
+    {
+      "id": "T321.5",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "策略库：Owner gate、风险容量与回滚",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T321.4"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/strategy_321_gate.go",
+        "platform/core/strategy/strategy_321_gate_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "strategy_library_37",
+      "topic": "strategy_library_37",
+      "source_doc": "docs/T321_STRATEGY_LIBRARY.md",
+      "design": "docs/T321_STRATEGY_LIBRARY.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Strategy321Gate. Fake owner approval/risk budget/slot/capacity: exact version bind, max 2 active, rollback/freeze plan, no auto approve. Reject live API call, stale approval, budget overflow, multi-writer and live promotion. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+    },
+    {
+      "id": "T321.6",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "策略库：多样性、去重、退役与演化",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T321.1"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/strategy_321_diversity.go",
+        "platform/core/strategy/strategy_321_diversity_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "strategy_library_37",
+      "topic": "strategy_library_37",
+      "source_doc": "docs/T321_STRATEGY_LIBRARY.md",
+      "design": "docs/T321_STRATEGY_LIBRARY.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Strategy321Diversity. Fake families/theories/versions: diversity coverage, near-duplicate detection, retire/archive, parent/child lineage. Reject rename-only innovation, inherited validation, duplicate counting and deletion of negative history. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+    },
+    {
+      "id": "T321.7",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "策略库：周度进度与 GitHub Data Feedback",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T321.4",
+        "T321.6"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/strategy_321_feedback.go",
+        "platform/core/strategy/strategy_321_feedback_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "strategy_library_37",
+      "topic": "strategy_library_37",
+      "source_doc": "docs/T321_STRATEGY_LIBRARY.md",
+      "design": "docs/T321_STRATEGY_LIBRARY.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Strategy321Feedback. Fake weekly counts/library/status/receipts; report must distinguish library total, active=2, live_eligible, rejected and unknown. Reject live balances/keys/orders, hidden gaps and executable task labels. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
+    },
+    {
+      "id": "T321.8",
+      "system": "strategy",
+      "priority": "P1",
+      "title": "策略库：现有 17 条重分类与首批扩展验收",
+      "role": "WORKER-CORE",
+      "dependencies": [
+        "T321.5",
+        "T321.6",
+        "T321.7"
+      ],
+      "status": "backlog",
+      "allowed_files": [
+        "platform/core/strategy/strategy_321_audit.go",
+        "platform/core/strategy/strategy_321_audit_test.go"
+      ],
+      "resource": "ktb",
+      "kind": "micro",
+      "program": "go_runtime",
+      "research_track": "strategy_library_37",
+      "topic": "strategy_library_37",
+      "source_doc": "docs/T321_STRATEGY_LIBRARY.md",
+      "design": "docs/T321_STRATEGY_LIBRARY.md",
+      "blocked_reason": null,
+      "acceptance": "Go 1.22 package strategy, prefix Strategy321Audit. Fake inventory: baseline/system/live origins, classify research|paper|live_eligible|active|retired, count 17, target 37, gap 20. Reject counting baseline as live, active>2, fabricated 37 entries and live modification. Verify upstream APIs/fixtures first; missing -> BLOCKED with IDs, never rebuild siblings. Standard library, synthetic approved fixtures only. KTB from platform/core runs go test -count=1 ./... and go vet ./.... No network, credentials, production, real orders, live effects, account access or automatic merge/deploy."
     }
   ],
   "next_wave": {
