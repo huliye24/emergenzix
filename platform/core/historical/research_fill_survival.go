@@ -100,11 +100,11 @@ func ComputeKM(observations []Observation, maxN int) (KMResult, error) {
         result.Events = append(result.Events, b.Events)
         result.Censored = append(result.Censored, b.Censored)
 
-        // Survival adjustment: denominator after removing censored at this time.
-        denom := nRisk - b.Censored
+        // Events at this duration are processed before censored observations
+        // are removed, so the risk set includes same-time censored rows.
         sf := 1.0
-        if denom > 0 {
-            sf -= float64(b.Events) / float64(denom)
+        if nRisk > 0 {
+            sf -= float64(b.Events) / float64(nRisk)
         }
         lastSurv := 1.0
         if len(result.Survival) != 0 {

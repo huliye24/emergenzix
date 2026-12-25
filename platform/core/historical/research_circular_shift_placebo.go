@@ -71,6 +71,11 @@ func ComputePlacebo(x, y []float64, shifts []int) (*PlaceboResult, error) {
     if n < 3 || len(x) != len(y) {
         return nil, errors.New("inputs must be equal length and at least 3")
     }
+    for i := 0; i < n; i++ {
+        if math.IsNaN(x[i]) || math.IsInf(x[i], 0) || math.IsNaN(y[i]) || math.IsInf(y[i], 0) {
+            return nil, errors.New("inputs must be finite")
+        }
+    }
     // verify shifts
     seen := make(map[int]bool)
     for _, s := range shifts {
