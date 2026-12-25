@@ -71,6 +71,14 @@ func TestJSDisRejectsTotalOverflow(t *testing.T) {
 	}
 }
 
+func TestJSDisRejectsOversizedVocabulary(t *testing.T) {
+    p := make([]int, MaxJSVocabularySize+1)
+    p[0] = 1
+    if _, _, _, err := JSDis(p, make([]int, len(p))); err == nil {
+        t.Fatal("oversized vocabulary was accepted")
+    }
+}
+
 func TestJSDisZeroTotal(t *testing.T) {
     p := []int{0, 0}
     q := []int{1, 1}

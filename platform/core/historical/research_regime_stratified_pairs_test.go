@@ -45,6 +45,28 @@ func TestAttributeStratifiedEvaluation_Valid(t *testing.T) {
 	}
 }
 
+func TestAttributeStratifiedEvaluationPreregisteredBins(t *testing.T) {
+    pairs := []PairResult{
+        {Regime: "bin1", Opportunity: "p1", Outcome: "filled", NetDiff: 2, Comparator: 10, Candidate: 12},
+        {Regime: "bin1", Opportunity: "p2", Outcome: "filled", NetDiff: -1, Comparator: 11, Candidate: 10},
+    }
+    summary, err := AttributeStratifiedEvaluation(pairs, []string{"bin1", "empty"})
+    if err != nil {
+        t.Fatal(err)
+    }
+    if len(summary.BinStats) != 2 || summary.BinStats["empty"].Known || len(summary.UnknownBins) != 1 || summary.UnknownBins[0] != "empty" {
+        t.Fatalf("empty preregistered bin was not preserved: %+v", summary)
+    }
+    _, err = AttributeStratifiedEvaluation([]PairResult{{Regime: "unknown", Opportunity: "p3", Outcome: "filled", NetDiff: 1}}, []string{"bin1"})
+    if err == nil {
+        t.Fatal("unknown pair bin was accepted")
+    }
+    _, err = AttributeStratifiedEvaluation([]PairResult{{Regime: "bin1", Opportunity: "p4", Outcome: "filled", NetDiff: 999, Comparator: 1, Candidate: 2}}, []string{"bin1"})
+    if err == nil {
+        t.Fatal("inconsistent paired evidence was accepted")
+    }
+}
+
 func TestAttributeStratifiedEvaluation_Errors(t *testing.T) {
 	types := []struct {
 		name string

@@ -2,17 +2,21 @@ package historical
 
 import (
 	"errors"
+	"math"
+	"sort"
 )
 
 // PairResult represents an evaluation of an opportunity in a specific regime bin.
 // Valid Outcome values are "filled", "no_fill" or "skip". For "no_fill" and "skip" the NetDiff must be zero.
-// NetDiff is an int64; may be positive, zero or negative.
-// Each combination of Regime and Opportunity must be unique in the input slice.
+// NetDiff is an int64; may be positive, zero or negative. Comparator and
+// Candidate optionally carry both sides of the paired evidence.
 type PairResult struct {
 	Regime      string
 	Opportunity string
 	Outcome     string
 	NetDiff     int64
+	Comparator  float64
+	Candidate   float64
 }
 
 // BinStat aggregates statistics for a regime bin.
@@ -39,18 +43,42 @@ type BinStat struct {
 // UnknownBins may be filled by callers if desired.
 type StratifiedEvalSummary struct {
 	BinStats               map[string]BinStat
+	UnknownBins            []string
 	OverallCount           int
 	WeightedMeanDifference float64
 }
 
 // AttributeStratifiedEvaluation validates the input slice of PairResult and
 // aggregates statistics per regime bin. It returns an error if any input constraint is violated.
-func AttributeStratifiedEvaluation(pairs []PairResult) (StratifiedEvalSummary, error) {
+func AttributeStratifiedEvaluation(pairs []PairResult, preregisteredBins ...[]string) (StratifiedEvalSummary, error) {
 	var summary StratifiedEvalSummary
 	summary.BinStats = make(map[string]BinStat)
 
 	if len(pairs) == 0 {
 		return summary, errors.New("no evaluation pairs provided")
+	}
+	const maxStratifiedPairs = 1_000_000
+	if len(pairs) > maxStratifiedPairs {
+		return summary, errors.New("too many evaluation pairs")
+	}
+	if len(preregisteredBins) > 1 {
+		return summary, errors.New("at most one preregistered bin list may be supplied")
+	}
+	preregistered := make(map[string]struct{})
+	if len(preregisteredBins) == 1 {
+		for _, bin := range preregisteredBins[0] {
+			if bin == "" {
+				return summary, errors.New("empty preregistered bin ID")
+			}
+			if _, exists := preregistered[bin]; exists {
+				return summary, errors.New("duplicate preregistered bin ID")
+			}
+			preregistered[bin] = struct{}{}
+			summary.BinStats[bin] = BinStat{}
+		}
+		if len(preregistered) == 0 {
+			return summary, errors.New("preregistered bin list is empty")
+		}
 	}
 
 	seenOpp := make(map[string]struct{})
@@ -66,8 +94,19 @@ func AttributeStratifiedEvaluation(pairs []PairResult) (StratifiedEvalSummary, e
 		if p.Regime == "" {
 			return summary, errors.New("Regime is required")
 		}
+		if len(preregistered) > 0 {
+			if _, ok := preregistered[p.Regime]; !ok {
+				return summary, errors.New("pair bin is not in the preregistered bin set")
+			}
+		}
 		if p.Opportunity == "" {
 			return summary, errors.New("Opportunity is required")
+		}
+		if math.IsNaN(p.Comparator) || math.IsInf(p.Comparator, 0) || math.IsNaN(p.Candidate) || math.IsInf(p.Candidate, 0) {
+			return summary, errors.New("paired evidence contains non-finite value")
+		}
+		if (p.Comparator != 0 || p.Candidate != 0) && math.Abs(float64(p.NetDiff)-(p.Candidate-p.Comparator)) > 1e-9 {
+			return summary, errors.New("NetDiff does not match Candidate minus Comparator")
 		}
 
 		// Unique opportunity across all bins
@@ -129,6 +168,14 @@ func AttributeStratifiedEvaluation(pairs []PairResult) (StratifiedEvalSummary, e
 	}
 	if summary.OverallCount > 0 {
 		summary.WeightedMeanDifference = float64(totalSum) / float64(summary.OverallCount)
+	}
+	if len(preregistered) > 0 {
+		for bin := range preregistered {
+			if summary.BinStats[bin].Count == 0 {
+				summary.UnknownBins = append(summary.UnknownBins, bin)
+			}
+		}
+		sort.Strings(summary.UnknownBins)
 	}
 
 	return summary, nil

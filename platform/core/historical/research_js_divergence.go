@@ -23,12 +23,17 @@ import (
 // The calculation follows the definition from Lin (1991):
 //   D_JS(p∥q) = (KL(p∥m) + KL(q∥m)) / 2  ,  m = (p + q)/2
 // Zero terms are defined as 0 without smoothing.
+const MaxJSVocabularySize = 256
+
 func JSDis(pCounts, qCounts []int) (jsd float64, pTotal, qTotal int64, err error) {
     if len(pCounts) == 0 || len(qCounts) == 0 {
         return 0, 0, 0, errors.New("count arrays must be non‑empty")
     }
     if len(pCounts) != len(qCounts) {
         return 0, 0, 0, errors.New("count arrays must have the same length")
+    }
+    if len(pCounts) > MaxJSVocabularySize {
+        return 0, 0, 0, errors.New("vocabulary exceeds allowed maximum")
     }
 
     var pSum, qSum int64 = 0, 0
