@@ -121,8 +121,10 @@ func EnumerateSignFlip(values []int64, assumeSymmetry bool) (*SignFlipResult, er
                 numerator++
             }
         }
-        // numerator represents number of unique sign assignments over non-zero values
-        // that satisfy the tail. Denominator remains total (including zeros).
+        // Each assignment of the non-zero values has 2^(zero count)
+        // equivalent assignments once zeros (which never affect the sum) are
+        // included in the full 2^n enumeration.
+        numerator *= uint64(1) << uint(n-m)
     }
 
     return &SignFlipResult{
