@@ -28,16 +28,26 @@ type BrierReliability struct {
 }
 
 // ComputeBrierReliability calculates Brier score, bin statistics and Expected Calibration Error.
-func ComputeBrierReliability(probs []float64, outcomes []int) (*BrierReliability, error) {
+func ComputeBrierReliability(probs []float64, outcomes []int, binCount ...int) (*BrierReliability, error) {
     if len(probs) == 0 || len(outcomes) == 0 {
         return nil, errors.New("empty input slices")
     }
     if len(probs) != len(outcomes) {
         return nil, errors.New("lengths of probs and outcomes differ")
     }
+    binN := nBins
+    if len(binCount) > 1 {
+        return nil, errors.New("at most one fixed bin count may be supplied")
+    }
+    if len(binCount) == 1 {
+        if binCount[0] < 1 || binCount[0] > 100 {
+            return nil, errors.New("bin count must be in 1..100")
+        }
+        binN = binCount[0]
+    }
     n := len(probs)
 
-    bins := make([]Bin, nBins)
+    bins := make([]Bin, binN)
     for i := 0; i < n; i++ {
         p := probs[i]
         y := outcomes[i]
@@ -50,9 +60,9 @@ func ComputeBrierReliability(probs []float64, outcomes []int) (*BrierReliability
         if y != 0 && y != 1 {
             return nil, errors.New("outcome must be 0 or 1")
         }
-        idx := int(p * float64(nBins))
-        if idx >= nBins {
-            idx = nBins - 1
+        idx := int(p * float64(binN))
+        if idx >= binN {
+            idx = binN - 1
         }
         bin := &bins[idx]
         bin.Count++
@@ -61,7 +71,7 @@ func ComputeBrierReliability(probs []float64, outcomes []int) (*BrierReliability
     }
 
     eceWeight := 0.0
-    for i := 0; i < nBins; i++ {
+    for i := 0; i < binN; i++ {
         bin := &bins[i]
         if bin.Count == 0 {
             bin.MeanProb = math.NaN()

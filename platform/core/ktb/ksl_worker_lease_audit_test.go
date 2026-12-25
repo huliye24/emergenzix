@@ -48,6 +48,24 @@ func TestAuditSnapshots(t *testing.T) {
     }
 }
 
+func TestAuditSnapshotsUnknownSourceAndClaimBinding(t *testing.T) {
+    now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+    future := now.Add(time.Minute)
+    receipt := "rcpt"
+    snaps := []Snapshot{
+        {TaskID: "", WorkerID: "w1", ClaimID: "c1", Attempt: 1, LeaseExpiry: future, HeartbeatExpiry: future},
+        {TaskID: "t2", WorkerID: "w1", ClaimID: "", Attempt: 1, LeaseExpiry: future, HeartbeatExpiry: future},
+        {TaskID: "t3", WorkerID: "w1", ClaimID: "c3", Attempt: 0, LeaseExpiry: future, HeartbeatExpiry: future},
+        {TaskID: "t4", WorkerID: "w1", ClaimID: "c4", Attempt: 2, LeaseExpiry: future, HeartbeatExpiry: future, ReceiptID: &receipt, ReceiptAttempt: 1},
+        {TaskID: "t5", WorkerID: "w1", ClaimID: "c5", Attempt: 1, Status: "stopped", LeaseExpiry: future, HeartbeatExpiry: future},
+        {TaskID: "t6", WorkerID: "w1", ClaimID: "c6", Attempt: 1, ClaimedAt: now.Add(2 * time.Minute), LeaseExpiry: future, HeartbeatExpiry: future},
+    }
+    report := AuditSnapshots(snaps, now, map[string]int{"w1": 10})
+    if len(report.Unknown) != len(snaps) {
+        t.Fatalf("incomplete/unknown snapshots were not fail-closed: %+v", report)
+    }
+}
+
 func TestAuditSnapshotsNegativeCapacityDoesNotPanic(t *testing.T) {
     now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
     future := now.Add(time.Minute)

@@ -98,6 +98,21 @@ func TestPermutationEquivalence(t *testing.T) {
     }
 }
 
+func TestCallerBinCount(t *testing.T) {
+    res, err := ComputeBrierReliability([]float64{0.25, 0.75, 1.0}, []int{0, 1, 1}, 2)
+    if err != nil {
+        t.Fatal(err)
+    }
+    if len(res.Bins) != 2 || res.Bins[0].Count != 1 || res.Bins[1].Count != 2 {
+        t.Fatalf("unexpected bins for caller count: %+v", res.Bins)
+    }
+    for _, n := range []int{0, 101} {
+        if _, err := ComputeBrierReliability([]float64{0.5}, []int{1}, n); err == nil {
+            t.Fatalf("invalid bin count %d accepted", n)
+        }
+    }
+}
+
 func TestNoMutation(t *testing.T) {
     probs := []float64{0.2, 0.8}
     outs := []int{0, 1}

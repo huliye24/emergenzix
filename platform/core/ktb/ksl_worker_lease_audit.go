@@ -24,9 +24,12 @@ type Snapshot struct {
     WorkerID        string
     ClaimID         string
     Attempt         int
+    Status          string // optional; empty preserves legacy running semantics
+    ClaimedAt       time.Time
     LeaseExpiry     time.Time
     HeartbeatExpiry time.Time
     ReceiptID       *string
+    ReceiptAttempt  int // optional receipt attempt identity
 }
 
 // Classification constants used in the Report.
@@ -74,7 +77,15 @@ func AuditSnapshots(snapshots []Snapshot, now time.Time, capMap map[string]int) 
     for i := range snapshots {
         snap := &snapshots[i]
         var status string
-        if snap.LeaseExpiry.Before(now) {
+        invalidSource := snap.TaskID == "" || snap.WorkerID == "" || snap.ClaimID == "" || snap.Attempt <= 0 ||
+            snap.LeaseExpiry.IsZero() || snap.HeartbeatExpiry.IsZero() ||
+            snap.HeartbeatExpiry.After(snap.LeaseExpiry) ||
+            (snap.Status != "" && snap.Status != "running" && snap.Status != "active") ||
+            (!snap.ClaimedAt.IsZero() && (snap.ClaimedAt.After(now) || !snap.LeaseExpiry.After(snap.ClaimedAt))) ||
+            (snap.ReceiptID != nil && snap.ReceiptAttempt > 0 && snap.ReceiptAttempt != snap.Attempt)
+        if invalidSource {
+            status = ClassUnknown
+        } else if snap.LeaseExpiry.Before(now) {
             status = ClassLeaseExpired
         } else if snap.HeartbeatExpiry.Before(now) {
             status = ClassHeartbeatOverdue
