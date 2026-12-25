@@ -6,6 +6,28 @@ import (
 	"time"
 )
 
+func TestComputeExcursionsWindowCutoff(t *testing.T) {
+    start := time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
+    cutoff := start.Add(2 * time.Hour)
+    bars := []Bar{
+        {Time: start.Add(time.Hour), Open: 100, High: 105, Low: 99, Close: 102},
+        {Time: cutoff, Open: 102, High: 108, Low: 101, Close: 107},
+    }
+    res, err := ComputeExcursions(100, Long, bars, ExcursionWindow{Start: start, Cutoff: cutoff})
+    if err != nil {
+        t.Fatalf("valid window rejected: %v", err)
+    }
+    if res.Favourable.Count != 2 {
+        t.Fatalf("expected 2 bars, got %d", res.Favourable.Count)
+    }
+    if _, err := ComputeExcursions(100, Long, []Bar{{Time: start, Open: 100, High: 101, Low: 99, Close: 100}}, ExcursionWindow{Start: start, Cutoff: cutoff}); err == nil {
+        t.Fatal("bar at window start was accepted (must be strictly after start)")
+    }
+    if _, err := ComputeExcursions(100, Long, []Bar{{Time: cutoff.Add(time.Second), Open: 100, High: 101, Low: 99, Close: 100}}, ExcursionWindow{Start: start, Cutoff: cutoff}); err == nil {
+        t.Fatal("bar after cutoff was accepted")
+    }
+}
+
 func TestComputeExcursionsLong(t *testing.T) {
 	ref := 100.0
 	dir := Long

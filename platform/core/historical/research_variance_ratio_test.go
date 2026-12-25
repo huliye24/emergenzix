@@ -68,6 +68,18 @@ func TestOverlapVarianceRatio_InputImmutable(t *testing.T) {
     }
 }
 
+func TestOverlapVarianceRatioHandCalculation(t *testing.T) {
+    values := []float64{0, 1, 3, 6, 10}
+    got, err := OverlapVarianceRatio(values, 2)
+    if err != nil {
+        t.Fatal(err)
+    }
+    const want = 1.2
+    if !approxEqual(got, want, 1e-12) {
+        t.Fatalf("hand variance ratio: got %v want %v", got, want)
+    }
+}
+
 func TestOverlapVarianceRatioWorkLimit(t *testing.T) {
     values := make([]float64, 100001)
     if _, err := OverlapVarianceRatio(values, 100); err == nil {
