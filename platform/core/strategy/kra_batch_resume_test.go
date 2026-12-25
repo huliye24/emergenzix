@@ -1,4 +1,4 @@
-﻿package strategy
+package strategy
 
 import (
 	"crypto/sha256"
@@ -6,8 +6,26 @@ import (
 	"fmt"
 	"math/rand"
 	"reflect"
+	"sort"
 	"testing"
 )
+
+// computeHashBaseline is the verbatim legacy reference used only by tests and benchmarks.
+func computeHashBaseline(seeds []int) string {
+	if len(seeds) == 0 {
+		return ""
+	}
+	sort.Ints(seeds)
+	buf := ""
+	for i, s := range seeds {
+		if i > 0 {
+			buf += ","
+		}
+		buf += fmt.Sprintf("%d", s)
+	}
+	sum := sha256.Sum256([]byte(buf))
+	return hex.EncodeToString(sum[:])
+}
 
 var completed = []int{1, 2, 3}
 
