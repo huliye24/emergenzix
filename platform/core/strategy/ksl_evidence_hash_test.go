@@ -151,3 +151,26 @@ func TestKSLEvidenceHashInvalidHashNonHex(t *testing.T) {
 		t.Fatalf("expected error for non-hex hash")
 	}
 }
+
+func TestKSLEvidenceHashIdentity(t *testing.T) {
+	const digest = "ddfd17aab82250d9553eed7cc945f8296c74d857f4cc525f4de0a6238401367a"
+	for _, tc := range []struct {
+		id, hash string
+		version  any
+		want     string
+	}{
+		{"valid", strings.Repeat("z", 64), 1, ""},
+		{"", nightHash, 1, ""},
+		{" \t\n", nightHash, 1, ""},
+		{"valid", nightHash, 1, digest},
+		{"valid", nightHash, float32(1), digest},
+		{"valid", nightHash, float64(1), digest},
+		{"valid", nightHash, int64(1), digest},
+		{"valid", nightHash, uint64(1), digest},
+	} {
+		got, err := KSLEvidenceHash(map[string]any{"id": tc.id, "hash": tc.hash, "version": tc.version})
+		if got != tc.want || (err != nil) != (tc.want == "") {
+			t.Errorf("id=%q hash=%q version=%T: got %q, err=%v", tc.id, tc.hash, tc.version, got, err)
+		}
+	}
+}
