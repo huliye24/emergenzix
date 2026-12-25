@@ -41,6 +41,14 @@ func bruteForceAUC(scores, labels []float64) (float64, int) {
     return (float64(wins) + 0.5*float64(ties)) / float64(denom), ties
 }
 
+func TestRocAucSampleLimit(t *testing.T) {
+    scores := make([]float64, MaxROCAUCN+1)
+    labels := make([]float64, MaxROCAUCN+1)
+    if _, err := RocAuc(scores, labels); err == nil {
+        t.Fatal("sample above MaxROCAUCN was accepted")
+    }
+}
+
 func TestRocAuc(t *testing.T) {
     tests := []struct {
         name    string

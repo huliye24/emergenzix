@@ -35,6 +35,14 @@ func ComputeTransitionEntropy(counts [][]int) (*TransitionEntropyResult, error) 
     if vocab > 256 {
         return nil, errors.New("vocabulary size exceeds 256")
     }
+    if nRows > 256 {
+        return nil, errors.New("vocabulary size exceeds 256")
+    }
+    for _, row := range counts {
+        if len(row) != nRows {
+            return nil, errors.New("counts matrix must be square")
+        }
+    }
     // Validate entries and compute totals
     rowTotals := make([]int, nRows)
     total := 0

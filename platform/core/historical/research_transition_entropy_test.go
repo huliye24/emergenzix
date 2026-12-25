@@ -37,7 +37,7 @@ func TestUniformRow(t *testing.T) {
 }
 
 func TestMixedRows(t *testing.T) {
-    mixed := [][]int{{1, 1}, {1, 1, 1}}
+    mixed := [][]int{{1, 1, 0}, {1, 1, 1}}
     res, err := ComputeTransitionEntropy(mixed)
     if err != nil {t.Fatalf("unexpected error: %v", err)}
     r0Ent := 1.0 // entropy of uniform 2
@@ -80,6 +80,15 @@ func TestBounds(t *testing.T) {
     }
 }
 
+func TestRaggedMatrixRejected(t *testing.T) {
+    if _, err := ComputeTransitionEntropy([][]int{{1, 2}, {3}}); err == nil {
+        t.Fatal("ragged transition matrix was accepted")
+    }
+    if _, err := ComputeTransitionEntropy([][]int{{1, 2, 3}}); err == nil {
+        t.Fatal("non-square transition matrix was accepted")
+    }
+}
+
 func TestOverflowTotalsRejected(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	if _, err := ComputeTransitionEntropy([][]int{{maxInt, 1}}); err == nil {
@@ -95,8 +104,8 @@ func TestNegativeValues(t *testing.T) {
 }
 
 func TestPermutation(t *testing.T) {
-    a := [][]int{{1, 2, 3}, {4, 5, 6}}
-    b := [][]int{{4, 5, 6}, {1, 2, 3}}
+    a := [][]int{{1, 2}, {4, 5}}
+    b := [][]int{{4, 5}, {1, 2}}
     ra, _ := ComputeTransitionEntropy(a)
     rb, _ := ComputeTransitionEntropy(b)
     if !floatClose(ra.TotalEntropy, rb.TotalEntropy, 1e-12) {

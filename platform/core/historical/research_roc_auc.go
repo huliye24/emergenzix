@@ -33,6 +33,8 @@ type RocAucResult struct {
 // RocAuc computes the ROC AUC for binary‑outcome model scores.
 // Scores and labels must have equal length. Labels must be 0 or 1.
 // Returns a RocAucResult or an error for invalid input.
+const MaxROCAUCN = 1_000_000
+
 func RocAuc(scores, labels []float64) (*RocAucResult, error) {
     if len(scores) != len(labels) {
         return nil, fmt.Errorf("mismatched lengths: %d scores, %d labels", len(scores), len(labels))
@@ -40,6 +42,9 @@ func RocAuc(scores, labels []float64) (*RocAucResult, error) {
     n := len(scores)
     if n == 0 {
         return nil, fmt.Errorf("no data provided")
+    }
+    if n > MaxROCAUCN {
+        return nil, fmt.Errorf("sample size exceeds MaxROCAUCN")
     }
     // Count positives and negatives, validate labels.
     nPos, nNeg := 0, 0
@@ -69,10 +74,8 @@ func RocAuc(scores, labels []float64) (*RocAucResult, error) {
     sort.Slice(indices, func(i, j int) bool {
         return scores[indices[i]] > scores[indices[j]]
     })
-    // Iterate and compute wins and ties.
-    wins := 0
-    ties := 0
-    positivesSoFar := 0
+    // Iterate and compute wins and ties as int64, checking overflow bounds.
+    var wins, ties, positivesSoFar int64
     i := 0
     for i < n {
         // group of equal scores
@@ -81,7 +84,7 @@ func RocAuc(scores, labels []float64) (*RocAucResult, error) {
             j++
         }
         // count positives and negatives in group
-        posInGroup, negInGroup := 0, 0
+        var posInGroup, negInGroup int64
         for k := i; k < j; k++ {
             if labels[indices[k]] == 1 {
                 posInGroup++
@@ -90,13 +93,23 @@ func RocAuc(scores, labels []float64) (*RocAucResult, error) {
             }
         }
         // each negative in this group pairs with all positives seen so far
+        if negInGroup > 0 && positivesSoFar > (int64(^uint64(0)>>1)-wins)/negInGroup {
+            return nil, fmt.Errorf("ROC wins overflow")
+        }
         wins += negInGroup * positivesSoFar
-        // ties between positives and negatives in same score group
+        if posInGroup > 0 && negInGroup > (int64(^uint64(0)>>1)-ties)/posInGroup {
+            return nil, fmt.Errorf("ROC ties overflow")
+        }
         ties += posInGroup * negInGroup
         positivesSoFar += posInGroup
         i = j
     }
-    denom := nPos * nNeg
+    denom64 := int64(nPos) * int64(nNeg)
+    maxInt := int64(^uint(0) >> 1)
+    if denom64 > maxInt {
+        return nil, fmt.Errorf("ROC pair denominator overflow")
+    }
+    denom := int(denom64)
     auc := (float64(wins) + 0.5*float64(ties)) / float64(denom)
-    return &RocAucResult{AUC: auc, NPositive: nPos, NNegative: nNeg, Denominator: denom, Ties: ties}, nil
+    return &RocAucResult{AUC: auc, NPositive: nPos, NNegative: nNeg, Denominator: denom, Ties: int(ties)}, nil
 }

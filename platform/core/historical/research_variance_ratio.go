@@ -33,6 +33,10 @@ func OverlapVarianceRatio(values []float64, q int) (float64, error) {
     if n-q+1 < 2 {
         return 0, errors.New("insufficient overlapping sums")
     }
+    const maxVarianceRatioWork = int64(10_000_000)
+    if int64(q) > 0 && int64(n) > maxVarianceRatioWork/int64(q) {
+        return 0, errors.New("n*q work exceeds bounded maximum")
+    }
 
     // One‑step differences d[0 .. n-2]
     d := make([]float64, n-1)

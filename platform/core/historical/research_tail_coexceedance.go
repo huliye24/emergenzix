@@ -35,6 +35,8 @@ type CoExStats struct {
 // finite series using explicit thresholds. Input slices must be non‑nil and of
 // equal length. No mutation of input data occurs. Returned error signals
 // invalid inputs such as length mismatch, NaN values, or invalid thresholds.
+const MaxTailCoExceedanceN = 1_000_000
+
 func TailCoExceedance(xs, ys []float64, thX, thY Threshold) (*CoExStats, error) {
 	if xs == nil || ys == nil {
 		return nil, &ErrInvalidInput{msg: "input slices must be non‑nil"}
@@ -42,6 +44,9 @@ func TailCoExceedance(xs, ys []float64, thX, thY Threshold) (*CoExStats, error) 
 
 	if len(xs) != len(ys) {
 		return nil, &ErrInvalidInput{msg: "input slices length mismatch"}
+	}
+	if len(xs) > MaxTailCoExceedanceN {
+		return nil, &ErrInvalidInput{msg: "input length exceeds bounded maximum"}
 	}
 
 	if math.IsNaN(thX.Lower) || math.IsInf(thX.Lower, 0) || math.IsNaN(thX.Upper) || math.IsInf(thX.Upper, 0) {

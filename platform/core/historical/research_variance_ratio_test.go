@@ -68,6 +68,13 @@ func TestOverlapVarianceRatio_InputImmutable(t *testing.T) {
     }
 }
 
+func TestOverlapVarianceRatioWorkLimit(t *testing.T) {
+    values := make([]float64, 100001)
+    if _, err := OverlapVarianceRatio(values, 100); err == nil {
+        t.Fatal("excessive n*q work was accepted")
+    }
+}
+
 func TestOverlapVarianceRatio_Deterministic(t *testing.T) {
     values := []float64{0, 1, 3, 6}
     r1, err1 := OverlapVarianceRatio(values, 2)
