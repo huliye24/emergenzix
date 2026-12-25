@@ -110,6 +110,46 @@ func TestFleet272C1CommittedConflict(t *testing.T) {
 	}
 }
 
+func TestFleet272C1RestoreRequiresCommitted(t *testing.T) {
+	c := Fleet272C1Cursor{Source: "khs"}
+	one, two := Fleet272C1Finding("khs", "one"), Fleet272C1Finding("khs", "two")
+	if _, _, err := c.Ingest(1, 1, one); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := c.Ingest(1, 2, two); err != nil || c.Through != 2 || len(c.Committed) != 2 {
+		t.Fatal("seed committed records", err, c)
+	}
+	clone := func() Fleet272C1Cursor {
+		x := c
+		x.Committed = make(map[uint64]KILFindingRecord, len(c.Committed))
+		for k, v := range c.Committed {
+			x.Committed[k] = v
+		}
+		return x
+	}
+	broken := clone()
+	broken.Committed = nil
+	if data, err := json.Marshal(broken); err != nil {
+		t.Fatal(err)
+	} else if _, err := Fleet272C1Restore("khs", data); err == nil {
+		t.Fatal("restore accepted Through=2 with no committed evidence")
+	}
+	missing := clone()
+	delete(missing.Committed, 1)
+	if data, err := json.Marshal(missing); err != nil {
+		t.Fatal(err)
+	} else if _, err := Fleet272C1Restore("khs", data); err == nil {
+		t.Fatal("restore accepted a missing committed sequence")
+	}
+	mismatch := clone()
+	mismatch.Product = Fleet272C1Finding("khs", "other")
+	if data, err := json.Marshal(mismatch); err != nil {
+		t.Fatal(err)
+	} else if _, err := Fleet272C1Restore("khs", data); err == nil {
+		t.Fatal("restore accepted Product not equal to committed Through")
+	}
+}
+
 func TestFleet272C1Boundaries(t *testing.T) {
 	c := Fleet272C1Cursor{Source: "khs"}
 	for _, seq := range []uint64{0, Fleet272C1Window + 1} {

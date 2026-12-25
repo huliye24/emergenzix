@@ -35,6 +35,20 @@ func TestFleet271C4Run(t *testing.T) {
 	}
 }
 
+func TestFleet271C4CutoffExact(t *testing.T) {
+	const s = "BTCUSDT"
+	d := generateDailyBars(s, 0, 220)
+	// 220 4h bars whose last close is exactly the daily close plus four hours.
+	start := d[len(d)-1].CloseTime - 219*(4*60*60*1000)
+	h := generate4hBars(s, start, 220)
+	if h[len(h)-1].CloseTime != d[len(d)-1].CloseTime+4*60*60*1000 {
+		t.Fatal("fixture must differ by exactly four hours")
+	}
+	if _, err := Fleet271C4Run(s, h, d); err == nil {
+		t.Fatal("accepted a 4h cutoff that differs from the daily close")
+	}
+}
+
 func TestFleet271C4Reject(t *testing.T) {
 	const s = "BTCUSDT"
 	h, d := generate4hBars(s, 184*86400000, 222), generateDailyBars(s, 0, 221)

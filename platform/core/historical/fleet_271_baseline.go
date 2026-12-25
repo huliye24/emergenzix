@@ -54,7 +54,7 @@ func Fleet271C4Run(symbol string, h4, d1 []domain.Bar) (Fleet271C4Baseline, erro
 	if err := Fleet271C4Clock(symbol, "1d", d1, day); err != nil {
 		return empty, err
 	}
-	if d1[len(d1)-1].CloseTime != h4[len(h4)-1].CloseTime/day*day {
+	if d1[len(d1)-1].CloseTime != h4[len(h4)-1].CloseTime {
 		return empty, fmt.Errorf("daily cutoff mismatch")
 	}
 	b := Fleet271C4Baseline{Version: "state64-baseline-v1", Seed: 0, Config: DefaultConfig()}

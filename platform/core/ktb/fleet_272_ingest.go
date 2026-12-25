@@ -145,6 +145,23 @@ func Fleet272C1Restore(source string, data []byte) (Fleet272C1Cursor, error) {
 	if c.Through == 0 && len(c.Pending) == 0 {
 		return zero, bad
 	}
+	if c.Through > 0 {
+		start := uint64(1)
+		if c.Through > Fleet272C1Window {
+			start = c.Through - Fleet272C1Window + 1
+		}
+		if uint64(len(c.Committed)) != c.Through-start+1 {
+			return zero, bad
+		}
+		for n := start; n <= c.Through; n++ {
+			if _, ok := c.Committed[n]; !ok {
+				return zero, bad
+			}
+		}
+		if c.Committed[c.Through] != c.Product {
+			return zero, bad
+		}
+	}
 	for n, r := range c.Pending {
 		if n <= c.Through || n-c.Through < 2 || n-c.Through > Fleet272C1Window || Fleet272C1Validate(source, r) != nil {
 			return zero, bad
