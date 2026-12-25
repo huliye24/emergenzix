@@ -95,24 +95,6 @@ func computeHash(seeds []int) string {
     return hex.EncodeToString(sum[:])
 }
 
-// computeHashBaseline implements the original hashing logic using fmt.Sprintf and string concatenation.
-// It is used only for benchmarking and equivalence tests.
-func computeHashBaseline(seeds []int) string {
-    if len(seeds) == 0 {
-        return ""
-    }
-    sort.Ints(seeds)
-    buf := ""
-    for i, s := range seeds {
-        if i > 0 {
-            buf += ","
-        }
-        buf += fmt.Sprintf("%d", s)
-    }
-    sum := sha256.Sum256([]byte(buf))
-    return hex.EncodeToString(sum[:])
-}
-
 // Resumer provides resume logic. The key method is Resume.
 func (c *Checkpoint) Resume(proposed []int) ([]int, error) {
     // Validate hash of completed seeds matches checkpoint hash if not already validated
