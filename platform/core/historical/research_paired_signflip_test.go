@@ -38,13 +38,46 @@ func TestEnumerateSignFlipAllPos(t *testing.T) {
 }
 
 func TestEnumerateSignFlipZeros(t *testing.T) {
-    // values [0,1] observed sum 1
-    res, err := EnumerateSignFlip([]int64{0, 1}, true)
-    if err != nil {
-        t.Fatalf("unexpected error: %v", err)
+    // Both zero positions participate in 2^n assignments even though they do
+    // not change the sum: [0,1] and [1,0] must both have numerator 4/4.
+    for _, values := range [][]int64{{0, 1}, {1, 0}, {-1, 0}} {
+        res, err := EnumerateSignFlip(values, true)
+        if err != nil {
+            t.Fatalf("unexpected error: %v", err)
+        }
+        if res.Numerator != 4 || res.Denominator != 4 {
+            t.Fatalf("%v expected 4/4, got %d/%d", values, res.Numerator, res.Denominator)
+        }
     }
-    if res.Numerator != 2 || res.Denominator != 4 {
-        t.Fatalf("expected 2/4, got %d/%d", res.Numerator, res.Denominator)
+}
+
+func TestEnumerateSignFlipAgainstExhaustiveReference(t *testing.T) {
+    cases := [][]int64{{1}, {0}, {1, -1}, {1, 0}, {0, 1}, {1, 2, 3}, {0, -2, 2, 0}, {1, -1, 0, 2}}
+    for _, values := range cases {
+        want := 0
+        for mask := 0; mask < (1 << len(values)); mask++ {
+            sum := int64(0)
+            observed := int64(0)
+            for i, v := range values {
+                observed += v
+                if mask&(1<<i) != 0 {
+                    sum -= v
+                } else {
+                    sum += v
+                }
+            }
+            abs := func(v int64) int64 { if v < 0 { return -v }; return v }
+            if abs(sum) >= abs(observed) {
+                want++
+            }
+        }
+        got, err := EnumerateSignFlip(values, true)
+        if err != nil {
+            t.Fatal(err)
+        }
+        if int(got.Numerator) != want || int(got.Denominator) != (1<<len(values)) {
+            t.Fatalf("%v: got %d/%d want %d/%d", values, got.Numerator, got.Denominator, want, 1<<len(values))
+        }
     }
 }
 
