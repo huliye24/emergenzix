@@ -168,3 +168,36 @@ func TestV1T155_1_ReceiptCensusFalsePositive(t *testing.T) {
 		})
 	}
 }
+
+func TestPackagePassedTerminal(t *testing.T) {
+	status := func(action string, test *TestStatus) *PackageStatus {
+		return &PackageStatus{LastAction: action, Tests: map[string]*TestStatus{"TestX": test}}
+	}
+	passed := &TestStatus{Direct: true, Passed: true, RunCount: 1}
+	for _, tc := range []struct {
+		name string
+		pkg  *PackageStatus
+		want bool
+	}{
+		{"nil", nil, false},
+		{"empty", &PackageStatus{}, false},
+		{"started", &PackageStatus{LastAction: "start"}, false},
+		{"output", &PackageStatus{LastAction: "output"}, false},
+		{"failed", &PackageStatus{LastAction: "fail"}, false},
+		{"truncated", status("start", passed), false},
+		{"no package event", status("", passed), false},
+		{"package failure", status("fail", passed), false},
+		{"passed", status("pass", passed), true},
+		{"no tests", &PackageStatus{LastAction: "pass"}, true},
+		{"missing test", status("pass", nil), false},
+		{"direct failure", status("pass", &TestStatus{Direct: true}), false},
+		{"skip", status("pass", &TestStatus{Direct: true, Skipped: true}), true},
+		{"indirect", status("pass", &TestStatus{}), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.pkg.PackagePassed(); got != tc.want {
+				t.Fatalf("got %v, want %v", got, tc.want)
+			}
+		})
+	}
+}

@@ -95,14 +95,14 @@ func (rc *ReceiptCensus) Parse(r io.Reader) error {
 // PackagePassed returns true if the package has no tests and the last action was pass.
 func (ps *PackageStatus) PackagePassed() bool {
 	// Require explicit package-level pass.
-	if ps.LastAction != "pass" {
+	if ps == nil || ps.LastAction != "pass" {
 		return false
 	}
 	if len(ps.Tests) == 0 {
 		return true
 	}
 	for _, s := range ps.Tests {
-		if s.Direct && !s.Passed && !s.Skipped {
+		if s == nil || (s.Direct && !s.Passed && !s.Skipped) {
 			return false
 		}
 	}
