@@ -158,6 +158,14 @@ func TestTailCoExceedance(t *testing.T) {
 	}
 }
 
+func TestTailCoExceedanceLengthLimit(t *testing.T) {
+	xs := make([]float64, MaxTailCoExceedanceN+1)
+	ys := make([]float64, MaxTailCoExceedanceN+1)
+	if _, err := TailCoExceedance(xs, ys, Threshold{Lower: 0, Upper: 1}, Threshold{Lower: 0, Upper: 1}); err == nil {
+		t.Fatal("input above MaxTailCoExceedanceN was accepted")
+	}
+}
+
 func statsEqual(a, b *CoExStats) bool {
 	if a == nil || b == nil {
 		return a == b

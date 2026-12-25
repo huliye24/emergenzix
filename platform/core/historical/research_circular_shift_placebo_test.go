@@ -51,6 +51,19 @@ func TestComputePlaceboConstant(t *testing.T) {
     }
 }
 
+func TestComputePlaceboWorkLimit(t *testing.T) {
+    n := 5000
+    x := make([]float64, n)
+    y := make([]float64, n)
+    shifts := make([]int, n-1)
+    for i := range shifts {
+        shifts[i] = i + 1
+    }
+    if _, err := ComputePlacebo(x, y, shifts); err == nil {
+        t.Fatal("excessive placebo work was accepted")
+    }
+}
+
 func TestComputePlaceboInvalidShifts(t *testing.T) {
     x := []float64{1, 2, 3}
     y := []float64{1, 2, 3}

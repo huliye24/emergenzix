@@ -66,10 +66,15 @@ type PlaceboResult struct {
 // Preconditions: len(x) == len(y) >= 3, shifts are unique and each lies in
 // 1..n-1. The result contains the sorted shifts and corresponding
 // correlations, plus descriptive statistics.
+const MaxPlaceboWork = int64(10_000_000)
+
 func ComputePlacebo(x, y []float64, shifts []int) (*PlaceboResult, error) {
     n := len(x)
     if n < 3 || len(x) != len(y) {
         return nil, errors.New("inputs must be equal length and at least 3")
+    }
+    if int64(n) > MaxPlaceboWork/int64(max(1, len(shifts))) {
+        return nil, errors.New("placebo work exceeds bounded maximum")
     }
     for i := 0; i < n; i++ {
         if math.IsNaN(x[i]) || math.IsInf(x[i], 0) || math.IsNaN(y[i]) || math.IsInf(y[i], 0) {
