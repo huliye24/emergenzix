@@ -451,26 +451,58 @@ func verticalRank(stage Stage) int {
 	return 1000
 }
 
+type verticalChainRecord struct {
+	Stage            Stage            `json:"stage"`
+	ReceiptID        string           `json:"receipt_id"`
+	CandidateID      string           `json:"candidate_id"`
+	Version          int              `json:"version"`
+	Instrument       string           `json:"instrument"`
+	FrozenDataID     string           `json:"frozen_data_id"`
+	ProtocolID       string           `json:"protocol_id"`
+	CostRiskVersion  string           `json:"cost_risk_version"`
+	DataCutoff       time.Time        `json:"data_cutoff"`
+	ObservationStart time.Time        `json:"observation_start"`
+	ObservationEnd   time.Time        `json:"observation_end"`
+	ObservedAt       time.Time        `json:"observed_at"`
+	Digest           string           `json:"digest"`
+	PrevDigest       string           `json:"prev_digest"`
+	Negative         bool             `json:"negative"`
+	Revoked          bool             `json:"revoked"`
+	Suspicious       bool             `json:"suspicious"`
+}
+
 func verticalChainDigest(receipts []VerticalReceipt) string {
 	ordered := append([]VerticalReceipt(nil), receipts...)
 	sort.SliceStable(ordered, func(i, j int) bool {
-		return verticalRank(ordered[i].Stage) < verticalRank(ordered[j].Stage)
+		ri, rj := verticalRank(ordered[i].Stage), verticalRank(ordered[j].Stage)
+		if ri != rj {
+			return ri < rj
+		}
+		if ordered[i].ReceiptID != ordered[j].ReceiptID {
+			return ordered[i].ReceiptID < ordered[j].ReceiptID
+		}
+		return ordered[i].Digest < ordered[j].Digest
 	})
-	var b strings.Builder
+	records := make([]verticalChainRecord, 0, len(ordered))
 	for _, r := range ordered {
 		if r.Stage == StageKTB {
 			continue
 		}
-		b.WriteString(verticalRecordPrefix)
-		b.WriteString(verticalChainSeparator)
-		b.WriteString(string(r.Stage))
-		b.WriteString(verticalChainSeparator)
-		b.WriteString(r.ReceiptID)
-		b.WriteString(verticalChainSeparator)
-		b.WriteString(r.Digest)
-		b.WriteString(verticalChainSeparator)
+		records = append(records, verticalChainRecord{
+			Stage: r.Stage, ReceiptID: r.ReceiptID, CandidateID: r.CandidateID,
+			Version: r.Version, Instrument: r.Instrument, FrozenDataID: r.FrozenDataID,
+			ProtocolID: r.ProtocolID, CostRiskVersion: r.CostRiskVersion,
+			DataCutoff: r.DataCutoff.UTC(), ObservationStart: r.ObservationStart.UTC(),
+			ObservationEnd: r.ObservationEnd.UTC(), ObservedAt: r.ObservedAt.UTC(),
+			Digest: r.Digest, PrevDigest: r.PrevDigest,
+			Negative: r.Negative, Revoked: r.Revoked, Suspicious: r.Suspicious,
+		})
 	}
-	sum := sha256.Sum256([]byte(b.String()))
+	payload, err := json.Marshal(records)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(payload)
 	return hex.EncodeToString(sum[:])
 }
 

@@ -198,6 +198,28 @@ func TestVerticalCandidateOptionalAndFixtureNeverReady(t *testing.T) {
 	}
 }
 
+func TestVerticalChainBindsIdentity(t *testing.T) {
+	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+	receipts := vreceiptBase(now)
+	for i := range receipts {
+		receipts[i].CandidateID = "other-candidate"
+	}
+	got := ValidateBundleAt(receipts, now)
+	if got.Result != ResultHold {
+		t.Fatalf("uniform identity change accepted: result=%q reasons=%v", got.Result, got.Reasons)
+	}
+	found := false
+	for _, reason := range got.Reasons {
+		if containsVertical(reason, "chain_digest does not match evaluated chain") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("missing chain identity reason: %v", got.Reasons)
+	}
+}
+
 func containsVertical(s, sub string) bool {
 	if len(sub) == 0 {
 		return true

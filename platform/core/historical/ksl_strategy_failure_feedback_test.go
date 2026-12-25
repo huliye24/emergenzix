@@ -5,6 +5,34 @@ import (
 	"testing"
 )
 
+func TestFailureFeedbackEvidenceValidation(t *testing.T) {
+	base := FailureFeedback{
+		StrategyID: "S1", StrategyVersion: "v1", BaselineID: "B1", DatasetID: "D1", SplitID: "SPLIT1",
+		EvidenceSource: "historical", OutOfSampleWindow: "2023-01-01/2023-06-30",
+		SampleCount: 20, NetAdvLower: 5, NetAdvUpper: 10, PreRegisteredFloor: 4,
+		DataIntegrityOK: true, CostCoverageOK: true, ComparisonValid: true,
+	}
+	cases := []struct {
+		name   string
+		mutate func(*FailureFeedback)
+	}{
+		{"unknown source", func(f *FailureFeedback) { f.EvidenceSource = "live" }},
+		{"reversed bounds", func(f *FailureFeedback) { f.NetAdvLower, f.NetAdvUpper = 10, 5 }},
+		{"malformed window", func(f *FailureFeedback) { f.OutOfSampleWindow = "not-a-window" }},
+		{"reversed window", func(f *FailureFeedback) { f.OutOfSampleWindow = "2023-06-30/2023-01-01" }},
+		{"nonfinite floor", func(f *FailureFeedback) { f.PreRegisteredFloor = math.NaN() }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := base
+			tc.mutate(&f)
+			if got := f.Evaluate(); got != FailureFailed {
+				t.Fatalf("expected FailureFailed, got %s", got)
+			}
+		})
+	}
+}
+
 func TestFailureFeedbackEvaluate(t *testing.T) {
 	tests := []struct {
 		name   string

@@ -146,8 +146,11 @@ func (o *KSLClosedObservation) Validate() error {
             return errors.New("trends not both up or down require side Flat")
         }
     }
-    // Validate source.
-    if _, ok := AllowedSource[o.Source]; !ok {
+    // Validate source against a fixed set; the exported map is informational
+    // only and must not be able to widen the accepted source whitelist.
+    switch o.Source {
+    case "synthetic", "historical", "paper":
+    default:
         return errors.New("invalid source")
     }
     // Validate data hash: 64 hex characters.

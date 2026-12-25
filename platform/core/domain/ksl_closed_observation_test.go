@@ -92,6 +92,26 @@ func TestValidObservations(t *testing.T) {
     }
 }
 
+func TestAllowedSourceWhitelistCannotBeBypassed(t *testing.T) {
+	old, had := AllowedSource["live"]
+	AllowedSource["live"] = struct{}{}
+	defer func() {
+		if had {
+			AllowedSource["live"] = old
+		} else {
+			delete(AllowedSource, "live")
+		}
+	}()
+	obs := KSLClosedObservation{
+		Instrument: "BTC", AsOfMs: 100, CloseMs: 50, State: 0, Label: "000000",
+		Side: Flat, Trend1D: "range", Trend4H: "range", Source: "live",
+		DataHash: hexZeroHash(), ContractVersion: ContractVersionKslClosedObservation,
+	}
+	if err := obs.Validate(); err == nil {
+		t.Fatal("mutating AllowedSource bypassed the source whitelist")
+	}
+}
+
 func TestInvalidObservations(t *testing.T) {
     tests := []struct {
         name string
