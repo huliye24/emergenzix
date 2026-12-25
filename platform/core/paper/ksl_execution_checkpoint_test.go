@@ -35,7 +35,7 @@ func TestValidateBatch_SingleExecution(t *testing.T) {
 func TestValidateBatch_MultipleExecutions(t *testing.T) {
     var cp Checkpoint
     r1 := receipt("e1", "ex1", "BTCUSD", SideBuy, 1, 50000, 1)
-    r2 := receipt("e1", "ex2", "ETHUSD", SideSell, 2, 3000, 1)
+    r2 := receipt("e2", "ex2", "ETHUSD", SideSell, 2, 3000, 1)
     deltas, cp, err := ValidateBatch([]CumulativeReceipt{r1, r2}, cp)
     if err != nil || len(deltas)!=2 {
         t.Fatalf("expected two deltas: %v %v", deltas, err)
@@ -105,6 +105,18 @@ func TestValidateBatch_RejectsExecutionIdentityChanges(t *testing.T) {
     }
     if _, _, err := ValidateBatch([]CumulativeReceipt{receipt("e2", "ex1", "ETHUSD", SideBuy, 5, 50500, 2)}, cp); err == nil {
         t.Fatal("instrument change within one execution was accepted")
+    }
+}
+
+func TestValidateBatch_RejectsCrossExecutionEventIDReuse(t *testing.T) {
+    var cp Checkpoint
+    r1 := receipt("e1", "ex1", "BTCUSD", SideBuy, 2, 50000, 1)
+    _, cp, err := ValidateBatch([]CumulativeReceipt{r1}, cp)
+    if err != nil {
+        t.Fatal(err)
+    }
+    if _, _, err := ValidateBatch([]CumulativeReceipt{receipt("e1", "ex2", "ETHUSD", SideSell, 2, 3000, 1)}, cp); err == nil {
+        t.Fatal("reused EventID across executions was accepted")
     }
 }
 

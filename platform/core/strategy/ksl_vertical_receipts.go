@@ -466,6 +466,7 @@ type verticalChainRecord struct {
 	ObservedAt       time.Time        `json:"observed_at"`
 	Digest           string           `json:"digest"`
 	PrevDigest       string           `json:"prev_digest"`
+	Source           VerticalSource   `json:"source"`
 	Negative         bool             `json:"negative"`
 	Revoked          bool             `json:"revoked"`
 	Suspicious       bool             `json:"suspicious"`
@@ -494,7 +495,7 @@ func verticalChainDigest(receipts []VerticalReceipt) string {
 			ProtocolID: r.ProtocolID, CostRiskVersion: r.CostRiskVersion,
 			DataCutoff: r.DataCutoff.UTC(), ObservationStart: r.ObservationStart.UTC(),
 			ObservationEnd: r.ObservationEnd.UTC(), ObservedAt: r.ObservedAt.UTC(),
-			Digest: r.Digest, PrevDigest: r.PrevDigest,
+			Digest: r.Digest, PrevDigest: r.PrevDigest, Source: r.Source,
 			Negative: r.Negative, Revoked: r.Revoked, Suspicious: r.Suspicious,
 		})
 	}
