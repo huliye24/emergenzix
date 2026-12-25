@@ -1,9 +1,11 @@
-package strategy
+﻿package strategy
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
-	"math"
 	"math/rand"
+	"reflect"
 	"testing"
 )
 
@@ -66,6 +68,51 @@ func TestVerifyHashMismatch(t *testing.T) {
 	}
 }
 
+func TestComputeHashProtocolAndInPlaceSort(t *testing.T) {
+	seeds := []int{3, -1, 2, 2}
+	got := computeHash(seeds)
+	if !reflect.DeepEqual(seeds, []int{-1, 2, 2, 3}) {
+		t.Fatalf("computeHash did not sort caller slices in place: %v", seeds)
+	}
+	wantSum := sha256.Sum256([]byte("-1,2,2,3"))
+	want := hex.EncodeToString(wantSum[:])
+	if got != want || len(got) != 64 {
+		t.Fatalf("hash protocol changed: got %q want %q", got, want)
+	}
+	if again := computeHash([]int{2, 3, -1, 2}); again != got {
+		t.Fatalf("hash depends on input permutation: %q vs %q", got, again)
+	}
+	empty := []int{}
+	if computeHash(empty) != "" || len(empty) != 0 {
+		t.Fatal("empty input must return empty string without mutation")
+	}
+}
+
+func TestCheckpointResumeVerifyHashRegression(t *testing.T) {
+	seeds := []int{3, 1, 2}
+	hash := computeHash(append([]int(nil), seeds...))
+	ck, err := NewCheckpoint(hash, seeds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewCheckpoint("bad-hash", seeds); err == nil {
+		t.Fatal("wrong checkpoint hash was accepted")
+	}
+	if _, err := ck.Resume([]int{2, 4}); err == nil {
+		t.Fatal("overlapping seed was accepted")
+	}
+	missing, err := ck.Resume([]int{4, 5})
+	if err != nil || !reflect.DeepEqual(missing, []int{4, 5}) {
+		t.Fatalf("resume regression: missing=%v err=%v", missing, err)
+	}
+	if err := ck.VerifyHash([]int{2, 1, 3}); err != nil {
+		t.Fatalf("valid reordered seed list rejected: %v", err)
+	}
+	if err := ck.VerifyHash([]int{1, 2}); err == nil {
+		t.Fatal("mismatched VerifyHash seed list was accepted")
+	}
+}
+
 // Test that computeHash produces the same result as the original baseline implementation.
 func TestComputeHashEquivalence(t *testing.T) {
 	// Define set of diverse test cases.
@@ -73,7 +120,7 @@ func TestComputeHashEquivalence(t *testing.T) {
 		{},
 		{0, 0, 0},
 		{-1, 0, 1},
-		{int(math.MinInt64), int(math.MaxInt64)},
+		{minIntValue(), maxIntValue()},
 		{1, 2, 3, 2, 1, 2},
 	}
 	for _, c := range cases {
@@ -135,3 +182,7 @@ func BenchmarkComputeHashEfficient(b *testing.B) {
 		})
 	}
 }
+
+
+func minIntValue() int { return -int(^uint(0)>>1) - 1 }
+func maxIntValue() int { return int(^uint(0) >> 1) }
