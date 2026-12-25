@@ -239,7 +239,7 @@ The backtest runs **without network access, exchange credentials, API ports or l
 
 ## Agent workforce handoff
 
-The current GitHub Issue -> GPT-OSS task path and the P1 orchestration migration are documented in [Agent workforce handoff](docs/AGENT_WORKFORCE_HANDOFF.md). Write task Issues with the [GPT-OSS task template](.github/ISSUE_TEMPLATE/gpt-oss-task.md): required sections are `Objective`, `Acceptance`, and `Allowed files`; only `platform/core/` files are accepted. The current single-A10 path uses `gpt-oss` / `[GPT-OSS]`, not `agent:ready`; P1's distributed worker/lease system is not implemented yet. No live key, account credential, or order instruction may be put in an Issue. The runtime also publishes a public-safe daily `[DATA-FEEDBACK]` Issue for GPT planning; see [Data feedback loop](docs/DATA_FEEDBACK_LOOP.md).
+The public-safe CPU role inventory, research readiness, data gaps and task-authoring rules are in [CPU nodes deployment](docs/CPU_NODES_DEPLOYMENT.md) with machine-readable inventory [ops/hosts/cpu_nodes.json](ops/hosts/cpu_nodes.json). The current GitHub Issue -> GPT-OSS task path and the P1 orchestration migration are documented in [Agent workforce handoff](docs/AGENT_WORKFORCE_HANDOFF.md). Write task Issues with the [GPT-OSS task template](.github/ISSUE_TEMPLATE/gpt-oss-task.md): required sections are `Objective`, `Acceptance`, and `Allowed files`; only `platform/core/` files are accepted. The current single-A10 path uses `gpt-oss` / `[GPT-OSS]`, not `agent:ready`; P1's distributed worker/lease system is not implemented yet. No live key, account credential, or order instruction may be put in an Issue. The runtime also publishes a public-safe daily `[DATA-FEEDBACK]` Issue for GPT planning; see [Data feedback loop](docs/DATA_FEEDBACK_LOOP.md).
 
 ## The Garden Principle / 无用之用
 
@@ -264,6 +264,7 @@ Emergenzix follows **One Engine. Infinite Evolution.** The first proving ground 
 
 ## Repository guide
 
+- [CPU nodes deployment and parameters](docs/CPU_NODES_DEPLOYMENT.md)
 - [Agent workforce handoff](docs/AGENT_WORKFORCE_HANDOFF.md)
 - [Product scope](docs/PRODUCT_SCOPE.md)
 - [Roadmap](docs/ROADMAP.md)

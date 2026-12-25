@@ -1,0 +1,133 @@
+{
+  "schema_version": "emx.cpu-nodes.public.v1",
+  "snapshot_utc": "2026-12-24T20:39:00Z",
+  "environment": "Kairos / Emergenzix CPU research roles",
+  "scope": "Historical, public-safe summary for research task routing. Not a live health check or deployment configuration.",
+  "privacy_policy": "Host addresses, machine identifiers, connection details, exact service names, private filesystem paths, credentials and live operational parameters are excluded. Use restricted operator-managed inventory for authorized operations.",
+  "github": {
+    "repository": "huliye24/emergenzix",
+    "issue_label": "gpt-oss",
+    "title_prefix": "[GPT-OSS]",
+    "current_issue_template": ".github/ISSUE_TEMPLATE/gpt-oss-task.md",
+    "current_pipeline": "Issue intake -> T900 board task -> auto_claim -> GPT-OSS/KTB (documented single-A10 path)",
+    "distributed_pipeline_status": "P1 orchestrator/lease not implemented at snapshot"
+  },
+  "task_authoring": {
+    "required_sections": [
+      "Objective",
+      "Acceptance",
+      "Allowed files"
+    ],
+    "recommended_sections": [
+      "Dependencies",
+      "Program",
+      "System"
+    ],
+    "allowed_file_prefix": "platform/core/",
+    "default_program": "go_runtime",
+    "allowed_systems": [
+      "strategy",
+      "historical",
+      "paper",
+      "feature/state64",
+      "domain",
+      "risk",
+      "ktb"
+    ],
+    "forbidden": [
+      "live trading or promotion",
+      "credential/account operations",
+      "live state access",
+      "arbitrary shell commands",
+      "service or deployment mutation"
+    ],
+    "handoff_doc": "docs/AGENT_WORKFORCE_HANDOFF.md",
+    "feedback_doc": "docs/DATA_FEEDBACK_LOOP.md"
+  },
+  "nodes": [
+    {
+      "id": "control-plane",
+      "role": "Owner-controlled control plane (excluded from research workload)",
+      "vcpu": 8,
+      "memory_gb_approx": 32,
+      "worker_status": "excluded; no live service status or parameters published"
+    },
+    {
+      "id": "ktb",
+      "role": "Independent verification",
+      "vcpu": 16,
+      "memory_gb_approx": 64,
+      "research_storage_gb_approx": 1000,
+      "worker_status": "scheduler reported active at snapshot; exact-tree receipts required"
+    },
+    {
+      "id": "kra",
+      "role": "Trading game simulator",
+      "vcpu": 16,
+      "memory_gb_approx": 64,
+      "research_storage_gb_approx": 1000,
+      "worker_status": "online/idle; deterministic CLI available; long-running worker T96.4 not installed at snapshot",
+      "research_mode": "offline deterministic simulation"
+    },
+    {
+      "id": "kil",
+      "role": "Improvement loop",
+      "vcpu": 16,
+      "memory_gb_approx": 64,
+      "research_storage_gb_approx": 1000,
+      "worker_status": "online/idle; T101.2-T101.7 daily worker not installed; queue/state/evidence empty at snapshot"
+    },
+    {
+      "id": "khs",
+      "role": "Historical simulator",
+      "vcpu": 16,
+      "memory_gb_approx": 64,
+      "research_storage_gb_approx": 1000,
+      "worker_status": "online/idle; worker pending T131.2-T131.8/T132.9-T132.10",
+      "data_holdings": {
+        "btc": [
+          "1h",
+          "4h",
+          "1d"
+        ],
+        "state64_cache": [
+          "BTC 4h/1d",
+          "ETH 4h/1d"
+        ],
+        "missing": [
+          "ETH 1h",
+          "ETH 15m",
+          "funding",
+          "open_interest",
+          "trades",
+          "orderbook"
+        ]
+      }
+    },
+    {
+      "id": "paper",
+      "role": "Paper forward research",
+      "vcpu": 16,
+      "memory_gb_approx": 64,
+      "research_storage_gb_approx": 1000,
+      "worker_status": "Paper worker reported active at snapshot; current cycle/feed health unverified",
+      "paper_parameters": {
+        "execution": "paper only; public 1m klines; no credentials or live orders",
+        "baseline_accounts": 10,
+        "shadow_accounts": 3,
+        "research_symbol_count": 5,
+        "fee_per_side_bps": 5,
+        "slippage_bps": 2,
+        "campaign": "7-day forward research; current cycles/last bar require fresh evidence"
+      }
+    }
+  ],
+  "known_gaps": [
+    "KRA long-running worker T96.4 not installed at snapshot",
+    "KIL daily worker T101.2-T101.7 not installed at snapshot",
+    "KHS worker pending T131.2-T131.8/T132.9-T132.10",
+    "ETH 1h/15m and derivatives/microstructure data missing; no substitution",
+    "P1 distributed issue/lease orchestrator not implemented at snapshot",
+    "Reported tasks require independent KTB acceptance; no live promotion"
+  ]
+}
