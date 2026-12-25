@@ -52,10 +52,17 @@ func TestValidateBundleVerticalSlice(t *testing.T) {
 		reason string
 	}{
 		{name: "complete fixture", mutate: func(r []VerticalReceipt) []VerticalReceipt { return r }, want: ResultFixtureOnly},
+		{name: "source change not bound", mutate: func(r []VerticalReceipt) []VerticalReceipt {
+			for i := range r {
+				r[i].Source = VerticalSourceExternal
+			}
+			return r
+		}, want: ResultHold, reason: "chain_digest does not match evaluated chain"},
 		{name: "complete external", mutate: func(r []VerticalReceipt) []VerticalReceipt {
 			for i := range r {
 				r[i].Source = VerticalSourceExternal
 			}
+			r[3].ChainDigest = verticalChainDigest(r[:3])
 			return r
 		}, want: ResultCoherentForManualReview},
 		{name: "missing paper", mutate: func(r []VerticalReceipt) []VerticalReceipt { return []VerticalReceipt{r[0], r[1], r[3]} }, want: ResultHold, reason: "missing required stage paper"},

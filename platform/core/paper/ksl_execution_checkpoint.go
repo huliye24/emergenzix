@@ -169,12 +169,15 @@ func ValidateBatch(receipts []CumulativeReceipt, checkpoint Checkpoint) ([]Cumul
             if r.Side != prev.Side || r.Instrument != prev.Instrument {
                 return nil, checkpoint, fmt.Errorf("execution identity changed for %s", r.ExecutionID)
             }
-            if prev.EventID == r.EventID {
-                return nil, checkpoint, fmt.Errorf("EventID %q reused for a new sequence", r.EventID)
+        }
+        // EventID is an opaque global identity, not an execution-local one.
+        for _, st := range newCp {
+            if st.EventID == r.EventID {
+                return nil, checkpoint, fmt.Errorf("EventID %q reused across executions", r.EventID)
             }
-            for _, ev := range prev.Events {
+            for _, ev := range st.Events {
                 if ev.EventID == r.EventID {
-                    return nil, checkpoint, fmt.Errorf("EventID %q reused for a new sequence", r.EventID)
+                    return nil, checkpoint, fmt.Errorf("EventID %q reused across executions", r.EventID)
                 }
             }
         }
