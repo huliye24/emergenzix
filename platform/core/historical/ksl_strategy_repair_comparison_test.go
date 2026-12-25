@@ -7,18 +7,22 @@ import (
 )
 
 func baseInput() ComparisonInput {
-    now := time.Now().Add(-24 * time.Hour)
     start := time.Now().Add(-48 * time.Hour)
     end := time.Now().Add(-24 * time.Hour)
     return ComparisonInput{
-        ID:          "strategy1",
-        Version:     "v1",
-        PreRegTime:  now,
-        HoldoutStart: start,
-        HoldoutEnd:   end,
-        CohortID:    "cohortA",
-        CostModelID: "costA",
-        SampleSize:  50,
+        ID:            "strategy1",
+        Version:       "v1",
+        PreRegTime:    start.Add(-24 * time.Hour),
+        HoldoutStart:  start,
+        HoldoutEnd:    end,
+        CohortID:      "cohortA",
+        CostModelID:   "costA",
+        DataID:        "data-v1",
+        SplitID:       "split-v1",
+        MeasurementID: "measure-v1",
+        HypothesisID:  "hypothesis-1",
+        EvidenceVerified: true,
+        SampleSize:    50,
         RiskSatisfied: true,
     }
 }
@@ -104,6 +108,61 @@ func TestCompareStrategyRepair(t *testing.T) {
         result := CompareStrategyRepair(base, cand, threshold)
         if result.Status != "invalid" {
             t.Fatalf("expected invalid, got %s", result.Status)
+        }
+    })
+
+    t.Run("late_preregistration_between_start_and_end", func(t *testing.T) {
+        cand := base
+        cand.Version = "v2"
+        cand.PreRegTime = base.HoldoutStart.Add(time.Hour)
+        cand.LowerBound = 0.2
+        result := CompareStrategyRepair(base, cand, threshold)
+        if result.Status != "invalid" {
+            t.Fatalf("preregistration after holdout start was accepted: %s", result.Status)
+        }
+    })
+
+    t.Run("holdout_reuse", func(t *testing.T) {
+        cand := base
+        cand.Version = "v2"
+        cand.HoldoutUsedForTuning = true
+        cand.LowerBound = 0.2
+        result := CompareStrategyRepair(base, cand, threshold)
+        if result.Status != "invalid" {
+            t.Fatalf("tuned holdout was reused: %s", result.Status)
+        }
+    })
+
+    t.Run("risk_budget_relaxation", func(t *testing.T) {
+        cand := base
+        cand.Version = "v2"
+        cand.RiskBudgetRelaxed = true
+        cand.LowerBound = 0.2
+        result := CompareStrategyRepair(base, cand, threshold)
+        if result.Status != "invalid" {
+            t.Fatalf("risk budget relaxation was accepted: %s", result.Status)
+        }
+    })
+
+    t.Run("different_measurement_contract", func(t *testing.T) {
+        cand := base
+        cand.Version = "v2"
+        cand.MeasurementID = "other"
+        cand.LowerBound = 0.2
+        result := CompareStrategyRepair(base, cand, threshold)
+        if result.Status != "invalid" {
+            t.Fatalf("different measurement contract accepted: %s", result.Status)
+        }
+    })
+
+    t.Run("unverified_evidence", func(t *testing.T) {
+        cand := base
+        cand.Version = "v2"
+        cand.EvidenceVerified = false
+        cand.LowerBound = 0.2
+        result := CompareStrategyRepair(base, cand, threshold)
+        if result.Status != "invalid" {
+            t.Fatalf("unverified evidence accepted: %s", result.Status)
         }
     })
 

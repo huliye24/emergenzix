@@ -1,11 +1,58 @@
 package ktb
 
-import "testing"
+import (
+    "crypto/sha256"
+    "encoding/hex"
+    "testing"
+    "time"
+)
+
+func repairTree(label string) string {
+    sum := sha256.Sum256([]byte(label))
+    return hex.EncodeToString(sum[:])
+}
+
+func TestEvaluateRepairGateStructuredEvidence(t *testing.T) {
+    task := "T900.119"
+    base, cand := repairTree("base"), repairTree("cand")
+    now := time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
+    receipt := RepairReceipt{TaskID: task, Attempt: 1, Tree: cand, Passed: true, At: now.Add(-time.Hour)}
+    good := RepairGateEvidence{
+        TaskID: task, Attempt: 1, BaselineSHA: base, CandidateSHA: cand,
+        BaselineFailed: true, BaselineCheckID: "check-1", CandidatePassed: true, CandidateCheckID: "check-1",
+        TestSuiteReceipt: receipt, VetReceipt: receipt,
+        ChangedPaths: []string{"platform/core/ktb/foo.go"},
+        AllowedPaths: []string{"platform/core/ktb/foo.go"}, InvariantVerified: true, Cutoff: now,
+    }
+    if got := EvaluateRepairEvidence(good); got.Outcome != Eligible {
+        t.Fatalf("valid evidence rejected: %+v", got)
+    }
+    bad := good
+    bad.TestSuiteReceipt.Tree = repairTree("other")
+    if got := EvaluateRepairEvidence(bad); got.Outcome != NeedsEvidence {
+        t.Fatalf("wrong-tree receipt accepted: %+v", got)
+    }
+    bad = good
+    bad.VetReceipt.Passed = false
+    if got := EvaluateRepairEvidence(bad); got.Outcome != NeedsEvidence {
+        t.Fatalf("failed vet receipt accepted: %+v", got)
+    }
+    bad = good
+    bad.InvariantVerified = false
+    if got := EvaluateRepairEvidence(bad); got.Outcome != NeedsEvidence {
+        t.Fatalf("missing invariant check accepted: %+v", got)
+    }
+    bad = good
+    bad.ChangedPaths = []string{"platform/core/../live/foo.go"}
+    if got := EvaluateRepairEvidence(bad); got.Outcome != ScopeViolation {
+        t.Fatalf("path traversal accepted: %+v", got)
+    }
+}
 
 func TestEvaluateRepairGate(t *testing.T) {
     allowed := []string{"platform/core/ktb/foo.go", "platform/core/ktb/bar.go"}
-    baselineS := "abc123"
-    candidateS := "def456"
+    baselineS := repairTree("base")
+    candidateS := repairTree("cand")
     baselineFail := false
     candidatePass := true
     receipt := "full_pass"
