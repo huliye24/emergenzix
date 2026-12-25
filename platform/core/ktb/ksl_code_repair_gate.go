@@ -137,11 +137,12 @@ func EvaluateRepairGate(taskID string, attempt int, baselineSHA, candidateSHA st
 
 // RepairReceipt binds an evidence receipt to the candidate task/attempt/tree.
 type RepairReceipt struct {
-	TaskID string
+	TaskID  string
 	Attempt int
-	Tree   string
-	Passed bool
-	At     time.Time
+	Tree    string
+	CheckID string
+	Passed  bool
+	At      time.Time
 }
 
 // RepairGateEvidence is the full structured input for an independent repair
@@ -151,12 +152,14 @@ type RepairGateEvidence struct {
 	Attempt           int
 	BaselineSHA       string
 	CandidateSHA      string
-	BaselineFailed    bool
-	BaselineCheckID   string
-	CandidatePassed   bool
-	CandidateCheckID  string
-	TestSuiteReceipt  RepairReceipt
-	VetReceipt        RepairReceipt
+	BaselineFailed       bool
+	BaselineCheckID      string
+	BaselineCheckReceipt RepairReceipt
+	CandidatePassed      bool
+	CandidateCheckID     string
+	CandidateCheckReceipt RepairReceipt
+	TestSuiteReceipt     RepairReceipt
+	VetReceipt           RepairReceipt
 	ChangedPaths      []string
 	AllowedPaths      []string
 	InvariantVerified bool
@@ -180,6 +183,15 @@ func EvaluateRepairEvidence(e RepairGateEvidence) Evaluation {
 	if !e.CandidatePassed {
 		return Evaluation{Outcome: RegressionFailure, Message: "candidate did not pass the same check"}
 	}
+	if !repairCheckReceiptMatches(e.BaselineCheckReceipt, e.TaskID, e.Attempt, e.BaselineSHA, e.BaselineCheckID, false) {
+		return Evaluation{Outcome: NeedsEvidence, Message: "baseline check receipt is not bound to baseline task/attempt/tree/check ID"}
+	}
+	if !repairCheckReceiptMatches(e.CandidateCheckReceipt, e.TaskID, e.Attempt, e.CandidateSHA, e.CandidateCheckID, true) {
+		return Evaluation{Outcome: NeedsEvidence, Message: "candidate check receipt is not bound to candidate task/attempt/tree/check ID"}
+	}
+	if e.BaselineCheckReceipt.At.After(e.CandidateCheckReceipt.At) {
+		return Evaluation{Outcome: NeedsEvidence, Message: "baseline check evidence occurs after candidate evidence"}
+	}
 	if !repairReceiptMatches(e.TestSuiteReceipt, e.TaskID, e.Attempt, e.CandidateSHA) {
 		return Evaluation{Outcome: NeedsEvidence, Message: "full-suite receipt is not bound to candidate task/attempt/tree"}
 	}
@@ -187,7 +199,8 @@ func EvaluateRepairEvidence(e RepairGateEvidence) Evaluation {
 		return Evaluation{Outcome: NeedsEvidence, Message: "vet receipt is not bound to candidate task/attempt/tree"}
 	}
 	if !e.Cutoff.IsZero() {
-		if e.TestSuiteReceipt.At.After(e.Cutoff) || e.VetReceipt.At.After(e.Cutoff) {
+		if e.BaselineCheckReceipt.At.After(e.Cutoff) || e.CandidateCheckReceipt.At.After(e.Cutoff) ||
+			e.TestSuiteReceipt.At.After(e.Cutoff) || e.VetReceipt.At.After(e.Cutoff) {
 			return Evaluation{Outcome: NeedsEvidence, Message: "evidence timestamp is after cutoff"}
 		}
 	}
@@ -201,5 +214,10 @@ func EvaluateRepairEvidence(e RepairGateEvidence) Evaluation {
 }
 
 func repairReceiptMatches(r RepairReceipt, taskID string, attempt int, candidateSHA string) bool {
-	return r.Passed && r.TaskID == taskID && r.Attempt == attempt && r.Tree == candidateSHA
+	return r.Passed && r.TaskID == taskID && r.Attempt == attempt && r.Tree == candidateSHA && !r.At.IsZero()
+}
+
+func repairCheckReceiptMatches(r RepairReceipt, taskID string, attempt int, treeSHA, checkID string, wantPassed bool) bool {
+	return r.TaskID == taskID && r.Attempt == attempt && r.Tree == treeSHA &&
+		r.CheckID == checkID && r.Passed == wantPassed && !r.At.IsZero()
 }

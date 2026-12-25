@@ -27,6 +27,8 @@ type ComparisonInput struct {
     RiskBudgetRelaxed     bool
     LowerBound            float64
     UpperBound            float64
+    PairedLowerBound      float64
+    PairedUpperBound      float64
     SampleSize            int
     RiskSatisfied         bool
 }
@@ -101,9 +103,12 @@ func CompareStrategyRepair(baseline, candidate ComparisonInput, threshold float6
     if baseline.SampleSize < minSampleSize || candidate.SampleSize < minSampleSize {
         return resultError("insufficient sample support")
     }
-    // Non‑finite values and ordered bounds
+    // Non‑finite values and ordered interval bounds, including the paired
+    // candidate-minus-baseline net-advantage interval.
     if !isFinite(baseline.LowerBound) || !isFinite(baseline.UpperBound) || !isFinite(candidate.LowerBound) || !isFinite(candidate.UpperBound) ||
-        !isFinite(threshold) || baseline.LowerBound > baseline.UpperBound || candidate.LowerBound > candidate.UpperBound {
+        !isFinite(candidate.PairedLowerBound) || !isFinite(candidate.PairedUpperBound) ||
+        !isFinite(threshold) || baseline.LowerBound > baseline.UpperBound || candidate.LowerBound > candidate.UpperBound ||
+        candidate.PairedLowerBound > candidate.PairedUpperBound {
         return resultError("non‑finite or reversed bounds")
     }
     // preregistration must be strictly before the holdout starts
@@ -120,17 +125,15 @@ func CompareStrategyRepair(baseline, candidate ComparisonInput, threshold float6
         return ComparisonResult{Status: "risk_regression", Err: nil}
     }
 
-    // effect comparison
-    if candidate.LowerBound > threshold && candidate.LowerBound > baseline.LowerBound {
-        return ComparisonResult{Status: "improvement", LowerBound: candidate.LowerBound, UpperBound: candidate.UpperBound, RiskSatisfied: candidate.RiskSatisfied, Err: nil}
+    // Effect comparison uses the caller-supplied paired net-advantage
+    // interval (candidate minus baseline), never a per-strategy interval.
+    if candidate.PairedLowerBound > threshold {
+        return ComparisonResult{Status: "improvement", LowerBound: candidate.PairedLowerBound, UpperBound: candidate.PairedUpperBound, RiskSatisfied: candidate.RiskSatisfied, Err: nil}
     }
-
-    if candidate.LowerBound <= threshold {
-        return ComparisonResult{Status: "inconclusive", LowerBound: candidate.LowerBound, UpperBound: candidate.UpperBound, RiskSatisfied: candidate.RiskSatisfied, Err: nil}
+    if candidate.PairedUpperBound <= threshold {
+        return ComparisonResult{Status: "worse", LowerBound: candidate.PairedLowerBound, UpperBound: candidate.PairedUpperBound, RiskSatisfied: candidate.RiskSatisfied, Err: nil}
     }
-
-    // if candidate lower <= baseline lower
-    return ComparisonResult{Status: "worse", LowerBound: candidate.LowerBound, UpperBound: candidate.UpperBound, RiskSatisfied: candidate.RiskSatisfied, Err: nil}
+    return ComparisonResult{Status: "inconclusive", LowerBound: candidate.PairedLowerBound, UpperBound: candidate.PairedUpperBound, RiskSatisfied: candidate.RiskSatisfied, Err: nil}
 }
 
 func resultError(msg string) ComparisonResult {

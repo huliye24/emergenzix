@@ -17,9 +17,12 @@ func TestEvaluateRepairGateStructuredEvidence(t *testing.T) {
     base, cand := repairTree("base"), repairTree("cand")
     now := time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
     receipt := RepairReceipt{TaskID: task, Attempt: 1, Tree: cand, Passed: true, At: now.Add(-time.Hour)}
+    baseReceipt := RepairReceipt{TaskID: task, Attempt: 1, Tree: base, CheckID: "check-1", Passed: false, At: now.Add(-2 * time.Hour)}
+    candReceipt := RepairReceipt{TaskID: task, Attempt: 1, Tree: cand, CheckID: "check-1", Passed: true, At: now.Add(-time.Hour)}
     good := RepairGateEvidence{
         TaskID: task, Attempt: 1, BaselineSHA: base, CandidateSHA: cand,
         BaselineFailed: true, BaselineCheckID: "check-1", CandidatePassed: true, CandidateCheckID: "check-1",
+        BaselineCheckReceipt: baseReceipt, CandidateCheckReceipt: candReceipt,
         TestSuiteReceipt: receipt, VetReceipt: receipt,
         ChangedPaths: []string{"platform/core/ktb/foo.go"},
         AllowedPaths: []string{"platform/core/ktb/foo.go"}, InvariantVerified: true, Cutoff: now,
@@ -41,6 +44,21 @@ func TestEvaluateRepairGateStructuredEvidence(t *testing.T) {
     bad.InvariantVerified = false
     if got := EvaluateRepairEvidence(bad); got.Outcome != NeedsEvidence {
         t.Fatalf("missing invariant check accepted: %+v", got)
+    }
+    bad = good
+    bad.BaselineCheckReceipt.Tree = repairTree("stale-baseline")
+    if got := EvaluateRepairEvidence(bad); got.Outcome != NeedsEvidence {
+        t.Fatalf("wrong-tree baseline check receipt accepted: %+v", got)
+    }
+    bad = good
+    bad.CandidateCheckReceipt.CheckID = "check-other"
+    if got := EvaluateRepairEvidence(bad); got.Outcome != NeedsEvidence {
+        t.Fatalf("wrong-check candidate receipt accepted: %+v", got)
+    }
+    bad = good
+    bad.CandidateCheckReceipt.At = now.Add(time.Hour)
+    if got := EvaluateRepairEvidence(bad); got.Outcome != NeedsEvidence {
+        t.Fatalf("future candidate check receipt accepted: %+v", got)
     }
     bad = good
     bad.ChangedPaths = []string{"platform/core/../live/foo.go"}

@@ -39,6 +39,8 @@ func TestCompareStrategyRepair(t *testing.T) {
         cand.Version = "v2"
         cand.LowerBound = 0.2
         cand.UpperBound = 0.25
+        cand.PairedLowerBound = 0.2
+        cand.PairedUpperBound = 0.25
         result := CompareStrategyRepair(base, cand, threshold)
         if result.Status != "improvement" {
             t.Fatalf("expected improvement, got %s", result.Status)
@@ -50,6 +52,8 @@ func TestCompareStrategyRepair(t *testing.T) {
         cand.Version = "v2"
         cand.LowerBound = 0.15
         cand.UpperBound = 0.2
+        cand.PairedLowerBound = 0.15
+        cand.PairedUpperBound = 0.2
         result := CompareStrategyRepair(base, cand, threshold)
         if result.Status != "inconclusive" {
             t.Fatalf("expected inconclusive, got %s", result.Status)
@@ -61,6 +65,8 @@ func TestCompareStrategyRepair(t *testing.T) {
         cand.Version = "v2"
         cand.LowerBound = 0.14
         cand.UpperBound = 0.16
+        cand.PairedLowerBound = 0.14
+        cand.PairedUpperBound = 0.16
         result := CompareStrategyRepair(base, cand, threshold)
         if result.Status != "inconclusive" {
             t.Fatalf("expected inconclusive, got %s", result.Status)
@@ -72,6 +78,8 @@ func TestCompareStrategyRepair(t *testing.T) {
         cand.Version = "v2"
         cand.LowerBound = 0.25
         cand.UpperBound = 0.3
+        cand.PairedLowerBound = 0.25
+        cand.PairedUpperBound = 0.3
         cand.RiskSatisfied = false
         result := CompareStrategyRepair(base, cand, threshold)
         if result.Status != "risk_regression" {
@@ -181,6 +189,7 @@ func TestCompareStrategyRepair(t *testing.T) {
         cand := base
         cand.Version = "v2"
         cand.LowerBound = math.NaN()
+        cand.PairedLowerBound = math.NaN()
         result := CompareStrategyRepair(base, cand, threshold)
         if result.Status != "invalid" {
             t.Fatalf("expected invalid, got %s", result.Status)
