@@ -26,7 +26,7 @@ func SplitConformalQuantile(residuals []float64, times []time.Time, cutoff time.
 	if len(residuals) != len(times) {
 		return 0, errors.New("residuals and times slice lengths mismatch")
 	}
-	if alpha <= 0 || alpha >= 1 {
+	if math.IsNaN(alpha) || alpha <= 0 || alpha >= 1 {
 		return 0, errors.New("alpha must be in (0,1)")
 	}
 

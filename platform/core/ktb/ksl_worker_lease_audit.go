@@ -111,6 +111,9 @@ func AuditSnapshots(snapshots []Snapshot, now time.Time, capMap map[string]int) 
         if v, ok := capMap[worker]; ok {
             cap = v
         }
+        if cap < 0 {
+            cap = 0
+        }
         if len(list) > cap {
             // Only the tasks beyond the first `cap` are considered violations.
             for i := cap; i < len(list); i++ {

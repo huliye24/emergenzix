@@ -48,6 +48,16 @@ func TestAuditSnapshots(t *testing.T) {
     }
 }
 
+func TestAuditSnapshotsNegativeCapacityDoesNotPanic(t *testing.T) {
+    now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+    future := now.Add(time.Minute)
+    snapshots := []Snapshot{{TaskID: "t1", WorkerID: "w1", ClaimID: "c1", Attempt: 1, LeaseExpiry: future, HeartbeatExpiry: future}}
+    report := AuditSnapshots(snapshots, now, map[string]int{"w1": -1})
+    if !equalSlices(report.DuplicateActive, []string{"t1"}) {
+        t.Fatalf("negative capacity must fail closed, got %v", report.DuplicateActive)
+    }
+}
+
 func equalSlices(a, b []string) bool {
     if len(a) != len(b) {
         return false

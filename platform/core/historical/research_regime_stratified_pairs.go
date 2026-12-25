@@ -86,9 +86,16 @@ func AttributeStratifiedEvaluation(pairs []PairResult) (StratifiedEvalSummary, e
 			return summary, errors.New("no_fill or skip must have NetDiff zero")
 		}
 
-		// Accumulate per-bin statistics
+		// Accumulate per-bin statistics with checked int64 addition.
+		const maxInt64 = int64(^uint64(0) >> 1)
+		const minInt64 = -maxInt64 - 1
+		old := binSums[p.Regime]
+		if (p.NetDiff > 0 && old > maxInt64-p.NetDiff) ||
+			(p.NetDiff < 0 && old < minInt64-p.NetDiff) {
+			return summary, errors.New("net outcome sum overflow")
+		}
 		binCounts[p.Regime]++
-		binSums[p.Regime] += p.NetDiff
+		binSums[p.Regime] = old + p.NetDiff
 		switch {
 		case p.NetDiff > 0:
 			binPos[p.Regime]++
@@ -111,8 +118,13 @@ func AttributeStratifiedEvaluation(pairs []PairResult) (StratifiedEvalSummary, e
 
 	// Overall metrics
 	summary.OverallCount = len(seenOpp)
+	const maxInt64 = int64(^uint64(0) >> 1)
+	const minInt64 = -maxInt64 - 1
 	var totalSum int64
 	for _, s := range binSums {
+		if (s > 0 && totalSum > maxInt64-s) || (s < 0 && totalSum < minInt64-s) {
+			return summary, errors.New("overall outcome sum overflow")
+		}
 		totalSum += s
 	}
 	if summary.OverallCount > 0 {

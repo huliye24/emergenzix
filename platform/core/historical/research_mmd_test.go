@@ -65,6 +65,16 @@ func TestMMDConstantSamples(t *testing.T) {
     }
 }
 
+func TestMMDOverflowGuard(t *testing.T) {
+	d, err := MMD([]float64{math.MaxFloat64}, []float64{-math.MaxFloat64}, 1e200)
+	if err != nil {
+		t.Fatalf("finite extreme inputs should not fail: %v", err)
+	}
+	if math.IsNaN(d) || math.IsInf(d, 0) || d < 0 {
+		t.Fatalf("MMD must return finite nonnegative distance, got %v", d)
+	}
+}
+
 func TestMMDInvalidInput(t *testing.T) {
     _, err := MMD([]float64{}, []float64{1}, 1.0)
     if err == nil {

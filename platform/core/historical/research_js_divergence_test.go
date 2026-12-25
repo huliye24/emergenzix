@@ -61,6 +61,16 @@ func TestJSDisOneCell(t *testing.T) {
     }
 }
 
+func TestJSDisRejectsTotalOverflow(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	if int64(maxInt) < 1<<62 {
+		t.Skip("32-bit int cannot construct an int64 count total overflow fixture")
+	}
+	if _, _, _, err := JSDis([]int{maxInt, 1}, []int{1, 1}); err == nil {
+		t.Fatal("integer total overflow was not rejected")
+	}
+}
+
 func TestJSDisZeroTotal(t *testing.T) {
     p := []int{0, 0}
     q := []int{1, 1}

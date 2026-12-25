@@ -86,4 +86,33 @@ func TestAuditArtifacts(t *testing.T) {
     }
 }
 
+func TestAuditArtifactsBindsExpectedDigestAndCutoff(t *testing.T) {
+    cutoff := time.Date(2030, 1, 1, 12, 0, 0, 0, time.UTC)
+    created := cutoff.Add(-1 * time.Hour)
+    artifacts := []Artifact{{ID: "a1", Kind: KindReceipt, Digest: "expected-digest", Revision: "r1", CreatedAt: created}}
+    backups := []BackupMetadata{{ID: "a1", Digest: "wrong-digest", Revision: "r1", CreatedAt: created}}
+    restores := []RestoreTestReceipt{{ID: "a1", Digest: "wrong-digest", Revision: "r1", VerificationTimestamp: created, Validated: true}}
+    res, err := AuditArtifacts(artifacts, backups, restores, 2*time.Hour, 2*time.Hour, cutoff)
+    if err != nil {
+        t.Fatal(err)
+    }
+    if len(res.Results) != 1 || res.Results[0].Status != StatusMismatch {
+        t.Fatalf("expected artifact digest mismatch, got %+v", res.Results)
+    }
+
+    // Same metadata but timestamps are future relative to the caller cutoff;
+    // the old implementation's time.Now() would not apply this cutoff.
+    future := cutoff.Add(1 * time.Hour)
+    artifacts[0].CreatedAt = future
+    backups[0].CreatedAt = future
+    restores[0].VerificationTimestamp = future
+    res, err = AuditArtifacts(artifacts, backups, restores, 2*time.Hour, 2*time.Hour, cutoff)
+    if err != nil {
+        t.Fatal(err)
+    }
+    if len(res.Results) != 1 || res.Results[0].Status != StatusFuture {
+        t.Fatalf("expected caller cutoff to classify future timestamp, got %+v", res.Results)
+    }
+}
+
 // End of test file

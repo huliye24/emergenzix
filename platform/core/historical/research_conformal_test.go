@@ -89,6 +89,17 @@ func TestSplitConformalQuantileInvalidAlpha(t *testing.T) {
 	}
 }
 
+func TestSplitConformalQuantileRejectsNaNAndInfAlpha(t *testing.T) {
+	residuals := []float64{1, 2, 3, 4}
+	times := timesFromNow(len(residuals))
+	cutoff := times[len(times)-1]
+	for _, alpha := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if _, err := SplitConformalQuantile(residuals, times, cutoff, alpha); err == nil {
+			t.Fatalf("invalid alpha %v was accepted", alpha)
+		}
+	}
+}
+
 func TestSplitConformalQuantileNegativeResidual(t *testing.T) {
 	residuals := []float64{-1, 2, 3}
 	times := timesFromNow(len(residuals))
