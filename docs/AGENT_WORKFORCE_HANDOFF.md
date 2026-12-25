@@ -301,4 +301,4 @@ force-pushed over.
 
 ## CPU nodes and deployment handoff
 
-Six CPU hosts, their real services, static parameters, data gaps and task-authoring rules are documented in [CPU_NODES_DEPLOYMENT.md](CPU_NODES_DEPLOYMENT.md). Machine-readable inventory: [ops/hosts/cpu_nodes.json](../ops/hosts/cpu_nodes.json). Always distinguish **host online** from **role worker running**; KRA/KIL/KHS are online but their long-running workers are not installed yet.
+The six CPU roles, public-safe research readiness snapshot, data gaps and task-authoring rules are documented in [CPU_NODES_DEPLOYMENT.md](CPU_NODES_DEPLOYMENT.md). Machine-readable inventory: [ops/hosts/cpu_nodes.json](../ops/hosts/cpu_nodes.json). Always distinguish **host online** from **role worker running**. At the documented snapshot, KRA/KIL/KHS were online but their long-running workers were not installed. Current readiness requires fresh operator evidence; detailed connection and operational configuration remains in restricted operator inventory.
