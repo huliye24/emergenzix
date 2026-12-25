@@ -132,6 +132,13 @@ func (o *KSLClosedObservation) Validate() error {
     if _, ok := allowedTrendValues[o.Trend4H]; !ok {
         return errors.New("invalid Trend4H value")
     }
+    // State64 bits 0 and 1 encode whether the 1d/4h trends are up.
+    if (o.Label[0] == '1') != (o.Trend1D == "up") {
+        return errors.New("label bit 0 does not match Trend1D up bit")
+    }
+    if (o.Label[1] == '1') != (o.Trend4H == "up") {
+        return errors.New("label bit 1 does not match Trend4H up bit")
+    }
     // Cross‑check trends against side.
     if o.Trend1D == "up" && o.Trend4H == "up" {
         if o.Side != Long {
