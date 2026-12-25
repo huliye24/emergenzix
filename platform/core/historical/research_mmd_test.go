@@ -75,6 +75,18 @@ func TestMMDOverflowGuard(t *testing.T) {
 	}
 }
 
+func TestMMDTinyBandwidthFinite(t *testing.T) {
+    for _, sigma := range []float64{1e-200, 1e-300, math.SmallestNonzeroFloat64} {
+        d, err := MMD([]float64{1, 2}, []float64{3, 4}, sigma)
+        if err != nil {
+            t.Fatalf("sigma=%g unexpected error: %v", sigma, err)
+        }
+        if math.IsNaN(d) || math.IsInf(d, 0) || d < 0 {
+            t.Fatalf("sigma=%g MMD must be finite nonnegative, got %v", sigma, d)
+        }
+    }
+}
+
 func TestMMDInvalidInput(t *testing.T) {
     _, err := MMD([]float64{}, []float64{1}, 1.0)
     if err == nil {
