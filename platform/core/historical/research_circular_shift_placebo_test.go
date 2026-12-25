@@ -103,14 +103,10 @@ func TestComputePlaceboNoMutation(t *testing.T) {
 }
 
 func TestComputePlaceboInfiniteValues(t *testing.T) {
-    x := []float64{math.Inf(1), 1, 2}
-    y := []float64{1, 2, 3}
-    shifts := []int{1}
-    res, err := ComputePlacebo(x, y, shifts)
-    if err != nil {
-        t.Fatalf("unexpected error: %v", err)
+    if _, err := ComputePlacebo([]float64{math.Inf(1), 1, 2}, []float64{1, 2, 3}, []int{1}); err == nil {
+        t.Fatal("infinite input was accepted")
     }
-    if !math.IsNaN(res.Observed) {
-        t.Errorf("expected observed NaN due to Inf, got %v", res.Observed)
+    if _, err := ComputePlacebo([]float64{math.NaN(), 1, 2}, []float64{1, 2, 3}, []int{1}); err == nil {
+        t.Fatal("NaN input was accepted")
     }
 }

@@ -51,8 +51,8 @@ type ExcursionResult struct {
 //
 // The function does not modify the input bar slice.
 func ComputeExcursions(reference float64, dir Direction, bars []Bar) (*ExcursionResult, error) {
-	if reference <= 0 {
-		return nil, errors.New("reference price must be positive")
+	if math.IsNaN(reference) || math.IsInf(reference, 0) || reference <= 0 {
+		return nil, errors.New("reference price must be finite and positive")
 	}
 
 	if dir != Long && dir != Short {
@@ -71,13 +71,21 @@ func ComputeExcursions(reference float64, dir Direction, bars []Bar) (*Excursion
 	maxAdv := -1.0
 	var favTime, advTime time.Time
 	count := 0
+	var previousTime time.Time
 
 	for _, b := range bars {
-		// Validate OHLC integrity.
-		if b.High < b.Low {
+		// Validate finite OHLC and strictly increasing chronological timestamps.
+		if math.IsNaN(b.Open) || math.IsInf(b.Open, 0) || math.IsNaN(b.High) || math.IsInf(b.High, 0) ||
+			math.IsNaN(b.Low) || math.IsInf(b.Low, 0) || math.IsNaN(b.Close) || math.IsInf(b.Close, 0) {
+			return nil, errors.New("bar contains non-finite OHLC")
+		}
+		if b.High < b.Low || b.High < b.Open || b.High < b.Close || b.Low > b.Open || b.Low > b.Close {
 			return nil, errors.New("bar high less than low")
 		}
-
+		if count > 0 && !b.Time.After(previousTime) {
+			return nil, errors.New("bars must be chronological")
+		}
+		previousTime = b.Time
 		count++
 
 		var fav, adv float64

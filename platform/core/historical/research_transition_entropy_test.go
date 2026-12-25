@@ -80,6 +80,13 @@ func TestBounds(t *testing.T) {
     }
 }
 
+func TestOverflowTotalsRejected(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	if _, err := ComputeTransitionEntropy([][]int{{maxInt, 1}}); err == nil {
+		t.Fatal("transition count total overflow was not rejected")
+	}
+}
+
 func TestNegativeValues(t *testing.T) {
     neg := [][]int{{-1, 2}}
     if _, err := ComputeTransitionEntropy(neg); err == nil {

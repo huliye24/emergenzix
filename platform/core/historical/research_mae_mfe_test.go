@@ -1,6 +1,7 @@
 package historical
 
 import (
+	"math"
 	"testing"
 	"time"
 )
@@ -61,6 +62,24 @@ func TestComputeExcursionsInvalidOHLC(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected error for invalid OHLC but got nil")
 	}
+}
+
+func TestComputeExcursionsRejectsNonFiniteAndNonChronological(t *testing.T) {
+	if _, err := ComputeExcursions(math.NaN(), Long, nil); err == nil {
+		t.Fatal("NaN reference was accepted")
+	}
+	bar := Bar{Time: time.Now(), Open: 100, High: 110, Low: 90, Close: 100}
+	if _, err := ComputeExcursions(100, Long, []Bar{{Time: time.Now(), Open: math.Inf(1), High: math.Inf(1), Low: 90, Close: 100}}); err == nil {
+		t.Fatal("non-finite OHLC was accepted")
+	}
+	now := time.Now()
+	if _, err := ComputeExcursions(100, Long, []Bar{
+		{Time: now, Open: 100, High: 110, Low: 90, Close: 100},
+		{Time: now.Add(-time.Minute), Open: 100, High: 110, Low: 90, Close: 100},
+	}); err == nil {
+		t.Fatal("non-chronological bars were accepted")
+	}
+	_ = bar
 }
 
 func TestComputeExcursionsZeroBars(t *testing.T) {

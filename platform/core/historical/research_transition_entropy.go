@@ -49,6 +49,10 @@ func ComputeTransitionEntropy(counts [][]int) (*TransitionEntropyResult, error) 
             if j >= vocab {
                 return nil, errors.New("count index out of vocabulary bounds")
             }
+            const maxInt = int(^uint(0) >> 1)
+            if val > maxInt-rowTotals[i] || val > maxInt-total {
+                return nil, errors.New("transition count total overflow")
+            }
             rowTotals[i] += val
             total += val
         }
