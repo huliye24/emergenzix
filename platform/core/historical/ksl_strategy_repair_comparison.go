@@ -11,17 +11,24 @@ import (
 // In real system, this would likely be a subset of a larger strategy meta record.
 
 type ComparisonInput struct {
-    ID            string
-    Version       string
-    PreRegTime    time.Time // preregistration time
-    HoldoutStart  time.Time
-    HoldoutEnd    time.Time
-    CohortID      string
-    CostModelID   string
-    LowerBound    float64
-    UpperBound    float64
-    SampleSize    int
-    RiskSatisfied bool
+    ID                    string
+    Version               string
+    PreRegTime            time.Time // preregistration time
+    HoldoutStart          time.Time
+    HoldoutEnd            time.Time
+    CohortID              string
+    CostModelID           string
+    DataID                string
+    SplitID               string
+    MeasurementID         string
+    HypothesisID          string
+    EvidenceVerified      bool
+    HoldoutUsedForTuning  bool
+    RiskBudgetRelaxed     bool
+    LowerBound            float64
+    UpperBound            float64
+    SampleSize            int
+    RiskSatisfied         bool
 }
 
 // ComparisonResult holds the outcome of the comparison.
@@ -54,9 +61,34 @@ func CompareStrategyRepair(baseline, candidate ComparisonInput, threshold float6
     if baseline.Version == candidate.Version {
         return resultError("distinct versions required")
     }
-    // holdout window must be identical
+    // holdout window must be valid and identical
+    if !baseline.HoldoutStart.Before(baseline.HoldoutEnd) || !candidate.HoldoutStart.Before(candidate.HoldoutEnd) {
+        return resultError("invalid holdout window")
+    }
     if !baseline.HoldoutStart.Equal(candidate.HoldoutStart) || !baseline.HoldoutEnd.Equal(candidate.HoldoutEnd) {
         return resultError("holdout windows differ")
+    }
+    // frozen data/split/measurement contract and hypothesis must be identical
+    if baseline.DataID == "" || candidate.DataID != baseline.DataID {
+        return resultError("data identities differ or missing")
+    }
+    if baseline.SplitID == "" || candidate.SplitID != baseline.SplitID {
+        return resultError("split identities differ or missing")
+    }
+    if baseline.MeasurementID == "" || candidate.MeasurementID != baseline.MeasurementID {
+        return resultError("measurement contracts differ or missing")
+    }
+    if baseline.HypothesisID == "" || candidate.HypothesisID != baseline.HypothesisID {
+        return resultError("repair hypothesis identity differs or missing")
+    }
+    if baseline.EvidenceVerified != true || candidate.EvidenceVerified != true {
+        return resultError("evidence is not verified")
+    }
+    if baseline.HoldoutUsedForTuning || candidate.HoldoutUsedForTuning {
+        return resultError("holdout was already used for tuning")
+    }
+    if baseline.RiskBudgetRelaxed || candidate.RiskBudgetRelaxed {
+        return resultError("risk budget relaxation is forbidden")
     }
     // cohort and cost model should match
     if baseline.CohortID != candidate.CohortID {
@@ -69,12 +101,13 @@ func CompareStrategyRepair(baseline, candidate ComparisonInput, threshold float6
     if baseline.SampleSize < minSampleSize || candidate.SampleSize < minSampleSize {
         return resultError("insufficient sample support")
     }
-    // Non‑finite values
-    if !isFinite(baseline.LowerBound) || !isFinite(baseline.UpperBound) || !isFinite(candidate.LowerBound) || !isFinite(candidate.UpperBound) {
-        return resultError("non‑finite bounds")
+    // Non‑finite values and ordered bounds
+    if !isFinite(baseline.LowerBound) || !isFinite(baseline.UpperBound) || !isFinite(candidate.LowerBound) || !isFinite(candidate.UpperBound) ||
+        !isFinite(threshold) || baseline.LowerBound > baseline.UpperBound || candidate.LowerBound > candidate.UpperBound {
+        return resultError("non‑finite or reversed bounds")
     }
-    // prereg time before evaluation window end
-    if baseline.PreRegTime.After(baseline.HoldoutEnd) || candidate.PreRegTime.After(candidate.HoldoutEnd) {
+    // preregistration must be strictly before the holdout starts
+    if !baseline.PreRegTime.Before(baseline.HoldoutStart) || !candidate.PreRegTime.Before(candidate.HoldoutStart) {
         return resultError("late preregistration")
     }
 

@@ -1,45 +1,24 @@
 package ktb
 
 import (
-	"errors"
-	"strconv"
+	"encoding/hex"
+	"fmt"
+	"strings"
 	"time"
 )
 
 // Task represents a frozen task description for the census.
-// It contains the canonical TaskID, the current attempt number, and the expected tree (SHA-1 or SHA-256).
-// An empty Tree value signifies a missing expectation.
-//
-// The Task is immutable after creation.
-//
-// The repository deliberately exposes only what the aggregation function needs.
-//
-// Example:
-//   {ID:"T-001", Attempt:1, Tree:"abcd1234"}
-//
-// See ksl_project_feedback_receipts_test.go for usage.
+// ID must be a canonical non-empty identifier, Attempt must be positive and
+// Tree must be a valid 40/64-hex SHA or explicitly empty (unknown tree).
 type Task struct {
 	ID      string
 	Attempt int
 	Tree    string
 }
 
-// ReceiptMetadata holds the data supplied by a trusted caller.
-// In practice this would be read from a persistent store or a caller.
-// All fields are exported for convenience.
-//
-//     TaskID                -- the ID of the task the receipt refers to.
-//     Attempt               -- the attempt number.
-//     Tree                  -- the snapshot tree SHA.
-//     CompletionTime        -- when the evidence was produced.
-//     IndependentlyValidated -- true if the evidence is considered valid.
-//     Outcome               -- one of "pass", "fail", or "unknown".
-//
-// The struct does not perform validation; the aggregation logic enforces rules.
-//
-// Example:
-//   {TaskID:"T-001", Attempt:1, Tree:"abcd1234", CompletionTime:time.Now(), IndependentlyValidated:true, Outcome:"pass"}
-//
+// ReceiptMetadata holds receipt metadata supplied by a trusted caller.
+// The aggregation is a deterministic structural census; it does not
+// authenticate a log or turn metadata into an independent verification.
 type ReceiptMetadata struct {
 	TaskID                string
 	Attempt               int
@@ -49,27 +28,12 @@ type ReceiptMetadata struct {
 	Outcome               string
 }
 
-// CensusResult contains aggregated counts.
-// The fields are named to make understanding easy; tests rely on them.
-//
-// VerifiedPass   – Tasks with a valid receipt and pass outcome.
-// VerifiedFail   – Tasks with a valid receipt and fail outcome.
-// Unknown        – Receipts that are missing verification flag or outcome.
-// Missing        – No receipt matched the task.
-// Stale          – Receipt time after the cutoff.
-// Mismatched     – Receipt tree or attempt mismatches the task.
-// DuplicateError – error returned when duplicate receipts detected.
-//
-// The ambiguous categories are separated per the precedence order:
-//   verified pass > verified fail > unknown > missing > stale/mismatched.
-//
-// During aggregation only the first matching receipt for a task is considered.
-// Duplicate key => DuplicateError.
-//
-// When a duplicate is found the function returns a non-nil error and a nil result; the
-// caller may capture the error and decide.
-
+// CensusResult contains classification counts and the eligible denominator.
+// Precedence is deterministic and independent of receipt input order:
+// missing/no receipt, stale/mismatched tree or attempt, stale time,
+// unknown/unverified, then verified pass/fail.
 type CensusResult struct {
+	Total        int
 	VerifiedPass int
 	VerifiedFail int
 	Unknown      int
@@ -78,65 +42,115 @@ type CensusResult struct {
 	Mismatched   int
 }
 
-// Aggregate receives a slice of frozen tasks and a slice of receipt metadata.
-// cutoff is the snapshot cutoff datetime. Receipts produced after that are considered stale.
-// The function returns an aggregated CensusResult or an error when duplicate receipts are detected.
+func canonicalTaskID(id string) bool {
+	if id == "" || strings.TrimSpace(id) != id {
+		return false
+	}
+	return !strings.ContainsAny(id, " \t\r\n\x00")
+}
+
+func validTreeSHA(tree string) bool {
+	if len(tree) != 40 && len(tree) != 64 {
+		return false
+	}
+	_, err := hex.DecodeString(tree)
+	return err == nil
+}
+
+type taskAttemptKey struct {
+	taskID  string
+	attempt int
+}
+
+type receiptLookupKey struct {
+	taskID  string
+	attempt int
+	tree    string
+}
+
+// Aggregate receives a slice of frozen tasks and receipt metadata. A receipt
+// must match the exact task, current attempt and expected tree to count.
+// Duplicate/conflicting receipt identities are rejected with an error rather
+// than arbitrarily selecting one; otherwise classification is deterministic.
 func Aggregate(tasks []Task, receipts []ReceiptMetadata, cutoff time.Time) (CensusResult, error) {
 	var res CensusResult
 
-	// Build maps for duplicate detection and lookup.
-	// keyWithoutTree is taskID|attempt
-	// keyWithTree is taskID|attempt|tree
-	receiptMap := make(map[string]ReceiptMetadata)              // by keyWithTree
-	taskAttemptMap := make(map[string][]ReceiptMetadata)         // by keyWithoutTree
-	for _, r := range receipts {
-		kWith := receiptKey(r.TaskID, r.Attempt, r.Tree)
-		kNoTree := receiptKey(r.TaskID, r.Attempt, "")
-		if _, exists := receiptMap[kWith]; exists {
-			return res, errors.New("duplicate receipt for task " + r.TaskID + " attempt " + strconv.Itoa(r.Attempt))
+	seenTasks := make(map[string]struct{}, len(tasks))
+	for _, t := range tasks {
+		if !canonicalTaskID(t.ID) {
+			return res, fmt.Errorf("non-canonical task ID")
 		}
-		receiptMap[kWith] = r
-		taskAttemptMap[kNoTree] = append(taskAttemptMap[kNoTree], r)
+		if t.Attempt <= 0 {
+			return res, fmt.Errorf("task %s attempt must be positive", t.ID)
+		}
+		if t.Tree != "" && !validTreeSHA(t.Tree) {
+			return res, fmt.Errorf("task %s tree is not a valid SHA", t.ID)
+		}
+		if _, exists := seenTasks[t.ID]; exists {
+			return res, fmt.Errorf("duplicate task ID %s", t.ID)
+		}
+		seenTasks[t.ID] = struct{}{}
+		res.Total++
+	}
+
+	receiptByKey := make(map[receiptLookupKey]ReceiptMetadata, len(receipts))
+	receiptsByTaskAttempt := make(map[taskAttemptKey]struct{}, len(receipts))
+	receiptsByTask := make(map[string]struct{}, len(receipts))
+	for _, r := range receipts {
+		if !canonicalTaskID(r.TaskID) {
+			return res, fmt.Errorf("receipt has non-canonical task ID")
+		}
+		if r.Attempt <= 0 {
+			return res, fmt.Errorf("receipt %s attempt must be positive", r.TaskID)
+		}
+		if !validTreeSHA(r.Tree) {
+			return res, fmt.Errorf("receipt %s tree is not a valid SHA", r.TaskID)
+		}
+		if r.CompletionTime.IsZero() {
+			return res, fmt.Errorf("receipt %s completion time is missing", r.TaskID)
+		}
+		switch r.Outcome {
+		case "pass", "fail", "unknown":
+		default:
+			return res, fmt.Errorf("receipt %s has unknown outcome %q", r.TaskID, r.Outcome)
+		}
+		key := receiptLookupKey{r.TaskID, r.Attempt, r.Tree}
+		if _, exists := receiptByKey[key]; exists {
+			return res, fmt.Errorf("duplicate receipt for task %s attempt %d tree %s", r.TaskID, r.Attempt, r.Tree)
+		}
+		receiptByKey[key] = r
+		receiptsByTaskAttempt[taskAttemptKey{r.TaskID, r.Attempt}] = struct{}{}
+		receiptsByTask[r.TaskID] = struct{}{}
 	}
 
 	for _, t := range tasks {
-		kNoTree := receiptKey(t.ID, t.Attempt, "")
-		recList, ok := taskAttemptMap[kNoTree]
-		if !ok || len(recList) == 0 {
-			res.Missing++
-			continue
-		}
-
-		// Check for mismatched tree: if any receipt has tree that differs from expected.
-		// If all receipts have matching tree, pick the first one.
-		var chosen *ReceiptMetadata
-		for _, r := range recList {
-			if t.Tree != r.Tree || t.Tree == "" || r.Tree == "" {
+		attemptKey := taskAttemptKey{t.ID, t.Attempt}
+		if _, ok := receiptsByTaskAttempt[attemptKey]; !ok {
+			if _, sameTask := receiptsByTask[t.ID]; sameTask {
 				res.Mismatched++
-				// We continue searching for a matching tree, but counting only once.
-				break
+			} else {
+				res.Missing++
 			}
-			chosen = &r
-			break
-		}
-
-		if chosen == nil {
-			// No matching tree candidate; already counted mismatched.
 			continue
 		}
-
-		// Now evaluate the chosen receipt.
-		if !chosen.IndependentlyValidated {
-			res.Unknown++
+		if t.Tree == "" {
+			res.Mismatched++
 			continue
 		}
-
-		if chosen.CompletionTime.After(cutoff) {
+		r, ok := receiptByKey[receiptLookupKey{t.ID, t.Attempt, t.Tree}]
+		if !ok {
+			res.Mismatched++
+			continue
+		}
+		if r.CompletionTime.After(cutoff) {
 			res.Stale++
 			continue
 		}
-
-		switch chosen.Outcome {
+		if !r.IndependentlyValidated {
+			res.Unknown++
+			continue
+		}
+		switch r.Outcome {
 		case "pass":
 			res.VerifiedPass++
 		case "fail":
@@ -145,11 +159,5 @@ func Aggregate(tasks []Task, receipts []ReceiptMetadata, cutoff time.Time) (Cens
 			res.Unknown++
 		}
 	}
-
 	return res, nil
-}
-
-// receiptKey creates a unique string key for a receipt based on task ID, attempt and tree.
-func receiptKey(taskID string, attempt int, tree string) string {
-	return taskID + "|" + strconv.Itoa(attempt) + "|" + tree
 }
