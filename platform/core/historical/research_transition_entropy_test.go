@@ -24,7 +24,7 @@ func TestZeroMatrix(t *testing.T) {
 }
 
 func TestUniformRow(t *testing.T) {
-    uniform := [][]int{{1, 1, 1, 1}}
+    uniform := [][]int{{1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}}
     res, err := ComputeTransitionEntropy(uniform)
     if err != nil {t.Fatalf("unexpected error: %v", err)}
     expectedRowEntropy := math.Log2(4.0)
@@ -37,7 +37,7 @@ func TestUniformRow(t *testing.T) {
 }
 
 func TestMixedRows(t *testing.T) {
-    mixed := [][]int{{1, 1, 0}, {1, 1, 1}}
+    mixed := [][]int{{1, 1, 0}, {1, 1, 1}, {0, 0, 0}}
     res, err := ComputeTransitionEntropy(mixed)
     if err != nil {t.Fatalf("unexpected error: %v", err)}
     r0Ent := 1.0 // entropy of uniform 2
@@ -68,10 +68,12 @@ func TestZeroRow(t *testing.T) {
 }
 
 func TestBounds(t *testing.T) {
-    uniform256 := make([][]int, 1)
-    uniform256[0] = make([]int, 256)
-    for i := 0; i < 256; i++ {
-        uniform256[0][i] = 1
+    uniform256 := make([][]int, 256)
+    for r := range uniform256 {
+        uniform256[r] = make([]int, 256)
+        for i := range uniform256[r] {
+            uniform256[r][i] = 1
+        }
     }
     res, err := ComputeTransitionEntropy(uniform256)
     if err != nil {t.Fatalf("err %v", err)}
@@ -91,13 +93,13 @@ func TestRaggedMatrixRejected(t *testing.T) {
 
 func TestOverflowTotalsRejected(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
-	if _, err := ComputeTransitionEntropy([][]int{{maxInt, 1}}); err == nil {
+	if _, err := ComputeTransitionEntropy([][]int{{maxInt, 0}, {1, 0}}); err == nil {
 		t.Fatal("transition count total overflow was not rejected")
 	}
 }
 
 func TestNegativeValues(t *testing.T) {
-    neg := [][]int{{-1, 2}}
+    neg := [][]int{{-1, 2}, {0, 0}}
     if _, err := ComputeTransitionEntropy(neg); err == nil {
         t.Errorf("expected error for negative count")
     }
