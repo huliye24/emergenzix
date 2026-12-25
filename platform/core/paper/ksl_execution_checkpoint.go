@@ -46,6 +46,14 @@ type CumulativeReceipt struct {
 //
 // Note the inclusion of Price to enable idempotency checks.
 
+type ExecEvent struct {
+    EventID    string
+    Cum        float64
+    Price      float64
+    Side       Side
+    Instrument string
+}
+
 type ExecState struct {
     Seq        uint64
     Cum        float64
@@ -53,6 +61,7 @@ type ExecState struct {
     Side       Side
     Instrument string
     Price      float64
+    Events     map[uint64]ExecEvent
 }
 
 // Checkpoint holds the last accepted cumulative/sequence per execution.
@@ -97,10 +106,17 @@ type CumulativeDelta struct {
 //   * Cumulative equal to the last accepted cumulative with a
 //     new event produces no delta but advances the state.
 func ValidateBatch(receipts []CumulativeReceipt, checkpoint Checkpoint) ([]CumulativeDelta, Checkpoint, error) {
-    // create a copy of the checkpoint to modify if everything succeeds
-    newCp := make(Checkpoint)
+    // create a deep copy of the checkpoint to modify if everything succeeds
+    newCp := make(Checkpoint, len(checkpoint))
     for k, v := range checkpoint {
-        newCp[k] = v
+        nv := v
+        if len(v.Events) > 0 {
+            nv.Events = make(map[uint64]ExecEvent, len(v.Events))
+            for seq, ev := range v.Events {
+                nv.Events[seq] = ev
+            }
+        }
+        newCp[k] = nv
     }
 
     deltas := make([]CumulativeDelta, 0, len(receipts))
@@ -139,7 +155,28 @@ func ValidateBatch(receipts []CumulativeReceipt, checkpoint Checkpoint) ([]Cumul
         }
 
         if r.Sequence < prev.Seq {
+            if ev, ok := prev.Events[r.Sequence]; ok {
+                if r.EventID == ev.EventID && r.Cumulative == ev.Cum && r.Price == ev.Price && r.Side == ev.Side && r.Instrument == ev.Instrument {
+                    // exact replay of an earlier accepted event
+                    continue
+                }
+                return nil, checkpoint, fmt.Errorf("conflicting replay of sequence %d", r.Sequence)
+            }
             return nil, checkpoint, fmt.Errorf("stale sequence %d (last %d)", r.Sequence, prev.Seq)
+        }
+
+        if prev.Seq > 0 {
+            if r.Side != prev.Side || r.Instrument != prev.Instrument {
+                return nil, checkpoint, fmt.Errorf("execution identity changed for %s", r.ExecutionID)
+            }
+            if prev.EventID == r.EventID {
+                return nil, checkpoint, fmt.Errorf("EventID %q reused for a new sequence", r.EventID)
+            }
+            for _, ev := range prev.Events {
+                if ev.EventID == r.EventID {
+                    return nil, checkpoint, fmt.Errorf("EventID %q reused for a new sequence", r.EventID)
+                }
+            }
         }
 
         if r.Cumulative < prev.Cum {
@@ -159,7 +196,15 @@ func ValidateBatch(receipts []CumulativeReceipt, checkpoint Checkpoint) ([]Cumul
             })
         }
 
-        // advance state
+        // advance state and retain accepted event fingerprints for cross-batch replay
+        events := make(map[uint64]ExecEvent, len(prev.Events)+1)
+        for seq, ev := range prev.Events {
+            events[seq] = ev
+        }
+        events[r.Sequence] = ExecEvent{
+            EventID: r.EventID, Cum: r.Cumulative, Price: r.Price,
+            Side: r.Side, Instrument: r.Instrument,
+        }
         newCp[r.ExecutionID] = ExecState{
             Seq:        r.Sequence,
             Cum:        r.Cumulative,
@@ -167,6 +212,7 @@ func ValidateBatch(receipts []CumulativeReceipt, checkpoint Checkpoint) ([]Cumul
             Side:       r.Side,
             Instrument: r.Instrument,
             Price:      r.Price,
+            Events:     events,
         }
     }
     return deltas, newCp, nil

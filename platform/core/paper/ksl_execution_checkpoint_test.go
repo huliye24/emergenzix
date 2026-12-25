@@ -76,6 +76,50 @@ func TestValidateBatch_ConflictEventID(t *testing.T) {
     }
 }
 
+func TestValidateBatch_ReplayEarlierEventAfterAdvance(t *testing.T) {
+    var cp Checkpoint
+    r1 := receipt("e1", "ex1", "BTCUSD", SideBuy, 2, 50000, 1)
+    r2 := receipt("e2", "ex1", "BTCUSD", SideBuy, 5, 50500, 2)
+    _, cp, err := ValidateBatch([]CumulativeReceipt{r1, r2}, cp)
+    if err != nil {
+        t.Fatal(err)
+    }
+    deltas, next, err := ValidateBatch([]CumulativeReceipt{r1}, cp)
+    if err != nil || len(deltas) != 0 {
+        t.Fatalf("earlier exact replay was not idempotent: deltas=%v err=%v", deltas, err)
+    }
+    if next["ex1"].Seq != 2 || next["ex1"].Cum != 5 {
+        t.Fatalf("replay changed checkpoint: %+v", next["ex1"])
+    }
+}
+
+func TestValidateBatch_RejectsExecutionIdentityChanges(t *testing.T) {
+    var cp Checkpoint
+    r1 := receipt("e1", "ex1", "BTCUSD", SideBuy, 2, 50000, 1)
+    _, cp, err := ValidateBatch([]CumulativeReceipt{r1}, cp)
+    if err != nil {
+        t.Fatal(err)
+    }
+    if _, _, err := ValidateBatch([]CumulativeReceipt{receipt("e2", "ex1", "BTCUSD", SideSell, 5, 50500, 2)}, cp); err == nil {
+        t.Fatal("side change within one execution was accepted")
+    }
+    if _, _, err := ValidateBatch([]CumulativeReceipt{receipt("e2", "ex1", "ETHUSD", SideBuy, 5, 50500, 2)}, cp); err == nil {
+        t.Fatal("instrument change within one execution was accepted")
+    }
+}
+
+func TestValidateBatch_RejectsReusedEventID(t *testing.T) {
+    var cp Checkpoint
+    r1 := receipt("e1", "ex1", "BTCUSD", SideBuy, 2, 50000, 1)
+    _, cp, err := ValidateBatch([]CumulativeReceipt{r1}, cp)
+    if err != nil {
+        t.Fatal(err)
+    }
+    if _, _, err := ValidateBatch([]CumulativeReceipt{receipt("e1", "ex1", "BTCUSD", SideBuy, 5, 50500, 2)}, cp); err == nil {
+        t.Fatal("reused EventID for a new sequence was accepted")
+    }
+}
+
 func TestValidateBatch_Atomicity(t *testing.T) {
     var cp Checkpoint
     r1 := receipt("e1", "ex1", "BTCUSD", SideBuy, 1, 50000, 1)

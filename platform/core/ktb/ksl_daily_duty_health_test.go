@@ -5,6 +5,23 @@ import (
     "time"
 )
 
+func TestDutyCensusUsesExplicitAsOfAndUnverifiedState(t *testing.T) {
+	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
+	asOf := now.Add(-3 * time.Hour)
+	e := ExpectedSlot{ID: "T1", Start: now.Add(-2 * time.Hour), Deadline: now.Add(time.Hour), AsOf: asOf}
+	got := AnalyzeDutyCensus([]ExpectedSlot{e}, nil, now)
+	if len(got) != 1 || got[0].State != DutyStateNotDue {
+		t.Fatalf("explicit as-of was ignored: %+v", got)
+	}
+
+	e2 := ExpectedSlot{ID: "T2", Start: now.Add(-2 * time.Hour), Deadline: now.Add(time.Hour), AsOf: now}
+	r := Receipt{Identity: "T2", Completion: now.Add(-time.Hour), Validated: false}
+	got = AnalyzeDutyCensus([]ExpectedSlot{e2}, []Receipt{r}, now)
+	if len(got) != 1 || got[0].State != DutyStateStaleUnverified {
+		t.Fatalf("unverified receipt was not classified stale/unverified: %+v", got)
+	}
+}
+
 func TestAnalyzeDutyCensus(t *testing.T) {
     // fixed current time for deterministic testing
     now := time.Unix(1700000000, 0) // 2023-11-14T00:13:20Z
