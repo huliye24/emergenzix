@@ -20,6 +20,9 @@ type Fleet271C4Baseline struct {
 }
 
 func Fleet271C4Clock(symbol, interval string, bars []domain.Bar, step int64) error {
+	if step <= 0 {
+		return fmt.Errorf("%s: clock step must be positive (%d)", interval, step)
+	}
 	if len(bars) < 220 {
 		return fmt.Errorf("%s: insufficient warmup (%d closed bars)", interval, len(bars))
 	}

@@ -17,6 +17,7 @@ type Fleet272C1Cursor struct {
 	Product     KILFindingRecord
 	Pending     map[uint64]KILFindingRecord
 	Late        []uint64
+	Committed   map[uint64]KILFindingRecord
 }
 
 const Fleet272C1Window = 256
@@ -60,7 +61,10 @@ func (c *Fleet272C1Cursor) Ingest(gen, seq uint64, rec KILFindingRecord) ([]KILF
 		if seq > Fleet272C1Window {
 			return nil, "overflow", fmt.Errorf("outside reorder window")
 		}
-		*c = Fleet272C1Cursor{Source: c.Source, Generation: gen}
+		// Keep the last committed product visible while the new generation
+		// fills its initial gap. It is replaced only by contiguous new evidence.
+		previous := c.Product
+		*c = Fleet272C1Cursor{Source: c.Source, Generation: gen, Product: previous}
 	}
 	if seq > c.Through && seq-c.Through > Fleet272C1Window {
 		return nil, "overflow", fmt.Errorf("outside reorder window")
@@ -68,10 +72,16 @@ func (c *Fleet272C1Cursor) Ingest(gen, seq uint64, rec KILFindingRecord) ([]KILF
 	if old, ok := c.Pending[seq]; ok && old != rec {
 		return nil, "conflict", fmt.Errorf("conflicting buffered sequence %d", seq)
 	}
-	c.Observation, c.LastSeen = rec, seq
+	if seq <= c.Through {
+		if old, ok := c.Committed[seq]; ok && old != rec {
+			return nil, "conflict", fmt.Errorf("conflicting committed sequence %d", seq)
+		}
+	}
 	if _, ok := c.Pending[seq]; ok || seq <= c.Through {
+		c.Observation, c.LastSeen = rec, seq
 		return nil, "redelivered", nil
 	}
+	c.Observation, c.LastSeen = rec, seq
 	if c.Pending == nil {
 		c.Pending = make(map[uint64]KILFindingRecord)
 	}
@@ -93,8 +103,20 @@ func (c *Fleet272C1Cursor) Ingest(gen, seq uint64, rec KILFindingRecord) ([]KILF
 		}
 		c.Through++
 		c.Product = r
+		if c.Committed == nil {
+			c.Committed = make(map[uint64]KILFindingRecord)
+		}
+		c.Committed[c.Through] = r
 		ready = append(ready, r)
 		delete(c.Pending, c.Through)
+	}
+	if c.Through > Fleet272C1Window {
+		cutoff := c.Through - Fleet272C1Window
+		for n := range c.Committed {
+			if n <= cutoff {
+				delete(c.Committed, n)
+			}
+		}
 	}
 	if len(ready) == 0 {
 		return nil, "gap", nil
@@ -114,15 +136,22 @@ func Fleet272C1Restore(source string, data []byte) (Fleet272C1Cursor, error) {
 		Fleet272C1Validate(source, c.Observation) != nil {
 		return zero, bad
 	}
-	if c.Through == 0 {
-		if c.Product != (KILFindingRecord{}) || len(c.Pending) == 0 {
-			return zero, bad
-		}
-	} else if Fleet272C1Validate(source, c.Product) != nil {
+	if c.Through == 0 && len(c.Committed) != 0 {
+		return zero, bad
+	}
+	if c.Product != (KILFindingRecord{}) && Fleet272C1Validate(source, c.Product) != nil {
+		return zero, bad
+	}
+	if c.Through == 0 && len(c.Pending) == 0 {
 		return zero, bad
 	}
 	for n, r := range c.Pending {
 		if n <= c.Through || n-c.Through < 2 || n-c.Through > Fleet272C1Window || Fleet272C1Validate(source, r) != nil {
+			return zero, bad
+		}
+	}
+	for n, r := range c.Committed {
+		if n == 0 || n > c.Through || Fleet272C1Validate(source, r) != nil {
 			return zero, bad
 		}
 	}

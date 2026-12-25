@@ -53,4 +53,7 @@ func TestFleet271C4Reject(t *testing.T) {
 	reject(s, append(append([]domain.Bar{}, h[:5]...), h[6:]...), d)
 	h[0].Open = math.NaN()
 	reject(s, h, d)
+	if err := Fleet271C4Clock(s, "4h", h, 0); err == nil {
+		t.Fatal("zero clock step must be rejected, not panic")
+	}
 }

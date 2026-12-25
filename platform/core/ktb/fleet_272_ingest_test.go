@@ -53,6 +53,63 @@ func TestFleet272C1Restart(t *testing.T) {
 	}
 }
 
+func TestFleet272C1NewGenerationGapPreservesProduct(t *testing.T) {
+	c := Fleet272C1Cursor{Source: "khs"}
+	one, two := Fleet272C1Finding("khs", "one"), Fleet272C1Finding("khs", "two")
+	g1, g2 := Fleet272C1Finding("khs", "g2-one"), Fleet272C1Finding("khs", "g2-two")
+	if _, _, err := c.Ingest(1, 1, one); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := c.Ingest(1, 2, two); err != nil || c.Product != two || c.Through != 2 {
+		t.Fatal("first generation", err, c)
+	}
+	out, why, err := c.Ingest(2, 2, g2)
+	if err != nil || why != "gap" || len(out) != 0 || c.Generation != 2 || c.Through != 0 || c.Product != two {
+		t.Fatal("new generation gap must preserve prior product", c, why, err)
+	}
+	data, err := json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Fleet272C1Restore("khs", data)
+	if err != nil || r.Product != two || r.Through != 0 || r.Pending[2] != g2 {
+		t.Fatal("restore lost prior product or buffered gap", r, err)
+	}
+	out, why, err = r.Ingest(2, 1, g1)
+	if err != nil || why != "accepted" || len(out) != 2 || out[0] != g1 || out[1] != g2 || r.Product != g2 || r.Through != 2 {
+		t.Fatal("contiguous new generation did not drain", r, why, err)
+	}
+}
+
+func TestFleet272C1CommittedConflict(t *testing.T) {
+	c := Fleet272C1Cursor{Source: "khs"}
+	one, two := Fleet272C1Finding("khs", "one"), Fleet272C1Finding("khs", "two")
+	bad := Fleet272C1Finding("khs", "two-different")
+	if _, _, err := c.Ingest(1, 1, one); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := c.Ingest(1, 2, two); err != nil || c.Product != two || c.Through != 2 {
+		t.Fatal("seed committed records", err, c)
+	}
+	if out, why, err := c.Ingest(1, 2, bad); err == nil || why != "conflict" || len(out) != 0 || c.Product != two || c.Through != 2 {
+		t.Fatal("committed sequence accepted different content", c, why, err)
+	}
+	data, err := json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Fleet272C1Restore("khs", data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, why, err := r.Ingest(1, 2, bad); err == nil || why != "conflict" {
+		t.Fatal("restored committed conflict not detected", why, err)
+	}
+	if out, why, err := r.Ingest(1, 2, two); err != nil || why != "redelivered" || len(out) != 0 {
+		t.Fatal("exact redelivery should be idempotent", why, err)
+	}
+}
+
 func TestFleet272C1Boundaries(t *testing.T) {
 	c := Fleet272C1Cursor{Source: "khs"}
 	for _, seq := range []uint64{0, Fleet272C1Window + 1} {
