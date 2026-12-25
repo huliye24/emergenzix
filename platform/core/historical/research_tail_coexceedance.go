@@ -44,6 +44,12 @@ func TailCoExceedance(xs, ys []float64, thX, thY Threshold) (*CoExStats, error) 
 		return nil, &ErrInvalidInput{msg: "input slices length mismatch"}
 	}
 
+	if math.IsNaN(thX.Lower) || math.IsInf(thX.Lower, 0) || math.IsNaN(thX.Upper) || math.IsInf(thX.Upper, 0) {
+		return nil, &ErrInvalidInput{msg: "threshold X must be finite"}
+	}
+	if math.IsNaN(thY.Lower) || math.IsInf(thY.Lower, 0) || math.IsNaN(thY.Upper) || math.IsInf(thY.Upper, 0) {
+		return nil, &ErrInvalidInput{msg: "threshold Y must be finite"}
+	}
 	if thX.Lower >= thX.Upper {
 		return nil, &ErrInvalidInput{msg: "threshold X lower must be < upper"}
 	}
@@ -57,9 +63,9 @@ func TailCoExceedance(xs, ys []float64, thX, thY Threshold) (*CoExStats, error) 
 		x := xs[i]
 		y := ys[i]
 
-		// Reject NaN values
-		if math.IsNaN(x) || math.IsNaN(y) {
-			return nil, &ErrInvalidInput{msg: "series contains NaN"}
+		// Reject non-finite values.
+		if math.IsNaN(x) || math.IsInf(x, 0) || math.IsNaN(y) || math.IsInf(y, 0) {
+			return nil, &ErrInvalidInput{msg: "series contains non-finite value"}
 		}
 
 		// Marginals
