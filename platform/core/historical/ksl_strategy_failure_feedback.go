@@ -2,6 +2,8 @@ package historical
 
 import (
 	"math"
+	"strings"
+	"time"
 )
 
 // EvidenceSource represents the origin of the evidence used in the failure analysis.
@@ -61,8 +63,17 @@ const MinimumSampleCount = 10
 //
 // The evaluation is deterministic and pure.
 func (f *FailureFeedback) Evaluate() FailureVerdict {
-	// 1. Validate required fields.
-	if f.StrategyID == "" || f.StrategyVersion == "" || f.BaselineID == "" || f.DatasetID == "" || f.SplitID == "" {
+	// 1. Validate required fields and the declared evidence source.
+	if strings.TrimSpace(f.StrategyID) == "" || strings.TrimSpace(f.StrategyVersion) == "" ||
+		strings.TrimSpace(f.BaselineID) == "" || strings.TrimSpace(f.DatasetID) == "" || strings.TrimSpace(f.SplitID) == "" {
+		return FailureFailed
+	}
+	switch f.EvidenceSource {
+	case "synthetic", "historical", "paper":
+	default:
+		return FailureFailed
+	}
+	if !validOutOfSampleWindow(f.OutOfSampleWindow) {
 		return FailureFailed
 	}
 
@@ -86,28 +97,41 @@ func (f *FailureFeedback) Evaluate() FailureVerdict {
 		return FailureFailed
 	}
 
-	// 6. Numerical sanity.
-	if math.IsNaN(f.NetAdvLower) || math.IsNaN(f.NetAdvUpper) || math.IsInf(f.NetAdvLower, 0) || math.IsInf(f.NetAdvUpper, 0) {
+	// 6. Numerical sanity, including ordered bounds and a finite floor.
+	if math.IsNaN(f.NetAdvLower) || math.IsNaN(f.NetAdvUpper) || math.IsInf(f.NetAdvLower, 0) || math.IsInf(f.NetAdvUpper, 0) ||
+		math.IsNaN(f.PreRegisteredFloor) || math.IsInf(f.PreRegisteredFloor, 0) || f.NetAdvLower > f.NetAdvUpper {
 		return FailureFailed
 	}
 
 	// 7. Failure evaluation.
-	lAdj, uAdj := f.NetAdvLower, f.NetAdvUpper
-	// Ensure lower <= upper for evaluation.
-	if lAdj > uAdj {
-		lAdj, uAdj = uAdj, lAdj
-	}
-
-	if lAdj > f.PreRegisteredFloor {
+	if f.NetAdvLower > f.PreRegisteredFloor {
 		return FailureSupported
 	}
 
-	if uAdj <= f.PreRegisteredFloor {
+	if f.NetAdvUpper <= f.PreRegisteredFloor {
 		return FailureFailed
 	}
 
 	// Otherwise, interval crosses floor.
 	return FailureUncertain
+}
+
+func validOutOfSampleWindow(window string) bool {
+	parts := strings.Split(window, "/")
+	if len(parts) != 2 {
+		return false
+	}
+	parse := func(s string) (time.Time, bool) {
+		for _, layout := range []string{"2006-01-02", time.RFC3339} {
+			if t, err := time.Parse(layout, s); err == nil {
+				return t, true
+			}
+		}
+		return time.Time{}, false
+	}
+	start, okStart := parse(parts[0])
+	end, okEnd := parse(parts[1])
+	return okStart && okEnd && start.Before(end)
 }
 
 // String returns a concise description of the feedback.

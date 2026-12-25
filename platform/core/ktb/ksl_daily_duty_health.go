@@ -130,14 +130,20 @@ func AnalyzeDutyCensus(expected []ExpectedSlot, receipts []Receipt, now time.Tim
 
     var results []DutyResult
     for _, e := range expected {
+        // The explicit snapshot as-of is authoritative when supplied; now is
+        // only the fallback for callers that do not provide per-slot as-of.
+        effectiveNow := now
+        if !e.AsOf.IsZero() {
+            effectiveNow = e.AsOf
+        }
         // ensure deterministic order; raw expected slice order may not be sorted
         var state DutyState
-        if now.Before(e.Start) {
+        if effectiveNow.Before(e.Start) {
             state = DutyStateNotDue
         } else {
             recs := recMap[e.ID]
             if len(recs) == 0 {
-                if now.After(e.Deadline) || now.Equal(e.Deadline) {
+                if effectiveNow.After(e.Deadline) || effectiveNow.Equal(e.Deadline) {
                     state = DutyStateMissed
                 } else {
                     state = DutyStateUnknown
@@ -148,13 +154,14 @@ func AnalyzeDutyCensus(expected []ExpectedSlot, receipts []Receipt, now time.Tim
                     state = DutyStateVerifiedDegraded
                 } else {
                     r := recs[0]
-                    // Check if receipt completion is within expected window
-                    if r.Completion.After(e.Deadline) || r.Completion.After(now) {
+                    // Check if receipt completion is within expected window.
+                    if r.Completion.IsZero() || r.Completion.Before(e.Start) ||
+                        r.Completion.After(e.Deadline) || r.Completion.After(effectiveNow) {
                         state = DutyStateVerifiedDegraded
                     } else if r.Validated {
                         state = DutyStateVerifiedHealthy
                     } else {
-                        state = DutyStateVerifiedDegraded
+                        state = DutyStateStaleUnverified
                     }
                 }
             }
