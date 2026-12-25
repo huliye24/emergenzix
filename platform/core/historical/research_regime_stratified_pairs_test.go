@@ -63,6 +63,17 @@ func TestAttributeStratifiedEvaluation_Errors(t *testing.T) {
 	}
 }
 
+func TestAttributeStratifiedEvaluationRejectsSumOverflow(t *testing.T) {
+	maxInt := int64(^uint64(0) >> 1)
+	pairs := []PairResult{
+		{Regime: "b", Opportunity: "x", Outcome: "filled", NetDiff: maxInt},
+		{Regime: "b", Opportunity: "y", Outcome: "filled", NetDiff: 1},
+	}
+	if _, err := AttributeStratifiedEvaluation(pairs); err == nil {
+		t.Fatal("net outcome sum overflow was not rejected")
+	}
+}
+
 func TestAttributeStratifiedEvaluation_Immutability(t *testing.T) {
 	pairs := []PairResult{{Regime:"b",Opportunity:"x",Outcome:"filled",NetDiff:10}}
 

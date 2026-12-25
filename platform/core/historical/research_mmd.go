@@ -45,7 +45,7 @@ func MMD(x []float64, y []float64, sigma float64) (float64, error) {
             return 0, errors.New("x contains non-finite value")
         }
         for j := 0; j < len(x); j++ {
-            sumXX += math.Exp(-invSig2*math.Pow(x[i]-x[j], 2))
+            sumXX += rbfKernel(x[i], x[j], invSig2)
         }
     }
     for i := 0; i < len(y); i++ {
@@ -53,16 +53,19 @@ func MMD(x []float64, y []float64, sigma float64) (float64, error) {
             return 0, errors.New("y contains non-finite value")
         }
         for j := 0; j < len(y); j++ {
-            sumYY += math.Exp(-invSig2*math.Pow(y[i]-y[j], 2))
+            sumYY += rbfKernel(y[i], y[j], invSig2)
         }
     }
     for i := 0; i < len(x); i++ {
         for j := 0; j < len(y); j++ {
-            sumXY += math.Exp(-invSig2*math.Pow(x[i]-y[j], 2))
+            sumXY += rbfKernel(x[i], y[j], invSig2)
         }
     }
 
     mmd := invMM*sumXX + invNN*sumYY - 2*invMN*sumXY
+    if math.IsNaN(mmd) || math.IsInf(mmd, 0) {
+        return 0, errors.New("non-finite MMD result")
+    }
     if mmd < 0 && -mmd < 1e-12 {
         mmd = 0
     }
@@ -71,4 +74,19 @@ func MMD(x []float64, y []float64, sigma float64) (float64, error) {
         return 0, errors.New("negative MMD value, numerical issue")
     }
     return mmd, nil
+}
+
+func rbfKernel(a, b, invSig2 float64) float64 {
+    d := a - b
+    if d == 0 {
+        return 1
+    }
+    if math.IsInf(d, 0) {
+        return 0
+    }
+    z := d * d * invSig2
+    if math.IsNaN(z) || math.IsInf(z, 0) || z > 745 {
+        return 0
+    }
+    return math.Exp(-z)
 }

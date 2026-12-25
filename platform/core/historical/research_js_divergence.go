@@ -36,6 +36,7 @@ func JSDis(pCounts, qCounts []int) (jsd float64, pTotal, qTotal int64, err error
     pProb := make([]float64, nv)
     qProb := make([]float64, nv)
 
+    const maxInt64 = int64(^uint64(0) >> 1)
     for i := 0; i < nv; i++ {
         pc := int64(pCounts[i])
         qc := int64(qCounts[i])
@@ -44,6 +45,9 @@ func JSDis(pCounts, qCounts []int) (jsd float64, pTotal, qTotal int64, err error
         }
         if qc < 0 {
             return 0, 0, 0, fmt.Errorf("negative count in qCounts at index %d", i)
+        }
+        if pc > maxInt64-pSum || qc > maxInt64-qSum {
+            return 0, 0, 0, errors.New("integer total overflow")
         }
         pSum += pc
         qSum += qc
