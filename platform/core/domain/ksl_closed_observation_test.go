@@ -53,8 +53,8 @@ func TestValidObservations(t *testing.T) {
                 Instrument:      "EURUSD",
                 AsOfMs:          3000,
                 CloseMs:         1500,
-                State:           0, // 000000
-                Label:           "000000",
+                State:           32, // 100000: 1d up, 4h not-up
+                Label:           "100000",
                 Side:            Flat,
                 Trend1D:         "up",
                 Trend4H:         "down",
@@ -90,6 +90,22 @@ func TestValidObservations(t *testing.T) {
             }
         })
     }
+}
+
+func TestStateBitsMustMatchTrends(t *testing.T) {
+	obs := KSLClosedObservation{
+		Instrument: "BTC", AsOfMs: 100, CloseMs: 50, State: 0, Label: "000000",
+		Side: Long, Trend1D: "up", Trend4H: "up", Source: "paper",
+		DataHash: hexZeroHash(), ContractVersion: ContractVersionKslClosedObservation,
+	}
+	if err := obs.Validate(); err == nil {
+		t.Fatal("State=0/Label=000000 with up/up Long was accepted")
+	}
+	// State 0 remains legitimate when both trend bits are genuinely 0.
+	obs.Trend1D, obs.Trend4H, obs.Side = "range", "range", Flat
+	if err := obs.Validate(); err != nil {
+		t.Fatalf("legitimate all-zero state was rejected: %v", err)
+	}
 }
 
 func TestAllowedSourceWhitelistCannotBeBypassed(t *testing.T) {
