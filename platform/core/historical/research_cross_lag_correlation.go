@@ -16,7 +16,7 @@ import (
 // For lag +1 compares x[0:n-1] with y[1:n]; for lag -1 compares x[1:n] with y[0:n-1].
 //
 // The function does not modify the input slices.
-func CorrelationLags(x, y []float64, maxLag int) ([]LagCorrelation, error) {
+func CorrelationLags(x, y []float64, maxLag int, minOverlap ...int) ([]LagCorrelation, error) {
     if len(x) == 0 || len(y) == 0 {
         return nil, errors.New("input slices must be non-empty")
     }
@@ -25,6 +25,25 @@ func CorrelationLags(x, y []float64, maxLag int) ([]LagCorrelation, error) {
     }
     if maxLag < 0 {
         return nil, errors.New("maxLag must be non-negative")
+    }
+    minOverlapN := 2
+    if len(minOverlap) > 1 {
+        return nil, errors.New("at most one minOverlap may be supplied")
+    }
+    if len(minOverlap) == 1 {
+        if minOverlap[0] < 2 {
+            return nil, errors.New("minOverlap must be at least 2")
+        }
+        minOverlapN = minOverlap[0]
+    }
+    const maxCrossLagWork = int64(10_000_000)
+    if int64(maxLag) > (1<<40) || int64(2*maxLag+1) > maxCrossLagWork/int64(len(x)) {
+        return nil, errors.New("cross-lag work exceeds bounded maximum")
+    }
+    for i := range x {
+        if math.IsNaN(x[i]) || math.IsInf(x[i], 0) || math.IsNaN(y[i]) || math.IsInf(y[i], 0) {
+            return nil, errors.New("input contains non-finite value")
+        }
     }
 
     result := make([]LagCorrelation, 0, 2*maxLag+1)
@@ -47,7 +66,7 @@ func CorrelationLags(x, y []float64, maxLag int) ([]LagCorrelation, error) {
             continue
         }
         lenOverlap := endX - startX
-        if lenOverlap < 2 {
+        if lenOverlap < minOverlapN {
             result = append(result, LagCorrelation{Lag: lag, Corr: math.NaN()})
             continue
         }
@@ -60,6 +79,11 @@ func CorrelationLags(x, y []float64, maxLag int) ([]LagCorrelation, error) {
             sumXY += xi * yi
             sumX2 += xi * xi
             sumY2 += yi * yi
+        }
+        if math.IsNaN(sumX) || math.IsInf(sumX, 0) || math.IsNaN(sumY) || math.IsInf(sumY, 0) ||
+            math.IsNaN(sumXY) || math.IsInf(sumXY, 0) || math.IsNaN(sumX2) || math.IsInf(sumX2, 0) ||
+            math.IsNaN(sumY2) || math.IsInf(sumY2, 0) {
+            return nil, errors.New("non-finite correlation arithmetic")
         }
         ns := float64(lenOverlap)
         meanX := sumX / ns
@@ -74,6 +98,9 @@ func CorrelationLags(x, y []float64, maxLag int) ([]LagCorrelation, error) {
         } else {
             cov := sumXY/ns - meanX*meanY
             corr = cov / (stdX * stdY)
+            if math.IsNaN(corr) || math.IsInf(corr, 0) {
+                return nil, errors.New("non-finite correlation result")
+            }
         }
         // Clamp numerical noise to exact ±1 for perfect linear relations
         if !math.IsNaN(corr) {

@@ -84,17 +84,31 @@ func TestCorrelationShortOverlap(t *testing.T) {
 }
 
 func TestCorrelationNaNInput(t *testing.T) {
-    x := []float64{1, math.NaN(), 3}
-    y := []float64{4, 5, 6}
-    res, err := CorrelationLags(x, y, 0)
+    if _, err := CorrelationLags([]float64{1, math.NaN(), 3}, []float64{4, 5, 6}, 0); err == nil {
+        t.Fatal("NaN input was accepted")
+    }
+    if _, err := CorrelationLags([]float64{1, math.Inf(1), 3}, []float64{4, 5, 6}, 0); err == nil {
+        t.Fatal("Inf input was accepted")
+    }
+}
+
+func TestCorrelationMinOverlapAndWorkBound(t *testing.T) {
+    x := []float64{1, 2, 3, 4}
+    y := []float64{2, 3, 4, 5}
+    res, err := CorrelationLags(x, y, 1, 4)
     if err != nil {
-        t.Fatalf("unexpected error: %v", err)
+        t.Fatal(err)
     }
-    if len(res) != 1 {
-        t.Fatalf("expected 1 result, got %d", len(res))
+    for _, r := range res {
+        if r.Lag != 0 && !math.IsNaN(r.Corr) {
+            t.Fatalf("lag %d overlap below min must be undefined, got %v", r.Lag, r.Corr)
+        }
     }
-    if !math.IsNaN(res[0].Corr) {
-        t.Fatalf("expected NaN due to input NaN, got %f", res[0].Corr)
+    if _, err := CorrelationLags(x, y, 0, 1); err == nil {
+        t.Fatal("minOverlap below 2 accepted")
+    }
+    if _, err := CorrelationLags(make([]float64, 100), make([]float64, 100), 1_000_000); err == nil {
+        t.Fatal("excessive lag work accepted")
     }
 }
 
