@@ -8,6 +8,62 @@ import (
 // Helper for approximate equality
 func Lab222C5FloatEq(a, b, eps float64) bool { return math.Abs(a-b) <= eps }
 
+func TestLab222C5MinimumNotionalFeasibility(t *testing.T) {
+	base := Lab222C5SizingInput{Equity: 1000, Price: 100, Step: 1, MinNotional: 1000, FeeRate: 0, SlippageRate: 0}
+	res, err := Lab222C5AuditSizing(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !res.Feasible || res.Qty != 10 || res.Notional != 1000 || res.CashAfter != 0 {
+		t.Fatalf("exact minimum notional boundary rejected: %+v", res)
+	}
+	base.MinNotional = 1001
+	res, err = Lab222C5AuditSizing(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Feasible || res.Reason != "below_min_notional" || res.Qty == 0 {
+		t.Fatalf("below-minimum case misclassified: %+v", res)
+	}
+	base = Lab222C5SizingInput{Equity: 99, Price: 100, Step: 1, MinNotional: 0}
+	res, err = Lab222C5AuditSizing(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Feasible || res.Reason != "below_step" || res.Qty != 0 {
+		t.Fatalf("insufficient cash did not yield zero-trade skip: %+v", res)
+	}
+	// Rounding: 250/100 permits two whole one-unit steps, not 2.5.
+	base = Lab222C5SizingInput{Equity: 250, Price: 100, Step: 1, MinNotional: 0}
+	res, err = Lab222C5AuditSizing(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !res.Feasible || res.Qty != 2 || res.Notional != 200 {
+		t.Fatalf("quantity step rounding wrong: %+v", res)
+	}
+	// Fees and slippage consume the exact remaining cash boundary.
+	base = Lab222C5SizingInput{Equity: 102, Price: 100, Step: 1, FeeRate: 0.01, SlippageRate: 0.01}
+	res, err = Lab222C5AuditSizing(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !res.Feasible || res.Qty != 1 || res.Cost != 2 || res.CashAfter != 0 {
+		t.Fatalf("fee/slippage boundary wrong: %+v", res)
+	}
+	base.Equity = 101.99
+	res, err = Lab222C5AuditSizing(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Feasible {
+		t.Fatalf("balance below notional+cost was accepted: %+v", res)
+	}
+	if _, err := Lab222C5AuditSizing(Lab222C5SizingInput{Equity: math.NaN(), Price: 100, Step: 1}); err == nil {
+		t.Fatal("NaN sizing input accepted")
+	}
+}
+
 func TestLab222C5RoundTrip(t *testing.T) {
 	l := NewLab222C5(10000, 0) // zero funding for simplicity
 

@@ -118,3 +118,74 @@ func (l *Lab222C5) Equity(mark float64) (float64, error) {
 }
 func (l *Lab222C5) CurrentCash() float64     { return l.cash }
 func (l *Lab222C5) CurrentPosition() float64 { return l.position }
+
+// Lab222C5SizingInput is a frozen read-only sizing assumption for one
+// hypothetical long opportunity. Equity is the total cash/risk budget; no
+// leverage or borrowing is implied.
+type Lab222C5SizingInput struct {
+	Equity       float64
+	Price        float64
+	Step         float64
+	MinNotional  float64
+	FeeRate      float64
+	SlippageRate float64
+}
+
+// Lab222C5SizingResult reports one offline feasibility decision. A zero-trade
+// result is never a successful zero-risk strategy observation.
+type Lab222C5SizingResult struct {
+	Feasible  bool
+	Reason    string
+	Qty       float64
+	Notional  float64
+	Cost      float64
+	CashAfter float64
+}
+
+// Lab222C5AuditSizing checks quantity-step rounding, minimum notional, fees and
+// cash limits without mutating any ledger or sending an order. Reasons are
+// "feasible", "below_step", "below_min_notional", or "insufficient_balance".
+func Lab222C5AuditSizing(in Lab222C5SizingInput) (Lab222C5SizingResult, error) {
+	if !Lab222C5Finite(in.Equity, in.Price, in.Step, in.MinNotional, in.FeeRate, in.SlippageRate) {
+		return Lab222C5SizingResult{}, errors.New("non-finite sizing input")
+	}
+	if in.Equity <= 0 || in.Price <= 0 || in.Step <= 0 || in.MinNotional < 0 || in.FeeRate < 0 || in.SlippageRate < 0 {
+		return Lab222C5SizingResult{}, errors.New("invalid sizing input")
+	}
+	costRate := in.FeeRate + in.SlippageRate
+	if !Lab222C5Finite(costRate) || costRate >= 1 {
+		return Lab222C5SizingResult{}, errors.New("invalid cost rate")
+	}
+	stepPrice := in.Price * in.Step
+	if !Lab222C5Finite(stepPrice) || stepPrice <= 0 {
+		return Lab222C5SizingResult{}, errors.New("step notional overflow")
+	}
+	qty := math.Floor(in.Equity/(in.Price*(1+costRate))/in.Step) * in.Step
+	if !Lab222C5Finite(qty) {
+		return Lab222C5SizingResult{}, errors.New("quantity overflow")
+	}
+	res := Lab222C5SizingResult{Reason: "below_step"}
+	if qty <= 0 {
+		return res, nil
+	}
+	notional := qty * in.Price
+	cost := notional * costRate
+	if !Lab222C5Finite(notional, cost, notional+cost) {
+		return Lab222C5SizingResult{}, errors.New("notional or cost overflow")
+	}
+	res.Qty = qty
+	res.Notional = notional
+	res.Cost = cost
+	res.CashAfter = in.Equity - notional - cost
+	if notional > in.Equity || notional+cost > in.Equity {
+		res.Reason = "insufficient_balance"
+		return res, nil
+	}
+	if notional < in.MinNotional {
+		res.Reason = "below_min_notional"
+		return res, nil
+	}
+	res.Feasible = true
+	res.Reason = "feasible"
+	return res, nil
+}
