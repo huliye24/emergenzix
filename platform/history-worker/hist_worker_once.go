@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/huliye24/emergenzix/platform/core/historical"
 	"io"
 	"os"
 	"syscall"
@@ -58,7 +59,12 @@ func (w histWorker) once(ctx context.Context, expected *histJob) (histRecord, er
 		r.Next = now + 60
 	} else {
 		r.State = "running"
-		r.Attempt++
+		budget := historical.HistRetryBoundary{Input: r.Job.Source, Build: histModuleBuildID(), Ledger: r.Job.Audit, Stream: r.Job.BTC + r.Job.ETH, Budget: 2, Used: r.Attempt}
+		if e := budget.Reserve(); e != nil {
+			unlock()
+			return bad, e
+		}
+		r.Attempt = budget.Used
 		r.Next = 0
 	}
 	e = w.store.save("current.json", r, false)
@@ -68,7 +74,10 @@ func (w histWorker) once(ctx context.Context, expected *histJob) (histRecord, er
 	}
 	child, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
-	runErr := w.replay(child, r.Job)
+	runErr := child.Err()
+	if runErr == nil {
+		runErr = w.replay(child, r.Job)
+	}
 	unlock, e = w.store.lock("state.lock", true)
 	if e != nil {
 		return bad, e
