@@ -176,7 +176,9 @@ func BenchmarkComputeHashBaseline(b *testing.B) {
 	for _, sz := range sizes {
 		b.Run("Size="+fmt.Sprint(sz), func(b *testing.B) {
 			orig := make([]int, sz)
-			for i := 0; i < sz; i++ { orig[i] = i }
+			for i := 0; i < sz; i++ {
+				orig[i] = i
+			}
 			for i := 0; i < b.N; i++ {
 				slice := make([]int, sz)
 				copy(slice, orig)
@@ -191,7 +193,9 @@ func BenchmarkComputeHashEfficient(b *testing.B) {
 	for _, sz := range sizes {
 		b.Run("Size="+fmt.Sprint(sz), func(b *testing.B) {
 			orig := make([]int, sz)
-			for i := 0; i < sz; i++ { orig[i] = i }
+			for i := 0; i < sz; i++ {
+				orig[i] = i
+			}
 			for i := 0; i < b.N; i++ {
 				slice := make([]int, sz)
 				copy(slice, orig)
@@ -200,7 +204,6 @@ func BenchmarkComputeHashEfficient(b *testing.B) {
 		})
 	}
 }
-
 
 func minIntValue() int { return -int(^uint(0)>>1) - 1 }
 func maxIntValue() int { return int(^uint(0) >> 1) }
