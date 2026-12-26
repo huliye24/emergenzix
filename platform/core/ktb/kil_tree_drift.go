@@ -52,18 +52,44 @@ func NewTreeRecord(paths []string) *TreeRecord {
 }
 
 // Hash returns a hex-encoded SHA256 hash of the joined paths separated by a
-// null byte.  The null separator guarantees that a path like "a" and a
-// concatenated path "a" from two different parts cannot collide.
+// null byte.  Embedded NUL remains ambiguous under this legacy format.
 func (t *TreeRecord) Hash() string {
-	var buf bytes.Buffer
+	// Keep tiny records cheap. Large records use one bounded staging buffer.
+	if len(t.Paths) < 16 {
+		var buf bytes.Buffer
+		for i, p := range t.Paths {
+			if i > 0 {
+				buf.WriteByte(0)
+			}
+			buf.WriteString(p)
+		}
+		h := sha256.Sum256(buf.Bytes())
+		return hex.EncodeToString(h[:])
+	}
+	var buf [4096]byte
+	h := sha256.New()
+	pos := 0
 	for i, p := range t.Paths {
 		if i > 0 {
-			buf.WriteByte(0)
+			buf[pos] = 0
+			pos++
 		}
-		buf.WriteString(p)
+		for len(p) > 0 {
+			n := copy(buf[pos:], p)
+			pos += n
+			p = p[n:]
+			if pos == len(buf) {
+				h.Write(buf[:])
+				pos = 0
+			}
+		}
+		if pos == len(buf) {
+			h.Write(buf[:])
+			pos = 0
+		}
 	}
-	h := sha256.Sum256(buf.Bytes())
-	return hex.EncodeToString(h[:])
+	h.Write(buf[:pos])
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 // Diff returns the set differences between two records as a slice of

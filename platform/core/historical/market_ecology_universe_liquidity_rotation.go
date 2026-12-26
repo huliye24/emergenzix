@@ -34,6 +34,9 @@ func LiquidityShares(trades []R279Trade) (map[string]map[string]float64, error) 
 		}
 
 		currencyTotal[t.Currency] += t.Amount
+		if math.IsInf(currencyTotal[t.Currency], 0) || t.Member == "" || t.Currency == "" {
+			return nil, errors.New("invalid trade total or identity")
+		}
 
 		if memberCurrTotal[t.Member] == nil {
 			memberCurrTotal[t.Member] = make(map[string]float64)

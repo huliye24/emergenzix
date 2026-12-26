@@ -1,6 +1,12 @@
 package ktb
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"strings"
+
 	"os"
 	"path/filepath"
 	"reflect"
@@ -77,5 +83,48 @@ func TestMalformedManifest(t *testing.T) {
 	}
 	if _, err := SaveHistoricalCache("DEF", sampleBars()); err == nil {
 		t.Fatalf("expected error due to malformed manifest")
+	}
+}
+
+func file159(t testing.TB, n int) string {
+	dir := t.TempDir()
+	t.Setenv("KTB_CACHE_DIR", dir)
+	data := bytes.Repeat([]byte{0, 255, 10, 32}, n/4)
+	if e := os.WriteFile(filepath.Join(dir, "x.json"), data, 0600); e != nil {
+		t.Fatal(e)
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(data))
+}
+func TestCache159Bytes(t *testing.T) {
+	for _, n := range []int{0, 4, 1 << 20} {
+		h := file159(t, n)
+		for _, s := range []string{h, strings.ToUpper(h), "bad", ""} {
+			if ok, e := VerifyCacheHash("x", s); e != nil || ok != (h == s) {
+				t.Fatal(n, s, e)
+			}
+		}
+		if _, e := VerifyCacheHash("y", h); !errors.Is(e, os.ErrNotExist) {
+			t.Fatal(e)
+		}
+		if err := os.WriteFile(filepath.Join(getCacheDir(), "x.json"), []byte("changed"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if ok, e := VerifyCacheHash("x", h); ok || e != nil {
+			t.Fatal(ok, e)
+		}
+	}
+}
+func BenchmarkCache159(b *testing.B) {
+	for _, n := range []int{4096, 1 << 20, 16 << 20} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			h := file159(b, n)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if ok, e := VerifyCacheHash("x", h); !ok || e != nil {
+					b.Fatal(e)
+				}
+			}
+		})
 	}
 }
