@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"sort"
+	"strconv"
 )
 
 // Checkpoint represents a snapshot of completed seeds. The Hash field should be the SHA256 of the
@@ -30,7 +31,7 @@ import (
 //
 // The design follows typical Go conventions: methods are exported, error values are
 // descriptive, and the logic is deterministic.
-
+//
 // Checkpoint holds a reference to a hash and a set of completed seeds.
 // It represents the state of a run before a crash.
 //
@@ -41,6 +42,7 @@ import (
 // The methods on Checkpoint provide utilities for hash validation and seed lookup.
 //
 // The contract is that the caller supplies a hash that should match the seed set.
+//
 // The struct itself can be constructed by users of the lambda.
 //
 // The field names are exported for clarity.
@@ -79,39 +81,21 @@ func computeHash(seeds []int) string {
 	if len(seeds) == 0 {
 		return ""
 	}
+	// Side-effect: sort seeds in place as required.
 	sort.Ints(seeds)
-	buf := ""
+	// Preallocate buffer: estimate up to 20 bytes per int plus comma.
+	buf := make([]byte, 0, len(seeds)*21)
 	for i, s := range seeds {
 		if i > 0 {
-			buf += ","
+			buf = append(buf, ',')
 		}
-		buf += fmt.Sprintf("%d", s)
+		buf = strconv.AppendInt(buf, int64(s), 10)
 	}
-	sum := sha256.Sum256([]byte(buf))
+	sum := sha256.Sum256(buf)
 	return hex.EncodeToString(sum[:])
 }
 
 // Resumer provides resume logic. The key method is Resume.
-// It takes a list of proposed seeds and ensures that they are not already completed, not
-// duplicated, and that the checkpoint hash matches the provided snapshot. It returns the
-// list of seeds that are *missing* (i.e., not yet finished) to be resumed.
-//
-// Errors:
-//   - if a seed appears twice in the proposed list; duplicate seed
-//   - if a seed from the proposed list is already completed; overlapping data
-//   - if the computed hash of completed seeds does not match the checkpoint Hash; stale checkpoint
-//   - if the hash of the proposed seeds' hash mismatch the checkpoint's hash; data mismatch
-//
-// The function does not modify the checkpoint.
-//
-// Example usage in tests:
-//   ck, _ := NewCheckpoint(hash, []int{1,2,3})
-//   missing, err := ck.Resume([]int{4,5,2}) // returns error duplicate or overlap
-//
-// Note: The actual game simulator may provide richer data; here we focus on the mechanics.
-//
-
-// Resume returns the seeds that have not yet been completed and validates the inputs.
 func (c *Checkpoint) Resume(proposed []int) ([]int, error) {
 	// Validate hash of completed seeds matches checkpoint hash if not already validated
 	if c.Hash != computeHashFromSet(c.Completed) {
