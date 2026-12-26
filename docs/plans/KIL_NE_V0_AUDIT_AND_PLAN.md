@@ -89,6 +89,8 @@ or future-filled values.
 ## 3. Status
 
 - [x] Reuse audit
-- [ ] NE01–NE08
-- [ ] Three-arm synthetic experiment
-- [ ] Full checks + independent KTB
+- [x] NE01–NE08 (isolated `strategy/kilne`, pure stdlib)
+- [x] Three-arm synthetic experiment (32×10×8, evidence `ebc3f6e4…`)
+- [x] Full checks + independent KTB (Linux; race passed)
+- [x] Delivery report: `docs/plans/KIL_NE_V0_REPORT.md`
+- [ ] Real KHS/KRA/Paper node integration — HOLD, contract-only in v0; no real evidence claimed

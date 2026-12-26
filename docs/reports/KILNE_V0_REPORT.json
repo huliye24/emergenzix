@@ -1,0 +1,4606 @@
+{
+  "schema_version": "kilne-experiment.v0",
+  "config": {
+    "generations": 10,
+    "population_size": 32,
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+    ],
+    "steps_per_mechanism": 120,
+    "parallelism": 4
+  },
+  "config_hash": "d3dc2e58271c3368e0df2825e9c0a3f67c24697d1e9c988e2beb4abf4bf2c3fb",
+  "arm_order": [
+    "A_random_search",
+    "B_typed_neuroevolution",
+    "C_typed_neuroevolution_gpt_oss"
+  ],
+  "arms": {
+    "A_random_search": {
+      "arm": "A_random_search",
+      "seeds": [
+        {
+          "seed": 101,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 24,
+              "rejected": 8,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.75,
+              "archive_coverage": 2,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 24,
+              "rejected": 8,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.75,
+              "archive_coverage": 2,
+              "pareto_count": 18,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 24,
+              "rejected": 8,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.75,
+              "archive_coverage": 2,
+              "pareto_count": 19,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 2,
+              "pareto_count": 16,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 2,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 2,
+              "pareto_count": 18,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 2,
+              "pareto_count": 15,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 2,
+              "pareto_count": 18,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 23,
+              "rejected": 9,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.71875,
+              "archive_coverage": 2,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 257,
+          "rejected": 63,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 2,
+          "proposal_rejections": 0,
+          "checkpoint_file": "A_random_search-101.json",
+          "checkpoint_hash": "7633aed2066acf0f79c2174c3d9328784a9153b90efd707f583ef74d61876ef3",
+          "sealed_results": [
+            {
+              "trial_id": "trial-c87ed18926662a5755809ec6",
+              "genome_sha256": "04603e7685b7162ae4b6119bdcccd81660727eb90696a60b319dd277de256f80",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.4088950172337651,
+                "max_drawdown": 0.000410585373846727,
+                "left_tail_loss": 0.00006391002735798739,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0043841917768848715,
+                "sample_support": 380,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-51d8fe9ecca494887f150f3b",
+              "genome_sha256": "1d3d80f84d18e2a22545fabe7508669b7dab1d1074aee6afc78e6128817fc4a4",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.22602749488510374,
+                "max_drawdown": 0.0037909246847972417,
+                "left_tail_loss": 0.00016192499930870304,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002260353333956272,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 102,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 27,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 297,
+          "rejected": 23,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "A_random_search-102.json",
+          "checkpoint_hash": "85be84dab0705da36bad4755c1e26a9778ca34e2159f3b2f0a46cdb382bf195d",
+          "sealed_results": [
+            {
+              "trial_id": "trial-b37072adbeb94658b6c0636b",
+              "genome_sha256": "0177fc9857d2f17e0229bf80f493f2988bb93aa5c8d5668ca7aae3b0d2088976",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.2215463876551645,
+                "max_drawdown": 0.0004636143135389684,
+                "left_tail_loss": 0.00006182305483422927,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004208406958502359,
+                "sample_support": 220,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-69e5d4ad87a8833c7f735e37",
+              "genome_sha256": "1e96796c312664141054a043b0fb0a97385893f3ed80eb3bd474cbe78fdd437a",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.10284499114404132,
+                "max_drawdown": 0.013796508480395153,
+                "left_tail_loss": 0.0001697290831329131,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002195627053131574,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-eea7fdefbdf46c991dfc3a4b",
+              "genome_sha256": "04cf72cb63f225b97a6914280bc6c65b0769f34d4af2b5b830b26a96ee5f5090",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": -0.005136494472939794,
+                "max_drawdown": 0.017283237538877172,
+                "left_tail_loss": 0.00013834627421322477,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.0005192546633694629,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 103,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 2,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 19,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 2,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 2,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 2,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 24,
+              "rejected": 8,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.75,
+              "archive_coverage": 2,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 271,
+          "rejected": 49,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 2,
+          "proposal_rejections": 0,
+          "checkpoint_file": "A_random_search-103.json",
+          "checkpoint_hash": "6c707f292c5d9cf49c253b5a83d74e924a10773c8e7d1bec25c362575c3ec937",
+          "sealed_results": [
+            {
+              "trial_id": "trial-ae860d8f58a37247306d47f9",
+              "genome_sha256": "05c62bcb729e3298cbdd60a95ef14911e1f0050404bfb334096aae20f5715b11",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.4089773895998439,
+                "max_drawdown": 0.0004176284556643723,
+                "left_tail_loss": 0.00006454531414733035,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004413649157493871,
+                "sample_support": 380,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-9e283770b54f3d4705f7744e",
+              "genome_sha256": "2cd56ae979c71ebe1496687c1c4be214dbb3a043d2272dbade9a00773a12a4de",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.2260132401758825,
+                "max_drawdown": 0.003785720611781758,
+                "left_tail_loss": 0.0001605320735707463,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0022559594607140243,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 104,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 29,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 3,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 27,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 17,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 299,
+          "rejected": 21,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "A_random_search-104.json",
+          "checkpoint_hash": "dbecc8aaae78eecf5a0adfcc87f8c52ad63cb3b870d333fea45192458d1d9bf9",
+          "sealed_results": [
+            {
+              "trial_id": "trial-a58691dafa6670eedea15170",
+              "genome_sha256": "11a70ff0fafe4632ac463feb5e85e2d3c9cbe6d969c8cfa5b9c0f60f03ceb755",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.22161345299143195,
+                "max_drawdown": 0.0004636247525971976,
+                "left_tail_loss": 0.00006155182940651398,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004223942412508203,
+                "sample_support": 220,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-f0fdc1b7f320b6f5e02b6f1d",
+              "genome_sha256": "2082cad15dd8c3a93ce358630f4e0d5c0ced12ec5cfb72fcdec493bbfbd801e1",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.10294351614981867,
+                "max_drawdown": 0.01379928812292075,
+                "left_tail_loss": 0.00017108378875067666,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0021882832237925115,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-309ca399522a6fe6b6cb50c5",
+              "genome_sha256": "006a2cd1c0d1e1364df7eb1f448fbf6b6807456d32e2649b226209f93fe43a8c",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": -0.004921564806709282,
+                "max_drawdown": 0.017109275555109438,
+                "left_tail_loss": 0.00013841946780422968,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.0005037241097403606,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 105,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 24,
+              "rejected": 8,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.75,
+              "archive_coverage": 2,
+              "pareto_count": 13,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 18,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 2,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 2,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 2,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 2,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 277,
+          "rejected": 43,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 2,
+          "proposal_rejections": 0,
+          "checkpoint_file": "A_random_search-105.json",
+          "checkpoint_hash": "badb2c17256f600c0eb44f1ef6b55b09ebe04914bcdbb2174dfdc0deea53c23b",
+          "sealed_results": [
+            {
+              "trial_id": "trial-d19c665fca6aa361243de5be",
+              "genome_sha256": "051d253df4e72c6689e904e1c5ff4c4750f72fd806997c9aa1789a9dcbe8bdd6",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.40922277034723237,
+                "max_drawdown": 0.00042378141900198846,
+                "left_tail_loss": 0.00006498759780711233,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0044404703722560335,
+                "sample_support": 380,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-e0b340bf646c8147aaf6d457",
+              "genome_sha256": "058f567dc5991b1b1874c6836d0c47692ee7d07faf98d6e06473fa2e9732f707",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.2260809718623179,
+                "max_drawdown": 0.003780776742950351,
+                "left_tail_loss": 0.00015862079461637435,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002254738566796921,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 106,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 19,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 19,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 304,
+          "rejected": 16,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "A_random_search-106.json",
+          "checkpoint_hash": "57f8f9402edb62c16c86cdf57c2ccacaab4f8f9745555b51bb3c122eefbeb5f5",
+          "sealed_results": [
+            {
+              "trial_id": "trial-1abbe3437b226b5b027017a6",
+              "genome_sha256": "0cc6ecc91734bc56d415e24a0752caec7302746e91f88a4a5aa4fc20656ee25e",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.22153706307306206,
+                "max_drawdown": 0.0004636830107306876,
+                "left_tail_loss": 0.00006154004717104116,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004230801351442215,
+                "sample_support": 220,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-8037893e1f9771110580d280",
+              "genome_sha256": "0405fb9633aef5f2837e182e7f5b4dfc47b903f0ebfbc1b00f064eda4c3d115c",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.1030015393259415,
+                "max_drawdown": 0.013798499467323255,
+                "left_tail_loss": 0.0001708238878734398,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002184177955910596,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-d45c2aaef7e21862c68eccc2",
+              "genome_sha256": "40df5b0af512b73b4fa85b874dd823ab76218b0f0ef7c379de63d61d6c00bb70",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": -0.0046710778295545,
+                "max_drawdown": 0.016879493560831182,
+                "left_tail_loss": 0.00013934419600873703,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.0004934073991333101,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 107,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 2,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 2,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 2,
+              "pareto_count": 18,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 2,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 2,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 2,
+              "pareto_count": 16,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 2,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 274,
+          "rejected": 46,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 2,
+          "proposal_rejections": 0,
+          "checkpoint_file": "A_random_search-107.json",
+          "checkpoint_hash": "44ae1fa1d0426e266c6279cf0f2c21bba98c57036ab838f3ecf2091d428820eb",
+          "sealed_results": [
+            {
+              "trial_id": "trial-71b132a5d428d32cdae378cf",
+              "genome_sha256": "04adaad0efebfb8d3ab1a3acc5d4e5e09421f3d6e5b80f86287626a77edb7d6a",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.40956959422315065,
+                "max_drawdown": 0.00042832320021573205,
+                "left_tail_loss": 0.00006518377743489047,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004451767483024671,
+                "sample_support": 380,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-988fefbe1f6294223f6781e4",
+              "genome_sha256": "3046ad4f875acdd3743fbccc0a9152d9b89a969240f1f5947a8aebd31b5afce2",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.22622356948912056,
+                "max_drawdown": 0.003776988116853023,
+                "left_tail_loss": 0.000157381861282391,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002256077061534828,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 108,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 18,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 17,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 29,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 303,
+          "rejected": 17,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "A_random_search-108.json",
+          "checkpoint_hash": "78ebbd03363f35e2e53f919d373e661c6e0f0a6e56e562c4257128ca0e56c028",
+          "sealed_results": [
+            {
+              "trial_id": "trial-eb73f576823a2e20a73c316f",
+              "genome_sha256": "08515b65d0a8ffb10e0e952feac137b78b4541673d5ee7cd3f0b52db80e14556",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.22133387812645716,
+                "max_drawdown": 0.00046377667050468584,
+                "left_tail_loss": 0.0000617886039346107,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004232281231728641,
+                "sample_support": 220,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-4ddb8385012ed87bf43d628f",
+              "genome_sha256": "3c51c32a1ad7178a890c2121270bd3d0de965141d7be4e6de5d375f0dee78e51",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.10299924488700817,
+                "max_drawdown": 0.013794403461028892,
+                "left_tail_loss": 0.0001700737590729629,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0021827435717658855,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-df9309c9cbef1cd940564ac7",
+              "genome_sha256": "0a35d11b026db1d68e2bd73564c32aa7fea5ffcd83852c7ebcc8feb94f049a72",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": -0.004427665701265632,
+                "max_drawdown": 0.016630741680183192,
+                "left_tail_loss": 0.00013831931348394212,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.0005013060214371584,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        }
+      ],
+      "total_trials": 2560,
+      "evaluated": 2282,
+      "rejected": 278,
+      "failed": 0,
+      "invalid": 0,
+      "feasible_ratio": 0.89140625,
+      "failure_counts": {
+        "insufficient_data": 143,
+        "model_invalid": 135
+      },
+      "mean_net_return_delta": 0.18139560313116213,
+      "mean_max_drawdown": 0.0013067064336975461,
+      "mean_left_tail_loss": 0.000050565612471170603,
+      "mean_window_stability": 0.9826906222611744,
+      "mean_cost_sensitivity": 0.0026241394066094806,
+      "mean_sample_support": 328.9347063978966,
+      "mean_complexity": 15.114373356704645,
+      "mean_archive_coverage": 2.5,
+      "sealed_evaluated": 20,
+      "sealed_mean_net_return_delta": 0.1909836659179436,
+      "proposal_rejections": 0,
+      "gpt_calls": 0,
+      "gpt_accepted": 0,
+      "gpt_rejected": 0,
+      "gpt_mode": "none",
+      "gpt_network_calls": 0,
+      "gpt_tokens": 0
+    },
+    "B_typed_neuroevolution": {
+      "arm": "B_typed_neuroevolution",
+      "seeds": [
+        {
+          "seed": 101,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 3,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 3,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 4,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 4,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 4,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 4,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 4,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 280,
+          "rejected": 40,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 4,
+          "proposal_rejections": 0,
+          "checkpoint_file": "B_typed_neuroevolution-101.json",
+          "checkpoint_hash": "972fe7c4f6bc4477bbb0564c863f328d126b795c81c26a7ac4c39121ed7e945e",
+          "sealed_results": [
+            {
+              "trial_id": "trial-a68c2b857f45ce0e3b50bcc1",
+              "genome_sha256": "610bbb4318f1b505071318c572e7ffff1d86baa6177bd04241403114eca017cf",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.41030460992203033,
+                "max_drawdown": 0.00041004365941646454,
+                "left_tail_loss": 0.00006280618560982075,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004275375186851893,
+                "sample_support": 380,
+                "complexity": 18
+              }
+            },
+            {
+              "trial_id": "trial-4b1d2d09f9f357b02874e324",
+              "genome_sha256": "1c8633a75d1cdbbd9b1d594762befb4ddbf675ddf17d9cb9625b1fff2a14a40b",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.09553913093405052,
+                "max_drawdown": 0.00016617435421330948,
+                "left_tail_loss": 0.000021326549290394696,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0011945246645175267,
+                "sample_support": 440,
+                "complexity": 14
+              }
+            },
+            {
+              "trial_id": "trial-4bfbc8a86bd89b439a3f6183",
+              "genome_sha256": "e16f5649002796d2753706a492e9894ca1a02a72e3ec4c19da31c1185b613bc4",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.036068477686170004,
+                "max_drawdown": 0.00008797664598218163,
+                "left_tail_loss": 0.000009680028066910125,
+                "window_stability": 1,
+                "cost_sensitivity": 0.000570698626437563,
+                "sample_support": 457,
+                "complexity": 16
+              }
+            },
+            {
+              "trial_id": "trial-d6592af728d12afb6fcb500e",
+              "genome_sha256": "d25792a4e65f910ce412da8a9fc53894aac33f0ca3866d0256642b3b3e5c221b",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.12709247377227947,
+                "max_drawdown": 0.0004267839834399478,
+                "left_tail_loss": 0.000040676243310638484,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0015429988424806307,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 102,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 3,
+              "pareto_count": 27,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 30,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 4,
+              "pareto_count": 27,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 4,
+              "pareto_count": 28,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 4,
+              "pareto_count": 27,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 4,
+              "pareto_count": 29,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 4,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 5,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 285,
+          "rejected": 35,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 5,
+          "proposal_rejections": 0,
+          "checkpoint_file": "B_typed_neuroevolution-102.json",
+          "checkpoint_hash": "ebb6f7086ddc5aecff173982191ebcdef7c2cb389f9830d115bf3b9f4115db29",
+          "sealed_results": [
+            {
+              "trial_id": "trial-e9a0d43d4e22e5fd6dc6f84d",
+              "genome_sha256": "1239599253777953159cb8b106cdbd4a8fe0d749dfb758ef3ab2886ebbbed77f",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.189722134105595,
+                "max_drawdown": 0.0004066130909935768,
+                "left_tail_loss": 0.00005104024803974783,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0034705921274990614,
+                "sample_support": 220,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-5958443a47a5f04561781ee6",
+              "genome_sha256": "c8dd7b45cc1613da8ae0d334b51849d63f65c935d8635203a035739830ccccb0",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.08220107790063239,
+                "max_drawdown": 0.020120840856915123,
+                "left_tail_loss": 0.0002104557078731095,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0017482626371954635,
+                "sample_support": 480,
+                "complexity": 17
+              }
+            },
+            {
+              "trial_id": "trial-a29e918d78da45a7bcb1ef85",
+              "genome_sha256": "871f96847bb708c30f034637fa5abdd6900de1333514d50f53cd8ee2f24bc211",
+              "status": "rejected",
+              "fitness": {
+                "net_return_delta": -8.298592826815168e-7,
+                "max_drawdown": 0.0000028452955260771517,
+                "left_tail_loss": 9.543187628046951e-8,
+                "window_stability": 0.25,
+                "cost_sensitivity": 0.0000011963791576058217,
+                "sample_support": 204,
+                "complexity": 12
+              },
+              "failure_class": "model_invalid",
+              "failure_reason": "window stability 0.250000 outside [0.400000,1]"
+            },
+            {
+              "trial_id": "trial-316a25312e96d01e6b5415b2",
+              "genome_sha256": "c89e1c43fee2e410c5d507acd5f191b425e27fa169f02e390b8b214e48751206",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0005051327349243356,
+                "max_drawdown": 8.169002211894433e-7,
+                "left_tail_loss": 8.26265107414633e-8,
+                "window_stability": 1,
+                "cost_sensitivity": 0.000025393660651312105,
+                "sample_support": 220,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-4e0312bfd034a0db11332e91",
+              "genome_sha256": "730614f5119624dc1bb89972fa83a4e312e74f23c45d4dd3be465e16007c6afb",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": -0.007122605644996658,
+                "max_drawdown": 0.023089063326461323,
+                "left_tail_loss": 0.00018844939067958944,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.0008592395087284035,
+                "sample_support": 480,
+                "complexity": 13
+              }
+            }
+          ]
+        },
+        {
+          "seed": 103,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 28,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 2,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 2,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 3,
+              "pareto_count": 20,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 287,
+          "rejected": 33,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "B_typed_neuroevolution-103.json",
+          "checkpoint_hash": "98784dcd9ad2f8571fa0a0c3d630c665f0f07f78757e1d22751114508a477bbe",
+          "sealed_results": [
+            {
+              "trial_id": "trial-788812d8a2c99406b6d8fe1a",
+              "genome_sha256": "a5a60cec73b43c512bc5ba151782babfcdbd9d93c25af331c5a0d48da492d0c3",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.4181909229652653,
+                "max_drawdown": 0.00043172420177332556,
+                "left_tail_loss": 0.00007320524040214646,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004512568354599122,
+                "sample_support": 388,
+                "complexity": 16
+              }
+            },
+            {
+              "trial_id": "trial-46bfbab73b6dc056d09ee899",
+              "genome_sha256": "7226388f3e771411a7313e880274ecf0f00b09002a7c8541244c22281442949a",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.4153501039377267,
+                "max_drawdown": 0.00040839192621817434,
+                "left_tail_loss": 0.00006953218813373094,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0043605851486196445,
+                "sample_support": 394,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-81415b57be379ec65d53a1e1",
+              "genome_sha256": "39c1bc1f82a66aa6d8f1e586b22dc53ded4b5f80572e05f1778866a9aa6991b8",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.22028904919505798,
+                "max_drawdown": 0.00020209277451158433,
+                "left_tail_loss": 0.00002719613262410009,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002680729404416715,
+                "sample_support": 480,
+                "complexity": 20
+              }
+            }
+          ]
+        },
+        {
+          "seed": 104,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 4,
+              "pareto_count": 28,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 4,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 4,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 4,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 4,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 4,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 4,
+              "pareto_count": 29,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 4,
+              "pareto_count": 30,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 4,
+              "pareto_count": 29,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 285,
+          "rejected": 35,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 4,
+          "proposal_rejections": 0,
+          "checkpoint_file": "B_typed_neuroevolution-104.json",
+          "checkpoint_hash": "853c336dccd5dcd73d6dba929cc14f4cf7b2739d491a17a8d6c8b4fd250201f4",
+          "sealed_results": [
+            {
+              "trial_id": "trial-b4bdc854a2def24b18f324e2",
+              "genome_sha256": "62a30726b9dbddde99d42b19c3e1fe1cfee779de6ddcf109573b8f49c58d5fa6",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.23346949656523602,
+                "max_drawdown": 0.0007268144610480148,
+                "left_tail_loss": 0.00009923618837554396,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004503015333654492,
+                "sample_support": 259,
+                "complexity": 14
+              }
+            },
+            {
+              "trial_id": "trial-6da8240c70b3b84a9cf94e05",
+              "genome_sha256": "b2bf9c0d06d54ba809ac792741319fb5e15922923f936359837936819b64541f",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.10016321668687872,
+                "max_drawdown": 0.0003772396593740146,
+                "left_tail_loss": 0.00004254130223382295,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002001046504224807,
+                "sample_support": 280,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-5671995e2134bcf6fe6a0b9a",
+              "genome_sha256": "3c5aaa74f2cd6e588055cd9f8d52e48ae7fae330a94fd1898ac4863402b99dc1",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0008978073128353037,
+                "max_drawdown": 0.0000017903133528513634,
+                "left_tail_loss": 7.862133129930028e-8,
+                "window_stability": 1,
+                "cost_sensitivity": 0.000030531623221640727,
+                "sample_support": 187,
+                "complexity": 17
+              }
+            },
+            {
+              "trial_id": "trial-601a09f852e2ff1a316335f5",
+              "genome_sha256": "b415d3a3469333764d7fd2232f0cda5eab0fb150a88b61ffdd4aff78afbdcc8c",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": -0.016516781207417917,
+                "max_drawdown": 0.05889152724209967,
+                "left_tail_loss": 0.00046909912139412663,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.001407199993530145,
+                "sample_support": 480,
+                "complexity": 16
+              }
+            }
+          ]
+        },
+        {
+          "seed": 105,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 28,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 3,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 4,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 4,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 4,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 289,
+          "rejected": 31,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 4,
+          "proposal_rejections": 0,
+          "checkpoint_file": "B_typed_neuroevolution-105.json",
+          "checkpoint_hash": "2eb8119c75575276c867d7b19d857fdc59946bc6578047ba2eb3d2537105bca3",
+          "sealed_results": [
+            {
+              "trial_id": "trial-39ed2e21bf59bb804b89ec6c",
+              "genome_sha256": "da1878224fd8700c138051c5597b67c90d6530ad1bd00604b2babe9e0b7cef69",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.4232680456407663,
+                "max_drawdown": 0.0004314039040497972,
+                "left_tail_loss": 0.00007885234112906966,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004521569771503198,
+                "sample_support": 380,
+                "complexity": 20
+              }
+            },
+            {
+              "trial_id": "trial-4ab69e97bceff5a1541ed53f",
+              "genome_sha256": "b2c7da331c9963fcdd2171dfcdcc89f5887db3dd22624c694f397ad0664843ed",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.2521879047789873,
+                "max_drawdown": 0.0004223847036297831,
+                "left_tail_loss": 0.00005630788830980864,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0032029933377991926,
+                "sample_support": 438,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-f9df686c363a50064ce4d99d",
+              "genome_sha256": "582fd0068256246aaaf937f93e9a9fe95b9c8e0a781149be890bf32a24b1004c",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.32692453340766464,
+                "max_drawdown": 0.00032347856571846435,
+                "left_tail_loss": 0.00005058017861816923,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0039041098318588485,
+                "sample_support": 480,
+                "complexity": 17
+              }
+            },
+            {
+              "trial_id": "trial-46f85d0ecbe0648040b90d18",
+              "genome_sha256": "db31860bb22aed210acc7f5ac097bf47f33912ecf309278f6975e89c73518745",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.007039325852781979,
+                "max_drawdown": 0.00023807660549592506,
+                "left_tail_loss": 0.000017908022067574522,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00041391835948309617,
+                "sample_support": 100,
+                "complexity": 17
+              }
+            }
+          ]
+        },
+        {
+          "seed": 106,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 30,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 30,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 29,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 25,
+              "rejected": 7,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.78125,
+              "archive_coverage": 3,
+              "pareto_count": 23,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 4,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 5,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 292,
+          "rejected": 28,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 5,
+          "proposal_rejections": 0,
+          "checkpoint_file": "B_typed_neuroevolution-106.json",
+          "checkpoint_hash": "853a169d0f3034ab69dabe4df87e5995b04b8674c550df735f5a16a632b50fc6",
+          "sealed_results": [
+            {
+              "trial_id": "trial-d4ed361935a5359ff96fcb16",
+              "genome_sha256": "b2f2a8f16d5f39a1e9633bfc5e3cf8582622c8c712ef26dd2214f48a67c1032d",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.218904599934622,
+                "max_drawdown": 0.0004648177502555607,
+                "left_tail_loss": 0.00005987990633975392,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0039443131774710705,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-0f98b4caf04fa3d061e5dcba",
+              "genome_sha256": "542a558e2b97a712e9745604f05663170de823fc2c9ed72084ef070870589b0c",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.05222753595530222,
+                "max_drawdown": 0.01653770191769055,
+                "left_tail_loss": 0.00016418756455652416,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0011652131255437195,
+                "sample_support": 480,
+                "complexity": 16
+              }
+            },
+            {
+              "trial_id": "trial-cadf6b9709ba730e817c919c",
+              "genome_sha256": "141f18394e28583fa6e8fa2fafc47275321279b1177d0a11dbc63677aac70253",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.000029555199171606997,
+                "max_drawdown": 1.8725298921742686e-8,
+                "left_tail_loss": 9.693681056329399e-10,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0000027756817295508895,
+                "sample_support": 182,
+                "complexity": 20
+              }
+            },
+            {
+              "trial_id": "trial-579647a48af9d737aaa3f839",
+              "genome_sha256": "e4b55afede2afa9622326f1e06d234f92b8148575931c3f223e4f06abefb4a3f",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0027692447929020146,
+                "max_drawdown": 0.0000059441967900836904,
+                "left_tail_loss": 7.874540865872511e-7,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00007291309605856082,
+                "sample_support": 250,
+                "complexity": 20
+              }
+            },
+            {
+              "trial_id": "trial-08f46ddf4bf0c3b922394f02",
+              "genome_sha256": "224c8f899dd6496fb65932cb4d6fbf4dd20681674a059291fc0d3d15a4980ca6",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": -0.007347906510361684,
+                "max_drawdown": 0.026648372370176254,
+                "left_tail_loss": 0.00021913231741994726,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.0007506259785978837,
+                "sample_support": 480,
+                "complexity": 16
+              }
+            }
+          ]
+        },
+        {
+          "seed": 107,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 2,
+              "pareto_count": 27,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 2,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 3,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 4,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 5,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 5,
+              "pareto_count": 26,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 24,
+              "rejected": 8,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.75,
+              "archive_coverage": 5,
+              "pareto_count": 21,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 5,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 29,
+              "rejected": 3,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.90625,
+              "archive_coverage": 5,
+              "pareto_count": 22,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 286,
+          "rejected": 34,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 5,
+          "proposal_rejections": 0,
+          "checkpoint_file": "B_typed_neuroevolution-107.json",
+          "checkpoint_hash": "b69945d9ad01ac23efc7d59851820bdde61dbb3f82837fb036ba158b4550ae51",
+          "sealed_results": [
+            {
+              "trial_id": "trial-4e43eaf4c853e010ef14e442",
+              "genome_sha256": "509e83bfcb93969bf8ddfc6c32034eed6052898938716a52803a60753687ebcb",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.3945973824304213,
+                "max_drawdown": 0.0003957767797106976,
+                "left_tail_loss": 0.00005774758483242475,
+                "window_stability": 1,
+                "cost_sensitivity": 0.004312237009926334,
+                "sample_support": 380,
+                "complexity": 14
+              }
+            },
+            {
+              "trial_id": "trial-002d7140ead4efaf4b4d93fe",
+              "genome_sha256": "47c804581423e85146a48bd99d47efd10f20723aede2b45d3dd61b6c83195ec1",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.3085018845210324,
+                "max_drawdown": 0.0003163767819058882,
+                "left_tail_loss": 0.000052822792157777284,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0034400181921550033,
+                "sample_support": 401,
+                "complexity": 17
+              }
+            },
+            {
+              "trial_id": "trial-b5823cc7255962400d8c5b66",
+              "genome_sha256": "85f9ca175ae19dc3700fb2254d25e030f026b6e47eaf9f1d9a9f6a0080eaf609",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.008930667842330127,
+                "max_drawdown": 0.000017623805637653927,
+                "left_tail_loss": 0.0000020629098534310867,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00014339855027788347,
+                "sample_support": 443,
+                "complexity": 16
+              }
+            },
+            {
+              "trial_id": "trial-99f2576876684cdabb498d4f",
+              "genome_sha256": "7da15082723b3359d43f18a4cda6e39a07a3e7b3212668a521e0da5106ba87a4",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.00972925325516736,
+                "max_drawdown": 0.000023052183497947518,
+                "left_tail_loss": 0.000002467575355565814,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0001420999608792231,
+                "sample_support": 463,
+                "complexity": 13
+              }
+            },
+            {
+              "trial_id": "trial-febd595b0a88c995cbd9e696",
+              "genome_sha256": "62375b467f5e59634a02a49ec940e8f31ddf99cc6f2245cacdb2961c729cb593",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.2732657672895052,
+                "max_drawdown": 0.002292907828434777,
+                "left_tail_loss": 0.00013855722600167794,
+                "window_stability": 1,
+                "cost_sensitivity": 0.003066272761846789,
+                "sample_support": 480,
+                "complexity": 14
+              }
+            }
+          ]
+        },
+        {
+          "seed": 108,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 27,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 27,
+              "rejected": 5,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.84375,
+              "archive_coverage": 3,
+              "pareto_count": 27,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 3,
+              "pareto_count": 28,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 28,
+              "rejected": 4,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.875,
+              "archive_coverage": 4,
+              "pareto_count": 28,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 4,
+              "pareto_count": 24,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 26,
+              "rejected": 6,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.8125,
+              "archive_coverage": 4,
+              "pareto_count": 25,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 4,
+              "pareto_count": 28,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 291,
+          "rejected": 29,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 4,
+          "proposal_rejections": 0,
+          "checkpoint_file": "B_typed_neuroevolution-108.json",
+          "checkpoint_hash": "b22897d61ec0ac7a4be340a6488ab7b440c72b3e0f0c4e720498384b058dc6f9",
+          "sealed_results": [
+            {
+              "trial_id": "trial-b3b2bf8ae0a71df838e742a5",
+              "genome_sha256": "5cb0b82c97c743a94a078dbed0a13452bec10977c74b32cc858e43a31b20273c",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.23301770153113677,
+                "max_drawdown": 0.0004855675681905523,
+                "left_tail_loss": 0.00007743324863917555,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0045000000000000595,
+                "sample_support": 220,
+                "complexity": 17
+              }
+            },
+            {
+              "trial_id": "trial-52521428cb3ec0bda38f3940",
+              "genome_sha256": "c0e94521f6bffa5264331082600bf3d5d99b09266527978ec4f53e5a17a66998",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.09243965457130023,
+                "max_drawdown": 0.04122329617379794,
+                "left_tail_loss": 0.0003945613455599407,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0022372862755717787,
+                "sample_support": 480,
+                "complexity": 16
+              }
+            },
+            {
+              "trial_id": "trial-06d3a2b6b5c2dc54194d5375",
+              "genome_sha256": "6eb303d38f27834ff5d4a84b4133e50a3de0a1b6563faf378bf2837d358a0cff",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.014178928836956895,
+                "max_drawdown": 0.000031335215441248985,
+                "left_tail_loss": 0.000003171053505595679,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0003214373528830812,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-04f8197f3d08704207efffcc",
+              "genome_sha256": "994a7504850d423b6706312b23d01df30b394fb73fc65a43d43dfa73eae6dc2d",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": -0.010615688730642387,
+                "max_drawdown": 0.03999825704257132,
+                "left_tail_loss": 0.00033079728608585886,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.0011459586319123981,
+                "sample_support": 480,
+                "complexity": 16
+              }
+            }
+          ]
+        }
+      ],
+      "total_trials": 2560,
+      "evaluated": 2295,
+      "rejected": 265,
+      "failed": 0,
+      "invalid": 0,
+      "feasible_ratio": 0.896484375,
+      "failure_counts": {
+        "insufficient_data": 161,
+        "model_invalid": 104
+      },
+      "mean_net_return_delta": 0.09824809184035253,
+      "mean_max_drawdown": 0.0022623654467319398,
+      "mean_left_tail_loss": 0.00005026757752519888,
+      "mean_window_stability": 0.9547930283224401,
+      "mean_cost_sensitivity": 0.0014323289265877415,
+      "mean_sample_support": 357.7346405228758,
+      "mean_complexity": 15.671023965141613,
+      "mean_archive_coverage": 4.25,
+      "sealed_evaluated": 33,
+      "sealed_mean_net_return_delta": 0.14867280719591852,
+      "proposal_rejections": 0,
+      "gpt_calls": 0,
+      "gpt_accepted": 0,
+      "gpt_rejected": 0,
+      "gpt_mode": "none",
+      "gpt_network_calls": 0,
+      "gpt_tokens": 0
+    },
+    "C_typed_neuroevolution_gpt_oss": {
+      "arm": "C_typed_neuroevolution_gpt_oss",
+      "seeds": [
+        {
+          "seed": 101,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 30,
+              "rejected": 2,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.9375,
+              "archive_coverage": 3,
+              "pareto_count": 29,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 316,
+          "rejected": 4,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "C_typed_neuroevolution_gpt_oss-101.json",
+          "checkpoint_hash": "0c33d8ec87b9056409d8a5bcb5cb7aa1b94d406f790107009759b6a516127a27",
+          "sealed_results": [
+            {
+              "trial_id": "trial-3f5c4fd83fe4a7cf36c72551",
+              "genome_sha256": "50deda0678c7a49719e9cabfbcc1349085f9472c786bdebee46259a5ecdd7bf5",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.22216355887857903,
+                "max_drawdown": 0.00024146587878038953,
+                "left_tail_loss": 0.00003468405245128941,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002441067327439511,
+                "sample_support": 380,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-1042b6d39e24af4c6ddb058f",
+              "genome_sha256": "16d2739c9dc0b08a751955d6a33b32fab1c133f52ae574f1ad890bff5445dfe9",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.10562959801624598,
+                "max_drawdown": 0.00012131368987867413,
+                "left_tail_loss": 0.000016915957418516124,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0011293402071794745,
+                "sample_support": 395,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-a5c7da774ea604d3e0db974d",
+              "genome_sha256": "37f144b6d6b8dfc4159ada20ecc495f50c03d0149c1639fdd4d7e2b71885f501",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.046199155485643226,
+                "max_drawdown": 0.00020976217214009908,
+                "left_tail_loss": 0.00001728450146234604,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00047447719990616893,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 102,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 4,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 4,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 5,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 6,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 6,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 319,
+          "rejected": 1,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 6,
+          "proposal_rejections": 0,
+          "checkpoint_file": "C_typed_neuroevolution_gpt_oss-102.json",
+          "checkpoint_hash": "c2ad9e47ada330304e1f6d6cf532e718a6e26db2e72b4b8f6d817389095dc10d",
+          "sealed_results": [
+            {
+              "trial_id": "trial-fc9f7d02afb165645b26971a",
+              "genome_sha256": "506b25c189ed899c32b0dd93af73d73475d15e3dcffaac56f0e795fcbbe88da0",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.00224928209067005,
+                "max_drawdown": 0.000005752324300758512,
+                "left_tail_loss": 3.81750634470214e-7,
+                "window_stability": 1,
+                "cost_sensitivity": 0.000034467069293489614,
+                "sample_support": 203,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-770683e88410a1930d7f75fd",
+              "genome_sha256": "08d4e9938c411d53388ee4754563917dae240ca9e4d0ae75701d3ad218eb944d",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.12518358194659465,
+                "max_drawdown": 0.00027016874367950073,
+                "left_tail_loss": 0.0000375425480218671,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0023653734202370297,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-b60abc3e063d9e81ed165a2a",
+              "genome_sha256": "23c4ebf6770eb1e1a3caef05a927c7a63e64ea080132cd9c9548efb02af4eb93",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.06213502383885492,
+                "max_drawdown": 0.0003216808617299797,
+                "left_tail_loss": 0.000032073814937152336,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0012972506355986013,
+                "sample_support": 280,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-2a2b01f55fcd35c6612751ea",
+              "genome_sha256": "fda90f5962354687a4b40c2d5886c125b70dc4f60cf7a1dbdec09dbf2651d9ea",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0009874068879263981,
+                "max_drawdown": 0.0000020956004770912253,
+                "left_tail_loss": 1.067960489736054e-7,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00003195452115846626,
+                "sample_support": 194,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-3eddd7c5eef8f0fb153d341f",
+              "genome_sha256": "47ccaa364f19fc4f098d0c44ac513d4627eb9cc4d7966c756d2f589e6cdba76c",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0055287594737447,
+                "max_drawdown": 0.000011926596033410426,
+                "left_tail_loss": 0.0000011478355546004837,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00014488611794984292,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-01f73ddcb8a5037b71e8ea4e",
+              "genome_sha256": "2f2f5ec665f469df73b5de7d5520326971f5f66f0016e26b32f2de602748a02c",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0002766933419840449,
+                "max_drawdown": 0.0005675796806967615,
+                "left_tail_loss": 0.0000059934413146647835,
+                "window_stability": 0.5,
+                "cost_sensitivity": 0.00004783382420294439,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 103,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 30,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 317,
+          "rejected": 3,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "C_typed_neuroevolution_gpt_oss-103.json",
+          "checkpoint_hash": "78cd26350c1a4986d8cdf8be6005e382899a7dbd784113f237468b536116fcce",
+          "sealed_results": [
+            {
+              "trial_id": "trial-5a48c050a1a2399af1facb19",
+              "genome_sha256": "043bcc85bdb71380f222f46d584a1b316406431e03489b8e0756691d90c55e73",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.22073271808369926,
+                "max_drawdown": 0.00023914148486313137,
+                "left_tail_loss": 0.0000346803908576778,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0023579498810820942,
+                "sample_support": 380,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-2351d242bf476112f5f12fe7",
+              "genome_sha256": "1703f72152d6e094e636c31fcc0f781333fa449e50e187582630d0955275a073",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.10460117262846515,
+                "max_drawdown": 0.00016148640795333164,
+                "left_tail_loss": 0.000021909520611218926,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0012346070829778732,
+                "sample_support": 422,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-8ecc81e35715c39647a0cfa5",
+              "genome_sha256": "2b38b339f26517cda3808b396a62fdfd13e93a166e0b17be57373a27cf4561d4",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.053174979956887566,
+                "max_drawdown": 0.00019171954000220614,
+                "left_tail_loss": 0.000017237137991738263,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0005629108905237865,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 104,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 4,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 5,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 319,
+          "rejected": 1,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 5,
+          "proposal_rejections": 0,
+          "checkpoint_file": "C_typed_neuroevolution_gpt_oss-104.json",
+          "checkpoint_hash": "05241d67d1372b5cb48784b332a060e82f68c616e2c954ec70a8f2883ad2808e",
+          "sealed_results": [
+            {
+              "trial_id": "trial-a832cd0bc8dad73b379a61c2",
+              "genome_sha256": "2b014112f4f676af74c2e849ebfc22a959ce378e725f237fcb61adc051808588",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0016048296006330232,
+                "max_drawdown": 0.0000037888391232473753,
+                "left_tail_loss": 2.1060410602057892e-7,
+                "window_stability": 1,
+                "cost_sensitivity": 0.000031278224567380134,
+                "sample_support": 195,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-a777f02f06fe4d0b209d27c9",
+              "genome_sha256": "16876df692fec7e31b12d92ebf2602c1551f5f189467aa04425d36393ba853ff",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.12290367695495445,
+                "max_drawdown": 0.00026353719153550696,
+                "left_tail_loss": 0.000036929221990394754,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0022824802531799943,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-fb920b19fc7d685fbc5506ca",
+              "genome_sha256": "5a831250efbdd45d66edf7841074fc815a32a3d5853a1e45519585a962d5d690",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.04124086596128101,
+                "max_drawdown": 0.00023027556199555984,
+                "left_tail_loss": 0.00002214912477368819,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0007923145893260833,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-1d4e330f365fcddea5691bd8",
+              "genome_sha256": "d6d04f01a4374c7ee42640baa8a9bd326611a4c1e737b4bcc837741094ee0ea3",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0012680662926886335,
+                "max_drawdown": 0.0000028487512207989975,
+                "left_tail_loss": 1.660283648691281e-7,
+                "window_stability": 1,
+                "cost_sensitivity": 0.000030450478649771085,
+                "sample_support": 199,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-40689608bc0b162d71cc0f59",
+              "genome_sha256": "00bb75e24daafea322f84575c157a95dd0aefb8deb2bf11344d8235afc52f209",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.006859152220925127,
+                "max_drawdown": 0.000014720488385360343,
+                "left_tail_loss": 0.000001437233562006672,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00017113507076588902,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 105,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 2,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 317,
+          "rejected": 3,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "C_typed_neuroevolution_gpt_oss-105.json",
+          "checkpoint_hash": "d11cf54061ea48e61e562f6b43d0f62d69838e00b9ecddfc7476ed22a85e036c",
+          "sealed_results": [
+            {
+              "trial_id": "trial-ee5fe81374acf0fbfb2458a8",
+              "genome_sha256": "e597182c7f3e1c881a475954c3649932028c5ddbfeca5012d2a4a063e3ea71eb",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.2256938710459716,
+                "max_drawdown": 0.0002442675975582627,
+                "left_tail_loss": 0.00003557624161687018,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002346474786382502,
+                "sample_support": 380,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-921b7a903d51a875543ec789",
+              "genome_sha256": "750b0e1672aad469599f562eb58673309c1c372a425c46dbd13ebaacda1a8356",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.08750469907489815,
+                "max_drawdown": 0.00010117580044847796,
+                "left_tail_loss": 0.000014704612377219775,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0009124596993747985,
+                "sample_support": 402,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-c1e79fb08b3eaa18df40f537",
+              "genome_sha256": "d89621a76ed8b131d1d56210a0d2c1f5a8fcda8a417102e04801a0fdce149309",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0433381796329678,
+                "max_drawdown": 0.00018349891855656535,
+                "left_tail_loss": 0.000015474876455865733,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0004691088499816573,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 106,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 4,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 4,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 319,
+          "rejected": 1,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 4,
+          "proposal_rejections": 0,
+          "checkpoint_file": "C_typed_neuroevolution_gpt_oss-106.json",
+          "checkpoint_hash": "6f31b58778b3acf0cf437700292538460bb85af1cf367cc6f75b5733c95f5bc9",
+          "sealed_results": [
+            {
+              "trial_id": "trial-907ce3994998110c3c9f23bb",
+              "genome_sha256": "52dad95fd5319a693938ac31764c55ad451a8607c0d1b74689ea8fc7465aeb0f",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.11946254842780346,
+                "max_drawdown": 0.00025596125054578304,
+                "left_tail_loss": 0.000034789952378481615,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0022216191947678904,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-083e7d53f93ec1657a2e1c14",
+              "genome_sha256": "03406650b2d42fea7baf10486d5c3c2443e9ae4f5ffe5f6f460fa2ecd8051278",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.02519960238386963,
+                "max_drawdown": 0.00013051856351813378,
+                "left_tail_loss": 0.000012677901676350068,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0005182318194400445,
+                "sample_support": 400,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-48078c2a898b305aba2fbede",
+              "genome_sha256": "e84bbf0d9417f729c0bd6ac07cd91f73dbf11a214dea57af9a5c42b41f086cd9",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.001860994823492939,
+                "max_drawdown": 0.000003925405221681947,
+                "left_tail_loss": 2.1274046079190374e-7,
+                "window_stability": 1,
+                "cost_sensitivity": 0.000053549342618965925,
+                "sample_support": 195,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-e539a15054800e3665de084c",
+              "genome_sha256": "5d342cfeb44a64031bb12c0bd2343fa9e4a61b3600f80444a14bed0cf8b93d43",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.008571693309624467,
+                "max_drawdown": 0.000018455207923667648,
+                "left_tail_loss": 0.0000018197854325027609,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00020947445811035637,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 107,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 318,
+          "rejected": 2,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 3,
+          "proposal_rejections": 0,
+          "checkpoint_file": "C_typed_neuroevolution_gpt_oss-107.json",
+          "checkpoint_hash": "dad4e06072b221b23d6d5377c3bb4ac5fe3199e77f14319ac752a988158d9b74",
+          "sealed_results": [
+            {
+              "trial_id": "trial-5816025914e3a8a74d8617d8",
+              "genome_sha256": "0edb4da3178ee3d2af6935f780b86d02f3982740e3f10e82325152e885d3aa5b",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.2207857916526258,
+                "max_drawdown": 0.0002386955051593537,
+                "left_tail_loss": 0.00003469601286945317,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0023582675618805116,
+                "sample_support": 380,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-ed58f04a7f0d16d27b8fa7c5",
+              "genome_sha256": "e9d425839c8d33fcc62bb79fd2f97addec4b9fc633df02aee34beb5d9a1f4714",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0894348585151041,
+                "max_drawdown": 0.00010372396134406387,
+                "left_tail_loss": 0.000015314606742982767,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0009445580384301738,
+                "sample_support": 404,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-8299192e22612849c9d5dd46",
+              "genome_sha256": "7badc129a272c850098e387db403760b82badab6dfd09d3822830ebd5ea8e7f2",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.058700060079104985,
+                "max_drawdown": 0.00015820511273155922,
+                "left_tail_loss": 0.000016241200790048175,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0006234646528429644,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        },
+        {
+          "seed": 108,
+          "generations": [
+            {
+              "generation": 0,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 1,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 2,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 1,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 3,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 4,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 2,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 5,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 3,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 6,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 3,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 7,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 4,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 8,
+              "trial_count": 32,
+              "evaluated": 32,
+              "rejected": 0,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 1,
+              "archive_coverage": 4,
+              "pareto_count": 32,
+              "proposal_rejected": 0
+            },
+            {
+              "generation": 9,
+              "trial_count": 32,
+              "evaluated": 31,
+              "rejected": 1,
+              "failed": 0,
+              "invalid": 0,
+              "feasible_ratio": 0.96875,
+              "archive_coverage": 5,
+              "pareto_count": 31,
+              "proposal_rejected": 0
+            }
+          ],
+          "trial_count": 320,
+          "evaluated": 318,
+          "rejected": 2,
+          "failed": 0,
+          "invalid": 0,
+          "archive_coverage": 5,
+          "proposal_rejections": 0,
+          "checkpoint_file": "C_typed_neuroevolution_gpt_oss-108.json",
+          "checkpoint_hash": "3297e529d7c7543572a1e0506be4b951c34c3d417f4f405698a044f9f5f390eb",
+          "sealed_results": [
+            {
+              "trial_id": "trial-48cc296d28ef8a9fedacac49",
+              "genome_sha256": "384456f5ec2b0f2ac68023c35bcd212e3aaa48693bed5633bdce2f87509fc1e4",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.11951139840838573,
+                "max_drawdown": 0.0002560657124724015,
+                "left_tail_loss": 0.00003480976234520937,
+                "window_stability": 1,
+                "cost_sensitivity": 0.002221832085945244,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-9a633121fd572ed13fdb99b6",
+              "genome_sha256": "9abb7920f52c31f1a82913603932714bac44edc0583bc7ff2b71e5a94f211ac6",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.03376502854141551,
+                "max_drawdown": 0.00018888222017839727,
+                "left_tail_loss": 0.000018123722618564513,
+                "window_stability": 1,
+                "cost_sensitivity": 0.0006506120143038516,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-5080bcf70f0a6f2edcab5384",
+              "genome_sha256": "51a666a56d32fea8d3a171d842f013dff9cbcbc84c9fe157d7416dc6fe387bec",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0013059207247883209,
+                "max_drawdown": 0.000002752556577646256,
+                "left_tail_loss": 1.8349725410479215e-7,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00003999220077104647,
+                "sample_support": 203,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-1a59cc64f1e16e9c6d595bcb",
+              "genome_sha256": "0eed0bc021f421344aeb295f1e29713abc3df54c7ac003b7e5613b4e9f0060f7",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.006187148548066285,
+                "max_drawdown": 0.000014157678225630678,
+                "left_tail_loss": 0.0000010700168724270928,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00013864461669679373,
+                "sample_support": 220,
+                "complexity": 15
+              }
+            },
+            {
+              "trial_id": "trial-41e92151c2c3bfd95a70ddbc",
+              "genome_sha256": "1f9132fed17f6964b9a077e909edeb436815423c19c1db2d3456308293ad8548",
+              "status": "evaluated",
+              "fitness": {
+                "net_return_delta": 0.0014005824826898547,
+                "max_drawdown": 0.00008454271870350638,
+                "left_tail_loss": 0.0000018345649098034834,
+                "window_stability": 1,
+                "cost_sensitivity": 0.00006648182819007876,
+                "sample_support": 480,
+                "complexity": 15
+              }
+            }
+          ]
+        }
+      ],
+      "total_trials": 2560,
+      "evaluated": 2543,
+      "rejected": 17,
+      "failed": 0,
+      "invalid": 0,
+      "feasible_ratio": 0.993359375,
+      "failure_counts": {
+        "insufficient_data": 9,
+        "model_invalid": 8
+      },
+      "mean_net_return_delta": 0.07216206758771807,
+      "mean_max_drawdown": 0.00013176571570385571,
+      "mean_left_tail_loss": 0.000014205757101018531,
+      "mean_window_stability": 0.9998033818324813,
+      "mean_cost_sensitivity": 0.001020843234188046,
+      "mean_sample_support": 305.9402280770743,
+      "mean_complexity": 15,
+      "mean_archive_coverage": 4,
+      "sealed_evaluated": 32,
+      "sealed_mean_net_return_delta": 0.06767065310345582,
+      "proposal_rejections": 0,
+      "gpt_calls": 2304,
+      "gpt_accepted": 2304,
+      "gpt_rejected": 0,
+      "gpt_mode": "deterministic_test_double",
+      "gpt_network_calls": 0,
+      "gpt_tokens": 0
+    }
+  },
+  "comparison": {
+    "C_vs_A": "mean_net_delta=-0.109234 feasible_delta=0.101953 archive_coverage_delta=1.500000 sealed_net_delta=-0.123313",
+    "C_vs_B": "mean_net_delta=-0.026086 feasible_delta=0.096875 archive_coverage_delta=-0.250000 sealed_net_delta=-0.081002",
+    "conclusion_policy": "Synthetic research only; no real alpha claim; C advantage is NOT assumed."
+  },
+  "evidence_hash": "ebc3f6e4c8161aeb933656efb749decfafdd8404330e6a9d3088595a00d9a2c9",
+  "resource_usage": {
+    "elapsed_ms": 253307,
+    "evaluations": 7680,
+    "gpt_network_calls": 0,
+    "gpt_tokens": 0,
+    "gpt_synthetic_test_double": true
+  }
+}
