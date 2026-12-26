@@ -108,6 +108,9 @@ func (w histWorker) command(op string, j histJob) (histRecord, error) {
 	if j.Seq <= r.Job.Seq || ((r.State == "queued" || r.State == "deferred" || r.State == "running") && r.Job.Expires > now) {
 		return bad, fmt.Errorf("busy or stale")
 	}
+	if e := w.store.archive("inbox", j); e != nil {
+		return bad, e
+	}
 	r = histRecord{Job: j, State: "queued"}
 	return r, w.store.save("current.json", r, false)
 }

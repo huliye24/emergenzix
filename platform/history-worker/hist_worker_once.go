@@ -87,8 +87,14 @@ func (w histWorker) once(ctx context.Context, expected *histJob) (histRecord, er
 	} else if runErr != nil || child.Err() != nil {
 		r.State = "failed"
 	} else {
+		if e = w.store.archive("results", r.Job); e != nil {
+			return bad, e
+		}
 		r.Digest = r.Job.result()
 		r.State = "done"
+		if e = w.store.archive("receipts", r.Job); e != nil {
+			return bad, e
+		}
 		if e = w.store.save(r.Job.receipt(), r, true); e != nil {
 			return bad, e
 		}
