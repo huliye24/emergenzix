@@ -31,8 +31,16 @@ type Book struct {
 	seenOrderIDs   map[string]bool
 }
 
+func ledgerFinite(xs ...float64) bool {
+	for _, v := range xs {
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return false
+		}
+	}
+	return true
+}
 func NewBook(initialCapital float64) (*Book, error) {
-	if initialCapital <= 0 {
+	if !ledgerFinite(initialCapital) || initialCapital <= 0 {
 		return nil, fmt.Errorf("initial capital must be > 0")
 	}
 	return &Book{
@@ -52,7 +60,7 @@ func (b *Book) ApplyFill(f domain.Fill) error {
 	if f.Instrument == "" || f.Qty <= 0 || f.Price <= 0 || f.Fee < 0 {
 		return ErrInvalidFill
 	}
-	if f.Side == domain.Flat {
+	if (f.Side != domain.Long && f.Side != domain.Short) || !ledgerFinite(f.Qty, f.Price, f.Fee) {
 		return ErrInvalidFill
 	}
 	if f.OrderID != "" && b.seenOrderIDs[f.OrderID] {
@@ -60,6 +68,9 @@ func (b *Book) ApplyFill(f domain.Fill) error {
 	}
 	signed := f.Qty * float64(f.Side)
 	pos := b.Positions[f.Instrument]
+	if b.Positions == nil || b.seenOrderIDs == nil || !ledgerFinite(b.InitialCapital, b.Cash, b.RealizedPnL, b.Fees, pos.Qty, pos.AvgEntry) || b.InitialCapital <= 0 || b.Fees < 0 || (pos.Qty != 0 && (pos.Instrument != f.Instrument || pos.AvgEntry <= 0)) {
+		return ErrInvalidFill
+	}
 	realized := 0.0
 	if pos.Qty != 0 && (pos.Qty > 0) != (signed > 0) {
 		closed := math.Min(math.Abs(pos.Qty), math.Abs(signed))
@@ -81,9 +92,11 @@ func (b *Book) ApplyFill(f domain.Fill) error {
 		// Position flipped: remaining quantity is opened at the fill price.
 		newAvg = f.Price
 	}
-	b.Cash -= signed*f.Price + f.Fee
-	b.RealizedPnL += realized
-	b.Fees += f.Fee
+	cash, pnl, fees := b.Cash-(signed*f.Price+f.Fee), b.RealizedPnL+realized, b.Fees+f.Fee
+	if !ledgerFinite(signed, newQty, newAvg, realized, cash, pnl, fees) || (newQty != 0 && newAvg <= 0) {
+		return ErrInvalidFill
+	}
+	b.Cash, b.RealizedPnL, b.Fees = cash, pnl, fees
 	if newQty == 0 {
 		delete(b.Positions, f.Instrument)
 	} else {
@@ -113,12 +126,18 @@ func (b *Book) Equity(prices map[string]float64) (float64, error) {
 		return 0, fmt.Errorf("nil ledger")
 	}
 	equity := b.Cash
+	if !ledgerFinite(equity) {
+		return 0, ErrInvalidFill
+	}
 	for sym, p := range b.Positions {
 		mark, ok := prices[sym]
-		if !ok || mark <= 0 {
+		if !ok || !ledgerFinite(mark) || mark <= 0 {
 			return 0, fmt.Errorf("%w: %s", ErrMissingPrice, sym)
 		}
 		equity += p.Qty * mark
+		if !ledgerFinite(equity) {
+			return 0, ErrInvalidFill
+		}
 	}
 	return equity, nil
 }

@@ -1,6 +1,9 @@
 package historical
 
 import (
+	"fmt"
+	"reflect"
+
 	"math"
 	"testing"
 
@@ -97,5 +100,42 @@ func TestRunRejectsUnsupportedInstrument(t *testing.T) {
 	// Unsupported leverage is rejected by the risk kernel, so no trade opens.
 	if r.Trades != 0 {
 		t.Fatalf("unsupported instrument must not trade: %+v", r)
+	}
+}
+
+func fixture131(n, tail int) ([]domain.Bar, []domain.Bar) {
+	const end = int64(1800000000000)
+	a, b := makeBars(n, dayMs/6, end, 100, .05), makeBars(240+n/6, dayMs, end, 100, .05)
+	if tail > 0 {
+		b = append(b, makeBars(tail, dayMs, end+int64(tail)*dayMs, 1e8, 10)...)
+	}
+	return a, b
+}
+func BenchmarkReplay131(b *testing.B) {
+	for _, n := range []int{300, 2000} {
+		for _, tail := range []int{0, 2000} {
+			a, d := fixture131(n, tail)
+			b.Run(fmt.Sprintf("%d/%d", n, tail), func(b *testing.B) {
+				b.ReportAllocs()
+				for i := 0; i < b.N; i++ {
+					if _, e := Run("BTCUSDT", a, d, DefaultConfig()); e != nil {
+						b.Fatal(e)
+					}
+				}
+			})
+		}
+	}
+}
+func TestReplay131Cutoff(t *testing.T) {
+	a, d := fixture131(300, 4)
+	d[0], d[4] = d[4], d[0]
+	d[1] = d[2]
+	a[48], a[49] = a[49], a[48]
+	a[270].Low = 5
+	before := append([]domain.Bar(nil), d...)
+	x, e := Run("BTCUSDT", a, d, DefaultConfig())
+	y, f := Run("BTCUSDT", a, d[:len(d)-4], DefaultConfig())
+	if e != nil || f != nil || !reflect.DeepEqual(x, y) || !reflect.DeepEqual(before, d) {
+		t.Fatal(e, f, x, y)
 	}
 }

@@ -1,6 +1,10 @@
 package ledger
 
 import (
+	"maps"
+	"reflect"
+	"slices"
+
 	"errors"
 	"math"
 	"testing"
@@ -95,5 +99,52 @@ func TestTrancheBookUniqueAndOpenRisk(t *testing.T) {
 	}
 	if _, ok := tb.Get("t1"); !ok {
 		t.Fatal("tranche not found")
+	}
+}
+
+func TestFill146Atomic(t *testing.T) {
+	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if _, err := NewBook(bad); err == nil {
+			t.Fatal("capital")
+		}
+		for _, side := range []domain.Side{domain.Long, domain.Short} {
+			b, _ := NewBook(40)
+			f := domain.Fill{Side: side, Instrument: "S", Price: 10, Qty: 2, Fee: .1, OrderID: "1"}
+			if err := b.ApplyFill(f); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := b.Equity(map[string]float64{"S": bad}); err == nil {
+				t.Fatal("mark")
+			}
+			f.OrderID = "2"
+			before := *b
+			before.Positions = maps.Clone(b.Positions)
+			before.Fills = slices.Clone(b.Fills)
+			before.seenOrderIDs = maps.Clone(b.seenOrderIDs)
+			for i := 0; i < 5; i++ {
+				x := f
+				switch i {
+				case 0:
+					x.Price = bad
+				case 1:
+					x.Qty = bad
+				case 2:
+					x.Fee = bad
+				case 3:
+					x.Side = 3
+				case 4:
+					x.Qty = math.MaxFloat64
+				}
+				if !errors.Is(b.ApplyFill(x), ErrInvalidFill) || !reflect.DeepEqual(before, *b) {
+					t.Fatal(i)
+				}
+			}
+			if b.ApplyFill(f) != nil || !errors.Is(b.ApplyFill(f), ErrDuplicateFill) {
+				t.Fatal("identity")
+			}
+			if _, e := b.Equity(map[string]float64{"S": math.MaxFloat64}); e == nil {
+				t.Fatal("equity overflow")
+			}
+		}
 	}
 }
