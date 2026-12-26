@@ -1,12 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"syscall"
 )
 
@@ -46,7 +48,36 @@ func (s histStore) read(name string, dst any) error {
 	}
 	return json.Unmarshal(buf, dst)
 }
+
+var histStoreName = regexp.MustCompile("^(current[.]json|done-[0-9]{16}[.]json)$")
+
 func (s histStore) save(name string, v any, once bool) error {
+	if !histStoreName.MatchString(name) || once != (name != "current.json") {
+		return fmt.Errorf("invalid target")
+	}
+	buf, err := json.Marshal(v)
+	if err != nil || len(buf) > 8191 {
+		return fmt.Errorf("invalid size")
+	}
+	if once {
+		var prev histRecord
+		if e := s.read(name, &prev); e == nil {
+			prior, _ := json.Marshal(prev)
+			if bytes.Equal(prior, buf) {
+				return nil
+			}
+			return fmt.Errorf("immutable receipt")
+		} else if !errors.Is(e, os.ErrNotExist) {
+			return e
+		}
+	}
+	if stat, e := os.Lstat(s.file(name)); e == nil && !stat.Mode().IsRegular() {
+		return fmt.Errorf("invalid destination")
+	}
+	var st syscall.Statfs_t
+	if e := syscall.Statfs(string(s), &st); e != nil || st.Bavail*uint64(st.Bsize) < 16<<20 {
+		return fmt.Errorf("insufficient disk")
+	}
 	f, e := os.CreateTemp(string(s), ".pending-*")
 	if e != nil {
 		return e

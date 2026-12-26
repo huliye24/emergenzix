@@ -21,7 +21,7 @@ type HistModuleHandler func(context.Context, []string, io.Writer) error
 // Only statically linked implementations can bind these operations.
 // No dynamic loading or fallback to external programs.
 type HistModuleHandlers struct {
-	Validate, Submit, Status, Result, Cancel, DispatchOnce, RunOne HistModuleHandler
+	Validate, Submit, Status, Result, Cancel, DispatchOnce, RunOne, Study HistModuleHandler
 }
 
 var HistModuleLinked HistModuleHandlers
@@ -75,6 +75,8 @@ func HistModuleRun(ctx context.Context, args []string, out, errOut io.Writer, h 
 			return 1
 		}
 		return 0
+	case "study":
+		handler = h.Study
 	case "validate":
 		handler = h.Validate
 	case "submit":

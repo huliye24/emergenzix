@@ -42,12 +42,23 @@ func histCheck(sym, frame string, v []histBar, trial int) ([]domain.Bar, error) 
 }
 
 func histDatasetRead() (map[string]map[string][]histBar, error) {
-	f, e := os.OpenFile("/data/kairos-lab/history/inputs/state64-cache.json", os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	return histReadFrozen("/data/kairos-lab/history/inputs/state64-cache.json")
+}
+func histReadFrozen(file string) (map[string]map[string][]histBar, error) {
+	f, e := os.OpenFile(file, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if e != nil {
 		return nil, e
 	}
 	defer f.Close()
-	b, e := io.ReadAll(io.LimitReader(f, 8<<20))
+	before, e := f.Stat()
+	if e != nil || !before.Mode().IsRegular() || before.Size() <= 0 || before.Size() > 8<<20 {
+		return nil, fmt.Errorf("input size")
+	}
+	b, e := io.ReadAll(io.LimitReader(f, 8<<20+1))
+	after, err := os.Lstat(file)
+	if err != nil || !os.SameFile(before, after) || !before.ModTime().Equal(after.ModTime()) || int64(len(b)) != before.Size() {
+		return nil, fmt.Errorf("changed input")
+	}
 	if e != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != histDataset {
 		return nil, fmt.Errorf("input identity")
 	}

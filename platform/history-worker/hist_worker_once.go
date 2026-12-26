@@ -123,5 +123,5 @@ func init() {
 			return json.NewEncoder(out).Encode(r)
 		}
 	}
-	HistModuleLinked = HistModuleHandlers{Validate: bind("validate"), Submit: bind("submit"), Status: bind("status"), Result: bind("result"), Cancel: bind("cancel"), DispatchOnce: bind("dispatch-once"), RunOne: bind("run-one")}
+	HistModuleLinked = HistModuleHandlers{Study: histStudy, Validate: bind("validate"), Submit: bind("submit"), Status: bind("status"), Result: bind("result"), Cancel: bind("cancel"), DispatchOnce: bind("dispatch-once"), RunOne: bind("run-one")}
 }
