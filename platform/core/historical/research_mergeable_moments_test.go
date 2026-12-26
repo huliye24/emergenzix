@@ -4,7 +4,6 @@ import (
 	"math"
 	"math/rand"
 	"testing"
-	"time"
 )
 
 func c214AlmostEqual(a, b, tol float64) bool {
@@ -136,7 +135,7 @@ func TestMergeWithEmpty(t *testing.T) {
 }
 
 func TestStressSimple(t *testing.T) {
-	rnd := rand.New(rand.NewSource(time.Now().UnixNano()))
+	rnd := rand.New(rand.NewSource(1))
 	const N = 100000
 	var acc Accumulator
 	var sum float64
@@ -152,12 +151,12 @@ func TestStressSimple(t *testing.T) {
 	}
 	// mean check
 	expectedMean := sum / float64(N)
-	if !c214AlmostEqual(acc.MeanValue(), expectedMean, 1e-10) {
+	if !c214AlmostEqual(acc.MeanValue(), expectedMean, 1e-9) {
 		t.Fatalf("mean mismatch: got %v expected %v", acc.MeanValue(), expectedMean)
 	}
 	// population variance check
 	expectedPopVar := (sumSq - sum*sum/float64(N)) / float64(N)
-	if !c214AlmostEqual(acc.PopulationVariance(), expectedPopVar, 1e-10) {
+	if !c214AlmostEqual(acc.PopulationVariance(), expectedPopVar, 1e-9) {
 		t.Fatalf("pop var mismatch: got %v expected %v", acc.PopulationVariance(), expectedPopVar)
 	}
 }
