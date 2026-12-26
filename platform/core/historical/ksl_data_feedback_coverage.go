@@ -333,11 +333,16 @@ func ClosedSlotCoverage(start, end, asOf time.Time, stepMs int64, observed []tim
 	e := end.UnixMilli()
 	a := asOf.UnixMilli()
 
-	// total possible slots in the entire grid
-	totalSlots := (e - s) / stepMs
-	if totalSlots <= 0 {
+	// Count slots start+n*step with start+n*step < end. The final slot can
+	// start before end even when (end-start) is not an exact multiple of step.
+	span := e - s
+	if span <= 0 {
 		return nil, errors.New("grid has no slots")
 	}
+	if span > math.MaxInt64-(stepMs-1) {
+		return nil, errors.New("grid size overflow")
+	}
+	totalSlots := (span + stepMs - 1) / stepMs
 	if totalSlots > maxGridSlots {
 		return nil, errors.New("grid size exceeds limit")
 	}
@@ -351,23 +356,20 @@ func ClosedSlotCoverage(start, end, asOf time.Time, stepMs int64, observed []tim
 		}
 		matureSlots = int(maxMatureIndex + 1)
 	}
-	if matureSlots == 0 {
-		// Coverage unknown when denominator zero
-		return &DataFeedbackCoverage{ExpectedSlots: 0, CoverageKnown: false}, nil
-	}
-
 	seen := make(map[int64]struct{}, matureSlots)
 	var dup, offGrid, future int
 	var uniq int
 
 	for _, ts := range observed {
 		t := ts.UnixMilli()
-		if t < s || t >= e {
-			offGrid++
-			continue
-		}
+		// Future observations take precedence over window/off-grid checks so
+		// a future slot can never be credited or converted into missing data.
 		if t > a {
 			future++
+			continue
+		}
+		if t < s || t >= e {
+			offGrid++
 			continue
 		}
 		rel := t - s
@@ -412,7 +414,7 @@ func ClosedSlotCoverage(start, end, asOf time.Time, stepMs int64, observed []tim
 		DuplicateCount: dup,
 		OffGridCount:   offGrid,
 		FutureCount:    future,
-		CoverageKnown:  true,
+		CoverageKnown:  matureSlots > 0,
 		CoveragePct:    coverPct,
 	}, nil
 }

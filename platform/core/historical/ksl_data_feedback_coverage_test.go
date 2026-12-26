@@ -258,3 +258,34 @@ func TestCoverageOverflow(t *testing.T) {
 		t.Fatalf("expected overflow error")
 	}
 }
+
+func TestCoveragePartialFinalSlotBoundary(t *testing.T) {
+	base := time.UnixMilli(1_000_000_000).UTC()
+	end := base.Add(2500 * time.Millisecond) // 0, 1000, 2000 are the half-open grid slots
+	asOf := end.Add(-time.Millisecond)
+	cov, err := ClosedSlotCoverage(base, end, asOf, 1000, []time.Time{base, base.Add(time.Second)})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cov.ExpectedSlots != 3 || cov.ObservedUnique != 2 || !cov.CoverageKnown {
+		t.Fatalf("partial final slot boundary lost: %+v", cov)
+	}
+	if len(cov.MissingRanges) != 1 || !cov.MissingRanges[0].Start.Equal(base.Add(2*time.Second)) || cov.MissingRanges[0].Count != 1 {
+		t.Fatalf("partial final slot missing range wrong: %+v", cov.MissingRanges)
+	}
+}
+
+func TestCoverageZeroMatureStillClassifiesObservations(t *testing.T) {
+	base := time.UnixMilli(1_000_000_000).UTC()
+	cov, err := ClosedSlotCoverage(base, base.Add(2*time.Second), base.Add(-time.Second), 1000,
+		[]time.Time{base, base.Add(3 * time.Second)})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cov.CoverageKnown || cov.ExpectedSlots != 0 {
+		t.Fatalf("zero mature denominator must be UNKNOWN: %+v", cov)
+	}
+	if cov.ExpectedSlots != 0 || cov.FutureCount != 2 {
+		t.Fatalf("zero mature denominator dropped future observations: %+v", cov)
+	}
+}
