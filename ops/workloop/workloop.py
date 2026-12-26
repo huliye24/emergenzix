@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import signal
 import socket
@@ -378,6 +379,110 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+CORE_PLAN = ("cd platform/core && go test -count=1 ./...", "cd platform/core && go vet ./...")
+HISTORY_PREFIX = "cd platform/history-worker && export GOWORK=off GOPROXY=off GOTOOLCHAIN=local && "
+HISTORY_PLAN = (
+    HISTORY_PREFIX + "go test -json -count=1 ./...",
+    HISTORY_PREFIX + "go vet ./...",
+    HISTORY_PREFIX + """d=$(mktemp -d) && trap 'rm -f "$d/emx-history"; rmdir "$d"' EXIT && """
+    """go build -o "$d/emx-history" . && test -s "$d/emx-history" && test -x "$d/emx-history" """
+    """&& go version -m "$d/emx-history" && sha256sum "$d/emx-history" """.rstrip(),
+)
+
+
+def ktb_plan(task_id, files):
+    # Select by bounded claim metadata only, never by card text.
+    if re.fullmatch(r"T131\.(?:[2-9]|10)", task_id) or any(
+            path.startswith("platform/history-worker/") for path in files):
+        return CORE_PLAN + HISTORY_PLAN
+    return CORE_PLAN
+
+
+def history_events(stdout):
+    """Require a complete JSON stream and actual passing tests in each package."""
+    active, finished, started, passed = set(), set(), set(), set()
+    for line in stdout.splitlines():
+        event = json.loads(line)
+        pkg, action, name = event["Package"], event["Action"], event.get("Test")
+        if not isinstance(pkg, str) or not pkg or pkg in finished:
+            return False
+        if action == "start":
+            if name is not None or pkg in active:
+                return False
+            active.add(pkg)
+            continue
+        if pkg not in active or action not in ("run", "output", "pause", "cont", "pass"):
+            return False
+        if name is None:
+            if action == "pass":
+                active.remove(pkg)
+                finished.add(pkg)
+            elif action != "output":
+                return False
+            continue
+        if not isinstance(name, str) or not name:
+            return False
+        key = (pkg, name)
+        if action == "run":
+            if key in started:
+                return False
+            started.add(key)
+        elif key not in started or key in passed:
+            return False
+        elif action == "pass":
+            passed.add(key)
+    return bool(finished and not active and started == passed and
+                {pkg for pkg, _ in passed} == finished)
+
+
+def history_commands_ok(rows):
+    """Validate the exact fixed plan, including the Go executable inspection."""
+    try:
+        if tuple(row["command"] for row in rows) != CORE_PLAN + HISTORY_PLAN:
+            return False
+        if any(type(row["exit_code"]) is not int or row["exit_code"] != 0
+               or row.get("truncated") for row in rows):
+            return False
+        tests, _, build = rows[-3:]
+        # Older runners retain only the last 20k characters, with no flag.
+        if any(len(row["stdout"]) >= 20000 for row in rows):
+            return False
+        if not history_events(tests["stdout"]):
+            return False
+        lines = build["stdout"].splitlines()
+        artifact = re.fullmatch(r"[a-f0-9]{64}  (/[^\r\n]+/emx-history)", lines[-1])
+        return bool(artifact and lines[0].startswith(artifact[1] + ": go") and
+                    any(line.startswith("\tpath\t") and line[6:].strip() for line in lines[1:-1]))
+    except (KeyError, ValueError, TypeError, AttributeError, IndexError):
+        return False
+
+
+def history_receipt(root, task_id, ref):
+    """Validate the stored full receipt against the exact attempt and snapshot."""
+    try:
+        run = ref["run_id"]
+        if not re.fullmatch(r"T[0-9]+\.[0-9]+", task_id) or not re.fullmatch(
+                re.escape(task_id) + r"-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", run):
+            return False
+        if ref["status"] != "passed" or ref.get("task_id", task_id) != task_id:
+            return False
+        path = root / (run + ".json")
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 300000:
+            return False
+        report = json.loads(path.read_bytes())
+        if (report["task_id"] != task_id or report["run_id"] != run or
+                report["status"] != "passed" or report.get("test_truncated")):
+            return False
+        patterns = {"claim_id": r"claim-[0-9a-f]{12}", "commit": r"[0-9a-f]{40}",
+                    "tested_tree": r"[0-9a-f]{40}", "archive_sha256": r"[0-9a-f]{64}"}
+        if any(not re.fullmatch(pattern, ref[k]) or report[k] != ref[k]
+               for k, pattern in patterns.items()):
+            return False
+        return history_commands_ok(report["commands"])
+    except (KeyError, TypeError, ValueError, OSError, AttributeError):
+        return False
+
+
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
@@ -489,13 +594,13 @@ def main() -> int:
         tests_ok = True
         if args.ktb_tests:
             task_id = args.task.stem.split("-", 1)[0]
+            plan = ktb_plan(task_id, args.ktb_file)
             ktb_cmd = [
                 "python3", str(PLATFORM / "ops" / "ktb" / "ktb_runner.py"),
                 "--task", task_id, "--worktree", str(worktree),
                 "--claim-id", args.ktb_claim, "--commit", args.ktb_base,
                 *[item for path in args.ktb_file for item in ("--allowed-file", path)],
-                "--command", "cd platform/core && go test -count=1 ./...",
-                "--command", "cd platform/core && go vet ./...",
+                *[item for command in plan for item in ("--command", command)],
             ]
             rc, o = run_cmd(ktb_cmd, worktree, None, 1200)
             tests += f"\n$ KTB {task_id}\nexit={rc}\n{o}"
@@ -504,8 +609,12 @@ def main() -> int:
                 tests_ok = (rc == 0 and ref["status"] == "passed" and
                             ref["claim_id"] == args.ktb_claim and ref["commit"] == args.ktb_base
                             and bool(ref["tested_tree"]) and bool(ref["archive_sha256"]))
-            except (KeyError, TypeError, ValueError):
+                if tests_ok and plan != CORE_PLAN:
+                    tests_ok = history_receipt(WORK / "reports" / "ktb-issue", task_id, ref)
+            except (KeyError, TypeError, ValueError, OSError, AttributeError):
                 tests_ok = False
+            if plan != CORE_PLAN and not tests_ok:
+                tests += "\nUNVERIFIED: missing or failed history-worker checks"
         else:
             for cmd in (["go", "test", "-count=1", "./..."], ["go", "vet", "./..."]):
                 rc, o = run_cmd(cmd, worktree / "platform" / "core", None, 300)
