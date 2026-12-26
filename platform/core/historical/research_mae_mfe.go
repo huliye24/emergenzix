@@ -50,13 +50,29 @@ type ExcursionResult struct {
 // strictly increasing timestamps.
 //
 // The function does not modify the input bar slice.
-func ComputeExcursions(reference float64, dir Direction, bars []Bar) (*ExcursionResult, error) {
+type ExcursionWindow struct {
+	Start  time.Time
+	Cutoff time.Time
+}
+
+func ComputeExcursions(reference float64, dir Direction, bars []Bar, window ...ExcursionWindow) (*ExcursionResult, error) {
 	if math.IsNaN(reference) || math.IsInf(reference, 0) || reference <= 0 {
 		return nil, errors.New("reference price must be finite and positive")
 	}
 
 	if dir != Long && dir != Short {
 		return nil, errors.New("direction must be 'long' or 'short'")
+	}
+	if len(window) > 1 {
+		return nil, errors.New("at most one window may be supplied")
+	}
+	var bounds *ExcursionWindow
+	if len(window) == 1 {
+		w := window[0]
+		if w.Start.IsZero() || w.Cutoff.IsZero() || !w.Start.Before(w.Cutoff) {
+			return nil, errors.New("window requires start before cutoff")
+		}
+		bounds = &w
 	}
 
 	res := &ExcursionResult{Reference: reference, Direction: dir}
@@ -81,6 +97,14 @@ func ComputeExcursions(reference float64, dir Direction, bars []Bar) (*Excursion
 		}
 		if b.High < b.Low || b.High < b.Open || b.High < b.Close || b.Low > b.Open || b.Low > b.Close {
 			return nil, errors.New("bar high less than low")
+		}
+		if bounds != nil {
+			if !b.Time.After(bounds.Start) {
+				return nil, errors.New("bar is not strictly inside the declared post-reference window")
+			}
+			if b.Time.After(bounds.Cutoff) {
+				return nil, errors.New("bar is after the declared cutoff")
+			}
 		}
 		if count > 0 && !b.Time.After(previousTime) {
 			return nil, errors.New("bars must be chronological")
