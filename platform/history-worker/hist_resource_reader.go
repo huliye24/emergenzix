@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/huliye24/emergenzix/platform/core/historical"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -47,4 +48,27 @@ func histAdmit() bool {
 	}
 	dir := filepath.Join("/sys/fs/cgroup", strings.TrimPrefix(cg, "0::"))
 	return histCapacity(read("/proc/meminfo"), read("/proc/pressure/io"), read(dir+"/cpu.max"), read(dir+"/memory.max")) && time.Since(start) < time.Second
+}
+
+type histResourceSample struct {
+	TimeSec, PaperSec, InferenceSec int64
+	Idle, Wait, Total, FreeBytes    uint64
+	Limits                          historical.HistCPUEnvelope
+}
+
+func histResourceInterval(read func() (histResourceSample, error), before histResourceSample, now int64, plan historical.HistCPUEnvelope) (idle, iowait float64, allow bool) {
+	x, e := read()
+	fresh := func(t int64) bool { return t > 0 && t <= now && now-t <= 90 }
+	if e != nil || !fresh(before.TimeSec) || !fresh(x.TimeSec) || x.TimeSec <= before.TimeSec || !fresh(x.PaperSec) || !fresh(x.InferenceSec) || !plan.Matches(x.Limits) || x.Total <= before.Total || x.Idle < before.Idle || x.Wait < before.Wait {
+		return 0, 0, false
+	}
+	total := x.Total - before.Total
+	free := x.Idle - before.Idle
+	io := x.Wait - before.Wait
+	if free > total || io > total-free {
+		return 0, 0, false
+	}
+	idle = float64(free) / float64(total)
+	iowait = float64(io) / float64(total)
+	return idle, iowait, idle >= .5 && iowait < .1 && x.FreeBytes > uint64(plan.MemoryMax)
 }

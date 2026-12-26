@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/huliye24/emergenzix/platform/core/domain"
+	"github.com/huliye24/emergenzix/platform/core/historical"
 	"io"
 	"math"
 	"os"
+	"path/filepath"
 	"syscall"
 )
 
@@ -42,12 +44,23 @@ func histCheck(sym, frame string, v []histBar, trial int) ([]domain.Bar, error) 
 }
 
 func histDatasetRead() (map[string]map[string][]histBar, error) {
-	f, e := os.OpenFile("/data/kairos-lab/history/inputs/state64-cache.json", os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	return histReadFrozen("/data/kairos-lab/history/inputs/state64-cache.json")
+}
+func histReadFrozen(file string) (map[string]map[string][]histBar, error) {
+	f, e := os.OpenFile(file, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if e != nil {
 		return nil, e
 	}
 	defer f.Close()
-	b, e := io.ReadAll(io.LimitReader(f, 8<<20))
+	before, e := f.Stat()
+	if e != nil || !before.Mode().IsRegular() || before.Size() <= 0 || before.Size() > 8<<20 {
+		return nil, fmt.Errorf("input size")
+	}
+	b, e := io.ReadAll(io.LimitReader(f, 8<<20+1))
+	after, err := os.Lstat(file)
+	if err != nil || !os.SameFile(before, after) || !before.ModTime().Equal(after.ModTime()) || int64(len(b)) != before.Size() {
+		return nil, fmt.Errorf("changed input")
+	}
 	if e != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != histDataset {
 		return nil, fmt.Errorf("input identity")
 	}
@@ -58,4 +71,68 @@ func histDatasetRead() (map[string]map[string][]histBar, error) {
 		return nil, e
 	}
 	return payload.Data, nil
+}
+
+// Strict observation streams are separate from the legacy close-only cache.
+// The digest and size come from a frozen manifest, never a caller's pathname.
+type histManifest struct {
+	Digest, Symbol, Frame    string
+	Size, Start, End, Cutoff int64
+	Count                    int
+}
+type histTick struct {
+	Symbol, Frame       string
+	Final               bool
+	Published, Received int64
+	Bar                 histBar
+}
+
+func histReadObservations(root string, m histManifest) ([]historical.HistObservation, error) {
+	step := int64(14400000)
+	if m.Frame == "1d" {
+		step = 86400000
+	} else if m.Frame != "4h" {
+		return nil, fmt.Errorf("interval")
+	}
+	if !histHex.MatchString(m.Digest) || (m.Symbol != "BTCUSDT" && m.Symbol != "ETHUSDT") || m.Count < 1 || m.Count > 4096 || m.Size < 1 || m.Size > 8<<20 || m.Start <= 0 || m.Start%step != 0 || m.End != m.Start+int64(m.Count)*step-1 || m.End < m.Start || m.Cutoff < m.End {
+		return nil, fmt.Errorf("manifest")
+	}
+	info, e := os.Lstat(root)
+	if e != nil || !info.IsDir() {
+		return nil, fmt.Errorf("input root")
+	}
+	path := filepath.Join(root, m.Digest+".jsonl")
+	f, e := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if e != nil {
+		return nil, e
+	}
+	defer f.Close()
+	st, e := f.Stat()
+	if e != nil || !st.Mode().IsRegular() || st.Size() != m.Size || st.Mode().Perm()&0222 != 0 {
+		return nil, fmt.Errorf("not frozen")
+	}
+	sum := sha256.New()
+	dec := json.NewDecoder(io.TeeReader(io.LimitReader(f, m.Size+1), sum))
+	dec.DisallowUnknownFields()
+	v := make([]historical.HistObservation, 0, m.Count)
+	for i := 0; i < m.Count; i++ {
+		var r histTick
+		if e := dec.Decode(&r); e != nil {
+			return nil, e
+		}
+		x := r.Bar
+		if r.Symbol != m.Symbol || r.Frame != m.Frame || !r.Final || x.Start != m.Start+int64(i)*step || x.End != x.Start+step-1 || r.Published < x.End || r.Received < r.Published || r.Received > m.Cutoff || x.Low <= 0 || x.High < math.Max(x.Open, x.Close) || x.Low > math.Min(x.Open, x.Close) || x.Volume < 0 || x.Quote < 0 || x.Buy < 0 || x.Buy > x.Quote {
+			return nil, fmt.Errorf("invalid observation %d", i)
+		}
+		b := domain.Bar{Instrument: r.Symbol, Interval: r.Frame, OpenTime: x.Start, CloseTime: x.End, Open: x.Open, High: x.High, Low: x.Low, Close: x.Close, Volume: x.Volume, QuoteVolume: x.Quote, TakerBuyQuote: x.Buy}
+		v = append(v, historical.HistObservation{Bar: b, Published: r.Published, Received: r.Received, Final: true})
+	}
+	if dec.Decode(new(any)) != io.EOF || fmt.Sprintf("%x", sum.Sum(nil)) != m.Digest {
+		return nil, fmt.Errorf("corrupt input")
+	}
+	end, e := os.Lstat(path)
+	if e != nil || !os.SameFile(st, end) || end.Size() != m.Size || !end.ModTime().Equal(st.ModTime()) || end.Mode() != st.Mode() {
+		return nil, fmt.Errorf("changed input")
+	}
+	return v, nil
 }
