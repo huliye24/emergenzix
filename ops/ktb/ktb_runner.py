@@ -7,6 +7,7 @@ import re, hashlib, tarfile
 import json
 import os
 import shlex
+import sys
 import subprocess
 import tempfile
 import uuid
@@ -50,7 +51,14 @@ def issue_snapshot(archive, worktree, commit):
     return {"archive_sha256":checksum,"tested_tree":tree,"changed_files":changed}
 
 
-COMMANDS = ("cd platform/core && go test -count=1 ./...", "cd platform/core && go vet ./...")
+# Import the reviewed controller beside this runner, never the candidate worktree.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "workloop"))
+try:
+    from workloop import CORE_PLAN as COMMANDS, history_commands_ok, ktb_plan
+finally:
+    sys.path.pop(0)
+
+ISSUE_REPORTS = Path("/data/kairos-lab/emx-work/reports/ktb-issue")
 
 
 def archive_source(worktree, archive):
@@ -85,10 +93,12 @@ def main() -> int:
     args = parser.parse_args()
 
     worktree = Path(args.worktree).resolve()
-    if args.claim_id or args.task.startswith("T900."):
+    plan = ktb_plan(args.task, args.allowed_file)
+    history = plan != COMMANDS
+    if history or args.claim_id or args.task.startswith("T900."):
         if (not re.fullmatch(r"claim-[0-9a-f]{12}", args.claim_id or "")
                 or not re.fullmatch(r"T[0-9]+[.][0-9]+", args.task)
-                or tuple(args.command) != COMMANDS or not args.allowed_file
+                or tuple(args.command) != plan or not args.allowed_file
                 or not re.fullmatch("[a-f0-9]{40}", args.commit)
                 or run(["git", "-C", str(worktree), "rev-parse", "HEAD"]).stdout.strip() != args.commit):
             parser.error("invalid claim, revision or KTB plan")
@@ -127,11 +137,14 @@ def main() -> int:
             proc = ssh(f"cd {shlex.quote(remote)} && {command}")
             results.append({
                 "command": command,
+                "truncated": len(proc.stdout) > 20000 or len(proc.stderr) > 8000,
                 "exit_code": proc.returncode,
                 "stdout": proc.stdout[-20000:],
                 "stderr": proc.stderr[-8000:],
             })
         status = "passed" if all(item["exit_code"] == 0 for item in results) else "failed"
+        if history and not history_commands_ok(results):
+            status = "failed"
         feedback = {
             "task_id": args.task,
             "run_id": run_id,
@@ -147,7 +160,7 @@ def main() -> int:
         if scp.returncode != 0:
             raise RuntimeError(f"feedback upload failed: {scp.stderr}")
         if binding:
-            folder=Path("/data/kairos-lab/emx-work/reports/ktb-issue")
+            folder=ISSUE_REPORTS
             folder.mkdir(mode=0o700,parents=True,exist_ok=True)
             with (folder/(run_id+".json")).open("x") as stream:
                 json.dump(feedback,stream)

@@ -191,6 +191,53 @@ class EvidenceContractTest(unittest.TestCase):
                 ktb_runner.main()
             ssh.assert_not_called()
 
+    def test_history_requires_exact_claim_plan_before_ssh(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ktb"))
+        self.addCleanup(sys.path.pop, 0)
+        import ktb_runner
+        for task, commands in [
+            ("T131.2", workloop.CORE_PLAN),
+            ("T131.2", workloop.CORE_PLAN + workloop.HISTORY_PLAN[:-1]),
+            ("T131.2", workloop.CORE_PLAN + workloop.HISTORY_PLAN + ("extra",)),
+            ("T900.123", workloop.CORE_PLAN + workloop.HISTORY_PLAN),
+        ]:
+            argv = ["ktb_runner.py", "--task", task, "--worktree", str(self.worktree),
+                    "--claim-id", self.claim_id, "--commit", "c"*40, "--allowed-file", self.allowed[0]]
+            for cmd in commands:
+                argv.extend(["--command", cmd])
+            with self.subTest(task=task, commands=commands), patch.object(sys, "argv", argv), \
+                    patch.object(ktb_runner, "run") as run, patch.object(ktb_runner, "ssh") as ssh:
+                with self.assertRaises(SystemExit):
+                    ktb_runner.main()
+                run.assert_not_called()
+                ssh.assert_not_called()
+
+    def test_history_downstream_rebinds_receipt(self):
+        self.allowed[:] = ["platform/history-worker/main.go"]
+        r = self.art()
+        path = self.work / "reports/ktb-issue" / (self.rid + ".json")
+        events = [dict(Package="p", Action=a, Test=t) for a, t in
+                  [("start", None), ("run", "TestX"), ("pass", "TestX"), ("pass", None)]]
+        stream = "\n".join(map(json.dumps, events))
+        build = "/tmp/tmp123/emx-history: go1.22.2\n\tpath\tfixture\n" + "a"*64 + "  /tmp/tmp123/emx-history\n"
+        def read():
+            path.write_text(json.dumps(r))
+            with patch.object(issue_evidence, "Path", side_effect=lambda p: Path(str(p).replace(
+                    "/data/kairos-lab/workloop/runs", str(self.work / "runs")))):
+                return issue_evidence.evidence(self.work, self.task, self.report())[0]
+        self.assertFalse(read())
+        for cmd, out in zip(workloop.HISTORY_PLAN, (stream, "", build)):
+            r["commands"].append(dict(command=cmd, stdout=out, stderr="", exit_code=0))
+        self.assertTrue(read()["ktb_history_verified"])
+        for index, field, invalid in [(2, "stdout", stream.replace('"pass"', '"skip"')),
+                                      (3, "exit_code", 1), (4, "stdout", ""), (2, "truncated", True)]:
+            original = r["commands"][index].copy()
+            r["commands"][index][field] = invalid
+            self.assertFalse(read())
+            r["commands"][index] = original
+        r["tested_tree"] = "f"*40
+        self.assertFalse(read())
+
     def test_wrapper_text_alone_is_insufficient(self):
         with patch.object(auto_claim, "REPORTS",self.work / "reports"), \
                 patch.object(auto_claim, "WORK",self.work), patch.object(auto_claim,"update_task") as update, \
