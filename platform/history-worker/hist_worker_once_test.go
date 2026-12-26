@@ -62,13 +62,15 @@ func TestHistWorkerCancelAndExpiry(t *testing.T) {
 		if _, e := w.command("submit", j); e != nil {
 			t.Fatal(e)
 		}
+		now := int64(100)
+		w.now = func() time.Time { return time.Unix(now, 0) }
 		w.replay = func(ctx context.Context, j histJob) error {
 			switch state {
 			case "cancelled":
 				_, e := w.command("cancel", j)
 				return e
 			case "expired":
-				w.now = func() time.Time { return time.Unix(200, 0) }
+				now = 200
 			case "failed":
 				return context.Canceled
 			}

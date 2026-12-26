@@ -42,7 +42,7 @@ func histAdmit() bool {
 		return string(b)
 	}
 	cg := strings.TrimSpace(read("/proc/self/cgroup"))
-	if !strings.HasPrefix(cg, "0::/system.slice/ksl-khs-dispatch.service") {
+	if cg != "0::/system.slice/ksl-khs-dispatch.service" {
 		return false
 	}
 	dir := filepath.Join("/sys/fs/cgroup", strings.TrimPrefix(cg, "0::"))
