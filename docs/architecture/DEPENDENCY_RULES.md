@@ -43,6 +43,7 @@ import `strategy` but currently does not.
 | `feature/*` | `domain` | features are pure transforms over domain types |
 | `strategy` | `domain` | strategy contracts depend on domain only |
 | `strategy/state64ladder` | `domain`, `feature/state64` | the ladder composes domain and the state64 feature |
+| `strategy/kilne` | (none) | isolated KIL-NE evolution kernel; stdlib only and no core imports |
 | `historical` | `domain`, `feature`, `risk`, `ledger`, `strategy` | backtest harness wires features, risk, ledger and strategies |
 | `architecture` | (none) | the enforcer itself may not import core packages |
 

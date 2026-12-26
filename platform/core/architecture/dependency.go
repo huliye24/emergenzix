@@ -76,6 +76,10 @@ var Rules = []Rule{
 		Note:  "the ladder composes domain and the state64 feature",
 	},
 	{
+		Path: "strategy/kilne",
+		Note: "isolated KIL-NE evolution kernel; stdlib only and no core imports",
+	},
+	{
 		Path:  "historical",
 		Allow: []string{"domain", "feature", "risk", "ledger", "strategy"},
 		Note:  "the backtest harness wires features, risk, ledger and strategies",
