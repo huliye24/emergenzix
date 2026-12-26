@@ -23,10 +23,10 @@ type HistArmResult struct {
 // Policies 0..4 select only the stop multiple. Risk authority never changes.
 func HistEngineBridge(symbol, version string, h, d []domain.Bar, policy int) (HistArmResult, error) {
 	var a HistArmResult
-	if version != "state64/v1" || (symbol != "BTCUSDT" && symbol != "ETHUSDT") || policy < 0 || policy > 4 {
+	if version != "state64/v1-warm221" || (symbol != "BTCUSDT" && symbol != "ETHUSDT") || policy < 0 || policy > 4 {
 		return a, fmt.Errorf("unsupported arm")
 	}
-	if len(h) != 262 || len(d) != 310 {
+	if len(h) != 263 || len(d) != 310 {
 		return a, fmt.Errorf("missing preheat")
 	}
 	for k, bars := range [][]domain.Bar{h, d} {
@@ -37,7 +37,7 @@ func HistEngineBridge(symbol, version string, h, d []domain.Bar, policy int) (Hi
 			}
 		}
 	}
-	if h[261].CloseTime != d[309].CloseTime {
+	if h[262].CloseTime != d[309].CloseTime {
 		return a, fmt.Errorf("calendar")
 	}
 	cfg := DefaultConfig()
@@ -49,7 +49,7 @@ func HistEngineBridge(symbol, version string, h, d []domain.Bar, policy int) (Hi
 	// Independently reconstruct the closed ledger from fills, including both fees.
 	balance := cfg.InitialCapital
 	for _, t := range r.TradesList {
-		if t.EntryMs < h[219].CloseTime || t.ExitMs < t.EntryMs || t.ExitMs > h[261].CloseTime || t.Qty <= 0 || t.Side*t.Side != 1 {
+		if t.EntryMs < h[220].CloseTime || t.ExitMs < t.EntryMs || t.ExitMs > h[262].CloseTime || t.Qty <= 0 || t.Side*t.Side != 1 {
 			return a, fmt.Errorf("invalid fill")
 		}
 		balance += t.Qty * (float64(t.Side)*(t.Exit-t.Entry) - cfg.FeeRate*(t.Exit+t.Entry))
@@ -63,11 +63,11 @@ func HistEngineBridge(symbol, version string, h, d []domain.Bar, policy int) (Hi
 
 // Features see only the closed prefix. Forward labels are attached afterwards.
 func HistDecisionPanel(h, d []domain.Bar) ([]HistDecision, error) {
-	if len(h) != 262 || len(d) != 310 {
+	if len(h) != 263 || len(d) != 310 {
 		return nil, fmt.Errorf("size")
 	}
 	var out []HistDecision
-	for i := 219; i < 261; i++ {
+	for i := 220; i < 262; i++ {
 		cutoff := h[i].CloseTime
 		last := len(d)
 		for last > 0 && d[last-1].CloseTime > cutoff {
@@ -78,7 +78,7 @@ func HistDecisionPanel(h, d []domain.Bar) ([]HistDecision, error) {
 			return nil, e
 		}
 		for _, n := range []int{1, 6, 42} {
-			if (i-219)%n != 0 {
+			if (i-220)%n != 0 {
 				continue
 			}
 			out = append(out, HistDecision{cutoff, s.Label, int(s.Side()), n, int64(math.Round(10000 * (h[i+n].Close/h[i+1].Open - 1)))})

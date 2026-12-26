@@ -14,11 +14,11 @@ func histEngineFixture() ([]domain.Bar, []domain.Bar) {
 		}
 		return bars
 	}
-	return mk(262, 14400000, "4h"), mk(310, 86400000, "1d")
+	return mk(263, 14400000, "4h"), mk(310, 86400000, "1d")
 }
 func TestHistEngineBridge(t *testing.T) {
 	h, d := histEngineFixture()
-	r, e := HistEngineBridge("BTCUSDT", "state64/v1", h, d, 2)
+	r, e := HistEngineBridge("BTCUSDT", "state64/v1-warm221", h, d, 2)
 	if e != nil || !r.Reconciled || r.Run.Trades != 0 {
 		t.Fatal(e, r)
 	}
@@ -29,14 +29,35 @@ func TestHistEngineBridge(t *testing.T) {
 	if e != nil || len(a) != 50 {
 		t.Fatal(e, len(a))
 	}
-	h[260].Close = 11
+	h[261].Close = 11
 	d[309].Close = 11
 	b, e := HistDecisionPanel(h, d)
 	if e != nil || a[0] != b[0] || a[1] != b[1] {
 		t.Fatal("lookahead")
 	}
 	h[0].OpenTime++
-	if _, e = HistEngineBridge("BTCUSDT", "state64/v1", h, d, 2); e == nil {
+	if _, e = HistEngineBridge("BTCUSDT", "state64/v1-warm221", h, d, 2); e == nil {
 		t.Fatal("gap")
+	}
+}
+
+// The first valid slope is at index 220 (221 closed bars).
+func TestHistFirstDecisionHasTrend(t *testing.T) {
+	for _, sign := range []int{1, -1} {
+		h, d := histEngineFixture()
+		for _, series := range [][]domain.Bar{h, d} {
+			for i := range series {
+				price := 500 + float64(sign*i)
+				x := &series[i]
+				x.Close = price
+				x.Open = price
+				x.High = price + 1
+				x.Low = price - 1
+			}
+		}
+		v, e := HistDecisionPanel(h, d)
+		if e != nil || len(v) != 50 || v[0].Consensus != sign || v[2].At != h[220].CloseTime || v[2].At+42*14400000 != h[len(h)-1].CloseTime {
+			t.Fatal(e, sign, v[0])
+		}
 	}
 }

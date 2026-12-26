@@ -36,7 +36,7 @@ func HistResultV1(symbol string, policy int, market string, attempt HistExperime
 	r := &out.Business
 	r.Market = market
 	r.Symbol = symbol
-	r.Engine = "state64/v1"
+	r.Engine = "state64/v1-warm221"
 	r.Availability = "close_time_proxy_no_receive_timestamps"
 	defer func() {
 		if err != nil {
@@ -48,11 +48,11 @@ func HistResultV1(symbol string, policy int, market string, attempt HistExperime
 			err = e
 		}
 	}()
-	if !attempt.Valid() || len(h) != 262 || len(d) != 310 || policy < 0 || policy > 4 {
+	if !attempt.Valid() || len(h) != 263 || len(d) != 310 || policy < 0 || policy > 4 {
 		return out, fmt.Errorf("incomplete request")
 	}
-	r.Start = h[219].CloseTime
-	r.End = h[261].CloseTime
+	r.Start = h[220].CloseTime
+	r.End = h[262].CloseTime
 	cfg := DefaultConfig()
 	req := HistRequestV1{RequestID: attempt.Request, Source: attempt.Worker, Purpose: "offline", Contract: symbol, Start: time.UnixMilli(r.Start), End: time.UnixMilli(r.End), DataCutoff: r.End / 1000, StrategyVersion: fmt.Sprint("stop/", policy), EngineVersion: r.Engine, Seed: "paired", Fee: cfg.FeeRate, Risk: cfg.Risk.CumulativeLossUSDT, InputSummaries: map[string]string{"market": market, "policy": fmt.Sprint(policy), "costs": fmt.Sprint(cfg.Slippage)}}
 	r.Key, err = HistExperimentKey(req)
@@ -67,8 +67,8 @@ func HistResultV1(symbol string, policy int, market string, attempt HistExperime
 		r.Arms = append(r.Arms, arm)
 	}
 	// One-unit notional buy and hold from the next open, round-trip costs.
-	b := h[220].Open * (1 + cfg.Slippage) * (1 + cfg.FeeRate)
-	s := h[261].Close * (1 - cfg.Slippage) * (1 - cfg.FeeRate)
+	b := h[221].Open * (1 + cfg.Slippage) * (1 + cfg.FeeRate)
+	s := h[262].Close * (1 - cfg.Slippage) * (1 - cfg.FeeRate)
 	r.HoldBps = int64(math.Round((s/b - 1) * 1e4))
 	r.Decisions, err = HistDecisionPanel(h, d)
 	return out, err

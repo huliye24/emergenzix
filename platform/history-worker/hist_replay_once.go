@@ -106,7 +106,7 @@ func histStudy(ctx context.Context, args []string, out io.Writer) error {
 			policy = j.ETH
 		}
 		a := historical.HistExperimentAttempt{Request: fmt.Sprintf("%s-%d-%d", sym, j.Trial, policy), Attempt: strconv.Itoa(1), Worker: j.Node, Build: HistModuleBuild, Generation: 1}
-		r, err := historical.HistResultV1(sym, policy, histDataset, a, h[len(h)-262:], d)
+		r, err := historical.HistResultV1(sym, policy, histDataset, a, h[len(h)-263:], d)
 		if err != nil {
 			return err
 		}
