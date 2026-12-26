@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"github.com/huliye24/emergenzix/platform/core/historical"
 	"strings"
 	"testing"
 	"time"
@@ -81,5 +82,27 @@ func TestHistWorkerCancelAndExpiry(t *testing.T) {
 		if e != nil || r.State != state || r.Digest != "" {
 			t.Fatal(state, r, e)
 		}
+	}
+}
+
+func TestHistScheduled(t *testing.T) {
+	w, j := histFixture(t)
+	d := &historical.HistDispatcher{Queue: historical.HistJobQueue{Limit: 1, PerSource: 1, Budget: 1}}
+	tick := func(n int) histRecord {
+		r, e := w.scheduled(context.Background(), d, j, n, true, false, 0)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return r
+	}
+	if tick(1).State != "IDLE" {
+		t.Fatal()
+	}
+	_, e := d.Queue.Enqueue(historical.HistJob{ID: "test", Key: j.result(), Source: "KIL", Cost: 1, At: 90, Expires: 200}, 100)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if tick(0).State != "DEFER" || tick(1).State != "done" || tick(1).State != "IDLE" {
+		t.Fatal("dispatch")
 	}
 }

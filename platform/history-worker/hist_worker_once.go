@@ -140,3 +140,31 @@ func init() {
 	}
 	HistModuleLinked = HistModuleHandlers{Study: histStudy, Validate: bind("validate"), Submit: bind("submit"), Status: bind("status"), Result: bind("result"), Cancel: bind("cancel"), DispatchOnce: bind("dispatch-once"), RunOne: bind("run-one")}
 }
+
+// One finite, injected scheduling tick. Publication is fenced separately from execution.
+func (w histWorker) scheduled(ctx context.Context, d *historical.HistDispatcher, j histJob, free int, healthy, pressure bool, epoch uint64) (histRecord, error) {
+	plan := d.Step(w.now().Unix(), free, healthy, pressure, ctx.Err() != nil)
+	if plan.Action != "START" {
+		return histRecord{State: plan.Action, Next: plan.ReviewAt}, nil
+	}
+	defer d.Exit(plan.Key, plan.Generation, true)
+	if plan.Key != j.result() || ctx.Err() != nil {
+		return histRecord{}, fmt.Errorf("unexpected wake")
+	}
+	auth := HistAuthorityStore{Root: w.store}
+	lease, e := auth.change(plan.Key, epoch, uint64(j.Seq), w.now().Unix(), j.Expires, "", false)
+	if e != nil {
+		return histRecord{}, e
+	}
+	if _, e = w.command("submit", j); e != nil {
+		return histRecord{}, e
+	}
+	r, e := w.once(ctx, &j)
+	if e != nil || r.State != "done" {
+		return r, e
+	}
+	if _, e = auth.change(plan.Key, lease.Generation, lease.Watermark, w.now().Unix(), j.Expires, r.Digest, false); e != nil {
+		return histRecord{}, e
+	}
+	return r, nil
+}
