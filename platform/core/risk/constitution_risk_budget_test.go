@@ -46,8 +46,8 @@ func TestConstitutionRiskBudgetCashFlowAndHighWaterMark(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.DailyPnL != 0 || res.DailyLoss != 0 || res.State != ConstitutionBudgetNormal {
-		t.Fatalf("external cash flow distorted daily PnL: %+v", res)
+	if res.DailyPnL != 0 || res.DailyLoss != 0 || res.Drawdown != 0 || res.State != ConstitutionBudgetNormal {
+		t.Fatalf("external cash flow distorted daily PnL/drawdown: %+v", res)
 	}
 	// Withdrawal must not look like loss.
 	in.CurrentEquity = 980
@@ -56,8 +56,8 @@ func TestConstitutionRiskBudgetCashFlowAndHighWaterMark(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.DailyLoss != 0 {
-		t.Fatalf("withdrawal distorted daily loss: %+v", res)
+	if res.DailyLoss != 0 || res.Drawdown != 0 || res.State != ConstitutionBudgetNormal {
+		t.Fatalf("withdrawal distorted daily loss/drawdown: %+v", res)
 	}
 	// High-water mark drawdown is evaluated even when today's PnL is zero.
 	in = budgetBase()

@@ -43,6 +43,21 @@ func TestConstitutionPortfolioTwoLegIsNotHedge(t *testing.T) {
 	}
 }
 
+func TestConstitutionPortfolioPlannedLossCostOnce(t *testing.T) {
+	in := ConstitutionPortfolioInput{
+		Orders:            []ConstitutionOrder{{ID: "o1", Symbol: "BTCUSDT", Side: "long", Qty: 1, Price: 100, Status: "open"}},
+		Scenarios:         []ConstitutionStressScenario{{Name: "flat", PriceShock: map[string]float64{"BTCUSDT": 0}}},
+		RoundTripCostRate: 0.01, RiskBudgetUSDT: 100, MaintenanceMargin: 0, MarginBuffer: 0, AvailableMargin: 100,
+	}
+	rep, err := ConstitutionEvaluatePortfolioRisk(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.GrossExposure != 100 || rep.PlannedLossUSDT != 1 || rep.MaxStressLossUSDT != 1 {
+		t.Fatalf("order cost double-counted or omitted: %+v", rep)
+	}
+}
+
 func TestConstitutionPortfolioMarginIsIndependent(t *testing.T) {
 	in := portfolioBase()
 	in.Scenarios[0].PriceShock["BTCUSDT"] = 0

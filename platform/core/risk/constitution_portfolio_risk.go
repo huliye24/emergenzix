@@ -41,14 +41,14 @@ type ConstitutionStressScenario struct {
 }
 
 type ConstitutionPortfolioInput struct {
-	Positions          []ConstitutionPosition
-	Orders             []ConstitutionOrder
-	Scenarios          []ConstitutionStressScenario
-	RoundTripCostRate  float64
-	RiskBudgetUSDT     float64
-	MaintenanceMargin  float64
-	MarginBuffer       float64
-	AvailableMargin    float64
+	Positions         []ConstitutionPosition
+	Orders            []ConstitutionOrder
+	Scenarios         []ConstitutionStressScenario
+	RoundTripCostRate float64
+	RiskBudgetUSDT    float64
+	MaintenanceMargin float64
+	MarginBuffer      float64
+	AvailableMargin   float64
 }
 
 type ConstitutionScenarioLoss struct {
@@ -162,9 +162,10 @@ func ConstitutionEvaluatePortfolioRisk(in ConstitutionPortfolioInput) (Constitut
 			return ConstitutionPortfolioReport{}, errors.New("unknown order status")
 		}
 		// Include all non-terminal orders conservatively in committed risk.
+		// Round-trip cost is applied once to gross exposure below; do not add
+		// it again here for open orders.
 		gross += notional
 		net += s * notional
-		planned += notional * in.RoundTripCostRate
 		symbols[o.Symbol] = struct{}{}
 	}
 	if len(in.Scenarios) == 0 {

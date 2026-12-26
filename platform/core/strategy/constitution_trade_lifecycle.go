@@ -8,67 +8,76 @@ import (
 type ConstitutionLifecycleState string
 
 const (
-	LifecycleWait                 ConstitutionLifecycleState = "WAIT"
-	LifecycleEntryPending         ConstitutionLifecycleState = "ENTRY_PENDING"
-	LifecycleProbeOpen            ConstitutionLifecycleState = "PROBE_OPEN"
-	LifecycleConfirmationPending  ConstitutionLifecycleState = "CONFIRMATION_PENDING"
-	LifecycleConfirmedOpen        ConstitutionLifecycleState = "CONFIRMED_OPEN"
-	LifecycleHold                 ConstitutionLifecycleState = "HOLD"
-	LifecycleProfitManage         ConstitutionLifecycleState = "PROFIT_MANAGE"
-	LifecycleExitPending          ConstitutionLifecycleState = "EXIT_PENDING"
-	LifecycleExitPartial          ConstitutionLifecycleState = "EXIT_PARTIAL"
-	LifecycleExitConfirmation     ConstitutionLifecycleState = "EXIT_CONFIRMATION"
-	LifecycleFlat                 ConstitutionLifecycleState = "FLAT"
-	LifecycleRecoveryObservation  ConstitutionLifecycleState = "RECOVERY_OBSERVATION"
-	LifecycleSuspended            ConstitutionLifecycleState = "SUSPENDED"
-	LifecycleReconciling          ConstitutionLifecycleState = "RECONCILING"
-	LifecycleEmergencyDeRisk      ConstitutionLifecycleState = "EMERGENCY_DE_RISK"
-	LifecycleHalted               ConstitutionLifecycleState = "HALTED"
+	LifecycleWait                ConstitutionLifecycleState = "WAIT"
+	LifecycleEntryPending        ConstitutionLifecycleState = "ENTRY_PENDING"
+	LifecycleProbeOpen           ConstitutionLifecycleState = "PROBE_OPEN"
+	LifecycleConfirmationPending ConstitutionLifecycleState = "CONFIRMATION_PENDING"
+	LifecycleConfirmedOpen       ConstitutionLifecycleState = "CONFIRMED_OPEN"
+	LifecycleHold                ConstitutionLifecycleState = "HOLD"
+	LifecycleProfitManage        ConstitutionLifecycleState = "PROFIT_MANAGE"
+	LifecycleExitPending         ConstitutionLifecycleState = "EXIT_PENDING"
+	LifecycleExitPartial         ConstitutionLifecycleState = "EXIT_PARTIAL"
+	LifecycleExitConfirmation    ConstitutionLifecycleState = "EXIT_CONFIRMATION"
+	LifecycleFlat                ConstitutionLifecycleState = "FLAT"
+	LifecycleRecoveryObservation ConstitutionLifecycleState = "RECOVERY_OBSERVATION"
+	LifecycleSuspended           ConstitutionLifecycleState = "SUSPENDED"
+	LifecycleReconciling         ConstitutionLifecycleState = "RECONCILING"
+	LifecycleEmergencyDeRisk     ConstitutionLifecycleState = "EMERGENCY_DE_RISK"
+	LifecycleHalted              ConstitutionLifecycleState = "HALTED"
 )
 
 type ConstitutionLifecycleEvent string
 
 const (
-	LifecycleEntryRequested      ConstitutionLifecycleEvent = "ENTRY_REQUESTED"
-	LifecycleOrderSubmitted      ConstitutionLifecycleEvent = "ORDER_SUBMITTED"
-	LifecycleOrderPartial        ConstitutionLifecycleEvent = "ORDER_PARTIAL"
-	LifecycleOrderFilled         ConstitutionLifecycleEvent = "ORDER_FILLED"
-	LifecycleOrderUnknown        ConstitutionLifecycleEvent = "ORDER_UNKNOWN"
-	LifecycleConfirmRequested    ConstitutionLifecycleEvent = "CONFIRM_REQUESTED"
-	LifecycleProfitTrigger       ConstitutionLifecycleEvent = "PROFIT_TRIGGER"
-	LifecycleExitRequested       ConstitutionLifecycleEvent = "EXIT_REQUESTED"
-	LifecycleReconcileStarted    ConstitutionLifecycleEvent = "RECONCILE_STARTED"
-	LifecycleReconcileCompleted  ConstitutionLifecycleEvent = "RECONCILE_COMPLETED"
-	LifecycleRecoveryStarted     ConstitutionLifecycleEvent = "RECOVERY_STARTED"
-	LifecycleRecoveryComplete    ConstitutionLifecycleEvent = "RECOVERY_COMPLETE"
-	LifecycleRiskVeto            ConstitutionLifecycleEvent = "RISK_VETO"
-	LifecycleEmergencyRisk       ConstitutionLifecycleEvent = "EMERGENCY_DE_RISK"
-	LifecycleSuspend             ConstitutionLifecycleEvent = "SUSPEND"
-	LifecycleHalt                ConstitutionLifecycleEvent = "HALT"
+	LifecycleEntryRequested     ConstitutionLifecycleEvent = "ENTRY_REQUESTED"
+	LifecycleOrderSubmitted     ConstitutionLifecycleEvent = "ORDER_SUBMITTED"
+	LifecycleOrderPartial       ConstitutionLifecycleEvent = "ORDER_PARTIAL"
+	LifecycleOrderFilled        ConstitutionLifecycleEvent = "ORDER_FILLED"
+	LifecycleOrderUnknown       ConstitutionLifecycleEvent = "ORDER_UNKNOWN"
+	LifecycleConfirmRequested   ConstitutionLifecycleEvent = "CONFIRM_REQUESTED"
+	LifecycleProfitTrigger      ConstitutionLifecycleEvent = "PROFIT_TRIGGER"
+	LifecycleExitRequested      ConstitutionLifecycleEvent = "EXIT_REQUESTED"
+	LifecycleReconcileStarted   ConstitutionLifecycleEvent = "RECONCILE_STARTED"
+	LifecycleReconcileCompleted ConstitutionLifecycleEvent = "RECONCILE_COMPLETED"
+	LifecycleRecoveryStarted    ConstitutionLifecycleEvent = "RECOVERY_STARTED"
+	LifecycleRecoveryComplete   ConstitutionLifecycleEvent = "RECOVERY_COMPLETE"
+	LifecycleRiskVeto           ConstitutionLifecycleEvent = "RISK_VETO"
+	LifecycleEmergencyRisk      ConstitutionLifecycleEvent = "EMERGENCY_DE_RISK"
+	LifecycleSuspend            ConstitutionLifecycleEvent = "SUSPEND"
+	LifecycleHalt               ConstitutionLifecycleEvent = "HALT"
+)
+
+type ConstitutionCapitalAuthority string
+
+const (
+	CapitalAuthorityDenied  ConstitutionCapitalAuthority = "DENIED"
+	CapitalAuthorityGranted ConstitutionCapitalAuthority = "GRANTED"
+	CapitalAuthorityUnknown ConstitutionCapitalAuthority = "UNKNOWN"
 )
 
 type ConstitutionLifecycleAction string
 
 const (
-	LifecycleActionNoop                 ConstitutionLifecycleAction = "NOOP"
-	LifecycleActionObserve              ConstitutionLifecycleAction = "OBSERVE"
-	LifecycleActionWaitFill             ConstitutionLifecycleAction = "WAIT_FILL"
-	LifecycleActionSubmitEntry          ConstitutionLifecycleAction = "SUBMIT_ENTRY"
-	LifecycleActionSubmitConfirm        ConstitutionLifecycleAction = "SUBMIT_CONFIRM"
-	LifecycleActionHold                 ConstitutionLifecycleAction = "HOLD"
-	LifecycleActionManageProfit         ConstitutionLifecycleAction = "MANAGE_PROFIT"
-	LifecycleActionSubmitExit           ConstitutionLifecycleAction = "SUBMIT_EXIT"
-	LifecycleActionSubmitEmergency      ConstitutionLifecycleAction = "SUBMIT_EMERGENCY_REDUCE"
-	LifecycleActionReconcileOnly        ConstitutionLifecycleAction = "RECONCILE_ONLY"
-	LifecycleActionSuspend              ConstitutionLifecycleAction = "SUSPEND"
-	LifecycleActionHalt                 ConstitutionLifecycleAction = "HALT"
+	LifecycleActionNoop            ConstitutionLifecycleAction = "NOOP"
+	LifecycleActionObserve         ConstitutionLifecycleAction = "OBSERVE"
+	LifecycleActionWaitFill        ConstitutionLifecycleAction = "WAIT_FILL"
+	LifecycleActionSubmitEntry     ConstitutionLifecycleAction = "SUBMIT_ENTRY"
+	LifecycleActionSubmitConfirm   ConstitutionLifecycleAction = "SUBMIT_CONFIRM"
+	LifecycleActionHold            ConstitutionLifecycleAction = "HOLD"
+	LifecycleActionManageProfit    ConstitutionLifecycleAction = "MANAGE_PROFIT"
+	LifecycleActionSubmitExit      ConstitutionLifecycleAction = "SUBMIT_EXIT"
+	LifecycleActionSubmitEmergency ConstitutionLifecycleAction = "SUBMIT_EMERGENCY_REDUCE"
+	LifecycleActionReconcileOnly   ConstitutionLifecycleAction = "RECONCILE_ONLY"
+	LifecycleActionSuspend         ConstitutionLifecycleAction = "SUSPEND"
+	LifecycleActionHalt            ConstitutionLifecycleAction = "HALT"
 )
 
 type ConstitutionLifecycleInput struct {
-	State          ConstitutionLifecycleState
-	Event          ConstitutionLifecycleEvent
-	PositionQty    float64
-	NewRiskAllowed bool
+	State            ConstitutionLifecycleState
+	Event            ConstitutionLifecycleEvent
+	PositionQty      float64
+	NewRiskAllowed   bool
+	CapitalAuthority ConstitutionCapitalAuthority
 }
 
 type ConstitutionLifecycleResult struct {
@@ -131,8 +140,10 @@ func ConstitutionLifecycleActionPriority(a ConstitutionLifecycleAction) int {
 // reconciling, emergency or halted states.
 func ConstitutionLifecycleAllowedActions(state ConstitutionLifecycleState) []ConstitutionLifecycleAction {
 	switch state {
-	case LifecycleWait, LifecycleFlat, LifecycleRecoveryObservation:
+	case LifecycleWait, LifecycleFlat:
 		return []ConstitutionLifecycleAction{LifecycleActionObserve, LifecycleActionSubmitEntry, LifecycleActionHalt}
+	case LifecycleRecoveryObservation:
+		return []ConstitutionLifecycleAction{LifecycleActionObserve, LifecycleActionSubmitExit, LifecycleActionHalt}
 	case LifecycleEntryPending:
 		return []ConstitutionLifecycleAction{LifecycleActionWaitFill, LifecycleActionReconcileOnly, LifecycleActionSubmitExit, LifecycleActionHalt}
 	case LifecycleProbeOpen:
@@ -174,6 +185,11 @@ func ConstitutionLifecycleTransition(in ConstitutionLifecycleInput) (Constitutio
 	if math.IsNaN(in.PositionQty) || math.IsInf(in.PositionQty, 0) || in.PositionQty < 0 {
 		return ConstitutionLifecycleResult{}, errors.New("invalid position quantity")
 	}
+	switch in.CapitalAuthority {
+	case "", CapitalAuthorityDenied, CapitalAuthorityUnknown, CapitalAuthorityGranted:
+	default:
+		return ConstitutionLifecycleResult{}, errors.New("unknown capital authority")
+	}
 	fail := func() (ConstitutionLifecycleResult, error) {
 		return ConstitutionLifecycleResult{}, errors.New("transition not allowed: " + string(in.State) + " / " + string(in.Event))
 	}
@@ -197,23 +213,31 @@ func ConstitutionLifecycleTransition(in ConstitutionLifecycleInput) (Constitutio
 	}
 
 	switch in.State {
-	case LifecycleWait, LifecycleFlat, LifecycleRecoveryObservation:
+	case LifecycleWait, LifecycleFlat:
 		switch in.Event {
 		case LifecycleEntryRequested:
-			if !in.NewRiskAllowed {
-				return ConstitutionLifecycleResult{State: in.State, Action: LifecycleActionObserve, Reason: "new risk not allowed"}, nil
+			if !in.NewRiskAllowed || in.CapitalAuthority != CapitalAuthorityGranted {
+				return ConstitutionLifecycleResult{State: in.State, Action: LifecycleActionObserve, Reason: "capital authority not granted or new risk not allowed"}, nil
 			}
 			return ConstitutionLifecycleResult{State: LifecycleEntryPending, Action: LifecycleActionSubmitEntry, Reason: "entry admitted", NewRiskAllowed: true}, nil
 		case LifecycleRecoveryStarted:
-			if in.State == LifecycleFlat || in.State == LifecycleWait {
-				return ConstitutionLifecycleResult{State: LifecycleRecoveryObservation, Action: LifecycleActionObserve, Reason: "recovery observation started"}, nil
+			return ConstitutionLifecycleResult{State: LifecycleRecoveryObservation, Action: LifecycleActionObserve, Reason: "recovery observation started"}, nil
+		case LifecycleExitRequested:
+			if in.PositionQty > 0 {
+				return ConstitutionLifecycleResult{State: LifecycleExitPending, Action: LifecycleActionSubmitExit, Reason: "exit requested while position open"}, nil
 			}
+			return ConstitutionLifecycleResult{State: LifecycleFlat, Action: LifecycleActionNoop, Reason: "already flat"}, nil
+		default:
 			return fail()
+		}
+	case LifecycleRecoveryObservation:
+		switch in.Event {
+		case LifecycleEntryRequested:
+			// Recovery observation is a hard risk boundary, not a strategy
+			// judgment. Even a granted capital authority cannot bypass it.
+			return ConstitutionLifecycleResult{State: LifecycleRecoveryObservation, Action: LifecycleActionObserve, Reason: "recovery observation blocks new entry"}, nil
 		case LifecycleRecoveryComplete:
-			if in.State == LifecycleRecoveryObservation {
-				return ConstitutionLifecycleResult{State: LifecycleWait, Action: LifecycleActionObserve, Reason: "recovery complete"}, nil
-			}
-			return fail()
+			return ConstitutionLifecycleResult{State: LifecycleWait, Action: LifecycleActionObserve, Reason: "recovery complete"}, nil
 		case LifecycleExitRequested:
 			if in.PositionQty > 0 {
 				return ConstitutionLifecycleResult{State: LifecycleExitPending, Action: LifecycleActionSubmitExit, Reason: "exit requested while position open"}, nil

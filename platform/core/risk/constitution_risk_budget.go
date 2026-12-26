@@ -90,7 +90,11 @@ func ConstitutionEvaluateRiskBudget(in ConstitutionRiskBudgetInput) (Constitutio
 
 	dailyPnL := in.CurrentEquity - in.DayStartEquity - in.ExternalCashFlow
 	dailyLoss := math.Max(0, -dailyPnL)
-	drawdown := math.Max(0, in.HighWaterMark-in.CurrentEquity)
+	// The high-water mark is cash-flow-adjusted at the day boundary; remove
+	// today's external flow before comparing it with current equity so that a
+	// withdrawal cannot manufacture a drawdown or a deposit cannot hide one.
+	adjustedEquity := in.CurrentEquity - in.ExternalCashFlow
+	drawdown := math.Max(0, in.HighWaterMark-adjustedEquity)
 	basis := math.Max(dailyLoss, drawdown)
 
 	res := ConstitutionRiskBudgetResult{

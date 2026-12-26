@@ -12,8 +12,8 @@ func TestConstitutionLifecycleCoreFlow(t *testing.T) {
 		ws   ConstitutionLifecycleState
 		wa   ConstitutionLifecycleAction
 	}{
-		{"entry admitted", ConstitutionLifecycleInput{State: LifecycleWait, Event: LifecycleEntryRequested, NewRiskAllowed: true}, LifecycleEntryPending, LifecycleActionSubmitEntry},
-		{"entry blocked", ConstitutionLifecycleInput{State: LifecycleWait, Event: LifecycleEntryRequested, NewRiskAllowed: false}, LifecycleWait, LifecycleActionObserve},
+		{"entry admitted", ConstitutionLifecycleInput{State: LifecycleWait, Event: LifecycleEntryRequested, NewRiskAllowed: true, CapitalAuthority: CapitalAuthorityGranted}, LifecycleEntryPending, LifecycleActionSubmitEntry},
+		{"entry blocked", ConstitutionLifecycleInput{State: LifecycleWait, Event: LifecycleEntryRequested, NewRiskAllowed: true, CapitalAuthority: CapitalAuthorityDenied}, LifecycleWait, LifecycleActionObserve},
 		{"partial entry", ConstitutionLifecycleInput{State: LifecycleEntryPending, Event: LifecycleOrderPartial}, LifecycleProbeOpen, LifecycleActionWaitFill},
 		{"unknown entry", ConstitutionLifecycleInput{State: LifecycleEntryPending, Event: LifecycleOrderUnknown}, LifecycleReconciling, LifecycleActionReconcileOnly},
 		{"confirm requested", ConstitutionLifecycleInput{State: LifecycleProbeOpen, Event: LifecycleConfirmRequested}, LifecycleConfirmationPending, LifecycleActionSubmitConfirm},
@@ -25,7 +25,7 @@ func TestConstitutionLifecycleCoreFlow(t *testing.T) {
 		{"exit unknown", ConstitutionLifecycleInput{State: LifecycleExitPending, Event: LifecycleOrderUnknown}, LifecycleExitConfirmation, LifecycleActionReconcileOnly},
 		{"exit reconcile flat", ConstitutionLifecycleInput{State: LifecycleExitConfirmation, Event: LifecycleReconcileCompleted, PositionQty: 0}, LifecycleFlat, LifecycleActionObserve},
 		{"exit residual observe", ConstitutionLifecycleInput{State: LifecycleExitConfirmation, Event: LifecycleReconcileCompleted, PositionQty: 0.1}, LifecycleRecoveryObservation, LifecycleActionObserve},
-		{"recovery blocks entry", ConstitutionLifecycleInput{State: LifecycleRecoveryObservation, Event: LifecycleEntryRequested, NewRiskAllowed: false}, LifecycleRecoveryObservation, LifecycleActionObserve},
+		{"recovery blocks even authorized entry", ConstitutionLifecycleInput{State: LifecycleRecoveryObservation, Event: LifecycleEntryRequested, NewRiskAllowed: true, CapitalAuthority: CapitalAuthorityGranted}, LifecycleRecoveryObservation, LifecycleActionObserve},
 		{"recovery complete", ConstitutionLifecycleInput{State: LifecycleRecoveryObservation, Event: LifecycleRecoveryComplete}, LifecycleWait, LifecycleActionObserve},
 		{"risk veto", ConstitutionLifecycleInput{State: LifecycleHold, Event: LifecycleRiskVeto}, LifecycleHalted, LifecycleActionHalt},
 		{"emergency de-risk", ConstitutionLifecycleInput{State: LifecycleHold, Event: LifecycleEmergencyRisk}, LifecycleEmergencyDeRisk, LifecycleActionSubmitEmergency},
@@ -55,7 +55,7 @@ func TestConstitutionLifecyclePrioritiesAndRecovery(t *testing.T) {
 	}
 	for _, st := range []ConstitutionLifecycleState{
 		LifecycleEntryPending, LifecycleExitPending, LifecycleExitPartial,
-		LifecycleSuspended, LifecycleReconciling, LifecycleEmergencyDeRisk, LifecycleHalted,
+		LifecycleRecoveryObservation, LifecycleSuspended, LifecycleReconciling, LifecycleEmergencyDeRisk, LifecycleHalted,
 	} {
 		for _, a := range ConstitutionLifecycleAllowedActions(st) {
 			if a == LifecycleActionSubmitEntry {
@@ -65,9 +65,30 @@ func TestConstitutionLifecyclePrioritiesAndRecovery(t *testing.T) {
 	}
 	got, err := ConstitutionLifecycleTransition(ConstitutionLifecycleInput{
 		State: LifecycleRecoveryObservation, Event: LifecycleEntryRequested, NewRiskAllowed: true,
+		CapitalAuthority: CapitalAuthorityGranted,
+	})
+	if err != nil || got.State != LifecycleRecoveryObservation || got.Action != LifecycleActionObserve {
+		t.Fatalf("recovery observation allowed entry: %+v err=%v", got, err)
+	}
+	got, err = ConstitutionLifecycleTransition(ConstitutionLifecycleInput{
+		State: LifecycleRecoveryObservation, Event: LifecycleRecoveryComplete,
+	})
+	if err != nil || got.State != LifecycleWait {
+		t.Fatalf("recovery completion did not return to WAIT: %+v err=%v", got, err)
+	}
+	got, err = ConstitutionLifecycleTransition(ConstitutionLifecycleInput{
+		State: LifecycleWait, Event: LifecycleEntryRequested, NewRiskAllowed: true,
+		CapitalAuthority: CapitalAuthorityGranted,
 	})
 	if err != nil || got.State != LifecycleEntryPending || got.Action != LifecycleActionSubmitEntry {
-		t.Fatalf("recovery did not allow measured restart: %+v err=%v", got, err)
+		t.Fatalf("explicitly re-enabled entry rejected: %+v err=%v", got, err)
+	}
+	got, err = ConstitutionLifecycleTransition(ConstitutionLifecycleInput{
+		State: LifecycleWait, Event: LifecycleEntryRequested, NewRiskAllowed: true,
+		CapitalAuthority: CapitalAuthorityDenied,
+	})
+	if err != nil || got.State != LifecycleWait || got.Action != LifecycleActionObserve {
+		t.Fatalf("strategy request bypassed denied capital authority: %+v err=%v", got, err)
 	}
 }
 
