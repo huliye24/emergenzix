@@ -6,8 +6,8 @@ import (
 )
 
 // helper to create a trade conveniently.
-func mkTrade(id string, side Side, price, qty float64, ts time.Time) ExchangeTrade {
-	return ExchangeTrade{
+func krafabioc324MkTraded(id string, side KRAFABIOC324Side, price, qty float64, ts time.Time) KRAFABIOC324ExchangeTrade {
+	return KRAFABIOC324ExchangeTrade{
 		ID:            id,
 		Price:         price,
 		Quantity:      qty,
@@ -17,19 +17,19 @@ func mkTrade(id string, side Side, price, qty float64, ts time.Time) ExchangeTra
 	}
 }
 
-func TestAggressionTapeSpeedZeroTrades(t *testing.T) {
+func TestKRAFABIOC324AggressionTapeSpeedZeroTrades(t *testing.T) {
 	window := 5 * time.Second
-	res := KRAFABIOC324AggressionTapeSpeed([]ExchangeTrade{}, window, 1000)
+	res := KRAFABIOC324AggressionTapeSpeed([]KRAFABIOC324ExchangeTrade{}, window, 1000)
 	if res.VolumeBuy != 0 || res.VolumeSell != 0 || res.UnknownCount != 0 || res.LargeTradeCount != 0 {
 		t.Fatalf("expected zeros for all counters, got %+v", res)
 	}
 }
 
-func TestAggressionTapeSpeedSingleBuy(t *testing.T) {
+func TestKRAFABIOC324AggressionTapeSpeedSingleBuy(t *testing.T) {
 	ts := time.Now()
-	trade := mkTrade("T1", SideBuy, 10.5, 100, ts)
+	trade := krafabioc324MkTraded("T1", KRAFABIOC324SideBuy, 10.5, 100, ts)
 	window := 20 * time.Second
-	res := KRAFABIOC324AggressionTapeSpeed([]ExchangeTrade{trade}, window, 500)
+	res := KRAFABIOC324AggressionTapeSpeed([]KRAFABIOC324ExchangeTrade{trade}, window, 500)
 	expectedVolume := trade.Price * trade.Quantity
 	if res.VolumeBuy != expectedVolume {
 		t.Fatalf("expected VolumeBuy %v, got %v", expectedVolume, res.VolumeBuy)
@@ -57,13 +57,13 @@ func TestAggressionTapeSpeedSingleBuy(t *testing.T) {
 	}
 }
 
-func TestAggressionTapeSpeedMultipleTrades(t *testing.T) {
+func TestKRAFABIOC324AggressionTapeSpeedMultipleTrades(t *testing.T) {
 	ts := time.Now()
-	trades := []ExchangeTrade{
-		mkTrade("T1", SideBuy, 10, 200, ts),
-		mkTrade("T2", SideSell, 20, 150, ts),
-		mkTrade("T3", SideUnknown, 15, 50, ts),
-		mkTrade("T4", SideBuy, 12, 600, ts),
+	trades := []KRAFABIOC324ExchangeTrade{
+		krafabioc324MkTraded("T1", KRAFABIOC324SideBuy, 10, 200, ts),
+		krafabioc324MkTraded("T2", KRAFABIOC324SideSell, 20, 150, ts),
+		krafabioc324MkTraded("T3", KRAFABIOC324SideUnknown, 15, 50, ts),
+		krafabioc324MkTraded("T4", KRAFABIOC324SideBuy, 12, 600, ts),
 	}
 	window := 10 * time.Second
 	res := KRAFABIOC324AggressionTapeSpeed(trades, window, 500)
@@ -101,10 +101,10 @@ func TestAggressionTapeSpeedMultipleTrades(t *testing.T) {
 	}
 }
 
-func TestAggressionTapeSpeedLargeThresholdZero(t *testing.T) {
+func TestKRAFABIOC324AggressionTapeSpeedLargeThresholdZero(t *testing.T) {
 	ts := time.Now()
-	trade := mkTrade("T1", SideBuy, 10, 600, ts)
-	res := KRAFABIOC324AggressionTapeSpeed([]ExchangeTrade{trade}, 5*time.Second, 0)
+	trade := krafabioc324MkTraded("T1", KRAFABIOC324SideBuy, 10, 600, ts)
+	res := KRAFABIOC324AggressionTapeSpeed([]KRAFABIOC324ExchangeTrade{trade}, 5*time.Second, 0)
 	if res.LargeTradeCount != 0 {
 		t.Fatalf("LargeTradeCount expected 0 with zero threshold, got %v", res.LargeTradeCount)
 	}
@@ -113,10 +113,10 @@ func TestAggressionTapeSpeedLargeThresholdZero(t *testing.T) {
 	}
 }
 
-func TestAggressionTapeSpeedZeroWindow(t *testing.T) {
+func TestKRAFABIOC324AggressionTapeSpeedZeroWindow(t *testing.T) {
 	ts := time.Now()
-	trade := mkTrade("T1", SideBuy, 10, 600, ts)
-	res := KRAFABIOC324AggressionTapeSpeed([]ExchangeTrade{trade}, 0, 500)
+	trade := krafabioc324MkTraded("T1", KRAFABIOC324SideBuy, 10, 600, ts)
+	res := KRAFABIOC324AggressionTapeSpeed([]KRAFABIOC324ExchangeTrade{trade}, 0, 500)
 	if res.VolumeBuy != 0 || res.VolumeSell != 0 || res.PrintsPerSecond != 0 || res.QuantityPerSecond != 0 {
 		t.Fatalf("Expected zero metrics for zero window, got %+v", res)
 	}

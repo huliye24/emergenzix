@@ -5,11 +5,11 @@ import (
 	"testing"
 )
 
-func contains(s, substr string) bool {
+func kraaoac315Contains(s, substr string) bool {
 	return strings.Contains(s, substr)
 }
 
-func TestNewSourceMetadataComplete(t *testing.T) {
+func TestKRAAOAC315NewSourceMetadataComplete(t *testing.T) {
 	input := map[string]string{
 		"source":         "https://example.com/data.csv",
 		"publish":        "2026-01-01T00:00:00Z",
@@ -21,7 +21,7 @@ func TestNewSourceMetadataComplete(t *testing.T) {
 		"usage_rights":   "research",
 		"verif_status":   "verified",
 	}
-	sm := NewSourceMetadata(input)
+	sm := NewKRAAOAC315SourceMetadata(input)
 	if sm.Source != input["source"] {
 		t.Errorf("Source: %s; expected %s", sm.Source, input["source"])
 	}
@@ -32,40 +32,40 @@ func TestNewSourceMetadataComplete(t *testing.T) {
 		t.Fatalf("Validate error: %v", err)
 	}
 	report := sm.GenerateProvenanceReport()
-	if !contains(report, "Non-commercial research usage allowed") {
+	if !kraaoac315Contains(report, "Non-commercial research usage allowed") {
 		t.Errorf("Report missing guidance: %s", report)
 	}
 }
 
-func TestNewSourceMetadataPartial(t *testing.T) {
+func TestKRAAOAC315NewSourceMetadataPartial(t *testing.T) {
 	input := map[string]string{
 		"source": "https://example.com/alpha.txt",
 	}
-	sm := NewSourceMetadata(input)
-	if sm.PublishTime != Unknown {
-		t.Errorf("PublishTime: %s; expected Unknown", sm.PublishTime)
+	sm := NewKRAAOAC315SourceMetadata(input)
+	if sm.PublishTime != KRAAOAC315Unknown {
+		t.Errorf("PublishTime: %s; expected KRAAOAC315Unknown", sm.PublishTime)
 	}
 	if sm.Size != 0 {
 		t.Errorf("Size: %d; expected 0", sm.Size)
 	}
-	if sm.UsageRights != Unknown {
-		t.Errorf("UsageRights: %s; expected Unknown", sm.UsageRights)
+	if sm.UsageRights != KRAAOAC315Unknown {
+		t.Errorf("UsageRights: %s; expected KRAAOAC315Unknown", sm.UsageRights)
 	}
 	if err := sm.Validate(); err != nil {
 		t.Fatalf("Validate error on partial: %v", err)
 	}
 	report := sm.GenerateProvenanceReport()
-	if !contains(report, "Usage rights unknown") {
+	if !kraaoac315Contains(report, "Usage rights unknown") {
 		t.Errorf("Report missing unknown usage: %s", report)
 	}
 }
 
-func TestValidateInvalidHash(t *testing.T) {
+func TestKRAAOAC315ValidateInvalidHash(t *testing.T) {
 	input := map[string]string{
 		"source": "https://example.com/invalid.txt",
 		"sha256": "1234",
 	}
-	sm := NewSourceMetadata(input)
+	sm := NewKRAAOAC315SourceMetadata(input)
 	if err := sm.Validate(); err == nil {
 		t.Fatalf("Expected validation error for short SHA-256")
 	}

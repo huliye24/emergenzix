@@ -4,48 +4,48 @@ import (
 	"errors"
 )
 
-// Direction indicates breakout direction.
-type Direction string
+// KRAFABIOC326Direction indicates breakout direction.
+type KRAFABIOC326Direction string
 
 const (
-	DirectionUp   Direction = "up"
-	DirectionDown Direction = "down"
+	KRAFABIOC326DirectionUp   KRAFABIOC326Direction = "up"
+	KRAFABIOC326DirectionDown KRAFABIOC326Direction = "down"
 )
 
-// Candle represents a single OHLC bar.
-type Candle struct {
+// KRAFABIOC326Candle represents a single OHLC bar.
+type KRAFABIOC326Candle struct {
 	Open  float64
 	High  float64
 	Low   float64
 	Close float64
 }
 
-// BreakoutConfig holds configuration for breakout detection.
-type BreakoutConfig struct {
-	Direction     Direction
-	FrozenCandles int
-	TradeEvidence bool
+// KRAFABIOC326BreakoutConfig holds configuration for breakout detection.
+type KRAFABIOC326BreakoutConfig struct {
+	KRAFABIOC326Direction KRAFABIOC326Direction
+	FrozenCandles         int
+	TradeEvidence         bool
 }
 
-// BreakoutResult contains the result of a breakout detection.
-type BreakoutResult struct {
-	Breakout  bool
-	Direction Direction
-	Price     float64
-	Evidence  string
+// KRAFABIOC326BreakoutResult contains the result of a breakout detection.
+type KRAFABIOC326BreakoutResult struct {
+	Breakout              bool
+	KRAFABIOC326Direction KRAFABIOC326Direction
+	Price                 float64
+	Evidence              string
 }
 
-// DetectIVB detects an initial breakout after a frozen interval.
-func DetectIVB(candles []Candle, cfg BreakoutConfig) (BreakoutResult, error) {
+// KRAFABIOC326DetectIVB detects an initial breakout after a frozen interval.
+func KRAFABIOC326DetectIVB(candles []KRAFABIOC326Candle, cfg KRAFABIOC326BreakoutConfig) (KRAFABIOC326BreakoutResult, error) {
 	if len(candles) < cfg.FrozenCandles+1 {
-		return BreakoutResult{}, errors.New("insufficient candles for breakout detection")
+		return KRAFABIOC326BreakoutResult{}, errors.New("insufficient candles for breakout detection")
 	}
-	if cfg.Direction != DirectionUp && cfg.Direction != DirectionDown {
-		return BreakoutResult{}, errors.New("unsupported breakout direction")
+	if cfg.KRAFABIOC326Direction != KRAFABIOC326DirectionUp && cfg.KRAFABIOC326Direction != KRAFABIOC326DirectionDown {
+		return KRAFABIOC326BreakoutResult{}, errors.New("unsupported breakout direction")
 	}
 
 	var refHigh, refLow float64
-	if cfg.Direction == DirectionUp {
+	if cfg.KRAFABIOC326Direction == KRAFABIOC326DirectionUp {
 		refHigh = candles[0].High
 		for i := 1; i < cfg.FrozenCandles; i++ {
 			if candles[i].High > refHigh {
@@ -53,7 +53,7 @@ func DetectIVB(candles []Candle, cfg BreakoutConfig) (BreakoutResult, error) {
 			}
 		}
 	}
-	if cfg.Direction == DirectionDown {
+	if cfg.KRAFABIOC326Direction == KRAFABIOC326DirectionDown {
 		refLow = candles[0].Low
 		for i := 1; i < cfg.FrozenCandles; i++ {
 			if candles[i].Low < refLow {
@@ -64,13 +64,13 @@ func DetectIVB(candles []Candle, cfg BreakoutConfig) (BreakoutResult, error) {
 
 	last := candles[len(candles)-1]
 	breakout := false
-	if cfg.Direction == DirectionUp && last.Close > refHigh {
+	if cfg.KRAFABIOC326Direction == KRAFABIOC326DirectionUp && last.Close > refHigh {
 		breakout = true
-	} else if cfg.Direction == DirectionDown && last.Close < refLow {
+	} else if cfg.KRAFABIOC326Direction == KRAFABIOC326DirectionDown && last.Close < refLow {
 		breakout = true
 	}
 
-	result := BreakoutResult{Breakout: breakout, Direction: cfg.Direction, Price: 0.0, Evidence: ""}
+	result := KRAFABIOC326BreakoutResult{Breakout: breakout, KRAFABIOC326Direction: cfg.KRAFABIOC326Direction, Price: 0.0, Evidence: ""}
 	if breakout {
 		result.Price = last.Close
 		if cfg.TradeEvidence {

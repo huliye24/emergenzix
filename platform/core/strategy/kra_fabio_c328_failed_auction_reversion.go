@@ -1,6 +1,6 @@
 package strategy
 
-// DetectReversionSequence analyzes a slice of event identifiers representing
+// KRAFABIOC328DetectReversionSequence analyzes a slice of event identifiers representing
 // a replay of an auction. It determines whether the observed sequence
 // contains the canonical pattern of:
 //   - leaving the value area ("LEAVE")
@@ -10,7 +10,7 @@ package strategy
 // Order is respected; the events may be interleaved with other actions.
 // The function returns three booleans corresponding to the presence of
 // each phase, and an error if the input is malformed.
-func DetectReversionSequence(events []string) (leaving, failure, reenter bool, err error) {
+func KRAFABIOC328DetectReversionSequence(events []string) (leaving, failure, reenter bool, err error) {
 	if events == nil {
 		return false, false, false, nil
 	}

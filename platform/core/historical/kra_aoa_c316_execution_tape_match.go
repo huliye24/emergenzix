@@ -4,7 +4,7 @@ import (
 	"time"
 )
 
-// ExternalRecord represents a normalized external execution declaration.
+// KRAAOAC316ExternalRecord represents a normalized external execution declaration.
 // All fields are required for meaningful matching.
 //
 // ID is the internal reference used by the strategy engine.
@@ -47,7 +47,7 @@ import (
 // with value equality.
 //
 // The design supports both exact ID matching and field‑by‑field matching
-// inside MatchExecutionKRA.
+// inside KRAAOAC316MatchExecutionKRA.
 //
 // Additional type safety or constructor functions could be added in future.
 //
@@ -63,12 +63,12 @@ import (
 // EOF
 //
 
-// ExternalRecord is the input record from a strategy engine.
+// KRAAOAC316ExternalRecord is the input record from a strategy engine.
 //
-// The struct is identified by ExternalRecord.
+// The struct is identified by KRAAOAC316ExternalRecord.
 //
 // For brevity we include only the relevant fields.
-type ExternalRecord struct {
+type KRAAOAC316ExternalRecord struct {
 	ID              string
 	MarketTradeID   string
 	Venue           string
@@ -80,12 +80,12 @@ type ExternalRecord struct {
 	Qty             int64
 }
 
-// PublicRecord represents a trade from the public exchange feed.
-// It is used for lookup comparison against ExternalRecord.
+// KRAAOAC316PublicRecord represents a trade from the public exchange feed.
+// It is used for lookup comparison against KRAAOAC316ExternalRecord.
 //
 // The ID field corresponds to the market trade identifier.
 // All other fields are the raw data reported by the exchange.
-type PublicRecord struct {
+type KRAAOAC316PublicRecord struct {
 	ID              string
 	Venue           string
 	Instrument      string
@@ -97,47 +97,47 @@ type PublicRecord struct {
 }
 
 // MatchStatus represents the outcome of attempting to align an
-// ExternalRecord with one or more PublicRecords.
+// KRAAOAC316ExternalRecord with one or more PublicRecords.
 //
 // The values are defined as constants so callers can safely compare.
 const (
-	StatusMatch     = "MATCH"
-	StatusConflict  = "CONFLICT"
-	StatusUnmatched = "UNMATCHED"
-	StatusAmbiguous = "AMBIGUOUS"
-	StatusUnknown   = "UNKNOWN"
+	KRAAOAC316StatusMatch     = "MATCH"
+	KRAAOAC316StatusConflict  = "CONFLICT"
+	KRAAOAC316StatusUnmatched = "UNMATCHED"
+	KRAAOAC316StatusAmbiguous = "AMBIGUOUS"
+	KRAAOAC316StatusUnknown   = "UNKNOWN"
 )
 
-// MatchResult holds the correlation result for a single ExternalRecord.
+// KRAAOAC316MatchResult holds the correlation result for a single KRAAOAC316ExternalRecord.
 // PublicID is set only for known matches; otherwise it's empty.
 // Status captures the tension between the two datasets.
 //
 // The struct is intentionally flat.
 
-type MatchResult struct {
+type KRAAOAC316MatchResult struct {
 	ExternalID string
 	PublicID   string
 	Status     string
 }
 
-// MatchExecutionKRA compares two frozen record sets and returns a slice
-// of MatchResult values. The algorithm follows the rules described in
+// KRAAOAC316MatchExecutionKRA compares two frozen record sets and returns a slice
+// of KRAAOAC316MatchResult values. The algorithm follows the rules described in
 // the task definition.
 //
 // The function is deterministic: identical inputs produce identical
 // results regardless of order. It does not modify the input slices.
-func MatchExecutionKRA(externals []ExternalRecord, publics []PublicRecord) []MatchResult {
+func KRAAOAC316MatchExecutionKRA(externals []KRAAOAC316ExternalRecord, publics []KRAAOAC316PublicRecord) []KRAAOAC316MatchResult {
 	// Map by MarketTradeID for quick lookup.
-	publicByID := make(map[string][]PublicRecord)
+	publicByID := make(map[string][]KRAAOAC316PublicRecord)
 	for _, p := range publics {
 		publicByID[p.ID] = append(publicByID[p.ID], p)
 	}
 
-	results := make([]MatchResult, len(externals))
+	results := make([]KRAAOAC316MatchResult, len(externals))
 	for i, e := range externals {
 		// Validate required fields; missing data results in UNKNOWN.
 		if e.Venue == "" || e.Instrument == "" || e.ContractVersion == "" || e.EventTime.IsZero() || e.Side == "" || e.Price == 0 || e.Qty == 0 {
-			results[i] = MatchResult{ExternalID: e.ID, Status: StatusUnknown}
+			results[i] = KRAAOAC316MatchResult{ExternalID: e.ID, Status: KRAAOAC316StatusUnknown}
 			continue
 		}
 
@@ -145,21 +145,21 @@ func MatchExecutionKRA(externals []ExternalRecord, publics []PublicRecord) []Mat
 		if e.MarketTradeID != "" {
 			candidates, found := publicByID[e.MarketTradeID]
 			if !found || len(candidates) == 0 {
-				results[i] = MatchResult{ExternalID: e.ID, Status: StatusUnmatched}
+				results[i] = KRAAOAC316MatchResult{ExternalID: e.ID, Status: KRAAOAC316StatusUnmatched}
 				continue
 			}
 			// For a given ID we expect only a single public record.
 			p := candidates[0]
 			if p.Venue == e.Venue && p.Instrument == e.Instrument && p.ContractVersion == e.ContractVersion && p.EventTime.Equal(e.EventTime) && p.Side == e.Side && p.Price == e.Price && p.Qty == e.Qty {
-				results[i] = MatchResult{ExternalID: e.ID, PublicID: p.ID, Status: StatusMatch}
+				results[i] = KRAAOAC316MatchResult{ExternalID: e.ID, PublicID: p.ID, Status: KRAAOAC316StatusMatch}
 			} else {
-				results[i] = MatchResult{ExternalID: e.ID, PublicID: p.ID, Status: StatusConflict}
+				results[i] = KRAAOAC316MatchResult{ExternalID: e.ID, PublicID: p.ID, Status: KRAAOAC316StatusConflict}
 			}
 			continue
 		}
 
 		// Secondary matching by all non‑ID fields.
-		matches := []PublicRecord{}
+		matches := []KRAAOAC316PublicRecord{}
 		for _, p := range publics {
 			if p.Venue != e.Venue || p.Instrument != e.Instrument || p.ContractVersion != e.ContractVersion || !p.EventTime.Equal(e.EventTime) || p.Side != e.Side || p.Price != e.Price || p.Qty != e.Qty {
 				continue
@@ -169,12 +169,12 @@ func MatchExecutionKRA(externals []ExternalRecord, publics []PublicRecord) []Mat
 
 		switch len(matches) {
 		case 0:
-			results[i] = MatchResult{ExternalID: e.ID, Status: StatusUnmatched}
+			results[i] = KRAAOAC316MatchResult{ExternalID: e.ID, Status: KRAAOAC316StatusUnmatched}
 		case 1:
-			results[i] = MatchResult{ExternalID: e.ID, PublicID: matches[0].ID, Status: StatusMatch}
+			results[i] = KRAAOAC316MatchResult{ExternalID: e.ID, PublicID: matches[0].ID, Status: KRAAOAC316StatusMatch}
 		default:
 			// Ambiguous if more than one match.
-			results[i] = MatchResult{ExternalID: e.ID, Status: StatusAmbiguous}
+			results[i] = KRAAOAC316MatchResult{ExternalID: e.ID, Status: KRAAOAC316StatusAmbiguous}
 		}
 	}
 

@@ -5,8 +5,8 @@ import (
 	"time"
 )
 
-func TestMatchExecutionKRA(t *testing.T) {
-	externals := []ExternalRecord{
+func TestKRAAOAC316MatchExecutionKRA(t *testing.T) {
+	externals := []KRAAOAC316ExternalRecord{
 		{
 			ID:              "E1",
 			MarketTradeID:   "T1",
@@ -75,7 +75,7 @@ func TestMatchExecutionKRA(t *testing.T) {
 		},
 	}
 
-	publics := []PublicRecord{
+	publics := []KRAAOAC316PublicRecord{
 		{
 			ID:              "T1",
 			Venue:           "NYSE",
@@ -118,15 +118,15 @@ func TestMatchExecutionKRA(t *testing.T) {
 		},
 	}
 
-	results := MatchExecutionKRA(externals, publics)
+	results := KRAAOAC316MatchExecutionKRA(externals, publics)
 
 	expected := map[string]string{
-		"E1": StatusMatch,
-		"E2": StatusAmbiguous,
-		"E3": StatusUnmatched,
-		"E4": StatusMatch,
-		"E5": StatusUnknown,
-		"E6": StatusConflict,
+		"E1": KRAAOAC316StatusMatch,
+		"E2": KRAAOAC316StatusAmbiguous,
+		"E3": KRAAOAC316StatusUnmatched,
+		"E4": KRAAOAC316StatusMatch,
+		"E5": KRAAOAC316StatusUnknown,
+		"E6": KRAAOAC316StatusConflict,
 	}
 
 	if len(results) != len(externals) {

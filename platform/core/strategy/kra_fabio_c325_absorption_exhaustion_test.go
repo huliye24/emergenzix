@@ -2,22 +2,22 @@ package strategy
 
 import "testing"
 
-func TestDiagnoseAbsorptionCandidate(t *testing.T) {
-	in := AbsorptionExhaustionInput{
+func TestKRAFABIOC325DiagnoseAbsorptionCandidate(t *testing.T) {
+	in := KRAFABIOC325AbsorptionExhaustionInput{
 		FrozenZone:        []float64{1.0, 1.0},
 		PriorAggression:   10.0,
 		CurrentAggression: 9.0,
 		PricePath:         []float64{100.0, 100.0, 100.0},
 		QuoteCoverage:     1.0,
 		Tick:              0.01,
-		Thresholds: Thresholds{
+		KRAFABIOC325Thresholds: KRAFABIOC325Thresholds{
 			AbsorptionAggThreshold: 5.0,
 			ExhaustionAggDecrease:  0.0,
 		},
 		EventAvailableCutoff: 0.0,
 	}
-	res := DiagnoseAbsorptionExhaustion(in)
-	if res.Status != DiagnosisStatusAbsorption {
+	res := KRAFABIOC325DiagnoseAbsorptionExhaustion(in)
+	if res.Status != KRAFABIOC325DiagnosisStatusAbsorption {
 		t.Fatalf("expected absorption, got %s", res.Status.String())
 	}
 	if res.AbsorptionScore != 1.0 {
@@ -28,22 +28,22 @@ func TestDiagnoseAbsorptionCandidate(t *testing.T) {
 	}
 }
 
-func TestDiagnoseExhaustionCandidate(t *testing.T) {
-	in := AbsorptionExhaustionInput{
+func TestKRAFABIOC325DiagnoseExhaustionCandidate(t *testing.T) {
+	in := KRAFABIOC325AbsorptionExhaustionInput{
 		FrozenZone:        []float64{1.0, 1.0},
 		PriorAggression:   10.0,
 		CurrentAggression: 3.0,
 		PricePath:         []float64{100.0, 100.0, 100.0},
 		QuoteCoverage:     1.0,
 		Tick:              0.01,
-		Thresholds: Thresholds{
+		KRAFABIOC325Thresholds: KRAFABIOC325Thresholds{
 			AbsorptionAggThreshold: 20.0,
 			ExhaustionAggDecrease:  5.0,
 		},
 		EventAvailableCutoff: 0.0,
 	}
-	res := DiagnoseAbsorptionExhaustion(in)
-	if res.Status != DiagnosisStatusExhaustion {
+	res := KRAFABIOC325DiagnoseAbsorptionExhaustion(in)
+	if res.Status != KRAFABIOC325DiagnosisStatusExhaustion {
 		t.Fatalf("expected exhaustion, got %s", res.Status.String())
 	}
 	if res.AbsorptionScore != 0.0 {
@@ -54,51 +54,51 @@ func TestDiagnoseExhaustionCandidate(t *testing.T) {
 	}
 }
 
-func TestDiagnoseNeither(t *testing.T) {
-	in := AbsorptionExhaustionInput{
+func TestKRAFABIOC325DiagnoseNeither(t *testing.T) {
+	in := KRAFABIOC325AbsorptionExhaustionInput{
 		FrozenZone:        []float64{1.0, 1.0},
 		PriorAggression:   3.0,
 		CurrentAggression: 2.5,
 		PricePath:         []float64{100.0, 101.0},
 		QuoteCoverage:     1.0,
 		Tick:              0.01,
-		Thresholds: Thresholds{
+		KRAFABIOC325Thresholds: KRAFABIOC325Thresholds{
 			AbsorptionAggThreshold: 5.0,
 			ExhaustionAggDecrease:  5.0,
 		},
 		EventAvailableCutoff: 0.0,
 	}
-	res := DiagnoseAbsorptionExhaustion(in)
-	if res.Status != DiagnosisStatusNeither {
+	res := KRAFABIOC325DiagnoseAbsorptionExhaustion(in)
+	if res.Status != KRAFABIOC325DiagnosisStatusNeither {
 		t.Fatalf("expected neither, got %s", res.Status.String())
 	}
 }
 
-func TestDiagnoseUnknown(t *testing.T) {
-	in := AbsorptionExhaustionInput{
+func TestKRAFABIOC325DiagnoseUnknown(t *testing.T) {
+	in := KRAFABIOC325AbsorptionExhaustionInput{
 		FrozenZone: []float64{},
 	}
-	res := DiagnoseAbsorptionExhaustion(in)
-	if res.Status != DiagnosisStatusUnknown {
+	res := KRAFABIOC325DiagnoseAbsorptionExhaustion(in)
+	if res.Status != KRAFABIOC325DiagnosisStatusUnknown {
 		t.Fatalf("expected unknown, got %s", res.Status.String())
 	}
 }
 
-func TestDiagnoseConflict(t *testing.T) {
-	in := AbsorptionExhaustionInput{
+func TestKRAFABIOC325DiagnoseConflict(t *testing.T) {
+	in := KRAFABIOC325AbsorptionExhaustionInput{
 		FrozenZone:        []float64{1.0, 1.0},
 		PriorAggression:   10.0,
 		CurrentAggression: 3.0,
 		PricePath:         []float64{100.0, 100.0},
 		QuoteCoverage:     1.0,
 		Tick:              0.01,
-		Thresholds: Thresholds{
+		KRAFABIOC325Thresholds: KRAFABIOC325Thresholds{
 			AbsorptionAggThreshold: 5.0,
 			ExhaustionAggDecrease:  5.0,
 		},
 	}
-	res := DiagnoseAbsorptionExhaustion(in)
-	if res.Status != DiagnosisStatusConflict {
+	res := KRAFABIOC325DiagnoseAbsorptionExhaustion(in)
+	if res.Status != KRAFABIOC325DiagnosisStatusConflict {
 		t.Fatalf("expected conflict, got %s", res.Status.String())
 	}
 	if res.AbsorptionScore != 1.0 || res.ExhaustionScore != 1.0 {

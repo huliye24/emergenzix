@@ -2,17 +2,17 @@ package historical
 
 import "time"
 
-// Side represents the aggressor direction of a trade.
-// SideUnknown is used when the side cannot be determined.
-// SideBuy indicates the aggressor is buying (the trade is a sell from the order book).
-// SideSell indicates the aggressor is selling (the trade is a buy from the order book).
+// KRAFABIOC324Side represents the aggressor direction of a trade.
+// KRAFABIOC324SideUnknown is used when the side cannot be determined.
+// KRAFABIOC324SideBuy indicates the aggressor is buying (the trade is a sell from the order book).
+// KRAFABIOC324SideSell indicates the aggressor is selling (the trade is a buy from the order book).
 // These semantics follow typical exchange conventions where the aggressor side buys or sells. Adjust if
 // your system uses the opposite convention.
 //
 // Warning: Changing the semantics requires documentation update.
 //
-// Side values are exported.
-// The zero value of Side is SideUnknown.
+// KRAFABIOC324Side values are exported.
+// The zero value of KRAFABIOC324Side is KRAFABIOC324SideUnknown.
 // The type is an int, so it can be used directly in arithmetic if needed.
 //
 // These constants should not be renamed; other package code may depend on these names.
@@ -21,15 +21,15 @@ import "time"
 // USe iota for convenient addition and comparison.
 //
 // }
-type Side int
+type KRAFABIOC324Side int
 
 const (
-	SideUnknown Side = iota
-	SideBuy
-	SideSell
+	KRAFABIOC324SideUnknown KRAFABIOC324Side = iota
+	KRAFABIOC324SideBuy
+	KRAFABIOC324SideSell
 )
 
-// ExchangeTrade represents a completed trade seen on an exchange. The field names
+// KRAFABIOC324ExchangeTrade represents a completed trade seen on an exchange. The field names
 // reflect common exchange event payloads.
 // Time is the timestamp when the trade was executed.
 // AvailableAt is the timestamp when this record became visible/available to
@@ -51,16 +51,16 @@ const (
 // Specified by KRAFABIOC324.
 //
 
-type ExchangeTrade struct {
+type KRAFABIOC324ExchangeTrade struct {
 	ID            string
 	Price         float64
 	Quantity      float64
-	AggressorSide Side
+	AggressorSide KRAFABIOC324Side
 	Time          time.Time
 	AvailableAt   time.Time
 }
 
-// AggressionResult captures aggregate metrics over a set of trades in a window.
+// KRAFABIOC324AggressionResult captures aggregate metrics over a set of trades in a window.
 // It intentionally contains only the metrics required by the tests.
 // All fields are exported for test assertions.
 //
@@ -70,7 +70,7 @@ type ExchangeTrade struct {
 // The struct is designed for deterministic calculation; values are set to zero by default.
 //
 
-type AggressionResult struct {
+type KRAFABIOC324AggressionResult struct {
 	VolumeBuy         float64
 	VolumeSell        float64
 	Delta             float64
@@ -99,8 +99,8 @@ type AggressionResult struct {
 // The function is deterministic and heavy use of standard arithmetic operations.
 //
 // It satisfies the unit tests in the accompanying test file.
-func KRAFABIOC324AggressionTapeSpeed(trades []ExchangeTrade, window time.Duration, largeThreshold float64) AggressionResult {
-	var res AggressionResult
+func KRAFABIOC324AggressionTapeSpeed(trades []KRAFABIOC324ExchangeTrade, window time.Duration, largeThreshold float64) KRAFABIOC324AggressionResult {
+	var res KRAFABIOC324AggressionResult
 
 	if len(trades) == 0 || window <= 0 {
 		return res
@@ -111,11 +111,11 @@ func KRAFABIOC324AggressionTapeSpeed(trades []ExchangeTrade, window time.Duratio
 	for _, t := range trades {
 		vol := t.Price * t.Quantity
 		switch t.AggressorSide {
-		case SideBuy:
+		case KRAFABIOC324SideBuy:
 			res.VolumeBuy += vol
-		case SideSell:
+		case KRAFABIOC324SideSell:
 			res.VolumeSell += vol
-		case SideUnknown:
+		case KRAFABIOC324SideUnknown:
 			res.UnknownCount++
 		default:
 			res.UnknownCount++

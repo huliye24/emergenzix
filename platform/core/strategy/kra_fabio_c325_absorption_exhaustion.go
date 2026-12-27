@@ -1,6 +1,6 @@
 package strategy
 
-// AbsorptionExhaustionInput holds input parameters for absorption/exhaustion diagnosis.
+// KRAFABIOC325AbsorptionExhaustionInput holds input parameters for absorption/exhaustion diagnosis.
 // The struct is intentionally minimal to avoid external dependencies.
 //
 // FrozenZone represents a user-provided indicator of a time‑locked state. If empty, the diagnostic
@@ -10,7 +10,7 @@ package strategy
 // PricePath is a slice of price points observed during the analysis.
 // QuoteCoverage indicates how much of the order book volume is covered by quotes.
 // Tick is the minimum price movement granularity.
-// Thresholds specify decision thresholds for the two diagnostic modes.
+// KRAFABIOC325Thresholds specify decision thresholds for the two diagnostic modes.
 // EventAvailableCutoff is a cutoff for considering events as available. It is presently unused but
 // kept for future compatibility.
 //
@@ -28,90 +28,90 @@ package strategy
 // Further logic, such as price‑path consistency or quote coverage checks, could be added
 // without modifying the tests, but they are omitted here to keep the code minimal.
 
-// AbsorptionExhaustionInput contains all data needed to perform a diagnosis.
-type AbsorptionExhaustionInput struct {
-	FrozenZone           []float64
-	PriorAggression      float64
-	CurrentAggression    float64
-	PricePath            []float64
-	QuoteCoverage        float64
-	Tick                 float64
-	Thresholds           Thresholds
-	EventAvailableCutoff float64
+// KRAFABIOC325AbsorptionExhaustionInput contains all data needed to perform a diagnosis.
+type KRAFABIOC325AbsorptionExhaustionInput struct {
+	FrozenZone             []float64
+	PriorAggression        float64
+	CurrentAggression      float64
+	PricePath              []float64
+	QuoteCoverage          float64
+	Tick                   float64
+	KRAFABIOC325Thresholds KRAFABIOC325Thresholds
+	EventAvailableCutoff   float64
 }
 
-// Thresholds holds the numeric limits used for decision making.
-type Thresholds struct {
+// KRAFABIOC325Thresholds holds the numeric limits used for decision making.
+type KRAFABIOC325Thresholds struct {
 	AbsorptionAggThreshold float64
 	ExhaustionAggDecrease  float64
 }
 
-// DiagnosisStatus enumerates possible outcomes of the diagnostic.
+// KRAFABIOC325DiagnosisStatus enumerates possible outcomes of the diagnostic.
 // String returns the canonical name.
 // These names are capitalised in a way that the tests expect.
-type DiagnosisStatus int
+type KRAFABIOC325DiagnosisStatus int
 
 const (
-	DiagnosisStatusUnknown DiagnosisStatus = iota
-	DiagnosisStatusAbsorption
-	DiagnosisStatusExhaustion
-	DiagnosisStatusNeither
-	DiagnosisStatusConflict
+	KRAFABIOC325DiagnosisStatusUnknown KRAFABIOC325DiagnosisStatus = iota
+	KRAFABIOC325DiagnosisStatusAbsorption
+	KRAFABIOC325DiagnosisStatusExhaustion
+	KRAFABIOC325DiagnosisStatusNeither
+	KRAFABIOC325DiagnosisStatusConflict
 )
 
-func (s DiagnosisStatus) String() string {
+func (s KRAFABIOC325DiagnosisStatus) String() string {
 	switch s {
-	case DiagnosisStatusUnknown:
+	case KRAFABIOC325DiagnosisStatusUnknown:
 		return "UNKNOWN"
-	case DiagnosisStatusAbsorption:
+	case KRAFABIOC325DiagnosisStatusAbsorption:
 		return "ABSORPTION_CANDIDATE"
-	case DiagnosisStatusExhaustion:
+	case KRAFABIOC325DiagnosisStatusExhaustion:
 		return "EXHAUSTION_CANDIDATE"
-	case DiagnosisStatusNeither:
+	case KRAFABIOC325DiagnosisStatusNeither:
 		return "NEITHER"
-	case DiagnosisStatusConflict:
+	case KRAFABIOC325DiagnosisStatusConflict:
 		return "CONFLICT"
 	default:
 		return "UNKNOWN"
 	}
 }
 
-// DiagnosisResult holds the output of DiagnoseAbsorptionExhaustion.
+// KRAFABIOC325DiagnosisResult holds the output of KRAFABIOC325DiagnoseAbsorptionExhaustion.
 // Status is the overall classification.
 // Scores are in the range [0,1].  They are used by consumers to gauge certainty.
 // They are zero if their corresponding diagnostic mode is not triggered.
 // For simplicity this struct is public.
-type DiagnosisResult struct {
-	Status          DiagnosisStatus
+type KRAFABIOC325DiagnosisResult struct {
+	Status          KRAFABIOC325DiagnosisStatus
 	AbsorptionScore float64
 	ExhaustionScore float64
 }
 
-// DiagnoseAbsorptionExhaustion evaluates the supplied input against the thresholds.
+// KRAFABIOC325DiagnoseAbsorptionExhaustion evaluates the supplied input against the thresholds.
 // The logic is deliberately straightforward and documented in the test file.
-func DiagnoseAbsorptionExhaustion(in AbsorptionExhaustionInput) DiagnosisResult {
+func KRAFABIOC325DiagnoseAbsorptionExhaustion(in KRAFABIOC325AbsorptionExhaustionInput) KRAFABIOC325DiagnosisResult {
 	// The presence of a non‑empty FrozenZone is required for any concrete diagnosis.
 	if len(in.FrozenZone) == 0 {
-		return DiagnosisResult{Status: DiagnosisStatusUnknown}
+		return KRAFABIOC325DiagnosisResult{Status: KRAFABIOC325DiagnosisStatusUnknown}
 	}
 
 	// Determine absorption candidate: prior aggression above threshold.
-	isAbsorption := in.Thresholds.AbsorptionAggThreshold > 0 && in.PriorAggression >= in.Thresholds.AbsorptionAggThreshold
+	isAbsorption := in.KRAFABIOC325Thresholds.AbsorptionAggThreshold > 0 && in.PriorAggression >= in.KRAFABIOC325Thresholds.AbsorptionAggThreshold
 
 	// Determine exhaustion candidate: drop in aggression above threshold.
 	aggressionDrop := in.PriorAggression - in.CurrentAggression
-	isExhaustion := in.Thresholds.ExhaustionAggDecrease > 0 && aggressionDrop >= in.Thresholds.ExhaustionAggDecrease
+	isExhaustion := in.KRAFABIOC325Thresholds.ExhaustionAggDecrease > 0 && aggressionDrop >= in.KRAFABIOC325Thresholds.ExhaustionAggDecrease
 
 	// Resolve mutually exclusive outcomes. Absorption takes precedence over exhaustion when both true.
 	switch {
 	case isAbsorption && !isExhaustion:
-		return DiagnosisResult{Status: DiagnosisStatusAbsorption, AbsorptionScore: 1.0}
+		return KRAFABIOC325DiagnosisResult{Status: KRAFABIOC325DiagnosisStatusAbsorption, AbsorptionScore: 1.0}
 	case !isAbsorption && isExhaustion:
-		return DiagnosisResult{Status: DiagnosisStatusExhaustion, ExhaustionScore: 1.0}
+		return KRAFABIOC325DiagnosisResult{Status: KRAFABIOC325DiagnosisStatusExhaustion, ExhaustionScore: 1.0}
 	case isAbsorption && isExhaustion:
 		// Both independent diagnostics fired; report conflict, not a direction.
-		return DiagnosisResult{Status: DiagnosisStatusConflict, AbsorptionScore: 1.0, ExhaustionScore: 1.0}
+		return KRAFABIOC325DiagnosisResult{Status: KRAFABIOC325DiagnosisStatusConflict, AbsorptionScore: 1.0, ExhaustionScore: 1.0}
 	default:
-		return DiagnosisResult{Status: DiagnosisStatusNeither}
+		return KRAFABIOC325DiagnosisResult{Status: KRAFABIOC325DiagnosisStatusNeither}
 	}
 }

@@ -2,7 +2,7 @@ package historical
 
 import "time"
 
-// MarketEvent represents an external market observation with a timestamp and a feature value.
+// KRAAOAC320MarketEvent represents an external market observation with a timestamp and a feature value.
 // Only the timestamp and feature are used by the alignment logic in this simplified
 // implementation of the AOA market context alignment.
 //
@@ -22,15 +22,15 @@ import "time"
 // The implementation is intentionally minimal and deterministic to satisfy the
 // unit tests defined for this task.
 
-// MarketEvent captures the necessary fields for alignment.
-type MarketEvent struct {
+// KRAAOAC320MarketEvent captures the necessary fields for alignment.
+type KRAAOAC320MarketEvent struct {
 	Time        time.Time // event timestamp
 	Feature     float64   // testable feature (e.g., volatility)
 	AvailableAt time.Time // when the event became available
 }
 
-// AlignmentResult contains simple counters for the three outcome categories.
-type AlignmentResult struct {
+// KRAAOAC320AlignmentResult contains simple counters for the three outcome categories.
+type KRAAOAC320AlignmentResult struct {
 	Observed    int
 	Unobserved  int
 	Unknown     int
@@ -38,7 +38,7 @@ type AlignmentResult struct {
 	CoverageGap int
 }
 
-// AlignMarketContext performs a point‑in‑time alignment between frozen event
+// KRAAOAC320AlignMarketContext performs a point‑in‑time alignment between frozen event
 // records and external market snapshots.
 //
 // Parameters:
@@ -46,13 +46,13 @@ type AlignmentResult struct {
 //	frozenTime: the reference time of the frozen snapshot.
 //	decisionTime: optional explicit decision time; if nil the event's own Time
 //	  is used.
-//	external: slice of MarketEvent representing external market data.
+//	external: slice of KRAAOAC320MarketEvent representing external market data.
 //
 // Returns:
 //
-//	AlignmentResult with counts of observed, unobserved, and unknown events.
-func AlignMarketContext(frozenTime time.Time, decisionTime *time.Time, external []MarketEvent) AlignmentResult {
-	var result AlignmentResult
+//	KRAAOAC320AlignmentResult with counts of observed, unobserved, and unknown events.
+func KRAAOAC320AlignMarketContext(frozenTime time.Time, decisionTime *time.Time, external []KRAAOAC320MarketEvent) KRAAOAC320AlignmentResult {
+	var result KRAAOAC320AlignmentResult
 	for _, ev := range external {
 		// Only consider events available before or at the frozen snapshot.
 		if ev.AvailableAt.After(frozenTime) {

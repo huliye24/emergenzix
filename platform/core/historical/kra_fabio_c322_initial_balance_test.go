@@ -6,20 +6,20 @@ import (
 	"time"
 )
 
-func TestSessionBasic(t *testing.T) {
+func TestKRAFABIOC322SessionBasic(t *testing.T) {
 	// Setup timestamps
 	start := time.Date(2026, 12, 27, 10, 0, 0, 0, time.UTC)
 	end := start.Add(10 * time.Minute)
 	cutoff := start.Add(6 * time.Minute)
 	frozen := 2 * time.Minute
 
-	obs := []Observation{
+	obs := []KRAFABIOC322Observation{
 		{Timestamp: start.Add(1 * time.Minute), Price: 100, Volume: 10, AvailableAt: start.Add(1 * time.Minute)},
 		{Timestamp: start.Add(3 * time.Minute), Price: 105, Volume: 15, AvailableAt: start.Add(4 * time.Minute)},
 		{Timestamp: start.Add(7 * time.Minute), Price: 102, Volume: 8, AvailableAt: start.Add(8 * time.Minute)},
 	}
 
-	sess, err := NewSession(start, end, cutoff, frozen, obs)
+	sess, err := NewKRAFABIOC322Session(start, end, cutoff, frozen, obs)
 	if err != nil {
 		t.Fatalf("unexpected error: %+v", err)
 	}
@@ -51,13 +51,13 @@ func TestSessionBasic(t *testing.T) {
 	}
 }
 
-func TestSessionEmptyObservations(t *testing.T) {
+func TestKRAFABIOC322SessionEmptyObservations(t *testing.T) {
 	start := time.Now()
 	end := start.Add(1 * time.Hour)
 	cutoff := start.Add(30 * time.Minute)
 	frozen := 10 * time.Minute
 
-	sess, err := NewSession(start, end, cutoff, frozen, nil)
+	sess, err := NewKRAFABIOC322Session(start, end, cutoff, frozen, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %+v", err)
 	}
@@ -73,16 +73,16 @@ func TestSessionEmptyObservations(t *testing.T) {
 	}
 }
 
-func TestSessionObservationsOutOfRange(t *testing.T) {
+func TestKRAFABIOC322SessionObservationsOutOfRange(t *testing.T) {
 	start := time.Now()
 	end := start.Add(1 * time.Hour)
 	cutoff := start.Add(30 * time.Minute)
 	frozen := 10 * time.Minute
 	// All observations before start
-	obs := []Observation{
+	obs := []KRAFABIOC322Observation{
 		{Timestamp: start.Add(-10 * time.Minute), Price: 50, Volume: 5, AvailableAt: start.Add(-5 * time.Minute)},
 	}
-	sess, err := NewSession(start, end, cutoff, frozen, obs)
+	sess, err := NewKRAFABIOC322Session(start, end, cutoff, frozen, obs)
 	if err != nil {
 		t.Fatalf("unexpected error: %+v", err)
 	}

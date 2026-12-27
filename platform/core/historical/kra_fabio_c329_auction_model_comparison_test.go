@@ -6,13 +6,13 @@ import (
 	"github.com/huliye24/emergenzix/platform/core/ledger"
 )
 
-func TestCompareModels(t *testing.T) {
+func TestKRAFABIOC329CompareModels(t *testing.T) {
 	book, err := ledger.NewBook(100000)
 	if err != nil {
 		t.Fatalf("NewBook error: %v", err)
 	}
 
-	res := CompareModels(book)
+	res := KRAFABIOC329CompareModels(book)
 	if len(res) != 3 {
 		t.Fatalf("expected 3 models, got %d", len(res))
 	}

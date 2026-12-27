@@ -2,7 +2,7 @@ package historical
 
 import "testing"
 
-func TestSingleOpenTrade(t *testing.T) {
+func TestKRAAOAC314SingleOpenTrade(t *testing.T) {
 	events := []KRAAOAC314Event{{
 		Instrument: "XBTUSD",
 		Side:       KRAAOAC314SideBuy,
@@ -26,7 +26,7 @@ func TestSingleOpenTrade(t *testing.T) {
 	}
 }
 
-func TestLongCloseShort(t *testing.T) {
+func TestKRAAOAC314LongCloseShort(t *testing.T) {
 	events := []KRAAOAC314Event{{
 		Instrument: "XBTUSD",
 		Side:       KRAAOAC314SideBuy,
@@ -54,7 +54,7 @@ func TestLongCloseShort(t *testing.T) {
 	}
 }
 
-func TestLongToShortReverse(t *testing.T) {
+func TestKRAAOAC314LongToShortReverse(t *testing.T) {
 	events := []KRAAOAC314Event{{
 		Instrument: "XBTUSD",
 		Side:       KRAAOAC314SideBuy,

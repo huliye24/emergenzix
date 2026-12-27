@@ -2,8 +2,8 @@ package historical
 
 import "fmt"
 
-// Category represents the observed status of a layer.
-// OBSERVED indicates the evidence covers the layer.
+// KRAAOAC321Category represents the observed status of a layer.
+// KRAAOAC321Observed indicates the evidence covers the layer.
 // DERIVED indicates the layer is inferred from other evidence.
 // UNSUPPORTED indicates the layer has no supporting evidence.
 // UNKNOWN indicates insufficient data to decide.
@@ -14,19 +14,19 @@ import "fmt"
 //
 // The string representations are provided for convenience.
 
-type Category int
+type KRAAOAC321Category int
 
 const (
-	OBSERVED Category = iota
+	KRAAOAC321Observed KRAAOAC321Category = iota
 	DERIVED
 	UNSUPPORTED
 	UNKNOWN
 )
 
-func (c Category) String() string {
+func (c KRAAOAC321Category) String() string {
 	switch c {
-	case OBSERVED:
-		return "OBSERVED"
+	case KRAAOAC321Observed:
+		return "KRAAOAC321Observed"
 	case DERIVED:
 		return "DERIVED"
 	case UNSUPPORTED:
@@ -38,20 +38,20 @@ func (c Category) String() string {
 	}
 }
 
-// Layer identifies the evidential domains.
-type Layer string
+// KRAAOAC321Layer identifies the evidential domains.
+type KRAAOAC321Layer string
 
 const (
-	LayerFill           Layer = "fill"
-	LayerOrder          Layer = "order"
-	LayerPosition       Layer = "position"
-	LayerWallet         Layer = "wallet"
-	LayerMarketContext  Layer = "market-context"
-	LayerUnfilled       Layer = "unfilled/cancel"
-	LayerDecisionIntent Layer = "decision-intent"
+	KRAAOAC321LayerFill           KRAAOAC321Layer = "fill"
+	KRAAOAC321LayerOrder          KRAAOAC321Layer = "order"
+	KRAAOAC321LayerPosition       KRAAOAC321Layer = "position"
+	KRAAOAC321LayerWallet         KRAAOAC321Layer = "wallet"
+	KRAAOAC321LayerMarketContext  KRAAOAC321Layer = "market-context"
+	KRAAOAC321LayerUnfilled       KRAAOAC321Layer = "unfilled/cancel"
+	KRAAOAC321LayerDecisionIntent KRAAOAC321Layer = "decision-intent"
 )
 
-// Evidence represents the normalized evidence set.
+// KRAAOAC321Evidence represents the normalized evidence set.
 // Each field is true if evidence for that layer exists.
 // Fields are immutable; callers should not modify after construction.
 // The size of this struct is intentionally small for deterministic ordering.
@@ -60,10 +60,10 @@ const (
 //
 // A field omitted (false) denotes lack of evidence.
 //
-// Example: evidence := Evidence{Fill:true, Order:true}
+// Example: evidence := KRAAOAC321Evidence{Fill:true, Order:true}
 //
 //	-> fill and order evidence exists.
-type Evidence struct {
+type KRAAOAC321Evidence struct {
 	Fill           bool
 	Order          bool
 	Position       bool
@@ -73,7 +73,7 @@ type Evidence struct {
 	DecisionIntent bool
 }
 
-// AuditResult aggregates the categories for each layer and the counts.
+// KRAAOAC321AuditResult aggregates the categories for each layer and the counts.
 // The Count map contains the number of evidence items per layer.
 // The CoverageDenominator map contains the total possible evidence items per layer.
 // For this simplified implementation, CoverageDenominator is just the number of true fields.
@@ -84,29 +84,29 @@ type Evidence struct {
 // Methods are provided for convenience.
 //
 // The fields are exported for test access.
-type AuditResult struct {
-	Categories          map[Layer]Category
-	Count               map[Layer]int
-	CoverageDenominator map[Layer]int
+type KRAAOAC321AuditResult struct {
+	Categories          map[KRAAOAC321Layer]KRAAOAC321Category
+	Count               map[KRAAOAC321Layer]int
+	CoverageDenominator map[KRAAOAC321Layer]int
 }
 
 // KRAAOAC321PerformAudit performs the observability audit on the provided evidence.
 // It returns the per-layer categories and simple coverage counts.
 // The function enforces immutability of the input evidence.
-func KRAAOAC321PerformAudit(e Evidence) AuditResult {
-	cats := map[Layer]Category{}
-	counts := map[Layer]int{}
-	denoms := map[Layer]int{}
+func KRAAOAC321PerformAudit(e KRAAOAC321Evidence) KRAAOAC321AuditResult {
+	cats := map[KRAAOAC321Layer]KRAAOAC321Category{}
+	counts := map[KRAAOAC321Layer]int{}
+	denoms := map[KRAAOAC321Layer]int{}
 
 	// Helper to set categories.
-	set := func(l Layer, has bool, derived bool) {
+	set := func(l KRAAOAC321Layer, has bool, derived bool) {
 		counts[l] = 0
 		if has {
 			counts[l] = 1
 			if derived {
 				cats[l] = DERIVED
 			} else {
-				cats[l] = OBSERVED
+				cats[l] = KRAAOAC321Observed
 			}
 		} else {
 			// No evidence, default to UNKNOWN.
@@ -116,21 +116,21 @@ func KRAAOAC321PerformAudit(e Evidence) AuditResult {
 		denoms[l] = counts[l]
 	}
 
-	set(LayerFill, e.Fill, false)
-	set(LayerOrder, e.Order, true)
-	set(LayerPosition, e.Position, true)
-	set(LayerWallet, e.Wallet, true)
-	set(LayerMarketContext, e.MarketContext, true)
-	set(LayerUnfilled, e.Unfilled, true)
-	set(LayerDecisionIntent, e.DecisionIntent, true)
+	set(KRAAOAC321LayerFill, e.Fill, false)
+	set(KRAAOAC321LayerOrder, e.Order, true)
+	set(KRAAOAC321LayerPosition, e.Position, true)
+	set(KRAAOAC321LayerWallet, e.Wallet, true)
+	set(KRAAOAC321LayerMarketContext, e.MarketContext, true)
+	set(KRAAOAC321LayerUnfilled, e.Unfilled, true)
+	set(KRAAOAC321LayerDecisionIntent, e.DecisionIntent, true)
 
-	return AuditResult{Categories: cats, Count: counts, CoverageDenominator: denoms}
+	return KRAAOAC321AuditResult{Categories: cats, Count: counts, CoverageDenominator: denoms}
 }
 
 // String provides a readable representation of the audit result.
-func (ar AuditResult) String() string {
+func (ar KRAAOAC321AuditResult) String() string {
 	out := ""
-	for _, l := range []Layer{LayerFill, LayerOrder, LayerPosition, LayerWallet, LayerMarketContext, LayerUnfilled, LayerDecisionIntent} {
+	for _, l := range []KRAAOAC321Layer{KRAAOAC321LayerFill, KRAAOAC321LayerOrder, KRAAOAC321LayerPosition, KRAAOAC321LayerWallet, KRAAOAC321LayerMarketContext, KRAAOAC321LayerUnfilled, KRAAOAC321LayerDecisionIntent} {
 		cat := ar.Categories[l]
 		out += string(l) + ": " + cat.String() + " (count=" + fmt.Sprint(ar.Count[l]) + "/" + fmt.Sprint(ar.CoverageDenominator[l]) + ")\n"
 	}

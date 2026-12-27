@@ -92,7 +92,7 @@ func KRAAOAC317ReconcileTwoChains(chain1, chain2 KRAAOAC317CashFlow) KRAAOAC317R
 	r.Errors = append(errs1, errs2...)
 
 	// Identify unknown fields (NaN). If any unknowns exist we flag KnownFields false.
-	if containsNaN(chain1) || containsNaN(chain2) {
+	if kraaoac317ContainsNaN(chain1) || kraaoac317ContainsNaN(chain2) {
 		r.KnownFields = false
 	} else {
 		r.KnownFields = true
@@ -101,8 +101,8 @@ func KRAAOAC317ReconcileTwoChains(chain1, chain2 KRAAOAC317CashFlow) KRAAOAC317R
 	// diff fields
 	fields := []string{"StartBalance", "Deposits", "Withdrawals", "NetTradingProfit", "FundingFee", "CommissionRebate", "SettlementAdj", "EndBalance"}
 	for _, f := range fields {
-		v1 := getFieldValue(&chain1, f)
-		v2 := getFieldValue(&chain2, f)
+		v1 := kraaoac317GetFieldValue(&chain1, f)
+		v2 := kraaoac317GetFieldValue(&chain2, f)
 		if math.IsNaN(v1) || math.IsNaN(v2) {
 			continue
 		}
@@ -133,14 +133,14 @@ func KRAAOAC317ReconcileTwoChains(chain1, chain2 KRAAOAC317CashFlow) KRAAOAC317R
 	return r
 }
 
-// containsNaN checks whether any field in the cash flow is NaN.
-func containsNaN(cf KRAAOAC317CashFlow) bool {
+// kraaoac317ContainsNaN checks whether any field in the cash flow is NaN.
+func kraaoac317ContainsNaN(cf KRAAOAC317CashFlow) bool {
 	return math.IsNaN(cf.StartBalance) || math.IsNaN(cf.EndBalance) || math.IsNaN(cf.Deposits) || math.IsNaN(cf.Withdrawals) ||
 		math.IsNaN(cf.NetTradingProfit) || math.IsNaN(cf.FundingFee) || math.IsNaN(cf.CommissionRebate) || math.IsNaN(cf.SettlementAdj)
 }
 
-// getFieldValue is a helper that extracts a float64 field by name.
-func getFieldValue(c *KRAAOAC317CashFlow, name string) float64 {
+// kraaoac317GetFieldValue is a helper that extracts a float64 field by name.
+func kraaoac317GetFieldValue(c *KRAAOAC317CashFlow, name string) float64 {
 	switch name {
 	case "StartBalance":
 		return c.StartBalance

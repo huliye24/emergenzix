@@ -8,13 +8,13 @@ import (
 	"strings"
 )
 
-const Unknown = "UNKNOWN"
+const KRAAOAC315Unknown = "UNKNOWN"
 
-// SourceMetadata represents metadata for a single external data file.
-// Missing or empty fields are represented by Unknown.
+// KRAAOAC315SourceMetadata represents metadata for a single external data file.
+// Missing or empty fields are represented by KRAAOAC315Unknown.
 // Size is zero if not provided or invalid.
 
-type SourceMetadata struct {
+type KRAAOAC315SourceMetadata struct {
 	Source             string
 	PublishTime        string
 	CollectTime        string
@@ -26,17 +26,17 @@ type SourceMetadata struct {
 	VerificationStatus string
 }
 
-// NewSourceMetadata builds a SourceMetadata from a map.
-func NewSourceMetadata(input map[string]string) *SourceMetadata {
-	sm := &SourceMetadata{}
-	sm.Source = valOrUnknown(input, "source")
-	sm.PublishTime = valOrUnknown(input, "publish")
-	sm.CollectTime = valOrUnknown(input, "collect")
-	sm.SHA256 = valOrUnknown(input, "sha256")
-	sm.TimeCoverage = valOrUnknown(input, "time_coverage")
-	sm.SchemaVersion = valOrUnknown(input, "schema_version")
-	sm.UsageRights = valOrUnknown(input, "usage_rights")
-	sm.VerificationStatus = valOrUnknown(input, "verif_status")
+// NewKRAAOAC315SourceMetadata builds a KRAAOAC315SourceMetadata from a map.
+func NewKRAAOAC315SourceMetadata(input map[string]string) *KRAAOAC315SourceMetadata {
+	sm := &KRAAOAC315SourceMetadata{}
+	sm.Source = kraaoac315ValOrUnknown(input, "source")
+	sm.PublishTime = kraaoac315ValOrUnknown(input, "publish")
+	sm.CollectTime = kraaoac315ValOrUnknown(input, "collect")
+	sm.SHA256 = kraaoac315ValOrUnknown(input, "sha256")
+	sm.TimeCoverage = kraaoac315ValOrUnknown(input, "time_coverage")
+	sm.SchemaVersion = kraaoac315ValOrUnknown(input, "schema_version")
+	sm.UsageRights = kraaoac315ValOrUnknown(input, "usage_rights")
+	sm.VerificationStatus = kraaoac315ValOrUnknown(input, "verif_status")
 
 	if szStr, ok := input["size"]; ok {
 		if sz, err := strconv.ParseInt(strings.TrimSpace(szStr), 10, 64); err == nil {
@@ -46,16 +46,16 @@ func NewSourceMetadata(input map[string]string) *SourceMetadata {
 	return sm
 }
 
-func valOrUnknown(m map[string]string, key string) string {
+func kraaoac315ValOrUnknown(m map[string]string, key string) string {
 	if v, ok := m[key]; ok && strings.TrimSpace(v) != "" {
 		return strings.TrimSpace(v)
 	}
-	return Unknown
+	return KRAAOAC315Unknown
 }
 
 // Validate ensures basic integrity of the metadata.
-func (sm *SourceMetadata) Validate() error {
-	if sm.SHA256 != Unknown {
+func (sm *KRAAOAC315SourceMetadata) Validate() error {
+	if sm.SHA256 != KRAAOAC315Unknown {
 		if len(sm.SHA256) != 64 {
 			return fmt.Errorf("invalid SHA-256 length: %s", sm.SHA256)
 		}
@@ -67,7 +67,7 @@ func (sm *SourceMetadata) Validate() error {
 }
 
 // GenerateProvenanceReport creates a readable report of the provenance, including usage guidance.
-func (sm *SourceMetadata) GenerateProvenanceReport() string {
+func (sm *KRAAOAC315SourceMetadata) GenerateProvenanceReport() string {
 	var sb strings.Builder
 	sb.WriteString("--- Provenance Report ---\n")
 	sb.WriteString(fmt.Sprintf("Source: %s\n", sm.Source))
@@ -99,7 +99,7 @@ func (sm *SourceMetadata) GenerateProvenanceReport() string {
 	return sb.String()
 }
 
-func ComputeSHA256(data []byte) string {
+func KRAAOAC315ComputeSHA256(data []byte) string {
 	h := sha256.Sum256(data)
 	return hex.EncodeToString(h[:])
 }

@@ -48,7 +48,7 @@ func NewKRAAOAC314Audit(events []KRAAOAC314Event) *KRAAOAC314Audit {
 	return &KRAAOAC314Audit{events: events}
 }
 
-func sign(v int64) int64 {
+func kraaoac314Sign(v int64) int64 {
 	if v > 0 {
 		return 1
 	}
@@ -84,7 +84,7 @@ func (a *KRAAOAC314Audit) Process() map[string][]KRAAOAC314Episode {
 			ep.ExitPrice = e.Price
 			ep.PnL = 0
 			episodes[inst][idx] = ep
-		} else if pos != 0 && newPos != 0 && sideSign != sign(pos) {
+		} else if pos != 0 && newPos != 0 && sideSign != kraaoac314Sign(pos) {
 			// reverse direction: close previous episode and start new
 			idx := len(episodes[inst]) - 1
 			ep := episodes[inst][idx]
