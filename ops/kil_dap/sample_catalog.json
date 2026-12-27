@@ -1,0 +1,82 @@
+{
+  "assets": [
+    {
+      "asset_id": "repo:docs/DATA_RIGHTS_POLICY.md",
+      "available_at": "UNKNOWN",
+      "content_hash": "45a407fffb59c29ea70f2e9ceed3914b65453868e73852b64b484d304c0017ec",
+      "dependencies": [],
+      "evidence_refs": [
+        "repo-path"
+      ],
+      "notes": "sanitized metadata only",
+      "reproduction_cost": "UNKNOWN",
+      "rights": "UNKNOWN",
+      "source": "public repository docs",
+      "substitutability": "UNKNOWN",
+      "version": "UNKNOWN"
+    },
+    {
+      "asset_id": "repo:docs/KHAP_SPEC.md",
+      "available_at": "UNKNOWN",
+      "content_hash": "f7f541c5af3b459ec2f7fc5faec2d195d5041ad420e380418eb657675c351400",
+      "dependencies": [],
+      "evidence_refs": [
+        "repo-path"
+      ],
+      "notes": "sanitized metadata only",
+      "reproduction_cost": "UNKNOWN",
+      "rights": "UNKNOWN",
+      "source": "public repository docs",
+      "substitutability": "UNKNOWN",
+      "version": "UNKNOWN"
+    },
+    {
+      "asset_id": "repo:docs/KIL_DATA_SOURCE_REGISTRY.md",
+      "available_at": "UNKNOWN",
+      "content_hash": "e528ca622f46d8fd53b947a26e15c162c4910dafd41333ba7804d116d899974e",
+      "dependencies": [],
+      "evidence_refs": [
+        "repo-path"
+      ],
+      "notes": "sanitized metadata only",
+      "reproduction_cost": "UNKNOWN",
+      "rights": "UNKNOWN",
+      "source": "public repository docs",
+      "substitutability": "UNKNOWN",
+      "version": "UNKNOWN"
+    },
+    {
+      "asset_id": "repo:docs/KIL_MARKET_DATA_CONTRACT.md",
+      "available_at": "UNKNOWN",
+      "content_hash": "02e234dad022515502deb83c36f5f17da2e152b2b9834e8215be206cc67f5265",
+      "dependencies": [],
+      "evidence_refs": [
+        "repo-path"
+      ],
+      "notes": "sanitized metadata only",
+      "reproduction_cost": "UNKNOWN",
+      "rights": "UNKNOWN",
+      "source": "public repository docs",
+      "substitutability": "UNKNOWN",
+      "version": "UNKNOWN"
+    },
+    {
+      "asset_id": "repo:docs/RDAP_SPEC.md",
+      "available_at": "UNKNOWN",
+      "content_hash": "192bacca7d657dbf5f9fc1979553d6a1243d456fe4f8478b19ac18c07d566871",
+      "dependencies": [],
+      "evidence_refs": [
+        "repo-path"
+      ],
+      "notes": "sanitized metadata only",
+      "reproduction_cost": "UNKNOWN",
+      "rights": "UNKNOWN",
+      "source": "public repository docs",
+      "substitutability": "UNKNOWN",
+      "version": "UNKNOWN"
+    }
+  ],
+  "privacy": "sanitized_metadata_only",
+  "schema_version": "kil-dap-asset-catalog.v0",
+  "unknown": "UNKNOWN"
+}
