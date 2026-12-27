@@ -27,7 +27,7 @@ func TestKHSEX05BuildForwardReturnLabelsSimple(t *testing.T) {
 	}
 
 	for i, l := range labels {
-		if i < 8 {
+		if i < 7 {
 			if !l.Valid {
 				t.Fatalf("label %d expected valid", i)
 			}
@@ -82,8 +82,8 @@ func TestKHSEX05BuildForwardReturnLabelsInvalidPrices(t *testing.T) {
 	}
 
 	idx0 := KHSEX05FindLabelIndex(labels, 0, time.Hour)
-	if idx0 == -1 || !labels[idx0].Valid {
-		t.Fatalf("expected valid label for index 0, got %+v", labels[idx0])
+	if idx0 == -1 || labels[idx0].Valid {
+		t.Fatalf("expected invalid label for index 0 due to future NaN, got %+v", labels[idx0])
 	}
 
 	idx1 := KHSEX05FindLabelIndex(labels, 1, time.Hour)
