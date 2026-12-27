@@ -287,3 +287,15 @@ ops/orchestration/github_issue_sync.py        (A10 issue intake, on agent/ksl-20
 The current working implementation lives on A10's `main` and was pushed to
 GitHub `agent/ksl-20261224`; product `main` has diverged and must not be
 force-pushed over.
+
+## 9. Ingestion Reliability Enhancements
+
+*Task T900.1088 implements idempotent ingestion, checkpointing, retry, dead‑letter and manual replay.*
+
+- Unique task key: `ingest:{source}:{symbol}:{window}` ensures duplicate execution has no effect.
+- Checkpointing stores the last successfully written asset offset so a crash can be resumed from a stable point.
+- Idempotent writes: `ON CONFLICT DO NOTHING` guarantees that replaying the same window is a no‑op.
+- Limiting: a per‑source leaky‑bucket and a global 500 assets/s limit keep the worker within service boundaries.
+- Retry: 5 attempts with exponential back‑off and jitter; after exhaustion the payload is moved to a persistent dead‑letter table.
+- Manual replay API allows operators to re‑process a dead‑letter entry without re‑queuing the entire job.
+- Observability: metrics for retries, ticks, and dead‑letter rate are exported to Prometheus; logs contain task ID, source, window, attempts and error.
