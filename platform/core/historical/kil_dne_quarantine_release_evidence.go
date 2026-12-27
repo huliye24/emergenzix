@@ -8,11 +8,11 @@ import (
 
 // Grade types for records. Only S,A,B,C,D are valid.
 const (
-	GradeS = 'S'
-	GradeA = 'A'
-	GradeB = 'B'
-	GradeC = 'C'
-	GradeD = 'D'
+	KILDNEDN10GradeS = 'S'
+	KILDNEDN10GradeA = 'A'
+	KILDNEDN10GradeB = 'B'
+	KILDNEDN10GradeC = 'C'
+	KILDNEDN10GradeD = 'D'
 )
 
 // KILDNEDN10Record represents a data record in isolation/review lifecycle.
@@ -46,7 +46,7 @@ func kildnedn10RecordKey(id string, version int) string {
 // KILDNEDN10IsValidGrade checks the grade is one of the allowed.
 func KILDNEDN10IsValidGrade(g rune) bool {
 	switch g {
-	case GradeS, GradeA, GradeB, GradeC, GradeD:
+	case KILDNEDN10GradeS, KILDNEDN10GradeA, KILDNEDN10GradeB, KILDNEDN10GradeC, KILDNEDN10GradeD:
 		return true
 	default:
 		return false
@@ -64,7 +64,7 @@ func KILDNEDN10NewRecord(id string, version int, grade rune, reason string, evid
 	if !KILDNEDN10IsValidGrade(grade) {
 		return nil, fmt.Errorf("invalid grade %c", grade)
 	}
-	if grade == GradeD && len(evidence) == 0 {
+	if grade == KILDNEDN10GradeD && len(evidence) == 0 {
 		return nil, errors.New("quarantined record requires evidence")
 	}
 	return &KILDNEDN10Record{KILDNEDN10ID: id, KILDNEDN10Version: version, KILDNEDN10Grade: grade, KILDNEDN10Reason: reason, KILDNEDN10Evidence: evidence}, nil
@@ -106,10 +106,10 @@ func (q *KILDNEDN10ReviewQueue) KILDNEDN10Resolve(oldID string, oldVer int, newR
 	if !ok {
 		return fmt.Errorf("original record not found for key %s", oldKey)
 	}
-	if oldRec.KILDNEDN10Grade != GradeD {
+	if oldRec.KILDNEDN10Grade != KILDNEDN10GradeD {
 		return fmt.Errorf("original record grade is not quarantined (%c)", oldRec.KILDNEDN10Grade)
 	}
-	if newRec.KILDNEDN10Grade == GradeD {
+	if newRec.KILDNEDN10Grade == KILDNEDN10GradeD {
 		return errors.New("resolving record cannot stay D")
 	}
 	if !KILDNEDN10IsValidGrade(newRec.KILDNEDN10Grade) {

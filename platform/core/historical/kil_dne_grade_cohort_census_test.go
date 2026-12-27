@@ -12,7 +12,7 @@ func TestKILDNEDN12CensusBasic(t *testing.T) {
 	if res.Total != 3 {
 		t.Fatalf("expected total 3, got %d", res.Total)
 	}
-	if res.Counts[GradeS] != 1 || res.Counts[GradeA] != 1 || res.Counts[GradeB] != 1 {
+	if res.Counts[KILDNEDN12GradeS] != 1 || res.Counts[KILDNEDN12GradeA] != 1 || res.Counts[KILDNEDN12GradeB] != 1 {
 		t.Fatalf("counts mismatch %v", res.Counts)
 	}
 	if res.Duplicates != 0 {
@@ -27,8 +27,8 @@ func TestKILDNEDN12CensusDuplicates(t *testing.T) {
 	if res.Total != 1 {
 		t.Fatalf("expected total 1, got %d", res.Total)
 	}
-	if res.Counts[GradeC] != 1 {
-		t.Fatalf("expected C count 1, got %d", res.Counts[GradeC])
+	if res.Counts[KILDNEDN12GradeC] != 1 {
+		t.Fatalf("expected C count 1, got %d", res.Counts[KILDNEDN12GradeC])
 	}
 	if res.Duplicates != 1 {
 		t.Fatalf("expected 1 duplicate, got %d", res.Duplicates)
@@ -38,8 +38,8 @@ func TestKILDNEDN12CensusDuplicates(t *testing.T) {
 func TestKILDNEDN12CensusUnknown(t *testing.T) {
 	rows := []KILDNEDN12Row{{Quality: "X", Scope: "unit", Task: "unknown", SourceFamily: "fam", Regime: "reg", Split: "test", Date: "2024-01-04"}}
 	res := KILDNEDN12Census(rows)
-	if res.Counts[GradeUnknown] != 1 {
-		t.Fatalf("expected UNKNOWN count 1, got %d", res.Counts[GradeUnknown])
+	if res.Counts[KILDNEDN12GradeUnknown] != 1 {
+		t.Fatalf("expected UNKNOWN count 1, got %d", res.Counts[KILDNEDN12GradeUnknown])
 	}
 }
 
@@ -57,7 +57,7 @@ func TestKILDNEDN12CensusMixed(t *testing.T) {
 	if res.Duplicates != 1 {
 		t.Fatalf("expected 1 duplicate, got %d", res.Duplicates)
 	}
-	if res.Counts[GradeS] != 1 || res.Counts[GradeD] != 1 || res.Counts[GradeUnknown] != 1 {
+	if res.Counts[KILDNEDN12GradeS] != 1 || res.Counts[KILDNEDN12GradeD] != 1 || res.Counts[KILDNEDN12GradeUnknown] != 1 {
 		t.Fatalf("unexpected counts %v", res.Counts)
 	}
 }

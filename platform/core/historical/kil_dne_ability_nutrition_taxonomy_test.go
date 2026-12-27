@@ -11,14 +11,14 @@ func TestKILDNEDN13BasicConstruction(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if a.Skill != NutritionFact {
+	if a.Skill != KILDNEDN13NutritionFact {
 		t.Errorf("expected Skill Fact, got %v", a.Skill)
 	}
 	if !a.Primary {
 		t.Errorf("expected Primary true, got false")
 	}
-	if a.KILDNEDN13EvidenceGrade != EvidenceS {
-		t.Errorf("expected EvidenceS, got %v", a.KILDNEDN13EvidenceGrade)
+	if a.KILDNEDN13EvidenceGrade != KILDNEDN13EvidenceS {
+		t.Errorf("expected KILDNEDN13EvidenceS, got %v", a.KILDNEDN13EvidenceGrade)
 	}
 	if a.Synthetic != true {
 		t.Errorf("expected Synthetic true for synthetic evidence")

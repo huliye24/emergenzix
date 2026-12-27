@@ -17,31 +17,31 @@ import (
 type KILDNEDN13NutritionCategory int
 
 const (
-	NutritionFact KILDNEDN13NutritionCategory = iota
-	NutritionLogic
-	NutritionCausal
-	NutritionExperiential
-	NutritionNegative
-	NutritionEngineering
-	NutritionMetacognitive
-	NutritionUnknown
+	KILDNEDN13NutritionFact KILDNEDN13NutritionCategory = iota
+	KILDNEDN13NutritionLogic
+	KILDNEDN13NutritionCausal
+	KILDNEDN13NutritionExperiential
+	KILDNEDN13NutritionNegative
+	KILDNEDN13NutritionEngineering
+	KILDNEDN13NutritionMetacognitive
+	KILDNEDN13NutritionUnknown
 )
 
 func (n KILDNEDN13NutritionCategory) String() string {
 	switch n {
-	case NutritionFact:
+	case KILDNEDN13NutritionFact:
 		return "Fact"
-	case NutritionLogic:
+	case KILDNEDN13NutritionLogic:
 		return "Logic"
-	case NutritionCausal:
+	case KILDNEDN13NutritionCausal:
 		return "Causal"
-	case NutritionExperiential:
+	case KILDNEDN13NutritionExperiential:
 		return "Experiential"
-	case NutritionNegative:
+	case KILDNEDN13NutritionNegative:
 		return "Negative"
-	case NutritionEngineering:
+	case KILDNEDN13NutritionEngineering:
 		return "Engineering"
-	case NutritionMetacognitive:
+	case KILDNEDN13NutritionMetacognitive:
 		return "Metacognitive"
 	default:
 		return "Unknown"
@@ -54,12 +54,12 @@ func (n KILDNEDN13NutritionCategory) String() string {
 type KILDNEDN13EvidenceGrade string
 
 const (
-	EvidenceS       KILDNEDN13EvidenceGrade = "S"
-	EvidenceA       KILDNEDN13EvidenceGrade = "A"
-	EvidenceB       KILDNEDN13EvidenceGrade = "B"
-	EvidenceC       KILDNEDN13EvidenceGrade = "C"
-	EvidenceD       KILDNEDN13EvidenceGrade = "D"
-	EvidenceUnknown KILDNEDN13EvidenceGrade = "UNKNOWN"
+	KILDNEDN13EvidenceS       KILDNEDN13EvidenceGrade = "S"
+	KILDNEDN13EvidenceA       KILDNEDN13EvidenceGrade = "A"
+	KILDNEDN13EvidenceB       KILDNEDN13EvidenceGrade = "B"
+	KILDNEDN13EvidenceC       KILDNEDN13EvidenceGrade = "C"
+	KILDNEDN13EvidenceD       KILDNEDN13EvidenceGrade = "D"
+	KILDNEDN13EvidenceUnknown KILDNEDN13EvidenceGrade = "UNKNOWN"
 )
 
 // KILDNEDN13Ability represents a trained unit/task for a nutrition skill.
@@ -90,7 +90,7 @@ type KILDNEDN13Ability struct {
 // from the canonical representation.
 func NewKILDNEDN13Ability(skillStr string, tagStr string, evidenceStr string, task string, provenance string, rubric string) (*KILDNEDN13Ability, error) {
 	skill := kildnedn13ParseNutritionCategory(strings.TrimSpace(strings.ToLower(skillStr)))
-	if skill == NutritionUnknown {
+	if skill == KILDNEDN13NutritionUnknown {
 		return nil, fmt.Errorf("unsupported skill: %s", skillStr)
 	}
 
@@ -120,10 +120,10 @@ func NewKILDNEDN13Ability(skillStr string, tagStr string, evidenceStr string, ta
 		gradeStr = evidenceStr
 	}
 	eg := kildnedn13ParseEvidenceGrade(strings.ToUpper(strings.TrimSpace(gradeStr)))
-	if eg == EvidenceUnknown {
+	if eg == KILDNEDN13EvidenceUnknown {
 		return nil, fmt.Errorf("unsupported evidence grade: %s", gradeStr)
 	}
-	quar := eg == EvidenceD
+	quar := eg == KILDNEDN13EvidenceD
 
 	synth := strings.HasPrefix(lowerE, "synthetic:")
 
@@ -172,38 +172,38 @@ func NewKILDNEDN13Ability(skillStr string, tagStr string, evidenceStr string, ta
 func kildnedn13ParseNutritionCategory(s string) KILDNEDN13NutritionCategory {
 	switch strings.ToLower(s) {
 	case "fact":
-		return NutritionFact
+		return KILDNEDN13NutritionFact
 	case "logic":
-		return NutritionLogic
+		return KILDNEDN13NutritionLogic
 	case "causal":
-		return NutritionCausal
+		return KILDNEDN13NutritionCausal
 	case "experiential":
-		return NutritionExperiential
+		return KILDNEDN13NutritionExperiential
 	case "negative":
-		return NutritionNegative
+		return KILDNEDN13NutritionNegative
 	case "engineering":
-		return NutritionEngineering
+		return KILDNEDN13NutritionEngineering
 	case "metacognitive":
-		return NutritionMetacognitive
+		return KILDNEDN13NutritionMetacognitive
 	default:
-		return NutritionUnknown
+		return KILDNEDN13NutritionUnknown
 	}
 }
 
 func kildnedn13ParseEvidenceGrade(s string) KILDNEDN13EvidenceGrade {
 	switch s {
 	case "S":
-		return EvidenceS
+		return KILDNEDN13EvidenceS
 	case "A":
-		return EvidenceA
+		return KILDNEDN13EvidenceA
 	case "B":
-		return EvidenceB
+		return KILDNEDN13EvidenceB
 	case "C":
-		return EvidenceC
+		return KILDNEDN13EvidenceC
 	case "D":
-		return EvidenceD
+		return KILDNEDN13EvidenceD
 	default:
-		return EvidenceUnknown
+		return KILDNEDN13EvidenceUnknown
 	}
 }
 
