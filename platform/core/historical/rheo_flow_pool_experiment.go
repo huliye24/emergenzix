@@ -36,7 +36,7 @@ type RHEOFlowPoolSession struct {
 }
 type RHEOFlowPoolConfig struct {
 	Flow, AUM, MarketCap, Turnover, Depth, PriorReturn, Outcome RHEOFlowPoolSpec
-	Start, Split, End                                           time.Time // End exclusive cutoff and latest eligible label availability
+	Start, ValidationStart, Split, End                          time.Time // train / validation / test boundaries; End exclusive label availability
 	IncludeDepth, Synthetic                                     bool
 	Horizon, DecisionStep, LabelLag                             time.Duration // label start is cutoff + strictly positive lag
 	Calendar                                                    string        // SYNTHETIC_SESSIONS or ETF_NY; no inferred sessions
@@ -49,6 +49,9 @@ type RHEOFlowPoolMetrics struct {
 	Coefficients                         []float64 // intercept and standardized feature effects, in log-return units
 	Centers, Scales                      []float64
 	TrainN, TestN, SignN, SignCorrect    int
+	EvalN                                int
+	EvaluationSplit                      string
+	TrainMean                            float64 // identical baseline across all models
 	R2, RMSE, SignAccuracy, TestErrorSD  float64
 	R2Known, SignKnown, TestErrorSDKnown bool
 	BlockN                               int
@@ -63,15 +66,23 @@ type RHEOFlowPoolSelection struct {
 	SessionID string
 	Cutoff    time.Time
 }
+type RHEOFlowPoolCoverage struct {
+	Rows, SelectedN, EligibleN int
+	Excluded                   map[string]int
+}
 type RHEOFlowPoolResult struct {
-	Selected            []RHEOFlowPoolSelection
-	Status              string
-	Synthetic           bool
-	Config              RHEOFlowPoolConfig
-	RowN, TrainN, TestN int
-	Excluded            map[string]int
-	Models              []RHEOFlowPoolMetrics
-	MissingEvidence     []string
+	ValidationN                                     int
+	TrainCoverage, ValidationCoverage, TestCoverage RHEOFlowPoolCoverage
+	ValidationModels                                []RHEOFlowPoolMetrics
+	DescriptiveStatus, HeldoutPolicy, FitPolicy     string
+	Selected                                        []RHEOFlowPoolSelection
+	Status                                          string
+	Synthetic                                       bool
+	Config                                          RHEOFlowPoolConfig
+	RowN, TrainN, TestN                             int
+	Excluded                                        map[string]int
+	Models                                          []RHEOFlowPoolMetrics
+	MissingEvidence                                 []string
 }
 
 func rheoFlowPoolFinite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
@@ -173,11 +184,11 @@ func rheoFlowPoolSessionIndex(c RHEOFlowPoolConfig) (map[string]int, error) {
 	return index, nil
 }
 func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPoolResult, error) {
-	out := RHEOFlowPoolResult{Status: "HOLD", Synthetic: c.Synthetic, Config: c, RowN: len(rows), Excluded: map[string]int{}, MissingEvidence: []string{"actual publication and verified source/rights", "real AUM and depth", "independent ETF calendar completeness and session publication evidence", "formal inferential uncertainty", "new empirical holdout", "independent KTB"}}
+	out := RHEOFlowPoolResult{DescriptiveStatus: "NOT_EVALUATED", HeldoutPolicy: "FIXED_ONE_EVALUATION_PER_MODEL_PER_CALL_NO_CROSS_CALL_GUARANTEE", FitPolicy: "FIXED_RIDGE_TRAIN_ONLY_NO_SELECTION", TrainCoverage: RHEOFlowPoolCoverage{Excluded: map[string]int{}}, ValidationCoverage: RHEOFlowPoolCoverage{Excluded: map[string]int{}}, TestCoverage: RHEOFlowPoolCoverage{Excluded: map[string]int{}}, Status: "HOLD", Synthetic: c.Synthetic, Config: c, RowN: len(rows), Excluded: map[string]int{}, MissingEvidence: []string{"actual publication and verified source/rights", "real AUM and depth", "independent ETF calendar completeness and session publication evidence", "formal inferential uncertainty", "new empirical holdout", "independent KTB"}}
 	if !c.Synthetic {
 		return out, nil
 	}
-	if !rheoFlowPoolHorizon(c.Horizon) || !rheoFlowPoolHorizon(c.DecisionStep) || c.LabelLag <= 0 || c.LabelLag%time.Hour != 0 || c.LabelLag > 7*24*time.Hour || c.End.Sub(c.Start) > 20*365*24*time.Hour || c.BlockDuration > 365*24*time.Hour || c.BlockDuration < c.Horizon || c.BlockDuration%c.DecisionStep != 0 || !rheoFlowPoolGrid(c.Start, c.DecisionStep) || !rheoFlowPoolGrid(c.Split, c.DecisionStep) || !rheoFlowPoolGrid(c.End, c.DecisionStep) || !c.Start.Before(c.Split) || !c.Split.Before(c.End) || !rheoFlowPoolFinite(c.Ridge) || c.Ridge <= 0 || len(rows) > 100000 {
+	if !rheoFlowPoolHorizon(c.Horizon) || !rheoFlowPoolHorizon(c.DecisionStep) || c.LabelLag <= 0 || c.LabelLag%time.Hour != 0 || c.LabelLag > 7*24*time.Hour || c.End.Sub(c.Start) > 20*365*24*time.Hour || c.BlockDuration > 365*24*time.Hour || c.BlockDuration < c.Horizon || c.BlockDuration%c.DecisionStep != 0 || !rheoFlowPoolGrid(c.Start, c.DecisionStep) || !rheoFlowPoolGrid(c.ValidationStart, c.DecisionStep) || !rheoFlowPoolGrid(c.Split, c.DecisionStep) || !rheoFlowPoolGrid(c.End, c.DecisionStep) || !c.Start.Before(c.ValidationStart) || !c.ValidationStart.Before(c.Split) || !c.Split.Before(c.End) || !rheoFlowPoolFinite(c.Ridge) || c.Ridge <= 0 || len(rows) > 100000 {
 		return out, fmt.Errorf("invalid frozen protocol")
 	}
 	for i, s := range []RHEOFlowPoolSpec{c.Flow, c.AUM, c.MarketCap, c.Turnover, c.PriorReturn, c.Outcome} {
@@ -207,7 +218,7 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 	}
 	// Snapshot the slice so output protocol does not alias caller-owned memory.
 	out.Config.Sessions = append([]RHEOFlowPoolSession(nil), c.Sessions...)
-	var train, test []rheoFlowPoolSample
+	var train, validation, test []rheoFlowPoolSample
 	seen := map[string]bool{}
 	var prev time.Time
 	for _, r := range rows {
@@ -220,6 +231,17 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 			out.Excluded["outside_protocol"]++
 			continue
 		}
+		coverage := &out.TestCoverage
+		boundary := c.End
+		if cut.Before(c.ValidationStart) {
+			coverage = &out.TrainCoverage
+			boundary = c.ValidationStart
+		} else if cut.Before(c.Split) {
+			coverage = &out.ValidationCoverage
+			boundary = c.Split
+		}
+		coverage.Rows++
+		exclude := func(reason string) { out.Excluded[reason]++; coverage.Excluded[reason]++ }
 		values := []RHEOFlowPoolValue{r.Flow, r.AUM, r.MarketCap, r.Turnover, r.PriorReturn}
 		specs := []RHEOFlowPoolSpec{c.Flow, c.AUM, c.MarketCap, c.Turnover, c.PriorReturn}
 		names := []string{"flow", "aum", "market_cap", "turnover", "prior_return"}
@@ -236,26 +258,26 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 			}
 		}
 		if reason != "" {
-			out.Excluded[reason]++
+			exclude(reason)
 			continue
 		}
 		i, known := sessionIndex[r.Flow.SessionID]
 		if !known || i < 1 || r.AUM.SessionID != c.Sessions[i-1].ID || !r.Flow.EventAt.Equal(c.Sessions[i].Close) || !r.AUM.EventAt.Equal(c.Sessions[i-1].Close) {
-			out.Excluded["etf:session_scope"]++
+			exclude("etf:session_scope")
 			continue
 		}
 		// The flow report is not imputed at session close; actual AvailableAt validated above.
 		// Repeat use of a session is rejected, rather than presenting stale forward fills as independent samples.
 		if seen[r.Flow.SessionID] {
-			out.Excluded["etf:session_reuse"]++
+			exclude("etf:session_reuse")
 			continue
 		}
 		if !rheoFlowPoolUTC(r.PriorReturn.WindowStart) || !r.PriorReturn.WindowStart.Add(c.DecisionStep).Equal(r.PriorReturn.EventAt) {
-			out.Excluded["prior_return:window"]++
+			exclude("prior_return:window")
 			continue
 		}
 		if !rheoFlowPoolDay(r.Turnover.EventAt) || !rheoFlowPoolDay(r.Turnover.WindowStart) || !r.Turnover.WindowStart.Add(c.Turnover.Window).Equal(r.Turnover.EventAt) {
-			out.Excluded["turnover:window"]++
+			exclude("turnover:window")
 			continue
 		}
 		flow := r.Flow.Value
@@ -266,14 +288,14 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 		liquidity, okl := RHEOFlowPoolRatio(r.Turnover.Value, r.MarketCap.Value)
 		inter := a * liquidity
 		if !ok || !oka || !okm || !okt || !okl || !rheoFlowPoolFinite(inter) || (a != 0 && inter == 0) {
-			out.Excluded["feature:numeric"]++
+			exclude("feature:numeric")
 			continue
 		}
 		x := []float64{r.PriorReturn.Value, raw, a, m, t, inter}
 		if c.IncludeDepth {
 			d, good := RHEOFlowPoolRatio(flow, r.Depth.Value)
 			if !good {
-				out.Excluded["depth:numeric"]++
+				exclude("depth:numeric")
 				continue
 			}
 			x = append(x, d)
@@ -282,39 +304,40 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 		// future outcome, including its availability or purge disposition.
 		seen[r.Flow.SessionID] = true
 		out.Selected = append(out.Selected, RHEOFlowPoolSelection{r.Flow.SessionID, cut})
+		coverage.SelectedN++
 		// Explicit label window on continuous UTC crypto time; ETF sessions only gate inputs.
 		labelStart := cut.Add(c.LabelLag)
 		end := labelStart.Add(c.Horizon)
 		if !rheoFlowPoolUTC(labelStart) || !rheoFlowPoolUTC(end) || !labelStart.After(cut) || !end.After(labelStart) {
 			return out, fmt.Errorf("invalid label time")
 		}
-		boundary := c.End
-		if cut.Before(c.Split) {
-			boundary = c.Split
-		}
+
 		if !end.Before(boundary) {
-			out.Excluded["purge:crossing_label"]++
+			exclude("purge:crossing_label")
 			continue
 		}
 		// Equality at split also purged; labels must actually be known strictly before split.
 		if !r.Outcome.Present || !r.Outcome.Synthetic || r.Outcome.Spec != c.Outcome || !rheoFlowPoolFinite(r.Outcome.Value) || !rheoFlowPoolUTC(r.Outcome.EventAt) || !rheoFlowPoolUTC(r.Outcome.AvailableAt) || !r.Outcome.WindowStart.Equal(labelStart) || !rheoFlowPoolUTC(r.Outcome.WindowStart) || !r.Outcome.EventAt.Equal(end) || r.Outcome.AvailableAt.Before(end) {
-			out.Excluded["outcome:invalid"]++
+			exclude("outcome:invalid")
 			continue
 		}
 		if !r.Outcome.AvailableAt.Before(boundary) {
-			out.Excluded["purge:late_label"]++
+			exclude("purge:late_label")
 			continue
 		}
 
 		s := rheoFlowPoolSample{x: x, y: r.Outcome.Value, cutoff: cut, labelStart: labelStart, labelEnd: end}
-		if cut.Before(c.Split) {
+		coverage.EligibleN++
+		if cut.Before(c.ValidationStart) {
 			train = append(train, s)
+		} else if cut.Before(c.Split) {
+			validation = append(validation, s)
 		} else {
 			test = append(test, s)
 		}
 	}
-	out.TrainN, out.TestN = len(train), len(test)
-	if len(train) < 8 || len(test) < 4 {
+	out.TrainN, out.ValidationN, out.TestN = len(train), len(validation), len(test)
+	if len(train) < 8 || len(validation) < 4 || len(test) < 4 {
 		return out, nil
 	}
 	models := []struct {
@@ -322,6 +345,8 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 		idx        []int
 	}{
 		{"M0", "prior log return", []int{0}},
+		{"M0Mean", "training mean log return", nil},
+		{"M0Flat", "zero log return", nil},
 		{"M1", "signed USD billions", []int{1}},
 		{"M2a", "flow / same-universe AUM", []int{2}},
 		{"M2b", "flow / market cap (size proxy)", []int{3}},
@@ -335,12 +360,24 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 		}{"M3b", "flow / fixed-bps depth (caller-frozen universe)", []int{6}})
 	}
 	for _, model := range models {
-		m, err := rheoFlowPoolFit(train, test, model.idx, c.Ridge, c.Split, c.BlockDuration)
+		m, err := rheoFlowPoolFit(train, model.idx, c.Ridge)
 		if err != nil {
 			return out, fmt.Errorf("%s: %w", model.name, err)
 		}
 		m.Model, m.FeatureUnit = model.name, model.unit
-		out.Models = append(out.Models, m)
+		if model.name == "M0Flat" {
+			m.Coefficients[0] = 0
+		}
+		val, err := rheoFlowPoolEvaluate(m, validation, model.idx, c.ValidationStart, c.BlockDuration, "VALIDATION")
+		if err != nil {
+			return out, fmt.Errorf("%s validation: %w", model.name, err)
+		}
+		held, err := rheoFlowPoolEvaluate(m, test, model.idx, c.Split, c.BlockDuration, "TEST")
+		if err != nil {
+			return out, fmt.Errorf("%s test: %w", model.name, err)
+		}
+		out.ValidationModels = append(out.ValidationModels, val)
+		out.Models = append(out.Models, held)
 	}
 	out.Status = "SYNTHETIC_COMPARISON_ONLY"
 	return out, nil
@@ -350,8 +387,8 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 // A constant column is explicitly zero with scale 0; no test-time refitting.
 // Metrics never award success; negative R² is retained, and 0 denominator is UNKNOWN.
 // TestErrorSD is descriptive dispersion, not an IID confidence interval.
-func rheoFlowPoolFit(tr, te []rheoFlowPoolSample, ids []int, ridge float64, split time.Time, blockDuration time.Duration) (RHEOFlowPoolMetrics, error) {
-	m := RHEOFlowPoolMetrics{TrainN: len(tr), TestN: len(te)}
+func rheoFlowPoolFit(tr []rheoFlowPoolSample, ids []int, ridge float64) (RHEOFlowPoolMetrics, error) {
+	m := RHEOFlowPoolMetrics{TrainN: len(tr)}
 	n := float64(len(tr))
 	p := len(ids)
 	m.Centers = make([]float64, p)
@@ -364,6 +401,7 @@ func rheoFlowPoolFit(tr, te []rheoFlowPoolSample, ids []int, ridge float64, spli
 		}
 	}
 	mean := m.Coefficients[0]
+	m.TrainMean = mean
 	for _, s := range tr {
 		for j, id := range ids {
 			d := s.x[id] - m.Centers[j]
@@ -398,7 +436,7 @@ func rheoFlowPoolFit(tr, te []rheoFlowPoolSample, ids []int, ridge float64, spli
 	}
 	if p == 1 {
 		m.Coefficients[1] = b[0] / g[0][0]
-	} else {
+	} else if p == 2 {
 		// Cholesky, avoid explicit determinant cancellation.
 		l := math.Sqrt(g[0][0])
 		off := g[1][0] / l
@@ -416,6 +454,25 @@ func rheoFlowPoolFit(tr, te []rheoFlowPoolSample, ids []int, ridge float64, spli
 			return m, fmt.Errorf("nonfinite fit")
 		}
 	}
+	return m, nil
+}
+func rheoFlowPoolEvaluate(m RHEOFlowPoolMetrics, te []rheoFlowPoolSample, ids []int, split time.Time, blockDuration time.Duration, which string) (RHEOFlowPoolMetrics, error) {
+	m.EvaluationSplit = which
+	m.EvalN = len(te)
+	if which == "TEST" {
+		m.TestN = len(te)
+	}
+	// Defensive copies keep validation and test reports independent for callers.
+	m.Coefficients = append([]float64(nil), m.Coefficients...)
+	m.Centers = append([]float64(nil), m.Centers...)
+	m.Scales = append([]float64(nil), m.Scales...)
+	p := len(ids)
+	z := func(s rheoFlowPoolSample, j int) float64 {
+		if m.Scales[j] == 0 {
+			return 0
+		}
+		return (s.x[ids[j]] - m.Centers[j]) / m.Scales[j]
+	}
 	var se, base, errMean, errM2 float64
 	// Paired block sensitivity over fully contained, nonoverlapping label windows.
 	// Gaps are allowed but no IID confidence interval is asserted. This is descriptive only.
@@ -427,12 +484,12 @@ func rheoFlowPoolFit(tr, te []rheoFlowPoolSample, ids []int, ridge float64, spli
 	var lastLabelEnd time.Time
 	overlapping := false
 	for i, s := range te {
-		pred := mean
+		pred := m.Coefficients[0]
 		for j := 0; j < p; j++ {
 			pred += m.Coefficients[j+1] * z(s, j)
 		}
 		e := s.y - pred
-		d := s.y - mean
+		d := s.y - m.TrainMean
 		if !lastLabelEnd.IsZero() && s.labelStart.Before(lastLabelEnd) {
 			overlapping = true
 		}

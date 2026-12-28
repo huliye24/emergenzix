@@ -20,7 +20,7 @@ func rheoFlowPoolFixture() (RHEOFlowPoolConfig, []RHEOFlowPoolRow) {
 	turn.Window = 7 * day
 	depth := usd
 	depth.DepthBPS = 10
-	c := RHEOFlowPoolConfig{Flow: usd, AUM: usd, MarketCap: usd, Turnover: turn, Depth: depth, PriorReturn: p, Outcome: p, Start: start, Split: start.Add(40 * day), End: start.Add(80 * day), IncludeDepth: true, Synthetic: true, Ridge: 0.000001, Horizon: day, DecisionStep: day, LabelLag: day, BlockDuration: 7 * day, Calendar: "SYNTHETIC_SESSIONS"}
+	c := RHEOFlowPoolConfig{Flow: usd, AUM: usd, MarketCap: usd, Turnover: turn, Depth: depth, PriorReturn: p, Outcome: p, Start: start, ValidationStart: start.Add(24 * day), Split: start.Add(40 * day), End: start.Add(80 * day), IncludeDepth: true, Synthetic: true, Ridge: 0.000001, Horizon: day, DecisionStep: day, LabelLag: day, BlockDuration: 7 * day, Calendar: "SYNTHETIC_SESSIONS"}
 	for i := -2; i < 79; i++ {
 		close := start.Add(time.Duration(i) * day)
 		c.Sessions = append(c.Sessions, RHEOFlowPoolSession{ID: fmt.Sprint(i), Open: close.Add(-6 * time.Hour), Close: close})
@@ -74,7 +74,7 @@ func rheoFlowPoolMetric(t *testing.T, r RHEOFlowPoolResult, name string) RHEOFlo
 func TestRHEOFlowPoolRecoveryAndIsolation(t *testing.T) {
 	c, rows := rheoFlowPoolFixture()
 	r, e := RunRHEOFlowPool(c, rows)
-	if e != nil || r.Status != "SYNTHETIC_COMPARISON_ONLY" || r.TrainN != 38 || r.TestN != 38 || r.Excluded["purge:crossing_label"] != 4 {
+	if e != nil || r.Status != "SYNTHETIC_COMPARISON_ONLY" || r.TrainN != 22 || r.ValidationN != 14 || r.TestN != 38 || r.Excluded["purge:crossing_label"] != 6 {
 		t.Fatalf("%+v %v", r, e)
 	}
 	a := rheoFlowPoolMetric(t, r, "M2a")
@@ -120,7 +120,7 @@ func TestRHEOFlowPoolMissingAndPurge(t *testing.T) {
 		}
 	}
 	for _, m := range r.Models {
-		if m.TrainN != 25 || m.TestN != 38 {
+		if m.TrainN != 9 || m.TestN != 38 {
 			t.Fatalf("cohort mismatch %+v", m)
 		}
 	}
@@ -162,7 +162,7 @@ func TestRHEOFlowPoolProtocolAndDepth(t *testing.T) {
 	rows[0].Depth.Present = false
 	c.IncludeDepth = false
 	r, e := RunRHEOFlowPool(c, rows)
-	if e != nil || len(r.Models) != 6 || r.TrainN != 38 {
+	if e != nil || len(r.Models) != 8 || r.TrainN != 22 {
 		t.Fatalf("%+v %v", r, e)
 	}
 	c.AUM.Universe = "other"
@@ -193,7 +193,7 @@ func TestRHEOFlowPoolFrozenHorizons(t *testing.T) {
 		// At a 24h decision cadence, strict split/end exclusion leaves floor((lag+h)/day) rows
 		// excluded on each side. Independent integer arithmetic verifies exact cohort.
 		lost := int((h + c.LabelLag) / (24 * time.Hour))
-		if r.TrainN != 40-lost || r.TestN != 40-lost {
+		if r.TrainN != 24-lost || r.ValidationN != 16-lost || r.TestN != 40-lost {
 			t.Fatalf("%v %+v", h, r.Excluded)
 		}
 		m := rheoFlowPoolMetric(t, r, "M2a")
@@ -278,6 +278,7 @@ func TestRHEOFlowPoolNYActualAvailability(t *testing.T) {
 		{"2020-03-06", time.Date(2020, 3, 6, 14, 30, 0, 0, time.UTC), time.Date(2020, 3, 6, 21, 0, 0, 0, time.UTC)},
 	}
 	c.Start = time.Date(2020, 3, 7, 0, 0, 0, 0, time.UTC)
+	c.ValidationStart = c.Start.Add(5 * 24 * time.Hour)
 	c.Split = c.Start.Add(10 * 24 * time.Hour)
 	c.End = c.Split.Add(10 * 24 * time.Hour)
 	c.DecisionStep = time.Hour
@@ -347,7 +348,7 @@ func TestRHEOFlowPoolSelectionIndependentOfFutureLabel(t *testing.T) {
 	for i := range rows {
 		rows[i].AUM.Spec = c.AUM
 	}
-	for _, index := range []int{10, 50} {
+	for _, index := range []int{10, 30, 50} {
 		rr := addDuplicate(index)
 		full, e := RunRHEOFlowPool(c, rr)
 		if e != nil {
@@ -368,14 +369,84 @@ func TestRHEOFlowPoolSelectionIndependentOfFutureLabel(t *testing.T) {
 		if !reflect.DeepEqual(prefix.Selected, miss.Selected[:len(prefix.Selected)]) {
 			t.Errorf("index%d prefix selection changed after later rows", index)
 		}
-		wantTrain, wantTest := full.TrainN, full.TestN
-		if index < 40 {
+		wantTrain, wantVal, wantTest := full.TrainN, full.ValidationN, full.TestN
+		if index < 24 {
 			wantTrain--
+		} else if index < 40 {
+			wantVal--
 		} else {
 			wantTest--
 		}
-		if miss.Excluded["etf:session_reuse"] != 1 || miss.Excluded["outcome:invalid"] != 1 || miss.TrainN != wantTrain || miss.TestN != wantTest {
+		if miss.Excluded["etf:session_reuse"] != 1 || miss.Excluded["outcome:invalid"] != 1 || miss.TrainN != wantTrain || miss.ValidationN != wantVal || miss.TestN != wantTest {
 			t.Errorf("index%d future label selected a replacement: full %d/%d missing %d/%d reasons %+v", index, full.TrainN, full.TestN, miss.TrainN, miss.TestN, miss.Excluded)
 		}
+	}
+}
+
+func TestRHEOFlowPoolThreeWayFrozenSplit(t *testing.T) {
+	c, rows := rheoFlowPoolFixture()
+	// Explicit independent future-label availability crossing train->validation and validation->test.
+	rows[1].Outcome.AvailableAt = c.ValidationStart
+	rows[25].Outcome.AvailableAt = c.Split
+	rows[42].AUM.Present = false
+	r, e := RunRHEOFlowPool(c, rows)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, v := range []struct {
+		g                        RHEOFlowPoolCoverage
+		rows, selected, eligible int
+	}{{r.TrainCoverage, 24, 24, 21}, {r.ValidationCoverage, 16, 16, 13}, {r.TestCoverage, 40, 39, 37}} {
+		n := 0
+		for _, x := range v.g.Excluded {
+			n += x
+		}
+		if v.g.Rows != v.rows || v.g.SelectedN != v.selected || v.g.EligibleN != v.eligible || n+v.g.EligibleN != v.rows {
+			t.Fatalf("coverage %+v want %+v", v.g, v)
+		}
+	}
+	if r.TrainCoverage.Excluded["purge:late_label"] != 1 || r.ValidationCoverage.Excluded["purge:late_label"] != 1 || r.TestCoverage.Excluded["aum:missing"] != 1 || r.DescriptiveStatus != "NOT_EVALUATED" {
+		t.Fatalf("split exclusions %+v", r)
+	}
+	for i, m := range r.Models {
+		v := r.ValidationModels[i]
+		if v.Model != m.Model || v.EvaluationSplit != "VALIDATION" || v.EvalN != 13 || m.EvalN != 37 || m.EvaluationSplit != "TEST" || !reflect.DeepEqual(v.Coefficients, m.Coefficients) {
+			t.Fatalf("common frozen models %+v %+v", v, m)
+		}
+	}
+	// Change only validation features/outcomes; no fitting or selection from validation, same test.
+	for i := 24; i < 40; i++ {
+		rows[i].Outcome.Value *= 10
+		rows[i].AUM.Value *= 3
+	}
+	r2, e := RunRHEOFlowPool(c, rows)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i, m := range r.Models {
+		m2 := r2.Models[i]
+		if !reflect.DeepEqual(m, m2) {
+			t.Fatalf("validation changed test fit/result %+v %+v", m, m2)
+		}
+	}
+	// Test outcomes may change metrics but not validation reports or train fit.
+	for i := 40; i < len(rows); i++ {
+		rows[i].Outcome.Value = -rows[i].Outcome.Value
+	}
+	r3, e := RunRHEOFlowPool(c, rows)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if !reflect.DeepEqual(r2.ValidationModels, r3.ValidationModels) {
+		t.Fatal("heldout changed validation")
+	}
+	for i, m := range r2.Models {
+		if !reflect.DeepEqual(m.Coefficients, r3.Models[i].Coefficients) {
+			t.Fatal("heldout changed fit")
+		}
+	}
+	mean, flat := rheoFlowPoolMetric(t, r, "M0Mean"), rheoFlowPoolMetric(t, r, "M0Flat")
+	if !mean.R2Known || mean.R2 != 0 || flat.Coefficients[0] != 0 || flat.TrainMean != mean.TrainMean {
+		t.Fatalf("baselines %+v %+v", mean, flat)
 	}
 }
