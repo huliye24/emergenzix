@@ -284,3 +284,79 @@ An observable entry-strength proxy was fixed before test: min(log r30 price rati
 Repeated same-input result byte-identical, aggregate JSON SHA256 `a594e7d8cfc8f9e3278d12b284e244a47bd35b38d8fb91be95d0a62c7e153a41`. No raw observations or per-event market prices published. This is the proposed private DNE experience record schema: frozen dataset/rights/version, UTC signal and as-of times, event/feature version, entry strength and uncertainty, BASE and delay counterfactual decision, realized one-day/multi-day/net-cost outcomes (post-decision only), risk/unknown, outcome availability, episode duration and exit reason. A profitable future label must never be backfilled into the original decision. KTB independently verifies sample eligibility and counterfactual accounting before data-grade admission. Keep negative outcomes and missed winners equally. Researcher reference only; actual corpus rights, independent KTB and forward evidence HOLD.
 
 **Next research:** collect a lawful independent slow observation (e.g. full-node-derived Bitcoin data with documented CC BY provenance) and distinct spot-flow observations, align arrival times, test whether they add time-separated predictive value for waiting-benefit/false-entry risk over price-only baseline. Reuse RHEO-BELIEF and existing data protocols; no additional live system, automatic execution or strategy replacement. Given sample scarcity, prioritize prospective event collection and independent feature validity over optimizing a threshold on the 14 test episodes.
+
+
+## 14. E11 | 同预算因果滤波实证比较（2026-12-28）
+
+**Result: generic smoothing does not establish a superior trading rule.** Same frozen Bitstamp sources and attribution/license boundaries as E09. Both downloads initially timed out; resumed pinned files and verified original SHA256, reconstructed identical 4109 daily rows/hash `c918290c30e5d5e90e2f24d60b6f371408b285cd9634c337a576c2ae0f72885e`. No synthetic gap fill, no source substitution. Only the input observation is filtered; every candidate retains the same dual 90/30 positive-horizon long/flat rule, t−2 close availability, observed UTC first positive-volume minute execution-price proxy and fee-adjusted quantity math from E08. Reset filters on missing observations, same 91-day valid prefix, same final liquidation. 2016–21 training-only robust daily return scale `1.4826*MAD=0.024636901916` from 2188 eligible adjacent returns. No optimization or selection of parameters on validation/test. Model assumes observation noise scale from log-price increments, not a verified decomposition.
+
+Five candidates:
+- RAW, one-sided EMA7 (α=.25).
+- Local-linear Kalman state (level, slope), transition matrix [[1,1],[0,1]], observation [1,0], R=scale², Q=diag(.05R,.0025R), initial covariance diag(R,R).
+- ROBUST: same model; observation covariance inflated by max(1,(abs(z)/3)²) where z is normalized innovation using predicted covariance + nominal R.
+- ADAPTIVE: ROBUST plus signed innovation CUSUM, clip z to ±3, drift .5, threshold 8; at trigger inflate predicted level/velocity variance by 25R/.5R, nominal observation R for that update, reset CUSUM. This is a deterministic change-candidate detector, not a proven change point.
+
+Synthetic 400 paths, seed1144, 240 observations: known level slope +.0025, switches to −.0025 at t120, measurement SD .01, temporary +.08/−.08 spikes at t60/t180. Separate persistent level jump +.06 at t120; same measurement SD and temporary spike at t60. No market inference from simulated ground truth. Reversal delay: first of three consecutive correct negative seven-day slopes after reversal; step delay first of three estimates within .015 of new level. Mean results:
+
+| Method | Latent-level RMSE | Shock MAE (4 observations) | Wrong slope sign | Reversal delay days | Permanent-step delay days |
+|---|---:|---:|---:|---:|---:|
+| RAW | .012543 | .025926 | .11511 | 5.18 | 1.09 |
+| EMA7 | .008118 | .006933 | .00778 | 6.54 | 4.47 |
+| Kalman | .006215 | .017818 | .02483 | 5.60 | 2.54 |
+| Robust | .005118 | .006020 | .00549 | 5.60 | 3.29 |
+| Adaptive | .005119 | .006020 | .00549 | 5.60 | 3.29 |
+
+Robust lowers latent-state error about 59% vs noisy raw in this simulation, but costs delay. Adaptive detector almost never triggers in this synthetic slope-reversal setting (mean .0075 triggers/path); no improvement claim.
+
+Real historical results, identical rule/costs, no live leverage/funding. Validation block 2022–24, test 2025–26 to Nov30 exclusive. Same previously examined Bitstamp era, **not blind forward test**. All candidate signals use causal prefix; truncation prefix checks match full-run results. No unknown decisions in these two complete windows. Results net return / maximum daily-open drawdown / annualized Sharpe / target changes:
+
+| Period / fee | Raw | EMA7 | Kalman | Robust | Adaptive |
+|---|---|---|---|---|---|
+| 2022–24 10bp | +117.03%/24.51%/.984/60 | +108.90%/30.19%/.934/20 | +107.29%/26.76%/.938/26 | +101.58%/26.76%/.909/26 | +98.86%/25.53%/.887/36 |
+| 2022–24 25bp | +98.35%/25.63%/.887/60 | +102.72%/31.02%/.903/20 | +99.36%/27.20%/.896/26 | +93.87%/27.20%/.867/26 | +88.40%/26.42%/.830/36 |
+| 2025–26 10bp | +7.52%/16.65%/.292/28 | −17.22%/24.56%/−.427/18 | −2.08%/17.71%/.035/16 | −2.08%/17.71%/.035/16 | −1.06%/16.85%/.064/16 |
+| 2025–26 25bp | +3.10%/18.14%/.179/28 | −19.42%/25.68%/−.501/18 | −4.41%/18.69%/−.032/16 | −4.41%/18.69%/−.032/16 | −3.41%/17.84%/−.002/16 |
+
+Event attribution against complete unfiltered BASE episodes at 10bp: validation 6 one-day losing entries, each filter avoided 4; original 9 durable profitable episodes, EMA/adaptive missed first day on 6, Kalman/robust on 7. Test 3 one-day losing entries, Kalman/robust/adaptive avoided 2, EMA 1; original 4 durable profitable episodes, Kalman/robust/adaptive missed the first day of all 4, EMA 3. In these observed episodes no durable episode was missed in its entirety, but entry delay is costly. Price smoothing reduction in turnover is not sufficient to promote. Record aggregate SHA256 `8248e41954d75a1f1a536ccc3881330a6576b34d6c19c1e762ddc79c206d9c6c`. Source code arithmetic reference SHA256 `c07263d808e96c1973c88984044c3d5c6f0757a5e8116a4741bd17ed668cf39b`; not independently KTB-tested.
+
+Download fallback separate protocol (specified due to initial transfer interruption): complete recent-only CC BY-declared file, matched E09 hash; train Jan9–Apr30 2025 scale .0177059062 (112 returns), validate May–Dec2025 and test Jan–Nov2026; not a second blind test. In 2026 test adaptive +2.24% versus RAW +.99% at 10bp, but May–Dec2025 adaptive +5.43% versus RAW +8.80%; test protocol sensitivity again argues against promotion. Recent-only result SHA256 `7495e5a624fa6640385adfed5073f51790c8266d1d8a74e2f4e63c39c73d958f`. No selected favorable window as the final answer. Retain RAW reference; reject blanket price filtering as a default decision rule, and use robust filter as a state-estimation candidate only.
+
+Literature: [Kalman 1960](https://doi.org/10.1115/1.3662552), [Bayesian online changepoint detection](https://arxiv.org/abs/0710.3742), [Student-t robust Bayesian filtering](https://arxiv.org/abs/1703.02428). These motivate causal methods, not empirical trading gains.
+
+## 15. RHEO-CURRENT | 江流双市场状态分解过滤器（owner 15:16–15:19）
+
+**Specialized mathematical prototype, not an accepted trading strategy.** Rather than discard fast prices, separate economically distinct latent states and learn what changes are supported by independent observations. Define spot log mid/last-trade proxy s, same-quote synchronized perpetual log executable-mid/last-trade proxy f. State x=[m,v,u,b] where m = persistent shared log-price component, v = its velocity, u = temporary common liquidity/price displacement, b = derivative-specific basis deviation. None is an observable intrinsic BTC value.
+
+```text
+m_t = m_(t-1) + Δt v_(t-1) + β F_(t-1) + η_m
+v_t = φ v_(t-1) + κ F_(t-1) + η_v
+u_t = ρ_u u_(t-1) + γ_s O_s(t-1) + γ_f O_f(t-1) + η_u
+b_t = ρ_b b_(t-1) + δ' D_(t-1) + η_b
+s_t = m_t + u_t + ε_s
+f_t = m_t + u_t + b_t + ε_f
+```
+
+F is scoped external-flow / prior-stock ratio (e.g. actual ETF universe AUM, separate channels; no global cash estimate); O_s/O_f are signed order-flow/depth ratios, not raw volume; D includes signed basis/carry/funding and changes in OI in original units and liquidation side when genuinely observable. OI alone has no directional sign and market cap isn't money injected. Coefficients and ρ cannot be guessed from a short coincident price series. F only enters when actually available; no zero-filled unavailable flow. Fit causal lagged inputs, estimate uncertainty and separate the endogenous bidirectional price/flow feedback; independent controls and future outcome required.
+
+Use observations [s, f−s] and H=[[1,0,1,0],[0,0,0,1]]. Tracking the spread separately prevents a derivative-only deviation from being mistaken for a permanent common trend. Its observation error contains negative spot error; retain the transformed covariance rather than treating spread and spot as independent. Common level m and temporary u enter spot additively, so **one timestamp cannot identify their allocation**. Dynamic persistence priors and truly independent market evidence are necessary; simultaneous persistent shock is an explicit counterexample.
+
+Robust observation update: y=observation−H x^-, S=H P^- H' + R; scale each marginal residual z_i=y_i/sqrt(S_ii); inflate R to D R D' with D_ii=max(1,|z_i|/3) (cross-covariance retained); K=P^- H' (H P^- H' + D R D')^-1; x^+=x^-+K y. Joseph covariance update preserves symmetry/positive-semidefinite behavior. This is a fixed synthetic Huber-like prototype, not the exact optimal Student-t filter. Production research should estimate observation covariance from lagged spread/depth/quote freshness, support genuine missing groups and no lookahead. Change-state component must have distinct transition covariances and be selected by calibrated online innovation/change likelihood with independent real-market evidence; do not label a large common innovation noise solely because it is large.
+
+RHEO-BELIEF consumes **innovation/evidence conditioned on prior information** and estimated state uncertainty, not repeatedly multiplying smoothed price and derivative transforms of the same price. Candidate decisions: posterior on long thesis and confidence in v plus risk gate; if uncertain, abstain/retain no-new status. Must not automatically trade basis, reset state or reverse direction without separate calibrated evidence. All financial evaluation uses same cost/risk baseline and actual/frozen execution data.
+
+### E12 synthetic comparison (actual Python prototype; no real L2/AUM or external-flow inputs used)
+
+Fixed test only: T=[[1,1,0,0],[0,1,0,0],[0,0,.4,0],[0,0,0,.25]], R=0.0001 × [[1,−.5],[−.5,1]] in spot/spread space, Q=R_scalar × diag(.05,.0025,.25,.5), initial diagonal covariance R_scalar, initial state (spot,0,0,perp−spot), robust covariance as above. No externally supplied F/O/D in this experiment; absent data does not establish those effects. 200 seeded paths per scenario, length240, seed1145. Common transient u AR(.4) innovations SD .003 with temporary ±.08 impulses at t60/180; derivative b AR(.25) innovations SD .004 with ±.10 impulses at t40/160; two measurement noises each SD .01, correlation .5. True m evolves slope +.0025/−.0025 with reversal at120 or permanent +.06 common level step at120. Compare raw spot, prior robust spot-only and joint state filter; use level RMSE after20 warmup, MAE over 4 observations after each common shock, and E11 delay definitions.
+
+| Scenario | Method | Latent-level RMSE | Common-shock MAE | Change delay |
+|---|---|---:|---:|---:|
+| Temporary shocks + reversal | Raw spot | .013431 | .033916 | 5.425 |
+| | Robust spot | .006290 | .013890 | 5.530 |
+| | Joint Current | .006050 | .014515 | 5.605 |
+| Permanent common step | Raw spot | .013418 | .033857 | 1.315 |
+| | Robust spot | .007932 | .014070 | 3.365 |
+| | Joint Current | .007491 | .014753 | 3.255 |
+
+Synthetic joint basis RMSE .009984 / .009995. Joint estimates m modestly better (about 3.8% and 5.6% lower RMSE than robust spot) in this model-generated world, but common-shock MAE worsens and persistent step still recognized later than raw. This is not a market result or proof of superior filtering. Result SHA256 `093ba8541384706650cd1d67152be7d88d775ab852e9b89e974405b51853a6a0`, prototype SHA256 `25a315d8be17e19cd8afdfe6e43a1a4062df0931a11d51ae30474f39d12f9ae4`. No candidate promotion.
+
+Next single implementation/research gate (reuse #1138/#1143/#1144): isolate deterministic 4-state predictor/update with correlated observation covariance, numerical tests for PSD, missing/stale/as-of, same-date prefix invariance, transient common vs derivative-only versus permanent common shocks; retain simple raw decision benchmark. Actual coefficient calibration, state identifiability, genuine per-market data rights and PIT feature evidence are HOLD. Evaluate a prospective aligned BTC spot/perp holdout including E10 false-entry and missed durable first-day metrics, latency, costs/funding and risk. No large new framework, automatic deployment or live execution.
