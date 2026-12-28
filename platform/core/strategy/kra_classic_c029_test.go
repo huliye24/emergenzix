@@ -104,7 +104,7 @@ func TestC029ReviewUnconfirmedTail(t *testing.T) {
 }
 
 func c029Fixture(n int) T900x344C029Config {
-	return T900x344C029Config{SourceID: "synthetic-source", DatasetVersion: "synthetic-v1", Market: "fixture-market", PriceUnit: "quote", TimeUnit: "UTC_UNIX_MS", Scope: "SYNTHETIC_ENGINEERING", FrozenAt: 900, FirstClose: 1000, StepMillis: 100, Cutoff: 10000, ExpectedBars: n, Window: 2}
+	return T900x344C029Config{SourceID: "synthetic-source", DatasetVersion: "synthetic-v1", Market: "fixture-market", PriceUnit: "USD", TimeUnit: "UTC_UNIX_MS", Scope: "SYNTHETIC_ENGINEERING", FrozenAt: 900, FirstClose: 1000, StepMillis: 100, Cutoff: 10000, ExpectedBars: n, Window: 2}
 }
 func c029Bars(c T900x344C029Config, high, low []float64) []T900x344C029Bar {
 	b := make([]T900x344C029Bar, len(high))
@@ -261,5 +261,60 @@ func TestC029ReviewRowBinding(t *testing.T) {
 	r, e := T900x344ConfirmSwings(c, b)
 	if e != nil || r.Status == "COMPLETE_SYNTHETIC_GEOMETRY" || r.UnknownBars != 1 {
 		t.Fatal(r, e)
+	}
+}
+
+func TestC029FutureReceiptCannotPoisonVisibleClock(t *testing.T) {
+	c := c029Fixture(5)
+	c.Cutoff = 1400
+	b := c029Bars(c, []float64{10, 12, 15, 11, 9}, []float64{9, 8, 7, 6, 5})
+	b[1].AvailableAt = 1401
+	b[1].High = math.NaN()
+	got, e := T900x344ConfirmSwings(c, b)
+	if e != nil || got.ValidBars != 4 || got.UnknownCandidates != 1 || got.Rows[2].DecisionAt != 1200 {
+		t.Fatal(got, e)
+	}
+	b[1].Known = false
+	b[1].AvailableAt = 0
+	b[1].High = 0
+	b[1].Low = 0
+	want, e := T900x344ConfirmSwings(c, b)
+	if e != nil || !reflect.DeepEqual(want.Rows[2:], got.Rows[2:]) || want.ValidBars != got.ValidBars || want.UnknownCandidates != got.UnknownCandidates {
+		t.Fatal(want, got, e)
+	}
+}
+
+func TestC029UnseenEnvelopeEqualsMissing(t *testing.T) {
+	c := c029Fixture(5)
+	c.Cutoff = 1400
+	b := c029Bars(c, []float64{10, 12, 15, 11, 9}, []float64{9, 8, 7, 6, 5})
+	missing := append([]T900x344C029Bar(nil), b...)
+	missing[1].Known = false
+	missing[1].AvailableAt = 0
+	missing[1].High = 0
+	missing[1].Low = 0
+	want, e := T900x344ConfirmSwings(c, missing)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, known := range []bool{true, false} {
+		late := append([]T900x344C029Bar(nil), b...)
+		late[1].AvailableAt = c.Cutoff + 1
+		late[1].Known = known
+		late[1].High = math.NaN()
+		late[1].SourceID = "bad"
+		late[1].CloseAt = -1
+		got, e := T900x344ConfirmSwings(c, late)
+		if e != nil || !reflect.DeepEqual(want, got) {
+			t.Fatal("future differs from missing", e)
+		}
+	}
+}
+
+func TestC029ExplicitPriceUnit(t *testing.T) {
+	c := c029Fixture(5)
+	c.PriceUnit = "arbitrary"
+	if _, e := T900x344ConfirmSwings(c, nil); e == nil {
+		t.Fatal("unsupported price unit")
 	}
 }
