@@ -258,3 +258,73 @@ func TestC052IntegerReference(t *testing.T) {
 		}
 	}
 }
+
+func TestC052FrozenMissingCohort(t *testing.T) {
+	p := c052Fixture()
+	full := c052Ticks(p, []float64{95, 110, 125, 120}, nil)
+	expected := []time.Time{}
+	for _, x := range full {
+		expected = append(expected, x.EventAt)
+	}
+	// The legacy version cannot bind the frozen cohort; reflection keeps
+	// this regression executable against that exact implementation.
+	field := reflect.ValueOf(&p).Elem().FieldByName("ExpectedEvents")
+	if field.IsValid() {
+		field.Set(reflect.ValueOf(expected))
+	}
+	sparse := []C052Tick{full[0], full[1], full[3]}
+	r, e := EvaluateC052(p, sparse)
+	if e != nil || r.Expected != 4 || r.Valid != 3 || r.Unknown != 1 || r.Interrupted != 1 || r.OpenAtCutoff != 0 || len(r.Rows) != 4 || r.Rows[2].Reason != "EXPECTED_EVENT_MISSING" || !r.Rows[2].AvailableAt.IsZero() || r.Rows[3].State != C052UnconfirmedOutside {
+		t.Fatalf("omission passed as observed path: %+v %v", r, e)
+	}
+	c052AssertCounts(t, r)
+}
+
+func TestC052FrozenCohortTimingAndCopies(t *testing.T) {
+	p := c052Fixture()
+	x := c052Ticks(p, []float64{95, 110, 125, 120}, nil)
+	for _, v := range x {
+		p.ExpectedEvents = append(p.ExpectedEvents, v.EventAt)
+	}
+	before := append([]time.Time(nil), p.ExpectedEvents...)
+	// The late row is not in the information set and cannot bridge a breakout.
+	x[2].AvailableAt = p.Cutoff.Add(time.Second)
+	x[3].AvailableAt = x[2].AvailableAt // preserve actual availability ordering
+	x[2].Price = math.NaN()
+	r, e := EvaluateC052(p, x)
+	if e != nil || !r.CohortBound || r.Expected != 4 || r.Valid != 2 || r.Unknown != 2 || r.Interrupted != 1 || r.OpenAtCutoff != 0 || r.Rows[2].Reason != "AFTER_CUTOFF" {
+		t.Fatal(r, e)
+	}
+	if !reflect.DeepEqual(before, p.ExpectedEvents) {
+		t.Fatal("input mutated")
+	}
+	r.Protocol.ExpectedEvents[0] = time.Time{}
+	if !reflect.DeepEqual(before, p.ExpectedEvents) {
+		t.Fatal("report aliases input")
+	}
+	empty, e := EvaluateC052(p, nil)
+	if e != nil || empty.Expected != 4 || empty.Unknown != 4 || empty.Valid != 0 || !empty.CohortBound || empty.Status != "UNKNOWN" {
+		t.Fatal(empty, e)
+	}
+	q := p
+	q.ExpectedEvents = nil
+	legacy, e := EvaluateC052(q, x[:2])
+	if e != nil || legacy.CohortBound || legacy.Status != "ORDINAL_UNBOUND_DIAGNOSTIC" {
+		t.Fatal(legacy, e)
+	}
+	for _, edit := range []func(*C052Protocol, []C052Tick){
+		func(p *C052Protocol, x []C052Tick) { p.ExpectedEvents[1] = p.ExpectedEvents[0] },
+		func(p *C052Protocol, x []C052Tick) { p.ExpectedEvents[0] = p.FrozenAt },
+		func(p *C052Protocol, x []C052Tick) { p.ExpectedEvents[3] = p.Cutoff.Add(time.Second) },
+		func(p *C052Protocol, x []C052Tick) { p.ExpectedEvents = []time.Time{} },
+		func(p *C052Protocol, x []C052Tick) { x[0].EventAt = x[0].EventAt.Add(time.Millisecond) },
+	} {
+		q := p
+		q.ExpectedEvents = append([]time.Time(nil), before...)
+		y := append([]C052Tick(nil), x...)
+		edit(&q, y)
+		if got, e := EvaluateC052(q, y); e == nil || got.Expected != 0 || got.Rows != nil {
+			t.Fatal(got, e)
+		}
+	}
+}
