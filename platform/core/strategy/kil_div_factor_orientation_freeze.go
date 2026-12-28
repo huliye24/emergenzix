@@ -33,6 +33,7 @@ type KILDIV01TrainEvidence struct {
 	ICKnown                                      bool
 	IC                                           float64
 	PlanSHA, PlanReceiptSHA                      string
+	PlanReceiptSource, PlanReceiptID             string
 	PlanAvailableAt                              int64
 }
 type KILDIV01Receipt struct {
@@ -107,6 +108,23 @@ func KILDIV01PlanDigest(p KILDIV01Plan) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// Canonical receipt binds the declared pre-training availability and bounded
+// source/receipt identifier to exactly one plan. A digest is not proof of
+// external timestamp authenticity; the caller must obtain that independently.
+func KILDIV01PlanReceiptDigest(planSHA, source, receiptID string, availableAt int64) string {
+	if !KILDIV01sha(planSHA) || !KILDIV01id(source) || !KILDIV01id(receiptID) || availableAt <= 0 {
+		return ""
+	}
+	h := sha256.New()
+	num := func(v uint64) { var b [8]byte; binary.BigEndian.PutUint64(b[:], v); h.Write(b[:]) }
+	str := func(s string) { num(uint64(len(s))); h.Write([]byte(s)) }
+	for _, s := range []string{"KILDIV01-plan-receipt-v1", planSHA, source, receiptID} {
+		str(s)
+	}
+	num(uint64(availableAt))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
 // Frozen sign comes only from exact declared TRAIN evidence; no downstream
 // labels are accepted by Freeze. The digest binds support/fit/proof, plan,
 // identity and all sign-driving values, not authenticity of the caller claim.
@@ -115,7 +133,7 @@ func KILDIV01Freeze(p KILDIV01Plan, e KILDIV01TrainEvidence) (KILDIV01Receipt, e
 		return KILDIV01Receipt{}, errors.New("invalid KILDIV01 train orientation evidence")
 	}
 	planSHA := KILDIV01PlanDigest(p)
-	if planSHA == "" || e.PlanSHA != planSHA || !KILDIV01sha(e.PlanReceiptSHA) || e.PlanReceiptSHA == e.TrainFitSHA || e.PlanReceiptSHA == e.SupportSHA || e.PlanReceiptSHA == e.ProofSHA || e.PlanAvailableAt < p.PreregisteredAt || e.PlanAvailableAt >= p.TrainStart {
+	if planSHA == "" || e.PlanSHA != planSHA || !KILDIV01sha(e.PlanReceiptSHA) || e.PlanReceiptSHA != KILDIV01PlanReceiptDigest(planSHA, e.PlanReceiptSource, e.PlanReceiptID, e.PlanAvailableAt) || e.PlanReceiptSHA == e.TrainFitSHA || e.PlanReceiptSHA == e.SupportSHA || e.PlanReceiptSHA == e.ProofSHA || e.PlanAvailableAt < p.PreregisteredAt || e.PlanAvailableAt >= p.TrainStart {
 		return bad()
 	}
 	if e.Identity != p.Identity || e.Partition != "TRAIN" || !KILDIV01sha(e.TrainFitSHA) || !KILDIV01sha(e.SupportSHA) || !KILDIV01sha(e.ProofSHA) || e.TrainFitSHA == e.ProofSHA || e.SupportSHA == e.ProofSHA || e.TrainFitSHA == e.SupportSHA || e.TrainStart != p.TrainStart || e.TrainEnd != p.TrainEnd || e.AvailableAt < e.TrainEnd || e.AvailableAt > p.TrainCutoff || e.Planned != p.ExpectedSupport || e.Valid < 0 || e.Valid > e.Planned || !KILDIV01finite(e.IC) || math.Abs(e.IC) > 1 || !e.ICKnown && e.IC != 0 {
@@ -133,7 +151,7 @@ func KILDIV01Freeze(p KILDIV01Plan, e KILDIV01TrainEvidence) (KILDIV01Receipt, e
 	num := func(v uint64) { var b [8]byte; binary.BigEndian.PutUint64(b[:], v); h.Write(b[:]) }
 	str := func(s string) { num(uint64(len(s))); h.Write([]byte(s)) }
 	id := p.Identity
-	for _, s := range []string{"KILDIV01-v1", id.Scope, id.Dataset, id.Cohort, id.ExpressionClassSHA, id.SignedFactorSHA, id.OrientationVersion, p.SignRule, e.Partition, e.TrainFitSHA, e.SupportSHA, e.ProofSHA, e.PlanSHA, e.PlanReceiptSHA, r.status} {
+	for _, s := range []string{"KILDIV01-v1", id.Scope, id.Dataset, id.Cohort, id.ExpressionClassSHA, id.SignedFactorSHA, id.OrientationVersion, p.SignRule, e.Partition, e.TrainFitSHA, e.SupportSHA, e.ProofSHA, e.PlanSHA, e.PlanReceiptSHA, e.PlanReceiptSource, e.PlanReceiptID, r.status} {
 		str(s)
 	}
 	for _, v := range []int64{int64(id.ExpressionPolarity), p.TrainStart, p.TrainEnd, p.TrainCutoff, p.FrozenAt, int64(p.ExpectedSupport), int64(p.MinSupport), e.PlanAvailableAt, e.AvailableAt, int64(e.Valid), int64(r.sign)} {
