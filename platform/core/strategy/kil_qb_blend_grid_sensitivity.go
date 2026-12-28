@@ -144,6 +144,10 @@ func KILQB02AuditGrid(p KILQB02Plan, receipts []KILQB02Receipt) (KILQB02Report, 
 	dups := map[string]int{}
 	terminals := map[[2]string]bool{}
 	for _, a := range receipts {
+		// Future receipts are indistinguishable from omitted history.
+		if a.AvailableAt > p.Cutoff {
+			continue
+		}
 		n, ok := nodes[a.NodeID]
 		op, exists := slots[a.NodeID][a.AttemptID]
 		if !ok || !exists || a.Identity != p.Identity || a.PlanSHA != planSHA || a.StateSHA != n.StateSHA || a.AvailableAt < op.At {
@@ -175,7 +179,7 @@ func KILQB02AuditGrid(p KILQB02Plan, receipts []KILQB02Receipt) (KILQB02Report, 
 		default:
 			return z, fmt.Errorf("invalid receipt status")
 		}
-		if a.AvailableAt <= p.Cutoff && (!KILQB02Finite(a.Reward) || (a.Status != "KNOWN" && a.Reward != 0)) {
+		if !KILQB02Finite(a.Reward) || (a.Status != "KNOWN" && a.Reward != 0) {
 			return z, fmt.Errorf("invalid reward")
 		}
 		m[a.AttemptID] = a
@@ -194,10 +198,6 @@ func KILQB02AuditGrid(p KILQB02Plan, receipts []KILQB02Receipt) (KILQB02Report, 
 			a, ok := by[n.NodeID][op.AttemptID]
 			if !ok {
 				q.Missing++
-				continue
-			}
-			if a.AvailableAt > p.Cutoff {
-				q.Unknown++
 				continue
 			}
 			q.ObservedIDs = append(q.ObservedIDs, a.AttemptID)

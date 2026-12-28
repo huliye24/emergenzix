@@ -86,7 +86,7 @@ func TestKILQB02CensorAndFrozenGrid(t *testing.T) {
 	a[0].AvailableAt = 101
 	a[0].Reward = math.NaN()
 	r, e = KILQB02AuditGrid(p, a)
-	if e != nil || r.Nodes[0].Unknown != 1 || r.Cells[0].ScoreKnown {
+	if e != nil || r.Nodes[0].Missing != 1 || r.Cells[0].ScoreKnown {
 		t.Fatal(r, e)
 	}
 }
@@ -106,5 +106,38 @@ func TestKILQB02TieAndInsufficientK(t *testing.T) {
 	r, e = KILQB02AuditGrid(p, a)
 	if e != nil || r.Cells[0].ScoreKnown || r.Cells[0].EffectiveK != 3 || r.Cells[0].RankKnown {
 		t.Fatal(r, e)
+	}
+}
+
+func TestKILQB02FutureOmission(t *testing.T) {
+	p, a := KILQB02Fixture()
+	want, e := KILQB02AuditGrid(p, append(append([]KILQB02Receipt{}, a[:1]...), a[2:]...))
+	if e != nil {
+		t.Fatal(e)
+	}
+	a[1].AvailableAt = 101
+	a[1].TerminalID = a[0].TerminalID
+	a[1].Reward = math.NaN()
+	got, e := KILQB02AuditGrid(p, a)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatal("late changes visible census", e)
+	}
+	p, a = KILQB02Fixture()
+	want, e = KILQB02AuditGrid(p, a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := a[0]
+	late.AvailableAt = 101
+	late.Status = "bad"
+	late.Reward = math.NaN()
+	got, e = KILQB02AuditGrid(p, append([]KILQB02Receipt{late}, a...))
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatal("late retry changed visible", e)
+	}
+	late.NodeID = "unknown"
+	got, e = KILQB02AuditGrid(p, append(a, late))
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatal("future invalid node changed report", e)
 	}
 }
