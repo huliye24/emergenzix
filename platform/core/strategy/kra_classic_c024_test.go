@@ -18,7 +18,7 @@ func t900x335Fixture() (T900x335Plan, []T900x335Sample) {
 	a := []T900x335Sample{}
 	for i, x := range []struct{ c, v float64 }{{10, 5}, {12, 6}, {12, 4}, {11, 7}, {13, 0}} {
 		at := 100 + int64(i)*10
-		a = append(a, T900x335Sample{"BTC", "v1", "fixture", "USD/BTC", "BTC", at, at + 1, true, true, x.c, x.v})
+		a = append(a, T900x335Sample{"BTC", "v1", "fixture", "USD/BTC", "BTC", "UTC-ms", at, at + 1, true, true, x.c, x.v})
 	}
 	return p, a
 }
@@ -47,7 +47,7 @@ func TestT900x335UnknownAndInvalid(t *testing.T) {
 	if e != nil || r.UnknownTransitions != 2 || r.Points[4].CumulativeStatus != "UNKNOWN" {
 		t.Fatal(r, e)
 	}
-	for _, f := range []func(*T900x335Sample){func(s *T900x335Sample) { s.PriceUnit = "ETH" }, func(s *T900x335Sample) { s.Available = 145 }, func(s *T900x335Sample) { s.Close = math.NaN() }, func(s *T900x335Sample) { s.Volume = -1 }, func(s *T900x335Sample) { s.At = 111 }} {
+	for _, f := range []func(*T900x335Sample){func(s *T900x335Sample) { s.PriceUnit = "ETH" }, func(s *T900x335Sample) { s.Available = s.At - 1 }, func(s *T900x335Sample) { s.Close = math.NaN() }, func(s *T900x335Sample) { s.Volume = -1 }, func(s *T900x335Sample) { s.At = 111 }} {
 		bad := append([]T900x335Sample(nil), a...)
 		f(&bad[1])
 		r, e = T900x335AuditOBV(p, bad)
@@ -109,5 +109,64 @@ func TestT900x335WrongVolumeUnit(t *testing.T) {
 	r, e := T900x335AuditOBV(p, a)
 	if e == nil || r.Status != "INVALID" || r.Points != nil {
 		t.Fatal(r, e)
+	}
+}
+
+func TestT900x335CutoffAndTimeUnit(t *testing.T) {
+	p, a := t900x335Fixture()
+	omitted := append(append([]T900x335Sample(nil), a[:2]...), a[3:]...)
+	want, e := T900x335AuditOBV(p, omitted)
+	if e != nil {
+		t.Fatal(e)
+	}
+	a[2].Available = 146
+	a[2].Close = math.NaN()
+	got, e := T900x335AuditOBV(p, a)
+	if e != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("future receipt changed report")
+	}
+	p, a = t900x335Fixture()
+	a[1].Available = 120
+	a[1].Volume = -1
+	got, e = T900x335AuditOBV(p, a)
+	if e != nil || got.Status != "UNKNOWN" || got.UnknownTransitions != 2 || got.Points[3].StepStatus != "OK" {
+		t.Errorf("visible late payload classified or rejected: %+v %v", got, e)
+	}
+	p, a = t900x335Fixture()
+	p.TimeUnit = "seconds"
+	if q, e := T900x335AuditOBV(p, a); e == nil || q.Status != "INVALID" {
+		t.Error("incorrect time unit accepted")
+	}
+}
+func TestT900x335ReceiptCensusAndRowUnits(t *testing.T) {
+	p, a := t900x335Fixture()
+	a[1].Available = 120
+	a[1].Volume = math.NaN()
+	q, e := T900x335AuditOBV(p, a)
+	if e != nil || q.Observed != 5 || q.LateRows != 1 || q.MissingRows != 0 || q.Points[1].ReceiptStatus != "LATE" || q.Points[1].StepStatus != "UNKNOWN" || q.Points[2].StepStatus != "UNKNOWN" || q.Points[3].ReceiptStatus != "TIMELY" || q.Points[3].CumulativeStatus != "UNKNOWN" {
+		t.Fatal(q, e)
+	}
+	a[1].Available = p.Cutoff + 1
+	a[1].TimeUnit = "other"
+	q, e = T900x335AuditOBV(p, a)
+	if e != nil || q.Observed != 4 || q.LateRows != 0 || q.MissingRows != 1 || q.Points[1].ReceiptStatus != "MISSING" {
+		t.Fatal(q, e)
+	}
+	p, a = t900x335Fixture()
+	a[2].TimeUnit = "seconds"
+	if q, e = T900x335AuditOBV(p, a); e == nil || q.Status != "INVALID" || q.Points != nil {
+		t.Fatal(q, e)
+	}
+	p, a = t900x335Fixture()
+	p.Expected = 6
+	p.Cutoff = 150
+	// At=150 is a legitimate frozen slot, but not received at cutoff.
+	future := a[4]
+	future.At = 150
+	future.Available = 151
+	q, e = T900x335AuditOBV(p, append(a, future))
+	other, e2 := T900x335AuditOBV(p, a)
+	if e != nil || e2 != nil || !reflect.DeepEqual(q, other) || q.MissingRows != 1 {
+		t.Fatal(q, e, e2)
 	}
 }
