@@ -12,8 +12,13 @@
 package historical
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
+	"strings"
 	"time"
 )
 
@@ -40,67 +45,97 @@ const (
 // The Get method returns (value, observed, nil) or an error.  Observed is
 // true if the availability mask indicates the value is present.
 //
-// The tensor does not attempt to perform any validation of the data values
-// (e.g. checking for NaN).  That level of validation is the caller’s
-// responsibility.
+// The legacy constructor is ordinal only; it does not establish PIT.
+// KHSEx678NewFrozenTensor binds actual availability and frozen metadata.
 //
 // Deprecated: The tensors are immutable but this comment exists because the
 // internal representation may evolve.
 //
 // Example use:
 //
-//  tensor, err := NewFeatureTensor(assetIDs, featureIDs, timestamps, data, mask, units, hash)
-//  if err != nil { ... }
-//  val, obs, _ := tensor.Get(0, 1, 2)
+//	tensor, err := NewFeatureTensor(assetIDs, featureIDs, timestamps, data, mask, units, hash)
+//	if err != nil { ... }
+//	val, obs, _ := tensor.Get(0, 1, 2)
 //
-//  // Walk the slice:
-//  for a := 0; a < tensor.AssetCount(); a++ {
-//      for f := 0; f < tensor.FeatureCount(); f++ {
-//          for t := 0; t < tensor.TimeCount(); t++ {
-//              val, obs, _ := tensor.Get(a, f, t)
-//              if obs { ... }
-//          }
-//      }
-//  }
+//	// Walk the slice:
+//	for a := 0; a < tensor.AssetCount(); a++ {
+//	    for f := 0; f < tensor.FeatureCount(); f++ {
+//	        for t := 0; t < tensor.TimeCount(); t++ {
+//	            val, obs, _ := tensor.Get(a, f, t)
+//	            if obs { ... }
+//	        }
+//	    }
+//	}
 //
 // The tensor is safe for concurrent read access.
 type FeatureTensor struct {
-	assetIDs      []string
-	featureIDs    []string
-	timestamps    []time.Time
-	units         map[string]string
-	sourceHash    string
-	data          []float64
-	mask          []bool
-	assetCount    int
-	featureCount  int
-	timeCount     int
-	strideAsset   int
-	strideFeature int
+	assetIDs             []string
+	featureIDs           []string
+	timestamps           []time.Time
+	units                map[string]string
+	sourceHash           string
+	data                 []float64
+	mask                 []bool
+	assetCount           int
+	featureCount         int
+	timeCount            int
+	strideAsset          int
+	strideFeature        int
+	khsEx678SnapshotSHA  string
+	khsEx678Spec         KHSEx678TensorSpec
+	khsEx678Availability []time.Time
+	khsEx678PIT          bool
 }
 
 // NewFeatureTensor constructs a new immutable FeatureTensor.  All provided
 // slices are copied to ensure reliability of the returned value.
 //
 // Parameters:
-//   assetIDs    asset identifiers – must be unique and non‑empty.
-//   featureIDs  feature identifiers – must be unique and non‑empty.
-//   timestamps  timestamps for the lag dimension – must be non‑empty.
-//   data        contiguous data slice of length
-//                len(assetIDs)*len(featureIDs)*len(timestamps).  The order
-//                is asset→feature→lag.
-//   mask        availability mask of the same length as data.
-//   units       map of featureID to human‑readable unit.  The map is copied.
-//   sourceHash  hash to tie the tensor back to a source.
+//
+//	assetIDs    asset identifiers – must be unique and non‑empty.
+//	featureIDs  feature identifiers – must be unique and non‑empty.
+//	timestamps  timestamps for the lag dimension – must be non‑empty.
+//	data        contiguous data slice of length
+//	             len(assetIDs)*len(featureIDs)*len(timestamps).  The order
+//	             is asset→feature→lag.
+//	mask        availability mask of the same length as data.
+//	units       map of featureID to human‑readable unit.  The map is copied.
+//	sourceHash  hash to tie the tensor back to a source.
 //
 // Errors:
-//   ErrZeroDimension – any of the axes has zero length.
-//   ErrDuplicateID – duplicate asset or feature ID.
-//   ErrInvalidShape – data or mask length mismatches expected.
-//   ErrOverflow – the total number of elements would exceed maxTensorSize.
+//
+//	ErrZeroDimension – any of the axes has zero length.
+//	ErrDuplicateID – duplicate asset or feature ID.
+//	ErrInvalidShape – data or mask length mismatches expected.
+//	ErrOverflow – the total number of elements would exceed maxTensorSize.
 func NewFeatureTensor(assetIDs []string, featureIDs []string, timestamps []time.Time, data []float64, mask []bool, units map[string]string, sourceHash string) (*FeatureTensor, error) {
 	if len(assetIDs) == 0 || len(featureIDs) == 0 || len(timestamps) == 0 {
 		return nil, ErrZeroDimension
+	}
+	// Check cap before allocating duplicate maps or multiplying dimensions.
+	n, m, tau := len(assetIDs), len(featureIDs), len(timestamps)
+	if n > maxTensorSize || m > maxTensorSize/n || tau > maxTensorSize/(n*m) {
+		return nil, fmt.Errorf("tensor size exceeds maximum %d", maxTensorSize)
+	}
+	if !KHSEx678ID(sourceHash) || len(units) != m {
+		return nil, ErrInvalidShape
+	}
+	for _, ids := range [][]string{assetIDs, featureIDs} {
+		for _, id := range ids {
+			if !KHSEx678ID(id) {
+				return nil, ErrInvalidShape
+			}
+		}
+	}
+	for _, id := range featureIDs {
+		if !KHSEx678ID(units[id]) {
+			return nil, ErrInvalidShape
+		}
+	}
+	for i, at := range timestamps {
+		if !KHSEx678Time(at) || i > 0 && !at.After(timestamps[i-1]) {
+			return nil, ErrInvalidShape
+		}
 	}
 	if hasDuplicates(assetIDs) {
 		return nil, ErrDuplicateAssetID
@@ -109,14 +144,8 @@ func NewFeatureTensor(assetIDs []string, featureIDs []string, timestamps []time.
 		return nil, ErrDuplicateFeatureID
 	}
 
-	n := len(assetIDs)
-	m := len(featureIDs)
-	tau := len(timestamps)
-	product := int64(n) * int64(m) * int64(tau)
-	if product <= 0 || product > int64(maxTensorSize) {
-		return nil, fmt.Errorf("tensor size %d exceeds maximum %d", product, maxTensorSize)
-	}
-	if len(data) != int(product) || len(mask) != int(product) {
+	product := n * m * tau
+	if len(data) != product || len(mask) != product {
 		return nil, ErrInvalidShape
 	}
 
@@ -128,9 +157,16 @@ func NewFeatureTensor(assetIDs []string, featureIDs []string, timestamps []time.
 	tCopy := make([]time.Time, tau)
 	copy(tCopy, timestamps)
 	dCopy := make([]float64, len(data))
-	copy(dCopy, data)
-	// mask is shared; no copy to allow mutability according to tests
-	mSlice := mask
+	for i, v := range data {
+		if mask[i] {
+			if math.IsNaN(v) || math.IsInf(v, 0) {
+				return nil, ErrInvalidShape
+			}
+			dCopy[i] = v
+		}
+	}
+	// Masked payload is not observed and never exposed; normalize it to zero.
+	mSlice := append([]bool(nil), mask...)
 	uCopy := make(map[string]string, len(units))
 	for k, v := range units {
 		uCopy[k] = v
@@ -282,4 +318,121 @@ func (t *FeatureTensor) SliceAsset(assetIdx int) ([][]float64, [][]bool, error) 
 // String returns a debug representation of the tensor.
 func (t *FeatureTensor) String() string {
 	return fmt.Sprintf("FeatureTensor: %d assets × %d features × %d time points", t.assetCount, t.featureCount, t.timeCount)
+}
+
+// KHSEx678Spec declares independent frozen descriptor identity. Every feature
+// has its own cadence and lookback on the common ordered UTC lag axis. The
+// newest slots are at the end; shorter lookbacks are padded only as missing.
+type KHSEx678FeatureSpec struct {
+	ID, Unit   string
+	Resolution time.Duration
+	Lookback   int
+}
+type KHSEx678TensorSpec struct {
+	UniverseID, SchemaSHA, SourceSHA string
+	Cutoff                           time.Time
+	Features                         []KHSEx678FeatureSpec
+}
+
+func KHSEx678ID(s string) bool {
+	if len(s) == 0 || len(s) > 128 || strings.TrimSpace(s) != s {
+		return false
+	}
+	for _, c := range []byte(s) {
+		if c < 33 || c > 126 {
+			return false
+		}
+	}
+	return true
+}
+func KHSEx678SHA(s string) bool {
+	if len(s) != 64 || s == strings.Repeat("0", 64) {
+		return false
+	}
+	for _, c := range []byte(s) {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+func KHSEx678Time(t time.Time) bool {
+	return t.Location() == time.UTC && !t.IsZero() && t.Unix() >= 0 && time.Unix(0, t.UnixNano()).UTC().Equal(t)
+}
+func KHSEx678Hash(v any) string {
+	b, e := json.Marshal(v)
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
+}
+
+// KHSEx678NewFrozenTensor uses actual cell arrival at or before cutoff. It
+// verifies caller synthetic metadata consistency, not source authenticity.
+// It never places unavailable values into an observed slot.
+func KHSEx678NewFrozenTensor(spec KHSEx678TensorSpec, assetIDs []string, timestamps []time.Time, data []float64, mask []bool, availability []time.Time) (*FeatureTensor, error) {
+	if !KHSEx678ID(spec.UniverseID) || !KHSEx678SHA(spec.SchemaSHA) || !KHSEx678SHA(spec.SourceSHA) || !KHSEx678Time(spec.Cutoff) || len(spec.Features) == 0 || len(spec.Features) > maxTensorSize || len(data) > maxTensorSize || len(availability) != len(data) {
+		return nil, ErrInvalidShape
+	}
+	ids := make([]string, len(spec.Features))
+	units := map[string]string{}
+	for i, f := range spec.Features {
+		if !KHSEx678ID(f.ID) || !KHSEx678ID(f.Unit) || f.Resolution <= 0 || f.Lookback <= 0 || f.Lookback > len(timestamps) {
+			return nil, ErrInvalidShape
+		}
+		ids[i] = f.ID
+		units[f.ID] = f.Unit
+	}
+	t, e := NewFeatureTensor(assetIDs, ids, timestamps, data, mask, units, spec.SourceSHA)
+	if e != nil {
+		return nil, e
+	}
+	for _, at := range timestamps {
+		if at.After(spec.Cutoff) {
+			return nil, ErrInvalidShape
+		}
+	}
+	for a := range assetIDs {
+		for f, meta := range spec.Features {
+			for k, at := range timestamps {
+				i := a*t.strideAsset + f*t.strideFeature + k
+				if !mask[i] {
+					if !availability[i].IsZero() {
+						return nil, ErrInvalidShape
+					}
+					continue
+				}
+				if k < len(timestamps)-meta.Lookback || at.UnixNano()%int64(meta.Resolution) != 0 || !KHSEx678Time(availability[i]) || availability[i].Before(at) || availability[i].After(spec.Cutoff) {
+					return nil, ErrInvalidShape
+				}
+			}
+		}
+	}
+	t.khsEx678SnapshotSHA = KHSEx678Hash(struct {
+		Domain       string
+		Spec         KHSEx678TensorSpec
+		Assets       []string
+		Times        []time.Time
+		Data         []float64
+		Mask         []bool
+		Availability []time.Time
+	}{"KHSEx678/tensor/v1", spec, t.assetIDs, t.timestamps, t.data, t.mask, availability})
+	if t.khsEx678SnapshotSHA == "" {
+		return nil, ErrInvalidShape
+	}
+	t.khsEx678PIT = true
+	t.khsEx678Spec = spec
+	t.khsEx678Spec.Features = append([]KHSEx678FeatureSpec(nil), spec.Features...)
+	t.khsEx678Availability = append([]time.Time(nil), availability...)
+	return t, nil
+}
+
+func (t *FeatureTensor) KHSEx678FrozenDescriptor() (KHSEx678TensorSpec, []time.Time, string, bool) {
+	if t == nil || !t.khsEx678PIT {
+		return KHSEx678TensorSpec{}, nil, "", false
+	}
+	spec := t.khsEx678Spec
+	spec.Features = append([]KHSEx678FeatureSpec(nil), spec.Features...)
+	return spec, append([]time.Time(nil), t.khsEx678Availability...), t.khsEx678SnapshotSHA, true
 }
