@@ -51,7 +51,7 @@ func KILDA02Field(s string) bool {
 	return len(s) > 0 && len(s) <= 256 && utf8.ValidString(s) && strings.TrimSpace(s) == s && strings.IndexFunc(s, unicode.IsControl) < 0
 }
 func KILDA02SHA(s string) bool {
-	if len(s) != 64 {
+	if len(s) != 64 || s == strings.Repeat("0", 64) {
 		return false
 	}
 	for _, c := range s {
@@ -182,21 +182,12 @@ func (g *KILDA02Graph) AddEdge(e *KILDA02Edge) error {
 	if len(v.Parents) == 0 || !KILDA02IDs(v.Parents) || len(v.InputHashes) != len(v.Parents) {
 		return g.KILDA02Reject("incomplete input hashes")
 	}
-	type KILDA02Input struct {
-		id   KILDA02AssetID
-		hash string
-	}
-	pairs := make([]KILDA02Input, len(v.Parents))
+	// Preserve exact semantic operand order; the declared asset parent set
+	// is unordered, but a transformation such as B-A is not A-B.
 	for i, id := range v.Parents {
 		if !KILDA02SHA(v.InputHashes[i]) || id == v.Child {
 			return g.KILDA02Reject("invalid parent/hash")
 		}
-		pairs[i] = KILDA02Input{id, v.InputHashes[i]}
-	}
-	sort.Slice(pairs, func(i, j int) bool { return pairs[i].id < pairs[j].id })
-	for i, p := range pairs {
-		v.Parents[i] = p.id
-		v.InputHashes[i] = p.hash
 	}
 	if old, ok := g.edges[v.Child]; ok {
 		if !KILDA02SameEdge(old, v) {
@@ -239,8 +230,12 @@ func (g *KILDA02Graph) Validate() error {
 		if a.AvailableAt.Before(cut) {
 			return errors.New("INVALID: output before cutoff")
 		}
+		declared := make(map[KILDA02AssetID]bool, len(a.ParentIDs))
+		for _, p := range a.ParentIDs {
+			declared[p] = true
+		}
 		for i, p := range e.Parents {
-			if p != a.ParentIDs[i] {
+			if !declared[p] {
 				return errors.New("INVALID: parent set mismatch")
 			}
 			pa, ok := g.assets[p]

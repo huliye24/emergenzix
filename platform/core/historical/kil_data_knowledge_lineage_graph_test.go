@@ -165,7 +165,7 @@ func TestKILDA02InputAndOutputImmutable(t *testing.T) {
 	if err := g.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	if g.SortedEdges()[0].Child != "c" || g.SortedEdges()[0].Parents[0] != "a" {
+	if g.SortedEdges()[0].Child != "c" || g.SortedEdges()[0].Parents[0] != "b" {
 		t.Fatal("output alias")
 	}
 }
@@ -213,5 +213,25 @@ func TestKILDA02OrderIndependentAndLegacySingle(t *testing.T) {
 	KILDA02MustEdge(t, other, KILDA02FixtureEdge(b, a))
 	if !reflect.DeepEqual(g.SortedEdges(), other.SortedEdges()) {
 		t.Fatal("noncanonical single")
+	}
+}
+
+func TestKILDA02OrderedOperandAndZeroDigestRegression(t *testing.T) {
+	a := KILDA02FixtureAsset("a", "raw", "A")
+	b := KILDA02FixtureAsset("b", "raw", "B")
+	c := KILDA02FixtureAsset("c", "feature", "B-A", a.ID, b.ID)
+	g := NewKILDA02Graph()
+	KILDA02MustAdd(t, g, a, b, c)
+	KILDA02MustEdge(t, g, KILDA02FixtureEdge(c, b, a))
+	e := g.SortedEdges()
+	if len(e) != 1 || e[0].Parents[0] != b.ID || e[0].InputHashes[0] != b.Hash {
+		t.Error("noncommutative operand order lost")
+	}
+	if g.AddEdge(KILDA02FixtureEdge(c, a, b)) == nil {
+		t.Error("swapped operand order accepted as idempotent")
+	}
+	zero := "0000000000000000000000000000000000000000000000000000000000000000"
+	if KILDA02SHA(zero) {
+		t.Error("zero hash accepted")
 	}
 }
