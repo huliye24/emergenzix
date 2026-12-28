@@ -3,6 +3,7 @@ package historical
 import (
 	"fmt"
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -320,5 +321,61 @@ func TestRHEOFlowPoolNYActualAvailability(t *testing.T) {
 	got, e = RunRHEOFlowPool(c, []RHEOFlowPoolRow{r, r2})
 	if e != nil || got.Excluded["etf:session_reuse"] != 1 || got.TrainN != 1 {
 		t.Fatalf("session reuse %+v %v", got, e)
+	}
+}
+
+func TestRHEOFlowPoolSelectionIndependentOfFutureLabel(t *testing.T) {
+	c, rows := rheoFlowPoolFixture()
+	c.DecisionStep = time.Hour
+	for i := range rows {
+		rows[i].PriorReturn.WindowStart = rows[i].PriorReturn.EventAt.Add(-time.Hour)
+	}
+	// Duplicate session at +1h, but still identical eligible feature/PIT contract.
+	addDuplicate := func(index int) []RHEOFlowPoolRow {
+		first := rows[index]
+		later := first
+		later.Cutoff = first.Cutoff.Add(time.Hour)
+		later.Outcome.WindowStart = later.Cutoff.Add(c.LabelLag)
+		later.Outcome.EventAt = later.Outcome.WindowStart.Add(c.Horizon)
+		later.Outcome.AvailableAt = later.Outcome.EventAt
+		// keep prior AUM within MaxAge; freeze a predeclared 3-day age in both specs
+		later.AUM.Value *= 2
+		return append(append(append([]RHEOFlowPoolRow(nil), rows[:index+1]...), later), rows[index+1:]...)
+	}
+	// widen AUM age for one-hour delayed decisions in this predeclared fixture.
+	c.AUM.MaxAge = 3 * 24 * time.Hour
+	for i := range rows {
+		rows[i].AUM.Spec = c.AUM
+	}
+	for _, index := range []int{10, 50} {
+		rr := addDuplicate(index)
+		full, e := RunRHEOFlowPool(c, rr)
+		if e != nil {
+			t.Fatal(e)
+		}
+		rr[index].Outcome.Present = false
+		miss, e := RunRHEOFlowPool(c, rr)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if !reflect.DeepEqual(full.Selected, miss.Selected) {
+			t.Errorf("index%d future label changed selected session/cutoff", index)
+		}
+		prefix, e := RunRHEOFlowPool(c, rr[:index+1])
+		if e != nil {
+			t.Fatal(e)
+		}
+		if !reflect.DeepEqual(prefix.Selected, miss.Selected[:len(prefix.Selected)]) {
+			t.Errorf("index%d prefix selection changed after later rows", index)
+		}
+		wantTrain, wantTest := full.TrainN, full.TestN
+		if index < 40 {
+			wantTrain--
+		} else {
+			wantTest--
+		}
+		if miss.Excluded["etf:session_reuse"] != 1 || miss.Excluded["outcome:invalid"] != 1 || miss.TrainN != wantTrain || miss.TestN != wantTest {
+			t.Errorf("index%d future label selected a replacement: full %d/%d missing %d/%d reasons %+v", index, full.TrainN, full.TestN, miss.TrainN, miss.TestN, miss.Excluded)
+		}
 	}
 }

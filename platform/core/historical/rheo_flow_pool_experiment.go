@@ -56,7 +56,15 @@ type RHEOFlowPoolMetrics struct {
 	BlockSensitivityKnown                bool
 	InferentialUncertaintyKnown          bool // always false absent validated sampling assumptions
 }
+
+// RHEOFlowPoolSelection is determined exclusively by the first valid feature/PIT
+// row for each frozen ETF session. Future label absence never changes selection.
+type RHEOFlowPoolSelection struct {
+	SessionID string
+	Cutoff    time.Time
+}
 type RHEOFlowPoolResult struct {
+	Selected            []RHEOFlowPoolSelection
 	Status              string
 	Synthetic           bool
 	Config              RHEOFlowPoolConfig
@@ -250,6 +258,30 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 			out.Excluded["turnover:window"]++
 			continue
 		}
+		flow := r.Flow.Value
+		raw, ok := RHEOFlowPoolRatio(flow, 1e9)
+		a, oka := RHEOFlowPoolRatio(flow, r.AUM.Value)
+		m, okm := RHEOFlowPoolRatio(flow, r.MarketCap.Value)
+		t, okt := RHEOFlowPoolRatio(flow, r.Turnover.Value)
+		liquidity, okl := RHEOFlowPoolRatio(r.Turnover.Value, r.MarketCap.Value)
+		inter := a * liquidity
+		if !ok || !oka || !okm || !okt || !okl || !rheoFlowPoolFinite(inter) || (a != 0 && inter == 0) {
+			out.Excluded["feature:numeric"]++
+			continue
+		}
+		x := []float64{r.PriorReturn.Value, raw, a, m, t, inter}
+		if c.IncludeDepth {
+			d, good := RHEOFlowPoolRatio(flow, r.Depth.Value)
+			if !good {
+				out.Excluded["depth:numeric"]++
+				continue
+			}
+			x = append(x, d)
+		}
+		// Freeze first feature/PIT-eligible decision per session BEFORE looking at any
+		// future outcome, including its availability or purge disposition.
+		seen[r.Flow.SessionID] = true
+		out.Selected = append(out.Selected, RHEOFlowPoolSelection{r.Flow.SessionID, cut})
 		// Explicit label window on continuous UTC crypto time; ETF sessions only gate inputs.
 		labelStart := cut.Add(c.LabelLag)
 		end := labelStart.Add(c.Horizon)
@@ -273,27 +305,7 @@ func RunRHEOFlowPool(c RHEOFlowPoolConfig, rows []RHEOFlowPoolRow) (RHEOFlowPool
 			out.Excluded["purge:late_label"]++
 			continue
 		}
-		flow := r.Flow.Value
-		raw, ok := RHEOFlowPoolRatio(flow, 1e9)
-		a, oka := RHEOFlowPoolRatio(flow, r.AUM.Value)
-		m, okm := RHEOFlowPoolRatio(flow, r.MarketCap.Value)
-		t, okt := RHEOFlowPoolRatio(flow, r.Turnover.Value)
-		liquidity, okl := RHEOFlowPoolRatio(r.Turnover.Value, r.MarketCap.Value)
-		inter := a * liquidity
-		if !ok || !oka || !okm || !okt || !okl || !rheoFlowPoolFinite(inter) || (a != 0 && inter == 0) {
-			out.Excluded["feature:numeric"]++
-			continue
-		}
-		x := []float64{r.PriorReturn.Value, raw, a, m, t, inter}
-		if c.IncludeDepth {
-			d, good := RHEOFlowPoolRatio(flow, r.Depth.Value)
-			if !good {
-				out.Excluded["depth:numeric"]++
-				continue
-			}
-			x = append(x, d)
-		}
-		seen[r.Flow.SessionID] = true
+
 		s := rheoFlowPoolSample{x: x, y: r.Outcome.Value, cutoff: cut, labelStart: labelStart, labelEnd: end}
 		if cut.Before(c.Split) {
 			train = append(train, s)
