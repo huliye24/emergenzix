@@ -111,3 +111,25 @@ func TestC111PlanBinding(t *testing.T) {
 		t.Fatal("unbound")
 	}
 }
+func TestC111FutureNoReceipt(t *testing.T) {
+	p, r := c111Fixture()
+	p.Cutoff = 3
+	base, e := C111Classify(p, r[:1])
+	if e != nil {
+		t.Fatal(e)
+	}
+	phantom := C111Bar{CloseAt: 5, PlanSHA: "future-unbound"}
+	q, e := C111Classify(p, append(r[:1], phantom))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("future no receipt changed prefix", q, e)
+	}
+	phantom.CloseAt = 2
+	if _, e := C111Classify(p, append(r[:1], phantom)); e == nil {
+		t.Fatal("due unbound placeholder accepted")
+	}
+	phantom.CloseAt = 5
+	phantom.Known = true
+	if _, e := C111Classify(p, append(r[:1], phantom)); e == nil {
+		t.Fatal("known receipt without availability accepted")
+	}
+}

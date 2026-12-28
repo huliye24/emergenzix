@@ -49,6 +49,10 @@ func C111Classify(p C111Plan, bars []C111Bar) (C111Report, error) {
 	by := map[int64]C111Bar{}
 	lateOnly := map[int64]bool{}
 	for _, b := range bars {
+		// A future declared no-receipt placeholder has no as-of evidence.
+		if !b.Known && b.AvailableAt == 0 && b.CloseAt > p.Cutoff {
+			continue
+		}
 		if b.AvailableAt > p.Cutoff {
 			continue
 		}
