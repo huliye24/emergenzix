@@ -40,6 +40,7 @@ type C299Metrics struct {
 }
 type C299Report struct {
 	PlanSHA, Status, Diagnostic, ActualSourceStatus                   string
+	Cutoff                                                            int64
 	Expected, Due, NotDue, Matched, Unknown                           int
 	Ordinary, Assessment                                              C299Metrics
 	MatchedMarketSum, MatchedAssessmentSum, MatchedInstitutionalDelta int64
@@ -212,7 +213,7 @@ func C299Audit(p C299Plan, markets []C299Market, assessments []C299Assessment) (
 		ids[x.ID] = true
 		ab[x.SlotID] = x
 	}
-	out := C299Report{PlanSHA: h, Status: "UNKNOWN_INCOMPLETE", ActualSourceStatus: "UNKNOWN_NO_REAL_MODEL_OR_SOURCE_EVIDENCE", Expected: len(p.Slots)}
+	out := C299Report{PlanSHA: h, Status: "UNKNOWN_INCOMPLETE", ActualSourceStatus: "UNKNOWN_NO_REAL_MODEL_OR_SOURCE_EVIDENCE", Cutoff: p.Cutoff, Expected: len(p.Slots)}
 	var ordinary, assessed []int64
 	var mf, mn, mfail, af, aflat, anofill int
 	for _, v := range p.Slots {

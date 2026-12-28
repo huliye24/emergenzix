@@ -69,3 +69,20 @@ func TestC299StaleAndFailure(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestC299ReviewerReportCutoff(t *testing.T) {
+	p, m, a := c299Fixture()
+	g, e := C299Audit(p, m, a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	p.Cutoff++
+	q, e := C299Audit(p, m, a)
+	if e != nil || q.PlanSHA != g.PlanSHA {
+		t.Fatal(q, e)
+	}
+	x, y := reflect.ValueOf(g).FieldByName("Cutoff"), reflect.ValueOf(q).FieldByName("Cutoff")
+	if !x.IsValid() || !y.IsValid() || x.Int() != p.Cutoff-1 || y.Int() != p.Cutoff || reflect.DeepEqual(g, q) {
+		t.Errorf("as-of report cutoff missing: %+v %+v", g, q)
+	}
+}
