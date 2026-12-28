@@ -66,7 +66,7 @@ func TestKILPV08TwoGenerationMeasuredComparison(t *testing.T) {
 			t.Fatalf("bad actual numerical update %+v", g)
 		}
 		for _, s := range g.Train {
-			if KILPV08ValidateTarget(s.Target, s.Target.Seed, r.ProtocolHash, g.Before, 3) != nil {
+			if KILPV08ValidateTarget(s.Target, s.Target.Seed, r.TrainingProtocolHash, g.Before, 3) != nil {
 				t.Fatal("invalid training target")
 			}
 		}
@@ -288,5 +288,40 @@ func TestKILPV08InvalidNoPartialOutput(t *testing.T) {
 		if e == nil || r.Status != "INVALID" || len(r.Generations) != 0 || len(r.Development) != 0 {
 			t.Fatal("partial callback failure")
 		}
+	}
+}
+
+// Varying only untouched development must not affect training targets, callback
+// arguments, parameters, generation versions, or work census.
+func TestKILPV08TrainingProtocolExcludesDevelopment(t *testing.T) {
+	run := func(p KILPV08Plan) (KILPV08Report, []KILPV08Target) {
+		cb := KILPV08DefaultCallbacks()
+		original := cb.Loss
+		args := []KILPV08Target{}
+		cb.Loss = func(w KILPV08Params, target KILPV08Target) (float64, KILPV08Params, error) {
+			args = append(args, KILPV08CloneTarget(target))
+			return original(w, target)
+		}
+		r, e := KILPV08Compare(p, cb)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return r, args
+	}
+	p := KILPV08Fixture()
+	a, ta := run(p)
+	p.Development[0] = KILPV08Seed{"unseen-dev-replaced", 0, 1, 912}
+	p.Development = append(p.Development, KILPV08Seed{"new-dev", -1, 0, 913})
+	b, tb := run(p)
+	if a.ProtocolHash == b.ProtocolHash || a.TrainingProtocolHash != b.TrainingProtocolHash ||
+		a.Initial != b.Initial || a.Final != b.Final || !reflect.DeepEqual(a.Generations, b.Generations) ||
+		!reflect.DeepEqual(ta, tb) {
+		t.Fatal("development affected training or audit digests")
+	}
+	// A changed train seed must change the training identity.
+	p.Train[0].RolloutSeed++
+	c, _ := run(p)
+	if c.TrainingProtocolHash == a.TrainingProtocolHash || c.Initial.Version == a.Initial.Version {
+		t.Fatal("training identity was not bound")
 	}
 }

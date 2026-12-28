@@ -78,7 +78,7 @@ type KILPV08Variant struct {
 	TotalReward, OptimalHits, SuboptimalSeeds, Nodes, Evaluations, ReferenceEvaluations, ForwardCalls int
 }
 type KILPV08Report struct {
-	Status, ProtocolHash                                             string
+	Status, ProtocolHash, TrainingProtocolHash                       string
 	Initial, Final                                                   KILPV08Model
 	EffectiveNodes, EffectiveGenerations                             int
 	NodeBudgetClipped, EvaluatorBudgetClipped, TrainingBudgetClipped bool
@@ -153,7 +153,15 @@ func KILPV08PlanCheck(p KILPV08Plan) (string, int, int, error) {
 			scenario[key] = true
 		}
 	}
-	h, e := KILPV08Hash(p)
+	// Only training identity enters versions, training target hashes and callbacks.
+	// Development is validated for disjointness but cannot alter this digest.
+	h, e := KILPV08Hash(struct {
+		Domain, Scope, Protocol                                string
+		Train                                                  []KILPV08Seed
+		Initial                                                KILPV08Params
+		Generations, NodeBudget, EvaluatorBudget, UpdateBudget int
+		LearningRate                                           float64
+	}{"KILPV08/training/v2", p.Scope, p.Protocol, p.Train, p.Initial, p.Generations, p.NodeBudget, p.EvaluatorBudget, p.UpdateBudget, p.LearningRate})
 	if e != nil {
 		return bad()
 	}
@@ -484,12 +492,21 @@ func KILPV08Compare(p KILPV08Plan, cb KILPV08Callbacks) (KILPV08Report, error) {
 	// Copy caller slices before any callback invocation.
 	p.Train = append([]KILPV08Seed(nil), p.Train...)
 	p.Development = append([]KILPV08Seed(nil), p.Development...)
+	// Full experiment identity is for the audit report only; it is never
+	// included in training versions or supplied to a training callback.
+	experiment, e := KILPV08Hash(struct {
+		Domain string
+		Plan   KILPV08Plan
+	}{"KILPV08/experiment/v2", p})
+	if e != nil {
+		return fail(e)
+	}
 	version, e := KILPV08Version(protocol, 0, p.Initial)
 	if e != nil {
 		return fail(e)
 	}
 	current := KILPV08Model{p.Initial, 0, version}
-	out := KILPV08Report{Status: KILPV08Scope, ProtocolHash: protocol, Initial: current, EffectiveNodes: budget, EffectiveGenerations: gens,
+	out := KILPV08Report{Status: KILPV08Scope, ProtocolHash: experiment, TrainingProtocolHash: protocol, Initial: current, EffectiveNodes: budget, EffectiveGenerations: gens,
 		NodeBudgetClipped: budget < p.NodeBudget, EvaluatorBudgetClipped: budget < p.EvaluatorBudget, TrainingBudgetClipped: gens < p.Generations}
 	for gen := 0; gen < gens; gen++ {
 		searches := make([]KILPV08SearchResult, 0, len(p.Train))
