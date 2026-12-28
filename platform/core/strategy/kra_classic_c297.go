@@ -63,6 +63,9 @@ func c297ValidateOutcome(o C297Outcome, earliest, latest int64, unit string) boo
 	if !o.Active {
 		return !o.Failed && o.Amounts == (C297Amounts{})
 	}
+	if !o.Failed && o.Amounts.FailureCost != 0 {
+		return false
+	}
 	for _, v := range []int64{o.Amounts.TotalPay, o.Amounts.AssessmentFee, o.Amounts.FailureCost} {
 		if v < 0 || v > c297MaxMinor {
 			return false
@@ -122,7 +125,8 @@ func (a c297Accumulator) finish(n int) C297Metrics {
 // C297AssessmentLedger compares frozen synthetic assumptions and caller-supplied
 // offline evidence on the same declared opportunities. The unit is a single
 // explicit label for integer minor units; no FX or floating point values enter.
-// Assumptions must be available by decision time; evidence is available only
+// Opportunities cannot overlap. Assumptions must be available by decision time;
+// failure-only cost requires Failed=true. Evidence is available only
 // at or after close and by cutoff.
 // No inference about a real assessment provider, real payouts, alpha or
 // execution performance is supported; source and registry gates are external.
@@ -135,7 +139,7 @@ func C297AssessmentLedger(cfg C297Config, rows []C297Row) (C297Report, error) {
 	var last int64
 	var assumed, evidence, pa, pe c297Accumulator
 	for _, r := range rows {
-		if !c297ID(r.ID) || ids[r.ID] || r.DecisionAt <= 0 || r.ClosedAt <= last || r.ClosedAt < r.DecisionAt || r.ClosedAt > cfg.Cutoff || !c297ValidateOutcome(r.Assumption, 1, r.DecisionAt, cfg.Unit) || !c297ValidateOutcome(r.Evidence, r.ClosedAt, cfg.Cutoff, cfg.Unit) {
+		if !c297ID(r.ID) || ids[r.ID] || r.DecisionAt <= 0 || r.DecisionAt < last || r.ClosedAt <= last || r.ClosedAt < r.DecisionAt || r.ClosedAt > cfg.Cutoff || !c297ValidateOutcome(r.Assumption, 1, r.DecisionAt, cfg.Unit) || !c297ValidateOutcome(r.Evidence, r.ClosedAt, cfg.Cutoff, cfg.Unit) {
 			return fail()
 		}
 		ids[r.ID] = true

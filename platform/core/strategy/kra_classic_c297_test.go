@@ -100,3 +100,27 @@ func TestC297ReferenceAndExtreme(t *testing.T) {
 	}
 }
 func fmtC297(i int) string { return string(rune('A'+i/10)) + string(rune('0'+i%10)) }
+
+// The frozen opportunity sequence must be nonoverlapping; a nonfailed row
+// cannot carry a cost explicitly classified as failure-only.
+func TestC297NoOverlapAndFailureCostConsistency(t *testing.T) {
+	c, rows := c297Fixture()
+	rows[1].DecisionAt = rows[0].DecisionAt - 1
+	rows[1].Assumption.AvailableAt = rows[1].DecisionAt
+	if v, e := C297AssessmentLedger(c, rows); e == nil || v != (C297Report{}) {
+		t.Errorf("overlap accepted: %+v %v", v, e)
+	}
+	c, rows = c297Fixture()
+	rows[0].Evidence.Failed = false
+	if v, e := C297AssessmentLedger(c, rows); e == nil || v != (C297Report{}) {
+		t.Errorf("non-failure cost accepted: %+v %v", v, e)
+	}
+	// Boundary: touching at previous close is legal; failure may cost zero.
+	c, rows = c297Fixture()
+	rows[1].DecisionAt = rows[0].ClosedAt
+	rows[1].Assumption.AvailableAt = rows[1].DecisionAt
+	rows[0].Evidence.Amounts.FailureCost = 0
+	if _, e := C297AssessmentLedger(c, rows); e != nil {
+		t.Fatalf("valid boundary rejected: %v", e)
+	}
+}
