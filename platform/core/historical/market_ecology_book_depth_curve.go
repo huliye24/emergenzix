@@ -41,6 +41,12 @@ type R275Band struct {
 	BidRangeCovered, AskRangeCovered bool
 }
 type R275Report struct {
+	Scope, Source, Venue, Asset, Version, BaseUnit, QuoteUnit, PriceUnit, QuantityUnit string
+	FrozenAt, Cutoff, EventAt, AvailableAt                                             time.Time
+	LotSize                                                                            float64
+	// Exact midpoint used for all band comparisons, and whether the float view rounded.
+	MidExact                                               string
+	MidRounded                                             bool
 	Status                                                 string
 	Mid                                                    float64
 	ExpectedBids, ExpectedAsks, ObservedBids, ObservedAsks int
@@ -221,7 +227,8 @@ func R275VisibleDepth(p R275Envelope, s R275Snapshot) (R275Report, error) {
 	if len(s.Bids) > 0 && len(s.Asks) > 0 && s.Bids[0].Price >= s.Asks[0].Price {
 		return fail("crossed")
 	}
-	r := R275Report{Status: "UNKNOWN_INCOMPLETE_SNAPSHOT", ExpectedBids: p.ExpectedBids, ExpectedAsks: p.ExpectedAsks, ObservedBids: len(s.Bids), ObservedAsks: len(s.Asks)}
+	r := R275Report{Status: "UNKNOWN_INCOMPLETE_SNAPSHOT",
+		Scope: p.Scope, Source: p.Source, Venue: p.Venue, Asset: p.Asset, Version: p.Version, BaseUnit: p.BaseUnit, QuoteUnit: p.QuoteUnit, PriceUnit: p.PriceUnit, QuantityUnit: p.QuantityUnit, FrozenAt: p.FrozenAt, Cutoff: p.Cutoff, EventAt: s.EventAt, AvailableAt: s.AvailableAt, LotSize: p.LotSize, ExpectedBids: p.ExpectedBids, ExpectedAsks: p.ExpectedAsks, ObservedBids: len(s.Bids), ObservedAsks: len(s.Asks)}
 	if len(s.Bids) == 0 || len(s.Asks) == 0 || len(s.Bids) != p.ExpectedBids || len(s.Asks) != p.ExpectedAsks {
 		return r, nil
 	}
@@ -231,6 +238,10 @@ func R275VisibleDepth(p R275Envelope, s R275Snapshot) (R275Report, error) {
 	}
 	r.Status = "SYNTHETIC_VISIBLE_DEPTH_ONLY"
 	r.Mid = m
+	exact := new(big.Rat).Add(new(big.Rat).SetFloat64(s.Bids[0].Price), new(big.Rat).SetFloat64(s.Asks[0].Price))
+	exact.Quo(exact, big.NewRat(2, 1))
+	r.MidExact = exact.RatString()
+	r.MidRounded = exact.Cmp(new(big.Rat).SetFloat64(m)) != 0
 	r.Bands = curve
 	return r, nil
 }

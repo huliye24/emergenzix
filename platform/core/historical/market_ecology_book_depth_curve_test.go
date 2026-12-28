@@ -144,3 +144,37 @@ func TestR275Reference(t *testing.T) {
 		}
 	}
 }
+
+func TestR275MidpointExactAndReportIdentity(t *testing.T) {
+	p, s := r275Fixture()
+	p.ExpectedBids = 1
+	p.ExpectedAsks = 1
+	s.Bids = []R275DepthLevel{{1, 2}}
+	s.Asks = []R275DepthLevel{{math.Nextafter(1, 2), 2}}
+	r, e := R275VisibleDepth(p, s)
+	if e != nil || r.Mid != 1 || len(r.Bands) != 3 {
+		t.Fatalf("invalid adjacent-price fixture: %+v %v", r, e)
+	}
+	reflectReport := reflect.ValueOf(r)
+	mid := reflectReport.FieldByName("MidExact")
+	rounded := reflectReport.FieldByName("MidRounded")
+	if !mid.IsValid() || mid.String() != "9007199254740993/9007199254740992" || !rounded.IsValid() || !rounded.Bool() {
+		t.Fatalf("missing exact midpoint/rounding disclosure: %+v", r)
+	}
+	for k, v := range map[string]string{"Scope": p.Scope, "Source": p.Source, "Venue": p.Venue, "Asset": p.Asset, "Version": p.Version, "BaseUnit": p.BaseUnit, "QuoteUnit": p.QuoteUnit, "PriceUnit": p.PriceUnit, "QuantityUnit": p.QuantityUnit} {
+		f := reflectReport.FieldByName(k)
+		if !f.IsValid() || f.String() != v {
+			t.Fatalf("missing frozen report identity %s", k)
+		}
+	}
+	for k, v := range map[string]time.Time{"FrozenAt": p.FrozenAt, "Cutoff": p.Cutoff, "EventAt": s.EventAt, "AvailableAt": s.AvailableAt} {
+		f := reflectReport.FieldByName(k)
+		if !f.IsValid() || !f.Interface().(time.Time).Equal(v) {
+			t.Fatalf("missing frozen report timing %s", k)
+		}
+	}
+	lot := reflectReport.FieldByName("LotSize")
+	if !lot.IsValid() || lot.Float() != p.LotSize {
+		t.Fatal("missing lot size")
+	}
+}
