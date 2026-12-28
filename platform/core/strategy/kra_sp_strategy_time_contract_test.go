@@ -13,7 +13,7 @@ func TestKRASP02Validate(t *testing.T) {
 	}{
 		{
 			name:   "default valid",
-			tc:     KRASP02Default(),
+			tc:     KRASP02Fixture(),
 			wantOk: true,
 		},
 		{
@@ -100,8 +100,8 @@ func TestKRASP02Validate(t *testing.T) {
 	}
 }
 
-// TestValidIntervals ensures the contract validates for common interval combinations
-func TestValidIntervals(t *testing.T) {
+// TestKRASP02ValidIntervals ensures the contract validates for common interval combinations
+func TestKRASP02ValidIntervals(t *testing.T) {
 	intervals := []time.Duration{time.Minute * 15, time.Hour, time.Hour * 4}
 	for _, cd := range intervals {
 		tc := KRASP02TimeContract{
@@ -112,14 +112,14 @@ func TestValidIntervals(t *testing.T) {
 			DecisionCadence:  cd * 4,
 			ForecastHorizon:  cd * 6,
 		}
-		if err := KRASP02Validate(tc); err != nil {
+		if err := KRASP02Intervals(tc); err != nil {
 			t.Fatalf("interval %v unexpectedly invalid: %v", cd, err)
 		}
 	}
 }
 
-// TestNonIntegerCadence verifies that a fractional cadence is accepted
-func TestNonIntegerCadence(t *testing.T) {
+// TestKRASP02FractionalUnit verifies that a fractional cadence is accepted
+func TestKRASP02FractionalUnit(t *testing.T) {
 	tc := KRASP02TimeContract{
 		Cadence:          90 * time.Second, // 1.5 minutes
 		Warmup:           time.Minute,
@@ -128,13 +128,13 @@ func TestNonIntegerCadence(t *testing.T) {
 		DecisionCadence:  10 * time.Minute,
 		ForecastHorizon:  20 * time.Minute,
 	}
-	if err := KRASP02Validate(tc); err != nil {
+	if err := KRASP02Intervals(tc); err != nil {
 		t.Fatalf("non-integer cadence invalid: %v", err)
 	}
 }
 
-// TestForecastHorizonMismatch allows the horizon to differ from target interval
-func TestForecastHorizonMismatch(t *testing.T) {
+// TestKRASP02ForecastHorizonMismatch allows the horizon to differ from target interval
+func TestKRASP02ForecastHorizonMismatch(t *testing.T) {
 	tc := KRASP02TimeContract{
 		Cadence:          time.Minute * 5,
 		Warmup:           time.Minute,
@@ -143,7 +143,51 @@ func TestForecastHorizonMismatch(t *testing.T) {
 		DecisionCadence:  time.Minute * 20,
 		ForecastHorizon:  time.Minute * 5, // intentionally different
 	}
-	if err := KRASP02Validate(tc); err != nil {
+	if err := KRASP02Intervals(tc); err != nil {
 		t.Fatalf("forecast horizon mismatch should still be valid: %v", err)
+	}
+}
+
+func KRASP02Fixture() KRASP02TimeContract {
+	t := time.Date(2025, 2, 1, 0, 0, 0, 0, time.UTC)
+	c := KRASP02TimeContract{Cadence: 15 * time.Minute, DecisionCadence: time.Hour, TargetInterval: time.Hour, EvaluationWindow: 4 * time.Hour, Warmup: 4 * time.Hour, ForecastHorizon: 2 * time.Hour, Hold: time.Hour, Exit: 15 * time.Minute, Rebalance: time.Hour, DifferentHold: true, AbstainOnGap: true, Anchor: t.Add(-24 * time.Hour), Decision: t, Cutoff: t, TargetStart: t, TargetEnd: t.Add(2 * time.Hour)}
+	for _, res := range []time.Duration{15 * time.Minute, time.Hour, 4 * time.Hour} {
+		c.Features = append(c.Features, KRASP02Feature{Resolution: res, Lookback: res, Closed: t, Available: t})
+	}
+	return c
+}
+func TestKRASP02Evidence(t *testing.T) {
+	c := KRASP02Fixture()
+	if e := KRASP02Validate(c); e != nil {
+		t.Fatal(e)
+	}
+	for _, test := range []struct {
+		name   string
+		change func(*KRASP02TimeContract)
+		want   error
+	}{
+		{"missing clock", func(c *KRASP02TimeContract) { c.Decision = time.Time{} }, KRASP02Unknown},
+		{"delay", func(c *KRASP02TimeContract) { c.Features[1].Available = c.Cutoff.Add(time.Second) }, KRASP02Unknown},
+		{"unclosed", func(c *KRASP02TimeContract) {
+			f := &c.Features[2]
+			f.Closed = f.Closed.Add(4 * time.Hour)
+			f.Available = f.Closed
+		}, KRASP02Unknown},
+		{"gap", func(c *KRASP02TimeContract) { c.Features[0].Gap = true }, KRASP02Unknown},
+		{"alignment", func(c *KRASP02TimeContract) { c.Rebalance += time.Minute }, KRASP02Invalid},
+		{"mismatch", func(c *KRASP02TimeContract) { c.DifferentHold = false }, KRASP02Invalid},
+		{"label visible", func(c *KRASP02TimeContract) { c.TargetEnd = c.Decision }, KRASP02Invalid},
+		{"cutoff leakage", func(c *KRASP02TimeContract) { c.Cutoff = c.Decision.Add(time.Hour) }, KRASP02Invalid},
+		{"overflow", func(c *KRASP02TimeContract) { c.Warmup = 1<<63 - 1 }, KRASP02Invalid},
+		{"zone", func(c *KRASP02TimeContract) { c.Anchor = c.Anchor.In(time.FixedZone("offset", 3600)) }, KRASP02Invalid},
+		{"unbounded", func(c *KRASP02TimeContract) { c.Features = make([]KRASP02Feature, 257) }, KRASP02Invalid},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			x := KRASP02Fixture()
+			test.change(&x)
+			if err := KRASP02Validate(x); err != test.want {
+				t.Fatal(err)
+			}
+		})
 	}
 }
