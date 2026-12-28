@@ -117,16 +117,38 @@ func updateManifest(instrument, hash string) error {
 	return writeFileAtomic(filepath.Join(cacheDir, "manifest.json"), data)
 }
 
-func VerifyCacheHash(instrument, expected string) (bool, error) {
+func VerifyCacheHash(instrument, expected string) (matches bool, err error) {
 	cacheDir := getCacheDir()
 	path := filepath.Join(cacheDir, fmt.Sprintf("%s.json", instrument))
-	f, err := os.Open(path)
+	file, err := os.Open(path)
 	if err != nil {
 		return false, err
 	}
-	defer f.Close()
+	defer func() {
+		// Close on all paths. Never report a pass if closing the opened
+		// handle failed, and preserve the first read error if present.
+		if closeErr := file.Close(); closeErr != nil && err == nil {
+			matches, err = false, closeErr
+		}
+	}()
 	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
+	// Small files use only a 4 KiB buffer; after two read attempts,
+	// continue streaming the same open handle with io.Copy's bounded
+	// transfer buffer. No second open, seek, or re-read of source bytes.
+	buf := make([]byte, 4096)
+	for i := 0; i < 2; i++ {
+		n, readErr := file.Read(buf)
+		if n > 0 {
+			_, _ = h.Write(buf[:n]) // hash.Hash.Write never returns an error.
+		}
+		if readErr == io.EOF {
+			return hex.EncodeToString(h.Sum(nil)) == expected, nil
+		}
+		if readErr != nil {
+			return false, readErr
+		}
+	}
+	if _, err = io.Copy(h, file); err != nil {
 		return false, err
 	}
 	return hex.EncodeToString(h.Sum(nil)) == expected, nil
