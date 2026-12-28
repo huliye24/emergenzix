@@ -84,6 +84,14 @@ func rheoCurrentConfigID(c RHEOCurrentConfig) (string, error) {
 			return "", errors.New("invalid process or initial variance")
 		}
 	}
+	// The transition is singular along an exactly memoryless component. It
+	// still yields a positive definite prediction if that component receives
+	// positive process noise. Reject configurations that must predict a zero
+	// variance, instead of allowing initialization and failing at step one.
+	if (c.RhoTransient == 0 && c.ProcessVariance[2] == 0) ||
+		(c.RhoBasis == 0 && c.ProcessVariance[3] == 0) {
+		return "", errors.New("memoryless state requires positive process variance")
+	}
 	b, err := json.Marshal(c)
 	if err != nil {
 		return "", err

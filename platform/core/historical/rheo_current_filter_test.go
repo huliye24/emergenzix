@@ -179,3 +179,26 @@ func TestRHEOCurrentReplayDeterministic(t *testing.T) {
 		t.Fatal("prefix changed")
 	}
 }
+
+func TestRHEOCurrentRejectsSingularTransitionAtInitialization(t *testing.T) {
+	for _, axis := range []int{2, 3} {
+		c, d := currentFixture()
+		if axis == 2 {
+			c.RhoTransient = 0
+		} else {
+			c.RhoBasis = 0
+		}
+		c.ProcessVariance[axis] = 0
+		if _, err := RHEONewCurrent(c, currentPair(d, 1, 1)); err == nil {
+			t.Errorf("axis %d: configuration guarantees singular next prediction but initialization accepted it", axis)
+		}
+		c.ProcessVariance[axis] = .1
+		st, err := RHEONewCurrent(c, currentPair(d, 1, 1))
+		if err != nil {
+			t.Fatalf("memoryless state with positive process variance: %v", err)
+		}
+		if _, err = RHEOUpdateCurrent(c, st, currentPair(d.Add(c.Step), 1, 1)); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
