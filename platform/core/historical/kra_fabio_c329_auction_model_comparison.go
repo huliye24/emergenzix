@@ -20,6 +20,7 @@ const KRAFABIOC329MaxEquityPoints = 100000
 type KRAFABIOC329Plan struct {
 	DatasetSHA, WorldSHA, Partition, MoneyUnit, DataMode, MissingPolicy string
 	Start, End, Cutoff, RiskBudget, InitialEquity                       int64
+	FundingConvention, MarkVersion                                      string
 	Scenarios                                                           []string  // includes BASE and at least one preregistered stress
 	ModelVersions                                                       [5]string // IVB, LVN, FAILURE, PRICE, NO_TRADE
 	Opportunities                                                       []KRAFABIOC329Opportunity
@@ -44,9 +45,11 @@ type KRAFABIOC329Row struct {
 type KRAFABIOC329Funding struct{ At, AvailableAt, Cost int64 }
 type KRAFABIOC329EquityPoint struct{ At, AvailableAt, Equity int64 }
 type KRAFABIOC329EquityPath struct {
-	WorldSHA, Scenario, Model string
-	Complete                  bool
-	Points                    []KRAFABIOC329EquityPoint
+	WorldSHA, Scenario, Model                                        string
+	DatasetSHA, MoneyUnit, ModelVersion, MarkVersion, MarkReceiptSHA string
+	MarkVerified                                                     bool // caller attestation, not independent verification
+	Complete                                                         bool
+	Points                                                           []KRAFABIOC329EquityPoint
 }
 type KRAFABIOC329ModelResult struct {
 	// Legacy float fields retained for source compatibility, meaningful only
@@ -122,7 +125,7 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 	fail := func() (KRAFABIOC329Report, error) { return bad, errors.New("invalid frozen comparison") }
 	n := len(p.Opportunities)
 	models := KRAFABIOC329Models()
-	if !KRAFABIOC329SHA(p.DatasetSHA) || !KRAFABIOC329SHA(p.WorldSHA) || p.Partition != "SYNTHETIC" || !KRAFABIOC329ID(p.MoneyUnit) || (p.DataMode != "PRICE_ONLY" && p.DataMode != "L2_AND_TRADES") || p.MissingPolicy != "NO_IMPUTATION" || p.Start <= 0 || p.End <= p.Start || p.Cutoff < p.End || p.Cutoff-p.Start > 315360000000 || p.RiskBudget <= 0 || p.RiskBudget > KRAFABIOC329MaxMoney || p.InitialEquity <= 0 || p.InitialEquity > KRAFABIOC329MaxMoney || n > KRAFABIOC329MaxOpportunities || len(p.Scenarios) < 2 || len(p.Scenarios) > KRAFABIOC329MaxScenarios || len(rows) > n*len(p.Scenarios)*len(models) || len(paths) > len(p.Scenarios)*len(models) || len(p.FundingTimes) > 4096 || len(p.EquityTimes) > KRAFABIOC329MaxEquityPoints {
+	if !KRAFABIOC329SHA(p.DatasetSHA) || !KRAFABIOC329SHA(p.WorldSHA) || p.Partition != "SYNTHETIC" || !KRAFABIOC329ID(p.MoneyUnit) || (p.DataMode != "PRICE_ONLY" && p.DataMode != "L2_AND_TRADES") || p.MissingPolicy != "NO_IMPUTATION" || p.FundingConvention != "FILL_OPEN_EXIT_CLOSED" || p.MarkVersion != "" && !KRAFABIOC329ID(p.MarkVersion) || p.Start <= 0 || p.End <= p.Start || p.Cutoff < p.End || p.Cutoff-p.Start > 315360000000 || p.RiskBudget <= 0 || p.RiskBudget > KRAFABIOC329MaxMoney || p.InitialEquity <= 0 || p.InitialEquity > KRAFABIOC329MaxMoney || n > KRAFABIOC329MaxOpportunities || len(p.Scenarios) < 2 || len(p.Scenarios) > KRAFABIOC329MaxScenarios || len(rows) > n*len(p.Scenarios)*len(models) || len(paths) > len(p.Scenarios)*len(models) || len(p.FundingTimes) > 4096 || len(p.EquityTimes) > KRAFABIOC329MaxEquityPoints {
 		return fail()
 	}
 	for i, t := range p.FundingTimes {
@@ -213,6 +216,8 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 			return fail()
 		}
 		if r.Fill != "NONE" {
+			// Frozen synthetic convention: the fill tick is excluded, the exit tick
+			// included. Actual venue event order is unknown and never inferred.
 			end := r.ExitAt
 			if end == 0 {
 				end = p.End
@@ -244,14 +249,14 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 	for _, x := range paths {
 		key := [2]string{x.Scenario, x.Model}
 		_, ok := versions[x.Model]
-		if x.WorldSHA != p.WorldSHA || !scenarios[x.Scenario] || !ok || len(x.Points) > KRAFABIOC329MaxEquityPoints-totalPoints {
+		if x.WorldSHA != p.WorldSHA || x.DatasetSHA != p.DatasetSHA || x.MoneyUnit != p.MoneyUnit || x.ModelVersion != versions[x.Model] || x.MarkVersion != p.MarkVersion || !scenarios[x.Scenario] || !ok || len(x.Points) > KRAFABIOC329MaxEquityPoints-totalPoints {
 			return fail()
 		}
 		if _, dup := eq[key]; dup {
 			return fail()
 		}
 		totalPoints += len(x.Points)
-		if !x.Complete && len(x.Points) != 0 {
+		if !x.Complete && len(x.Points) != 0 || x.MarkVerified && (!x.Complete || !KRAFABIOC329SHA(x.MarkReceiptSHA) || !KRAFABIOC329ID(x.MarkVersion)) || !x.MarkVerified && x.MarkReceiptSHA != "" {
 			return fail()
 		}
 		for i, v := range x.Points {
@@ -371,19 +376,30 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 				if xp.Points[len(xp.Points)-1].Equity-p.InitialEquity != r.NetMicros {
 					return fail()
 				}
-				peak := p.InitialEquity
-				maxDD := new(big.Rat)
-				for _, v := range xp.Points {
-					if v.Equity > peak {
-						peak = v.Equity
-					}
-					dd := big.NewRat(peak-v.Equity, peak)
-					if dd.Cmp(maxDD) > 0 {
-						maxDD.Set(dd)
+				// No fills means no positions, fees, or external cash flows in this
+				// synthetic ledger; any nonconstant path is contradictory.
+				if r.Unfilled == n {
+					for _, v := range xp.Points {
+						if v.Equity != p.InitialEquity {
+							return fail()
+						}
 					}
 				}
-				r.DrawdownFraction = maxDD.RatString()
-				r.MaxDrawdown, _ = maxDD.Float64()
+				if xp.MarkVerified {
+					peak := p.InitialEquity
+					maxDD := new(big.Rat)
+					for _, v := range xp.Points {
+						if v.Equity > peak {
+							peak = v.Equity
+						}
+						dd := big.NewRat(peak-v.Equity, peak)
+						if dd.Cmp(maxDD) > 0 {
+							maxDD.Set(dd)
+						}
+					}
+					r.DrawdownFraction = maxDD.RatString()
+					r.MaxDrawdown, _ = maxDD.Float64()
+				}
 			}
 			out.Groups = append(out.Groups, KRAFABIOC329Group{s, m, r})
 		}

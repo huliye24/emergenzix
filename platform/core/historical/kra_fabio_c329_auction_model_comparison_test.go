@@ -18,7 +18,7 @@ func TestKRAFABIOC329LegacyUnknown(t *testing.T) {
 	}
 }
 func KRAFABIOC329Fixture() (KRAFABIOC329Plan, []KRAFABIOC329Row, []KRAFABIOC329EquityPath) {
-	p := KRAFABIOC329Plan{DatasetSHA: strings.Repeat("a", 64), WorldSHA: strings.Repeat("b", 64), Partition: "SYNTHETIC", MoneyUnit: "USD_MICRO", DataMode: "PRICE_ONLY", MissingPolicy: "NO_IMPUTATION", Start: 100, End: 200, Cutoff: 220, RiskBudget: 100, InitialEquity: 1000, Scenarios: []string{"STRESS", "BASE"}, ModelVersions: [5]string{"i1", "l1", "f1", "p1", "n1"}, Opportunities: []KRAFABIOC329Opportunity{{"trend", "TREND", 110, 109, true}, {"range", "RANGE", 150, 149, true}}, FundingTimes: []int64{130}, EquityTimes: []int64{100, 140, 200}}
+	p := KRAFABIOC329Plan{DatasetSHA: strings.Repeat("a", 64), WorldSHA: strings.Repeat("b", 64), Partition: "SYNTHETIC", MoneyUnit: "USD_MICRO", DataMode: "PRICE_ONLY", MissingPolicy: "NO_IMPUTATION", Start: 100, End: 200, Cutoff: 220, RiskBudget: 100, InitialEquity: 1000, FundingConvention: "FILL_OPEN_EXIT_CLOSED", MarkVersion: "synthetic-marks-v1", Scenarios: []string{"STRESS", "BASE"}, ModelVersions: [5]string{"i1", "l1", "f1", "p1", "n1"}, Opportunities: []KRAFABIOC329Opportunity{{"trend", "TREND", 110, 109, true}, {"range", "RANGE", 150, 149, true}}, FundingTimes: []int64{130}, EquityTimes: []int64{100, 140, 200}}
 	var rows []KRAFABIOC329Row
 	for _, s := range p.Scenarios {
 		for mi, m := range KRAFABIOC329Models() {
@@ -63,7 +63,7 @@ func KRAFABIOC329Fixture() (KRAFABIOC329Plan, []KRAFABIOC329Row, []KRAFABIOC329E
 			}
 		}
 	}
-	paths := []KRAFABIOC329EquityPath{{WorldSHA: p.WorldSHA, Scenario: "BASE", Model: "IVB", Complete: true, Points: []KRAFABIOC329EquityPoint{{100, 100, 1000}, {140, 141, 990}, {200, 200, 1015}}}}
+	paths := []KRAFABIOC329EquityPath{{WorldSHA: p.WorldSHA, Scenario: "BASE", Model: "IVB", DatasetSHA: p.DatasetSHA, MoneyUnit: p.MoneyUnit, ModelVersion: p.ModelVersions[0], MarkVersion: p.MarkVersion, MarkReceiptSHA: strings.Repeat("c", 64), MarkVerified: true, Complete: true, Points: []KRAFABIOC329EquityPoint{{100, 100, 1000}, {140, 141, 990}, {200, 200, 1015}}}}
 	return p, rows, paths
 }
 func TestKRAFABIOC329MatchedCostsAndFailure(t *testing.T) {
@@ -138,5 +138,52 @@ func TestKRAFABIOC329InvalidAndFunding(t *testing.T) {
 	r, e := KRAFABIOC329Audit(p, a, paths)
 	if e == nil || r.Groups != nil {
 		t.Fatal(r, e)
+	}
+}
+
+func TestKRAFABIOC329NoTradeEquityAndMarks(t *testing.T) {
+	p, a, paths := KRAFABIOC329Fixture()
+	x := paths[0]
+	x.Model = "NO_TRADE"
+	x.ModelVersion = p.ModelVersions[4]
+	x.Points = []KRAFABIOC329EquityPoint{{100, 100, 1000}, {140, 140, 0}, {200, 200, 1000}}
+	if r, e := KRAFABIOC329Audit(p, a, []KRAFABIOC329EquityPath{x}); e == nil {
+		t.Fatal("invented no-trade drawdown", r)
+	}
+	paths[0].MarkVerified = false
+	paths[0].MarkReceiptSHA = ""
+	r, e := KRAFABIOC329Audit(p, a, paths)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, g := range r.Groups {
+		if g.Scenario == "BASE" && g.Model == "IVB" && g.Result.DrawdownFraction != "" {
+			t.Fatal("unverified marks", g)
+		}
+	}
+}
+
+func TestKRAFABIOC329FundingBoundaryAndMarkIdentity(t *testing.T) {
+	p, a, paths := KRAFABIOC329Fixture()
+	p.FundingTimes = []int64{111, 130, 140}
+	for i := range a {
+		r := &a[i]
+		if r.Fill != "NONE" {
+			r.FundingExpected = 2
+			r.FundingObserved = 2
+			r.FundingCharges = append(r.FundingCharges, KRAFABIOC329Funding{140, 141, 0})
+		}
+	}
+	if _, e := KRAFABIOC329Audit(p, a, paths); e != nil {
+		t.Fatal("fill excluded and exit included", e)
+	}
+	p.FundingConvention = "UNKNOWN"
+	if _, e := KRAFABIOC329Audit(p, a, nil); e == nil {
+		t.Fatal("ambiguous settlement convention accepted")
+	}
+	p.FundingConvention = "FILL_OPEN_EXIT_CLOSED"
+	paths[0].DatasetSHA = strings.Repeat("d", 64)
+	if _, e := KRAFABIOC329Audit(p, a, paths); e == nil {
+		t.Fatal("mismatched equity mark identity")
 	}
 }
