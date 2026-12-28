@@ -155,7 +155,7 @@ func c053Unknown(threshold int64) C053Hypothesis {
 func EvaluateC053(p C053Plan, points []C053Point) (C053Report, error) {
 	var z C053Report
 	id := p.Identity
-	if id.Scope != "SYNTHETIC" || id.PriceUnit != "INTEGER_PRICE_TICKS" || !c053Token(id.Dataset) || !c053Token(id.Version) || !c053Token(id.Instrument) || !c053Token(id.Venue) || !c053Token(id.Source) || p.FrozenAt < 0 || p.Step <= 0 || p.FirstEnd < p.Step || p.FirstEnd%p.Step != 0 || p.FrozenAt > p.FirstEnd-p.Step || p.Expected < 1 || p.Expected > C053MaxRows || len(points) > p.Expected || p.DecisionLag < 0 || p.DecisionLag >= p.Step || p.FastTicks <= 0 || p.SlowTicks <= p.FastTicks || p.SlowTicks > C053MaxPrice {
+	if id.Scope != "SYNTHETIC" || id.PriceUnit != "INTEGER_PRICE_TICKS" || !c053Token(id.Dataset) || !c053Token(id.Version) || !c053Token(id.Instrument) || !c053Token(id.Venue) || !c053Token(id.Source) || p.FrozenAt < 0 || p.Step <= 0 || p.FirstEnd < p.Step || p.FirstEnd%p.Step != 0 || p.FrozenAt > p.FirstEnd-p.Step || p.Expected < 1 || p.Expected > C053MaxRows || len(points) > C053MaxRows || p.DecisionLag < 0 || p.DecisionLag >= p.Step || p.FastTicks <= 0 || p.SlowTicks <= p.FastTicks || p.SlowTicks > C053MaxPrice {
 		return z, fmt.Errorf("invalid frozen C053 protocol")
 	}
 	if int64(p.Expected-1) > (math.MaxInt64-p.FirstEnd)/p.Step {
@@ -167,6 +167,11 @@ func EvaluateC053(p C053Plan, points []C053Point) (C053Report, error) {
 	}
 	index := map[int64]C053Point{}
 	for _, v := range points {
+		// A receipt not yet visible at the report cutoff cannot contribute
+		// identity, price, duplicate detection or even evidence of lateness.
+		if v.AvailableAt > p.Cutoff {
+			continue
+		}
 		if v.Identity != id || v.End < p.FirstEnd || v.End > last || (v.End-p.FirstEnd)%p.Step != 0 {
 			return z, fmt.Errorf("invalid identity or grid")
 		}

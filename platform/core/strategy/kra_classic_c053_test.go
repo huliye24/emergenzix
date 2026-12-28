@@ -148,3 +148,45 @@ func TestC053IndependentFirstReversalCases(t *testing.T) {
 		}
 	}
 }
+
+func TestC053NoFutureReceiptAtCutoff(t *testing.T) {
+	p, r := c053Fixture()
+	r[1].AvailableAt = p.Cutoff + 1
+	omitted := append(append([]C053Point(nil), r[:1]...), r[2:]...)
+	want, e := EvaluateC053(p, omitted)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, price := range []int64{102, -1, C053MaxPrice + 1} {
+		r[1].PriceTicks = price
+		got, e := EvaluateC053(p, r)
+		if e != nil || !reflect.DeepEqual(got, want) {
+			t.Errorf("future receipt changed report: %+v vs %+v, %v", got, want, e)
+		}
+	}
+	if want.Missing != 1 || want.Late != 0 || want.Rows[1].Status != "UNKNOWN_MISSING" {
+		t.Fatal(want)
+	}
+	r[1].AvailableAt = p.Cutoff
+	got, e := EvaluateC053(p, r)
+	if e != nil || got.Late != 1 || got.Missing != 0 || got.Rows[1].Status != "UNKNOWN_LATE" {
+		t.Fatal(got, e)
+	}
+	// Earlier path, when later physical input is also present, must equal
+	// an explicitly truncated historical input; actual visible late remains late.
+	p, r = c053Fixture()
+	whole, e := EvaluateC053(p, r)
+	if e != nil {
+		t.Fatal(e)
+	}
+	p.Expected = 3
+	p.Cutoff = 31
+	prefix, e := EvaluateC053(p, r[:3])
+	if e != nil {
+		t.Fatal(e)
+	}
+	all, e := EvaluateC053(p, r)
+	if e != nil || !reflect.DeepEqual(prefix, all) || !reflect.DeepEqual(prefix.Rows, whole.Rows[:3]) {
+		t.Fatal(all, e)
+	}
+}
