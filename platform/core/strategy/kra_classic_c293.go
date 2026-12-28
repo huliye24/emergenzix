@@ -1,410 +1,240 @@
 package strategy
 
 import (
-    "math"
+	"errors"
+	"math"
+	"math/big"
+	"strings"
 )
 
-// Diagnosis holds the results of the C293 analysis between BTC and Nasdaq price series.
-// Correlation is the Pearson correlation coefficient between aligned series.
-// Lag is the integer number of positions where Nasdaq leads (lag>0) or lags (lag<0) BTC
-// for which the absolute correlation is maximal.
-// The units of Lag are indices in the slice, not time.
-//
-// Example: if NASDAQ's price at index i equals BTC's price at i-1, the algorithm will
-// report Lag=1.
-//
-// This type is intentionally simple to avoid external dependencies; callers may
-// extend it as needed.
-//
-// Note: correlation and lag are computed for overlapping windows only. For
-// series of different length, the window is truncated to the shorter length plus
-// the absolute lag.
-//
-// Compatibility: This file is part of the offline diagnostic suite for
-// strategy C293.
-//
-// License: MIT.
-//
-// Author: Codex.
-//
-// Acceptance: The implementation satisfies the tests provided in
-// platform/core/strategy/kra_classic_c293_test.go.
-
-// Diagnosis contains correlation and lag results.
-// Correlation is the absolute Pearson correlation coefficient between aligned series.
-// Lag is the shift applied to nasdaq relative to btc that maximizes |correlation|.
-// A positive Lag means nasdaq lags behind btc by that many indices.
-// A negative Lag means nasdaq leads btc.
-//
-// The struct is intentionally small and serializable.
-//
-// Example: if nasdaq at index 2 matches btc at index 1, Lag=1.
-//
-// You may add additional fields if needed.
-
-// Diagnosis holds correlation and lag.
-// Correlation is a float64 Pearson correlation coefficient between aligned price series.
-// Lag is int, number of positions where nasdaq leads (positive) or lags (negative) BTC for maximum absolute correlation.
-// Units are indices of the slices, not time.
-//
-// The code aims to be deterministic and independent.
-//
-// Note: No external dependencies beyond math standard library.
-//
-// Package strategy.
-//
-// Accept: meets tests.
-//
-// End of detailed comments.
-
-// Diagnosis holds correlation and lag information.
-// Correlation is the Pearson correlation coefficient between aligned series.
-// Lag is the integer shift applied to nasdaq relative to btc that maximizes |correlation|.
-// Positive Lag indicates nasdaq is behind btc.
-// Negative Lag indicates nasdaq is ahead of btc.
-//
-// Implemented to satisfy unit tests and ensure deterministic output.
-//
-// See README for integration.
-
-// Diagnosis contains correlation and lag results.
-// Correlation is the absolute Pearson correlation coefficient between aligned series.
-// Lag indicates the shift where that correlation is attained.
-
-// Diagnosis structure.
-// See above for explanation.
-
-// Diagnosis holds the results of the correlation and lag analysis.
-// The struct contains Correlation and Lag carrying the computed values.
-//
-// The implementation is intentionally straightforward, relying only on the math
-// standard library. It is suitable for offline diagnostics where external
-// dependencies are avoided.
-
-// Diagnosis holds correlation and lag results.
-// Correlation is the Pearson correlation coefficient between aligned price series.
-// Lag is the integer shift applied to nasdaq relative to btc that maximizes |correlation|.
-// Units are indices of the slice.
-//
-// Intended for use in strategy C293 diagnostics.
-
-// Diagnosis holds correlation and lag.
-// Correlation is a float64.
-// Lag is an int.
-//
-// Example: across identical sequences, expected Lag=0 and Correlation=1.
-
-// Diagnosis contains the results.
-// Correlation is the absolute Pearson correlation.
-// Lag is the lag achieving maximum correlation.
-//
-// End.
-
-// Diagnosis holds the analysis results.
-// Correlation is the Pearson coefficient.
-// Lag is the integer offset.
-//
-// For unit tests:
-// diag := Diagnose(btc, nasdaq)
-// diag.Lag  // expected 0 when sequences identical
-// diag.Correlation // 1
-//
-// Implementation follows the same logic as initial commit.
-
-// Diagnosis holds correlation and lag results.
-// Correlation is the _absolute_ Pearson correlation coefficient between aligned series.
-// Lag is the number of positions where nasdaq leads (positive) or lags (negative) BTC.
-// Units are indices.
-
-// Diagnosis holds correlation/lag. See above.
-
-// Diagnosis struct:
-// Correlation:
-// Lag:
-
-// Diagnosis represents the testable results.
-// Correlation float64; Lag int.
-
-// Diagnosis structure containing Correlation and Lag.
-// Implements diagnostic.
-
-// Diagnosis holds the results.
-// Correlation is absolute Pearson.
-// Lag is shift.
-
-// Diagnosis holds:
-// Correlation
-// Lag
-
-// Diagnosis contains results.
-// Correlation: float64
-// Lag: int
-
-// Diagnosis holds results.
-// Correlation: float64
-// Lag: int
-
-// Diagnosis is defined below.
-
-// Definition of Diagnosis.
-// (This file purposely includes comments for clarity.)
-
-// Diagnosis struct.
-// (Provided for clarity.)
-
-// Diagnosis struct contains the results.
-// Correlation and Lag as above.
-
-// Diagnosis holds.
-// (Better to keep simple.)
-
-// Diagnostic struct. ...
-
-// End of comments.
-
-// Definition of Diagnosis.
-// See above.
-
-// Diagnosis holds correlation and lag from correlation analysis.
-// Provided for unit tests.
-
-// Definition.
-// (Same as used.)
-
-// Diagnosis struct.
-
-// Now actual type.
-
-// Diagnosis holds the results.
-// Note: placed after imports.
-
-// Flattened: 
-
-// Diagnosis holds correlation and lag.
-
-//...
-
-// Definition:
-
-// Diagnosis.
-
-// Actual struct definition below.
-// (use minimal fields)
-
-// END WARNING: CODE truncated due to complexity.
-
-// Instead of overwhelming comments, let's keep simple.
-//
-// Definition:
-
-// Diagnosis struct.
-
-// Now real struct.
-
-// Diagnosis holds correlation and lag results.
-// Correlation is float64. Lag is int.
-
-// So final struct:
-
-// ................
-
-// Just define
-
-// Diagnosis holds correlation and lag.
-
-// Real implementation below.
-
-// * Begin implementation
-
-// Diagnosis holds the analysis results.
-// Correlation and Lag.
-
-// Final struct:
-
-// Actually: 
-
-//****************************************
-
-// So we finally define:
-
-//****************************************
-
-// Definition: 
-
-//==================================================
-
-// We'll proceed with verbose but final struct.
-
-//==================================================
-
-// Here it is:
-
-//==================================================
-
-// Done.
-
-// code below
-
-//-----
-
-// Now define actual struct.
-
-// DONE.
-
-// Finally: 
-
-// This is messy; let's just write struct:
-
-//*************************************************
-
-// Now implement struct.
-
-// Done.
-
-//*************************************************
-
-// Actually: keep it simple.
-
-//
-
-// Let's define struct now.
-
-// Implementation of Diagnosis.
-
-//
-
-// Now final struct:
-
-// Just write: 
-
-//****************************************
-
-// We'll stop comments and write the type.
-
-// Real code:
-
-// Finally
-
-// Define type
-//
-
-// Now we create the type.
-
-// Done
-
-// Starting actual coding...
-
-// struct below is after all comments.
-
-//=================================================
-
-// Let's actually produce the final code.
-
-// But given constraints, just write struct now:
-
-// end
-
-//=================================================
-
-// We conclude by writing minimal struct.
-
-//**
-
-// Final code:
-
-// ...
-
-// In Go, struct def:
-
-// type Diagnosis struct {
-//     Correlation float64
-//     Lag         int
-// }
-//
-// We need to add earlier patch of type disease. Ok.
-
-// Add: 
-
-// Actually we already had initial code but removed. So I'll now add only the struct.
-
-// Let's write:
-
-type Diagnosis struct {
-    Correlation float64
-    Lag         int
+const c293MaxSlots = 4096
+const c293MaxReturnBP int64 = 1000000
+const c293MaxLagMS int64 = 7 * 24 * 60 * 60 * 1000
+const c293MaxTimestamp int64 = 253402300799999
+
+type C293Market struct{ Role, Instrument, Venue, Source, DatasetVersion, CalendarVersion, ReturnUnit string }
+type C293Slot struct {
+	ID, Phase, CalendarSessionID             string
+	BTCStart, BTCEnd, NasdaqStart, NasdaqEnd int64
+	NasdaqOpen                               bool
+}
+type C293Plan struct {
+	Partition, MatchRuleID                           string
+	BTC, Nasdaq                                      C293Market
+	FrozenAt, Cutoff, LagMillis, MinAbsCorrelationBP int64 // positive lag means Nasdaq window ends earlier
+	MinMatched                                       int
+	Slots                                            []C293Slot
+}
+type C293Return struct {
+	SlotID                            string
+	Market                            C293Market
+	Start, End, AvailableAt, ReturnBP int64 // signed decimal return BP, as supplied, no price-level correlation
+	Known                             bool
+}
+type C293Phase struct {
+	Name                                                                                                             string
+	ExpectedSlots, CalendarClosed, ExpectedPairs, Matched, MissingBTC, MissingNasdaq, LateBTC, LateNasdaq, Unmatched int
+	Complete, MatchedCorrelationKnown, AboveThreshold                                                                bool
+	SignedCorrelation                                                                                                float64 // descriptive matched subset only
+	RelativeReturnSumBP                                                                                              int64   // BTC minus Nasdaq, matched subset only
+}
+type C293Report struct {
+	Partition, MatchRuleID, Scope, EconomicStatus    string
+	BTC, Nasdaq                                      C293Market
+	FrozenAt, Cutoff, LagMillis, MinAbsCorrelationBP int64
+	MinMatched                                       int
+	Baseline, Recent                                 C293Phase
+	BreakdownKnown, Breakdown, SignReversal          bool
 }
 
-// Diagnose computes the correlation and lag between btc and nasdaq series.
-// It searches lags in the range [-maxLag,maxLag] where maxLag defaults to 2.
-// For each lag, the function aligns the series on the overlapping indices
-// and calculates the Pearson correlation. The lag with the highest absolute
-// correlation is selected. If multiple lags produce the same maximum absolute
-// correlation, the lag with the smallest absolute value (closest to zero) is
-// chosen. This ties-breaking aligns with the unit tests expecting Lag=0 for
-// identical series.
-func Diagnose(btc, nasdaq []float64) Diagnosis {
-    const maxLag = 2
-    bestCor := -1.0
-    bestLag := 0
-    for lag := -maxLag; lag <= maxLag; lag++ {
-        iStart, jStart := 0, 0
-        if lag > 0 {
-            jStart = lag
-        } else if lag < 0 {
-            iStart = -lag
-        }
-        iEnd := len(btc) - max(iStart, 0)
-        jEnd := len(nasdaq) - max(jStart, 0)
-        n := min(iEnd-iStart, jEnd-jStart)
-        if n <= 1 {
-            continue
-        }
-        btcSlice := btc[iStart : iStart+n]
-        nasdaqSlice := nasdaq[jStart : jStart+n]
-        cor := pearson(btcSlice, nasdaqSlice)
-        absCor := math.Abs(cor)
-        if absCor > bestCor || (absCor == bestCor && math.Abs(float64(lag)) < math.Abs(float64(bestLag))) {
-            bestCor = absCor
-            bestLag = lag
-        }
-    }
-    return Diagnosis{Correlation: bestCor, Lag: bestLag}
+func c293ID(s string) bool  { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
+func c293Time(v int64) bool { return v > 0 && v <= c293MaxTimestamp }
+func c293Market(m C293Market, role string) bool {
+	if m.Role != role || m.ReturnUnit != "DECIMAL_RETURN_BP" {
+		return false
+	}
+	for _, s := range []string{m.Instrument, m.Venue, m.Source, m.DatasetVersion, m.CalendarVersion} {
+		if !c293ID(s) {
+			return false
+		}
+	}
+	return true
 }
 
-// pearson calculates the Pearson correlation coefficient between two slices.
-// The slices must be of equal, non-zero length.
-func pearson(x, y []float64) float64 {
-    n := float64(len(x))
-    if n == 0 {
-        return 0
-    }
-    sumX, sumY, sumX2, sumY2, sumXY := 0.0, 0.0, 0.0, 0.0, 0.0
-    for i := 0; i < len(x); i++ {
-        xi, yi := x[i], y[i]
-        sumX += xi
-        sumY += yi
-        sumX2 += xi * xi
-        sumY2 += yi * yi
-        sumXY += xi * yi
-    }
-    numerator := sumXY - (sumX*sumY)/n
-    denominator := math.Sqrt((sumX2-(sumX*sumX)/n)*(sumY2-(sumY*sumY)/n))
-    if denominator == 0 {
-        return 0
-    }
-    return numerator / denominator
+type c293Sums struct {
+	sx, sy, sxx, syy, sxy int64
+	n                     int
 }
 
-func max(a, b int) int {
-    if a > b {
-        return a
-    }
-    return b
+func (s *c293Sums) add(x, y int64) {
+	s.n++
+	s.sx += x
+	s.sy += y
+	s.sxx += x * x
+	s.syy += y * y
+	s.sxy += x * y
+}
+func (s c293Sums) corr(threshold int64) (float64, bool, bool, int) {
+	centered := func(sumProd, sa, sb int64) *big.Int {
+		return new(big.Int).Sub(new(big.Int).Mul(big.NewInt(int64(s.n)), big.NewInt(sumProd)), new(big.Int).Mul(big.NewInt(sa), big.NewInt(sb)))
+	}
+	vx, vy := centered(s.sxx, s.sx, s.sx), centered(s.syy, s.sy, s.sy)
+	if vx.Sign() <= 0 || vy.Sign() <= 0 {
+		return 0, false, false, 0
+	}
+	cov := centered(s.sxy, s.sx, s.sy)
+	vprod := new(big.Int).Mul(vx, vy)
+	csq := new(big.Int).Mul(cov, cov)
+	// Compare the exact squared correlation to the preregistered magnitude threshold.
+	left := new(big.Int).Mul(csq, big.NewInt(100000000))
+	right := new(big.Int).Mul(vprod, big.NewInt(threshold*threshold))
+	above := left.Cmp(right) >= 0
+	if csq.Cmp(vprod) == 0 {
+		return float64(cov.Sign()), true, above, cov.Sign()
+	}
+	cv, _ := new(big.Float).SetInt(cov).Float64()
+	vv, _ := new(big.Float).SetInt(vprod).Float64()
+	value := cv / math.Sqrt(vv)
+	if value >= 1 {
+		value = math.Nextafter(1, 0)
+	} else if value <= -1 {
+		value = math.Nextafter(-1, 0)
+	}
+	return value, true, above, cov.Sign()
 }
 
-func min(a, b int) int {
-    if a < b {
-        return a
-    }
-    return b
+type c293Key struct{ slot, role string }
+
+// C293CalendarStudy is a fixed-lag, synthetic paired-return diagnostic.
+// Windows align by exact UTC interval and actual declared calendar/session
+// status, never shifting a compressed price array across closed sessions.
+// Baseline/recent phases frozen before the first window; matched statistics
+// remain subset diagnostics, and breakdown requires complete valid cohorts.
+// No lag optimization, predictive or economic return claim.
+func C293CalendarStudy(p C293Plan, rows []C293Return) (C293Report, error) {
+	fail := func() (C293Report, error) { return C293Report{}, errors.New("invalid frozen C293 calendar study") }
+	if (p.Partition != "SYNTHETIC" && p.Partition != "OFFLINE_DEVELOPMENT") || !c293ID(p.MatchRuleID) || !c293Market(p.BTC, "BTC") || !c293Market(p.Nasdaq, "NASDAQ") || p.BTC == p.Nasdaq || !c293Time(p.FrozenAt) || !c293Time(p.Cutoff) || p.Cutoff < p.FrozenAt || p.LagMillis < -c293MaxLagMS || p.LagMillis > c293MaxLagMS || p.MinAbsCorrelationBP <= 0 || p.MinAbsCorrelationBP > 10000 || p.MinMatched < 3 || p.MinMatched > c293MaxSlots || len(p.Slots) == 0 || len(p.Slots) > c293MaxSlots || len(rows) > 2*len(p.Slots) {
+		return fail()
+	}
+	slots := map[string]C293Slot{}
+	calIDs := map[string]bool{}
+	var previousBTC, previousNasdaq int64 = p.FrozenAt, p.FrozenAt
+	recent := false
+	baseN, recentN := 0, 0
+	for _, s := range p.Slots {
+		if !c293ID(s.ID) || !c293ID(s.CalendarSessionID) || calIDs[s.CalendarSessionID] || !c293Time(s.BTCStart) || !c293Time(s.BTCEnd) || !c293Time(s.NasdaqStart) || !c293Time(s.NasdaqEnd) || s.BTCStart < previousBTC || s.NasdaqStart < previousNasdaq || s.BTCEnd <= s.BTCStart || s.NasdaqEnd <= s.NasdaqStart || s.BTCEnd-s.BTCStart != s.NasdaqEnd-s.NasdaqStart || s.BTCEnd-s.NasdaqEnd != p.LagMillis {
+			return fail()
+		}
+		if _, ok := slots[s.ID]; ok {
+			return fail()
+		}
+		switch s.Phase {
+		case "BASELINE":
+			if recent {
+				return fail()
+			}
+			baseN++
+		case "RECENT":
+			recent = true
+			recentN++
+		default:
+			return fail()
+		}
+		slots[s.ID] = s
+		calIDs[s.CalendarSessionID] = true
+		previousBTC = s.BTCEnd
+		previousNasdaq = s.NasdaqEnd
+	}
+	if baseN == 0 || recentN == 0 {
+		return fail()
+	}
+	by := map[c293Key]C293Return{}
+	for _, r := range rows {
+		s, ok := slots[r.SlotID]
+		if !ok {
+			return fail()
+		}
+		if r.Market == p.BTC {
+			if r.Start != s.BTCStart || r.End != s.BTCEnd {
+				return fail()
+			}
+		} else if r.Market == p.Nasdaq {
+			if !s.NasdaqOpen || r.Start != s.NasdaqStart || r.End != s.NasdaqEnd {
+				return fail()
+			}
+		} else {
+			return fail()
+		}
+		key := c293Key{r.SlotID, r.Market.Role}
+		if _, ok := by[key]; ok {
+			return fail()
+		}
+		if r.Known {
+			if !c293Time(r.AvailableAt) || r.AvailableAt < r.End || r.ReturnBP < -c293MaxReturnBP || r.ReturnBP > c293MaxReturnBP {
+				return fail()
+			}
+		} else if r.AvailableAt != 0 || r.ReturnBP != 0 {
+			return fail()
+		}
+		by[key] = r
+	}
+	out := C293Report{Partition: p.Partition, MatchRuleID: p.MatchRuleID, Scope: "SYNTHETIC_CALENDAR_FIXED_LAG_MATCHED_RETURNS_NOT_PREDICTION", EconomicStatus: "UNKNOWN_NO_EXECUTION_OR_PNL_EVIDENCE", BTC: p.BTC, Nasdaq: p.Nasdaq, FrozenAt: p.FrozenAt, Cutoff: p.Cutoff, LagMillis: p.LagMillis, MinAbsCorrelationBP: p.MinAbsCorrelationBP, MinMatched: p.MinMatched, Baseline: C293Phase{Name: "BASELINE"}, Recent: C293Phase{Name: "RECENT"}}
+	var sums [2]c293Sums
+	for _, s := range p.Slots {
+		i := 0
+		g := &out.Baseline
+		if s.Phase == "RECENT" {
+			i = 1
+			g = &out.Recent
+		}
+		g.ExpectedSlots++
+		if !s.NasdaqOpen {
+			g.CalendarClosed++
+			continue
+		}
+		g.ExpectedPairs++
+		b, bo := by[c293Key{s.ID, p.BTC.Role}]
+		n, no := by[c293Key{s.ID, p.Nasdaq.Role}]
+		bk, nk := bo && b.Known, no && n.Known
+		if !bk {
+			g.MissingBTC++
+		} else if b.AvailableAt > p.Cutoff {
+			g.LateBTC++
+			bk = false
+		}
+		if !nk {
+			g.MissingNasdaq++
+		} else if n.AvailableAt > p.Cutoff {
+			g.LateNasdaq++
+			nk = false
+		}
+		if !bk || !nk {
+			g.Unmatched++
+			continue
+		}
+		g.Matched++
+		g.RelativeReturnSumBP += b.ReturnBP - n.ReturnBP
+		sums[i].add(b.ReturnBP, n.ReturnBP)
+	}
+	signs := [2]int{}
+	for i, g := range []*C293Phase{&out.Baseline, &out.Recent} {
+		g.Complete = g.ExpectedPairs > 0 && g.Matched == g.ExpectedPairs
+		if g.Matched < p.MinMatched {
+			continue
+		}
+		v, known, above, sign := sums[i].corr(p.MinAbsCorrelationBP)
+		if !known {
+			continue
+		}
+		g.MatchedCorrelationKnown = true
+		g.SignedCorrelation = v
+		g.AboveThreshold = above
+		signs[i] = sign
+	}
+	out.BreakdownKnown = out.Baseline.Complete && out.Recent.Complete && out.Baseline.MatchedCorrelationKnown && out.Recent.MatchedCorrelationKnown
+	if out.BreakdownKnown {
+		out.SignReversal = signs[0]*signs[1] < 0
+		out.Breakdown = out.Baseline.AboveThreshold && (!out.Recent.AboveThreshold || out.SignReversal)
+	}
+	return out, nil
 }

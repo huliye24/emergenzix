@@ -1,26 +1,99 @@
 package strategy
 
-import "testing"
+import (
+	"math"
+	"reflect"
+	"testing"
+)
 
-func TestDiagnoseLagAndCorrelation(t *testing.T) {
-    btc := []float64{10, 20, 30, 40, 50}
-    nasdaq := []float64{5, 10, 20, 30, 40} // Nasdaq lags by 1 index
-    diag := Diagnose(btc, nasdaq)
-    if diag.Lag != 1 {
-        t.Fatalf("expected lag 1, got %d", diag.Lag)
-    }
-    if diag.Correlation < 0.99 {
-        t.Fatalf("expected high correlation, got %v", diag.Correlation)
-    }
+func c293Fixture() (C293Plan, []C293Return) {
+	p := C293Plan{Partition: "SYNTHETIC", MatchRuleID: "calendar-v1", BTC: C293Market{"BTC", "BTCUSDT", "sim-b", "src-b", "v1", "24x7-v1", "DECIMAL_RETURN_BP"}, Nasdaq: C293Market{"NASDAQ", "NDX", "sim-n", "src-n", "v2", "session-v1", "DECIMAL_RETURN_BP"}, FrozenAt: 1, Cutoff: 100, LagMillis: 2, MinAbsCorrelationBP: 8000, MinMatched: 3}
+	var rows []C293Return
+	for i := 0; i < 7; i++ {
+		phase := "BASELINE"
+		if i >= 4 {
+			phase = "RECENT"
+		}
+		at := int64(10 + 10*i)
+		id := string(rune('a' + i))
+		s := C293Slot{id, phase, "cal-" + id, at, at + 2, at - 2, at, i != 3}
+		p.Slots = append(p.Slots, s)
+		x := int64(i%4 + 1)
+		y := x
+		if i >= 4 {
+			y = -x
+		}
+		rows = append(rows, C293Return{id, p.BTC, s.BTCStart, s.BTCEnd, s.BTCEnd, x, true})
+		if s.NasdaqOpen {
+			rows = append(rows, C293Return{id, p.Nasdaq, s.NasdaqStart, s.NasdaqEnd, s.NasdaqEnd, y, true})
+		}
+	}
+	return p, rows
 }
-
-func TestDiagnoseZeroLagIdentical(t *testing.T) {
-    seq := []float64{1, 2, 3, 4, 5}
-    diag := Diagnose(seq, seq)
-    if diag.Lag != 0 {
-        t.Fatalf("expected lag 0 for identical series, got %d", diag.Lag)
-    }
-    if diag.Correlation < 0.999 {
-        t.Fatalf("expected correlation 1.0, got %v", diag.Correlation)
-    }
+func TestC293SignedBreakdownCalendar(t *testing.T) {
+	p, r := c293Fixture()
+	before := append([]C293Return(nil), r...)
+	q, e := C293CalendarStudy(p, r)
+	if e != nil || !q.BreakdownKnown || !q.Breakdown || !q.SignReversal || q.Baseline.ExpectedSlots != 4 || q.Baseline.CalendarClosed != 1 || q.Baseline.ExpectedPairs != 3 || q.Baseline.SignedCorrelation != 1 || q.Recent.SignedCorrelation != -1 || !q.Baseline.AboveThreshold || !q.Recent.AboveThreshold || q.Baseline.RelativeReturnSumBP != 0 || q.Recent.RelativeReturnSumBP != 12 || !reflect.DeepEqual(before, r) {
+		t.Fatal(q, e)
+	}
+	r[0], r[len(r)-1] = r[len(r)-1], r[0]
+	a, e := C293CalendarStudy(p, r)
+	if e != nil || !reflect.DeepEqual(q, a) {
+		t.Fatal(q, a, e)
+	}
+}
+func TestC293MissingLateAndConstant(t *testing.T) {
+	p, r := c293Fixture()
+	r = r[1:]
+	q, e := C293CalendarStudy(p, r)
+	if e != nil || q.Baseline.MissingBTC != 1 || q.Baseline.Matched != 2 || q.Baseline.MatchedCorrelationKnown || q.BreakdownKnown {
+		t.Fatal(q, e)
+	}
+	p, r = c293Fixture()
+	r[0].AvailableAt = p.Cutoff + 1
+	q, e = C293CalendarStudy(p, r)
+	if e != nil || q.Baseline.LateBTC != 1 || q.BreakdownKnown {
+		t.Fatal(q, e)
+	}
+	p, r = c293Fixture()
+	for i := range r {
+		if r[i].Market == p.Nasdaq {
+			r[i].ReturnBP = 1
+		}
+	}
+	q, e = C293CalendarStudy(p, r)
+	if e != nil || q.Baseline.MatchedCorrelationKnown || q.Recent.MatchedCorrelationKnown || q.BreakdownKnown {
+		t.Fatal(q, e)
+	}
+}
+func TestC293ExactThresholdAndZero(t *testing.T) {
+	var s c293Sums
+	for i, x := range []int64{-1, 0, 1} {
+		s.add(x, []int64{1, -2, 1}[i])
+	}
+	v, known, above, sign := s.corr(1)
+	if !known || v != 0 || above || sign != 0 {
+		t.Fatal(v, above, sign)
+	}
+	s = c293Sums{}
+	for i, x := range []int64{999999, 0, -999999} {
+		s.add(x, []int64{999999, 0, -999998}[i])
+	}
+	v, known, above, sign = s.corr(10000)
+	if !known || v >= 1 || above || sign != 1 || math.IsNaN(v) {
+		t.Fatal(v, above, sign)
+	}
+}
+func TestC293Invalid(t *testing.T) {
+	for name, f := range map[string]func(*C293Plan, []C293Return){"wrong lag": func(p *C293Plan, r []C293Return) { p.LagMillis++ }, "cross venue": func(p *C293Plan, r []C293Return) { r[0].Market.Venue = "other" }, "early": func(p *C293Plan, r []C293Return) { r[0].AvailableAt = r[0].End - 1 }, "wrong time": func(p *C293Plan, r []C293Return) { r[0].Start++ }, "dup": func(p *C293Plan, r []C293Return) { r[1] = r[0] }, "closed bogus": func(p *C293Plan, r []C293Return) { p.Slots[0].NasdaqOpen = false }, "calendar duplicate": func(p *C293Plan, r []C293Return) { p.Slots[1].CalendarSessionID = p.Slots[0].CalendarSessionID }, "sealed": func(p *C293Plan, r []C293Return) { p.Partition = "SEALED" }, "bad units": func(p *C293Plan, r []C293Return) { p.BTC.ReturnUnit = "USD" }, "overflow": func(p *C293Plan, r []C293Return) { r[0].ReturnBP = c293MaxReturnBP + 1 }, "hidden": func(p *C293Plan, r []C293Return) { r[0].Known = false }} {
+		t.Run(name, func(t *testing.T) {
+			p, r := c293Fixture()
+			f(&p, r)
+			q, e := C293CalendarStudy(p, r)
+			if e == nil || q.Scope != "" {
+				t.Fatal(q, e)
+			}
+		})
+	}
 }
