@@ -1,7 +1,10 @@
 package historical
 
 import (
+	"fmt"
 	"math"
+	"math/rand"
+	"reflect"
 	"testing"
 )
 
@@ -182,4 +185,92 @@ func T900x170equalStringSlice(a, b []string) bool {
 		}
 	}
 	return true
+}
+
+func TestT900x170OriginalNilCandidate(t *testing.T) {
+	defer func() {
+		if p := recover(); p != nil {
+			t.Fatalf("nil candidate caused panic: %v", p)
+		}
+	}()
+	f, d, e := T900x170DiagnosePareto([]*T900x170Candidate{nil})
+	if e == nil || f != nil || d != nil {
+		t.Fatal(f, d, e)
+	}
+}
+func TestT900x170OriginalBlankID(t *testing.T) {
+	f, d, e := T900x170DiagnosePareto([]*T900x170Candidate{{ID: " ", ContractID: "c"}})
+	if e == nil || f != nil || d != nil {
+		t.Fatal(f, d, e)
+	}
+}
+
+func TestT900x170BoundedDenominator(t *testing.T) {
+	r, e := T900x170AuditPareto(make([]*T900x170Candidate, T900x170MaxCandidates+1))
+	if e == nil || r.Status != "INVALID" || r.Valid != 0 || r.Expected != T900x170MaxCandidates+1 || r.Frontier != nil || r.Dominated != nil {
+		t.Fatal(r, e)
+	}
+	r, e = T900x170AuditPareto(nil)
+	if e != nil || r.Status != "EMPTY" || r.Expected != 0 || r.Valid != 0 {
+		t.Fatal(r, e)
+	}
+	a := []*T900x170Candidate{{ID: "a", ContractID: "c", Score: -1, Cost: 1, Downside: 2}, {ID: "b", ContractID: "c", Score: -2, Cost: 1, Downside: 3}}
+	r, e = T900x170AuditPareto(a)
+	if e != nil || r.Status != "OK" || r.Valid != 2 || r.Expected != 2 || r.Dominated["b"].Denominator != 2 || r.Dominated["b"].DenominatorScore != -1 {
+		t.Fatal(r, e)
+	}
+}
+func TestT900x170IndependentReferenceAndPermutation(t *testing.T) {
+	rng := rand.New(rand.NewSource(170))
+	for trial := 0; trial < 100; trial++ {
+		n := 2 + rng.Intn(20)
+		c := make([]*T900x170Candidate, n)
+		for i := range c {
+			c[i] = &T900x170Candidate{ID: fmt.Sprintf("x%03d", i), ContractID: "frozen", Score: float64(rng.Intn(8) - 4), Cost: float64(rng.Intn(4)), Downside: float64(rng.Intn(4))}
+		}
+		input := make([]T900x170Candidate, n)
+		for i, x := range c {
+			input[i] = *x
+		}
+		// Independently classify each candidate by scanning the complete other set.
+		want := map[string]string{}
+		var frontier []string
+		for _, a := range input {
+			witness := ""
+			for _, b := range input {
+				if a.ID == b.ID {
+					continue
+				}
+				if b.Score >= a.Score && b.Cost <= a.Cost && b.Downside <= a.Downside && (b.Score > a.Score || b.Cost < a.Cost || b.Downside < a.Downside) {
+					if witness == "" || b.ID < witness {
+						witness = b.ID
+					}
+				}
+			}
+			if witness == "" {
+				frontier = append(frontier, a.ID)
+			} else {
+				want[a.ID] = witness
+			}
+		}
+		r, e := T900x170AuditPareto(c)
+		if e != nil || !reflect.DeepEqual(r.Frontier, frontier) || len(r.Dominated) != len(want) {
+			t.Fatal(r, e, frontier, want)
+		}
+		for id, w := range want {
+			if r.Dominated[id].Witness != w || r.Dominated[id].Denominator != n {
+				t.Fatal(id, r.Dominated[id], w)
+			}
+		}
+		for i, x := range c {
+			if *x != input[i] {
+				t.Fatal("input changed")
+			}
+		}
+		rng.Shuffle(n, func(i, j int) { c[i], c[j] = c[j], c[i] })
+		r2, e := T900x170AuditPareto(c)
+		if e != nil || !reflect.DeepEqual(r, r2) {
+			t.Fatal("permutation", r, r2, e)
+		}
+	}
 }
