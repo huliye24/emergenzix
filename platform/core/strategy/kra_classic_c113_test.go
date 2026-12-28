@@ -88,7 +88,7 @@ func TestC113MissingLateAndNoFuturePayload(t *testing.T) {
 	late.AvailableAt = 107
 	v := []C113Trade{c113Row("a", 101, 101, 5), {EventAt: 102}, late, c113Row("", 108, math.MinInt64, -5)}
 	r, e := CalculateC113VolumeProfile(c, v)
-	if e != nil || r.POCKnown || r.KnownTrades != 1 || r.ObservedMissingRows != 1 || r.LateRows != 2 || r.MissingTrades != 3 || r.ObservedQuantityLots != 5 {
+	if e != nil || r.POCKnown || r.KnownTrades != 1 || r.ObservedMissingRows != 1 || r.LateRows != 0 || r.InputRows != 2 || r.MissingTrades != 3 || r.ObservedQuantityLots != 5 {
 		t.Fatal(r, e)
 	}
 	c113Check(t, r)
@@ -185,5 +185,56 @@ func TestC113RowIdentityBinding(t *testing.T) {
 		if r, e := CalculateC113VolumeProfile(c, []C113Trade{x}); e == nil || r.POCKnown {
 			t.Fatal("unbound trade", r, e)
 		}
+	}
+}
+
+func TestC113InvisibleReceiptPrefixInvariant(t *testing.T) {
+	c := c113Fixture()
+	c.Cutoff = 106
+	c.ExpectedTrades = 2
+	rows := []C113Trade{c113Row("a", 101, 101, 5), c113Row("b", 102, 102, 7)}
+	base, e := CalculateC113VolumeProfile(c, rows)
+	if e != nil {
+		t.Fatal(e)
+	}
+	future := C113Trade{ID: "a", EventAt: 99, AvailableAt: 107, Known: true, PriceTick: -5, QuantityLots: -1}
+	for _, v := range [][]C113Trade{{rows[0], future, rows[1]}, {future, rows[0], rows[1]}, {rows[0], rows[1], future}} {
+		got, e := CalculateC113VolumeProfile(c, v)
+		if e != nil || !reflect.DeepEqual(got, base) {
+			t.Errorf("future row changes cutoff prefix: %v %v", got, e)
+		}
+	}
+	c.ExpectedTrades = 3
+	base, e = CalculateC113VolumeProfile(c, rows)
+	if e != nil {
+		t.Fatal(e)
+	}
+	got, e := CalculateC113VolumeProfile(c, append(rows, future))
+	if e != nil || !reflect.DeepEqual(got, base) {
+		t.Errorf("future changes counts or ordering: %v %v", got, e)
+	}
+}
+
+func TestC113CompleteProfileUnaffectedByFutureDuplicate(t *testing.T) {
+	c := c113Fixture()
+	c.ExpectedTrades = 1
+	known := c113Row("a", 101, 101, 5)
+	base, e := CalculateC113VolumeProfile(c, []C113Trade{known})
+	if e != nil || !base.POCKnown {
+		t.Fatal(base, e)
+	}
+	invisible := known
+	invisible.AvailableAt = c.Cutoff + 1
+	invisible.SourceID = ""
+	invisible.QuantityLots = -1
+	for _, v := range [][]C113Trade{{invisible, known}, {known, invisible}, {known, {EventAt: c.Cutoff + 1}}} {
+		got, e := CalculateC113VolumeProfile(c, v)
+		if e != nil || !reflect.DeepEqual(base, got) {
+			t.Fatal(got, e)
+		}
+	}
+	invisible.AvailableAt = c.Cutoff
+	if _, e := CalculateC113VolumeProfile(c, []C113Trade{known, invisible}); e == nil {
+		t.Fatal("visible duplicate accepted")
 	}
 }

@@ -32,7 +32,7 @@ type C113Config struct {
 // C113Trade is one supplied synthetic execution (not an order/quote/bar).
 // Equal event timestamps are allowed: histogram aggregation does not infer
 // order between them. Availability may vary per row; only payload available
-// by cutoff is consumed. Known=false denotes missing evidence, no payload.
+// by cutoff is consumed. Known=false denotes a caller-declared missing event, no payload.
 type C113Trade struct {
 	ID                                                                                string
 	SourceID, DatasetVersion, Market, PriceTickUnit, QuantityLotUnit, TimeUnit, Scope string
@@ -85,22 +85,31 @@ func c113Validate(c C113Config) (int, error) {
 // coverage, but no full-session POC. Ties use the lower price bin. This is
 // descriptive evidence only: no orders or actual fills are generated, no
 // returns, fees/funding/slippage, causal claim, or strategy promotion.
+// InputRows counts only cutoff-visible rows, and LateRows is retained as a
+// legacy field (zero): unseen future arrivals cannot be counted in a historical
+// decision report. The physical input cap is independent of the frozen census.
 func CalculateC113VolumeProfile(c C113Config, trades []C113Trade) (C113Report, error) {
 	var zero C113Report
 	nb, e := c113Validate(c)
 	if e != nil {
 		return zero, e
 	}
-	r := C113Report{Config: c, Status: "UNKNOWN_INCOMPLETE_TAPE", CostStatus: "NOT_EVALUATED_NO_SIMULATED_TRADES", PerformanceStatus: "UNKNOWN_NO_EXECUTION", ExpectedTradesKnown: c.ExpectedTradesKnown, ExpectedTrades: c.ExpectedTrades, InputRows: len(trades)}
+	r := C113Report{Config: c, Status: "UNKNOWN_INCOMPLETE_TAPE", CostStatus: "NOT_EVALUATED_NO_SIMULATED_TRADES", PerformanceStatus: "UNKNOWN_NO_EXECUTION", ExpectedTradesKnown: c.ExpectedTradesKnown, ExpectedTrades: c.ExpectedTrades, InputRows: 0}
+	if len(trades) > C113MaxTrades {
+		return zero, fmt.Errorf("C113 trade row budget")
+	}
 	if c.InputMode == C113OHLCVOnly {
-		if len(trades) != 0 || c.ExpectedTradesKnown {
+		visible := 0
+		for _, x := range trades {
+			if x.AvailableAt <= c.Cutoff && (x.Known || x.EventAt <= c.Cutoff) {
+				visible++
+			}
+		}
+		if visible != 0 || c.ExpectedTradesKnown {
 			return zero, fmt.Errorf("C113 OHLCV cannot provide exact trade evidence/count")
 		}
 		r.Status = "UNKNOWN_OHLCV_NO_PRICE_LEVEL_TRADES"
 		return r, nil
-	}
-	if len(trades) > C113MaxTrades || (c.ExpectedTradesKnown && len(trades) > c.ExpectedTrades) {
-		return zero, fmt.Errorf("C113 trade row budget")
 	}
 	r.Bins = make([]C113Bin, nb)
 	for i := range r.Bins {
@@ -109,15 +118,19 @@ func CalculateC113VolumeProfile(c C113Config, trades []C113Trade) (C113Report, e
 	}
 	seen := make(map[string]bool, len(trades))
 	var lastEvent int64
-	for i, x := range trades {
-		if x.EventAt < c.SessionStart || x.EventAt >= c.SessionEnd || (i > 0 && x.EventAt < lastEvent) {
-			return zero, fmt.Errorf("C113 event outside session or unordered at row %d", i)
-		}
-		lastEvent = x.EventAt
-		if x.EventAt > c.Cutoff {
-			r.LateRows++
+	for _, x := range trades {
+		// Filter the receipt envelope before order, identity, count or payload checks.
+		if x.AvailableAt > c.Cutoff || !x.Known && x.EventAt > c.Cutoff {
 			continue
 		}
+		if c.ExpectedTradesKnown && r.InputRows >= c.ExpectedTrades {
+			return zero, fmt.Errorf("C113 visible row exceeds expected count")
+		}
+		if x.EventAt < c.SessionStart || x.EventAt >= c.SessionEnd || (r.InputRows > 0 && x.EventAt < lastEvent) {
+			return zero, fmt.Errorf("C113 event outside session or unordered at row %d", r.InputRows)
+		}
+		lastEvent = x.EventAt
+		r.InputRows++
 		if !x.Known {
 			if x.ID != "" || x.AvailableAt != 0 || x.PriceTick != 0 || x.QuantityLots != 0 {
 				return zero, fmt.Errorf("C113 missing row carries payload")
@@ -128,15 +141,11 @@ func CalculateC113VolumeProfile(c C113Config, trades []C113Trade) (C113Report, e
 		if x.AvailableAt < x.EventAt {
 			return zero, fmt.Errorf("C113 availability before event")
 		}
-		if x.AvailableAt > c.Cutoff {
-			r.LateRows++
-			continue
-		}
 		if x.SourceID != c.SourceID || x.DatasetVersion != c.DatasetVersion || x.Market != c.Market || x.PriceTickUnit != c.PriceTickUnit || x.QuantityLotUnit != c.QuantityLotUnit || x.TimeUnit != c.TimeUnit || x.Scope != c.Scope {
-			return zero, fmt.Errorf("C113 execution identity/unit mismatch at row %d", i)
+			return zero, fmt.Errorf("C113 execution identity/unit mismatch at row %d", r.InputRows-1)
 		}
 		if !c113ID(x.ID) || seen[x.ID] || x.PriceTick < c.LowerTick || x.PriceTick >= c.UpperTickExclusive || x.QuantityLots <= 0 {
-			return zero, fmt.Errorf("C113 invalid execution, duplicate ID, or units/grid mismatch at row %d", i)
+			return zero, fmt.Errorf("C113 invalid execution, duplicate ID, or units/grid mismatch at row %d", r.InputRows-1)
 		}
 		if x.QuantityLots > math.MaxInt64-r.ObservedQuantityLots {
 			return zero, fmt.Errorf("C113 quantity sum overflow")
