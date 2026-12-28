@@ -52,10 +52,12 @@ type KRAFABIOC329EquityPath struct {
 	Points                                                           []KRAFABIOC329EquityPoint
 }
 type KRAFABIOC329ModelResult struct {
-	// Legacy float fields retained for source compatibility, meaningful only
-	// when Status indicates full evidence; the new audit uses integer micros.
+	// Legacy float fields retained for source compatibility. MaxDrawdown=-1
+	// is an invalid fraction sentinel when DrawdownStatus=UNKNOWN. A true
+	// zero drawdown requires a complete caller-attested synthetic mark path.
+	// NetProfit requires NetKnown==Expected>0; integer micros are canonical.
 	NetProfit, MaxDrawdown                                                                         float64
-	Status                                                                                         string
+	Status, DrawdownStatus                                                                         string
 	Expected, Observed, DataKnown, Candidate, Rejected, Abstained, Full, Partial, Unfilled         int
 	GrossKnown, NetKnown, TurnoverKnown, HoldKnown, DelayKnown, Win, Loss, Flat                    int
 	GrossMicros, NetMicros, FeeMicros, FundingMicros, SpreadMicros, SlippageMicros, TurnoverMicros int64
@@ -111,7 +113,7 @@ func KRAFABIOC329Net(r KRAFABIOC329Row) (int64, bool) {
 func KRAFABIOC329CompareModels(_ *ledger.Book) map[string]KRAFABIOC329ModelResult {
 	out := map[string]KRAFABIOC329ModelResult{}
 	for _, m := range KRAFABIOC329Models() {
-		out[m] = KRAFABIOC329ModelResult{Status: "UNKNOWN"}
+		out[m] = KRAFABIOC329ModelResult{Status: "UNKNOWN", DrawdownStatus: "UNKNOWN", MaxDrawdown: -1}
 	}
 	return out
 }
@@ -291,7 +293,7 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 	out.Status = "SYNTHETIC_COMPARISON_ONLY"
 	for _, s := range ss {
 		for _, m := range models {
-			r := KRAFABIOC329ModelResult{Expected: n, Observed: n, Status: "OK"}
+			r := KRAFABIOC329ModelResult{Expected: n, Observed: n, Status: "NET_KNOWN_DRAWDOWN_UNKNOWN", DrawdownStatus: "UNKNOWN", MaxDrawdown: -1}
 			netValues := make([]int64, 0, n)
 			for _, id := range ids {
 				row := by[KRAFABIOC329Key(s, m, id)]
@@ -399,6 +401,8 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 					}
 					r.DrawdownFraction = maxDD.RatString()
 					r.MaxDrawdown, _ = maxDD.Float64()
+					r.DrawdownStatus = "SYNTHETIC_MARKS_ATTESTED"
+					r.Status = "OK"
 				}
 			}
 			out.Groups = append(out.Groups, KRAFABIOC329Group{s, m, r})

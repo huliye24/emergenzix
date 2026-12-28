@@ -187,3 +187,52 @@ func TestKRAFABIOC329FundingBoundaryAndMarkIdentity(t *testing.T) {
 		t.Fatal("mismatched equity mark identity")
 	}
 }
+
+func TestKRAFABIOC329DrawdownStatus(t *testing.T) {
+	p, a, paths := KRAFABIOC329Fixture()
+	for _, unverified := range []bool{false, true} {
+		ps := []KRAFABIOC329EquityPath(nil)
+		if unverified {
+			x := paths[0]
+			x.MarkVerified = false
+			x.MarkReceiptSHA = ""
+			ps = []KRAFABIOC329EquityPath{x}
+		}
+		r, e := KRAFABIOC329Audit(p, a, ps)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, g := range r.Groups {
+			if g.Result.NetKnown != g.Result.Expected || g.Result.Status == "OK" || g.Result.DrawdownStatus != "UNKNOWN" || g.Result.MaxDrawdown != -1 || g.Result.DrawdownFraction != "" {
+				t.Fatal("unknown drawdown masquerades as zero", g)
+			}
+		}
+	}
+	r, e := KRAFABIOC329Audit(p, a, paths)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, g := range r.Groups {
+		if g.Scenario == "BASE" && g.Model == "IVB" && (g.Result.DrawdownStatus != "SYNTHETIC_MARKS_ATTESTED" || g.Result.MaxDrawdown != 0.01 || g.Result.DrawdownFraction != "1/100" || g.Result.Status != "OK") {
+			t.Fatal(g)
+		}
+	}
+	x := paths[0]
+	x.Model = "NO_TRADE"
+	x.ModelVersion = p.ModelVersions[4]
+	x.Points = []KRAFABIOC329EquityPoint{{100, 100, 1000}, {140, 141, 1000}, {200, 200, 1000}}
+	r, e = KRAFABIOC329Audit(p, a, []KRAFABIOC329EquityPath{x})
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, g := range r.Groups {
+		if g.Scenario == "BASE" && g.Model == "NO_TRADE" && (g.Result.DrawdownStatus != "SYNTHETIC_MARKS_ATTESTED" || g.Result.MaxDrawdown != 0 || g.Result.DrawdownFraction != "0" || g.Result.Status != "OK") {
+			t.Fatal(g)
+		}
+	}
+	for _, g := range KRAFABIOC329CompareModels(nil) {
+		if g.DrawdownStatus != "UNKNOWN" || g.MaxDrawdown != -1 {
+			t.Fatal(g)
+		}
+	}
+}
