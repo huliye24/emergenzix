@@ -32,6 +32,8 @@ func TestKRAAOAC314PartialAndReverseConservation(t *testing.T) {
 	before := append([]KRAAOAC314Event(nil), a...)
 	// Gross long .05, short .015 = .065 BTC; fees 200 sats, funding 200
 	// sats cancel; deposit 1000 and settlement50 separately.
+	p.ExpectedEvents = KRAAOAC314Expected(a)
+	p.EventManifestSHA = strings.Repeat("d", 64)
 	p.WalletKnown = true
 	p.InitialSats = 100000000
 	p.FinalSats = 106501050
@@ -114,5 +116,61 @@ func TestKRAAOAC314OriginalFalseReverse(t *testing.T) {
 	r := NewKRAAOAC314Audit(a).Process()["XBTUSD"]
 	if len(r) > 1 {
 		t.Fatal("partial reduction fabricated fake short", r)
+	}
+}
+
+func KRAAOAC314Expected(a []KRAAOAC314Event) []KRAAOAC314ExpectedEvent {
+	out := make([]KRAAOAC314ExpectedEvent, 0, len(a))
+	for _, e := range a {
+		out = append(out, KRAAOAC314ExpectedEvent{e.ExecutionID, e.Type})
+	}
+	return out
+}
+func TestKRAAOAC314WalletCensus(t *testing.T) {
+	p := KRAAOAC314Fixture()
+	p.WalletKnown = true
+	p.InitialSats = 100000000
+	p.FinalSats = p.InitialSats
+	p.WalletReceiptSHA = strings.Repeat("c", 64)
+	p.EventManifestSHA = strings.Repeat("d", 64)
+	a := []KRAAOAC314Event{KRAAOAC314Trade(p, "buy", "", "BUY", 1, 10000, 110, 0), KRAAOAC314Trade(p, "sell", "", "SELL", 1, 10000, 120, 0), KRAAOAC314Cash(p, "deposit", KRAAOAC314EventTransfer, 130, 1000), KRAAOAC314Cash(p, "withdraw", KRAAOAC314EventTransfer, 140, -1000)}
+	p.ExpectedEvents = KRAAOAC314Expected(a)
+	r, e := KRAAOAC314Reconstruct(p, a[:2])
+	if e != nil || r.WalletStatus != "UNKNOWN" || r.EventCensusComplete || r.MissingEventCount != 2 || r.ExpectedByType[3] != 2 || r.ObservedByType[3] != 0 {
+		t.Fatal("omitted balanced transfers", r, e)
+	}
+	b := append([]KRAAOAC314Event(nil), a...)
+	b[3].ReceiptAt = 0
+	r, e = KRAAOAC314Reconstruct(p, b)
+	if e != nil || r.WalletStatus != "UNKNOWN" || r.ReceiptUnknown != 1 || !r.EventCensusComplete {
+		t.Fatal("unknown event receipt", r, e)
+	}
+	r, e = KRAAOAC314Reconstruct(p, a)
+	if e != nil || r.WalletStatus != "MATCH_SYNTHETIC_CONVENTION" || !r.EventCensusComplete {
+		t.Fatal("complete synthetic census", r, e)
+	}
+}
+
+func TestKRAAOAC314ManifestIdentity(t *testing.T) {
+	p := KRAAOAC314Fixture()
+	p.WalletKnown = true
+	p.InitialSats = 100000000
+	p.FinalSats = p.InitialSats
+	p.WalletReceiptSHA = strings.Repeat("c", 64)
+	a := []KRAAOAC314Event{KRAAOAC314Trade(p, "buy", "", "BUY", 1, 10000, 110, 0), KRAAOAC314Trade(p, "sell", "", "SELL", 1, 10000, 120, 0)}
+	r, e := KRAAOAC314Reconstruct(p, a)
+	if e != nil || r.WalletStatus != "UNKNOWN" {
+		t.Fatal(r, e)
+	}
+	p.EventManifestSHA = strings.Repeat("d", 64)
+	p.ExpectedEvents = KRAAOAC314Expected(a)
+	p.ExpectedEvents[1].Type = KRAAOAC314EventTransfer
+	r, e = KRAAOAC314Reconstruct(p, a)
+	if e != nil || r.EventCensusComplete || r.MissingEventCount != 1 || r.UnexpectedEventCount != 1 || r.WalletStatus != "UNKNOWN" {
+		t.Fatal(r, e)
+	}
+	p.ExpectedEvents[1] = p.ExpectedEvents[0]
+	if _, e = KRAAOAC314Reconstruct(p, a); e == nil {
+		t.Fatal("duplicate manifest ID")
 	}
 }
