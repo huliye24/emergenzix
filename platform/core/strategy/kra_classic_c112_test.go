@@ -218,3 +218,41 @@ func TestC112CutoffVisiblePrefix(t *testing.T) {
 		t.Fatal(got, e)
 	}
 }
+
+func TestC112MissingPlaceholderIdentity(t *testing.T) {
+	c := c112Fixture()
+	x := C112Interval{Start: 100, End: 102, Market: "foreign"}
+	if q, e := CalculateC112TimeProfile(c, []C112Interval{x}); e == nil || q.InputIntervals != 0 {
+		t.Error("foreign placeholder accepted")
+	}
+	x.Market = c.Market
+	if q, e := CalculateC112TimeProfile(c, []C112Interval{x}); e == nil || q.InputIntervals != 0 {
+		t.Error("partial placeholder accepted")
+	}
+}
+func TestC112MissingPlaceholderAndNotDueMillis(t *testing.T) {
+	c := c112Fixture()
+	c.Cutoff = 106
+	x := C112Interval{Start: 100, End: 102}
+	r, e := CalculateC112TimeProfile(c, []C112Interval{x})
+	if e != nil || r.MissingMillis != 10 || r.UncoveredGapMillis != 8 || r.UnknownIntervalMillis != 2 || r.NotDueMillis != 4 {
+		t.Fatal(r, e)
+	}
+	x = c112Row(100, 102, 100)
+	x.Known = false
+	x.PriceTick = 0
+	x.AvailableAt = 0
+	q, e := CalculateC112TimeProfile(c, []C112Interval{x})
+	if e != nil || !reflect.DeepEqual(r, q) {
+		t.Fatal(q, e)
+	}
+	x.SourceID = "other"
+	if q, e = CalculateC112TimeProfile(c, []C112Interval{x}); e == nil || q.InputIntervals != 0 {
+		t.Fatal(q, e)
+	}
+	c.Cutoff = c.FrozenAt
+	q, e = CalculateC112TimeProfile(c, nil)
+	if e != nil || q.NotDueMillis != 10 || q.MissingMillis != 10 || q.UncoveredGapMillis != 10 {
+		t.Fatal(q, e)
+	}
+}

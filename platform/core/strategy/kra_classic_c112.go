@@ -44,10 +44,13 @@ type C112Bin struct {
 	Intervals                     int
 }
 type C112Report struct {
-	Config                                                                                   C112Config
-	Status, CostStatus, PerformanceStatus                                                    string
-	ExpectedIntervals, InputIntervals, KnownIntervals, MissingIntervals, LateIntervals       int
-	ExpectedMillis, ObservedMillis, MissingMillis, UnknownIntervalMillis, UncoveredGapMillis int64
+	Config                                                                                                 C112Config
+	Status, CostStatus, PerformanceStatus                                                                  string
+	ExpectedIntervals, InputIntervals, KnownIntervals, MissingIntervals, LateIntervals                     int
+	ExpectedMillis, ObservedMillis, MissingMillis, UnknownIntervalMillis, UncoveredGapMillis, NotDueMillis int64
+	// MissingMillis covers the whole frozen session denominator. NotDueMillis
+	// is the scheduled time after cutoff (subset of UncoveredGapMillis);
+	// no not-due interval count is inferred without a frozen interval roster.
 	// InputIntervals counts visible rows only; LateIntervals counts known
 	// intervals received after their end but by cutoff, a subset of KnownIntervals.
 	// Observed bins are conditional on available input. Full-session POC and
@@ -102,6 +105,13 @@ func CalculateC112TimeProfile(c C112Config, rows []C112Interval) (C112Report, er
 		lo := c.LowerTick + int64(i)*c.BinWidthTicks
 		r.Bins[i] = C112Bin{LowerTick: lo, UpperTickExclusive: lo + c.BinWidthTicks}
 	}
+	if c.Cutoff < c.SessionEnd {
+		at := c.Cutoff
+		if at < c.SessionStart {
+			at = c.SessionStart
+		}
+		r.NotDueMillis = c.SessionEnd - at
+	}
 	prevEnd := c.SessionStart
 	var covered int64
 	for i, x := range rows {
@@ -122,7 +132,12 @@ func CalculateC112TimeProfile(c C112Config, rows []C112Interval) (C112Report, er
 		duration := x.End - x.Start
 		// Disjoint in-session intervals imply covered <= session length.
 		covered += duration
+		identityMatches := x.SourceID == c.SourceID && x.DatasetVersion == c.DatasetVersion && x.Market == c.Market && x.PriceTickUnit == c.PriceTickUnit && x.TimeUnit == c.TimeUnit && x.Scope == c.Scope
 		if !x.Known {
+			anonymous := x.SourceID == "" && x.DatasetVersion == "" && x.Market == "" && x.PriceTickUnit == "" && x.TimeUnit == "" && x.Scope == ""
+			if !anonymous && !identityMatches {
+				return zero, fmt.Errorf("C112 missing placeholder identity mismatch at row %d", i)
+			}
 			if x.AvailableAt != 0 || x.PriceTick != 0 {
 				return zero, fmt.Errorf("C112 missing interval carries payload at row %d", i)
 			}
@@ -132,7 +147,7 @@ func CalculateC112TimeProfile(c C112Config, rows []C112Interval) (C112Report, er
 		if x.AvailableAt < x.End {
 			return zero, fmt.Errorf("C112 invalid interval availability at row %d", i)
 		}
-		if x.SourceID != c.SourceID || x.DatasetVersion != c.DatasetVersion || x.Market != c.Market || x.PriceTickUnit != c.PriceTickUnit || x.TimeUnit != c.TimeUnit || x.Scope != c.Scope {
+		if !identityMatches {
 			return zero, fmt.Errorf("C112 interval identity/unit mismatch at row %d", i)
 		}
 		if x.PriceTick < c.LowerTick || x.PriceTick >= c.UpperTickExclusive {
