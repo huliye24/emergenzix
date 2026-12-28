@@ -260,6 +260,11 @@ func KILPV07Propose(current, candidate *KILPV07Snapshot, p KILPV07PromotionPlan,
 	if ps == "" || p.ExpectedParentSHA != old.digest || next.meta != p.ExpectedCandidate || next.meta.ParentSHA != old.digest || next.meta.ContractSHA != old.meta.ContractSHA || old.meta.Generation >= math.MaxInt64 || next.meta.Generation != old.meta.Generation+1 || next.meta.OptimizerStep <= old.meta.OptimizerStep {
 		return reject("STALE_PARENT_CONTRACT_GENERATION_OR_STEP")
 	}
+	// Direct lineage only: the immediate parent training corpus/experience
+	// cannot be reused as development. No claim about unseen ancestors.
+	if p.DevDatasetSHA == old.meta.DatasetSHA || p.DevDatasetSHA == old.meta.ExperienceSHA {
+		return reject("DIRECT_PARENT_DEVELOPMENT_REUSE")
+	}
 	if t.PlanSHA != ps || t.ParentSHA != old.digest || t.CandidateSHA != next.digest || t.Source != p.TrainSource || t.Status != "COMPLETE" || !kILPV07sha(t.ReceiptSHA) || KILPV07TrainingReceiptDigest(t) != t.ReceiptSHA || t.StartedAt <= p.FrozenAt || t.AvailableAt > p.Cutoff {
 		return reject("MISSING_OR_FAILED_TRAIN_RECEIPT")
 	}

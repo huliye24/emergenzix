@@ -128,3 +128,36 @@ func TestKILPV07PromotionRollbackReplay(t *testing.T) {
 		t.Fatal(q2, e)
 	}
 }
+func TestKILPV07ReviewerParentDevelopmentReuse(t *testing.T) {
+	a, b, p, tr, d := KILPV07proposal(t)
+	om, _ := a.KILPV07Meta()
+	bm, _ := b.KILPV07Meta()
+	spec, data := b.KILPV07Data()
+	bm.DatasetSHA = KILPV07digest("new-train-data")
+	bm.ExperienceSHA = KILPV07digest("new-train-experience")
+	next, e := KILPV07NewSnapshot(bm, spec, data)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, used := range []string{om.DatasetSHA, om.ExperienceSHA} {
+		pp, tt, dd := p, tr, d
+		pp.ExpectedCandidate = bm
+		pp.DevDatasetSHA = used
+		ps := KILPV07PromotionPlanDigest(pp)
+		if ps == "" {
+			t.Fatal("fixture plan invalid")
+		}
+		tt.PlanSHA = ps
+		tt.CandidateSHA = next.KILPV07Digest()
+		tt.ReceiptSHA = KILPV07TrainingReceiptDigest(tt)
+		dd.PlanSHA = ps
+		dd.CandidateSHA = next.KILPV07Digest()
+		dd.TrainingReceiptSHA = tt.ReceiptSHA
+		dd.DatasetSHA = used
+		dd.ReceiptSHA = KILPV07DevReceiptDigest(dd)
+		q := KILPV07Propose(a, next, pp, tt, dd)
+		if q.Changed || q.Current == nil || q.Current.KILPV07Digest() != a.KILPV07Digest() {
+			t.Fatal("parent training corpus reused as development", q)
+		}
+	}
+}
