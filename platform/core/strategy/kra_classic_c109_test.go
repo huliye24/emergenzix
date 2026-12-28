@@ -6,7 +6,12 @@ import (
 )
 
 func c109Fixture() (C109Plan, []C109Row) {
-	return C109Plan{"SYNTHETIC_ONLY", "SYNTHETIC_CASH_ATOM", "fixture", 1, 2, 1, 4, 100, 3}, []C109Row{{EventAt: 2, AvailableAt: 2, Known: true, ExternalFlow: 50, UnrealizedMark: 100}, {EventAt: 3, AvailableAt: 3, Known: true, GrossRealized: 20, Fee: 5, FundingDebit: -2, Slip: 1, UnrealizedMark: 0}, {EventAt: 4, AvailableAt: 4, Known: true, ExternalFlow: -30, GrossRealized: -40, UnrealizedMark: 5}}
+	p := C109Plan{"SYNTHETIC_ONLY", "SYNTHETIC_CASH_ATOM", "fixture", 1, 2, 1, 4, 100, 3}
+	r := []C109Row{{EventAt: 2, AvailableAt: 2, Known: true, ExternalFlow: 50, UnrealizedMark: 100}, {EventAt: 3, AvailableAt: 3, Known: true, GrossRealized: 20, Fee: 5, FundingDebit: -2, Slip: 1, UnrealizedMark: 0}, {EventAt: 4, AvailableAt: 4, Known: true, ExternalFlow: -30, GrossRealized: -40, UnrealizedMark: 5}}
+	for i := range r {
+		r[i].PlanSHA = C109PlanSHA(p)
+	}
+	return p, r
 }
 func TestC109Separated(t *testing.T) {
 	p, r := c109Fixture()
@@ -47,5 +52,31 @@ func TestC109Invalid(t *testing.T) {
 	r[0].Known = false
 	if _, e := C109Audit(p, r); e == nil {
 		t.Fatal("unknown payload")
+	}
+}
+func TestC109PlanBinding(t *testing.T) {
+	p, r := c109Fixture()
+	q, e := C109Audit(p, r)
+	if e != nil || q.PlanSHA != C109PlanSHA(p) || q.Cutoff != p.Cutoff {
+		t.Fatal(q, e)
+	}
+	p.Initial++
+	if _, e := C109Audit(p, r); e == nil {
+		t.Fatal("relabel initial")
+	}
+	p, r = c109Fixture()
+	p.FixtureID += "other"
+	if _, e := C109Audit(p, r); e == nil {
+		t.Fatal("relabel fixture")
+	}
+	p, r = c109Fixture()
+	p.Cutoff = 2
+	q, e = C109Audit(p, r)
+	if e != nil || q.PlanSHA != r[0].PlanSHA || q.Cutoff != 2 || q.TotalsScope != "CONTIGUOUS_PREFIX_ONLY" {
+		t.Fatal(q, e)
+	}
+	r[0].PlanSHA = ""
+	if _, e := C109Audit(p, r); e == nil {
+		t.Fatal("unbound")
 	}
 }
