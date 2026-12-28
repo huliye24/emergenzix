@@ -171,3 +171,20 @@ func TestKILDIV05IndependentReferenceAndImmutability(t *testing.T) {
 		}
 	}
 }
+
+// Nonzero exact Shapley contributions that round to zero are not representable.
+// A broad reconciliation tolerance must not mask either sign of underflow.
+func TestKILDIV05SubnormalSynergyUnderflow(t *testing.T) {
+	for _, score := range []float64{math.SmallestNonzeroFloat64, -math.SmallestNonzeroFloat64} {
+		got, e := KILDIV05ComputeExactShapley(kildiv05Fixture(2, []float64{0, 0, 0, score}))
+		if e == nil || got.Status != KILDIV05StatusInvalid || got.Contributions != nil {
+			t.Errorf("nonzero half-subnormal contribution accepted: score=%g result=%+v err=%v", score, got, e)
+		}
+		// The nearest larger pure-synergy example divides exactly into the
+		// representable smallest positive or negative subnormal for each factor.
+		good, e := KILDIV05ComputeExactShapley(kildiv05Fixture(2, []float64{0, 0, 0, 2 * score}))
+		if e != nil || good.Status != KILDIV05StatusComplete || len(good.Contributions) != 2 || good.Contributions[0].Phi != score || good.Contributions[1].Phi != score {
+			t.Fatalf("representable subnormal attribution lost: score=%g result=%+v err=%v", score, good, e)
+		}
+	}
+}

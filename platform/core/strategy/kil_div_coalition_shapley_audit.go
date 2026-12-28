@@ -72,7 +72,12 @@ func kildiv05ValidProtocol(p KILDIV05Protocol) bool {
 func kildiv05Invalid(reason string) (KILDIV05Report, error) {
 	return KILDIV05Report{Status: KILDIV05StatusInvalid, Reason: reason}, errors.New(reason)
 }
-func kildiv05Rounded(r *big.Rat) (float64, bool) { v, _ := r.Float64(); return v, kildiv05Finite(v) }
+func kildiv05Rounded(r *big.Rat) (float64, bool) {
+	v, _ := r.Float64()
+	// A nonzero exact result rounded to signed zero is unrepresentable, not
+	// a zero contribution. Fail closed before reconciliation tolerance.
+	return v, kildiv05Finite(v) && !(v == 0 && r.Sign() != 0)
+}
 
 // KILDIV05ComputeExactShapley uses exact rational arithmetic for supplied
 // finite binary64 scores and integer factorial/binomial weights. N<=12
