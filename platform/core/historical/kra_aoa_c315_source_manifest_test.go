@@ -367,3 +367,113 @@ func TestKRAAOAC315ReviewerEvidenceStatusConflict(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+func TestKRAAOAC315CurrentVersionRevocation(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	rejected := sm
+	rejected.License.Evidence.Status = KRAAOAC315Rejected
+	rejected.License.Evidence.ReviewedAt = "2026-01-06T00:00:00Z"
+	r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm, rejected}, cutoff)
+	if e != nil || r.ObservationReviewOnly != 1 || r.ObservationDenied != 1 || r.CurrentReviewOnly != 0 || r.CurrentDenied != 1 || len(r.CurrentVersions) != 1 || r.CurrentVersions[0].Status != KRAAOAC315Deny {
+		t.Fatal("stale positive evidence lacks current denial", r, e)
+	}
+}
+func TestKRAAOAC315StrictTimestamp(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	for _, stamp := range []string{"2026-01-04T00:00:00.0000000001Z", "2026-01-04T00:00:00,1Z", "2026-01-03T24:00:00Z", "2026-01-03T00:00:00+24:00"} {
+		p := sm
+		p.CollectTime = stamp
+		if r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{p}, cutoff); e == nil {
+			t.Fatal("invalid timestamp accepted", stamp, r)
+		}
+	}
+}
+
+func TestKRAAOAC315CurrentCutoffAndUncertain(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	future := sm
+	future.License.Evidence.Status = KRAAOAC315Rejected
+	future.License.Evidence.ReviewedAt = "2026-01-12T00:00:00Z"
+	r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm, future}, cutoff)
+	if e != nil || r.FutureRows != 1 || r.CurrentReviewOnly != 1 || r.CurrentDenied != 0 || r.CurrentVersions[0].AvailableRows != 1 {
+		t.Fatal("future rejection altered current scope", r, e)
+	}
+	unknown := sm
+	unknown.CollectTime = ""
+	unknown.License = KRAAOAC315License{}
+	unknown.ProvenanceEvidence = KRAAOAC315Evidence{}
+	r, e = KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm, unknown}, cutoff)
+	if e != nil || r.CurrentHold != 1 || r.CurrentReviewOnly != 0 || r.CurrentVersions[0].UncertainRows != 1 {
+		t.Fatal("missing availability masked", r, e)
+	}
+	late := sm
+	late.License.Evidence.Status = KRAAOAC315Rejected
+	late.License.Evidence.ReviewedAt = "2026-01-06T00:00:00Z"
+	latest := sm
+	latest.License.Evidence.ReviewedAt = "2026-01-07T00:00:00Z"
+	a := []KRAAOAC315SourceMetadata{latest, late, sm}
+	r, e = KRAAOAC315AuditManifest(a, cutoff)
+	if e != nil || r.CurrentDenied != 1 || r.CurrentReviewOnly != 0 || r.CurrentVersions[0].AvailableRows != 3 {
+		t.Fatal("reassertion erased rejection", r, e)
+	}
+	r2, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm, latest, late}, cutoff)
+	if e != nil || !reflect.DeepEqual(r, r2) {
+		t.Fatal("order dependence", r2, e)
+	}
+	for _, row := range r.Rows {
+		KRAAOAC315AssertDenied(t, row.Review)
+	}
+}
+
+func TestKRAAOAC315IndependentRoleAvailability(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	bad := sm
+	bad.License.Evidence.Status = KRAAOAC315Rejected
+	bad.License.Evidence.ReviewedAt = "2026-01-06T00:00:00Z"
+	bad.ProvenanceEvidence.ReviewedAt = "2026-01-12T00:00:00Z"
+	r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm, bad}, cutoff)
+	if e != nil || r.CurrentDenied != 1 || r.CurrentReviewOnly != 0 || r.FutureRows != 1 {
+		t.Fatal("available rights denial skipped due to future provenance", r, e)
+	}
+}
+func TestKRAAOAC315ZeroDigestSentinel(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	for _, mut := range []func(*KRAAOAC315SourceMetadata){func(m *KRAAOAC315SourceMetadata) { m.SHA256 = strings.Repeat("0", 64); KRAAOAC315Rebind(m) }, func(m *KRAAOAC315SourceMetadata) { m.ProvenanceEvidence.SHA256 = strings.Repeat("0", 64) }, func(m *KRAAOAC315SourceMetadata) { m.License.Evidence.SHA256 = strings.Repeat("0", 64) }} {
+		m := sm
+		mut(&m)
+		if r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{m}, cutoff); e == nil {
+			t.Fatal("zero digest sentinel accepted", r)
+		}
+	}
+}
+
+func TestKRAAOAC315NewReceiptSameLicense(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	rejected := sm
+	rejected.License.Evidence.Status = KRAAOAC315Rejected
+	rejected.License.Evidence.ReviewedAt = "2026-01-06T00:00:00Z"
+	rejected.License.Evidence.SHA256 = strings.Repeat("e", 64)
+	r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm, rejected}, cutoff)
+	if e != nil || r.CurrentDenied != 1 || r.ObservationDenied != 1 || r.ObservationReviewOnly != 1 || r.CurrentReviewOnly != 0 {
+		t.Fatal("distinct review receipt misinterpreted as license content conflict", r, e)
+	}
+}
+
+func TestKRAAOAC315PartialRoleHoldAndFuture(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	bad := sm
+	bad.ProvenanceEvidence.Status = KRAAOAC315Unavailable
+	bad.ProvenanceEvidence.ReviewedAt = "2026-01-06T00:00:00Z"
+	bad.License.Evidence.ReviewedAt = "2026-01-12T00:00:00Z"
+	r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm, bad}, cutoff)
+	if e != nil || r.CurrentHold != 1 || r.CurrentReviewOnly != 0 || r.FutureRows != 1 || r.CurrentVersions[0].PartialRows != 1 {
+		t.Fatal(r, e)
+	}
+	future := sm
+	future.License.Evidence.Status = KRAAOAC315Rejected
+	future.License.Evidence.ReviewedAt = "2026-01-12T00:00:00Z"
+	r, e = KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{future}, cutoff)
+	if e != nil || r.CurrentHold != 1 || r.CurrentDenied != 0 || r.ObservationDenied != 0 || r.CurrentVersions[0].AvailableRows != 0 {
+		t.Fatal(r, e)
+	}
+}
