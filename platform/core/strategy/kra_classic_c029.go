@@ -76,14 +76,15 @@ func T900x344SwingHighLow(bars []T900x344Candlestick, n int) (highs, lows []T900
 // source/registry duplicate audit and E0/holdout verification remain external
 // prerequisites for any empirical interpretation.
 type T900x344C029Config struct {
-	DatasetVersion, Market, PriceUnit, Scope string
-	FrozenAt, FirstClose, StepMillis, Cutoff int64
-	ExpectedBars, Window                     int
+	SourceID, DatasetVersion, Market, PriceUnit, TimeUnit, Scope string
+	FrozenAt, FirstClose, StepMillis, Cutoff                     int64
+	ExpectedBars, Window                                         int
 }
 type T900x344C029Bar struct {
-	CloseAt, AvailableAt int64
-	Known                bool
-	High, Low            float64
+	SourceID, DatasetVersion, Market, PriceUnit, TimeUnit, Scope string
+	CloseAt, AvailableAt                                         int64
+	Known                                                        bool
+	High, Low                                                    float64
 }
 type T900x344C029Level struct {
 	Known                bool
@@ -116,7 +117,7 @@ type T900x344C029Report struct {
 // Fees, funding and slippage are not evaluated because no position is taken.
 func T900x344ConfirmSwings(c T900x344C029Config, bars []T900x344C029Bar) (T900x344C029Report, error) {
 	var zero T900x344C029Report
-	if c.Scope != "SYNTHETIC_ENGINEERING" || !t900x344ID(c.DatasetVersion) || !t900x344ID(c.Market) || !t900x344ID(c.PriceUnit) ||
+	if c.Scope != "SYNTHETIC_ENGINEERING" || c.TimeUnit != "UTC_UNIX_MS" || !t900x344ID(c.SourceID) || !t900x344ID(c.DatasetVersion) || !t900x344ID(c.Market) || !t900x344ID(c.PriceUnit) ||
 		!t900x344WindowOK(c.ExpectedBars, c.Window) || c.ExpectedBars < 1 || len(bars) > c.ExpectedBars ||
 		c.StepMillis <= 0 || c.FirstClose <= c.StepMillis || c.FrozenAt <= 0 || c.FrozenAt > c.FirstClose-c.StepMillis || c.Cutoff < c.FrozenAt ||
 		int64(c.ExpectedBars-1) > (math.MaxInt64-c.FirstClose)/c.StepMillis {
@@ -156,6 +157,9 @@ func T900x344ConfirmSwings(c T900x344C029Config, bars []T900x344C029Bar) (T900x3
 			row.Status = "AFTER_CUTOFF"
 			r.Rows = append(r.Rows, row)
 			continue
+		}
+		if b.SourceID != c.SourceID || b.DatasetVersion != c.DatasetVersion || b.Market != c.Market || b.PriceUnit != c.PriceUnit || b.TimeUnit != c.TimeUnit || b.Scope != c.Scope {
+			return zero, fmt.Errorf("C029 row identity/unit mismatch at row %d", i)
 		}
 		if !t900x344Finite(b.High) || !t900x344Finite(b.Low) || b.Low <= 0 || b.High < b.Low {
 			return zero, fmt.Errorf("C029 invalid high/low at row %d", i)

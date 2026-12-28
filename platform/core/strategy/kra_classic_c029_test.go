@@ -104,13 +104,13 @@ func TestC029ReviewUnconfirmedTail(t *testing.T) {
 }
 
 func c029Fixture(n int) T900x344C029Config {
-	return T900x344C029Config{DatasetVersion: "synthetic-v1", Market: "fixture-market", PriceUnit: "quote", Scope: "SYNTHETIC_ENGINEERING", FrozenAt: 900, FirstClose: 1000, StepMillis: 100, Cutoff: 10000, ExpectedBars: n, Window: 2}
+	return T900x344C029Config{SourceID: "synthetic-source", DatasetVersion: "synthetic-v1", Market: "fixture-market", PriceUnit: "quote", TimeUnit: "UTC_UNIX_MS", Scope: "SYNTHETIC_ENGINEERING", FrozenAt: 900, FirstClose: 1000, StepMillis: 100, Cutoff: 10000, ExpectedBars: n, Window: 2}
 }
 func c029Bars(c T900x344C029Config, high, low []float64) []T900x344C029Bar {
 	b := make([]T900x344C029Bar, len(high))
 	for i := range b {
 		at := c.FirstClose + int64(i)*c.StepMillis
-		b[i] = T900x344C029Bar{CloseAt: at, AvailableAt: at, Known: true, High: high[i], Low: low[i]}
+		b[i] = T900x344C029Bar{SourceID: c.SourceID, DatasetVersion: c.DatasetVersion, Market: c.Market, PriceUnit: c.PriceUnit, TimeUnit: c.TimeUnit, Scope: c.Scope, CloseAt: at, AvailableAt: at, Known: true, High: high[i], Low: low[i]}
 	}
 	return b
 }
@@ -231,5 +231,35 @@ func TestC029IndependentStrictWindowReference(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestC029ReviewRowBinding(t *testing.T) {
+	c := c029Fixture(5)
+	original := c029Bars(c, []float64{10, 12, 15, 11, 9}, []float64{9, 8, 7, 6, 5})
+	for _, mutate := range []func(*T900x344C029Bar){
+		func(b *T900x344C029Bar) { b.Market = "other-market" },
+		func(b *T900x344C029Bar) { b.SourceID = "unbound-source" },
+		func(b *T900x344C029Bar) { b.DatasetVersion = "later-version" },
+		func(b *T900x344C029Bar) { b.PriceUnit = "other-currency" },
+		func(b *T900x344C029Bar) { b.TimeUnit = "seconds" },
+		func(b *T900x344C029Bar) { b.Scope = "REAL_DATA" },
+		func(b *T900x344C029Bar) { b.Market = "" },
+	} {
+		b := append([]T900x344C029Bar(nil), original...)
+		mutate(&b[2])
+		before := append([]T900x344C029Bar(nil), b...)
+		r, e := T900x344ConfirmSwings(c, b)
+		if e == nil || r.Status == "COMPLETE_SYNTHETIC_GEOMETRY" || !reflect.DeepEqual(b, before) {
+			t.Fatalf("unbound row accepted: %+v %v", r, e)
+		}
+	}
+	// A late payload is not inspected; it cannot create a complete result.
+	b := append([]T900x344C029Bar(nil), original...)
+	b[4].AvailableAt = c.Cutoff + 1
+	b[4].Market = "later-unknown-market"
+	r, e := T900x344ConfirmSwings(c, b)
+	if e != nil || r.Status == "COMPLETE_SYNTHETIC_GEOMETRY" || r.UnknownBars != 1 {
+		t.Fatal(r, e)
 	}
 }
