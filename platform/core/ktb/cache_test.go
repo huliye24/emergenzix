@@ -1,8 +1,11 @@
 package ktb
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -338,5 +341,95 @@ func BenchmarkVerifyCacheHash_16MiB(b *testing.B) {
 		if err != nil {
 			b.Fatalf("verify error: %v", err)
 		}
+	}
+}
+
+// The reference is exactly the former complete-byte read and SHA-256;
+// preserve its original hex comparison, including malformed expectations.
+func cache159Reference(instrument, expected string) (bool, error) {
+	path := filepath.Join(getCacheDir(), fmt.Sprintf("%s.json", instrument))
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(raw)) == expected, nil
+}
+
+func cache159Fixture(t testing.TB, n int) (string, string, []byte) {
+	t.Helper()
+	t.Setenv("KTB_CACHE_DIR", t.TempDir())
+	p := filepath.Join(getCacheDir(), "x.json")
+	// Non-UTF8, NUL, newline and space exercise complete raw-byte hashing.
+	data := bytes.Repeat([]byte{0, 255, 10, 32}, (n+3)/4)[:n]
+	if err := os.WriteFile(p, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return p, fmt.Sprintf("%x", sha256.Sum256(data)), data
+}
+
+func TestCache159BytesReferenceAndImmutability(t *testing.T) {
+	for _, n := range []int{0, 4, 4095, 4096, 4097, 8191, 8192, 8193, 1 << 20, 16 << 20} {
+		t.Run(fmt.Sprint(n), func(t *testing.T) {
+			path, hash, original := cache159Fixture(t, n)
+			for _, expect := range []string{hash, strings.ToUpper(hash), "not-a-hash", "", strings.Repeat("0", 64)} {
+				want, refErr := cache159Reference("x", expect)
+				got, err := VerifyCacheHash("x", expect)
+				if refErr != nil || err != nil || got != want || got != (expect == hash) {
+					t.Fatalf("hash comparison n=%d got=%v err=%v reference=%v %v", n, got, err, want, refErr)
+				}
+			}
+			after, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(original, after) {
+				t.Fatalf("hash verification mutated source bytes: %v", err)
+			}
+			if err := os.WriteFile(path, append(append([]byte(nil), original...), 0x88), 0600); err != nil {
+				t.Fatal(err)
+			}
+			want, refErr := cache159Reference("x", hash)
+			got, err := VerifyCacheHash("x", hash)
+			if refErr != nil || err != nil || got != want || got {
+				t.Fatalf("modified file accepted got=%v err=%v ref=%v %v", got, err, want, refErr)
+			}
+		})
+	}
+}
+
+func TestCache159ReferencePathErrors(t *testing.T) {
+	t.Setenv("KTB_CACHE_DIR", t.TempDir())
+	// A missing path and a directory instead of raw data are portable
+	// synthetic OS-error cases (no privilege or external path assumption).
+	if err := os.Mkdir(filepath.Join(getCacheDir(), "directory.json"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"missing", "directory"} {
+		want, refErr := cache159Reference(n, "")
+		got, err := VerifyCacheHash(n, "")
+		var refPath, gotPath *os.PathError
+		if want || got || !errors.As(refErr, &refPath) || !errors.As(err, &gotPath) {
+			t.Fatalf("%s must fail with PathError: ref=%v %v got=%v %v", n, want, refErr, got, err)
+		}
+		if !errors.Is(err, refPath.Err) || gotPath.Path != refPath.Path {
+			t.Fatalf("%s OS error class or path changed: %v vs %v", n, err, refErr)
+		}
+		if n == "missing" && !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("missing path lost sentinel: %v", err)
+		}
+	}
+}
+
+func BenchmarkCache159(b *testing.B) {
+	for _, n := range []int{4096, 1 << 20, 16 << 20} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			_, hash, _ := cache159Fixture(b, n)
+			b.SetBytes(int64(n))
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				got, err := VerifyCacheHash("x", hash)
+				if err != nil || !got {
+					b.Fatalf("hash failed: %v %v", got, err)
+				}
+			}
+		})
 	}
 }
