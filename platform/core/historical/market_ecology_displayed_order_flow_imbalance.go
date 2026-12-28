@@ -96,7 +96,8 @@ func ME277Flow(p ME277Plan, rows []ME277Quote) (ME277Report, error) {
 	var prevAt int64
 	var prevSeq uint64
 	for _, x := range rows {
-		if x.AvailableAt > p.Cutoff {
+		// An unreceived placeholder for a future event is not as-of evidence.
+		if x.AvailableAt > p.Cutoff || (!x.Known && x.AvailableAt == 0 && x.At > p.Cutoff) {
 			continue
 		}
 		at, ok := slot[x.Sequence]
@@ -104,9 +105,6 @@ func ME277Flow(p ME277Plan, rows []ME277Quote) (ME277Report, error) {
 			return bad()
 		}
 		if x.At > p.Cutoff {
-			if !x.Known {
-				continue
-			}
 			return bad()
 		}
 		if prevAt != 0 && (x.At <= prevAt || x.Sequence <= prevSeq) {

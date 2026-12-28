@@ -81,3 +81,21 @@ func TestME277RejectInput(t *testing.T) {
 		t.Fatal("duplicate")
 	}
 }
+
+func TestME277FuturePlaceholderOmission(t *testing.T) {
+	p, v := me277Fixture()
+	p.Cutoff = 20
+	base, e := ME277Flow(p, v[:2])
+	if e != nil {
+		t.Fatal(e)
+	}
+	fake := ME277Quote{At: 30, Sequence: 999, PlanSHA: "bad", BidLots: -1}
+	got, e := ME277Flow(p, append(append([]ME277Quote(nil), v[:2]...), fake))
+	if e != nil || !reflect.DeepEqual(got, base) {
+		t.Fatal("unseen placeholder changed as-of", got, e)
+	}
+	fake.At = 20
+	if _, e := ME277Flow(p, append(v[:2], fake)); e == nil {
+		t.Fatal("visible invalid placeholder accepted")
+	}
+}
