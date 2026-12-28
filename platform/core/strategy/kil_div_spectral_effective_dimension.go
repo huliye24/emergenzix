@@ -35,6 +35,7 @@ type KILDIV03EigenReceipt struct {
 	Eigenvalue, RelativeResidual float64
 	ResidualKnown                bool
 	ProofSHA                     string
+	Vector                       []float64 // complete eigenvector, in frozen factor order
 }
 type KILDIV03Spectrum struct {
 	Identity                       KILDIV03Identity
@@ -111,8 +112,8 @@ func KILDIV03MatrixDigest(m KILDIV03Matrix) string {
 
 // Audit only precomputed eigensolver evidence. Matrix payload and support
 // census are checked directly, as are exact trace and squared Frobenius
-// invariants; per-eigenpair residual and orthogonality are independently
-// supplied solver receipts, not recomputed or authenticated here. No new
+// invariants; supplied eigenvectors are checked against the actual matrix using
+// exact binary64 rational residuals and orthogonality. No source authentication. No new
 // eigenvalue solver, PCA or profit-factor count. Tolerances are bounded
 // dimensionless relative to max absolute matrix entry (orthogonality unitless).
 func KILDIV03Audit(p KILDIV03Plan, m KILDIV03Matrix, s KILDIV03Spectrum) (KILDIV03Report, error) {
@@ -153,23 +154,64 @@ func KILDIV03Audit(p KILDIV03Plan, m KILDIV03Matrix, s KILDIV03Spectrum) (KILDIV
 			frob.Add(frob, new(big.Rat).Mul(v, v))
 		}
 	}
-	r := KILDIV03Report{Identity: id, Status: "UNKNOWN_ZERO_TRACE", RoundoffPolicy: p.RoundoffPolicy, Expected: n, Observed: n, SupportCount: p.SupportCount, OrthogonalityMaxError: s.OrthogonalityMaxError, RawEigenvalues: make([]float64, n)}
+	r := KILDIV03Report{Identity: id, Status: "UNKNOWN_ZERO_TRACE", RoundoffPolicy: p.RoundoffPolicy, Expected: n, Observed: n, SupportCount: p.SupportCount, RawEigenvalues: make([]float64, n)}
 	seen := map[int]bool{}
 	proof := map[string]bool{s.ProofSHA: true}
 	rawSum, rawSq, sum, sq, correction := new(big.Rat), new(big.Rat), new(big.Rat), new(big.Rat), new(big.Rat)
 	maxabs := KILDIV03rat(scale)
 	negativeLimit := new(big.Rat).Mul(maxabs, KILDIV03rat(p.NegativeTolerance))
+	vectors := make([][]*big.Rat, n)
+	matrix := make([][]*big.Rat, n)
+	for i := range matrix {
+		matrix[i] = make([]*big.Rat, n)
+		for j, x := range m.Values[i] {
+			matrix[i][j] = KILDIV03rat(x)
+		}
+	}
 	for _, e := range s.Eigenpairs {
-		if e.Index < 0 || e.Index >= n || seen[e.Index] || !KILDIV03sha(e.ProofSHA) || proof[e.ProofSHA] || !e.ResidualKnown || !KILDIV03finite(e.RelativeResidual) || e.RelativeResidual < 0 || e.RelativeResidual > p.ResidualTolerance || !KILDIV03finite(e.Eigenvalue) {
+		if e.Index < 0 || e.Index >= n || seen[e.Index] || !KILDIV03sha(e.ProofSHA) || proof[e.ProofSHA] || !e.ResidualKnown || !KILDIV03finite(e.RelativeResidual) || e.RelativeResidual < 0 || e.RelativeResidual > p.ResidualTolerance || !KILDIV03finite(e.Eigenvalue) || len(e.Vector) != n {
 			return bad()
 		}
 		seen[e.Index] = true
 		proof[e.ProofSHA] = true
 		r.RawEigenvalues[e.Index] = e.Eigenvalue
-		if e.RelativeResidual > r.MaxRelativeResidual {
-			r.MaxRelativeResidual = e.RelativeResidual
-		}
 		v := KILDIV03rat(e.Eigenvalue)
+		// Exact residual infinity-norm / max absolute matrix entry. A zero
+		// matrix requires exactly zero residual prior to any division.
+		vec := make([]*big.Rat, n)
+		for j, x := range e.Vector {
+			if !KILDIV03finite(x) || math.Abs(x) > 1 {
+				return bad()
+			}
+			vec[j] = KILDIV03rat(x)
+		}
+		vectors[e.Index] = vec
+		maxResidual := new(big.Rat)
+		for j := 0; j < n; j++ {
+			z := new(big.Rat)
+			for k := 0; k < n; k++ {
+				z.Add(z, new(big.Rat).Mul(matrix[j][k], vec[k]))
+			}
+			z.Sub(z, new(big.Rat).Mul(v, vec[j]))
+			z.Abs(z)
+			if z.Cmp(maxResidual) > 0 {
+				maxResidual.Set(z)
+			}
+		}
+		if scale == 0 {
+			if maxResidual.Sign() != 0 {
+				return bad()
+			}
+		} else {
+			maxResidual.Quo(maxResidual, maxabs)
+		}
+		if maxResidual.Cmp(KILDIV03rat(e.RelativeResidual)) > 0 {
+			return bad()
+		}
+		actual, _ := KILDIV03view(maxResidual)
+		if actual > r.MaxRelativeResidual {
+			r.MaxRelativeResidual = actual
+		}
 		rawSum.Add(rawSum, v)
 		rawSq.Add(rawSq, new(big.Rat).Mul(v, v))
 		if v.Sign() < 0 {
@@ -187,6 +229,29 @@ func KILDIV03Audit(p KILDIV03Plan, m KILDIV03Matrix, s KILDIV03Spectrum) (KILDIV
 			sq.Add(sq, new(big.Rat).Mul(v, v))
 		}
 	}
+	// All n supplied columns must form a numerically orthonormal basis.
+	// This closes trace/Frobenius-only counterfeit spectra without solving
+	// eigenvalues. Exact products prevent cancellation false-green.
+	maxOrtho := new(big.Rat)
+	for a := 0; a < n; a++ {
+		for b := a; b < n; b++ {
+			dot := new(big.Rat)
+			for j := 0; j < n; j++ {
+				dot.Add(dot, new(big.Rat).Mul(vectors[a][j], vectors[b][j]))
+			}
+			if a == b {
+				dot.Sub(dot, big.NewRat(1, 1))
+			}
+			dot.Abs(dot)
+			if dot.Cmp(maxOrtho) > 0 {
+				maxOrtho.Set(dot)
+			}
+		}
+	}
+	if maxOrtho.Cmp(KILDIV03rat(s.OrthogonalityMaxError)) > 0 {
+		return bad()
+	}
+	r.OrthogonalityMaxError, _ = KILDIV03view(maxOrtho)
 	if scale == 0 {
 		if rawSq.Sign() != 0 {
 			return bad()

@@ -30,9 +30,20 @@ func KILDIV03fixture(a [][]float64, eig []float64) (KILDIV03Plan, KILDIV03Matrix
 	id.MatrixSHA = KILDIV03MatrixDigest(m)
 	m.Identity = id
 	p := KILDIV03Plan{id, factors, 100, 1, 30, "REJECT_NEGATIVE", 1e-12, 1e-12, 1e-10, 1e-10}
-	s := KILDIV03Spectrum{id, 10, 20, KILDIV03digest("proof"), true, 0, nil}
+	s := KILDIV03Spectrum{id, 10, 20, KILDIV03digest("proof"), true, 1e-14, nil}
 	for i, x := range eig {
-		s.Eigenpairs = append(s.Eigenpairs, KILDIV03EigenReceipt{i, x, 0, true, KILDIV03digest(fmt.Sprint("eig", i))})
+		v := make([]float64, n)
+		v[i] = 1
+		// Independent exact rank-one fixture: two equal diagonal entries with
+		// offdiagonal ±1. Supply normalized plus/minus basis explicitly.
+		if n == 2 && a[0][0] == 1 && a[1][1] == 1 && math.Abs(a[0][1]) == 1 && a[0][1] == a[1][0] {
+			u := math.Sqrt(.5)
+			v = []float64{u, u}
+			if (x == 2 && a[0][1] < 0) || (x == 0 && a[0][1] > 0) {
+				v[1] = -u
+			}
+		}
+		s.Eigenpairs = append(s.Eigenpairs, KILDIV03EigenReceipt{i, x, 0, true, KILDIV03digest(fmt.Sprint("eig", i)), v})
 	}
 	return p, m, s
 }
@@ -87,5 +98,31 @@ func TestKILDIV03InvalidReceipt(t *testing.T) {
 	p, m, s := KILDIV03fixture([][]float64{{1, 2}, {0, 1}}, []float64{1, 1})
 	if q, e := KILDIV03Audit(p, m, s); e == nil {
 		t.Fatal(q)
+	}
+}
+func TestKILDIV03ReviewerForgedSpectrum(t *testing.T) {
+	for _, a := range [][][]float64{{{-1, 0, 0}, {0, 2, 0}, {0, 0, 2}}, {{1, -1, -1}, {-1, 1, -1}, {-1, -1, 1}}} {
+		p, m, s := KILDIV03fixture(a, []float64{0, 0, 3})
+		if q, e := KILDIV03Audit(p, m, s); e == nil || q.DimensionKnown {
+			t.Fatal("counterfeit PSD despite matched trace/Frobenius", q, e)
+		}
+	}
+}
+
+func TestKILDIV03ReviewerVectorBounds(t *testing.T) {
+	p, m, s := KILDIV03fixture([][]float64{{1, 0}, {0, 1}}, []float64{1, 1})
+	s.Eigenpairs[1].Vector = []float64{1, 0}
+	if q, e := KILDIV03Audit(p, m, s); e == nil {
+		t.Fatal("duplicated orthogonal vector", q)
+	}
+	p, m, s = KILDIV03fixture([][]float64{{1, 0}, {0, 2}}, []float64{1, 2})
+	s.Eigenpairs[0].Vector = []float64{0, 1}
+	if q, e := KILDIV03Audit(p, m, s); e == nil {
+		t.Fatal("incorrect residual", q)
+	}
+	p, m, s = KILDIV03fixture([][]float64{{1, 0}, {0, 1}}, []float64{1, 1})
+	s.Eigenpairs[0].Vector = nil
+	if q, e := KILDIV03Audit(p, m, s); e == nil {
+		t.Fatal("missing vector", q)
 	}
 }
