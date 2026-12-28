@@ -3,79 +3,72 @@ package historical
 import (
 	"errors"
 	"math"
+	"math/big"
 	"sort"
+	"strconv"
 )
 
-// Result contains computed VaR, Expected Shortfall (ES) and related metrics.
-// N is the number of loss samples, Alpha is the confidence level.
-// TailMass is the effective tail mass n*(1-Alpha).
-// VaR is the empirical nearest-rank quantile (ceil(alpha*n)).
-// ES is the average loss in the worst tailMass mass, including fractional boundary.
-// The computation follows Rockafellar & Uryasev (2002) for empirical data.
-// An empty or invalid input returns an error.
-//
-// The losses array is not modified.
-//
-// Errors: returns error if losses is empty, contains non-finite values, or if alpha not in (0,1).
-func T900x165EmpiricalTailLoss(losses []float64, alpha float64) (T900x165Result, error) {
-	n := len(losses)
-	if n == 0 {
-		return T900x165Result{}, errors.New("losses slice is empty")
-	}
-	if !(alpha > 0 && alpha < 1) {
-		return T900x165Result{}, errors.New("alpha must be in (0,1)")
-	}
-	// Validate finiteness.
-	for _, v := range losses {
-		if math.IsNaN(v) || math.IsInf(v, 0) {
-			return T900x165Result{}, errors.New("losses contain non-finite values")
-		}
-	}
+const T900x165MaxSamples = 100000
 
-	// Make a copy and sort ascending.
-	sorted := make([]float64, n)
-	copy(sorted, losses)
-	sort.Float64s(sorted)
-
-	rank := int(math.Ceil(alpha * float64(n))) // 1-based
-	if rank < 1 {
-		rank = 1
-	}
-	if rank > n {
-		rank = n
-	}
-	var varLoss float64 = sorted[rank-1]
-
-	// Tail mass.
-	tailMass := float64(n) * (1 - alpha)
-	// Count of full observations strictly worse than VaR.
-	m := n - rank // number of observations with loss > VaR
-	// Fractional part.
-	frac := tailMass - float64(m)
-	if frac < 0 {
-		// should not happen due to math rounding; clamp
-		frac = 0
-	}
-
-	// Sum of worst full observations.
-	var sumFull float64
-	if m > 0 {
-		for i := rank; i < n; i++ { // indices > rank-1
-			sumFull += sorted[i]
-		}
-	}
-	// Add fractional part of VaR.
-	tailSum := sumFull + frac*varLoss
-	es := tailSum / tailMass
-
-	return T900x165Result{N: n, Alpha: alpha, VaR: varLoss, ES: es, TailMass: tailMass}, nil
+type T900x165Result struct {
+	N                        int
+	Alpha, VaR, ES, TailMass float64
 }
 
-// Result represents the outcome of EmpiricalTailLoss.
-type T900x165Result struct {
-	N        int
-	Alpha    float64
-	VaR      float64
-	ES       float64
-	TailMass float64
+// Alpha is the exact shortest decimal representation round-tripping the
+// supplied float64 (e.g. .8 means 4/5). This fixes nearest-rank behavior at
+// decimal confidence boundaries. Losses are exact finite binary64 values.
+// Compute tail mass and weighted sum as rational numbers; round only final
+// displays. No live risk or confidence estimate is implied.
+func T900x165EmpiricalTailLoss(losses []float64, alpha float64) (T900x165Result, error) {
+	bad := func() (T900x165Result, error) {
+		return T900x165Result{}, errors.New("invalid or unrepresentable empirical tail")
+	}
+	n := len(losses)
+	if n == 0 || n > T900x165MaxSamples || !(alpha > 0 && alpha < 1) {
+		return bad()
+	}
+	sorted := append([]float64(nil), losses...)
+	for i, v := range sorted {
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return bad()
+		}
+		if v == 0 {
+			sorted[i] = 0
+		}
+	}
+	sort.Float64s(sorted)
+	a, ok := new(big.Rat).SetString(strconv.FormatFloat(alpha, 'g', -1, 64))
+	if !ok {
+		return bad()
+	}
+	nr := big.NewRat(int64(n), 1)
+	rankQ := new(big.Rat).Mul(a, nr)
+	q, r := new(big.Int), new(big.Int)
+	q.QuoRem(rankQ.Num(), rankQ.Denom(), r)
+	if r.Sign() > 0 {
+		q.Add(q, big.NewInt(1))
+	}
+	rank := int(q.Int64())
+	if rank < 1 || rank > n {
+		return bad()
+	}
+	mass := new(big.Rat).Sub(nr, rankQ)
+	full := n - rank
+	frac := new(big.Rat).Sub(mass, big.NewRat(int64(full), 1))
+	if mass.Sign() <= 0 || frac.Sign() < 0 || frac.Cmp(big.NewRat(1, 1)) >= 0 {
+		return bad()
+	}
+	var sum big.Rat
+	for _, v := range sorted[rank:] {
+		sum.Add(&sum, new(big.Rat).SetFloat64(v))
+	}
+	sum.Add(&sum, new(big.Rat).Mul(frac, new(big.Rat).SetFloat64(sorted[rank-1])))
+	sum.Quo(&sum, mass)
+	es, _ := sum.Float64()
+	tail, _ := mass.Float64()
+	if math.IsNaN(es) || math.IsInf(es, 0) || es == 0 && sum.Sign() != 0 || tail <= 0 || math.IsInf(tail, 0) {
+		return bad()
+	}
+	return T900x165Result{N: n, Alpha: alpha, VaR: sorted[rank-1], ES: es, TailMass: tail}, nil
 }
