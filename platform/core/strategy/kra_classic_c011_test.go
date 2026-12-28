@@ -64,11 +64,11 @@ func TestT900x323OriginalHistogramReversal(t *testing.T) {
 
 func t900x323Fixture() (*T900x323K011, T900x323Plan, []T900x323Sample) {
 	k := &T900x323K011{3, 5, 2}
-	p := T900x323Plan{"BTC", "v1", "synthetic", "1h", 100, 10, 175, 8}
+	p := T900x323Plan{"BTC", "v1", "synthetic", "10ms", 100, 10, 175, 8}
 	a := []T900x323Sample{}
 	for i, x := range []float64{10, 12, 14, 16, 18, 20, 22, 21} {
 		at := 100 + int64(i)*10
-		a = append(a, T900x323Sample{domain.Bar{Instrument: "BTC", Interval: "1h", OpenTime: at - 10, CloseTime: at, Close: x}, "v1", "synthetic", at + 1, true})
+		a = append(a, T900x323Sample{domain.Bar{Instrument: "BTC", Interval: "10ms", OpenTime: at - 10, CloseTime: at, Close: x}, "v1", "synthetic", at + 1, true})
 	}
 	return k, p, a
 }
@@ -130,6 +130,37 @@ func TestT900x323IndependentEMAFormula(t *testing.T) {
 		}
 		if math.Abs(wantMACD-wantSignal) > 1e-12 && r.Trend != t900x323Direction(wantMACD-wantSignal) {
 			t.Fatal("direction", r)
+		}
+	}
+}
+
+func TestT900x323ReviewerPeriodOne(t *testing.T) {
+	k := &T900x323K011{1, 2, 1}
+	r, e := T900x323MACD(k, T900x323makeBars([]float64{math.Ldexp(1, 54), 1}))
+	if e != nil || r.Status != "OK" || r.FastEMA != 1 || r.Histogram != 0 {
+		t.Fatal(r, e)
+	}
+}
+func TestT900x323ReviewerMismatchedInterval(t *testing.T) {
+	k, p, a := t900x323Fixture()
+	p.Interval = "1h"
+	for i := range a {
+		a[i].Bar.Interval = "1h"
+	}
+	r, e := T900x323AuditMACD(k, p, a)
+	if e == nil || r.Status != "INVALID" {
+		t.Fatal(r, e)
+	}
+}
+
+func TestT900x323IntervalContract(t *testing.T) {
+	for _, v := range []struct {
+		s    string
+		step int64
+		ok   bool
+	}{{"1h", 3600000, true}, {"10ms", 10, true}, {"4h", 14400000, true}, {"1d", 86400000, true}, {"1h", 10, false}, {"01h", 3600000, false}, {"1M", 2592000000, false}, {"9223372036854775807h", 1, false}} {
+		if t900x323IntervalOK(v.s, v.step) != v.ok {
+			t.Fatal(v)
 		}
 	}
 }

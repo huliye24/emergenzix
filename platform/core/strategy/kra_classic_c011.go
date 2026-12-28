@@ -4,6 +4,7 @@ import (
 	"errors"
 	"github.com/huliye24/emergenzix/platform/core/domain"
 	"math"
+	"strconv"
 	"strings"
 )
 
@@ -30,7 +31,22 @@ type T900x323Sample struct {
 }
 
 func t900x323Finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
-func t900x323ID(s string) bool      { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
+func t900x323IntervalOK(interval string, step int64) bool {
+	// Canonical fixed UTC durations; no calendar-month interpretation.
+	// Milliseconds are allowed for explicitly synthetic fixtures.
+	for _, u := range []struct {
+		suffix string
+		ms     int64
+	}{{"ms", 1}, {"s", 1000}, {"m", 60000}, {"h", 3600000}, {"d", 86400000}, {"w", 604800000}} {
+		if strings.HasSuffix(interval, u.suffix) {
+			q := strings.TrimSuffix(interval, u.suffix)
+			v, e := strconv.ParseInt(q, 10, 64)
+			return e == nil && v > 0 && strconv.FormatInt(v, 10) == q && v <= math.MaxInt64/u.ms && v*u.ms == step
+		}
+	}
+	return false
+}
+func t900x323ID(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
 func t900x323Valid(k *T900x323K011) bool {
 	return k != nil && k.Fast > 0 && k.Fast < k.Slow && k.Slow <= T900x323MaxBars && k.Signal > 0 && k.Signal <= T900x323MaxBars && k.Slow+k.Signal-1 <= T900x323MaxBars
 }
@@ -47,6 +63,9 @@ func t900x323Direction(x float64) int {
 	return 0
 }
 func t900x323Advance(mean, x float64, p int) (float64, bool) {
+	if p == 1 {
+		return x, t900x323Finite(x)
+	}
 	// First-value seeded EWMA. Difference form preserves a constant path.
 	delta := x - mean
 	next := mean + delta*(2/float64(p+1))
@@ -80,11 +99,11 @@ func T900x323MACD(k *T900x323K011, bars []domain.Bar) (T900x323MACDReport, error
 		if i > 0 {
 			var ok bool
 			fast, ok = t900x323Advance(fast, b.Close, k.Fast)
-			if !ok {
+			if !ok || fast <= 0 {
 				return bad, errors.New("fast EMA overflow")
 			}
 			slow, ok = t900x323Advance(slow, b.Close, k.Slow)
-			if !ok {
+			if !ok || slow <= 0 {
 				return bad, errors.New("slow EMA overflow")
 			}
 		}
@@ -122,7 +141,7 @@ func T900x323MACD(k *T900x323K011, bars []domain.Bar) (T900x323MACDReport, error
 // before the decision cutoff. Missing grid rows remain UNKNOWN (no forward fill).
 func T900x323AuditMACD(k *T900x323K011, p T900x323Plan, in []T900x323Sample) (T900x323MACDReport, error) {
 	bad := t900x323Empty("INVALID")
-	if !t900x323Valid(k) || !t900x323ID(p.Instrument) || !t900x323ID(p.Version) || !t900x323ID(p.Source) || !t900x323ID(p.Interval) || p.Start < 0 || p.Step <= 0 || p.Start < p.Step || p.Cutoff < p.Start || p.Expected <= 0 || p.Expected > T900x323MaxBars || len(in) > p.Expected || (p.Cutoff-p.Start)/p.Step != int64(p.Expected-1) {
+	if !t900x323Valid(k) || !t900x323ID(p.Instrument) || !t900x323ID(p.Version) || !t900x323ID(p.Source) || !t900x323IntervalOK(p.Interval, p.Step) || p.Start < 0 || p.Step <= 0 || p.Start < p.Step || p.Cutoff < p.Start || p.Expected <= 0 || p.Expected > T900x323MaxBars || len(in) > p.Expected || (p.Cutoff-p.Start)/p.Step != int64(p.Expected-1) {
 		return bad, errors.New("invalid frozen MACD grid")
 	}
 	bars := make([]domain.Bar, p.Expected)
