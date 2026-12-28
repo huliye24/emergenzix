@@ -1,60 +1,235 @@
 package strategy
 
-import "math"
+import (
+	"errors"
+	"math"
+	"strings"
+)
 
-// ParabolicSAR computes the Parabolic SAR indicator for input high/low price series.
-// It starts with the provided startFactor and increments it by increment up to
-// maxFactor whenever a new extreme point is reached in the current trend.
-// The returned slice has the same length as highs/lows and is indexed by the
-// same bar number.
-func T900x334ParabolicSAR(highs, lows []float64, startFactor, increment, maxFactor float64) []float64 {
+const c021MaxRows = 8192
+const c021MaxPeriod = 512
+const c021Scope = "SYNTHETIC_ONLY"
+
+func c021Finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+func c021Token(s string) bool {
+	return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s && !strings.ContainsAny(s, "\x00\r\n\t")
+}
+func c021Valid(h, l float64) bool {
+	return c021Finite(h) && c021Finite(l) && l >= 1e-9 && h <= 1e12 && h >= l
+}
+func c021Params(start, inc, max float64) bool {
+	return c021Finite(start) && c021Finite(inc) && c021Finite(max) && start > 0 && inc > 0 && max >= start && max <= 1 && inc <= 1
+}
+
+type C021Point struct {
+	SAR, Extreme, Factor float64
+	Direction, Reversal  string
+}
+
+func c021SAR(highs, lows []float64, start, inc, max float64, initial string) ([]C021Point, error) {
 	n := len(highs)
-	if n == 0 || len(lows) != n {
+	if n == 0 || n > c021MaxRows || len(lows) != n || !c021Params(start, inc, max) || (initial != "UP" && initial != "DOWN") {
+		return nil, errors.New("invalid SAR input")
+	}
+	for i := range highs {
+		if !c021Valid(highs[i], lows[i]) {
+			return nil, errors.New("invalid SAR bar")
+		}
+	}
+	out := make([]C021Point, n)
+	up := initial == "UP"
+	sar, ep, af := lows[0], highs[0], start
+	if !up {
+		sar, ep = highs[0], lows[0]
+	}
+	out[0] = C021Point{sar, ep, af, initial, "NONE"}
+	for i := 1; i < n; i++ {
+		// Advance the prior state, then constrain the provisional stop to
+		// the preceding one/two completed bars. Never use future bars.
+		next := sar + af*(ep-sar)
+		if !c021Finite(next) {
+			return nil, errors.New("SAR arithmetic")
+		}
+		rev := "NONE"
+		if up {
+			next = math.Min(next, lows[i-1])
+			if i >= 2 {
+				next = math.Min(next, lows[i-2])
+			}
+			if lows[i] < next {
+				up = false
+				rev = "DOWN"
+				next = math.Max(ep, highs[i])
+				ep, af = lows[i], start
+			} else if highs[i] > ep {
+				ep = highs[i]
+				af = math.Min(max, af+inc)
+			}
+		} else {
+			next = math.Max(next, highs[i-1])
+			if i >= 2 {
+				next = math.Max(next, highs[i-2])
+			}
+			if highs[i] > next {
+				up = true
+				rev = "UP"
+				next = math.Min(ep, lows[i])
+				ep, af = highs[i], start
+			} else if lows[i] < ep {
+				ep = lows[i]
+				af = math.Min(max, af+inc)
+			}
+		}
+		sar = next
+		d := "DOWN"
+		if up {
+			d = "UP"
+		}
+		out[i] = C021Point{sar, ep, af, d, rev}
+	}
+	return out, nil
+}
+
+// Legacy ordinal arithmetic helper, initial UP is a declared convention.
+func T900x334ParabolicSAR(highs, lows []float64, startFactor, increment, maxFactor float64) []float64 {
+	points, e := c021SAR(highs, lows, startFactor, increment, maxFactor, "UP")
+	if e != nil {
 		return nil
 	}
-	sar := make([]float64, n)
-	sar[0] = lows[0]
+	out := make([]float64, len(points))
+	for i, p := range points {
+		out[i] = p.SAR
+	}
+	return out
+}
 
-	// Direction: true => uptrend, false => downtrend
-	up := true
-	ep := highs[0] // extreme point
-	af := startFactor
+type C021Identity struct{ Scope, Dataset, Version, Source, Instrument, PriceUnit, TimeUnit string }
+type C021Plan struct {
+	Identity                              C021Identity
+	FrozenAt, FirstEnd, Step, Lag, Cutoff int64
+	Count, TurtlePeriod                   int
+	StartFactor, Increment, MaxFactor     float64
+	InitialDirection                      string
+}
+type C021Bar struct {
+	Identity               C021Identity
+	End, AvailableAt       int64
+	Open, High, Low, Close float64
+	Known                  bool
+}
+type C021Row struct {
+	End, DecisionAt          int64
+	SARKnown, TurtleKnown    bool
+	SAR                      C021Point
+	TurtleUpper, TurtleLower float64
+	TurtleDirection          string
+}
+type C021Report struct {
+	Expected, Observed, Missing, KnownSAR, KnownTurtle, Common, Reversals, GapReversals int
+	Rows                                                                                []C021Row
+	Status, Execution, Costs, Empirical                                                 string
+}
 
-	for i := 1; i < n; i++ {
-		// Calculate provisional SAR
-		curr := sar[i-1] + af*(ep-sar[i-1])
-		// Check for reversal
-		if up {
-			if lows[i] < curr {
-				// Reverse to downtrend
-				up = false
-				curr = ep
-				af = startFactor
-				ep = lows[i]
-			} else {
-				// Update extreme and factor if new high
-				if highs[i] > ep {
-					ep = highs[i]
-					af = math.Min(af+increment, maxFactor)
-				}
+// The Turtle control is strictly prior-window Donchian close breakout.
+// This is a frozen synthetic mechanism comparison, not replication of the
+// complete historical Turtle system or a trading/execution instruction.
+func C021Audit(p C021Plan, in []C021Bar) (C021Report, error) {
+	bad := C021Report{Status: "INVALID", Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
+	z := p.Identity
+	if z.Scope != c021Scope || !c021Token(z.Dataset) || !c021Token(z.Version) || !c021Token(z.Source) || !c021Token(z.Instrument) || !c021Token(z.PriceUnit) || z.TimeUnit != "UTC-ms" ||
+		p.Count < 1 || p.Count > c021MaxRows || p.TurtlePeriod < 1 || p.TurtlePeriod > c021MaxPeriod || p.Count > 1000000/p.TurtlePeriod || p.Step <= 0 || p.Lag < 0 || p.Lag >= p.Step || p.FrozenAt < 0 || p.FirstEnd <= p.FrozenAt || p.Cutoff < p.FirstEnd || (p.Cutoff-p.FirstEnd)/p.Step != int64(p.Count-1) || !c021Params(p.StartFactor, p.Increment, p.MaxFactor) || (p.InitialDirection != "UP" && p.InitialDirection != "DOWN") || len(in) > p.Count {
+		return bad, errors.New("invalid frozen SAR plan")
+	}
+	rows := make([]C021Bar, p.Count)
+	last := -1
+	known := 0
+	for _, b := range in {
+		if b.Identity != z || b.End < p.FirstEnd || b.End > p.Cutoff || (b.End-p.FirstEnd)%p.Step != 0 {
+			return bad, errors.New("SAR identity/grid")
+		}
+		i := int((b.End - p.FirstEnd) / p.Step)
+		if i <= last || i >= p.Count {
+			return bad, errors.New("SAR duplicate/order")
+		}
+		last = i
+		if !b.Known {
+			if b.AvailableAt != 0 || b.Open != 0 || b.High != 0 || b.Low != 0 || b.Close != 0 {
+				return bad, errors.New("SAR missing payload")
 			}
-		} else { // downtrend
-			if highs[i] > curr {
-				// Reverse to uptrend
-				up = true
-				curr = ep
-				af = startFactor
-				ep = highs[i]
-			} else {
-				// Update extreme and factor if new low
-				if lows[i] < ep {
-					ep = lows[i]
-					af = math.Min(af+increment, maxFactor)
+			continue
+		}
+		if b.AvailableAt < b.End || b.AvailableAt > p.Cutoff || b.AvailableAt-b.End > p.Lag || !c021Valid(b.High, b.Low) || !c021Finite(b.Open) || !c021Finite(b.Close) || b.Open < b.Low || b.Open > b.High || b.Close < b.Low || b.Close > b.High {
+			return bad, errors.New("SAR bar/PIT")
+		}
+		rows[i] = b
+		known++
+	}
+	out := C021Report{Expected: p.Count, Observed: known, Missing: p.Count - known, Status: "UNKNOWN", Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
+	// Recursive SAR cannot reconstruct lost extrema across a missing slot.
+	// Only the complete prefix from the frozen start is evaluated.
+	prefix := 0
+	for prefix < len(rows) && rows[prefix].Known {
+		prefix++
+	}
+	var pts []C021Point
+	if prefix > 0 {
+		h, l := make([]float64, prefix), make([]float64, prefix)
+		for i := 0; i < prefix; i++ {
+			h[i], l[i] = rows[i].High, rows[i].Low
+		}
+		var e error
+		pts, e = c021SAR(h, l, p.StartFactor, p.Increment, p.MaxFactor, p.InitialDirection)
+		if e != nil {
+			return bad, e
+		}
+	}
+	for i := range rows {
+		at := p.FirstEnd + int64(i)*p.Step
+		r := C021Row{End: at, TurtleDirection: "UNKNOWN"}
+		if p.Lag <= p.Cutoff-at {
+			r.DecisionAt = at + p.Lag
+		}
+		if i < prefix && r.DecisionAt != 0 {
+			r.SARKnown = true
+			r.SAR = pts[i]
+			out.KnownSAR++
+			if pts[i].Reversal != "NONE" {
+				out.Reversals++
+				if i > 0 && ((pts[i].Reversal == "DOWN" && rows[i].Open < rows[i-1].Low) || (pts[i].Reversal == "UP" && rows[i].Open > rows[i-1].High)) {
+					out.GapReversals++
 				}
 			}
 		}
-		sar[i] = curr
+		if i >= p.TurtlePeriod && rows[i].Known && r.DecisionAt != 0 {
+			all := true
+			hi, lo := rows[i-p.TurtlePeriod].High, rows[i-p.TurtlePeriod].Low
+			for _, b := range rows[i-p.TurtlePeriod : i] {
+				if !b.Known {
+					all = false
+					break
+				}
+				hi = math.Max(hi, b.High)
+				lo = math.Min(lo, b.Low)
+			}
+			if all {
+				r.TurtleKnown = true
+				r.TurtleUpper, r.TurtleLower = hi, lo
+				r.TurtleDirection = "NONE"
+				if rows[i].Close > hi {
+					r.TurtleDirection = "UP"
+				} else if rows[i].Close < lo {
+					r.TurtleDirection = "DOWN"
+				}
+				out.KnownTurtle++
+			}
+		}
+		if r.SARKnown && r.TurtleKnown {
+			out.Common++
+		}
+		out.Rows = append(out.Rows, r)
 	}
-
-	return sar
+	if out.KnownSAR == p.Count && p.Count > p.TurtlePeriod && out.Common == p.Count-p.TurtlePeriod {
+		out.Status = "SYNTHETIC_COMPARISON_ONLY"
+	}
+	return out, nil
 }
