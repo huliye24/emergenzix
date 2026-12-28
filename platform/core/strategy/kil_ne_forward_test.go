@@ -139,3 +139,36 @@ func TestKILNE02FeatureIdentityAndCaps(t *testing.T) {
 		}
 	}
 }
+
+func TestKILNE02StableOverflowEvidenceAcrossTopoOrder(t *testing.T) {
+	p := KILNE02Plan{Nodes: []KILNE02Node{
+		{ID: 1, Op: KILNE02Feature},
+		{ID: 2, Op: KILNE02Linear, Inputs: []uint64{1}, Weight: 2},
+		{ID: 3, Op: KILNE02Linear, Inputs: []uint64{1}, Weight: 3},
+	}, Outputs: []uint64{2, 3}}
+	f := []KILNE02FeatureValue{{ID: 1, Value: math.MaxFloat64, AvailableAt: 1, Present: true}}
+	a, e := KILNE02Forward(p, f, 1)
+	if e != nil || a.Status != KILNE02StatusAbstain || a.EvidenceID != 2 {
+		t.Fatal(a, e)
+	}
+	p.Nodes[1], p.Nodes[2] = p.Nodes[2], p.Nodes[1]
+	b, e := KILNE02Forward(p, f, 1)
+	if e != nil || !reflect.DeepEqual(a, b) {
+		t.Fatalf("equivalent topological order changed evidence: %+v vs %+v (%v)", a, b, e)
+	}
+}
+
+func TestKILNE02NonzeroTanhAndDepthOrder(t *testing.T) {
+	// IDs deliberately do not sort topologically; the planner must use depth.
+	p := KILNE02Plan{Nodes: []KILNE02Node{
+		{ID: 90, Op: KILNE02Feature},
+		{ID: 50, Op: KILNE02Linear, Inputs: []uint64{90}, Weight: 2, Bias: -1},
+		{ID: 1, Op: KILNE02Tanh, Inputs: []uint64{50}},
+	}, Outputs: []uint64{1, 50}}
+	for _, tc := range []struct{ x, y, want float64 }{{1, 1, .7615941559557649}, {0, -1, -.7615941559557649}} {
+		r, e := KILNE02Forward(p, []KILNE02FeatureValue{{ID: 90, Value: tc.x, AvailableAt: 1, Present: true}}, 1)
+		if e != nil || r.Status != KILNE02StatusScore || len(r.Scores) != 2 || r.Scores[0].ID != 1 || math.Abs(r.Scores[0].Value-tc.want) > 1e-15 || r.Scores[1] != (KILNE02Score{50, tc.y}) {
+			t.Fatal(r, e, tc)
+		}
+	}
+}

@@ -58,7 +58,7 @@ func KILNE02finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) 
 
 // KILNE02Forward validates the whole supplied plan before accessing feature
 // payloads. Every declared feature is required. All scalar operations are
-// finite binary64, with deterministic ascending-ID operand accumulation;
+// finite binary64, with deterministic depth/ID node execution and ascending-ID operand accumulation;
 // every intermediate is checked before any activation can mask overflow.
 // This is a score-only diagnostic, never a sizing or execution action.
 func KILNE02Forward(plan KILNE02Plan, features []KILNE02FeatureValue, cutoff int64) (KILNE02Result, error) {
@@ -78,6 +78,7 @@ func KILNE02Forward(plan KILNE02Plan, features []KILNE02FeatureValue, cutoff int
 	index := make(map[uint64]int, len(plan.Nodes))
 	required := make([]uint64, 0)
 	operands := make([][]uint64, len(plan.Nodes))
+	depth := make([]int, len(plan.Nodes))
 	for i, node := range plan.Nodes {
 		if node.ID == 0 {
 			return invalid("zero node identity")
@@ -108,8 +109,12 @@ func KILNE02Forward(plan KILNE02Plan, features []KILNE02FeatureValue, cutoff int
 		ordered := append([]uint64(nil), node.Inputs...)
 		sort.Slice(ordered, func(a, b int) bool { return ordered[a] < ordered[b] })
 		for j, id := range ordered {
-			if _, ok := index[id]; !ok {
+			pos, ok := index[id]
+			if !ok {
 				return invalid("missing or nonpreceding operand")
+			}
+			if depth[pos]+1 > depth[i] {
+				depth[i] = depth[pos] + 1
 			}
 			if j > 0 && id == ordered[j-1] {
 				return invalid("duplicate operand")
@@ -166,8 +171,24 @@ func KILNE02Forward(plan KILNE02Plan, features []KILNE02FeatureValue, cutoff int
 			return abstain("UNKNOWN_NONFINITE_FEATURE", id)
 		}
 	}
+	// The supplied order has already been checked for topological validity.
+	// Depth is the longest path from any source, hence independent of which
+	// valid topological order the caller used. Execute in (depth,ID) order:
+	// this also stabilizes evidence attribution when multiple nodes overflow.
+	order := make([]int, len(plan.Nodes))
+	for i := range order {
+		order[i] = i
+	}
+	sort.Slice(order, func(i, j int) bool {
+		a, b := order[i], order[j]
+		if depth[a] != depth[b] {
+			return depth[a] < depth[b]
+		}
+		return plan.Nodes[a].ID < plan.Nodes[b].ID
+	})
 	values := make([]float64, len(plan.Nodes))
-	for i, node := range plan.Nodes {
+	for _, i := range order {
+		node := plan.Nodes[i]
 		if node.Op == KILNE02Feature {
 			values[i] = byID[node.ID].Value
 			continue
