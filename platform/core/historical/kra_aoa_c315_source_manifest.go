@@ -115,7 +115,7 @@ func kraaoac315HashOK(s string) bool {
 	if kraaoac315Missing(s) {
 		return true
 	}
-	if len(s) != 64 {
+	if len(s) != 64 || s == strings.Repeat("0", 64) {
 		return false
 	}
 	_, err := hex.DecodeString(s)
@@ -275,6 +275,32 @@ func kraaoac315EvidenceReady(sm KRAAOAC315SourceMetadata, e KRAAOAC315Evidence, 
 		e.Source == sm.Source && e.FileID == sm.FileID &&
 		e.DataVersion == sm.DataVersion && strings.EqualFold(e.FileSHA256, sm.SHA256)
 }
+
+// Review receipt and source collection availability are evaluated separately.
+// A future rights receipt cannot create an as-of denial or positive candidate.
+func kraaoac315RightsDenied(sm KRAAOAC315SourceMetadata, cutoff time.Time) bool {
+	collect, _ := kraaoac315ParseTime(sm.CollectTime)
+	at, _ := kraaoac315ParseTime(sm.License.Evidence.ReviewedAt)
+	if collect.IsZero() || collect.After(cutoff) || at.After(cutoff) {
+		return false
+	}
+	return sm.License.Observation == KRAAOAC315Deny || (sm.License.Evidence.Status == KRAAOAC315Rejected && !at.IsZero())
+}
+func kraaoac315RightsReady(sm KRAAOAC315SourceMetadata, cutoff time.Time) (bool, bool) {
+	collect, _ := kraaoac315ParseTime(sm.CollectTime)
+	from, _ := kraaoac315ParseTime(sm.License.EffectiveFrom)
+	until, _ := kraaoac315ParseTime(sm.License.EffectiveUntil)
+	licenseCurrent := !from.IsZero() && !until.IsZero() && !collect.IsZero() &&
+		!collect.Before(from) && collect.Before(until) && !cutoff.Before(from) && cutoff.Before(until)
+	licenseReady := sm.License.Observation == KRAAOAC315ObservationClaim &&
+		!kraaoac315Missing(sm.License.ID) && !kraaoac315Missing(sm.License.Version) &&
+		licenseCurrent && sm.License.ID == sm.License.EvidenceLicenseID &&
+		sm.License.Version == sm.License.EvidenceLicenseVersion && sm.License.Observation == sm.License.EvidenceObservation &&
+		sm.License.EffectiveFrom == sm.License.EvidenceEffectiveFrom &&
+		sm.License.EffectiveUntil == sm.License.EvidenceEffectiveUntil &&
+		kraaoac315EvidenceReady(sm, sm.License.Evidence, cutoff)
+	return licenseCurrent, licenseReady
+}
 func kraaoac315Review(sm KRAAOAC315SourceMetadata, cutoff time.Time) KRAAOAC315UseReview {
 	r := kraaoac315DeniedDefaults()
 	missing := false
@@ -303,22 +329,12 @@ func kraaoac315Review(sm KRAAOAC315SourceMetadata, cutoff time.Time) KRAAOAC315U
 	} else {
 		r.Reasons = append(r.Reasons, "PROVENANCE_NOT_REVIEWED_OR_INCOMPLETE")
 	}
-	if sm.License.Observation == KRAAOAC315Deny || sm.License.Evidence.Status == KRAAOAC315Rejected {
+	if kraaoac315RightsDenied(sm, cutoff) {
 		r.Observation = KRAAOAC315Deny
 		r.Reasons = append(r.Reasons, "OBSERVATION_DENIED_OR_RIGHTS_REJECTED")
 		return r
 	}
-	from, _ := kraaoac315ParseTime(sm.License.EffectiveFrom)
-	until, _ := kraaoac315ParseTime(sm.License.EffectiveUntil)
-	licenseCurrent := !from.IsZero() && !until.IsZero() && !collect.IsZero() &&
-		!collect.Before(from) && collect.Before(until) && !cutoff.Before(from) && cutoff.Before(until)
-	licenseReady := sm.License.Observation == KRAAOAC315ObservationClaim &&
-		!kraaoac315Missing(sm.License.ID) && !kraaoac315Missing(sm.License.Version) &&
-		licenseCurrent && sm.License.ID == sm.License.EvidenceLicenseID &&
-		sm.License.Version == sm.License.EvidenceLicenseVersion && sm.License.Observation == sm.License.EvidenceObservation &&
-		sm.License.EffectiveFrom == sm.License.EvidenceEffectiveFrom &&
-		sm.License.EffectiveUntil == sm.License.EvidenceEffectiveUntil &&
-		kraaoac315EvidenceReady(sm, sm.License.Evidence, cutoff)
+	licenseCurrent, licenseReady := kraaoac315RightsReady(sm, cutoff)
 	if !licenseCurrent {
 		r.Reasons = append(r.Reasons, "LICENSE_INTERVAL_UNKNOWN_OR_INACTIVE")
 	}
@@ -348,6 +364,7 @@ type KRAAOAC315CurrentVersion struct {
 	Status                      string // manual-review evidence only, HOLD or DENY
 	AvailableRows               int
 	UncertainRows               int
+	PartialRows                 int // one or more future receipts, independently available negative evidence retained
 }
 type KRAAOAC315ManifestReport struct {
 	CurrentVersions                                                                 []KRAAOAC315CurrentVersion
@@ -414,7 +431,9 @@ type kraaoac315VersionFacts struct {
 	SizeKnown                         bool
 	Size                              int64
 }
-type kraaoac315LicenseFacts struct{ Observation, From, Until, Hash string }
+
+// Review receipt hashes identify reviews, not immutable license terms.
+type kraaoac315LicenseFacts struct{ Observation, From, Until string }
 
 func kraaoac315MergeFact(old *string, next string) bool {
 	if kraaoac315BothKnownDifferent(*old, next) {
@@ -494,7 +513,7 @@ func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Tim
 				lkey := kraaoac315LicenseKey{vkey, sm.License.ID, sm.License.Version}
 				l := licenses[lkey]
 				if !kraaoac315MergeFact(&l.Observation, sm.License.Observation) || !kraaoac315MergeFact(&l.From, sm.License.EffectiveFrom) ||
-					!kraaoac315MergeFact(&l.Until, sm.License.EffectiveUntil) || !kraaoac315MergeFact(&l.Hash, sm.License.Evidence.SHA256) {
+					!kraaoac315MergeFact(&l.Until, sm.License.EffectiveUntil) {
 					return zero, fmt.Errorf("conflicting license version metadata at row %d", i)
 				}
 				licenses[lkey] = l
@@ -538,33 +557,49 @@ func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Tim
 		collect, _ := kraaoac315ParseTime(e.sm.CollectTime)
 		provenanceAt, _ := kraaoac315ParseTime(e.sm.ProvenanceEvidence.ReviewedAt)
 		licenseAt, _ := kraaoac315ParseTime(e.sm.License.Evidence.ReviewedAt)
-		if collect.After(r.Cutoff) || provenanceAt.After(r.Cutoff) || licenseAt.After(r.Cutoff) {
+		futureCollect, futureProv, futureRights := collect.After(r.Cutoff), provenanceAt.After(r.Cutoff), licenseAt.After(r.Cutoff)
+		if futureCollect || futureProv || futureRights {
 			r.FutureRows++
-		} else if kraaoac315Missing(e.sm.Source) || kraaoac315Missing(e.sm.FileID) || kraaoac315Missing(e.sm.DataVersion) {
-			r.CurrentUnboundRows++
-		} else {
-			key := kraaoac315VersionKey{e.sm.Source, e.sm.FileID, e.sm.DataVersion}
-			v, exists := current[key]
-			if !exists {
-				v = KRAAOAC315CurrentVersion{Source: key.Source, FileID: key.FileID, DataVersion: key.DataVersion, Status: KRAAOAC315ReviewOnly}
-			}
-			status := KRAAOAC315Hold
-			if collect.IsZero() {
-				v.UncertainRows++
+		}
+		if !futureCollect {
+			if kraaoac315Missing(e.sm.Source) || kraaoac315Missing(e.sm.FileID) || kraaoac315Missing(e.sm.DataVersion) {
+				r.CurrentUnboundRows++
 			} else {
-				v.AvailableRows++
-				if e.sm.License.Observation == KRAAOAC315Deny || e.sm.License.Evidence.Status == KRAAOAC315Rejected && !licenseAt.IsZero() {
-					status = KRAAOAC315Deny
-				} else if review.Observation == KRAAOAC315ReviewOnly {
-					status = KRAAOAC315ReviewOnly
+				key := kraaoac315VersionKey{e.sm.Source, e.sm.FileID, e.sm.DataVersion}
+				v, exists := current[key]
+				if !exists {
+					v = KRAAOAC315CurrentVersion{Source: key.Source, FileID: key.FileID, DataVersion: key.DataVersion, Status: KRAAOAC315ReviewOnly}
 				}
+				status := "" // no available conclusion from future-only partial evidence
+				if collect.IsZero() {
+					v.UncertainRows++
+					status = KRAAOAC315Hold
+				} else if futureProv || futureRights {
+					v.PartialRows++
+					// A current negative for either role remains visible even when the
+					// unrelated role is future. Positive partial receipts cannot combine
+					// across rows into a complete reviewed candidate.
+					if kraaoac315RightsDenied(e.sm, r.Cutoff) {
+						status = KRAAOAC315Deny
+					} else if !futureProv && review.Provenance != KRAAOAC315ReviewOnly {
+						status = KRAAOAC315Hold
+					} else if !futureRights {
+						_, ready := kraaoac315RightsReady(e.sm, r.Cutoff)
+						if !ready {
+							status = KRAAOAC315Hold
+						}
+					}
+				} else {
+					v.AvailableRows++
+					status = review.Observation
+				}
+				if status == KRAAOAC315Deny || v.Status == KRAAOAC315Deny {
+					v.Status = KRAAOAC315Deny
+				} else if status == KRAAOAC315Hold || v.Status == KRAAOAC315Hold {
+					v.Status = KRAAOAC315Hold
+				}
+				current[key] = v
 			}
-			if status == KRAAOAC315Deny || v.Status == KRAAOAC315Deny {
-				v.Status = KRAAOAC315Deny
-			} else if status == KRAAOAC315Hold || v.Status == KRAAOAC315Hold {
-				v.Status = KRAAOAC315Hold
-			}
-			current[key] = v
 		}
 		if review.Provenance == KRAAOAC315ReviewOnly {
 			r.ProvenanceReviewOnly++
@@ -579,6 +614,9 @@ func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Tim
 		}
 	}
 	for _, v := range current {
+		if v.Status == KRAAOAC315ReviewOnly && v.AvailableRows == 0 {
+			v.Status = KRAAOAC315Hold
+		}
 		r.CurrentVersions = append(r.CurrentVersions, v)
 		switch v.Status {
 		case KRAAOAC315ReviewOnly:
