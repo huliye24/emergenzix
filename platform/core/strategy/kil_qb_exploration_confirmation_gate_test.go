@@ -43,39 +43,39 @@ func kilQB05Refresh(p KILQB05Plan, r []KILQB05Attempt) {
 func TestKILQB05LuckyWinnerCollapse(t *testing.T) {
 	p, r := kilQB05Fixture()
 	before := append([]KILQB05Attempt(nil), r...)
-	q, e := KILQB05Audit(p, r)
+	q, e := KILQB05Audit(p, r, kilQB05selection(p, r))
 	if e != nil || q.Status != "SYNTHETIC_COMPLETE_NO_PROMOTION" || q.SearchScore != 100 || q.Search.Mean != 50 || q.Confirmation.Mean != -15 || q.Confirmation.LowerTailMean != -20 || math.Abs(q.Confirmation.SampleStd-math.Sqrt(50)) > 1e-12 || !q.GapKnown || q.MatchedMeanGap != -65 || q.ActualVerified || !reflect.DeepEqual(before, r) {
 		t.Fatal(q, e)
 	}
 	r[0], r[3] = r[3], r[0]
-	z, e := KILQB05Audit(p, r)
+	z, e := KILQB05Audit(p, r, kilQB05selection(p, r))
 	if e != nil || !reflect.DeepEqual(q, z) {
 		t.Fatal(z, e)
 	}
 }
 func TestKILQB05MissingFailedAndIncomparable(t *testing.T) {
 	p, r := kilQB05Fixture()
-	q, e := KILQB05Audit(p, r[:3])
+	q, e := KILQB05Audit(p, r[:3], kilQB05selection(p, r))
 	if e != nil || q.Status != "HOLD_INCOMPLETE_EVIDENCE" || q.GapKnown || q.Confirmation.MeanKnown || q.Confirmation.Missing != 1 {
 		t.Fatal(q, e)
 	}
 	r[3].Status = "FAILED_INFRASTRUCTURE"
 	r[3].Reward = 0
-	q, e = KILQB05Audit(p, r)
+	q, e = KILQB05Audit(p, r, kilQB05selection(p, r))
 	if e != nil || q.Confirmation.InfrastructureFailed != 1 || q.Confirmation.Valid != 1 || q.GapKnown {
 		t.Fatal(q, e)
 	}
 	p, r = kilQB05Fixture()
 	p.ConfirmContract.Estimand = "other"
 	kilQB05Refresh(p, r)
-	q, e = KILQB05Audit(p, r)
+	q, e = KILQB05Audit(p, r, kilQB05selection(p, r))
 	if e != nil || q.Status != "HOLD_INCOMPARABLE_CONTRACT" || q.GapKnown || !q.SearchScoreKnown {
 		t.Fatal(q, e)
 	}
 	p, r = kilQB05Fixture()
 	p.ConfirmContract.Budget++
 	kilQB05Refresh(p, r)
-	q, e = KILQB05Audit(p, r)
+	q, e = KILQB05Audit(p, r, kilQB05selection(p, r))
 	if e != nil || q.GapKnown {
 		t.Fatal(q, e)
 	}
@@ -91,8 +91,62 @@ func TestKILQB05RejectOverlapIdentityAndNonfinite(t *testing.T) {
 		p, r := kilQB05Fixture()
 		mut(&p, r)
 		kilQB05Refresh(p, r)
-		if q, e := KILQB05Audit(p, r); e == nil {
+		if q, e := KILQB05Audit(p, r, kilQB05selection(p, r)); e == nil {
 			t.Fatal(q)
 		}
+	}
+}
+
+func TestKILQB05ReviewerSelectionChronology(t *testing.T) {
+	p, r := kilQB05Fixture()
+	r[0].AvailableAt = p.Confirm[0].Start + 1
+	q, e := KILQB05Audit(p, r, kilQB05selection(p, r))
+	if e == nil && q.Status == "SYNTHETIC_COMPLETE_NO_PROMOTION" {
+		t.Fatal("confirmation before complete search receipt accepted", q)
+	}
+}
+
+func kilQB05selection(p KILQB05Plan, r []KILQB05Attempt) KILQB05Selection {
+	a := []KILQB05Attempt{}
+	for _, v := range r {
+		if v.Role == "SEARCH" && v.AvailableAt <= p.Cutoff {
+			a = append(a, v)
+		}
+	}
+	s := KILQB05Selection{PlanSHA: KILQB05PlanDigest(p), ProgramSHA: p.ProgramSHA, ConfigSHA: p.ConfigSHA, SelectionRule: p.SelectionRule, SearchLedgerSHA: kilQB05searchLedger(a), AvailableAt: 22}
+	s.ReceiptSHA = KILQB05SelectionDigest(s)
+	return s
+}
+func TestKILQB05SelectionReceiptBinding(t *testing.T) {
+	p, r := kilQB05Fixture()
+	q, e := KILQB05Audit(p, r)
+	if e != nil || q.SelectionKnown || q.GapKnown || q.Confirmation.MeanKnown || q.SearchLedgerSHA == "" || q.Status != "HOLD_SELECTION_RECEIPT_MISSING" {
+		t.Fatal(q, e)
+	}
+	s := kilQB05selection(p, r)
+	s.AvailableAt = 21
+	s.ReceiptSHA = KILQB05SelectionDigest(s)
+	q, e = KILQB05Audit(p, r, s)
+	if e != nil || !q.SelectionKnown || !q.GapKnown || q.SelectionAt != 21 {
+		t.Fatal(q, e)
+	}
+	for _, mut := range []func(*KILQB05Selection){func(s *KILQB05Selection) { s.AvailableAt = 20 }, func(s *KILQB05Selection) { s.AvailableAt = 30 }, func(s *KILQB05Selection) { s.SearchLedgerSHA = kilQB05Hash("other ledger") }, func(s *KILQB05Selection) { s.ProgramSHA = kilQB05Hash("other selection") }, func(s *KILQB05Selection) { s.SelectionRule = "other rule" }} {
+		x := s
+		mut(&x)
+		x.ReceiptSHA = KILQB05SelectionDigest(x)
+		if q, e = KILQB05Audit(p, r, x); e == nil {
+			t.Fatal("invalid selection accepted", q)
+		}
+	}
+	r[0].Reward++
+	if q, e = KILQB05Audit(p, r, s); e == nil {
+		t.Fatal("changed search ledger accepted", q)
+	}
+	p, r = kilQB05Fixture()
+	s = kilQB05selection(p, r)
+	r = r[1:]
+	q, e = KILQB05Audit(p, r, s)
+	if e != nil || q.SelectionKnown || q.GapKnown || q.Confirmation.MeanKnown {
+		t.Fatal(q, e)
 	}
 }

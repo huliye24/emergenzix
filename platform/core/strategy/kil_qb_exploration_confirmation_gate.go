@@ -36,16 +36,24 @@ type KILQB05Attempt struct {
 	AvailableAt                                           int64
 	Reward                                                float64
 }
+
+// Selection is an explicitly supplied synthetic receipt, not authentication.
+type KILQB05Selection struct {
+	PlanSHA, ProgramSHA, ConfigSHA, SelectionRule, SearchLedgerSHA, ReceiptSHA string
+	AvailableAt                                                                int64
+}
 type KILQB05Summary struct {
 	Expected, Received, Valid, Failed, SemanticFailed, InfrastructureFailed, Unknown, Missing int
 	MeanKnown, DispersionKnown, LowerKnown                                                    bool
 	Mean, SampleStd, LowerTailMean, Worst                                                     float64
 }
 type KILQB05Report struct {
-	Status, Interpretation, GapStatus, SearchScoreEstimand string
-	Search, Confirmation                                   KILQB05Summary
-	SearchScoreKnown, GapKnown, ActualVerified             bool
-	SearchScore, MatchedMeanGap                            float64
+	Status, Interpretation, GapStatus, SearchScoreEstimand     string
+	Search, Confirmation                                       KILQB05Summary
+	SearchScoreKnown, GapKnown, ActualVerified, SelectionKnown bool
+	SearchLedgerSHA, SelectionReceiptSHA                       string
+	SelectionAt                                                int64
+	SearchScore, MatchedMeanGap                                float64
 }
 
 func kilQB05id(s string) bool {
@@ -79,6 +87,30 @@ func KILQB05PlanDigest(p KILQB05Plan) string {
 		}
 	}
 	b, e := json.Marshal(p)
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
+}
+func KILQB05SelectionDigest(s KILQB05Selection) string {
+	if !kilQB05sha(s.PlanSHA) || !kilQB05sha(s.ProgramSHA) || !kilQB05sha(s.ConfigSHA) || !kilQB05id(s.SelectionRule) || !kilQB05sha(s.SearchLedgerSHA) || s.AvailableAt <= 0 {
+		return ""
+	}
+	s.ReceiptSHA = ""
+	b, e := json.Marshal(s)
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
+}
+
+// Only called on bounded validated visible search rows.
+func kilQB05searchLedger(rows []KILQB05Attempt) string {
+	a := append([]KILQB05Attempt(nil), rows...)
+	sort.Slice(a, func(i, j int) bool { return a[i].Slot.ID < a[j].Slot.ID })
+	b, e := json.Marshal(a)
 	if e != nil {
 		return ""
 	}
@@ -138,12 +170,12 @@ func kilQB05stats(r *KILQB05Summary, v []float64, min, tail int) bool {
 // MatchedMeanGap compares ONLY raw search and confirmation means under an
 // identical declared estimand/metric/unit/cost/decision/budget, not Q to mean.
 // Failure receipts carry no numeric reward; incomplete census remains HOLD.
-func KILQB05Audit(p KILQB05Plan, rows []KILQB05Attempt) (KILQB05Report, error) {
+func KILQB05Audit(p KILQB05Plan, rows []KILQB05Attempt, selection ...KILQB05Selection) (KILQB05Report, error) {
 	bad := func() (KILQB05Report, error) {
 		return KILQB05Report{Status: "INVALID"}, errors.New("invalid KILQB05 frozen synthetic evidence")
 	}
 	ns, nc := len(p.Search), len(p.Confirm)
-	if p.Scope != "SYNTHETIC_OFFLINE" || !kilQB05sha(p.ProgramSHA) || !kilQB05sha(p.ConfigSHA) || !kilQB05id(p.SelectionRule) || !kilQB05contract(p.SearchContract) || !kilQB05contract(p.ConfirmContract) || p.FrozenAt < 0 || p.Cutoff <= p.FrozenAt || ns < 1 || ns > KILQB05MaxRows || nc < 1 || nc > KILQB05MaxRows || len(rows) > 2*KILQB05MaxRows || p.K < 1 || p.K > ns || p.TailK < 1 || p.TailK > nc || p.MinConfirm < 1 || p.MinConfirm > nc || !kilQB05finite(p.BaseReward) || !kilQB05finite(p.Beta) || p.Beta < 0 || p.Beta > 1 {
+	if p.Scope != "SYNTHETIC_OFFLINE" || !kilQB05sha(p.ProgramSHA) || !kilQB05sha(p.ConfigSHA) || !kilQB05id(p.SelectionRule) || !kilQB05contract(p.SearchContract) || !kilQB05contract(p.ConfirmContract) || p.FrozenAt < 0 || p.Cutoff <= p.FrozenAt || ns < 1 || ns > KILQB05MaxRows || nc < 1 || nc > KILQB05MaxRows || len(rows) > 2*KILQB05MaxRows || len(selection) > 1 || p.K < 1 || p.K > ns || p.TailK < 1 || p.TailK > nc || p.MinConfirm < 1 || p.MinConfirm > nc || !kilQB05finite(p.BaseReward) || !kilQB05finite(p.Beta) || p.Beta < 0 || p.Beta > 1 {
 		return bad()
 	}
 	type entry struct {
@@ -170,6 +202,7 @@ func KILQB05Audit(p KILQB05Plan, rows []KILQB05Attempt) (KILQB05Report, error) {
 		searchSources[s.Source] = true
 		expected[s.ID] = entry{s, "SEARCH", p.SearchContract}
 	}
+	earliestConfirm := int64(math.MaxInt64)
 	for _, s := range p.Confirm {
 		if !check(s) || seeds[s.Seed] || searchData[s.Dataset] || searchWindows[s.Window] || searchSources[s.Source] {
 			return bad()
@@ -184,6 +217,9 @@ func KILQB05Audit(p KILQB05Plan, rows []KILQB05Attempt) (KILQB05Report, error) {
 		}
 		seeds[s.Seed] = true
 		expected[s.ID] = entry{s, "CONFIRM", p.ConfirmContract}
+		if s.Start < earliestConfirm {
+			earliestConfirm = s.Start
+		}
 	}
 	out := KILQB05Report{Status: "HOLD_INCOMPLETE_EVIDENCE", Interpretation: "SYNTHETIC_DESCRIPTIVE_ONLY_NO_PROMOTION", GapStatus: "UNKNOWN_INCOMPLETE_OR_MISMATCHED_ESTIMAND", SearchScoreEstimand: "OPTIMISTIC_TOP_K_BLEND_NOT_EXPECTED_RETURN", Search: KILQB05Summary{Expected: ns}, Confirmation: KILQB05Summary{Expected: nc}}
 	ps := KILQB05PlanDigest(p)
@@ -193,6 +229,8 @@ func KILQB05Audit(p KILQB05Plan, rows []KILQB05Attempt) (KILQB05Report, error) {
 	proofs := map[string]bool{}
 	seen := map[string]bool{}
 	sv, cv := []float64{}, []float64{}
+	searchRows := []KILQB05Attempt{}
+	lastSearchAvailable := int64(0)
 	for _, v := range rows {
 		if v.AvailableAt > p.Cutoff {
 			continue
@@ -206,6 +244,11 @@ func KILQB05Audit(p KILQB05Plan, rows []KILQB05Attempt) (KILQB05Report, error) {
 		r := &out.Search
 		if v.Role == "CONFIRM" {
 			r = &out.Confirmation
+		} else {
+			searchRows = append(searchRows, v)
+			if v.AvailableAt > lastSearchAvailable {
+				lastSearchAvailable = v.AvailableAt
+			}
 		}
 		r.Received++
 		switch v.Status {
@@ -233,7 +276,36 @@ func KILQB05Audit(p KILQB05Plan, rows []KILQB05Attempt) (KILQB05Report, error) {
 			return bad()
 		}
 	}
-	if !kilQB05stats(&out.Search, sv, 1, 1) || !kilQB05stats(&out.Confirmation, cv, p.MinConfirm, p.TailK) {
+	if len(searchRows) == ns {
+		out.SearchLedgerSHA = kilQB05searchLedger(searchRows)
+		if out.SearchLedgerSHA == "" {
+			return bad()
+		}
+	}
+	// Selection must bind the entire validated search ledger, including failures,
+	// and cannot exist before the last receipt or at/after confirmation start.
+	if len(selection) == 1 && selection[0].AvailableAt <= p.Cutoff {
+		s := selection[0]
+		if s.PlanSHA != ps || s.ProgramSHA != p.ProgramSHA || s.ConfigSHA != p.ConfigSHA || s.SelectionRule != p.SelectionRule || !kilQB05sha(s.ReceiptSHA) || KILQB05SelectionDigest(s) != s.ReceiptSHA || proofs[s.ReceiptSHA] || s.AvailableAt >= earliestConfirm {
+			return bad()
+		}
+		if out.SearchLedgerSHA != "" {
+			if s.SearchLedgerSHA != out.SearchLedgerSHA || s.AvailableAt < lastSearchAvailable {
+				return bad()
+			}
+			out.SelectionKnown = true
+			out.SelectionAt = s.AvailableAt
+			out.SelectionReceiptSHA = s.ReceiptSHA
+		}
+	}
+	minConfirm := p.MinConfirm
+	if !out.SelectionKnown {
+		minConfirm = nc + 1
+		if len(searchRows) == ns {
+			out.Status = "HOLD_SELECTION_RECEIPT_MISSING"
+		}
+	}
+	if !kilQB05stats(&out.Search, sv, 1, 1) || !kilQB05stats(&out.Confirmation, cv, minConfirm, p.TailK) {
 		return bad()
 	}
 	if len(sv) == ns {
@@ -249,7 +321,7 @@ func KILQB05Audit(p KILQB05Plan, rows []KILQB05Attempt) (KILQB05Report, error) {
 		}
 		out.SearchScoreKnown = true
 	}
-	if len(sv) == ns && len(cv) == nc {
+	if len(sv) == ns && len(cv) == nc && out.SelectionKnown {
 		out.Status = "SYNTHETIC_COMPLETE_NO_PROMOTION"
 		if p.SearchContract == p.ConfirmContract {
 			d := new(big.Rat).Sub(kilQB05mean(cv), kilQB05mean(sv))
