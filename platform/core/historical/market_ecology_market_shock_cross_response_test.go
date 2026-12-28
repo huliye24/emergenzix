@@ -75,3 +75,25 @@ func TestME278BaselineActualAvailability(t *testing.T) {
 		t.Fatal(r, q, e, e2)
 	}
 }
+
+func TestME278LateBaselineMalformedOmission(t *testing.T) {
+	p, v := me278Fixture()
+	base, e := ME278Audit(p, v[1:])
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := v[0]
+	late.AvailableAt = 41
+	late.Identity.Source = "bad"
+	late.Asset = "bad"
+	late.PlanSHA = "bad"
+	late.LogMicro = 9999999999
+	got, e := ME278Audit(p, append(v[1:], late))
+	if e != nil || !reflect.DeepEqual(base, got) {
+		t.Fatal("late baseline payload changed as-of", e)
+	}
+	late.AvailableAt = 40
+	if _, e := ME278Audit(p, append(v[1:], late)); e == nil {
+		t.Fatal("visible invalid baseline accepted")
+	}
+}

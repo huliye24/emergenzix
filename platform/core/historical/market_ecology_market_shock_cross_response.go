@@ -141,18 +141,25 @@ func ME278Audit(p ME278Plan, rows []ME278Return) (ME278Report, error) {
 		if x.AvailableAt > p.Cutoff || (!x.Known && x.AvailableAt == 0 && x.End > p.Cutoff) {
 			continue
 		}
-		if !me278Token(x.EventID) || !me278Synthetic(x.Asset) {
+		if !me278Token(x.EventID) {
 			return bad()
 		}
 		e, ok := events[x.EventID]
+		if !ok {
+			return bad()
+		}
+		// Event identity is bounded solely to route baseline availability;
+		// post-event baseline receipts cannot poison historical validation.
+		if x.Start < e.At && x.AvailableAt > e.At {
+			continue
+		}
+		if !me278Synthetic(x.Asset) {
+			return bad()
+		}
 		lo := e.At - int64(p.BaselineSlots)*p.Step
 		hi := e.At + int64(maxH)*p.Step
 		if !ok || !assets[x.Asset] || x.Identity != p.Identity || x.PlanSHA != sha || x.Start < lo || x.Start >= hi || (x.Start-lo)%p.Step != 0 || x.End != x.Start+p.Step || x.End > p.Cutoff {
 			return bad()
-		}
-		// Pre-event baseline must be actually available by the event, never filled with later evidence.
-		if x.Start < e.At && x.AvailableAt > e.At {
-			continue
 		}
 		if !x.Known {
 			if x.AvailableAt != 0 || x.LogMicro != 0 {
