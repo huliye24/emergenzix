@@ -50,3 +50,38 @@ func TestT900x165EmpiricalTailLossErrors(t *testing.T) {
 		t.Fatalf("expected error for Inf")
 	}
 }
+
+func TestT900x165ExtremeTail(t *testing.T) {
+	r, e := T900x165EmpiricalTailLoss([]float64{math.MaxFloat64, math.MaxFloat64, math.MaxFloat64}, .25)
+	if e != nil || r.ES != math.MaxFloat64 {
+		t.Fatal(r, e)
+	}
+	r, e = T900x165EmpiricalTailLoss([]float64{math.SmallestNonzeroFloat64}, .75)
+	if e != nil || r.ES != math.SmallestNonzeroFloat64 {
+		t.Fatal(r, e)
+	}
+}
+
+func TestT900x165BoundaryAndBudget(t *testing.T) {
+	a := []float64{5, 1, 4, 2, 3}
+	r, e := T900x165EmpiricalTailLoss(a, .8)
+	if e != nil || r.VaR != 4 || r.ES != 5 || r.TailMass != 1 || a[0] != 5 || a[1] != 1 {
+		t.Fatal(r, e, a)
+	}
+	r, e = T900x165EmpiricalTailLoss(a, math.Nextafter(.8, 1))
+	if e != nil || r.VaR != 5 || r.ES != 5 || r.TailMass >= 1 {
+		t.Fatal(r, e)
+	}
+	if _, e = T900x165EmpiricalTailLoss(a, math.NaN()); e == nil {
+		t.Fatal("NaN alpha")
+	}
+	if _, e = T900x165EmpiricalTailLoss(make([]float64, T900x165MaxSamples+1), .5); e == nil {
+		t.Fatal("unbounded sample")
+	}
+	// Exact cancellation: worst 3 of 4? all four with a fractional negative
+	// boundary, preserving a very small but representable residual.
+	r, e = T900x165EmpiricalTailLoss([]float64{-math.MaxFloat64, -1, 1, math.MaxFloat64}, .5)
+	if e != nil || r.ES != math.MaxFloat64/2 {
+		t.Fatal(r, e)
+	}
+}
