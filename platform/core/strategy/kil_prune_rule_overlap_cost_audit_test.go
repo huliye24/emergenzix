@@ -42,3 +42,27 @@ func TestKILPRN05Invalid(t *testing.T) {
 		}
 	}
 }
+
+func TestKILPRN05ReviewerUnique(t *testing.T) {
+	p, r := KILPRN05Fixture()
+	r[1].Verdict = "UNKNOWN"
+	r[2].Verdict = "GUARD"
+	g, e := KILPRN05Audit(p, r, false, 0)
+	if e != nil || !reflect.DeepEqual(g.Unique, []int{0, 0}) {
+		t.Errorf("unresolved verdict promoted to confirmed unique: %+v %v", g, e)
+	}
+}
+
+func TestKILPRN05ReviewerCensus(t *testing.T) {
+	p, r := KILPRN05Fixture()
+	r[1].Verdict = "UNKNOWN"
+	r[2].Verdict = "GUARD"
+	g, e := KILPRN05Audit(p, r, false, 0)
+	if e != nil || !g.OverlapLowerBound || !reflect.DeepEqual(g.AmbiguousUnique, []int{1, 1}) || !reflect.DeepEqual(g.Guard, []int{1, 0}) || !reflect.DeepEqual(g.Unknown, []int{0, 1}) || len(g.Census) != 6 {
+		t.Fatal(g, e)
+	}
+	r[1].Verdict = "PASS"
+	if g.Census[1].Verdict != "UNKNOWN" {
+		t.Fatal("alias")
+	}
+}
