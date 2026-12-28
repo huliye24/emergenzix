@@ -2,6 +2,7 @@ package historical
 
 import (
 	"math"
+	"reflect"
 	"testing"
 )
 
@@ -59,6 +60,172 @@ func TestT900x169CUSUMInvalidAndNoMutation(t *testing.T) {
 	for i, b := range bad {
 		if _, err := T900x169CUSUMDetect(b.o, b.mu, b.k, b.h); err == nil {
 			t.Fatalf("bad case %d should reject", i)
+		}
+	}
+}
+
+func TestT900x169CUSUMNumericalRegressions(t *testing.T) {
+	t.Run("large_center_small_accumulated_score", func(t *testing.T) {
+		mu := math.Ldexp(1, 53)
+		got, err := T900x169CUSUMDetect([]float64{mu + 2, mu + 2}, mu, 1, 3)
+		if err != nil || got.Crossing || got.Index != -1 || got.CPlus != 2 || got.CMinus != 0 {
+			t.Fatalf("false crossing or wrong centered score: %+v err=%v", got, err)
+		}
+	})
+	t.Run("negative_intermediate_overflow_not_clipped", func(t *testing.T) {
+		got, err := T900x169CUSUMDetect([]float64{-math.MaxFloat64}, 0, math.MaxFloat64, 1)
+		if err == nil {
+			t.Fatalf("overflow was hidden by clipping: %+v", got)
+		}
+	})
+}
+
+func TestT900x169CUSUMExtendedHandCases(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		x        []float64
+		mu, k, h float64
+		want     T900x169CUSUMResult
+	}{
+		{"fixed_center", []float64{7, 7, 7, 7}, 7, .5, 1, T900x169CUSUMResult{Index: -1, Scores: []float64{0, 0, 0, 0, 0, 0, 0, 0}}},
+		{"alternating_reset", []float64{2, -2, 2, -2}, 0, 1, 2, T900x169CUSUMResult{Index: -1, CMinus: 1, Scores: []float64{1, 0, 0, 1, 1, 0, 0, 1}}},
+		{"hand_positive", []float64{11, 9, 13, 12}, 10, .5, 3, T900x169CUSUMResult{Crossing: true, Index: 3, Direction: 1, CPlus: 4, Scores: []float64{.5, 0, 0, .5, 2.5, 0, 4, 0}}},
+		{"hand_negative", []float64{9, 11, 7, 8}, 10, .5, 3, T900x169CUSUMResult{Crossing: true, Index: 3, Direction: -1, CMinus: 4, Scores: []float64{0, .5, .5, 0, 0, 2.5, 0, 4}}},
+		{"negative_boundary", []float64{-2}, 0, 1, 1, T900x169CUSUMResult{Crossing: true, Index: 0, Direction: -1, CMinus: 1, Scores: []float64{0, 1}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			before := append([]float64(nil), tc.x...)
+			got, err := T900x169CUSUMDetect(tc.x, tc.mu, tc.k, tc.h)
+			if err != nil || !reflect.DeepEqual(got, tc.want) {
+				t.Fatal(got, err, tc.want)
+			}
+			again, err := T900x169CUSUMDetect(tc.x, tc.mu, tc.k, tc.h)
+			if err != nil || !reflect.DeepEqual(again, got) || !reflect.DeepEqual(tc.x, before) {
+				t.Fatal("mutation/drift", again, err)
+			}
+		})
+	}
+	x := make([]float64, 1000000)
+	got, err := T900x169CUSUMDetect(x, 0, 0, 1)
+	if err != nil || got.Crossing || got.Index != -1 || got.CPlus != 0 || got.CMinus != 0 || len(got.Scores) != 2*len(x) {
+		t.Fatal("bounded long center", err)
+	}
+	if _, err = T900x169CUSUMDetect(make([]float64, 1000001), 0, 0, 1); err == nil {
+		t.Fatal("oversized sample")
+	}
+}
+
+func TestT900x169CUSUMExtendedValidation(t *testing.T) {
+	for _, p := range [][3]float64{{math.NaN(), 0, 5}, {math.Inf(-1), 0, 5}, {0, math.NaN(), 5}, {0, math.Inf(1), 5}, {0, 0, math.NaN()}, {0, 0, math.Inf(1)}, {0, 0, -1}} {
+		if _, err := T900x169CUSUMDetect([]float64{1}, p[0], p[1], p[2]); err == nil {
+			t.Fatal("parameter accepted", p)
+		}
+	}
+	for _, x := range [][]float64{{1, math.NaN()}, {1, math.Inf(1)}, {1, math.Inf(-1)}} {
+		if _, err := T900x169CUSUMDetect(x, 0, 0, 5); err == nil {
+			t.Fatal("consumed nonfinite", x)
+		}
+	}
+	max := math.MaxFloat64
+	for _, tc := range []struct {
+		x  []float64
+		mu float64
+	}{
+		{[]float64{max}, -max},
+		{[]float64{.75 * max, .75 * max}, 0},
+		{[]float64{-.75 * max, -.75 * max}, 0},
+	} {
+		if _, err := T900x169CUSUMDetect(tc.x, tc.mu, 0, max); err == nil {
+			t.Fatal("overflow accepted", tc)
+		}
+	}
+}
+
+func TestT900x169CUSUMTimedAndPrefix(t *testing.T) {
+	timed := []T900x169CUSUMSample{{100, 2}, {103, 2}, {106, 1}}
+	before := append([]T900x169CUSUMSample(nil), timed...)
+	want, err := T900x169CUSUMDetect([]float64{2, 2}, 0, 1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := T900x169CUSUMDetectTimed(timed, 0, 1, 2)
+	if err != nil || !reflect.DeepEqual(got, want) || !reflect.DeepEqual(timed, before) {
+		t.Fatal(got, err, want)
+	}
+	// A malformed unconsumed row must not veto a previously determined crossing.
+	timed[2] = T900x169CUSUMSample{At: 102, Value: math.NaN()}
+	got, err = T900x169CUSUMDetectTimed(timed, 0, 1, 2)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatal(got, err)
+	}
+	got, err = T900x169CUSUMDetect([]float64{2, 2, math.NaN()}, 0, 1, 2)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatal(got, err)
+	}
+	for _, rows := range [][]T900x169CUSUMSample{
+		nil, {{-1, 0}}, {{1, 0}, {1, 0}}, {{2, 0}, {1, 0}}, {{1, 0}, {3, 0}, {4, 0}},
+		{{1, 0}, {2, math.NaN()}}, {{1, 0}, {2, math.Inf(1)}},
+	} {
+		if _, err := T900x169CUSUMDetectTimed(rows, 0, 0, 5); err == nil {
+			t.Fatal("invalid timestamp/value", rows)
+		}
+	}
+	// Extreme nonnegative timestamps have safe adjacent differences.
+	got, err = T900x169CUSUMDetectTimed([]T900x169CUSUMSample{{math.MaxInt64 - 2, 0}, {math.MaxInt64 - 1, 0}, {math.MaxInt64, 0}}, 0, 0, 1)
+	if err != nil || got.Crossing || len(got.Scores) != 6 {
+		t.Fatal(got, err)
+	}
+}
+
+// t900x169SuffixReference computes each tabular score by independently
+// maximizing all contiguous suffix sums. All operands in the enumeration
+// below are integers or halves, making the sums exact in binary64.
+func t900x169SuffixReference(values []float64, mu, k, h float64) T900x169CUSUMResult {
+	out := T900x169CUSUMResult{Index: -1}
+	for end := range values {
+		var p, m float64
+		for begin := 0; begin <= end; begin++ {
+			var ps, ms float64
+			for j := begin; j <= end; j++ {
+				ps += values[j] - mu - k
+				ms += mu - values[j] - k
+			}
+			p, m = math.Max(p, ps), math.Max(m, ms)
+		}
+		out.CPlus, out.CMinus = p, m
+		out.Scores = append(out.Scores, p, m)
+		if p >= h || m >= h {
+			out.Crossing = true
+			out.Index = end
+			out.Direction = 1
+			if p < h || (m >= h && m > p) {
+				out.Direction = -1
+			}
+			return out
+		}
+	}
+	return out
+}
+
+func TestT900x169CUSUMIndependentReference(t *testing.T) {
+	alphabet := []float64{-2, 0, 2}
+	for mask := 0; mask < 729; mask++ {
+		var values [6]float64
+		var timed [6]T900x169CUSUMSample
+		n := mask
+		for i := range values {
+			values[i] = alphabet[n%3]
+			timed[i] = T900x169CUSUMSample{At: int64(100 + 3*i), Value: values[i]}
+			n /= 3
+		}
+		before, timedBefore := values, timed
+		for _, p := range [][3]float64{{0, 1, 2}, {.5, .5, 3}, {-.5, 0, 4}, {0, 2, 5}} {
+			want := t900x169SuffixReference(values[:], p[0], p[1], p[2])
+			got, err := T900x169CUSUMDetect(values[:], p[0], p[1], p[2])
+			timedGot, timedErr := T900x169CUSUMDetectTimed(timed[:], p[0], p[1], p[2])
+			if err != nil || timedErr != nil || !reflect.DeepEqual(got, want) || !reflect.DeepEqual(timedGot, want) || before != values || timedBefore != timed {
+				t.Fatalf("path=%v params=%v got=%+v err=%v timed=%+v err=%v want=%+v", values, p, got, err, timedGot, timedErr, want)
+			}
 		}
 	}
 }
