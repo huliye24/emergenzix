@@ -73,3 +73,25 @@ func TestC170Invalid(t *testing.T) {
 		t.Fatal("duplicate")
 	}
 }
+
+func TestC170ReportBindsFrozenProtocol(t *testing.T) {
+	p, v := c170Fixture()
+	a, e := C170Audit(p, v)
+	p.MinMeanLots = 9
+	b, e2 := C170Audit(p, v)
+	if e != nil || e2 != nil || !a.Eligible || !b.Eligible || reflect.DeepEqual(a, b) {
+		t.Fatal("different plans indistinguishable", e, e2)
+	}
+}
+
+func TestC170PlanValueCopy(t *testing.T) {
+	p, v := c170Fixture()
+	original := p
+	r, e := C170Audit(p, v)
+	p.MinMeanLots = 1
+	p.Cutoff = 99
+	p.Identity.Source = "changed"
+	if e != nil || r.Plan != original {
+		t.Fatal(r, e)
+	}
+}

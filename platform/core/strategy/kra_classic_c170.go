@@ -22,6 +22,7 @@ type C170Observation struct {
 	ReturnBP, Trades, Lots int64
 }
 type C170Report struct {
+	Plan                                       C170Plan // immutable value copy of complete caller-declared frozen protocol
 	Identity                                   C170Identity
 	Expected, Due, NotDue, Known, Missing      int
 	SumSquaredReturnBP, TotalTrades, TotalLots int64
@@ -73,7 +74,7 @@ func C170Audit(p C170Plan, rows []C170Observation) (C170Report, error) {
 		}
 		by[x.End] = x
 	}
-	r := C170Report{Identity: id, Expected: p.Expected, Status: "UNKNOWN_INCOMPLETE_SYNTHETIC_HISTORY"}
+	r := C170Report{Plan: p, Identity: id, Expected: p.Expected, Status: "UNKNOWN_INCOMPLETE_SYNTHETIC_HISTORY"}
 	for i := 0; i < p.Expected; i++ {
 		e := p.FirstEnd + int64(i)*p.Step
 		if e > p.Cutoff {
