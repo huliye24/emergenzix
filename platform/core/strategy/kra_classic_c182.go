@@ -80,8 +80,10 @@ func EvaluateC182(p C182Plan, frames []C182Frame) (C182Report, error) {
 		by[f.DecisionAt] = f
 	}
 	r := C182Report{Identity: id, FrozenAt: p.FrozenAt, Cutoff: p.Cutoff, Expected: len(p.Decisions), Received: len(frames), ExpectedBars: 3 * len(p.Decisions), EconomicStatus: "NOT_EVALUATED_NO_EXECUTION_OR_FILL_PATH"}
-	// Repeated completed candle receipts must retain the same available identity
-	// and prices across decisions; this diagnostic does not reconcile revisions.
+	// All declared arrivals are immutable for the same slot, even when late.
+	// Payload is indexed only when actually available; late placeholders are
+	// not compared or inspected. Revisions require separate reconciliation.
+	declaredArrival := map[[2]int64]int64{}
 	seen := map[[2]int64]C182Bar{}
 	periods := [3]int64{C182H4, C182H1, C182M30}
 	for _, d := range p.Decisions {
@@ -114,13 +116,17 @@ func EvaluateC182(p C182Plan, frames []C182Frame) (C182Report, error) {
 					if b.AvailableAt < b.End {
 						return z, fmt.Errorf("availability precedes close")
 					}
+					key := [2]int64{period, end}
+					if old, exists := declaredArrival[key]; exists && old != b.AvailableAt {
+						return z, fmt.Errorf("conflicting declared candle arrival")
+					}
+					declaredArrival[key] = b.AvailableAt
 					if b.AvailableAt > d {
 						q.Reason = "LATE"
 					} else {
 						if b.Open <= 0 || b.Open > C182MaxPrice || b.Close <= 0 || b.Close > C182MaxPrice {
 							return z, fmt.Errorf("invalid price")
 						}
-						key := [2]int64{period, end}
 						if old, exists := seen[key]; exists && old != b {
 							return z, fmt.Errorf("conflicting completed receipt")
 						}

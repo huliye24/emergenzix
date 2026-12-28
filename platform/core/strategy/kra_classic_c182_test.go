@@ -76,3 +76,35 @@ func TestC182ReceiptAndReorder(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestC182LateReceiptCannotBackdate(t *testing.T) {
+	p, f := c182Fixture()
+	g := f
+	g.DecisionAt++
+	g.Bars = append([]C182Bar(nil), f.Bars...)
+	p.Decisions = append(p.Decisions, g.DecisionAt)
+	p.Cutoff = g.DecisionAt
+	f.Bars[0].AvailableAt = g.DecisionAt + 1
+	f.Bars[0].Open = -1
+	f.Bars[0].Close = -2
+	// The later frame claims an earlier availability for the very same slot.
+	g.Bars[0].AvailableAt = g.DecisionAt
+	if q, e := EvaluateC182(p, []C182Frame{g, f}); e == nil {
+		t.Fatal("retroactively available receipt accepted", q)
+	}
+	// Consistent arrival after first decision and at the second: hidden
+	// placeholder values are never compared/read before actual arrival.
+	f.Bars[0].AvailableAt = g.DecisionAt
+	q, e := EvaluateC182(p, []C182Frame{g, f})
+	if e != nil || q.Unknown != 1 || q.Long != 1 || q.Rows[0].Periods[0].Reason != "LATE" || q.Rows[1].Periods[0].Direction != "LONG" {
+		t.Fatal(q, e)
+	}
+	// Both frames declare a late arrival; a different claimed timestamp
+	// remains inconsistent even though neither price is yet observable.
+	f.Bars[0].AvailableAt = g.DecisionAt + 2
+	g.Bars[0].AvailableAt = g.DecisionAt + 3
+	g.Bars[0].Open = -3
+	if q, e = EvaluateC182(p, []C182Frame{f, g}); e == nil {
+		t.Fatal("conflicting late receipt accepted", q)
+	}
+}
