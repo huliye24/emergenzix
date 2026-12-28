@@ -107,3 +107,29 @@ func TestME276Invalid(t *testing.T) {
 		t.Fatal("duplicate")
 	}
 }
+
+func TestME276FuturePlaceholderOmission(t *testing.T) {
+	p, v := me276Fixture()
+	p.Cutoff = 30
+	base, e := ME276Audit(p, v[:2])
+	if e != nil {
+		t.Fatal(e)
+	}
+	fake := ME276Snapshot{At: 40, EventID: string(make([]byte, 300)), Sequence: 999, PlanSHA: "bad", DepthLots: -1}
+	got, e := ME276Audit(p, append(append([]ME276Snapshot(nil), v[:2]...), fake))
+	if e != nil || !reflect.DeepEqual(got, base) {
+		t.Fatal("unseen placeholder changed as-of", got, e)
+	}
+	fake.At = 30
+	if _, e := ME276Audit(p, append(v[:2], fake)); e == nil {
+		t.Fatal("visible invalid placeholder accepted")
+	}
+}
+
+func TestME276EvidenceDeclaration(t *testing.T) {
+	p, v := me276Fixture()
+	r, e := ME276Audit(p, v)
+	if e != nil || r.BaselineStatus != "CALLER_DECLARED_SYNTHETIC_TRAINING_BASELINE_NOT_AUTHENTICATED" || r.ThresholdStatus != "CALLER_FROZEN_SYNTHETIC_THRESHOLDS_NOT_ESTIMATED" || r.ActualVerified {
+		t.Fatal(r, e)
+	}
+}

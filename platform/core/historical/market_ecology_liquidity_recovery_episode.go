@@ -47,6 +47,7 @@ type ME276Episode struct {
 	Depth, Spread, Both                   ME276Recovery
 }
 type ME276Report struct {
+	BaselineStatus, ThresholdStatus       string // caller declarations, not independently authenticated
 	Identity                              ME276Identity
 	PlanSHA                               string
 	Cutoff                                int64
@@ -112,17 +113,18 @@ func ME276Audit(p ME276Plan, rows []ME276Snapshot) (ME276Report, error) {
 	var prevAt int64
 	var prevSeq uint64
 	for _, x := range rows {
-		if x.AvailableAt > p.Cutoff {
+		// An unreceived placeholder for a future event is not as-of evidence.
+		if x.AvailableAt > p.Cutoff || (!x.Known && x.AvailableAt == 0 && x.At > p.Cutoff) {
 			continue
+		}
+		if !me276Token(x.EventID) {
+			return bad()
 		}
 		e, ok := events[x.EventID]
 		if !ok || x.Identity != p.Identity || x.PlanSHA != sha || x.Sequence < e.FirstSequence || x.Sequence-e.FirstSequence >= uint64(e.Count) || x.At != e.Start+int64(x.Sequence-e.FirstSequence)*p.Step {
 			return bad()
 		}
 		if x.At > p.Cutoff {
-			if !x.Known {
-				continue
-			}
 			return bad()
 		}
 		if prevAt != 0 && (x.At <= prevAt || x.Sequence <= prevSeq) {
@@ -148,7 +150,7 @@ func ME276Audit(p ME276Plan, rows []ME276Snapshot) (ME276Report, error) {
 		}
 		by[x.Sequence] = x
 	}
-	out := ME276Report{Identity: p.Identity, PlanSHA: sha, Cutoff: p.Cutoff, Status: "SYNTHETIC_RECOVERY_DIAGNOSTIC_ONLY"}
+	out := ME276Report{Identity: p.Identity, PlanSHA: sha, Cutoff: p.Cutoff, Status: "SYNTHETIC_RECOVERY_DIAGNOSTIC_ONLY", BaselineStatus: "CALLER_DECLARED_SYNTHETIC_TRAINING_BASELINE_NOT_AUTHENTICATED", ThresholdStatus: "CALLER_FROZEN_SYNTHETIC_THRESHOLDS_NOT_ESTIMATED"}
 	for _, e := range p.Events {
 		ep := ME276Episode{ID: e.ID, Start: e.Start, End: e.Start + int64(e.Count-1)*p.Step, Expected: e.Count}
 		var tr [3]me276Track
