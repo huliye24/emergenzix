@@ -1,163 +1,227 @@
 package historical
 
 import (
-    "errors"
-    "fmt"
-    "math"
-    "sort"
+	"errors"
+	"fmt"
+	"math"
+	"math/big"
+	"math/bits"
+	"sort"
 )
 
-// Pearson returns the Pearson correlation coefficient between two equally‑sized
-// float64 slices.  It returns NaN if the correlation is undefined due to a
-// constant vector or infinite/NaN values.
-func Pearson(x, y []float64) float64 {
-    if len(x) != len(y) || len(x) == 0 {
-        return math.NaN()
-    }
-    n := float64(len(x))
-    // compute means
-    var sumX, sumY float64
-    for i := 0; i < len(x); i++ {
-        sumX += x[i]
-        sumY += y[i]
-    }
-    meanX := sumX / n
-    meanY := sumY / n
-    var cov, varX, varY float64
-    for i := 0; i < len(x); i++ {
-        dx := x[i] - meanX
-        dy := y[i] - meanY
-        cov += dx * dy
-        varX += dx * dx
-        varY += dy * dy
-    }
-    denom := math.Sqrt(varX * varY)
-    if math.IsNaN(cov) || denom == 0 || math.IsInf(denom, 0) {
-        return math.NaN()
-    }
-    r := cov / denom
-    if math.IsNaN(r) || math.IsInf(r, 0) {
-        return math.NaN()
-    }
-    return r
-}
-
-// PlaceboResult holds the outcome of a placebo sensitivity calculation.
-// Shifts contains the sorted candidate shifts.  Observed is the Pearson
-// correlation at shift 0.
-// Placebo holds the correlation for each shift in the same order as Shifts.
-// Min and Max are the minimum and maximum defined correlations across the
-// shifts.  Fraction is the proportion of shifts whose absolute correlation
-// is greater than or equal to the absolute observed correlation.
-// Undefined correlations (NaN) are ignored for min/max and fraction
-// calculations.
-// The zero shift is not included in the Placebo slice.
-
-type PlaceboResult struct {
-    Shifts     []int
-    Observed   float64
-    Placebo    []float64
-    Min, Max   float64
-    Fraction   float64
-}
-
-// ComputePlacebo calculates the placebo correlations for a paired finite
-// sequence x,y and a list of explicitly provided circular shift values.
-// Preconditions: len(x) == len(y) >= 3, shifts are unique and each lies in
-// 1..n-1. The result contains the sorted shifts and corresponding
-// correlations, plus descriptive statistics.
 const MaxPlaceboWork = int64(10_000_000)
+const MaxPlaceboSamples = 100000
 
+// The samples are exact dyadic rational numbers. Convert each vector to
+// common integer units (its own exponent), preserving even subnormals and
+// opposite-sign extremes. Scaling cancels from Pearson.
+func placeboDyadic(v []float64) ([]big.Int, bool) {
+	type part struct {
+		mant uint64
+		exp  int
+		neg  bool
+	}
+	p := make([]part, len(v))
+	minExp := 0
+	have := false
+	for i, x := range v {
+		if math.IsNaN(x) || math.IsInf(x, 0) {
+			return nil, false
+		}
+		b := math.Float64bits(x)
+		e := int((b >> 52) & 0x7ff)
+		m := b & ((uint64(1) << 52) - 1)
+		exp := -1074
+		if e != 0 {
+			m |= uint64(1) << 52
+			exp = e - 1023 - 52
+		}
+		if m == 0 {
+			continue
+		}
+		z := bits.TrailingZeros64(m)
+		m >>= z
+		exp += z
+		p[i] = part{m, exp, b>>63 != 0}
+		if !have || exp < minExp {
+			minExp = exp
+			have = true
+		}
+	}
+	out := make([]big.Int, len(v))
+	for i, q := range p {
+		if q.mant == 0 {
+			continue
+		}
+		out[i].SetUint64(q.mant)
+		out[i].Lsh(&out[i], uint(q.exp-minExp))
+		if q.neg {
+			out[i].Neg(&out[i])
+		}
+	}
+	return out, true
+}
+func placeboMoments(v []big.Int) (big.Int, big.Int) {
+	var sum, squares, tmp big.Int
+	for i := range v {
+		sum.Add(&sum, &v[i])
+		tmp.Mul(&v[i], &v[i])
+		squares.Add(&squares, &tmp)
+	}
+	// n*sum(xÂ²) - sum(x)Â², exact and nonnegative.
+	squares.Mul(&squares, big.NewInt(int64(len(v))))
+	tmp.Mul(&sum, &sum)
+	squares.Sub(&squares, &tmp)
+	return sum, squares
+}
+
+type placeboExact struct {
+	x, y            []big.Int
+	product, center big.Int
+	defined         bool
+}
+
+func placeboPrepare(x, y []float64) (placeboExact, bool) {
+	if len(x) != len(y) || len(x) < 2 || len(x) > MaxPlaceboSamples {
+		return placeboExact{}, false
+	}
+	a, ok := placeboDyadic(x)
+	if !ok {
+		return placeboExact{}, false
+	}
+	b, ok := placeboDyadic(y)
+	if !ok {
+		return placeboExact{}, false
+	}
+	sx, vx := placeboMoments(a)
+	sy, vy := placeboMoments(b)
+	p := placeboExact{x: a, y: b}
+	p.product.Mul(&vx, &vy)
+	p.center.Mul(&sx, &sy)
+	p.defined = p.product.Sign() > 0
+	return p, true
+}
+func (p *placeboExact) cov(shift int) *big.Int {
+	var c, tmp big.Int
+	n := len(p.x)
+	for i := range p.x {
+		tmp.Mul(&p.x[i], &p.y[(i+shift)%n])
+		c.Add(&c, &tmp)
+	}
+	c.Mul(&c, big.NewInt(int64(n)))
+	return c.Sub(&c, &p.center)
+}
+func placeboDisplay(c, d *big.Int) float64 {
+	if c.Sign() == 0 {
+		return 0
+	}
+	sq := new(big.Int).Mul(c, c)
+	if sq.Cmp(d) == 0 {
+		return float64(c.Sign())
+	}
+	a := new(big.Float).SetPrec(256).SetInt(c)
+	b := new(big.Float).SetPrec(256).SetInt(d)
+	b.Sqrt(b)
+	a.Quo(a, b)
+	v, _ := a.Float64()
+	// Only exact mathematical +/-1 earns the displayed endpoint. The exact
+	// covariance sign and comparison are reported separately when rounded.
+	if v >= 1 {
+		return math.Nextafter(1, 0)
+	}
+	if v <= -1 {
+		return math.Nextafter(-1, 0)
+	}
+	return v
+}
+
+// Pearson is the legacy ordinal helper. NaN means invalid or undefined;
+// no real chronological or inferential interpretation.
+func Pearson(x, y []float64) float64 {
+	p, ok := placeboPrepare(x, y)
+	if !ok || !p.defined {
+		return math.NaN()
+	}
+	return placeboDisplay(p.cov(0), &p.product)
+}
+
+// PlaceboResult describes the predetermined circular negative controls.
+// Undefined numeric fields are NaN, not apparently measured zero.
+// Defined flags, exact covariance signs and counts distinguish unknown,
+// zero, and a tiny nonzero displayed as zero by binary64 conversion.
+type PlaceboResult struct {
+	Shifts                                                                                                   []int
+	Observed                                                                                                 float64
+	Placebo                                                                                                  []float64
+	Min, Max, Fraction                                                                                       float64
+	Scope, WrapConvention                                                                                    string
+	ObservedDefined, RangeDefined, FractionDefined                                                           bool
+	ObservedSamples, ObservedSign, ExpectedPlacebos, DefinedPlacebos, FractionNumerator, FractionDenominator int
+	PlaceboDefined                                                                                           []bool
+	PlaceboSamples, PlaceboSigns                                                                             []int
+}
+
+// ComputePlacebo computes the explicitly preregistered shifts 1..n-1.
+// x[t] is paired with y[(t+shift)%n] across the full n samples. All shifts
+// share exactly the same marginal variances, so the descriptive fraction
+// compares exact absolute covariance numerators, not rounded correlations.
+// This is a sensitivity diagnostic, never a p-value or executable signal.
 func ComputePlacebo(x, y []float64, shifts []int) (*PlaceboResult, error) {
-    n := len(x)
-    if n < 3 || len(x) != len(y) {
-        return nil, errors.New("inputs must be equal length and at least 3")
-    }
-    if int64(n) > MaxPlaceboWork/int64(max(1, len(shifts))) {
-        return nil, errors.New("placebo work exceeds bounded maximum")
-    }
-    for i := 0; i < n; i++ {
-        if math.IsNaN(x[i]) || math.IsInf(x[i], 0) || math.IsNaN(y[i]) || math.IsInf(y[i], 0) {
-            return nil, errors.New("inputs must be finite")
-        }
-    }
-    // verify shifts
-    seen := make(map[int]bool)
-    for _, s := range shifts {
-        if s < 1 || s >= n {
-            return nil, fmt.Errorf("shift %d out of bounds for length %d", s, n)
-        }
-        if seen[s] {
-            return nil, fmt.Errorf("duplicate shift %d", s)
-        }
-        seen[s] = true
-    }
-
-    observed := Pearson(x, y)
-
-    // create slice for correlations
-    corr := make([]float64, len(shifts))
-    for i, s := range shifts {
-        // build shifted y
-        shifted := make([]float64, n)
-        for t := 0; t < n; t++ {
-            shifted[t] = y[(t+s)%n]
-        }
-        corr[i] = Pearson(x, shifted)
-    }
-
-    // sort shifts and reorder corr accordingly
-    type pair struct{ shift int; corr float64 }
-    pairs := make([]pair, len(shifts))
-    for i, s := range shifts {
-        pairs[i] = pair{shift: s, corr: corr[i]}
-    }
-    sort.Slice(pairs, func(i, j int) bool { return pairs[i].shift < pairs[j].shift })
-    sortedShifts := make([]int, len(pairs))
-    sortedCorr := make([]float64, len(pairs))
-    for i, p := range pairs {
-        sortedShifts[i] = p.shift
-        sortedCorr[i] = p.corr
-    }
-
-    // compute min/max over defined correlations
-    var min, max float64
-    defined := 0
-    for _, c := range sortedCorr {
-        if math.IsNaN(c) {
-            continue
-        }
-        if defined == 0 || c < min {
-            min = c
-        }
-        if defined == 0 || c > max {
-            max = c
-        }
-        defined++
-    }
-
-    // fraction of |corr| >= |observed|
-    obsAbs := math.Abs(observed)
-    count := 0
-    for _, c := range sortedCorr {
-        if math.IsNaN(c) {
-            continue
-        }
-        if math.Abs(c) >= obsAbs {
-            count++
-        }
-    }
-    fraction := 0.0
-    if defined > 0 {
-        fraction = float64(count) / float64(defined)
-    }
-
-    return &PlaceboResult{
-        Shifts:   sortedShifts,
-        Observed: observed,
-        Placebo:  sortedCorr,
-        Min:      min,
-        Max:      max,
-        Fraction: fraction,
-    }, nil
+	n := len(x)
+	if n < 3 || len(y) != n || n > MaxPlaceboSamples || len(shifts) == 0 || len(shifts) >= n {
+		return nil, errors.New("invalid bounded placebo sample or shifts")
+	}
+	if int64(n) > MaxPlaceboWork/int64(len(shifts)+1) {
+		return nil, errors.New("placebo work exceeds bounded maximum")
+	}
+	seen := map[int]bool{}
+	for _, s := range shifts {
+		if s < 1 || s >= n || seen[s] {
+			return nil, fmt.Errorf("invalid or duplicate shift %d", s)
+		}
+		seen[s] = true
+	}
+	p, ok := placeboPrepare(x, y)
+	if !ok {
+		return nil, errors.New("placebo input must be finite")
+	}
+	ordered := append([]int(nil), shifts...)
+	sort.Ints(ordered)
+	r := &PlaceboResult{Shifts: ordered, Scope: "CIRCULAR_PLACEBO_SENSITIVITY_NOT_P_VALUE_OR_BACKTEST", WrapConvention: "x[t] with y[(t+shift)%n]", Observed: math.NaN(), Min: math.NaN(), Max: math.NaN(), Fraction: math.NaN(), ObservedSamples: n, ExpectedPlacebos: len(shifts), Placebo: make([]float64, len(shifts)), PlaceboDefined: make([]bool, len(shifts)), PlaceboSamples: make([]int, len(shifts)), PlaceboSigns: make([]int, len(shifts))}
+	for i := range r.Placebo {
+		r.Placebo[i] = math.NaN()
+		r.PlaceboSamples[i] = n
+	}
+	if !p.defined {
+		return r, nil
+	}
+	obs := p.cov(0)
+	r.ObservedDefined = true
+	r.ObservedSign = obs.Sign()
+	r.Observed = placeboDisplay(obs, &p.product)
+	var low, high *big.Int
+	absolute := new(big.Int).Abs(obs)
+	for i, s := range ordered {
+		c := p.cov(s)
+		r.Placebo[i] = placeboDisplay(c, &p.product)
+		r.PlaceboDefined[i] = true
+		r.PlaceboSigns[i] = c.Sign()
+		r.DefinedPlacebos++
+		if low == nil || c.Cmp(low) < 0 {
+			low = new(big.Int).Set(c)
+		}
+		if high == nil || c.Cmp(high) > 0 {
+			high = new(big.Int).Set(c)
+		}
+		if new(big.Int).Abs(c).Cmp(absolute) >= 0 {
+			r.FractionNumerator++
+		}
+	}
+	r.RangeDefined = true
+	r.Min = placeboDisplay(low, &p.product)
+	r.Max = placeboDisplay(high, &p.product)
+	r.FractionDefined = true
+	r.FractionDenominator = r.DefinedPlacebos
+	r.Fraction = float64(r.FractionNumerator) / float64(r.FractionDenominator)
+	return r, nil
 }
