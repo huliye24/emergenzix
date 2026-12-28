@@ -448,3 +448,9 @@ At 10bp test sum complete-episode log returns BASE .07248, joint .14327; at 25bp
 4. **Regime-adaptive belief and evidence memory**: freeze prior and observation feature versions, test gradual distribution shift versus structural changes with held-out data; distinguish measurement shocks from actual invalidation of the trade thesis using RHEO-CURRENT, then calibrated RHEO-BELIEF. Compare distinct economic mechanisms, not repeated variants of a single indicator.
 
 E16 prospective ACTION candidate remains frozen and unchanged. E17 is retrospective supporting research, **not** authorization to replace the candidate, initiate another live strategy, or tune on future E16 results. Capital risk and owner's explicit live approval remain independent.
+
+## Evidence boundary for the BTC UTC batch (2026-12-28 review)
+
+The 2026-11-29 engineering replay covers 24 spot and 24 USD-M hourly BTCUSDT bars plus four daily Open Bitcoin Metrics indicators. Separate CPU and KTB decoders agreed on the normalized records. Preserve the private source manifests and checksums. Data credit goes to Diego R. Llanos, [Open Bitcoin Metrics v0.1.0](https://github.com/diegorllanos/open-bitcoin-metrics/tree/6c1338c5ce874daf3ab3d0723aafee60f2dd252f), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), normalized from daily series.
+
+**HOLD for training, calibration, strategy validation and live use.** Acquisition timestamps document this later retrieval only. Original point-in-time availability is missing for all three sources. The scope of exchange data permission remains unverified. Exclude these rows from features and labels. No funding, depth, execution or forward-performance claim is supported. This replay contributes zero prospective observations to E16. Prior historical metrics remain exploratory. Reproducible arithmetic does not resolve source permission, as-of timing or independent approval.
