@@ -14,11 +14,18 @@ const KILPV05MaxExperiences = 4096
 const KILPV05MaxSearchBudget = 1000000000
 
 type KILPV05Identity struct{ Scope, DatasetSHA, SplitSHA, PoolSHA, RewardSHA, EvaluatorSHA string }
+
+// Expected descriptors are caller-declared before outcomes, not authenticated receipts.
+type KILPV05Expected struct {
+	ID, TrajectorySHA, StateSHA, Mechanism, SeedFamily string
+	Generation                                         uint64
+	EventAt, StateAvailableAt, SearchBudget            int64
+}
 type KILPV05Plan struct {
 	Identity                                                        KILPV05Identity
 	FrozenAt, Cutoff, RecentAge, MaxAge                             int64
 	MinGeneration, MaxGeneration, Seed                              uint64
-	ExpectedIDs                                                     []string
+	Expected                                                        []KILPV05Expected
 	RecentQuota, HistoricalQuota, PerMechanismCap, PerSeedFamilyCap int
 	PerSearchBudget, BatchSearchBudget                              int64
 }
@@ -71,21 +78,40 @@ func kILPV05identity(id KILPV05Identity) bool {
 	return id.Scope == "SYNTHETIC_TRAIN_ONLY" && kILPV05sha(id.DatasetSHA) && kILPV05sha(id.SplitSHA) && kILPV05sha(id.PoolSHA) && kILPV05sha(id.RewardSHA) && kILPV05sha(id.EvaluatorSHA)
 }
 func KILPV05PlanDigest(p KILPV05Plan) string {
-	n := len(p.ExpectedIDs)
+	n := len(p.Expected)
 	if !kILPV05identity(p.Identity) || p.FrozenAt <= 0 || p.Cutoff < p.FrozenAt || p.RecentAge < 0 || p.MaxAge < p.RecentAge || p.MinGeneration > p.MaxGeneration || n < 1 || n > KILPV05MaxExperiences || p.RecentQuota < 0 || p.HistoricalQuota < 0 || p.RecentQuota > n || p.HistoricalQuota > n-p.RecentQuota || p.RecentQuota+p.HistoricalQuota < 1 || p.PerMechanismCap < 1 || p.PerMechanismCap > n || p.PerSeedFamilyCap < 1 || p.PerSeedFamilyCap > n || p.PerSearchBudget < 1 || p.PerSearchBudget > KILPV05MaxSearchBudget || p.BatchSearchBudget < 1 || p.BatchSearchBudget > KILPV05MaxSearchBudget*int64(n) {
 		return ""
 	}
-	ids := append([]string(nil), p.ExpectedIDs...)
-	sort.Strings(ids)
-	for j, s := range ids {
-		if !kILPV05id(s) || j > 0 && ids[j-1] == s {
-			return ""
-		}
-	}
+	expected := append([]KILPV05Expected(nil), p.Expected...)
+	sort.Slice(expected, func(a, b int) bool { return expected[a].ID < expected[b].ID })
 	id := p.Identity
 	ss := []string{id.Scope, id.DatasetSHA, id.SplitSHA, id.PoolSHA, id.RewardSHA, id.EvaluatorSHA}
-	ss = append(ss, ids...)
-	return kILPV05hash("KILPV05-plan-v1", ss, []uint64{uint64(p.FrozenAt), uint64(p.Cutoff), uint64(p.RecentAge), uint64(p.MaxAge), p.MinGeneration, p.MaxGeneration, p.Seed, uint64(p.RecentQuota), uint64(p.HistoricalQuota), uint64(p.PerMechanismCap), uint64(p.PerSeedFamilyCap), uint64(p.PerSearchBudget), uint64(p.BatchSearchBudget)})
+	ns := []uint64{uint64(p.FrozenAt), uint64(p.Cutoff), uint64(p.RecentAge), uint64(p.MaxAge), p.MinGeneration, p.MaxGeneration, p.Seed, uint64(p.RecentQuota), uint64(p.HistoricalQuota), uint64(p.PerMechanismCap), uint64(p.PerSeedFamilyCap), uint64(p.PerSearchBudget), uint64(p.BatchSearchBudget)}
+	proofs := map[string]string{}
+	for j, x := range expected {
+		if !kILPV05id(x.ID) || j > 0 && expected[j-1].ID == x.ID ||
+			!kILPV05sha(x.TrajectorySHA) || !kILPV05sha(x.StateSHA) || !kILPV05id(x.Mechanism) || !kILPV05id(x.SeedFamily) ||
+			x.EventAt <= p.FrozenAt || x.EventAt > p.Cutoff || x.StateAvailableAt <= 0 || x.StateAvailableAt > x.EventAt || x.SearchBudget < 0 || x.SearchBudget > p.PerSearchBudget ||
+			!kILPV05claim(proofs, x.TrajectorySHA, "trajectory") || !kILPV05claim(proofs, x.StateSHA, "state") {
+			return ""
+		}
+		ss = append(ss, x.ID, x.TrajectorySHA, x.StateSHA, x.Mechanism, x.SeedFamily)
+		ns = append(ns, x.Generation, uint64(x.EventAt), uint64(x.StateAvailableAt), uint64(x.SearchBudget))
+	}
+	return kILPV05hash("KILPV05-plan-v2", ss, ns)
+}
+
+// Only identical state content may be shared, and only in its own role.
+// Trajectory, visit, outcome and receipt have one owner across all roles.
+func kILPV05claim(ownership map[string]string, digest, role string) bool {
+	if old, exists := ownership[digest]; exists {
+		return old == "state" && role == "state"
+	}
+	ownership[digest] = role
+	return true
+}
+func kILPV05descriptor(e KILPV05Experience) KILPV05Expected {
+	return KILPV05Expected{e.ID, e.TrajectorySHA, e.StateSHA, e.Mechanism, e.SeedFamily, e.Generation, e.EventAt, e.StateAvailableAt, e.SearchBudget}
 }
 
 // Content receipt structurally binds exact synthetic identity, availability,
@@ -100,7 +126,7 @@ func KILPV05ExperienceDigest(e KILPV05Experience) string {
 	latest := e.EventAt
 	switch e.Status {
 	case "VALID":
-		if !e.RewardKnown || math.Abs(e.Reward) > 1 || !kILPV05sha(e.VisitSHA) || !kILPV05sha(e.OutcomeSHA) || e.VisitSHA == e.OutcomeSHA || e.VisitSHA == e.StateSHA || e.OutcomeSHA == e.StateSHA || e.VisitAvailableAt < e.StateAvailableAt || e.OutcomeAvailableAt < e.EventAt || e.SearchBudget == 0 {
+		if !e.RewardKnown || math.Abs(e.Reward) > 1 || !kILPV05sha(e.VisitSHA) || !kILPV05sha(e.OutcomeSHA) || e.VisitSHA == e.OutcomeSHA || e.VisitSHA == e.StateSHA || e.OutcomeSHA == e.StateSHA || e.VisitAvailableAt < e.StateAvailableAt || e.OutcomeAvailableAt < e.EventAt || e.OutcomeAvailableAt < e.VisitAvailableAt || e.SearchBudget == 0 {
 			return ""
 		}
 	case "FAILED":
@@ -132,7 +158,7 @@ func KILPV05ExperienceDigest(e KILPV05Experience) string {
 
 // Deterministic no-replacement selection, quotas are not silently reallocated.
 // Recent stratum is considered first, then historical; caps and total budget
-// are shared. Within a stratum, SHA256(seed,trajectory) order is independent
+// are shared. Within a stratum, SHA256(seed,frozen expected ID) order is independent
 // of reward and caller input order. Negative valid rewards remain eligible.
 // No actual training, scheduler, replay registry or source authentication.
 func KILPV05Sample(p KILPV05Plan, rows []KILPV05Experience) (KILPV05Report, error) {
@@ -143,34 +169,34 @@ func KILPV05Sample(p KILPV05Plan, rows []KILPV05Experience) (KILPV05Report, erro
 	if planSHA == "" || len(rows) > KILPV05MaxExperiences {
 		return bad()
 	}
-	expected := map[string]bool{}
-	for _, x := range p.ExpectedIDs {
-		expected[x] = true
+	expected := map[string]KILPV05Expected{}
+	proofs := map[string]string{}
+	ids := make([]string, 0, len(p.Expected))
+	for _, x := range p.Expected {
+		expected[x.ID] = x
+		ids = append(ids, x.ID)
+		// Plan validation already checked these owners, including missing rows.
+		kILPV05claim(proofs, x.TrajectorySHA, "trajectory")
+		kILPV05claim(proofs, x.StateSHA, "state")
 	}
 	by := map[string]KILPV05Experience{}
-	trajectories, receipts, outcomes, visits := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, e := range rows {
 		if e.AvailableAt > p.Cutoff {
 			continue
 		}
-		if !expected[e.ID] || e.Identity != p.Identity || e.PlanSHA != planSHA || !kILPV05sha(e.ReceiptSHA) || KILPV05ExperienceDigest(e) != e.ReceiptSHA || trajectories[e.TrajectorySHA] || receipts[e.ReceiptSHA] || e.OutcomeSHA != "" && outcomes[e.OutcomeSHA] || e.VisitSHA != "" && visits[e.VisitSHA] || e.SearchBudget > p.PerSearchBudget {
+		x, exists := expected[e.ID]
+		if !exists || x != kILPV05descriptor(e) || e.Identity != p.Identity || e.PlanSHA != planSHA || !kILPV05sha(e.ReceiptSHA) || KILPV05ExperienceDigest(e) != e.ReceiptSHA || e.VisitSHA != "" && e.VisitAvailableAt <= p.FrozenAt {
 			return bad()
 		}
 		if _, ok := by[e.ID]; ok {
 			return bad()
 		}
-		trajectories[e.TrajectorySHA] = true
-		receipts[e.ReceiptSHA] = true
-		if e.OutcomeSHA != "" {
-			outcomes[e.OutcomeSHA] = true
-		}
-		if e.VisitSHA != "" {
-			visits[e.VisitSHA] = true
+		if !kILPV05claim(proofs, e.ReceiptSHA, "receipt") || e.OutcomeSHA != "" && !kILPV05claim(proofs, e.OutcomeSHA, "outcome") || e.VisitSHA != "" && !kILPV05claim(proofs, e.VisitSHA, "visit") {
+			return bad()
 		}
 		by[e.ID] = e
 	}
 	r := KILPV05Report{Status: "UNKNOWN_NO_ELIGIBLE_EXPERIENCES", Expected: len(expected), Received: len(by), Missing: len(expected) - len(by)}
-	ids := append([]string(nil), p.ExpectedIDs...)
 	sort.Strings(ids)
 	dec := map[string]KILPV05Decision{}
 	recent, historical := []KILPV05Experience{}, []KILPV05Experience{}
@@ -207,8 +233,8 @@ func KILPV05Sample(p KILPV05Plan, rows []KILPV05Experience) (KILPV05Report, erro
 	mechanisms, families := map[string]int{}, map[string]int{}
 	pick := func(v []KILPV05Experience, quota int) int {
 		sort.Slice(v, func(i, j int) bool {
-			a := kILPV05hash("KILPV05-sample-order-v1", []string{v[i].TrajectorySHA}, []uint64{p.Seed})
-			b := kILPV05hash("KILPV05-sample-order-v1", []string{v[j].TrajectorySHA}, []uint64{p.Seed})
+			a := kILPV05hash("KILPV05-sample-order-v2", []string{expected[v[i].ID].ID}, []uint64{p.Seed})
+			b := kILPV05hash("KILPV05-sample-order-v2", []string{expected[v[j].ID].ID}, []uint64{p.Seed})
 			if a != b {
 				return a < b
 			}
