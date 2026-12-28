@@ -223,3 +223,100 @@ func TestKILRDAPRD01SyntheticAdmissionAndExplicitDenial(t *testing.T) {
 		t.Fatal("content budget")
 	}
 }
+
+func TestKILRDAPRD01ReceiptProjectionConflictQuarantine(t *testing.T) {
+	for _, reverse := range []bool{false, true} {
+		s, denied, q, content := KILRDAPRD01Fixture()
+		denied.DeniedOperations = []string{"ingest"}
+		allowed := denied
+		allowed.DeniedOperations = nil
+		first, second := denied, allowed
+		if reverse {
+			first, second = allowed, denied
+		}
+		e1, err := KILRDAPRD01NewSyntheticReference(s, content, first)
+		if err != nil {
+			t.Fatal(err)
+		}
+		e2, err := KILRDAPRD01NewSyntheticReference(s, content, second)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := NewInMemoryKILRDAPRD01Resolver()
+		if err := r.KILRDAPRD01AddSynthetic(e1, content, first); err != nil {
+			t.Fatal(err)
+		}
+		q.ReferenceSHA = e1.ReferenceSHA
+		x, err := r.KILRDAPRD01ResolveSynthetic(context.Background(), e1, first, q)
+		if reverse && (err != nil || string(x) != string(content)) {
+			t.Fatal("first coherent allow should resolve", err)
+		}
+		if !reverse && err == nil {
+			t.Fatal("first explicit denial")
+		}
+		// Same receipt, contradictory projection. Must quarantine all references
+		// using it, including previously admitted ones.
+		if err := r.KILRDAPRD01AddSynthetic(e2, content, second); err == nil {
+			t.Errorf("reverse=%v conflicting receipt grant admitted", reverse)
+		}
+		for i, e := range []*KILRDAPRD01AssetReferenceEnvelope{e1, e2} {
+			g := []KILRDAPRD01Grant{first, second}[i]
+			q.ReferenceSHA = e.ReferenceSHA
+			if got, err := r.KILRDAPRD01ResolveSynthetic(context.Background(), e, g, q); err == nil || got != nil {
+				t.Errorf("reverse=%v conflicted reference %d resolved", reverse, i)
+			}
+			if err := r.KILRDAPRD01AddSynthetic(e, content, g); err == nil {
+				t.Errorf("reverse=%v conflict reopened by re-add", reverse)
+			}
+		}
+		// A separate receipt remains eligible; no global quarantine.
+		independent := allowed
+		independent.ReceiptSHA = strings.Repeat("b", 64)
+		e3, err := KILRDAPRD01NewSyntheticReference(s, content, independent)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := r.KILRDAPRD01AddSynthetic(e3, content, independent); err != nil {
+			t.Fatal(err)
+		}
+		q.ReferenceSHA = e3.ReferenceSHA
+		got, err := r.KILRDAPRD01ResolveSynthetic(context.Background(), e3, independent, q)
+		if err != nil || string(got) != string(content) {
+			t.Fatal("independent receipt poisoned", err)
+		}
+	}
+}
+func TestKILRDAPRD01ReceiptConflictOnResolve(t *testing.T) {
+	s, g, q, content := KILRDAPRD01Fixture()
+	e, err := KILRDAPRD01NewSyntheticReference(s, content, g)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := NewInMemoryKILRDAPRD01Resolver()
+	if err := r.KILRDAPRD01AddSynthetic(e, content, g); err != nil {
+		t.Fatal(err)
+	}
+	// Incoherent raw projection must not poison an admitted receipt.
+	bad := g
+	bad.DeniedOperations = []string{"ingest"}
+	q.ReferenceSHA = e.ReferenceSHA
+	if _, err := r.KILRDAPRD01ResolveSynthetic(context.Background(), e, bad, q); err == nil {
+		t.Fatal("incoherent raw grant accepted")
+	}
+	if _, err := r.KILRDAPRD01ResolveSynthetic(context.Background(), e, g, q); err != nil {
+		t.Fatal("incoherent raw claim poisoned reference")
+	}
+	// A coherent second envelope carries a conflicting grant under same receipt.
+	other, err := KILRDAPRD01NewSyntheticReference(s, content, bad)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q.ReferenceSHA = other.ReferenceSHA
+	if _, err := r.KILRDAPRD01ResolveSynthetic(context.Background(), other, bad, q); err == nil {
+		t.Fatal("conflicting unregistered reference resolved")
+	}
+	q.ReferenceSHA = e.ReferenceSHA
+	if _, err := r.KILRDAPRD01ResolveSynthetic(context.Background(), e, g, q); err == nil {
+		t.Error("coherent conflict not quarantined")
+	}
+}

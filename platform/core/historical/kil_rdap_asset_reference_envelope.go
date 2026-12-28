@@ -8,6 +8,7 @@ import (
 	"errors"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -192,13 +193,16 @@ type KILRDAPRD01VersionIdentity struct {
 	Size                                    int
 }
 type InMemoryKILRDAPRD01Resolver struct {
-	store    map[string]KILRDAPRD01Stored
-	versions map[[2]string]KILRDAPRD01VersionIdentity
-	bytes    int
+	mu                sync.Mutex
+	grantByReceipt    map[string]string
+	conflictedReceipt map[string]bool
+	store             map[string]KILRDAPRD01Stored
+	versions          map[[2]string]KILRDAPRD01VersionIdentity
+	bytes             int
 }
 
 func NewInMemoryKILRDAPRD01Resolver() *InMemoryKILRDAPRD01Resolver {
-	return &InMemoryKILRDAPRD01Resolver{store: map[string]KILRDAPRD01Stored{}, versions: map[[2]string]KILRDAPRD01VersionIdentity{}}
+	return &InMemoryKILRDAPRD01Resolver{store: map[string]KILRDAPRD01Stored{}, versions: map[[2]string]KILRDAPRD01VersionIdentity{}, grantByReceipt: map[string]string{}, conflictedReceipt: map[string]bool{}}
 }
 
 // Legacy API has no grant and cannot admit bytes or resolve them.
@@ -208,9 +212,32 @@ func (r *InMemoryKILRDAPRD01Resolver) Add(_ *KILRDAPRD01AssetReferenceEnvelope, 
 func (r *InMemoryKILRDAPRD01Resolver) Resolve(_ context.Context, _ *KILRDAPRD01AssetReferenceEnvelope) ([]byte, error) {
 	return nil, errors.New("HOLD: explicit synthetic context required")
 }
+
+// Receipt consistency is checked only for coherent bounded synthetic
+// envelope/grant pairs. A contradiction irreversibly quarantines the receipt
+// for this resolver's lifetime, not just the competing reference.
+// Caller holds mu so admission and resolution cannot race this decision.
+func (r *InMemoryKILRDAPRD01Resolver) kilrdaprd01ReceiptConflict(e *KILRDAPRD01AssetReferenceEnvelope) bool {
+	if r.conflictedReceipt[e.ReceiptSHA] {
+		return true
+	}
+	if prior, ok := r.grantByReceipt[e.ReceiptSHA]; ok && prior != e.GrantSHA {
+		if r.conflictedReceipt == nil {
+			r.conflictedReceipt = map[string]bool{}
+		}
+		r.conflictedReceipt[e.ReceiptSHA] = true
+		return true
+	}
+	return false
+}
 func (r *InMemoryKILRDAPRD01Resolver) KILRDAPRD01AddSynthetic(e *KILRDAPRD01AssetReferenceEnvelope, content []byte, g KILRDAPRD01Grant) error {
 	if r == nil || !KILRDAPRD01GrantMatches(e, g) || e.Validate(content) != nil {
 		return errors.New("HOLD: invalid synthetic admission")
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.kilrdaprd01ReceiptConflict(e) {
+		return errors.New("HOLD: conflicting synthetic receipt quarantined")
 	}
 	key := [2]string{e.AssetID, e.Revision}
 	v := KILRDAPRD01VersionIdentity{e.Schema, e.SourceID, e.SourceVersion, e.KILRDAPRD01Digest, e.Size}
@@ -227,6 +254,10 @@ func (r *InMemoryKILRDAPRD01Resolver) KILRDAPRD01AddSynthetic(e *KILRDAPRD01Asse
 		r.store = map[string]KILRDAPRD01Stored{}
 		r.versions = map[[2]string]KILRDAPRD01VersionIdentity{}
 	}
+	if r.grantByReceipt == nil {
+		r.grantByReceipt = map[string]string{}
+	}
+	r.grantByReceipt[e.ReceiptSHA] = e.GrantSHA
 	r.store[e.ReferenceSHA] = KILRDAPRD01Stored{*e, append([]byte(nil), content...)}
 	r.versions[key] = v
 	r.bytes += len(content)
@@ -238,6 +269,17 @@ func (r *InMemoryKILRDAPRD01Resolver) KILRDAPRD01AddSynthetic(e *KILRDAPRD01Asse
 func (r *InMemoryKILRDAPRD01Resolver) KILRDAPRD01ResolveSynthetic(ctx context.Context, e *KILRDAPRD01AssetReferenceEnvelope, g KILRDAPRD01Grant, q KILRDAPRD01Request) ([]byte, error) {
 	if r == nil || ctx == nil || ctx.Err() != nil || !KILRDAPRD01GrantMatches(e, g) || q.Partition != "SYNTHETIC" || !KILRDAPRD01UTC(q.Cutoff) || !q.Cutoff.Equal(e.Cutoff) || q.AssetID != e.AssetID || q.Revision != e.Revision || q.Schema != e.Schema || q.ReferenceSHA != e.ReferenceSHA || !KILRDAPRD01ID(q.ModelContext) || !KILRDAPRD01Opcode(q.Operation) {
 		return nil, errors.New("HOLD: incompatible synthetic context")
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if ctx.Err() != nil {
+		return nil, errors.New("HOLD: cancelled synthetic context")
+	}
+	if r.kilrdaprd01ReceiptConflict(e) {
+		return nil, errors.New("HOLD: conflicting synthetic receipt quarantined")
+	}
+	if r.grantByReceipt[e.ReceiptSHA] != e.GrantSHA {
+		return nil, errors.New("UNKNOWN: unresolved synthetic receipt")
 	}
 	for _, o := range g.DeniedOperations {
 		if o == q.Operation {
