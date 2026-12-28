@@ -39,6 +39,7 @@ type C046Snapshot struct {
 	Price, TotalOI                           int64
 }
 type C046Pair struct {
+	KnownAt                                          int64
 	From, To, DecisionAt                             int64
 	Status                                           string
 	Known                                            bool
@@ -85,7 +86,7 @@ func C046PublishedOI(p C046Plan, rows []C046Snapshot) (C046Report, error) {
 			return fail()
 		}
 	}
-	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "QUOTE_ATOMS_PER_BASE_UNIT" || id.OIUnit != "TOTAL_OPEN_CONTRACT_LOTS" || !c046Time(p.FrozenAt) || !c046Time(p.Start) || !c046Time(p.Cutoff) || p.FrozenAt > p.Start || p.Cutoff < p.FrozenAt || p.StepMS <= 0 || p.DecisionLagMS < 0 || p.DecisionLagMS >= p.StepMS || p.ExpectedSlots < 2 || p.ExpectedSlots > c046MaxSlots || len(rows) > p.ExpectedSlots || int64(p.ExpectedSlots-1) > (c046MaxTime-p.Start)/p.StepMS {
+	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "QUOTE_ATOMS_PER_BASE_UNIT" || id.OIUnit != "TOTAL_OPEN_CONTRACT_LOTS" || !c046Time(p.FrozenAt) || !c046Time(p.Start) || !c046Time(p.Cutoff) || p.FrozenAt >= p.Start || p.Cutoff < p.FrozenAt || p.StepMS <= 0 || p.DecisionLagMS < 0 || p.DecisionLagMS >= p.StepMS || p.ExpectedSlots < 2 || p.ExpectedSlots > c046MaxSlots || len(rows) > p.ExpectedSlots || int64(p.ExpectedSlots-1) > (c046MaxTime-p.Start)/p.StepMS {
 		return fail()
 	}
 	last := p.Start + int64(p.ExpectedSlots-1)*p.StepMS
@@ -114,13 +115,33 @@ func C046PublishedOI(p C046Plan, rows []C046Snapshot) (C046Report, error) {
 		if !valid(v.PriceKnown, v.PriceAvailableAt, v.Price, 1) || !valid(v.OIKnown, v.OIAvailableAt, v.TotalOI, 0) {
 			return fail()
 		}
-		by[v.EventAt] = v
+		// Only actually visible components enter the as-of census or pair status.
+		if !v.PriceKnown || v.PriceAvailableAt > p.Cutoff {
+			v.PriceKnown = false
+			v.PriceAvailableAt = 0
+			v.Price = 0
+		}
+		if !v.OIKnown || v.OIAvailableAt > p.Cutoff {
+			v.OIKnown = false
+			v.OIAvailableAt = 0
+			v.TotalOI = 0
+		}
+		if v.PriceKnown || v.OIKnown {
+			by[v.EventAt] = v
+		}
 	}
-	r := C046Report{Identity: id, Scope: "SYNTHETIC_TOTAL_OI_PRICE_QUADRANTS_NOT_DIRECTION", Status: "UNKNOWN_INCOMPLETE_COHORT", EconomicStatus: "UNKNOWN_NO_EXECUTION_OR_COST_EVIDENCE", ExpectedSlots: p.ExpectedSlots, ReceivedSlots: len(rows), ExpectedPairs: p.ExpectedSlots - 1}
+	r := C046Report{Identity: id, Scope: "SYNTHETIC_TOTAL_OI_PRICE_QUADRANTS_NOT_DIRECTION", Status: "UNKNOWN_INCOMPLETE_COHORT", EconomicStatus: "UNKNOWN_NO_EXECUTION_OR_COST_EVIDENCE", ExpectedSlots: p.ExpectedSlots, ReceivedSlots: len(by), ExpectedPairs: p.ExpectedSlots - 1}
 	for i := 1; i < p.ExpectedSlots; i++ {
 		t := p.Start + int64(i)*p.StepMS
 		d := t + p.DecisionLagMS
 		z := C046Pair{From: t - p.StepMS, To: t, DecisionAt: d, Status: "UNKNOWN_MISSING"}
+		if d > p.Cutoff {
+			r.UnknownPairs++
+			r.LatePairs++
+			z.Status = "UNKNOWN_DECISION_AFTER_CUTOFF"
+			r.Pairs = append(r.Pairs, z)
+			continue
+		}
 		a, ao := by[z.From]
 		b, bo := by[z.To]
 		if !ao || !bo || !a.PriceKnown || !a.OIKnown || !b.PriceKnown || !b.OIKnown {
@@ -137,6 +158,11 @@ func C046PublishedOI(p C046Plan, rows []C046Snapshot) (C046Report, error) {
 			continue
 		}
 		z.Known = true
+		for _, at := range []int64{a.PriceAvailableAt, a.OIAvailableAt, b.PriceAvailableAt, b.OIAvailableAt} {
+			if at > z.KnownAt {
+				z.KnownAt = at
+			}
+		}
 		z.PriceDelta = b.Price - a.Price
 		z.OIDelta = b.TotalOI - a.TotalOI
 		z.PriceRelativeNumerator = z.PriceDelta

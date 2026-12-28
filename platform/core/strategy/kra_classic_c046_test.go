@@ -104,3 +104,37 @@ func TestC046InvalidAndReference(t *testing.T) {
 		}
 	}
 }
+
+func TestC046FreezeAndAsOfPrefix(t *testing.T) {
+	p, x := c046Fixture(100, 110, 10, 20)
+	p.FrozenAt = p.Start
+	if r, e := C046PublishedOI(p, x); e == nil || r.Status != "INVALID" {
+		t.Errorf("freeze at first event admitted: %+v %v", r, e)
+	}
+	p, x = c046Fixture(100, 110, 10, 20)
+	p.Cutoff = 112
+	x[1].OIAvailableAt = 113
+	late, e := C046PublishedOI(p, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	x[1].OIKnown = false
+	x[1].OIAvailableAt = 0
+	x[1].TotalOI = 0
+	absent, e := C046PublishedOI(p, x)
+	if e != nil || !reflect.DeepEqual(late, absent) {
+		t.Errorf("unseen OI changes as-of report: %+v vs %+v %v", late, absent, e)
+	}
+	x[1].OIKnown = true
+	x[1].OIAvailableAt = 113
+	x[1].TotalOI = 20
+	x[1].PriceAvailableAt = 113
+	late, e = C046PublishedOI(p, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	absent, e = C046PublishedOI(p, x[:1])
+	if e != nil || !reflect.DeepEqual(late, absent) || late.ReceivedSlots != 1 {
+		t.Errorf("future row changes visible census: %+v vs %+v %v", late, absent, e)
+	}
+}
