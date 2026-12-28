@@ -1,60 +1,95 @@
 package strategy
 
-// k028 is a research primitive to determine if multi‑period trend
-// signals are consistent. The logic is intentionally simple and
-// deterministic to enable offline simulation.
-//
-// Input data consist of zero‑indexed time series for a set of periods. Each
-// period is identified by a string label (e.g. "1h", "4h", "1d"). The
-// values array is expected to be ordered from oldest to newest.
-//
-// The function computes the signed slope of each series based on the first
-// and last value. A positive slope indicates a bullish trend, negative a
-// bearish trend, and zero is considered neutral. If all non‑zero slopes are
-// either all positive or all negative, the function returns true. Mixed
-// directions or any conflict results in false.
-//
-// The function does not perform any networking, it is fully deterministic
-// and safe for offline unit testing.
+import "fmt"
 
-// TrendData represents a single period’s price series.
-// Period is an arbitrary label; Values must have at least two data points.
-// Empty or single‑element Values cause the function to return false.
-
+// T900x338TrendData is the legacy untyped historical series. It contains no
+// closed-bar or actual availability evidence.
 type T900x338TrendData struct {
 	Period string
 	Values []float64
 }
 
-// ConsistentTrend determines if all series have the same sign trend.
-// It ignores series with zero slope.  If all series are zero‑slope, it
-// returns true.
-func T900x338ConsistentTrend(periods []T900x338TrendData) bool {
-	if len(periods) == 0 {
-		return false
+// T900x338ConsistentTrend is retained for source compatibility but fails
+// closed. Use C028AuditTrendConsensus with the typed C182 frozen protocol.
+func T900x338ConsistentTrend(_ []T900x338TrendData) bool { return false }
+
+const C028MaxFrames = 2 * C182MaxDecisions
+const C028MaxBarsPerFrame = 12
+
+type C028Report struct {
+	Consensus                                                                                   C182Report
+	BaselineKnown, BaselineUnknown, BaselineLong, BaselineShort, BaselineFlat                   int
+	Matched, BothDirectionalAgree, BothFlat, ConsensusSuppressed, ConsensusUnknownBaselineKnown int
+	Scope, EconomicStatus                                                                       string
+}
+
+// C028AuditTrendConsensus reuses the accepted C182 closed-candle direction
+// evaluator (#495); this is a separate descriptive ablation audit, not
+// another mechanism or alpha. A decision's unseen receipts are excluded
+// before identity, duplicate, ordering or payload validation. Future-only
+// frames are omitted. The physical bounds apply even to unseen envelopes.
+// Fixed latest 4H/1H/30M slots, no fallback to older or incomplete bars.
+// All times and identities are caller declarations, not authenticated data.
+// No fills, economic performance, strategy selection or production settings.
+func C028AuditTrendConsensus(p C182Plan, frames []C182Frame) (C028Report, error) {
+	var zero C028Report
+	if len(frames) > C028MaxFrames {
+		return zero, fmt.Errorf("C028 frame budget")
 	}
-	var sign int = 0 // 0 unknown, 1 bullish, -1 bearish
-	for _, pd := range periods {
-		if len(pd.Values) < 2 {
-			return false
+	visible := make([]C182Frame, 0, len(frames))
+	for _, f := range frames {
+		if len(f.Bars) > C028MaxBarsPerFrame {
+			return zero, fmt.Errorf("C028 bar budget")
 		}
-		first := pd.Values[0]
-		last := pd.Values[len(pd.Values)-1]
-		diff := last - first
-		if diff == 0 {
-			// zero slope ignored
+		if f.DecisionAt > p.Cutoff {
 			continue
 		}
-		currentSign := 1
-		if diff < 0 {
-			currentSign = -1
+		v := C182Frame{DecisionAt: f.DecisionAt}
+		for _, b := range f.Bars {
+			if b.AvailableAt > f.DecisionAt || b.End > f.DecisionAt {
+				continue
+			}
+			v.Bars = append(v.Bars, b)
 		}
-		if sign == 0 {
-			sign = currentSign
-		} else if sign != currentSign {
-			return false
+		if len(v.Bars) > 0 {
+			visible = append(visible, v)
 		}
 	}
-	// If no non‑zero slopes, treat as consistent.
-	return true
+	base, e := EvaluateC182(p, visible)
+	if e != nil {
+		return zero, e
+	}
+	r := C028Report{Consensus: base, Scope: "SYNTHETIC_C182_CONSENSUS_VS_SINGLE_30M_ABLATION", EconomicStatus: "NOT_EVALUATED_NO_EXECUTION_OR_FILL_PATH"}
+	for _, v := range base.Rows {
+		switch v.Single30M {
+		case "LONG":
+			r.BaselineLong++
+		case "SHORT":
+			r.BaselineShort++
+		case "FLAT":
+			r.BaselineFlat++
+		case "UNKNOWN":
+			r.BaselineUnknown++
+			continue
+		default:
+			return zero, fmt.Errorf("C028 unexpected baseline verdict")
+		}
+		r.BaselineKnown++
+		if v.Direction == "UNKNOWN" {
+			r.ConsensusUnknownBaselineKnown++
+			continue
+		}
+		r.Matched++
+		switch {
+		case v.Direction == v.Single30M && v.Direction == "FLAT":
+			r.BothFlat++
+		case v.Direction == v.Single30M && (v.Direction == "LONG" || v.Direction == "SHORT"):
+			r.BothDirectionalAgree++
+		case v.Direction == "FLAT" && (v.Single30M == "LONG" || v.Single30M == "SHORT"):
+			r.ConsensusSuppressed++
+		default:
+			return zero, fmt.Errorf("C028 incompatible consensus and baseline")
+		}
+	}
+	return r, nil
 }
