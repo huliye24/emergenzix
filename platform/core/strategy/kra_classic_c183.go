@@ -87,8 +87,18 @@ func EvaluateC183(p C183Plan, rows []C183Bar) (C183Report, error) {
 	}
 	last := p.FirstEnd + int64(p.ExpectedBars-1)*p.Step
 	by := map[int64]C183Bar{}
+	late := map[int64]bool{}
 	for _, b := range rows {
 		if b.AvailableAt > p.Cutoff || (!b.Known && b.AvailableAt == 0 && b.End > p.Cutoff) {
+			continue
+		}
+		// Own-close late receipts are not indexed with timely observations.
+		// Only a matching declared slot may contribute a late census flag.
+		// No payload, duplicate or foreign late envelope can poison a timely row.
+		if b.AvailableAt > b.End {
+			if b.Known && b.Identity == id && b.End >= p.FirstEnd && b.End <= last && b.End <= p.Cutoff && (b.End-p.FirstEnd)%p.Step == 0 {
+				late[b.End] = true
+			}
 			continue
 		}
 		if b.Identity != id || b.End < p.FirstEnd || b.End > last || (b.End-p.FirstEnd)%p.Step != 0 || b.End > p.Cutoff {
@@ -118,11 +128,11 @@ func EvaluateC183(p C183Plan, rows []C183Bar) (C183Report, error) {
 		out.DueBars++
 		b, ok := by[end]
 		if !ok || !b.Known {
-			out.MissingBars++
-			continue
-		}
-		if b.AvailableAt > end {
-			out.LateBars++
+			if late[end] {
+				out.LateBars++
+			} else {
+				out.MissingBars++
+			}
 			continue
 		}
 		if b.Low <= 0 || b.High > C183MaxPrice || b.High < b.Low || b.Open < b.Low || b.Open > b.High || b.Close < b.Low || b.Close > b.High {

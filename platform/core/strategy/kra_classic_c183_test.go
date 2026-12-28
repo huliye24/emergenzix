@@ -91,3 +91,23 @@ func TestC183RejectMalformed(t *testing.T) {
 		}
 	}
 }
+
+func TestC183LateReceiptCannotPoisonTimely(t *testing.T) {
+	p, r := c183Fixture()
+	want, e := EvaluateC183(p, r)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := r[1]
+	late.AvailableAt = late.End + 1
+	late.High = -1
+	q, e := EvaluateC183(p, append(append([]C183Bar(nil), r...), late))
+	if e != nil || !reflect.DeepEqual(q, want) {
+		t.Error("late duplicate poisoned timely")
+	}
+	late.Identity.Source = "foreign"
+	q, e = EvaluateC183(p, append([]C183Bar{late}, r...))
+	if e != nil || !reflect.DeepEqual(q, want) {
+		t.Error("late foreign poisoned timely")
+	}
+}
