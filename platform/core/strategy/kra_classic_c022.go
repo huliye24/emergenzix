@@ -120,8 +120,22 @@ func (s *c022State) add(h, l, c float64, n int, threshold float64) C022Row {
 			return r
 		}
 		s.adx = s.dxSum / float64(n)
+		if s.dxSum > 0 && s.adx == 0 {
+			s.dxCount = 0
+			s.dxSum = 0
+			r.Evidence = "KNOWN_BAR_NUMERIC_RANGE_UNKNOWN"
+			return r
+		}
 	} else {
-		s.adx = (s.adx*float64(n-1) + r.DX) / float64(n)
+		next := (s.adx*float64(n-1) + r.DX) / float64(n)
+		if n > 1 && s.adx > 0 && r.DX == 0 && (next == 0 || next == s.adx) {
+			s.dxCount = 0
+			s.dxSum = 0
+			s.adx = 0
+			r.Evidence = "KNOWN_BAR_NUMERIC_RANGE_UNKNOWN"
+			return r
+		}
+		s.adx = next
 	}
 	r.ADXKnown = true
 	r.ADX = s.adx
@@ -180,11 +194,21 @@ func C022Audit(p C022Plan, rows []C022Bar) (C022Report, error) {
 		return bad()
 	}
 	by := map[int64]C022Bar{}
+	late := map[int64]bool{} // transport-only: no identity/payload/duplicate inference from unavailable row
 	for _, v := range rows {
 		if v.AvailableAt > p.Cutoff {
 			continue
 		}
-		if v.Identity != id || v.End < p.FirstEnd || v.End > last || (v.End-p.FirstEnd)%p.Step != 0 || v.Start != v.End-p.Step {
+		if v.End < p.FirstEnd || v.End > last || (v.End-p.FirstEnd)%p.Step != 0 {
+			return bad()
+		}
+		// Only declared slot end is needed to establish its decision visibility.
+		// A later revision cannot invalidate the timely historical observation.
+		if v.AvailableAt > v.End+p.DecisionLag {
+			late[v.End] = true
+			continue
+		}
+		if v.Identity != id || v.Start != v.End-p.Step {
 			return bad()
 		}
 		if _, ok := by[v.End]; ok {
@@ -206,10 +230,10 @@ func C022Audit(p C022Plan, rows []C022Bar) (C022Report, error) {
 		d := end + p.DecisionLag
 		q := C022Row{End: end, DecisionAt: d, Evidence: "MISSING", Direction: "UNKNOWN", Strength: "UNKNOWN"}
 		v, ok := by[end]
-		if ok && v.Known && v.AvailableAt > d {
+		if !ok && late[end] {
 			q.Evidence = "LATE"
-		}
-		if !ok || !v.Known || v.AvailableAt > d {
+		} // timely missing placeholder wins over later transport
+		if !ok || !v.Known {
 			out.Unknown++
 			s = c022State{}
 			out.Rows = append(out.Rows, q)

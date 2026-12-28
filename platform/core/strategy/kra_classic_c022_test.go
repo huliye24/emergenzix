@@ -148,3 +148,36 @@ func TestC022LongZeroDecayExplicitUnknown(t *testing.T) {
 		t.Fatal("subnormal decay falsely treated as ordinary zero", q.NumericRangeUnknown, e)
 	}
 }
+
+func TestC022ReviewerOwnDecisionVisibility(t *testing.T) {
+	p, v := c022Fixture()
+	r, e := C022Audit(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := v[2]
+	late.AvailableAt = 32
+	late.Identity.Scope = "WRONG"
+	late.High = -1
+	late.Start = -1
+	q, e := C022Audit(p, append(append([]C022Bar(nil), v...), late))
+	if e != nil || !reflect.DeepEqual(q, r) {
+		t.Error("late duplicate altered timely history", q, e)
+	}
+	prefix := append(append([]C022Bar(nil), v[:2]...), v[3:]...)
+	q, e = C022Audit(p, append(prefix, late))
+	if e != nil || q.Rows[2].Evidence != "LATE" || q.Rows[2].ADXKnown {
+		t.Error("late invalid payload considered visible", q, e)
+	}
+	dup := v[2]
+	if q, e = C022Audit(p, append(v, dup)); e == nil {
+		t.Error("two timely duplicates accepted", q)
+	}
+}
+func TestC022ReviewerADXDecayRange(t *testing.T) {
+	s := c022State{prior: true, h: 10, l: 10, c: 10, movements: 2, dxCount: 2, tr: 100, pos: 10, neg: 10, adx: math.SmallestNonzeroFloat64}
+	r := s.add(10, 10, 10, 2, 20)
+	if r.ADXKnown || !r.DMIKnown || r.Evidence != "KNOWN_BAR_NUMERIC_RANGE_UNKNOWN" {
+		t.Fatal(r)
+	}
+}
