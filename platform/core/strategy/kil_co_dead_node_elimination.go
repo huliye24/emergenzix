@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+	"unicode/utf8"
 )
 
 const KILCO01MaxNodes = 4096
@@ -36,16 +37,16 @@ type KILCO01RootMapping struct {
 	OriginalIndex, KeptIndex int
 }
 type KILCO01Report struct {
-	PlanID, Status, RuntimePolicy          string
-	OriginalCount, KeptCount, RemovedCount int
-	Kept                                   []KILCO01Node
-	RemovedIDs                             []string
-	Roots                                  []KILCO01RootMapping
-	ActualVerified                         bool
+	PlanID, Status, RuntimePolicy, GraphSHA string
+	OriginalCount, KeptCount, RemovedCount  int
+	Kept                                    []KILCO01Node
+	RemovedIDs                              []string
+	Roots                                   []KILCO01RootMapping
+	ActualVerified                          bool
 }
 
 func kILCO01ID(s string) bool {
-	return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s && !strings.ContainsAny(s, "\x00\t\r\n")
+	return len(s) > 0 && len(s) <= 128 && utf8.ValidString(s) && strings.TrimSpace(s) == s && !strings.ContainsAny(s, "\x00\t\r\n")
 }
 func kILCO01Value(v KILCO01ValueID) bool { return kILCO01ID(v.Register) && v.Version > 0 }
 func kILCO01SHA(s string) bool {
@@ -63,10 +64,56 @@ func kILCO01Kind(s string) bool {
 	return false
 }
 
+// KILCO01GraphDigest binds the entire ordered frozen graph, including inputs,
+// every instruction/edge and declared proof metadata, roots, scope and
+// policy. Receipt digests are excluded to avoid circular hashes.
+// Size and string bounds precede encoding; no caller input mutated.
+func KILCO01GraphDigest(p KILCO01Plan) string {
+	if p.Scope != "SYNTHETIC_OFFLINE" || !kILCO01ID(p.PlanID) || (p.RuntimePolicy != "UNUSED_TOTAL_NOT_EVALUATED" && p.RuntimePolicy != "PRESERVE_ALL_EVALUATION") || len(p.Nodes) < 1 || len(p.Nodes) > KILCO01MaxNodes || len(p.Inputs) > KILCO01MaxInputs || len(p.Roots) < 1 || len(p.Roots) > KILCO01MaxUses {
+		return ""
+	}
+	uses := len(p.Roots)
+	for _, n := range p.Nodes {
+		if len(n.Uses) > KILCO01MaxUses-uses {
+			return ""
+		}
+		uses += len(n.Uses)
+		if !kILCO01ID(n.ID) || !kILCO01Kind(n.Kind) || n.StaticStatus != "VALID" || !kILCO01SHA(n.InstructionSHA) || !kILCO01SHA(n.StaticProofSHA) || !kILCO01Value(n.Defines) || n.StaticReceiptSHA != "" && !kILCO01SHA(n.StaticReceiptSHA) {
+			return ""
+		}
+		for _, v := range n.Uses {
+			if !kILCO01Value(v) {
+				return ""
+			}
+		}
+	}
+	for _, v := range p.Inputs {
+		if !kILCO01Value(v) {
+			return ""
+		}
+	}
+	for _, r := range p.Roots {
+		if !kILCO01ID(r.ID) || !kILCO01Value(r.Value) || (r.Kind != "OUTPUT" && r.Kind != "EVIDENCE" && r.Kind != "DIAGNOSTIC") {
+			return ""
+		}
+	}
+	p.Nodes = append([]KILCO01Node(nil), p.Nodes...)
+	for j := range p.Nodes {
+		p.Nodes[j].StaticReceiptSHA = ""
+	}
+	b, e := json.Marshal(p)
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(append([]byte("KILCO01-graph-v1\x00"), b...))
+	return hex.EncodeToString(h[:])
+}
+
 // Canonical structural binding of caller-declared static proof to the
-// exact instruction identity, SSA edges, and plan ID. It is not a proof verifier.
-func KILCO01StaticDigest(plan string, n KILCO01Node) string {
-	if !kILCO01ID(plan) || !kILCO01ID(n.ID) || !kILCO01Kind(n.Kind) || n.StaticStatus != "VALID" || !kILCO01SHA(n.InstructionSHA) || !kILCO01SHA(n.StaticProofSHA) || !kILCO01Value(n.Defines) || len(n.Uses) > KILCO01MaxUses {
+// complete graph digest and exact instruction identity/edges. This is not
+// a proof verifier; re-signing declarations does not establish authenticity.
+func KILCO01StaticDigest(graph string, n KILCO01Node) string {
+	if !kILCO01SHA(graph) || !kILCO01ID(n.ID) || !kILCO01Kind(n.Kind) || n.StaticStatus != "VALID" || !kILCO01SHA(n.InstructionSHA) || !kILCO01SHA(n.StaticProofSHA) || !kILCO01Value(n.Defines) || len(n.Uses) > KILCO01MaxUses {
 		return ""
 	}
 	if n.StaticReceiptSHA != "" && !kILCO01SHA(n.StaticReceiptSHA) {
@@ -79,13 +126,13 @@ func KILCO01StaticDigest(plan string, n KILCO01Node) string {
 	}
 	n.StaticReceiptSHA = ""
 	b, e := json.Marshal(struct {
-		Plan string
-		Node KILCO01Node
-	}{plan, n})
+		Graph string
+		Node  KILCO01Node
+	}{graph, n})
 	if e != nil {
 		return ""
 	}
-	h := sha256.Sum256(append([]byte("KILCO01-static-receipt-v1\x00"), b...))
+	h := sha256.Sum256(append([]byte("KILCO01-static-receipt-v2\x00"), b...))
 	return hex.EncodeToString(h[:])
 }
 
@@ -111,6 +158,10 @@ func KILCO01Eliminate(p KILCO01Plan) (KILCO01Report, error) {
 		}
 		uses += len(n.Uses)
 	}
+	graph := KILCO01GraphDigest(p)
+	if graph == "" {
+		return bad()
+	}
 	defs := map[KILCO01ValueID]int{}
 	lastVersion := map[string]uint64{}
 	define := func(v KILCO01ValueID, i int) bool {
@@ -131,7 +182,7 @@ func KILCO01Eliminate(p KILCO01Plan) (KILCO01Report, error) {
 	}
 	seen := map[string]bool{}
 	for j, n := range p.Nodes {
-		if !kILCO01ID(n.ID) || seen[n.ID] || !kILCO01Kind(n.Kind) || n.StaticStatus != "VALID" || !kILCO01SHA(n.StaticReceiptSHA) || n.StaticReceiptSHA != KILCO01StaticDigest(p.PlanID, n) {
+		if !kILCO01ID(n.ID) || seen[n.ID] || !kILCO01Kind(n.Kind) || n.StaticStatus != "VALID" || !kILCO01SHA(n.StaticReceiptSHA) || n.StaticReceiptSHA != KILCO01StaticDigest(graph, n) {
 			return bad()
 		}
 		seen[n.ID] = true
@@ -181,7 +232,7 @@ func KILCO01Eliminate(p KILCO01Plan) (KILCO01Report, error) {
 			}
 		}
 	}
-	out := KILCO01Report{PlanID: p.PlanID, Status: "SYNTHETIC_DCE_PLAN_ONLY", RuntimePolicy: p.RuntimePolicy, OriginalCount: len(p.Nodes), Roots: roots}
+	out := KILCO01Report{PlanID: p.PlanID, GraphSHA: graph, Status: "SYNTHETIC_DCE_PLAN_ONLY", RuntimePolicy: p.RuntimePolicy, OriginalCount: len(p.Nodes), Roots: roots}
 	remap := make([]int, len(p.Nodes))
 	for j, n := range p.Nodes {
 		if live[j] {

@@ -21,9 +21,7 @@ func kILCO01Fixture() KILCO01Plan {
 		kILCO01N("a", "PURE_TOTAL", b, a), kILCO01N("overwrite", "PURE_TOTAL", c, b), kILCO01N("root", "PURE_TOTAL", d, b, c), kILCO01N("dead", "PURE_TOTAL", kILCO01V("dead", 1), c),
 		kILCO01N("guard-dep", "PURE_TOTAL", kILCO01V("dep", 1), a), kILCO01N("guard", "REQUIRED_GUARD", kILCO01V("guard", 1), kILCO01V("dep", 1)), kILCO01N("maybe-error", "PURE_MAY_ERROR", kILCO01V("error", 1), a),
 	}, []KILCO01Root{{"output", "OUTPUT", d}, {"proof", "EVIDENCE", b}, {"input", "DIAGNOSTIC", a}}}
-	for j := range p.Nodes {
-		p.Nodes[j].StaticReceiptSHA = KILCO01StaticDigest(p.PlanID, p.Nodes[j])
-	}
+	kILCO01Bind(&p)
 	return p
 }
 func TestKILCO01RootsAndRequiredSemantics(t *testing.T) {
@@ -38,6 +36,7 @@ func TestKILCO01RootsAndRequiredSemantics(t *testing.T) {
 		t.Fatal("alias")
 	}
 	p.RuntimePolicy = "PRESERVE_ALL_EVALUATION"
+	kILCO01Bind(&p)
 	r, e = KILCO01Eliminate(p)
 	if e != nil || r.KeptCount != 7 || r.RemovedCount != 0 {
 		t.Fatal(r, e)
@@ -59,9 +58,7 @@ func TestKILCO01RejectWholeGraphBeforeDCE(t *testing.T) {
 	} {
 		p := kILCO01Fixture()
 		mut(&p)
-		for j := range p.Nodes {
-			p.Nodes[j].StaticReceiptSHA = KILCO01StaticDigest(p.PlanID, p.Nodes[j])
-		}
+		kILCO01Bind(&p)
 		if r, e := KILCO01Eliminate(p); e == nil || r.Kept != nil {
 			t.Fatal(r, e)
 		}
@@ -78,7 +75,6 @@ func TestKILCO01IndependentReachabilityReference(t *testing.T) {
 				u = append(u, kILCO01V(fmt.Sprint(x), 1))
 			}
 			p.Nodes = append(p.Nodes, kILCO01N(fmt.Sprint(j), "PURE_TOTAL", kILCO01V(fmt.Sprint(j), 1), u...))
-			p.Nodes[j].StaticReceiptSHA = KILCO01StaticDigest(p.PlanID, p.Nodes[j])
 		}
 		want := map[int]bool{}
 		var visit func(int)
@@ -97,6 +93,7 @@ func TestKILCO01IndependentReachabilityReference(t *testing.T) {
 				visit(j)
 			}
 		}
+		kILCO01Bind(&p)
 		r, e := KILCO01Eliminate(p)
 		if e != nil || r.KeptCount != len(want) {
 			t.Fatal(mask, r, e)
@@ -118,5 +115,59 @@ func TestKILCO01StaticReceiptCannotRebind(t *testing.T) {
 	p.Nodes[3].InstructionSHA = fmt.Sprintf("%x", sha256.Sum256([]byte("replacement")))
 	if q, e := KILCO01Eliminate(p); e == nil || q.Kept != nil {
 		t.Fatal(q, e)
+	}
+}
+
+func kILCO01Bind(p *KILCO01Plan) {
+	graph := KILCO01GraphDigest(*p)
+	for j := range p.Nodes {
+		p.Nodes[j].StaticReceiptSHA = KILCO01StaticDigest(graph, p.Nodes[j])
+	}
+}
+func TestKILCO01DownstreamReceiptBindsUpstream(t *testing.T) {
+	p := kILCO01Fixture()
+	initial := KILCO01GraphDigest(p)
+	p.Nodes[0].InstructionSHA = fmt.Sprintf("%x", sha256.Sum256([]byte("changed-denominator")))
+	next := KILCO01GraphDigest(p)
+	if initial == next || next == "" {
+		t.Fatal(initial, next)
+	}
+	p.Nodes[0].StaticReceiptSHA = KILCO01StaticDigest(next, p.Nodes[0])
+	if q, e := KILCO01Eliminate(p); e == nil || q.Kept != nil {
+		t.Fatal("downstream stale proof accepted", q)
+	}
+	// Receipt digest exclusion: rebinding all is structurally coherent, not proof authentication.
+	kILCO01Bind(&p)
+	if q, e := KILCO01Eliminate(p); e != nil || q.GraphSHA != next || q.ActualVerified {
+		t.Fatal(q, e)
+	}
+}
+func TestKILCO01GraphDigestCoversAllAndExcludesReceipts(t *testing.T) {
+	original := kILCO01Fixture()
+	base := KILCO01GraphDigest(original)
+	for _, mut := range []func(*KILCO01Plan){
+		func(p *KILCO01Plan) { p.RuntimePolicy = "PRESERVE_ALL_EVALUATION" },
+		func(p *KILCO01Plan) { p.Roots[0], p.Roots[1] = p.Roots[1], p.Roots[0] },
+		func(p *KILCO01Plan) { p.Nodes[2].Uses[0], p.Nodes[2].Uses[1] = p.Nodes[2].Uses[1], p.Nodes[2].Uses[0] },
+		func(p *KILCO01Plan) {
+			p.Nodes[0].StaticProofSHA = fmt.Sprintf("%x", sha256.Sum256([]byte("different-proof")))
+		},
+		func(p *KILCO01Plan) { p.Inputs[0].Version++ },
+	} {
+		p := kILCO01Fixture()
+		mut(&p)
+		if h := KILCO01GraphDigest(p); h == "" || h == base {
+			t.Fatal(h, base)
+		}
+	}
+	p := kILCO01Fixture()
+	p.Nodes[0].StaticReceiptSHA = ""
+	if KILCO01GraphDigest(p) != base {
+		t.Fatal("receipt included")
+	}
+	p = kILCO01Fixture()
+	p.Nodes[0].ID = string([]byte{0xff})
+	if KILCO01GraphDigest(p) != "" {
+		t.Fatal("invalid UTF8")
 	}
 }
