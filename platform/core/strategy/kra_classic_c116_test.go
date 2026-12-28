@@ -41,3 +41,35 @@ func TestC116Invalid(t *testing.T) {
 		t.Fatal("overlapping edge")
 	}
 }
+
+func TestC116LateIsolation(t *testing.T) {
+	p, r := c116Fixture()
+	base, e := C116Evaluate(p, r)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := r[0]
+	late.AvailableAt = late.EventAt + p.DecisionLag + 1
+	late.Price = -99
+	q, e := C116Evaluate(p, append(r, late))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("late duplicate changed timely report", q, e)
+	}
+	late.EventAt = p.StartAt + 1
+	late.AvailableAt = late.EventAt + p.DecisionLag + 1
+	q, e = C116Evaluate(p, append(r, late))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("late off-grid changed timely report", q, e)
+	}
+	late = r[0]
+	late.AvailableAt = late.EventAt + p.DecisionLag + 1
+	late.Price = -99
+	q, e = C116Evaluate(p, append(r[1:], late, late))
+	if e != nil || q.Late != 1 {
+		t.Fatal("late-only schedule count", q, e)
+	}
+	late.AvailableAt = late.EventAt
+	if _, e = C116Evaluate(p, append(r[1:], late)); e == nil {
+		t.Fatal("visible timely malformed accepted")
+	}
+}

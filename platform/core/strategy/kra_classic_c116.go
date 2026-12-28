@@ -40,8 +40,17 @@ func C116Evaluate(p C116Plan, marks []C116Mark) (C116Report, error) {
 		return bad()
 	}
 	by := map[int64]C116Mark{}
+	lateOnly := map[int64]bool{}
 	for _, m := range marks {
 		if m.AvailableAt > p.Cutoff {
+			continue
+		}
+		// Deadline-excluded rows never enter the evidence map, including malformed
+		// payloads and duplicates. Count late-only valid schedule IDs separately.
+		if m.EventAt <= int64(1<<63-1)-p.DecisionLag && m.AvailableAt > m.EventAt+p.DecisionLag {
+			if m.EventAt >= p.StartAt && m.EventAt <= p.StartAt+int64(2*p.Pairs-1)*p.Step && (m.EventAt-p.StartAt)%p.Step == 0 {
+				lateOnly[m.EventAt] = true
+			}
 			continue
 		}
 		if m.EventAt < p.StartAt || m.EventAt > p.StartAt+int64(2*p.Pairs-1)*p.Step || (m.EventAt-p.StartAt)%p.Step != 0 || m.AvailableAt < m.EventAt {
@@ -65,14 +74,14 @@ func C116Evaluate(p C116Plan, marks []C116Mark) (C116Report, error) {
 	get := func(at int64) (C116Mark, bool) {
 		m, ok := by[at]
 		if !ok {
-			q.Missing++
+			if lateOnly[at] {
+				q.Late++
+			} else {
+				q.Missing++
+			}
 			return m, false
 		}
 		q.Received++
-		if m.AvailableAt > at+p.DecisionLag {
-			q.Late++
-			return m, false
-		}
 		if !m.Known {
 			q.ExplicitUnknown++
 			return m, false
