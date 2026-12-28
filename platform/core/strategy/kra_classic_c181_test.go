@@ -91,3 +91,32 @@ func TestC181ReferenceAndNoAlias(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestC181ReviewerFutureRowsInvisible(t *testing.T) {
+	p, v := c181Fixture()
+	prefix := append([]C181Bar(nil), v[:4]...)
+	r, e := C181Compare(p, prefix)
+	if e != nil {
+		t.Fatal(e)
+	}
+	dup := v[0]
+	dup.AvailableAt = p.Cutoff + 1
+	invalid := C181Bar{Identity: C181Identity{Scope: "WRONG"}, End: -1, AvailableAt: p.Cutoff + 2, Known: false, Close: -99}
+	for _, extra := range [][]C181Bar{{dup}, {invalid}, {dup, invalid}} {
+		q, e := C181Compare(p, append(append([]C181Bar(nil), prefix...), extra...))
+		if e != nil || !reflect.DeepEqual(q, r) {
+			t.Error("future row changed historical result", q, e)
+		}
+	}
+	q, e := C181Compare(p, append(v, dup, invalid))
+	if e != nil || !reflect.DeepEqual(q, r) {
+		t.Error("whole vs prefix", q, e)
+	}
+	dup.AvailableAt = p.Cutoff
+	if q, e := C181Compare(p, append(prefix, dup)); e == nil {
+		t.Fatal("visible duplicate accepted", q)
+	}
+	if q, e := C181Compare(p, make([]C181Bar, C181MaxRows+1)); e == nil {
+		t.Fatal("input cap bypass", q)
+	}
+}

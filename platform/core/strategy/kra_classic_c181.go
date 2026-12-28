@@ -47,7 +47,7 @@ func c181Abs(x int64) int64 {
 func C181Compare(p C181Plan, rows []C181Bar) (C181Report, error) {
 	bad := func() (C181Report, error) { return C181Report{}, errors.New("invalid C181 frozen synthetic evidence") }
 	id := p.Identity
-	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "INTEGER_PRICE_TICKS" || !c181ID(id.Dataset) || !c181ID(id.Version) || !c181ID(id.Instrument) || p.Step <= 0 || p.FirstEnd < p.Step || p.FirstEnd%p.Step != 0 || p.FrozenAt < 0 || p.FrozenAt > p.FirstEnd-p.Step || p.Count < 2 || p.Count > C181MaxRows || p.Lookback < 1 || p.Lookback >= p.Count || p.Count*p.Lookback > 1000000 || p.Lag < 0 || p.Lag >= p.Step || len(rows) > p.Count {
+	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "INTEGER_PRICE_TICKS" || !c181ID(id.Dataset) || !c181ID(id.Version) || !c181ID(id.Instrument) || p.Step <= 0 || p.FirstEnd < p.Step || p.FirstEnd%p.Step != 0 || p.FrozenAt < 0 || p.FrozenAt > p.FirstEnd-p.Step || p.Count < 2 || p.Count > C181MaxRows || p.Lookback < 1 || p.Lookback >= p.Count || p.Count*p.Lookback > 1000000 || p.Lag < 0 || p.Lag >= p.Step || len(rows) > C181MaxRows {
 		return bad()
 	}
 	const maxTime int64 = 253402300799999
@@ -60,6 +60,11 @@ func C181Compare(p C181Plan, rows []C181Bar) (C181Report, error) {
 	}
 	by := map[int64]C181Bar{}
 	for _, v := range rows {
+		// A row not yet available at this report cutoff does not exist in the
+		// historical world. Ignore its identity, slot and payload before checks.
+		if v.AvailableAt > p.Cutoff {
+			continue
+		}
 		if v.Identity != id || v.End < p.FirstEnd || v.End > last || (v.End-p.FirstEnd)%p.Step != 0 {
 			return bad()
 		}
