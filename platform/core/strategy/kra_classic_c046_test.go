@@ -138,3 +138,28 @@ func TestC046FreezeAndAsOfPrefix(t *testing.T) {
 		t.Errorf("future row changes visible census: %+v vs %+v %v", late, absent, e)
 	}
 }
+
+func TestC046NotDueIsNotLate(t *testing.T) {
+	p, x := c046Fixture(100, 110, 10, 20)
+	p.Cutoff = 105
+	r, e := C046PublishedOI(p, x)
+	absent, ae := C046PublishedOI(p, x[:1])
+	if e != nil || ae != nil || !reflect.DeepEqual(r, absent) || r.UnknownPairs != 1 || r.LatePairs != 0 || r.MissingPairs != 0 || r.ExpectedPairs != 1 {
+		t.Fatalf("not-yet-due counted as failure: %+v %v", r, e)
+	}
+	n := reflect.ValueOf(r).FieldByName("NotDuePairs")
+	if !n.IsValid() || n.Int() != 1 {
+		t.Fatalf("missing not-due count: %+v", r)
+	}
+	p.Cutoff = 112
+	x[1].OIAvailableAt = 113
+	r, e = C046PublishedOI(p, x)
+	if e != nil || r.MissingPairs != 1 || r.LatePairs != 0 {
+		t.Fatal(r, e)
+	}
+	p.Cutoff = 113
+	r, e = C046PublishedOI(p, x)
+	if e != nil || r.LatePairs != 1 || r.MissingPairs != 0 {
+		t.Fatal(r, e)
+	}
+}

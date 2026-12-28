@@ -51,7 +51,7 @@ type C046Pair struct {
 type C046Report struct {
 	Identity                                                                                                                             C046Identity
 	Scope, Status, EconomicStatus                                                                                                        string
-	ExpectedSlots, ReceivedSlots, ExpectedPairs, KnownPairs, UnknownPairs, MissingPairs, LatePairs                                       int
+	ExpectedSlots, ReceivedSlots, ExpectedPairs, KnownPairs, UnknownPairs, MissingPairs, LatePairs, NotDuePairs                          int
 	PriceUpOIUp, PriceUpOIDown, PriceDownOIUp, PriceDownOIDown, PriceFlatOIUp, PriceFlatOIDown, PriceUpOIFlat, PriceDownOIFlat, BothFlat int
 	Pairs                                                                                                                                []C046Pair
 	ActualVerified, LongShortOwnershipInferred                                                                                           bool
@@ -137,7 +137,7 @@ func C046PublishedOI(p C046Plan, rows []C046Snapshot) (C046Report, error) {
 		z := C046Pair{From: t - p.StepMS, To: t, DecisionAt: d, Status: "UNKNOWN_MISSING"}
 		if d > p.Cutoff {
 			r.UnknownPairs++
-			r.LatePairs++
+			r.NotDuePairs++
 			z.Status = "UNKNOWN_DECISION_AFTER_CUTOFF"
 			r.Pairs = append(r.Pairs, z)
 			continue
@@ -150,7 +150,7 @@ func C046PublishedOI(p C046Plan, rows []C046Snapshot) (C046Report, error) {
 			r.Pairs = append(r.Pairs, z)
 			continue
 		}
-		if d > p.Cutoff || a.PriceAvailableAt > d || a.OIAvailableAt > d || b.PriceAvailableAt > d || b.OIAvailableAt > d {
+		if a.PriceAvailableAt > d || a.OIAvailableAt > d || b.PriceAvailableAt > d || b.OIAvailableAt > d {
 			r.UnknownPairs++
 			r.LatePairs++
 			z.Status = "UNKNOWN_LATE_PUBLICATION"
