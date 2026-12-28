@@ -98,7 +98,7 @@ func TestC023MissingLatePrefixAndValidation(t *testing.T) {
 	late := append([]C023Bar(nil), b...)
 	late[1].AvailableAt = 120
 	late[1].High = -1
-	late[1].End = -5
+	late[1].End = b[1].End
 	missing := append([]C023Bar(nil), b...)
 	missing[1].Known = false
 	missing[1].AvailableAt = 0
@@ -120,6 +120,7 @@ func TestC023MissingLatePrefixAndValidation(t *testing.T) {
 	late = append([]C023Bar(nil), b...)
 	late[4].High = -1
 	late[4].End = -1
+	late[4].AvailableAt = p.Cutoff + 1
 	got, e = C023Audit(p, late)
 	want, e2 = C023Audit(p, b[:3])
 	if e != nil || e2 != nil || !reflect.DeepEqual(got, want) {
@@ -168,5 +169,60 @@ func TestC023IndependentRecencyReference(t *testing.T) {
 		if !reflect.DeepEqual(before, b) {
 			t.Fatal("mutation")
 		}
+	}
+}
+
+func TestC023RosterAndMissingIdentity(t *testing.T) {
+	p, v := c023Fixture(6, 3)
+	missing := append([]C023Bar(nil), v...)
+	missing[1].Known = false
+	missing[1].AvailableAt = 0
+	missing[1].High = 0
+	missing[1].Low = 0
+	want, e := C023Audit(p, missing)
+	if e != nil {
+		t.Fatal(e)
+	}
+	sparse := append(append([]C023Bar(nil), v[:1]...), v[2:]...)
+	got, e := C023Audit(p, sparse)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Errorf("sparse shifts roster: %v", e)
+	}
+	missing[1].Source = "foreign"
+	if _, e := C023Audit(p, missing); e == nil {
+		t.Error("foreign missing identity")
+	}
+}
+
+func TestC023NotDueAndSparseRoster(t *testing.T) {
+	p, v := c023Fixture(6, 3)
+	p.Cutoff = 120
+	got, e := C023Audit(p, v)
+	if e != nil || got.NotDueBars != 3 || got.UnknownBars != 0 || got.NotDueDecisions != 3 || got.UnknownDecisions != 0 || got.KnownDecisions != 1 {
+		t.Fatal(got, e)
+	}
+	p.Cutoff = 150
+	base, e := C023Audit(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := v[1]
+	late.AvailableAt = 140
+	late.Source = "X"
+	late.High = -1
+	q, e := C023Audit(p, append(v, late))
+	if e != nil || !reflect.DeepEqual(q, base) {
+		t.Fatal(q, e)
+	}
+	if _, e := C023Audit(p, append(v, v[1])); e == nil {
+		t.Fatal("duplicate timely")
+	}
+	miss := append([]C023Bar(nil), v...)
+	miss[1] = C023Bar{End: v[1].End}
+	q, e = C023Audit(p, miss)
+	sparse := append(append([]C023Bar(nil), v[:1]...), v[2:]...)
+	r, e2 := C023Audit(p, sparse)
+	if e != nil || e2 != nil || !reflect.DeepEqual(q, r) {
+		t.Fatal(q, r, e, e2)
 	}
 }

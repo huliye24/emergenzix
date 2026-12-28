@@ -59,11 +59,11 @@ type C023Row struct {
 	UpNumerator, DownNumerator, ScoreDenominator int // exact Aroon-like normalized recency [0,1]
 }
 type C023Report struct {
-	Plan                                                                                                    C023Plan
-	Status, CostStatus, PerformanceStatus                                                                   string
-	ExpectedBars, VisibleSlots, KnownBars, UnknownBars, ExpectedDecisions, KnownDecisions, UnknownDecisions int
-	Rows                                                                                                    []C023Row
-	TradingPermitted                                                                                        bool
+	Plan                                                                                                                                 C023Plan
+	Status, CostStatus, PerformanceStatus                                                                                                string
+	ExpectedBars, VisibleSlots, KnownBars, UnknownBars, NotDueBars, ExpectedDecisions, KnownDecisions, UnknownDecisions, NotDueDecisions int
+	Rows                                                                                                                                 []C023Row
+	TradingPermitted                                                                                                                     bool
 }
 
 func c023ID(s string) bool { return s != "" && len(s) <= 128 && strings.TrimSpace(s) == s }
@@ -77,13 +77,39 @@ func c023ID(s string) bool { return s != "" && len(s) <= 128 && strings.TrimSpac
 // Aroon specification, performance backtest, or trading signal.
 func C023Audit(p C023Plan, bars []C023Bar) (C023Report, error) {
 	var z C023Report
-	if p.Scope != "SYNTHETIC_ENGINEERING" || p.TimeUnit != "UTC_UNIX_MS" || p.PriceUnit != "QUOTE_TICKS" || !c023ID(p.Dataset) || !c023ID(p.Version) || !c023ID(p.Source) || !c023ID(p.Market) || p.Step <= 0 || p.FirstEnd <= p.Step || p.FrozenAt <= 0 || p.FrozenAt >= p.FirstEnd-p.Step || p.Cutoff < p.FrozenAt || p.ExpectedBars < 1 || p.ExpectedBars > C023MaxBars || p.Window < 2 || p.Window > C023MaxWindow || p.ExpectedBars > C023MaxWork/p.Window || len(bars) > p.ExpectedBars || int64(p.ExpectedBars-1) > (math.MaxInt64-p.FirstEnd)/p.Step {
+	if p.Scope != "SYNTHETIC_ENGINEERING" || p.TimeUnit != "UTC_UNIX_MS" || p.PriceUnit != "QUOTE_TICKS" || !c023ID(p.Dataset) || !c023ID(p.Version) || !c023ID(p.Source) || !c023ID(p.Market) || p.Step <= 0 || p.FirstEnd <= p.Step || p.FrozenAt <= 0 || p.FrozenAt >= p.FirstEnd-p.Step || p.Cutoff < p.FrozenAt || p.ExpectedBars < 1 || p.ExpectedBars > C023MaxBars || p.Window < 2 || p.Window > C023MaxWindow || p.ExpectedBars > C023MaxWork/p.Window || len(bars) > C023MaxBars || int64(p.ExpectedBars-1) > (math.MaxInt64-p.FirstEnd)/p.Step {
 		return z, fmt.Errorf("invalid frozen C023 plan")
 	}
 	r := C023Report{Plan: p, ExpectedBars: p.ExpectedBars, Status: "UNKNOWN_INCOMPLETE", CostStatus: "NOT_EVALUATED_NO_EXECUTION", PerformanceStatus: "UNKNOWN_NO_EXECUTION"}
 	if p.ExpectedBars >= p.Window {
 		r.ExpectedDecisions = p.ExpectedBars - p.Window + 1
 	}
+	// The frozen End roster, not input slice position, determines all windows.
+	last := p.FirstEnd + int64(p.ExpectedBars-1)*p.Step
+	by := make(map[int64]C023Bar)
+	for _, b := range bars {
+		if b.AvailableAt > p.Cutoff {
+			continue
+		}
+		// Invalid visible routing cannot be assigned to a historical slot.
+		if b.End < p.FirstEnd || b.End > last || (b.End-p.FirstEnd)%p.Step != 0 {
+			return z, fmt.Errorf("C023 invalid receipt grid")
+		}
+		if b.End > p.Cutoff {
+			if !b.Known {
+				continue
+			}
+			return z, fmt.Errorf("C023 visible receipt precedes future close")
+		}
+		if b.AvailableAt > b.End {
+			continue
+		}
+		if _, ok := by[b.End]; ok {
+			return z, fmt.Errorf("C023 duplicate visible slot")
+		}
+		by[b.End] = b
+	}
+	aligned := make([]C023Bar, p.ExpectedBars)
 	valid := make([]bool, p.ExpectedBars)
 	var hi, lo int
 	for i := 0; i < p.ExpectedBars; i++ {
@@ -95,30 +121,24 @@ func C023Audit(p C023Plan, bars []C023Bar) (C023Report, error) {
 		}
 		r.VisibleSlots++
 		q.Status = "MISSING_OR_LATE"
-		if i >= len(bars) {
+		b, ok := by[end]
+		if !ok {
 			r.Rows = append(r.Rows, q)
 			continue
 		}
-		b := bars[i]
-		// A receipt not visible at this historical decision cannot affect its
-		// identity, payload, status, counters or a later decision's frozen window.
-		if b.AvailableAt > end {
-			r.Rows = append(r.Rows, q)
-			continue
-		}
-		if b.End != end {
-			return z, fmt.Errorf("C023 visible grid mismatch")
-		}
+		same := b.Dataset == p.Dataset && b.Version == p.Version && b.Source == p.Source && b.Market == p.Market && b.PriceUnit == p.PriceUnit && b.TimeUnit == p.TimeUnit && b.Scope == p.Scope
+		empty := b.Dataset == "" && b.Version == "" && b.Source == "" && b.Market == "" && b.PriceUnit == "" && b.TimeUnit == "" && b.Scope == ""
 		if !b.Known {
-			if b.AvailableAt != 0 || b.High != 0 || b.Low != 0 {
+			if (!same && !empty) || b.AvailableAt != 0 || b.High != 0 || b.Low != 0 {
 				return z, fmt.Errorf("C023 visible missing carries payload")
 			}
 			r.Rows = append(r.Rows, q)
 			continue
 		}
-		if b.AvailableAt != end || b.Dataset != p.Dataset || b.Version != p.Version || b.Source != p.Source || b.Market != p.Market || b.PriceUnit != p.PriceUnit || b.TimeUnit != p.TimeUnit || b.Scope != p.Scope || b.Low <= 0 || b.High < b.Low {
+		if b.AvailableAt != end || !same || b.Low <= 0 || b.High < b.Low {
 			return z, fmt.Errorf("C023 invalid visible bar")
 		}
+		aligned[i] = b
 		valid[i] = true
 		r.KnownBars++
 		q.Status = "UNKNOWN_WARMUP_OR_GAP"
@@ -131,18 +151,18 @@ func C023Audit(p C023Plan, bars []C023Bar) (C023Report, error) {
 					complete = false
 					break
 				}
-				if bars[j].High >= bars[hi].High {
+				if aligned[j].High >= aligned[hi].High {
 					hi = j
 				}
-				if bars[j].Low <= bars[lo].Low {
+				if aligned[j].Low <= aligned[lo].Low {
 					lo = j
 				}
 			}
 			if complete {
 				q.Known = true
 				q.Status = "SYNTHETIC_RECENCY_ONLY"
-				q.HighAt = bars[hi].End
-				q.LowAt = bars[lo].End
+				q.HighAt = aligned[hi].End
+				q.LowAt = aligned[lo].End
 				q.HighAgeMillis = int64(i-hi) * p.Step
 				q.LowAgeMillis = int64(i-lo) * p.Step
 				q.ScoreDenominator = p.Window - 1
@@ -159,9 +179,15 @@ func C023Audit(p C023Plan, bars []C023Bar) (C023Report, error) {
 		}
 		r.Rows = append(r.Rows, q)
 	}
-	r.UnknownBars = r.ExpectedBars - r.KnownBars
-	r.UnknownDecisions = r.ExpectedDecisions - r.KnownDecisions
-	if r.UnknownBars == 0 && r.ExpectedDecisions > 0 && r.UnknownDecisions == 0 {
+	r.NotDueBars = r.ExpectedBars - r.VisibleSlots
+	r.UnknownBars = r.VisibleSlots - r.KnownBars
+	due := 0
+	if r.VisibleSlots >= p.Window {
+		due = r.VisibleSlots - p.Window + 1
+	}
+	r.NotDueDecisions = r.ExpectedDecisions - due
+	r.UnknownDecisions = due - r.KnownDecisions
+	if r.UnknownBars == 0 && r.NotDueBars == 0 && r.ExpectedDecisions > 0 && r.UnknownDecisions == 0 {
 		r.Status = "COMPLETE_SYNTHETIC_RECENCY_ONLY"
 	}
 	return r, nil
