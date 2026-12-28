@@ -78,12 +78,12 @@ func TestT900x325OriginalATRBoundary(t *testing.T) {
 }
 
 func TestT900x325FrozenKeltner(t *testing.T) {
-	p := T900x325Plan{"BTC", "v1", "synthetic", "1h", 100, 10, 145, 5}
+	p := T900x325Plan{"BTC", "v1", "synthetic", "10ms", 100, 10, 145, 5}
 	base := T900x325c012Bars(domain.Bar{Instrument: "BTC", Open: 110, High: 112, Low: 109, Close: 111})
 	a := []T900x325Sample{}
 	for i, b := range base {
 		at := int64(100 + i*10)
-		b.Interval = "1h"
+		b.Interval = "10ms"
 		b.OpenTime = at - 10
 		b.CloseTime = at
 		a = append(a, T900x325Sample{b, "v1", "synthetic", at + 1, true})
@@ -144,5 +144,38 @@ func TestT900x325IndependentATRAndBollinger(t *testing.T) {
 	r, e := T900x325C012Keltner(bars, 1, 2, 1)
 	if e != nil || r.Status != "OK" || r.BollingerUpper != m+6 || r.BollingerLower != m-2 {
 		t.Fatal(r, e)
+	}
+}
+
+func TestT900x325ReviewerPeriodOne(t *testing.T) {
+	m := math.Ldexp(1, 54)
+	bars := []domain.Bar{{Open: m, High: m, Low: m, Close: m}, {Open: 1, High: 1, Low: 1, Close: 1}}
+	r, e := T900x325C012Keltner(bars, 1, 1, 1)
+	if e != nil || r.Status != "OK" || r.EMA != 1 {
+		t.Fatal(r, e)
+	}
+}
+func TestT900x325ReviewerMismatchedInterval(t *testing.T) {
+	p := T900x325Plan{"BTC", "v1", "synthetic", "1h", 100, 10, 115, 2}
+	a := []T900x325Sample{}
+	for i := 0; i < 2; i++ {
+		at := int64(100 + i*10)
+		a = append(a, T900x325Sample{domain.Bar{Instrument: "BTC", Interval: "1h", OpenTime: at - 10, CloseTime: at, Open: 100, High: 101, Low: 99, Close: 100}, "v1", "synthetic", at + 1, true})
+	}
+	r, e := T900x325AuditKeltner(p, a, 1, 1, 1)
+	if e == nil || r.Status != "INVALID" {
+		t.Fatal(r, e)
+	}
+}
+
+func TestT900x325IntervalContract(t *testing.T) {
+	for _, v := range []struct {
+		s    string
+		step int64
+		ok   bool
+	}{{"1h", 3600000, true}, {"10ms", 10, true}, {"4h", 14400000, true}, {"1d", 86400000, true}, {"1h", 10, false}, {"01h", 3600000, false}, {"1M", 2592000000, false}, {"9223372036854775807h", 1, false}} {
+		if t900x325IntervalOK(v.s, v.step) != v.ok {
+			t.Fatal(v)
+		}
 	}
 }

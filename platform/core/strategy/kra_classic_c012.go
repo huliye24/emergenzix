@@ -5,6 +5,7 @@ import (
 	"github.com/huliye24/emergenzix/platform/core/domain"
 	"math"
 	"math/big"
+	"strconv"
 	"strings"
 )
 
@@ -33,7 +34,22 @@ type T900x325Sample struct {
 }
 
 func t900x325Finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
-func t900x325ID(s string) bool      { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
+func t900x325IntervalOK(interval string, step int64) bool {
+	// Canonical fixed UTC durations; no calendar-month interpretation.
+	// Milliseconds are allowed for explicitly synthetic fixtures.
+	for _, u := range []struct {
+		suffix string
+		ms     int64
+	}{{"ms", 1}, {"s", 1000}, {"m", 60000}, {"h", 3600000}, {"d", 86400000}, {"w", 604800000}} {
+		if strings.HasSuffix(interval, u.suffix) {
+			q := strings.TrimSuffix(interval, u.suffix)
+			v, e := strconv.ParseInt(q, 10, 64)
+			return e == nil && v > 0 && strconv.FormatInt(v, 10) == q && v <= math.MaxInt64/u.ms && v*u.ms == step
+		}
+	}
+	return false
+}
+func t900x325ID(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
 func t900x325Empty(status string) T900x325C012Result {
 	return T900x325C012Result{Status: status, Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
 }
@@ -101,8 +117,12 @@ func T900x325C012Keltner(bars []domain.Bar, emaPeriod, atrPeriod int, mult float
 	}
 	alpha := 2 / float64(emaPeriod+1)
 	for i := emaPeriod; i < len(bars); i++ {
-		ema += (bars[i].Close - ema) * alpha
-		if !t900x325Finite(ema) {
+		if emaPeriod == 1 {
+			ema = bars[i].Close
+		} else {
+			ema += (bars[i].Close - ema) * alpha
+		}
+		if !t900x325Finite(ema) || ema <= 0 {
 			return bad, errors.New("EMA overflow")
 		}
 	}
@@ -203,7 +223,7 @@ func T900x325C012Keltner(bars []domain.Bar, emaPeriod, atrPeriod int, mult float
 }
 func T900x325AuditKeltner(p T900x325Plan, in []T900x325Sample, emaPeriod, atrPeriod int, mult float64) (T900x325C012Result, error) {
 	bad := t900x325Empty("INVALID")
-	if !t900x325Config(emaPeriod, atrPeriod, mult) || !t900x325ID(p.Instrument) || !t900x325ID(p.Version) || !t900x325ID(p.Source) || !t900x325ID(p.Interval) || p.Start < 0 || p.Step <= 0 || p.Start < p.Step || p.Cutoff < p.Start || p.Expected <= 0 || p.Expected > T900x325MaxBars || len(in) > p.Expected || (p.Cutoff-p.Start)/p.Step != int64(p.Expected-1) {
+	if !t900x325Config(emaPeriod, atrPeriod, mult) || !t900x325ID(p.Instrument) || !t900x325ID(p.Version) || !t900x325ID(p.Source) || !t900x325IntervalOK(p.Interval, p.Step) || p.Start < 0 || p.Step <= 0 || p.Start < p.Step || p.Cutoff < p.Start || p.Expected <= 0 || p.Expected > T900x325MaxBars || len(in) > p.Expected || (p.Cutoff-p.Start)/p.Step != int64(p.Expected-1) {
 		return bad, errors.New("invalid frozen Keltner grid")
 	}
 	rows := make([]domain.Bar, p.Expected)
