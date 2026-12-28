@@ -2,132 +2,108 @@ package historical
 
 import (
 	"math"
+	"reflect"
 	"testing"
 	"time"
 )
 
-func TestComputeExcursionsWindowCutoff(t *testing.T) {
-	start := time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
-	cutoff := start.Add(2 * time.Hour)
-	bars := []Bar{
-		{Time: start.Add(time.Hour), Open: 100, High: 105, Low: 99, Close: 102},
-		{Time: cutoff, Open: 102, High: 108, Low: 101, Close: 107},
+func maeMfeFixture() (MAEMFEPlan, []MAEMFEBar) {
+	t := time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
+	id := MAEMFEIdentity{"SYNTHETIC_OFFLINE", "v1", "BTC", "sim", "src", "ticks", "ref1"}
+	p := MAEMFEPlan{Identity: id, Reference: 100, Direction: Long, ReferenceAt: t, ReferenceAvailableAt: t, FrozenAt: t, WindowStart: t.Add(time.Hour), WindowEnd: t.Add(4 * time.Hour), Cutoff: t.Add(5 * time.Hour), GridAnchor: t, Step: time.Hour}
+	var r []MAEMFEBar
+	for i, hi := range []float64{100.01, 100.02, 100.02} {
+		at := p.WindowStart.Add(time.Duration(i) * p.Step)
+		end := at.Add(p.Step)
+		r = append(r, MAEMFEBar{id, at, end, end, true, 100, hi, 99.99, 100})
 	}
-	res, err := ComputeExcursions(100, Long, bars, ExcursionWindow{Start: start, Cutoff: cutoff})
-	if err != nil {
-		t.Fatalf("valid window rejected: %v", err)
+	return p, r
+}
+func TestMAEMFEExactSmallAndTieMirror(t *testing.T) {
+	p, r := maeMfeFixture()
+	before := append([]MAEMFEBar(nil), r...)
+	q, e := ComputeFrozenExcursions(p, r)
+	if e != nil || q.Partial || !q.FullBarsComplete || q.Expected != 3 || q.Observed != 3 || q.Favourable.Value <= 0 || math.Abs(q.Favourable.Value-.0002) > 1e-15 || math.Abs(q.Adverse.Value-.0001) > 1e-15 || !q.Favourable.Time.Equal(r[1].CloseAt) || !q.Adverse.Time.Equal(r[0].CloseAt) || !reflect.DeepEqual(r, before) {
+		t.Fatal(q, e)
 	}
-	if res.Favourable.Count != 2 {
-		t.Fatalf("expected 2 bars, got %d", res.Favourable.Count)
+	p.Direction = Short
+	a, e := ComputeFrozenExcursions(p, r)
+	if e != nil || a.Favourable != q.Adverse || a.Adverse != q.Favourable {
+		t.Fatal(a, e)
 	}
-	if _, err := ComputeExcursions(100, Long, []Bar{{Time: start, Open: 100, High: 101, Low: 99, Close: 100}}, ExcursionWindow{Start: start, Cutoff: cutoff}); err == nil {
-		t.Fatal("bar at window start was accepted (must be strictly after start)")
+	p, r = maeMfeFixture()
+	for i := range r {
+		r[i].Open = 101
+		r[i].Close = 102
+		r[i].High = 103
+		r[i].Low = 101
 	}
-	if _, err := ComputeExcursions(100, Long, []Bar{{Time: cutoff.Add(time.Second), Open: 100, High: 101, Low: 99, Close: 100}}, ExcursionWindow{Start: start, Cutoff: cutoff}); err == nil {
-		t.Fatal("bar after cutoff was accepted")
+	q, e = ComputeFrozenExcursions(p, r)
+	if e != nil || q.Adverse.Value != 0 || !q.Adverse.Known || !q.Adverse.Time.Equal(r[0].CloseAt) {
+		t.Fatal(q, e)
 	}
 }
-
-func TestComputeExcursionsLong(t *testing.T) {
-	ref := 100.0
-	dir := Long
-
-	bars := []Bar{
-		{Time: time.Date(2023, 1, 1, 0, 0, 0, 0, time.UTC), Open: 100, High: 120, Low: 90, Close: 110, Volume: 1000},
-		{Time: time.Date(2023, 1, 2, 0, 0, 0, 0, time.UTC), Open: 110, High: 130, Low: 100, Close: 125, Volume: 1500},
+func TestMAEMFEGridMissingLateAndEdge(t *testing.T) {
+	p, r := maeMfeFixture()
+	r = r[1:]
+	q, e := ComputeFrozenExcursions(p, r)
+	if e != nil || !q.Partial || q.FullBarsComplete || q.Missing != 1 || q.Observed != 2 || q.Expected != 3 || q.Favourable.Count != 2 || q.Status != "PARTIAL_OBSERVED_EXTREMA_ONLY" {
+		t.Fatal(q, e)
 	}
-	res, err := ComputeExcursions(ref, dir, bars)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	p, r = maeMfeFixture()
+	r[1].AvailableAt = p.Cutoff.Add(time.Second)
+	q, e = ComputeFrozenExcursions(p, r)
+	if e != nil || q.Late != 1 || q.Observed != 2 || q.Missing != 0 || q.Partial == false || !q.Favourable.Time.Equal(r[2].CloseAt) {
+		t.Fatal(q, e)
 	}
-
-	if res.Favourable.Value != 0.30 {
-		t.Errorf("expected favourable 0.30 got %v", res.Favourable.Value)
+	p, r = maeMfeFixture()
+	r[1] = MAEMFEBar{Identity: p.Identity, OpenAt: r[1].OpenAt, CloseAt: r[1].CloseAt}
+	q, e = ComputeFrozenExcursions(p, r)
+	if e != nil || q.ExplicitUnknown != 1 || q.Observed != 2 || q.Missing != 0 {
+		t.Fatal(q, e)
 	}
-	if !res.Favourable.Time.Equal(bars[1].Time) {
-		t.Errorf("expected favourable time %v got %v", bars[1].Time, res.Favourable.Time)
+	p, r = maeMfeFixture()
+	p.WindowStart = p.WindowStart.Add(-30 * time.Minute)
+	p.WindowEnd = p.WindowEnd.Add(20 * time.Minute)
+	q, e = ComputeFrozenExcursions(p, r)
+	if e != nil || !q.LeadingPartial || !q.TrailingPartial || !q.FullBarsComplete || !q.Partial || q.Expected != 3 {
+		t.Fatal(q, e)
 	}
-
-	if res.Adverse.Value != 0.10 {
-		t.Errorf("expected adverse 0.10 got %v", res.Adverse.Value)
+	p, r = maeMfeFixture()
+	p.WindowStart = p.ReferenceAt
+	p.WindowEnd = p.ReferenceAt.Add(time.Hour)
+	q, e = ComputeFrozenExcursions(p, nil)
+	if e != nil || q.Expected != 0 || q.Status != "UNKNOWN_NO_FULL_BARS" || q.Favourable.Known {
+		t.Fatal(q, e)
 	}
-}
-
-func TestComputeExcursionsShort(t *testing.T) {
-	ref := 100.0
-	dir := Short
-
-	bars := []Bar{
-		{Time: time.Date(2023, 2, 1, 0, 0, 0, 0, time.UTC), Open: 100, High: 120, Low: 80, Close: 110, Volume: 1000},
-	}
-	res, err := ComputeExcursions(ref, dir, bars)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if res.Favourable.Value != 0.20 {
-		t.Errorf("expected favourable 0.20 got %v", res.Favourable.Value)
-	}
-	if res.Adverse.Value != 0.20 {
-		t.Errorf("expected adverse 0.20 got %v", res.Adverse.Value)
+	p, _ = maeMfeFixture()
+	q, e = ComputeFrozenExcursions(p, nil)
+	if e != nil || q.Expected != 3 || q.Missing != 3 || q.Favourable.Known || !q.Partial {
+		t.Fatal(q, e)
 	}
 }
-
-func TestComputeExcursionsInvalidOHLC(t *testing.T) {
-	ref := 100.0
-	dir := Long
-
-	bars := []Bar{
-		{Time: time.Now(), Open: 100, High: 90, Low: 110, Close: 105, Volume: 500},
-	}
-	_, err := ComputeExcursions(ref, dir, bars)
-	if err == nil {
-		t.Fatalf("expected error for invalid OHLC but got nil")
-	}
-}
-
-func TestComputeExcursionsRejectsNonFiniteAndNonChronological(t *testing.T) {
-	if _, err := ComputeExcursions(math.NaN(), Long, nil); err == nil {
-		t.Fatal("NaN reference was accepted")
-	}
-	bar := Bar{Time: time.Now(), Open: 100, High: 110, Low: 90, Close: 100}
-	if _, err := ComputeExcursions(100, Long, []Bar{{Time: time.Now(), Open: math.Inf(1), High: math.Inf(1), Low: 90, Close: 100}}); err == nil {
-		t.Fatal("non-finite OHLC was accepted")
-	}
-	now := time.Now()
-	if _, err := ComputeExcursions(100, Long, []Bar{
-		{Time: now, Open: 100, High: 110, Low: 90, Close: 100},
-		{Time: now.Add(-time.Minute), Open: 100, High: 110, Low: 90, Close: 100},
-	}); err == nil {
-		t.Fatal("non-chronological bars were accepted")
-	}
-	_ = bar
-}
-
-func TestComputeExcursionsZeroBars(t *testing.T) {
-	ref := 100.0
-	dir := Long
-
-	bars := []Bar{}
-	res, err := ComputeExcursions(ref, dir, bars)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !res.Partial {
-		t.Errorf("expected Partial true for zero bars")
+func TestMAEMFEInvalidAndOverflow(t *testing.T) {
+	for name, f := range map[string]func(*MAEMFEPlan, []MAEMFEBar){"zero price": func(p *MAEMFEPlan, r []MAEMFEBar) { r[0].Low = 0 }, "bad OHLC": func(p *MAEMFEPlan, r []MAEMFEBar) { r[0].High = 99 }, "wrong instrument": func(p *MAEMFEPlan, r []MAEMFEBar) { r[0].Identity.Instrument = "other" }, "entry partial": func(p *MAEMFEPlan, r []MAEMFEBar) { r[0].OpenAt = r[0].OpenAt.Add(-time.Minute) }, "misaligned": func(p *MAEMFEPlan, r []MAEMFEBar) {
+		r[0].OpenAt = r[0].OpenAt.Add(time.Minute)
+		r[0].CloseAt = r[0].CloseAt.Add(time.Minute)
+	}, "duplicate": func(p *MAEMFEPlan, r []MAEMFEBar) { r[1] = r[0] }, "early availability": func(p *MAEMFEPlan, r []MAEMFEBar) { r[0].AvailableAt = r[0].OpenAt }, "late reference": func(p *MAEMFEPlan, r []MAEMFEBar) { p.ReferenceAvailableAt = p.WindowStart.Add(time.Second) }, "zero ref": func(p *MAEMFEPlan, r []MAEMFEBar) { p.Reference = 0 }, "bad side": func(p *MAEMFEPlan, r []MAEMFEBar) { p.Direction = "flat" }, "NaN": func(p *MAEMFEPlan, r []MAEMFEBar) { r[0].High = math.NaN() }, "overflow": func(p *MAEMFEPlan, r []MAEMFEBar) {
+		p.Reference = math.SmallestNonzeroFloat64
+		r[0].High = math.MaxFloat64
+	}, "out of window": func(p *MAEMFEPlan, r []MAEMFEBar) { r[2].OpenAt = p.WindowEnd; r[2].CloseAt = p.WindowEnd.Add(p.Step) }} {
+		t.Run(name, func(t *testing.T) {
+			p, r := maeMfeFixture()
+			f(&p, r)
+			q, e := ComputeFrozenExcursions(p, r)
+			if e == nil || q != nil {
+				t.Fatal(q, e)
+			}
+		})
 	}
 }
-
-func TestComputeExcursionsImmutability(t *testing.T) {
-	ref := 100.0
-	dir := Long
-
-	bars := []Bar{
-		{Time: time.Now(), Open: 100, High: 110, Low: 90, Close: 100, Volume: 0},
-	}
-	original := bars[0]
-	_, _ = ComputeExcursions(ref, dir, bars)
-	if bars[0] != original {
-		t.Errorf("input bars mutated")
+func TestMAEMFELegacyFailsClosed(t *testing.T) {
+	p, r := maeMfeFixture()
+	b := Bar{Time: r[0].CloseAt, Open: 100, High: 100.02, Low: 99.99, Close: 100}
+	if q, e := ComputeExcursions(100, Long, []Bar{b}, ExcursionWindow{Start: p.WindowStart, Cutoff: p.Cutoff}); e == nil || q != nil {
+		t.Fatal(q, e)
 	}
 }
