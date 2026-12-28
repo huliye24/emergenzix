@@ -2,115 +2,90 @@ package historical
 
 import (
 	"errors"
-	"fmt"
 	"math"
+	"math/big"
 	"sort"
 )
 
-// SpearmanRankIC computes the Spearman rank correlation coefficient (rho) for two
-// equally‑sized finite arrays of scores and corresponding realized target
-// values. It implements the classic definition using average ranks for ties.
-//
-// The function returns the correlation coefficient rho, the sample size n,
-// the total number of tied pairs found across both vectors, and an error when
-// the input is invalid.
-//
-// Rules implemented:
-//   - n >= 2, otherwise error.
-//   - vectors must have identical length.
-//   - No NaN or +/-Inf values allowed, error.
-//   - If a vector has zero variance (i.e. all entries identical), correlation
-//     is undefined – an error is returned.
-//   - The ranking is performed independently for each vector. For a tie of
-//     m equal values, each receives the average of their ordinal positions.
-//   - The correlation is the Pearson correlation of the rank vectors in the
-//     original paired order.
-//   - O(n log n) time via sorting.
-func T900x162SpearmanRankIC(scores, targets []float64) (rho float64, n int, tieCount int, err error) {
-	if len(scores) != len(targets) {
-		return 0, 0, 0, errors.New("scores and targets must have the same length")
+const T900x162MaxSamples = 32768
+
+// Independently assign exact doubled average ranks. Centering by n+1 is
+// exact because the mean doubled rank is n+1 even with ties. The sample
+// bound keeps each product and total comfortably within int64 and combined
+// tied-pair count within a signed 32-bit int. Pearson of original paired
+// ranks only, no p-value/independence or return claim. O(n log n).
+func T900x162SpearmanRankIC(scores, targets []float64) (rho float64, n, tieCount int, err error) {
+	bad := func() (float64, int, int, error) {
+		return 0, 0, 0, errors.New("invalid or undefined Spearman correlation")
 	}
 	n = len(scores)
-	if n < 2 {
-		return 0, 0, 0, errors.New("sample size must be at least two")
+	if n < 2 || n > T900x162MaxSamples || len(targets) != n {
+		return bad()
 	}
-
-	// Helper to rank a slice, returning ranks in original order. It also
-	// reports the number of tied pairs in that vector.
-	rank := func(vals []float64) ([]float64, int, error) {
-		type item struct{ val, idx float64 }
-		arr := make([]item, n)
+	rank := func(vals []float64) ([]int64, int, bool) {
+		type row struct {
+			v float64
+			i int
+		}
+		a := make([]row, n)
 		for i, v := range vals {
 			if math.IsNaN(v) || math.IsInf(v, 0) {
-				return nil, 0, fmt.Errorf("value %g is NaN or Inf", v)
+				return nil, 0, false
 			}
-			arr[i] = item{val: v, idx: float64(i)}
+			a[i] = row{v, i}
 		}
-		sort.Slice(arr, func(i, j int) bool { return arr[i].val < arr[j].val })
-
-		ranks := make([]float64, n)
+		sort.Slice(a, func(i, j int) bool { return a[i].v < a[j].v })
+		out := make([]int64, n)
 		ties := 0
-		i := 0
-		for i < n {
+		for i := 0; i < n; {
 			j := i + 1
-			for j < n && arr[j].val == arr[i].val {
+			for j < n && a[j].v == a[i].v {
 				j++
 			}
-			avg := float64(i+j+1) / 2.0 // ranks are 1-indexed
+			d := int64(i + j + 1 - (n + 1))
 			for k := i; k < j; k++ {
-				ranks[int(arr[k].idx)] = avg
+				out[a[k].i] = d
 			}
-			if groupSize := j - i; groupSize > 1 {
-				ties += groupSize * (groupSize - 1) / 2
-			}
+			g := j - i
+			ties += int(int64(g) * int64(g-1) / 2)
 			i = j
 		}
-		return ranks, ties, nil
+		return out, ties, true
 	}
-
-	rScore, tiesScore, er := rank(scores)
-	if er != nil {
-		return 0, 0, 0, er
+	x, t1, ok := rank(scores)
+	if !ok {
+		return bad()
 	}
-	rTarget, tiesTarget, er := rank(targets)
-	if er != nil {
-		return 0, 0, 0, er
+	y, t2, ok := rank(targets)
+	if !ok {
+		return bad()
 	}
-
-	tieCount = tiesScore + tiesTarget
-
-	// Compute mean of ranks:
-	sumScore, sumTarget := 0.0, 0.0
-	for i := 0; i < n; i++ {
-		sumScore += rScore[i]
-		sumTarget += rTarget[i]
+	var xx, yy, xy int64
+	for i := range x {
+		xx += x[i] * x[i]
+		yy += y[i] * y[i]
+		xy += x[i] * y[i]
 	}
-	meanScore := sumScore / float64(n)
-	meanTarget := sumTarget / float64(n)
-
-	// Compute covariance and variances using ranks
-	cov := 0.0
-	varSqScore := 0.0
-	varSqTarget := 0.0
-	for i := 0; i < n; i++ {
-		ds := rScore[i] - meanScore
-		dt := rTarget[i] - meanTarget
-		cov += ds * dt
-		varSqScore += ds * ds
-		varSqTarget += dt * dt
+	if xx == 0 || yy == 0 {
+		return bad()
 	}
-
-	// Zero variance check
-	if varSqScore == 0 || varSqTarget == 0 {
-		return 0, 0, 0, errors.New("zero rank variance; correlation undefined")
+	prod := new(big.Int).Mul(big.NewInt(xx), big.NewInt(yy))
+	square := new(big.Int).Mul(big.NewInt(xy), big.NewInt(xy))
+	cmp := square.Cmp(prod)
+	if cmp > 0 {
+		return bad()
 	}
-	denomVar := math.Sqrt(varSqScore * varSqTarget)
-	if denomVar == 0 || math.IsNaN(denomVar) || math.IsInf(denomVar, 0) {
-		return 0, 0, 0, errors.New("zero rank variance; correlation undefined")
+	if cmp == 0 {
+		if xy < 0 {
+			return -1, n, t1 + t2, nil
+		}
+		return 1, n, t1 + t2, nil
 	}
-	rho = cov / denomVar
-	if math.IsNaN(rho) || math.IsInf(rho, 0) {
-		return 0, 0, 0, errors.New("non-finite rank correlation")
+	denom := new(big.Float).SetPrec(192).Sqrt(new(big.Float).SetPrec(192).SetInt(prod))
+	q := new(big.Float).SetPrec(192).Quo(new(big.Float).SetPrec(192).SetInt64(xy), denom)
+	rho, _ = q.Float64()
+	if math.IsNaN(rho) || math.IsInf(rho, 0) || rho < -1 || rho > 1 {
+		return bad()
 	}
-	return rho, n, tieCount, nil
+	return rho, n, t1 + t2, nil
 }
