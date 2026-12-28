@@ -52,6 +52,10 @@ func C116Evaluate(p C116Plan, marks []C116Mark) (C116Report, error) {
 	by := map[int64]C116Mark{}
 	lateOnly := map[int64]bool{}
 	for _, m := range marks {
+		// A future declared no-receipt placeholder has no as-of evidence.
+		if !m.Known && m.AvailableAt == 0 && m.EventAt > p.Cutoff {
+			continue
+		}
 		if m.AvailableAt > p.Cutoff {
 			continue
 		}

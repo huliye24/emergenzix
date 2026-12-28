@@ -101,3 +101,25 @@ func TestC116PlanBinding(t *testing.T) {
 		t.Fatal("unbound")
 	}
 }
+func TestC116FutureNoReceipt(t *testing.T) {
+	p, r := c116Fixture()
+	p.Cutoff = 3
+	base, e := C116Evaluate(p, r[:1])
+	if e != nil {
+		t.Fatal(e)
+	}
+	phantom := C116Mark{EventAt: 5, PlanSHA: "future-unbound"}
+	q, e := C116Evaluate(p, append(r[:1], phantom))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("future no receipt changed prefix", q, e)
+	}
+	phantom.EventAt = 2
+	if _, e := C116Evaluate(p, append(r[:1], phantom)); e == nil {
+		t.Fatal("due unbound placeholder accepted")
+	}
+	phantom.EventAt = 5
+	phantom.Known = true
+	if _, e := C116Evaluate(p, append(r[:1], phantom)); e == nil {
+		t.Fatal("known receipt without availability accepted")
+	}
+}
