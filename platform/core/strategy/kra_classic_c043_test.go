@@ -140,3 +140,63 @@ func TestC043FutureRevisionInvariantAndMissing(t *testing.T) {
 		t.Fatal(got, e)
 	}
 }
+func TestC043ReviewerRevisionChronology(t *testing.T) {
+	p, r := c043Fixture()
+	a := r[0].Announcements[0]
+	b := a
+	b.Revision = 2
+	b.ReleaseID = "r2"
+	b.PublishedAt = 45
+	b.AvailableAt = 46
+	c := a
+	c.Revision = 3
+	c.ReleaseID = "r3"
+	c.PublishedAt = 35
+	c.AvailableAt = 36
+	r[0].Announcements = append(r[0].Announcements, b, c)
+	if q, e := C043FrozenPEAD(p, r); e == nil || q.Status != "INVALID" {
+		t.Fatal(q, e)
+	}
+}
+
+func TestC043ReviewerRevisionDeliveryAndUniqueRelease(t *testing.T) {
+	p, r := c043Fixture()
+	a := r[0].Announcements[0]
+	b := a
+	b.Revision = 2
+	b.ReleaseID = "r2"
+	b.PublishedAt = 35
+	b.AvailableAt = 59
+	c := a
+	c.Revision = 3
+	c.ReleaseID = "r3"
+	c.PublishedAt = 35
+	c.AvailableAt = 37
+	r[0].Announcements = []C043Announcement{c, a, b}
+	q, e := C043FrozenPEAD(p, r)
+	if e != nil || q.DriftKnown != 1 || q.Results[0].LaterRevisionCount != 2 || q.Results[0].Surprise != 20 {
+		t.Fatal(q, e)
+	}
+	s := p.Events[0]
+	s.ID = "b"
+	s.Period = "Q2"
+	s.ExpectationID = "exp2"
+	p.Events = append(p.Events, s)
+	second := C043Row{EventID: "b", Expectation: r[0].Expectation, Announcements: []C043Announcement{a}, Prices: append([]C043PricePoint(nil), r[0].Prices...)}
+	second.Expectation.EventID = "b"
+	second.Expectation.Period = "Q2"
+	second.Expectation.ExpectationID = "exp2"
+	second.Announcements[0].EventID = "b"
+	second.Announcements[0].Period = "Q2"
+	for j := range second.Prices {
+		second.Prices[j].EventID = "b"
+	}
+	r = append(r, second)
+	if q, e = C043FrozenPEAD(p, r); e == nil || q.Status != "INVALID" {
+		t.Fatal(q, e)
+	}
+	r[1].Announcements[0].ReleaseID = "unique-b"
+	if q, e = C043FrozenPEAD(p, r); e != nil || q.DriftKnown != 2 {
+		t.Fatal(q, e)
+	}
+}

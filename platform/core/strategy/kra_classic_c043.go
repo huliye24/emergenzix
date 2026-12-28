@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"math/big"
+	"sort"
 	"strings"
 )
 
@@ -122,6 +123,7 @@ func C043FrozenPEAD(p C043Plan, rows []C043Row) (C043Report, error) {
 		by[r.EventID] = r
 	}
 	out := C043Report{Identity: id, Scope: "SYNTHETIC_POST_ANNOUNCEMENT_ENDPOINT_DRIFT_NOT_EXECUTION", Status: "UNKNOWN_INCOMPLETE_EVENTS", EconomicStatus: "UNKNOWN_NO_FILL_EXIT_COST_OR_PNL_EVIDENCE", Expected: len(p.Events), Received: len(rows), MissingEvents: len(p.Events) - len(rows)}
+	releaseIDs := map[string]bool{}
 	for _, s := range p.Events {
 		n := int((s.WindowEnd-s.WindowStart)/p.Step) + 1
 		q := C043EventResult{ID: s.ID, Status: "UNKNOWN_MISSING_EVENT", ExpectedPoints: n, MissingPoints: n}
@@ -154,7 +156,8 @@ func C043FrozenPEAD(p C043Plan, rows []C043Row) (C043Report, error) {
 			return fail()
 		}
 		seen := map[int]bool{}
-		releaseIDs := map[string]bool{}
+		publication := map[int]int64{}
+		revisions := make([]int, 0, len(r.Announcements))
 		var initial *C043Announcement
 		for j := range r.Announcements {
 			a := &r.Announcements[j]
@@ -162,6 +165,8 @@ func C043FrozenPEAD(p C043Plan, rows []C043Row) (C043Report, error) {
 				return fail()
 			}
 			seen[a.Revision] = true
+			publication[a.Revision] = a.PublishedAt
+			revisions = append(revisions, a.Revision)
 			releaseIDs[a.ReleaseID] = true
 			if a.Revision == 1 {
 				initial = a
@@ -169,12 +174,16 @@ func C043FrozenPEAD(p C043Plan, rows []C043Row) (C043Report, error) {
 				q.LaterRevisionCount++
 			}
 		}
-		if initial != nil {
-			for _, a := range r.Announcements {
-				if a.Revision > 1 && a.PublishedAt < initial.PublishedAt {
-					return fail()
-				}
+		// Revision order must have nondecreasing publication timestamps. Equal
+		// milliseconds are allowed because distinct declared revision IDs order
+		// coarse clocks; actual delivery can be out of order, never inferred.
+		sort.Ints(revisions)
+		for j := 1; j < len(revisions); j++ {
+			if publication[revisions[j]] < publication[revisions[j-1]] {
+				return fail()
 			}
+		}
+		if initial != nil {
 			if initial.AvailableAt <= p.Cutoff && initial.AvailableAt <= s.PublishDeadline {
 				if !c043Value(initial.Actual) {
 					return fail()
