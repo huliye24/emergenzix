@@ -117,7 +117,7 @@ type T900x344C029Report struct {
 // Fees, funding and slippage are not evaluated because no position is taken.
 func T900x344ConfirmSwings(c T900x344C029Config, bars []T900x344C029Bar) (T900x344C029Report, error) {
 	var zero T900x344C029Report
-	if c.Scope != "SYNTHETIC_ENGINEERING" || c.TimeUnit != "UTC_UNIX_MS" || !t900x344ID(c.SourceID) || !t900x344ID(c.DatasetVersion) || !t900x344ID(c.Market) || !t900x344ID(c.PriceUnit) ||
+	if c.Scope != "SYNTHETIC_ENGINEERING" || c.TimeUnit != "UTC_UNIX_MS" || !t900x344ID(c.SourceID) || !t900x344ID(c.DatasetVersion) || !t900x344ID(c.Market) || (c.PriceUnit != "USD" && c.PriceUnit != "USDT" && c.PriceUnit != "USDC") ||
 		!t900x344WindowOK(c.ExpectedBars, c.Window) || c.ExpectedBars < 1 || len(bars) > c.ExpectedBars ||
 		c.StepMillis <= 0 || c.FirstClose <= c.StepMillis || c.FrozenAt <= 0 || c.FrozenAt > c.FirstClose-c.StepMillis || c.Cutoff < c.FrozenAt ||
 		int64(c.ExpectedBars-1) > (math.MaxInt64-c.FirstClose)/c.StepMillis {
@@ -131,14 +131,22 @@ func T900x344ConfirmSwings(c T900x344C029Config, bars []T900x344C029Bar) (T900x3
 	var lastAvailable int64
 	var support, resistance T900x344C029Level
 	for i, b := range bars {
-		if b.CloseAt != c.FirstClose+int64(i)*c.StepMillis {
-			return zero, fmt.Errorf("C029 off-grid close at row %d", i)
-		}
-		row := T900x344C029Row{CloseAt: b.CloseAt, Status: "UNKNOWN"}
-		if b.CloseAt > c.Cutoff {
+		expectedClose := c.FirstClose + int64(i)*c.StepMillis
+		row := T900x344C029Row{CloseAt: expectedClose, Status: "UNKNOWN"}
+		if expectedClose > c.Cutoff {
 			row.Status = "AFTER_CUTOFF"
 			r.Rows = append(r.Rows, row)
 			continue
+		}
+		// Ignore all payload of unseen receipts, even malformed missing markers.
+		// The frozen positional slot remains missing in the as-of view.
+		if b.AvailableAt > c.Cutoff {
+			row.Status = "MISSING"
+			r.Rows = append(r.Rows, row)
+			continue
+		}
+		if b.CloseAt != expectedClose {
+			return zero, fmt.Errorf("C029 off-grid close at row %d", i)
 		}
 		if !b.Known {
 			// Explicit missing bar is a break in confirmation continuity.
@@ -146,12 +154,6 @@ func T900x344ConfirmSwings(c T900x344C029Config, bars []T900x344C029Bar) (T900x3
 				return zero, fmt.Errorf("missing C029 row carries payload")
 			}
 			row.Status = "MISSING"
-			r.Rows = append(r.Rows, row)
-			continue
-		}
-		// An unseen receipt is not part of the visible chronology.
-		if b.AvailableAt > c.Cutoff {
-			row.Status = "AFTER_CUTOFF"
 			r.Rows = append(r.Rows, row)
 			continue
 		}
