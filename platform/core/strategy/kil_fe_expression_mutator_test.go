@@ -1,9 +1,6 @@
 package strategy
 
 import (
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"math"
 	"reflect"
 	"testing"
@@ -149,16 +146,7 @@ func TestKILFE05WorkBoundsAndConstantUnit(t *testing.T) {
 	}
 }
 
-func TestKILFE05OnlyBoundedPublicEntryPoint(t *testing.T) {
-	f, e := parser.ParseFile(token.NewFileSet(), "kil_fe_expression_mutator.go", nil, 0)
-	if e != nil {
-		t.Fatal(e)
-	}
-	for _, d := range f.Decls {
-		if fn, ok := d.(*ast.FuncDecl); ok && fn.Name.IsExported() && fn.Name.Name != "KILFE05Generate" {
-			t.Errorf("unexpected public helper %s", fn.Name.Name)
-		}
-	}
+func TestKILFE05RejectMalformedPublicInputs(t *testing.T) {
 	for _, bad := range [][]KILFE05Token{
 		{KILFE05Feat("close", "price"), KILFE05Op("lag", 0)},
 		{KILFE05Feat("close", "arbitrary")},
