@@ -102,8 +102,8 @@ func KILDIV04Same(a, b []string) bool {
 	}
 	return true
 }
-func KILDIV04R(v float64) *big.Rat { return new(big.Rat).SetFloat64(v) }
-func KILDIV04Sqrt(x *big.Rat) (float64, bool) {
+func kildIV04R(v float64) *big.Rat { return new(big.Rat).SetFloat64(v) }
+func kildIV04Sqrt(x *big.Rat) (float64, bool) {
 	f := new(big.Float).SetPrec(256).SetRat(x)
 	f.Sqrt(f)
 	v, _ := f.Float64()
@@ -112,12 +112,12 @@ func KILDIV04Sqrt(x *big.Rat) (float64, bool) {
 
 // Compute exact rank of supplied column vectors with bounded matrix size.
 // No solving for coefficients or fitting any predictive model.
-func KILDIV04Rank(rows []KILDIV04Row, n int) int {
+func kildIV04Rank(rows []KILDIV04Row, n int) int {
 	m := make([][]*big.Rat, len(rows))
 	for i, r := range rows {
 		m[i] = make([]*big.Rat, n)
 		for j, v := range r.PoolValues {
-			m[i][j] = KILDIV04R(v)
+			m[i][j] = kildIV04R(v)
 		}
 	}
 	rank := 0
@@ -192,10 +192,11 @@ func KILDIV04Audit(p KILDIV04Plan, c KILDIV04Coefficients, pairs []KILDIV04PairE
 		if !KILDIV04Bound(v) {
 			return z, fmt.Errorf("invalid coefficient")
 		}
-		w[i] = KILDIV04R(v)
+		w[i] = kildIV04R(v)
 	}
 	r := KILDIV04Report{Identity: id, Pool: append([]string(nil), p.Pool...), TrainManifest: p.TrainManifest, DevManifest: p.DevManifest, CoefficientReceipt: p.CoefficientReceipt, FrozenAt: p.FrozenAt, Cutoff: p.Cutoff, ResidualBound: p.ResidualBound, MinCandidateNorm: p.MinCandidateNorm, HighPairwiseThreshold: p.HighPairwiseThreshold, CoefficientBound: true, PairwiseExpected: n, MeritStatus: "NOT_EVALUATED_NO_TARGET_OUTCOMES", OverallStatus: "UNKNOWN"}
 	pairSeen := map[string]bool{}
+	pairAvailable := map[string]KILDIV04PairEvidence{}
 	for _, v := range pairs {
 		if v.Identity != id || !pool[v.Factor] || pairSeen[v.Factor] || v.TrainManifest != p.TrainManifest || v.AvailableAt < lastTrain {
 			return z, fmt.Errorf("invalid pairwise receipt")
@@ -208,14 +209,9 @@ func KILDIV04Audit(p KILDIV04Plan, c KILDIV04Coefficients, pairs []KILDIV04PairE
 			return z, fmt.Errorf("invalid signed correlation")
 		}
 		if v.Known {
-			r.PairwiseObserved++
-			if a := math.Abs(v.SignedCorrelation); a > r.MaxAbsPairwise {
-				r.MaxAbsPairwise = a
-			}
+			pairAvailable[v.Factor] = v
 		}
 	}
-	r.PairwiseScreenKnown = r.PairwiseObserved == n
-	r.NoHighPairwise = r.PairwiseScreenKnown && r.MaxAbsPairwise < p.HighPairwiseThreshold
 	split := func(rows []KILDIV04Row, keys []KILDIV04RowKey, manifest string, cutoff int64, training bool) (KILDIV04SplitResult, bool) {
 		out := KILDIV04SplitResult{Expected: len(keys), Status: "UNKNOWN_INCOMPLETE_ROWS"}
 		if len(rows) > len(keys) {
@@ -274,33 +270,33 @@ func KILDIV04Audit(p KILDIV04Plan, c KILDIV04Coefficients, pairs []KILDIV04PairE
 		if out.Unknown > 0 {
 			return out, true
 		}
-		out.Rank = KILDIV04Rank(observed, n)
+		out.Rank = kildIV04Rank(observed, n)
 		out.RankKnown = true
 		candSq, resSq := new(big.Rat), new(big.Rat)
 		for _, v := range observed {
-			a := KILDIV04R(v.Candidate)
+			a := kildIV04R(v.Candidate)
 			candSq.Add(candSq, new(big.Rat).Mul(a, a))
 			res := new(big.Rat).Set(a)
 			for j, x := range v.PoolValues {
-				res.Sub(res, new(big.Rat).Mul(w[j], KILDIV04R(x)))
+				res.Sub(res, new(big.Rat).Mul(w[j], kildIV04R(x)))
 			}
 			resSq.Add(resSq, new(big.Rat).Mul(res, res))
 		}
-		min := KILDIV04R(p.MinCandidateNorm)
+		min := kildIV04R(p.MinCandidateNorm)
 		if candSq.Cmp(new(big.Rat).Mul(min, min)) < 0 {
 			out.Status = "UNKNOWN_NEAR_ZERO_CANDIDATE"
 			return out, true
 		}
 		var ok bool
-		out.CandidateNorm, ok = KILDIV04Sqrt(candSq)
+		out.CandidateNorm, ok = kildIV04Sqrt(candSq)
 		if !ok {
 			return out, false
 		}
-		out.ResidualNorm, ok = KILDIV04Sqrt(resSq)
+		out.ResidualNorm, ok = kildIV04Sqrt(resSq)
 		if !ok {
 			return out, false
 		}
-		lim := KILDIV04R(p.ResidualBound)
+		lim := kildIV04R(p.ResidualBound)
 		out.WithinBound = resSq.Cmp(new(big.Rat).Mul(lim, lim)) <= 0
 		out.WitnessKnown = true
 		out.Status = "WITNESS_OUTSIDE_BOUND"
@@ -319,6 +315,42 @@ func KILDIV04Audit(p KILDIV04Plan, c KILDIV04Coefficients, pairs []KILDIV04PairE
 	}
 	r.Train = a
 	r.Development = b
+	// Complete matched training rows are required for any supplied pairwise
+	// coefficient to be interpretable. A finite vector has positive centered
+	// variance exactly iff it contains distinct values; no estimator needed.
+	if a.Unknown == 0 && a.Observed >= 3 {
+		maxAt := int64(0)
+		candidateVaries := false
+		poolVaries := make([]bool, n)
+		for _, v := range train {
+			if v.AvailableAt > maxAt {
+				maxAt = v.AvailableAt
+			}
+			if v.Candidate != train[0].Candidate {
+				candidateVaries = true
+			}
+			for j, x := range v.PoolValues {
+				if x != train[0].PoolValues[j] {
+					poolVaries[j] = true
+				}
+			}
+		}
+		for j, factor := range p.Pool {
+			if v, exists := pairAvailable[factor]; exists {
+				if v.AvailableAt < maxAt {
+					return z, fmt.Errorf("pairwise receipt predates actual training support")
+				}
+				if candidateVaries && poolVaries[j] {
+					r.PairwiseObserved++
+					if abs := math.Abs(v.SignedCorrelation); abs > r.MaxAbsPairwise {
+						r.MaxAbsPairwise = abs
+					}
+				}
+			}
+		}
+	}
+	r.PairwiseScreenKnown = r.PairwiseObserved == n
+	r.NoHighPairwise = r.PairwiseScreenKnown && r.MaxAbsPairwise < p.HighPairwiseThreshold
 	if !a.WitnessKnown {
 		r.OverallStatus = "UNKNOWN_TRAIN_WITNESS"
 	} else if !a.WithinBound {

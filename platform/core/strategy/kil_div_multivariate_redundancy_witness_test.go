@@ -113,3 +113,35 @@ func TestKILDIV04TinyExactResidualAndHighPairwise(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestKILDIV04ConstantPairwiseUnknown(t *testing.T) {
+	p, c, pair, tr, dev := KILDIV04Fixture()
+	for i := range tr {
+		tr[i].Candidate = 1
+		tr[i].PoolValues = []float64{1, 1, 1, 1}
+	}
+	q, e := KILDIV04Audit(p, c, pair, tr, dev)
+	if e != nil || q.PairwiseScreenKnown || q.NoHighPairwise || q.PairwiseObserved != 0 || !q.Train.WithinBound {
+		t.Fatal(q, e)
+	}
+	p, c, pair, tr, dev = KILDIV04Fixture()
+	for i := range tr {
+		tr[i].PoolValues[0] = 1
+	}
+	q, e = KILDIV04Audit(p, c, pair, tr, dev)
+	if e != nil || q.PairwiseScreenKnown || q.NoHighPairwise || q.PairwiseObserved != 3 {
+		t.Fatal(q, e)
+	}
+	p, c, pair, tr, dev = KILDIV04Fixture()
+	q, e = KILDIV04Audit(p, c, pair, tr[1:], dev)
+	if e != nil || q.PairwiseObserved != 0 || q.PairwiseScreenKnown || q.NoHighPairwise {
+		t.Fatal(q, e)
+	}
+	p, c, pair, tr, dev = KILDIV04Fixture()
+	tr[0].LegAvailableAt[0] = 19
+	tr[0].AvailableAt = 19
+	pair[0].AvailableAt = 18
+	if q, e = KILDIV04Audit(p, c, pair, tr, dev); e == nil {
+		t.Fatal("correlation predates actual train receipt", q)
+	}
+}
