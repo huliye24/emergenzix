@@ -137,3 +137,60 @@ func TestKILDAPDA04Invalid(t *testing.T) {
 		})
 	}
 }
+
+func TestKILDAPDA04SourceDigestAlias(t *testing.T) {
+	b, r, a, p, k := KILDAPDA04Fixture()
+	r[1].SourceHash = r[0].SourceHash
+	if q, e := KILDAPDA04ComputeReport(b, r, a, p); e == nil {
+		t.Errorf("same source receipt counted twice: %+v", q)
+	}
+	b, r, a, p, k = KILDAPDA04Fixture()
+	a[1].SourceHash = a[0].SourceHash
+	copy(a[1].Signature[:], ed25519.Sign(k, KILDAPDA04AcceptanceMessage(a[1])))
+	if q, e := KILDAPDA04ComputeReport(b, r, a, p); e == nil {
+		t.Errorf("same signed evidence counted twice: %+v", q)
+	}
+	b, r, a, p, k = KILDAPDA04Fixture()
+	r[1].SourceHash = r[0].SourceHash
+	r[1].SourceID = KILDAPDA04Digest([]byte("mirror"))
+	if q, e := KILDAPDA04ComputeReport(b, r, a, p); e == nil {
+		t.Errorf("mirrored receipt counted twice: %+v", q)
+	}
+	b, r, a, p, k = KILDAPDA04Fixture()
+	a[1].SourceHash = a[0].SourceHash
+	a[1].SourceID = KILDAPDA04Digest([]byte("mirror"))
+	copy(a[1].Signature[:], ed25519.Sign(k, KILDAPDA04AcceptanceMessage(a[1])))
+	if q, e := KILDAPDA04ComputeReport(b, r, a, p); e == nil {
+		t.Errorf("mirrored asset counted twice: %+v", q)
+	}
+}
+
+func TestKILDAPDA04CanonicalCohort(t *testing.T) {
+	b, r, a, p, _ := KILDAPDA04Fixture()
+	q, e := KILDAPDA04ComputeReport(b, r, a, p)
+	if e != nil || q.BatchSHA == "" || q.ReportSHA == "" || q.ReceiptCohortSHA == "" || q.AssetCohortSHA == "" {
+		t.Fatal(q, e)
+	}
+	oldB := append([]string(nil), b.ExpectedReceiptIDs...)
+	b.ExpectedReceiptIDs[0], b.ExpectedReceiptIDs[1] = b.ExpectedReceiptIDs[1], b.ExpectedReceiptIDs[0]
+	b.ExpectedAssetIDs[0], b.ExpectedAssetIDs[1] = b.ExpectedAssetIDs[1], b.ExpectedAssetIDs[0]
+	before := append([]string(nil), b.ExpectedReceiptIDs...)
+	again, e := KILDAPDA04ComputeReport(b, r, a, p)
+	if e != nil || !reflect.DeepEqual(q, again) || !reflect.DeepEqual(before, b.ExpectedReceiptIDs) || reflect.DeepEqual(oldB, b.ExpectedReceiptIDs) {
+		t.Fatal(q, again, e)
+	}
+	r[1].SourceHash = KILDAPDA04Digest([]byte("different member"))
+	again, e = KILDAPDA04ComputeReport(b, r, a, p)
+	if e != nil || again.MeasuredDeviceSeconds != q.MeasuredDeviceSeconds || again.MeasuredCostAtoms != q.MeasuredCostAtoms || again.ReceiptCohortSHA == q.ReceiptCohortSHA || again.ReportSHA == q.ReportSHA || again.AssetCohortSHA != q.AssetCohortSHA {
+		t.Fatal(q, again, e)
+	}
+	a[2].SourceHash = KILDAPDA04Digest([]byte("different asset"))
+	last, e := KILDAPDA04ComputeReport(b, r, a, p)
+	if e != nil || last.AssetCohortSHA == again.AssetCohortSHA || last.ReportSHA == again.ReportSHA || last.AcceptedCount != again.AcceptedCount {
+		t.Fatal(last, e)
+	}
+	r[0].SourceHash = b.InputManifest
+	if _, e := KILDAPDA04ComputeReport(b, r, a, p); e == nil {
+		t.Fatal("manifest aggregate masquerades as member")
+	}
+}

@@ -38,6 +38,7 @@ type KILDAPDA04Ratio struct {
 	Value float64
 }
 type KILDAPDA04Report struct {
+	BatchSHA, ReceiptCohortSHA, AssetCohortSHA, ReportSHA                                                                                                                  string
 	BatchID, InputManifest, OutputManifest, Currency, Scope                                                                                                                string
 	CostScale                                                                                                                                                              int
 	WallSeconds, MeasuredDeviceSeconds, MeasuredCostAtoms                                                                                                                  int64
@@ -72,6 +73,10 @@ func KILDAPDA04AcceptanceMessage(a KILDAPDA04Asset) []byte {
 	b, _ := json.Marshal(a)
 	return append([]byte("KILDAPDA04/asset-validation/v1\x00"), b...)
 }
+func KILDAPDA04CanonicalDigest(domain string, v any) string {
+	b, _ := json.Marshal(v)
+	return KILDAPDA04Digest(append([]byte(domain+"\x00"), b...))
+}
 func KILDAPDA04RatioOf(n, scale, d int64) KILDAPDA04Ratio {
 	if d <= 0 {
 		return KILDAPDA04Ratio{}
@@ -83,6 +88,9 @@ func KILDAPDA04RatioOf(n, scale, d int64) KILDAPDA04Ratio {
 // ComputeReport is a bounded offline calculation. The receipt IDs are frozen
 // independently; absent expected receipts make ratios UNKNOWN, never zero-cost.
 // Each counted resource receipt covers one named GPU and disjoint device time.
+// SourceHash is the digest of ONE canonical member record, not its containing
+// manifest/archive. Every distinct member must have its own digest. Repeated
+// bytes under a different ID or mirror source are rejected, not counted twice.
 // A valid signature against a caller-pinned distinct reviewer binds acceptance
 // metadata, but cannot establish real-world identity, eligibility or rights.
 func KILDAPDA04ComputeReport(b KILDAPDA04Batch, receipts []KILDAPDA04Receipt, assets []KILDAPDA04Asset, pins map[string]ed25519.PublicKey) (KILDAPDA04Report, error) {
@@ -113,6 +121,7 @@ func KILDAPDA04ComputeReport(b KILDAPDA04Batch, receipts []KILDAPDA04Receipt, as
 	r := KILDAPDA04Report{BatchID: b.BatchID, InputManifest: b.InputManifest, OutputManifest: b.OutputManifest, Currency: b.Currency, CostScale: b.CostScale, WallSeconds: b.End - b.Start, ExpectedReceipts: len(er), ExpectedAssets: len(ea), GradeBreakdown: map[string]int{"S": 0, "A": 0, "B": 0, "C": 0, "D": 0, "UNKNOWN": 0}, Scope: "OFFLINE_RECEIPT_METADATA_NOT_REAL_BATCH_OR_KNOWLEDGE_VALUE"}
 	seen := map[string]KILDAPDA04Receipt{}
 	byDevice := map[string][]KILDAPDA04Receipt{}
+	receiptContent := map[string]string{}
 	for _, v := range receipts {
 		if !er[v.ID] || !KILDAPDA04DigestOK(v.SourceID) || !KILDAPDA04DigestOK(v.SourceHash) || !KILDAPDA04DigestOK(v.DeviceID) || v.BatchID != b.BatchID || v.InputManifest != b.InputManifest || v.OutputManifest != b.OutputManifest || v.Currency != b.Currency || v.CostScale != b.CostScale || v.Start < b.Start || v.End > b.End || v.End <= v.Start || v.CostAtoms < 0 || (!v.CostKnown && v.CostAtoms != 0) {
 			return fail()
@@ -124,6 +133,10 @@ func KILDAPDA04ComputeReport(b KILDAPDA04Batch, receipts []KILDAPDA04Receipt, as
 			r.DuplicateReceipts++
 			continue
 		}
+		if v.SourceHash == b.InputManifest || v.SourceHash == b.OutputManifest || receiptContent[v.SourceHash] != "" {
+			return fail()
+		}
+		receiptContent[v.SourceHash] = v.ID
 		seen[v.ID] = v
 		byDevice[v.DeviceID] = append(byDevice[v.DeviceID], v)
 		seconds := v.End - v.Start
@@ -150,6 +163,7 @@ func KILDAPDA04ComputeReport(b KILDAPDA04Batch, receipts []KILDAPDA04Receipt, as
 	r.GPUComplete = len(er) > 0 && r.MissingReceipts == 0
 	r.CostComplete = r.GPUComplete && r.UnknownCostReceipts == 0
 	sa := map[string]KILDAPDA04Asset{}
+	assetContent := map[string]string{}
 	for _, a := range assets {
 		if !ea[a.ID] || !KILDAPDA04DigestOK(a.SourceID) || !KILDAPDA04DigestOK(a.SourceHash) || !KILDAPDA04DigestOK(a.GradeVersion) || a.BatchID != b.BatchID || a.InputManifest != b.InputManifest || a.OutputManifest != b.OutputManifest {
 			return fail()
@@ -169,6 +183,10 @@ func KILDAPDA04ComputeReport(b KILDAPDA04Batch, receipts []KILDAPDA04Receipt, as
 			r.DuplicateAssets++
 			continue
 		}
+		if a.SourceHash == b.InputManifest || a.SourceHash == b.OutputManifest || assetContent[a.SourceHash] != "" {
+			return fail()
+		}
+		assetContent[a.SourceHash] = a.ID
 		sa[a.ID] = a
 		r.CandidateCount++
 		r.GradeBreakdown[a.Grade]++
@@ -208,5 +226,33 @@ func KILDAPDA04ComputeReport(b KILDAPDA04Batch, receipts []KILDAPDA04Receipt, as
 		}
 		r.AcceptedPerCostUnit = KILDAPDA04RatioOf(int64(r.AcceptedCount), scale, r.MeasuredCostAtoms)
 	}
+
+	// Canonical frozen plan and complete observed unique member cohorts,
+	// not just aggregates. Caller manifest references remain unverified.
+	plan := b
+	plan.ExpectedReceiptIDs = append([]string(nil), b.ExpectedReceiptIDs...)
+	plan.ExpectedAssetIDs = append([]string(nil), b.ExpectedAssetIDs...)
+	sort.Strings(plan.ExpectedReceiptIDs)
+	sort.Strings(plan.ExpectedAssetIDs)
+	r.BatchSHA = KILDAPDA04CanonicalDigest("DA04/batch/v2", plan)
+	rs := make([]KILDAPDA04Receipt, 0, len(seen))
+	for _, v := range seen {
+		rs = append(rs, v)
+	}
+	as := make([]KILDAPDA04Asset, 0, len(sa))
+	for _, v := range sa {
+		as = append(as, v)
+	}
+	sort.Slice(rs, func(i, j int) bool { return rs[i].ID < rs[j].ID })
+	sort.Slice(as, func(i, j int) bool { return as[i].ID < as[j].ID })
+	r.ReceiptCohortSHA = KILDAPDA04CanonicalDigest("DA04/receipts/v2", struct {
+		BatchSHA string
+		Members  []KILDAPDA04Receipt
+	}{r.BatchSHA, rs})
+	r.AssetCohortSHA = KILDAPDA04CanonicalDigest("DA04/assets/v2", struct {
+		BatchSHA string
+		Members  []KILDAPDA04Asset
+	}{r.BatchSHA, as})
+	r.ReportSHA = KILDAPDA04CanonicalDigest("DA04/report/v2", r)
 	return r, nil
 }
