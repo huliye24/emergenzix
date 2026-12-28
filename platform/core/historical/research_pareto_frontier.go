@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Candidate represents a strategy candidate with its metrics.
@@ -20,6 +23,8 @@ import (
 //
 // The algorithm runs in O(n²) comparisons limited to ~2048 as per acceptance.
 
+const T900x170MaxCandidates = 2048
+
 type T900x170Candidate struct {
 	ID         string
 	ContractID string
@@ -30,16 +35,48 @@ type T900x170Candidate struct {
 
 // DominatedReason holds the witness id that dominates the candidate and the witness's score.
 // The witness is the lexicographically smallest ID that dominates the candidate.
-// DenominatorScore is the witness's score.
+// DenominatorScore is the witness's score (legacy field, not a sample count).
+// Denominator is the number of candidate rows in the frozen cohort.
 //
 // This type is used in tests and diagnostics. The implementation guarantees deterministic witness selection.
 
 type T900x170DominatedReason struct {
 	Witness          string
 	DenominatorScore float64
+	Denominator      int
 }
 
 // isFinite checks if the value is neither NaN nor infinite.
+func t900x170ID(s string) bool {
+	return len(s) > 0 && len(s) <= 128 && utf8.ValidString(s) && strings.TrimSpace(s) == s && strings.IndexFunc(s, unicode.IsControl) < 0
+}
+
+type T900x170ParetoReport struct {
+	Status          string
+	Expected, Valid int
+	Frontier        []string
+	Dominated       map[string]T900x170DominatedReason
+}
+
+// T900x170AuditPareto reports the cohort denominator for every outcome,
+// including an explicitly empty cohort. On invalid data the entire cohort is
+// rejected and no partial valid result is returned.
+func T900x170AuditPareto(c []*T900x170Candidate) (T900x170ParetoReport, error) {
+	r := T900x170ParetoReport{Status: "INVALID", Expected: len(c)}
+	nd, dom, e := t900x170Diagnose(c)
+	if e != nil {
+		return r, e
+	}
+	r.Valid = len(c)
+	r.Frontier = nd
+	r.Dominated = dom
+	r.Status = "OK"
+	if len(c) == 0 {
+		r.Status = "EMPTY"
+	}
+	return r, nil
+}
+
 func T900x170isFinite(x float64) bool {
 	return !math.IsNaN(x) && !math.IsInf(x, 0)
 }
@@ -49,6 +86,13 @@ func T900x170isFinite(x float64) bool {
 // Return nil, nil, and an error if validation fails.
 // Otherwise, it returns sorted non‑dominated candidate IDs and a map of dominated IDs to their lexicographically smallest witness.
 func T900x170DiagnosePareto(c []*T900x170Candidate) ([]string, map[string]T900x170DominatedReason, error) {
+	r, e := T900x170AuditPareto(c)
+	return r.Frontier, r.Dominated, e
+}
+func t900x170Diagnose(c []*T900x170Candidate) ([]string, map[string]T900x170DominatedReason, error) {
+	if len(c) > T900x170MaxCandidates {
+		return nil, nil, errors.New("candidate budget exceeded")
+	}
 	if len(c) == 0 {
 		return []string{}, map[string]T900x170DominatedReason{}, nil
 	}
@@ -56,6 +100,9 @@ func T900x170DiagnosePareto(c []*T900x170Candidate) ([]string, map[string]T900x1
 	idSet := make(map[string]struct{}, len(c))
 	var contract string
 	for i, cand := range c {
+		if cand == nil || !t900x170ID(cand.ID) || !t900x170ID(cand.ContractID) {
+			return nil, nil, errors.New("missing candidate or invalid identity")
+		}
 		if _, ok := idSet[cand.ID]; ok {
 			return nil, nil, fmt.Errorf("dupID %q", cand.ID)
 		}
@@ -98,12 +145,12 @@ func T900x170DiagnosePareto(c []*T900x170Candidate) ([]string, map[string]T900x1
 			if dominates(a, b) {
 				delete(ndSet, b.ID)
 				if e, ok := domInfo[b.ID]; !ok || a.ID < e.Witness {
-					domInfo[b.ID] = T900x170DominatedReason{Witness: a.ID, DenominatorScore: a.Score}
+					domInfo[b.ID] = T900x170DominatedReason{Witness: a.ID, DenominatorScore: a.Score, Denominator: len(c)}
 				}
 			} else if dominates(b, a) {
 				delete(ndSet, a.ID)
 				if e, ok := domInfo[a.ID]; !ok || b.ID < e.Witness {
-					domInfo[a.ID] = T900x170DominatedReason{Witness: b.ID, DenominatorScore: b.Score}
+					domInfo[a.ID] = T900x170DominatedReason{Witness: b.ID, DenominatorScore: b.Score, Denominator: len(c)}
 				}
 			}
 		}
