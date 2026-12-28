@@ -147,7 +147,7 @@ func R279LiquidityMigration(p R279Plan, baseline, current []R279Observation) (R2
 			return fail("window envelope")
 		}
 	}
-	if p.Current.Start.Before(p.Baseline.End) || p.Baseline.End.UnixNano()-p.Baseline.Start.UnixNano() != p.Current.End.UnixNano()-p.Current.Start.UnixNano() {
+	if p.Baseline.Cutoff.After(p.Current.Cutoff) || p.Current.Start.Before(p.Baseline.End) || p.Baseline.End.UnixNano()-p.Baseline.Start.UnixNano() != p.Current.End.UnixNano()-p.Current.Start.UnixNano() {
 		return fail("noncomparable or overlapping windows")
 	}
 	seenEvidence := map[string]bool{}

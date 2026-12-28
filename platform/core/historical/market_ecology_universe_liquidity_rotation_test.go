@@ -198,3 +198,18 @@ func TestR279ReferenceAndCoverage(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+func TestR279BaselineCutoffNoFutureRevision(t *testing.T) {
+	p, b, c := r279Fixture()
+	p.Baseline.Cutoff = p.Current.Cutoff.Add(time.Hour)
+	b[0].AvailableAt = p.Baseline.Cutoff
+	b[0].Notional = 1000
+	if r, e := R279LiquidityMigration(p, b, c); e == nil || r.Status != "INVALID" {
+		t.Fatalf("post-current baseline correction admitted: %+v %v", r, e)
+	}
+	p.Baseline.Cutoff = p.Current.Cutoff
+	b[0].AvailableAt = p.Baseline.Cutoff
+	if r, e := R279LiquidityMigration(p, b, c); e != nil || !r.Baseline.SharesKnown {
+		t.Fatalf("equal cutoff should be valid: %+v %v", r, e)
+	}
+}
