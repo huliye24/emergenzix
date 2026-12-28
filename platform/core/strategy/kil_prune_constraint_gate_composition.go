@@ -9,7 +9,7 @@ import (
 
 const KILPRN01Scope = "SYNTHETIC_RECEIPT_COMPOSITION_NOT_PROOF_VERIFICATION"
 
-type KILPRN01LayerSpec struct{ Layer, Rule, Version string }
+type KILPRN01LayerSpec struct{ Layer, Rule, Version, Category, CheckerID string }
 type KILPRN01Plan struct {
 	Scope, Snapshot, ActionID, Context string
 	FrozenAt, Cutoff                   int64
@@ -50,7 +50,26 @@ func KILPRN01Token(s string) bool {
 	}
 	return true
 }
+func KILPRN01LayerOK(s string) bool {
+	switch s {
+	case "SYNTAX", "DIMENSION", "TEMPORAL", "DOMAIN_RESOURCE":
+		return true
+	}
+	return false
+}
+func KILPRN01CategoryOK(layer, category string) bool {
+	return category == "HARD" || layer == "DOMAIN_RESOURCE" && (category == "BUDGET" || category == "HEURISTIC")
+}
+func KILPRN01VerdictOK(category, decision string) bool {
+	if decision == "UNKNOWN" || decision == "NEEDS_GUARD" {
+		return true
+	}
+	return category != "HEURISTIC" && (decision == "PROVEN_VALID" || decision == "PROVEN_INVALID")
+}
 func KILPRN01ReceiptSHA(r KILPRN01Receipt) string {
+	if !KILPRN01DigestOK(r.Snapshot) || !KILPRN01DigestOK(r.ActionID) || !KILPRN01DigestOK(r.Context) || !KILPRN01DigestOK(r.Witness) || r.ReceiptSHA != "" && !KILPRN01DigestOK(r.ReceiptSHA) || !KILPRN01LayerOK(r.Layer) || !KILPRN01Token(r.Rule) || !KILPRN01Token(r.Version) || !KILPRN01CategoryOK(r.Layer, r.Category) || !KILPRN01VerdictOK(r.Category, r.Decision) || r.ObservedAt <= 0 || r.AvailableAt < r.ObservedAt {
+		return ""
+	}
 	r.ReceiptSHA = ""
 	b, _ := json.Marshal(r)
 	h := sha256.Sum256(append([]byte("KILPRN01/receipt/v1\x00"), b...))
@@ -71,13 +90,13 @@ func KILPRN01Compose(p KILPRN01Plan, receipts []KILPRN01Receipt, checks []KILPRN
 	}
 	names := [4]string{"SYNTAX", "DIMENSION", "TEMPORAL", "DOMAIN_RESOURCE"}
 	for i, x := range p.Layers {
-		if x.Layer != names[i] || !KILPRN01Token(x.Rule) || !KILPRN01Token(x.Version) {
+		if x.Layer != names[i] || !KILPRN01Token(x.Rule) || !KILPRN01Token(x.Version) || !KILPRN01CategoryOK(x.Layer, x.Category) || !KILPRN01DigestOK(x.CheckerID) || x.CheckerID == p.ActionID {
 			return fail()
 		}
 	}
 	by := map[string]KILPRN01Receipt{}
 	for _, v := range receipts {
-		if v.Snapshot != p.Snapshot || v.ActionID != p.ActionID || v.Context != p.Context || v.ObservedAt < p.FrozenAt || v.AvailableAt < v.ObservedAt || v.AvailableAt > p.Cutoff || !KILPRN01DigestOK(v.Witness) || v.ReceiptSHA != KILPRN01ReceiptSHA(v) {
+		if v.Snapshot != p.Snapshot || v.ActionID != p.ActionID || v.Context != p.Context || v.ObservedAt < p.FrozenAt || v.AvailableAt < v.ObservedAt || v.AvailableAt > p.Cutoff || !KILPRN01DigestOK(v.Witness) || !KILPRN01DigestOK(v.ReceiptSHA) || v.ReceiptSHA != KILPRN01ReceiptSHA(v) {
 			return fail()
 		}
 		if _, ok := by[v.Layer]; ok {
@@ -87,6 +106,9 @@ func KILPRN01Compose(p KILPRN01Plan, receipts []KILPRN01Receipt, checks []KILPRN
 	}
 	checked := map[string]KILPRN01Check{}
 	for _, c := range checks {
+		if !KILPRN01LayerOK(c.Layer) || !KILPRN01DigestOK(c.ReceiptSHA) || !KILPRN01DigestOK(c.CheckerID) {
+			return fail()
+		}
 		v, ok := by[c.Layer]
 		if !ok || c.ReceiptSHA != v.ReceiptSHA || !KILPRN01DigestOK(c.CheckerID) || c.CheckerID == p.ActionID || c.CheckedAt < v.AvailableAt || c.CheckedAt > p.Cutoff {
 			return fail()
@@ -99,7 +121,7 @@ func KILPRN01Compose(p KILPRN01Plan, receipts []KILPRN01Receipt, checks []KILPRN
 	r := KILPRN01Decision{Scope: KILPRN01Scope, Snapshot: p.Snapshot, ActionID: p.ActionID, Context: p.Context, Action: "PROVEN_VALID"}
 	for i, s := range p.Layers {
 		v, ok := by[s.Layer]
-		if !ok || v.Rule != s.Rule || v.Version != s.Version {
+		if !ok || v.Rule != s.Rule || v.Version != s.Version || v.Category != s.Category || checked[s.Layer].CheckerID != s.CheckerID {
 			return fail()
 		}
 		switch v.Category {

@@ -4,12 +4,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"reflect"
+	"strings"
 	"testing"
 )
 
 func KILPRN01Fixture() (KILPRN01Plan, []KILPRN01Receipt) {
 	h := func(s string) string { v := sha256.Sum256([]byte(s)); return hex.EncodeToString(v[:]) }
-	p := KILPRN01Plan{Scope: "SYNTHETIC", Snapshot: h("snap"), ActionID: h("action"), Context: h("context"), FrozenAt: 10, Cutoff: 20, Layers: [4]KILPRN01LayerSpec{{"SYNTAX", "SYN", "V1"}, {"DIMENSION", "DIM", "V1"}, {"TEMPORAL", "TIME", "V1"}, {"DOMAIN_RESOURCE", "DOM", "V1"}}}
+	p := KILPRN01Plan{Scope: "SYNTHETIC", Snapshot: h("snap"), ActionID: h("action"), Context: h("context"), FrozenAt: 10, Cutoff: 20, Layers: [4]KILPRN01LayerSpec{{"SYNTAX", "SYN", "V1", "HARD", h("synthetic checker")}, {"DIMENSION", "DIM", "V1", "HARD", h("synthetic checker")}, {"TEMPORAL", "TIME", "V1", "HARD", h("synthetic checker")}, {"DOMAIN_RESOURCE", "DOM", "V1", "HARD", h("synthetic checker")}}}
 	var r []KILPRN01Receipt
 	for _, s := range p.Layers {
 		v := KILPRN01Receipt{Snapshot: p.Snapshot, ActionID: p.ActionID, Context: p.Context, Layer: s.Layer, Rule: s.Rule, Version: s.Version, Decision: "PROVEN_VALID", Category: "HARD", Witness: h(s.Rule), ObservedAt: 12, AvailableAt: 13}
@@ -51,6 +52,7 @@ func TestKILPRN01ComposeReference(t *testing.T) {
 			c := "HARD"
 			if i == 3 {
 				c = x.c
+				p.Layers[i].Category = c
 			}
 			KILPRN01Set(r, i, d, c)
 		}
@@ -101,5 +103,30 @@ func TestKILPRN01RejectMalformed(t *testing.T) {
 		if e == nil || len(q.Reasons) != 0 || q.Action != "" {
 			t.Fatal(q, e)
 		}
+	}
+}
+
+func TestKILPRN01FrozenCheckerAndCategory(t *testing.T) {
+	p, r := KILPRN01Fixture()
+	checks := KILPRN01Checks(r)
+	alt := sha256.Sum256([]byte("replacement checker"))
+	checks[3].CheckerID = hex.EncodeToString(alt[:])
+	if q, e := KILPRN01Compose(p, r, checks); e == nil || q.Action != "" {
+		t.Errorf("replacement checker admitted: %s", q.Action)
+	}
+	p, r = KILPRN01Fixture()
+	KILPRN01Set(r, 3, "PROVEN_INVALID", "BUDGET")
+	if q, e := KILPRN01Compose(p, r, KILPRN01Checks(r)); e == nil || q.Action != "" {
+		t.Errorf("receipt reclassified frozen hard rule as budget: %s", q.Action)
+	}
+	p, r = KILPRN01Fixture()
+	r[0].Layer = strings.Repeat("X", 129)
+	if KILPRN01ReceiptSHA(r[0]) != "" {
+		t.Errorf("oversized receipt hashed")
+	}
+	p, r = KILPRN01Fixture()
+	r[0].Decision = "Y"
+	if KILPRN01ReceiptSHA(r[0]) != "" {
+		t.Errorf("unknown verdict hashed")
 	}
 }
