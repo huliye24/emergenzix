@@ -85,10 +85,15 @@ func c208Spread(a, b C208Expiry) C208Spread {
 // missing tenor is silently bridged. Two-sided displayed size and spread are
 // quote evidence only, not executable liquidity. Real chain, schema,
 // provenance and evaluation gates remain external; no strategy promotion.
+// Late is an independent receipt audit count (distinct matching expiry IDs
+// whose observation was by AsOf and whose receipt is after AsOf but no later
+// than Cutoff). It may overlap an already-visible expiry; it never changes
+// decision Missing, Expiries, IV/liquidity denominators or adjacent spreads.
+// Post-cutoff receipts are wholly invisible. All times are caller declarations.
 func C208TermStructure(c C208Config, quotes []C208Quote) (C208Report, error) {
 	fail := func() (C208Report, error) { return C208Report{}, fmt.Errorf("invalid C208 frozen option strip") }
 	n := len(c.ExpectedExpiries)
-	if !c208ID(c.DatasetVersion) || !c208ID(c.Source) || !c208ID(c.Venue) || !c208ID(c.StrikeUnit) || !c208ID(c.SizeUnit) || !c208ID(c.Underlying) || !c208ID(c.PremiumUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.OptionType != "CALL" && c.OptionType != "PUT") || c.StrikeTicks <= 0 || c.StrikeTicks > c208MaxPrice || c.AsOf <= 0 || c.Cutoff < c.AsOf || c.MaxAgeMillis < 0 || n < 3 || n > c208MaxExpiries || len(quotes) > n {
+	if !c208ID(c.DatasetVersion) || !c208ID(c.Source) || !c208ID(c.Venue) || !c208ID(c.StrikeUnit) || !c208ID(c.SizeUnit) || !c208ID(c.Underlying) || !c208ID(c.PremiumUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.OptionType != "CALL" && c.OptionType != "PUT") || c.StrikeTicks <= 0 || c.StrikeTicks > c208MaxPrice || c.AsOf <= 0 || c.Cutoff < c.AsOf || c.MaxAgeMillis < 0 || n < 3 || n > c208MaxExpiries || len(quotes) > c208MaxExpiries {
 		return fail()
 	}
 	expected := make(map[int64]bool, n)
@@ -101,7 +106,19 @@ func C208TermStructure(c C208Config, quotes []C208Quote) (C208Report, error) {
 		prev = v
 	}
 	by := make(map[int64]C208Quote, len(quotes))
+	late := map[int64]bool{}
 	for _, q := range quotes {
+		if q.AvailableAt > c.Cutoff {
+			continue
+		}
+		routingMatches := expected[q.ExpiryAt] && q.DatasetVersion == c.DatasetVersion && q.Partition == c.Partition && q.Source == c.Source && q.Venue == c.Venue && q.StrikeUnit == c.StrikeUnit && q.SizeUnit == c.SizeUnit && q.Underlying == c.Underlying && q.OptionType == c.OptionType && q.PremiumUnit == c.PremiumUnit && q.StrikeTicks == c.StrikeTicks
+		if q.AvailableAt > c.AsOf {
+			// Audit only: check declared routing and clocks, never late payload.
+			if routingMatches && q.ObservedAt > 0 && q.ObservedAt <= c.AsOf {
+				late[q.ExpiryAt] = true
+			}
+			continue
+		}
 		if !expected[q.ExpiryAt] || q.DatasetVersion != c.DatasetVersion || q.Partition != c.Partition || q.Source != c.Source || q.Venue != c.Venue || q.StrikeUnit != c.StrikeUnit || q.SizeUnit != c.SizeUnit || q.Underlying != c.Underlying || q.OptionType != c.OptionType || q.PremiumUnit != c.PremiumUnit || q.StrikeTicks != c.StrikeTicks || !c208ValidQuote(q) {
 			return fail()
 		}
@@ -117,7 +134,7 @@ func C208TermStructure(c C208Config, quotes []C208Quote) (C208Report, error) {
 		}
 		by[q.ExpiryAt] = q
 	}
-	r := C208Report{DatasetVersion: c.DatasetVersion, Partition: c.Partition, Source: c.Source, Venue: c.Venue, StrikeUnit: c.StrikeUnit, SizeUnit: c.SizeUnit, Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, AsOf: c.AsOf, Cutoff: c.Cutoff, Expected: n, Scope: "SYNTHETIC_OPTION_TERM_RISK_DIAGNOSTIC_NOT_EXECUTABLE_LIQUIDITY"}
+	r := C208Report{DatasetVersion: c.DatasetVersion, Partition: c.Partition, Source: c.Source, Venue: c.Venue, StrikeUnit: c.StrikeUnit, SizeUnit: c.SizeUnit, Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, AsOf: c.AsOf, Cutoff: c.Cutoff, Expected: n, Late: len(late), Scope: "SYNTHETIC_OPTION_TERM_RISK_DIAGNOSTIC_NOT_EXECUTABLE_LIQUIDITY"}
 	for _, expiry := range c.ExpectedExpiries {
 		v := C208Expiry{ExpiryAt: expiry, TimeToExpiryMillis: expiry - c.AsOf}
 		q, ok := by[expiry]
@@ -129,9 +146,6 @@ func C208TermStructure(c C208Config, quotes []C208Quote) (C208Report, error) {
 		case !ok || (!q.IVKnown && !q.LiquidityKnown):
 			v.Reason = "MISSING"
 			r.Missing++
-		case q.AvailableAt > c.AsOf:
-			v.Reason = "LATE"
-			r.Late++
 		case c.AsOf-q.ObservedAt > c.MaxAgeMillis:
 			v.Reason = "STALE"
 			r.Stale++

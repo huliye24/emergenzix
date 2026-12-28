@@ -60,7 +60,6 @@ func TestC208InvalidAndExtreme(t *testing.T) {
 		"crossed quote": func(c *C208Config, q []C208Quote) { q[0].BidTicks = 20 },
 		"zero bid size": func(c *C208Config, q []C208Quote) { q[0].BidTicks = 0 },
 		"time":          func(c *C208Config, q []C208Quote) { q[0].AvailableAt = q[0].ObservedAt - 1 },
-		"cutoff":        func(c *C208Config, q []C208Quote) { q[0].AvailableAt = 121 },
 		"mixed strip":   func(c *C208Config, q []C208Quote) { q[0].StrikeTicks++ },
 		"mixed unit":    func(c *C208Config, q []C208Quote) { q[0].PremiumUnit = "other" },
 		"perpetual":     func(c *C208Config, q []C208Quote) { c.OptionType = "PERPETUAL" },
@@ -111,5 +110,69 @@ func TestC208ExactVarianceAndIdentity(t *testing.T) {
 				t.Fatal("mixed identity accepted")
 			}
 		})
+	}
+}
+
+func TestC208InvisibleAndLateReceiptPrefixInvariant(t *testing.T) {
+	c, q := c208Fixture()
+	base, e := C208TermStructure(c, q)
+	if e != nil {
+		t.Fatal(e)
+	}
+	hidden := q[0]
+	hidden.AvailableAt = c.Cutoff + 1
+	hidden.IVBP = -1
+	hidden.Source = "bad"
+	for _, rows := range [][]C208Quote{{hidden, q[0], q[1], q[2]}, {q[0], q[1], q[2], hidden}} {
+		got, e := C208TermStructure(c, rows)
+		if e != nil || !reflect.DeepEqual(base, got) {
+			t.Errorf("postcutoff row changes prefix: %v %v", got, e)
+		}
+	}
+	late := q[1]
+	late.AvailableAt = c.AsOf + 1
+	late.IVBP = -1
+	late.AskTicks = -1
+	base, e = C208TermStructure(c, []C208Quote{q[0], q[2]})
+	if e != nil {
+		t.Fatal(e)
+	}
+	got, e := C208TermStructure(c, []C208Quote{q[0], late, q[2]})
+	if e != nil || got.Late != 1 {
+		t.Errorf("late audit only: %v %v", got, e)
+	}
+	got.Late = 0
+	if !reflect.DeepEqual(base, got) {
+		t.Errorf("post-AsOf payload alters decision: %v vs %v", got, base)
+	}
+	got, e = C208TermStructure(c, []C208Quote{q[0], late, q[1], q[2]})
+	if e != nil || got.IVValid != 3 {
+		t.Errorf("late duplicate masks visible receipt: %v %v", got, e)
+	}
+}
+
+func TestC208LateRoutingAndNoFutureObservation(t *testing.T) {
+	c, q := c208Fixture()
+	late := q[1]
+	late.AvailableAt = c.AsOf + 1
+	base, e := C208TermStructure(c, q)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, mut := range []func(*C208Quote){func(x *C208Quote) { x.Source = "other" }, func(x *C208Quote) { x.ObservedAt = c.AsOf + 1 }, func(x *C208Quote) { x.AvailableAt = c.Cutoff + 1 }} {
+		x := late
+		mut(&x)
+		got, e := C208TermStructure(c, append(q, x))
+		if e != nil || !reflect.DeepEqual(base, got) {
+			t.Fatal(got, e)
+		}
+	}
+	got, e := C208TermStructure(c, append(q, late, late))
+	if e != nil || got.Late != 1 {
+		t.Fatal(got, e)
+	}
+	got.Late = 0
+	if !reflect.DeepEqual(base, got) {
+		t.Fatal(got, base)
 	}
 }
