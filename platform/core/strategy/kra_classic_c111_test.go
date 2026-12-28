@@ -1,0 +1,53 @@
+package strategy
+
+import (
+	"reflect"
+	"testing"
+)
+
+func c111Fixture() (C111Plan, []C111Bar) {
+	return C111Plan{"SYNTHETIC_ONLY", "SYNTHETIC_PRICE_ATOM", "fixture", 1, 2, 2, 1, 11, 4, 2, 5, 2}, []C111Bar{{2, 2, true, 100, 101, 99, 100}, {4, 4, true, 101, 102, 100, 101}, {6, 6, true, 100, 102, 99, 100}, {8, 8, true, 104, 106, 104, 105}, {10, 10, true, 95, 96, 94, 95}}
+}
+func TestC111States(t *testing.T) {
+	p, b := c111Fixture()
+	cp := append([]C111Bar(nil), b...)
+	q, e := C111Classify(p, b)
+	want := []string{"UNKNOWN", "UNKNOWN", "BALANCE", "UPWARD_IMPULSE", "DOWNWARD_IMPULSE"}
+	if e != nil || q.Known != 5 || q.ActualVerified || q.TradingPermitted || !reflect.DeepEqual(cp, b) {
+		t.Fatal(q, e)
+	}
+	for i, v := range want {
+		if q.Points[i].State != v {
+			t.Fatal(i, q.Points[i])
+		}
+	}
+}
+func TestC111PIT(t *testing.T) {
+	p, b := c111Fixture()
+	p.Cutoff = 7
+	a, e := C111Classify(p, b)
+	if e != nil || a.NotDue != 2 || len(a.Points) != 3 {
+		t.Fatal(a, e)
+	}
+	p.Cutoff = 11
+	z, e := C111Classify(p, b)
+	if e != nil || !reflect.DeepEqual(a.Points, z.Points[:3]) {
+		t.Fatal(a, z, e)
+	}
+	b[1].AvailableAt = 7
+	z, e = C111Classify(p, b)
+	if e != nil || z.Late != 1 || z.Points[2].State != "UNKNOWN" || z.Points[3].State != "UNKNOWN" {
+		t.Fatal(z, e)
+	}
+}
+func TestC111Invalid(t *testing.T) {
+	p, b := c111Fixture()
+	b[0].High = 98
+	if _, e := C111Classify(p, b); e == nil {
+		t.Fatal("bad OHLC")
+	}
+	p, b = c111Fixture()
+	if _, e := C111Classify(p, append(b, b[0])); e == nil {
+		t.Fatal("duplicate")
+	}
+}
