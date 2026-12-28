@@ -78,3 +78,33 @@ func TestC218TieInvalidAndImmutable(t *testing.T) {
 		}
 	}
 }
+
+func TestC218VisibleRoleIdentity(t *testing.T) {
+	p, v := c218fixture()
+	v[2].RSIAvailableAt = 32
+	v[2].Identity.RSISource = "wrong"
+	v[2].Identity.RSIRecipe = "wrong"
+	v[2].Identity.RSIUnit = "wrong"
+	q, e := C218Audit(p, v)
+	if e != nil || q.Rows[0].PriceState != "NEW_LOW" || q.Rows[0].ComparisonKnown {
+		t.Fatal(q, e)
+	}
+	p, v = c218fixture()
+	v[2].PriceAvailableAt = 32
+	v[2].Identity.PriceSource = "wrong"
+	v[2].Identity.PriceUnit = "wrong"
+	q, e = C218Audit(p, v)
+	if e != nil || q.Rows[0].PriceKnown {
+		t.Fatal(q, e)
+	}
+	p, v = c218fixture()
+	v[2].Identity.RSISource = "wrong"
+	if _, e = C218Audit(p, v); e == nil {
+		t.Fatal("timely RSI identity accepted")
+	}
+	p, v = c218fixture()
+	v[2].Identity.PriceSource = "wrong"
+	if _, e = C218Audit(p, v); e == nil {
+		t.Fatal("timely price identity accepted")
+	}
+}

@@ -73,10 +73,13 @@ func C218Audit(p C218Plan, rows []C218Observation) (C218Report, error) {
 		if !pv && !rv {
 			continue
 		}
-		if v.Identity != id {
+		if v.Identity.Scope != id.Scope || v.Identity.Dataset != id.Dataset || v.Identity.Version != id.Version || v.Identity.Instrument != id.Instrument || v.Identity.TimeUnit != id.TimeUnit {
 			return bad()
 		}
 		if pv {
+			if v.Identity.PriceSource != id.PriceSource || v.Identity.PriceUnit != id.PriceUnit {
+				return bad()
+			}
 			if v.PriceKnown {
 				if v.PriceAvailableAt < v.End || v.Close <= 0 || v.Close > C218MaxPrice || seenP[v.End] {
 					return bad()
@@ -88,6 +91,9 @@ func C218Audit(p C218Plan, rows []C218Observation) (C218Report, error) {
 			}
 		}
 		if rv {
+			if v.Identity.RSISource != id.RSISource || v.Identity.RSIRecipe != id.RSIRecipe || v.Identity.RSIUnit != id.RSIUnit {
+				return bad()
+			}
 			if v.RSIKnown {
 				if v.RSIAvailableAt < v.End || v.RSIBP < 0 || v.RSIBP > 10000 || seenR[v.End] {
 					return bad()
