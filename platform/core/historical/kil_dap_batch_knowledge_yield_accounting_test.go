@@ -3,6 +3,7 @@ package historical
 import (
 	"bytes"
 	"crypto/ed25519"
+	"encoding/hex"
 	"math"
 	"reflect"
 	"testing"
@@ -192,5 +193,53 @@ func TestKILDAPDA04CanonicalCohort(t *testing.T) {
 	r[0].SourceHash = b.InputManifest
 	if _, e := KILDAPDA04ComputeReport(b, r, a, p); e == nil {
 		t.Fatal("manifest aggregate masquerades as member")
+	}
+}
+
+func TestKILDAPDA04RejectDegenerateReviewerPin(t *testing.T) {
+	// Deliberately invalid synthetic public point, never a real key.
+	identity := make(ed25519.PublicKey, ed25519.PublicKeySize)
+	identity[0] = 1
+	b, r, a, p, _ := KILDAPDA04Fixture()
+	id := KILDAPDA04Digest(identity)
+	p[id] = identity
+	a[0].ReviewerID = id
+	a[0].Signature = [ed25519.SignatureSize]byte{1}
+	q, e := KILDAPDA04ComputeReport(b, r, a, p)
+	if e == nil {
+		t.Fatalf("degenerate synthetic pin admitted; accepted=%d", q.AcceptedCount)
+	}
+}
+
+func TestKILDAPDA04CanonicalNonTorsionPins(t *testing.T) {
+	for _, encoded := range []string{
+		"0000000000000000000000000000000000000000000000000000000000000000",
+		"0100000000000000000000000000000000000000000000000000000000000000",
+		"ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+		"26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+		"c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+		"edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+		"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+	} {
+		k, err := hex.DecodeString(encoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, sign := range []byte{0, 128} {
+			k[31] = (k[31] & 127) | sign
+			b, r, a, p, _ := KILDAPDA04Fixture()
+			p[KILDAPDA04Digest(k)] = k
+			if _, err := KILDAPDA04ComputeReport(b, r, a, p); err == nil {
+				t.Fatal("invalid synthetic pin admitted")
+			}
+		}
+	}
+	for i := 0; i < 32; i++ {
+		k := ed25519.NewKeyFromSeed(bytes.Repeat([]byte{byte(i)}, ed25519.SeedSize)).Public().(ed25519.PublicKey)
+		b, r, a, p, _ := KILDAPDA04Fixture()
+		p[KILDAPDA04Digest(k)] = k
+		if _, err := KILDAPDA04ComputeReport(b, r, a, p); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
