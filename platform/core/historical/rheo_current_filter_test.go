@@ -257,3 +257,32 @@ func TestRHEOCurrentSingularState(t *testing.T) {
 		t.Fatal("invalid source ID")
 	}
 }
+
+func TestRHEOCurrentRejectsSaturatedClock(t *testing.T) {
+	c, _ := currentFixture()
+	c.Step = time.Second
+	c.DecisionLag = 0
+	d := time.Unix(int64(1<<63-1)-62135596800, 0).UTC()
+	in := currentPair(d, 1, 1)
+	in.Spot.AvailableAt = d
+	in.Perp.AvailableAt = d
+	st, e := RHEONewCurrent(c, in)
+	if e != nil {
+		t.Fatal("valid initial zero-lag slot", e)
+	}
+	if _, e = RHEOUpdateCurrent(c, st, in); e == nil {
+		t.Error("saturation allowed duplicate time slot")
+	}
+	c.DecisionLag = time.Millisecond
+	if _, e = RHEONewCurrent(c, in); e != nil {
+		t.Fatal("representable subsecond cutoff rejected", e)
+	}
+	c.Step = 62299 * time.Second
+	c.DecisionLag = time.Second
+	if d.Unix()%int64(c.Step/time.Second) != 0 || d.Add(c.DecisionLag).After(d) {
+		t.Fatal("fixture must be aligned and saturate")
+	}
+	if _, e = RHEONewCurrent(c, in); e == nil {
+		t.Error("saturation allowed unrepresentable positive cutoff")
+	}
+}

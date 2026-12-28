@@ -69,7 +69,7 @@ type RHEOCurrentEstimate struct {
 func rheoCurrentFinite(x float64) bool   { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 func rheoCurrentPositive(x float64) bool { return rheoCurrentFinite(x) && x > 0 }
 func rheoCurrentSlot(c RHEOCurrentConfig, t time.Time) bool {
-	return !t.IsZero() && t.Location() == time.UTC && t.Nanosecond() == 0 && t.Unix()%int64(c.Step/time.Second) == 0
+	return !t.IsZero() && t.Location() == time.UTC && t.Nanosecond() == 0 && time.Unix(t.Unix(), 0).UTC().Equal(t) && t.Unix()%int64(c.Step/time.Second) == 0
 }
 func rheoCurrentConfigID(c RHEOCurrentConfig) (string, error) {
 	validID := func(s string) bool { return utf8.ValidString(s) && strings.TrimSpace(s) != "" }
@@ -124,6 +124,10 @@ func rheoCurrentObservation(c RHEOCurrentConfig, slot time.Time, o RHEOCurrentOb
 func rheoCurrentInputOK(c RHEOCurrentConfig, in RHEOCurrentInput) error {
 	if !rheoCurrentSlot(c, in.Slot) {
 		return errors.New("invalid UTC observation slot")
+	}
+	cutoff := in.Slot.Add(c.DecisionLag)
+	if c.DecisionLag > 0 && (!cutoff.After(in.Slot) || cutoff.Sub(in.Slot) != c.DecisionLag) {
+		return errors.New("unrepresentable decision cutoff")
 	}
 	if err := rheoCurrentObservation(c, in.Slot, in.Spot, c.SpotSource); err != nil {
 		return err
@@ -234,7 +238,7 @@ func RHEOUpdateCurrent(c RHEOCurrentConfig, prev RHEOCurrentState, in RHEOCurren
 	if err != nil {
 		return zero, err
 	}
-	if !rheoCurrentSlot(c, prev.Slot) || prev.ConfigDigest != d || !in.Slot.Equal(prev.Slot.Add(c.Step)) || !rheoCurrentStateOK(prev) {
+	if !rheoCurrentSlot(c, prev.Slot) || prev.ConfigDigest != d || !in.Slot.After(prev.Slot) || in.Slot.Sub(prev.Slot) != c.Step || !in.Slot.Equal(prev.Slot.Add(c.Step)) || !rheoCurrentStateOK(prev) {
 		return zero, errors.New("invalid state, configuration change or nonconsecutive slot")
 	}
 	if err = rheoCurrentInputOK(c, in); err != nil {
