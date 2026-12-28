@@ -13,9 +13,10 @@ import (
 // C049Snapshot is a quote, never an execution. Time is source event time;
 // AvailableAt is actual availability. Market and QuoteUnit are caller metadata.
 type C049Snapshot struct {
-	Time, AvailableAt time.Time
-	Market, QuoteUnit string
-	Bid, Ask          float64
+	Time, AvailableAt               time.Time
+	Market, QuoteUnit               string
+	Dataset, Version, Source, Scope string
+	Bid, Ask                        float64
 }
 
 func (s C049Snapshot) Spread() float64 {
@@ -32,11 +33,12 @@ const C049MaxSamples = 100000
 // Confirmation requires consecutive observed low quotes spanning the duration;
 // a gap above MaxGap breaks continuity. RecoveryWindow bounds source-time followup.
 type C049Config struct {
-	Dataset, Version, Market, QuoteUnit               string
-	Start, Cutoff                                     time.Time
-	Threshold                                         float64
-	ExpectedSamples                                   int
-	Confirmation, RecoveryWindow, MaxGap, DecisionLag time.Duration
+	Dataset, Version, Market, QuoteUnit, Source, Scope string
+	FrozenAt                                           time.Time
+	Start, Cutoff                                      time.Time
+	Threshold                                          float64
+	ExpectedSamples                                    int
+	Confirmation, RecoveryWindow, MaxGap, DecisionLag  time.Duration
 }
 type C049Event struct {
 	WidenedAt, FirstLowAt, RecoveryAt, ConfirmedAt, FollowupAt, EarliestDecision time.Time
@@ -47,7 +49,9 @@ type C049Event struct {
 }
 
 // C049Analysis is only a quote diagnostic, with explicit denominator and
-// censoring. Use Events for pairing; legacy parallel arrays are display only.
+// censoring. InputSamples, DeferredSamples and LateSamples are transport-only
+// audit counters, never determinants of as-of completeness.
+// Use Events for pairing; legacy parallel arrays are display only.
 // No fill, position, trading cost or performance is inferred from quotes.
 type C049Analysis struct {
 	Status, Reason                                                                                                      string
@@ -78,7 +82,7 @@ func c049Add(t time.Time, d time.Duration) (time.Time, bool) {
 }
 func c049ConfigOK(c C049Config) bool {
 	_, ok := c049Delta(c.Start, c.Cutoff)
-	return c049ID(c.Dataset) && c049ID(c.Version) && c049ID(c.Market) && c049ID(c.QuoteUnit) &&
+	return c.Scope == "SYNTHETIC_ENGINEERING" && c049ID(c.Source) && c049UTC(c.FrozenAt) && c.FrozenAt.Before(c.Start) && c049ID(c.Dataset) && c049ID(c.Version) && c049ID(c.Market) && (c.QuoteUnit == "USD" || c.QuoteUnit == "USDT" || c.QuoteUnit == "USDC") &&
 		c049UTC(c.Start) && c049UTC(c.Cutoff) && c.Start.Before(c.Cutoff) && ok &&
 		c049Finite(c.Threshold) && c.Threshold >= 0 && c.ExpectedSamples > 0 && c.ExpectedSamples <= C049MaxSamples &&
 		c.Confirmation >= 0 && c.RecoveryWindow > 0 && c.Confirmation <= c.RecoveryWindow && c.MaxGap > 0 && c.DecisionLag >= 0
@@ -116,14 +120,20 @@ func AnalyzeC049(snaps []C049Snapshot, c C049Config) (C049Analysis, error) {
 		candidate = time.Time{}
 	}
 	for _, q := range snaps {
+		// These transport-only counters never feed visible chronology or price logic.
+		if q.AvailableAt.After(c.Cutoff) {
+			out.LateSamples++
+			out.DeferredSamples++
+			continue
+		}
+		if q.Time.After(c.Cutoff) && q.AvailableAt.IsZero() {
+			out.DeferredSamples++
+			continue
+		}
 		if !c049UTC(q.Time) || q.Time.Before(c.Start) || (!lastInput.IsZero() && !q.Time.After(lastInput)) {
 			return C049Analysis{}, errors.New("invalid or non-increasing quote event time")
 		}
 		lastInput = q.Time
-		if q.Time.After(c.Cutoff) {
-			out.DeferredSamples++
-			continue
-		}
 		if q.AvailableAt.IsZero() {
 			out.MissingAvailability++
 			if active >= 0 {
@@ -137,12 +147,7 @@ func AnalyzeC049(snaps []C049Snapshot, c C049Config) (C049Analysis, error) {
 			return C049Analysis{}, errors.New("invalid or decreasing quote availability")
 		}
 		lastAvailable = q.AvailableAt
-		if q.AvailableAt.After(c.Cutoff) {
-			out.LateSamples++
-			out.DeferredSamples++
-			continue
-		}
-		if q.Market != c.Market || q.QuoteUnit != c.QuoteUnit || !c049Finite(q.Spread()) {
+		if q.Market != c.Market || q.QuoteUnit != c.QuoteUnit || q.Dataset != c.Dataset || q.Version != c.Version || q.Source != c.Source || q.Scope != c.Scope || !c049Finite(q.Spread()) {
 			return C049Analysis{}, errors.New("invalid, crossed, or mismatched quote")
 		}
 		sp := q.Spread()
@@ -260,7 +265,7 @@ func AnalyzeC049(snaps []C049Snapshot, c C049Config) (C049Analysis, error) {
 	if out.MissingSamples < 0 {
 		return C049Analysis{}, errors.New("eligible quotes exceed frozen expected count")
 	}
-	if out.ValidSamples == c.ExpectedSamples && out.Gaps == 0 && out.BoundaryGaps == 0 && out.LateSamples == 0 && out.MissingAvailability == 0 && out.LeftCensored == 0 && out.RightCensored == 0 {
+	if out.ValidSamples == c.ExpectedSamples && out.Gaps == 0 && out.BoundaryGaps == 0 && out.MissingAvailability == 0 && out.LeftCensored == 0 && out.RightCensored == 0 {
 		out.Status = "COMPLETE_QUOTE_DIAGNOSTIC"
 		out.Reason = "observed_window_complete_no_execution"
 	}
