@@ -108,3 +108,52 @@ func TestC216ContractValidationAndUnknownVol(t *testing.T) {
 		}
 	}
 }
+
+func TestC216ReviewerDuplicateContractIdentity(t *testing.T) {
+	p, ts := c216Fixture()
+	// Distinct trial IDs cannot count the same contract as independent opportunities.
+	second := p.Specs[0]
+	second.ID = "repeated"
+	p.Specs[1] = second
+	ts[1] = ts[0]
+	ts[1].Spec = second
+	ts[1].Quotes = append([]C216Quote(nil), ts[0].Quotes...)
+	ts[1].Quotes[0].PremiumTicks++
+	if r, e := C216Compare(p, ts); e == nil {
+		t.Error("duplicate contract accepted", r)
+	}
+}
+func c216SameExpiry() (C216Plan, []C216Trial) {
+	p, ts := c216Fixture()
+	p.Specs[1].Start = p.Specs[0].Start
+	p.Specs[1].Expiry = p.Specs[0].Expiry
+	ts[1].Spec = p.Specs[1]
+	for i := range ts[1].Quotes {
+		ts[1].Quotes[i].At = ts[0].Quotes[i].At
+		ts[1].Quotes[i].AvailableAt = ts[0].Quotes[i].AvailableAt
+	}
+	ts[1].SettlementAt = ts[0].SettlementAt
+	ts[1].SettlementAvailableAt = ts[0].SettlementAvailableAt
+	return p, ts
+}
+func TestC216ReviewerSameUnderlyingExpiry(t *testing.T) {
+	p, ts := c216SameExpiry()
+	if r, e := C216Compare(p, ts); e == nil {
+		t.Error("conflicting same underlying settlement accepted", r)
+	}
+	ts[1].UnderlyingSettlementTicks = ts[0].UnderlyingSettlementTicks
+	if r, e := C216Compare(p, ts); e != nil || !r.PairedComplete {
+		t.Fatal("consistent call/put not accepted", r, e)
+	}
+	ts[1].SettlementAvailableAt++
+	if r, e := C216Compare(p, ts); e == nil {
+		t.Error("conflicting same source settlement availability accepted", r)
+	}
+	ts[1].SettlementKnown = false
+	ts[1].SettlementAt = 0
+	ts[1].SettlementAvailableAt = 0
+	ts[1].UnderlyingSettlementTicks = 0
+	if r, e := C216Compare(p, ts); e != nil || r.PairedComplete || r.Trials[1].Hold.NetKnown {
+		t.Fatal("missing settlement filled from unrelated option", r, e)
+	}
+}

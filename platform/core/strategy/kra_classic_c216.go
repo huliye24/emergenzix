@@ -257,13 +257,19 @@ func C216Compare(p C216Plan, trials []C216Trial) (C216Report, error) {
 		if _, ok := specs[s.ID]; ok {
 			return bad()
 		}
-		if old, ok := contracts[s.ContractID]; ok && (old.Kind != s.Kind || old.Expiry != s.Expiry || old.Strike != s.Strike || old.Multiplier != s.Multiplier || old.SettlementRule != s.SettlementRule) {
+		// One trial per canonical contract: repeated IDs would inflate the cohort or
+		// introduce contradictory quotes in the same frozen synthetic world.
+		if _, ok := contracts[s.ContractID]; ok {
 			return bad()
 		}
 		specs[s.ID] = s
 		contracts[s.ContractID] = s
 	}
 	by := map[string]C216Trial{}
+	// All trials share the plan's dataset, underlying and source. A known
+	// settlement at the same expiry must therefore be one price and arrival.
+	// Do not impute a missing settlement from another option.
+	settlements := map[int64][2]int64{}
 	for _, t := range trials {
 		s, ok := specs[t.Spec.ID]
 		if !ok || t.Spec != s || t.DatasetSHA != p.DatasetSHA || t.SourceSHA != p.SourceSHA || t.Underlying != p.Underlying || t.MoneyUnit != p.MoneyUnit || t.RuleVersion != p.RuleVersion || len(t.Quotes) != p.Slots {
@@ -276,6 +282,11 @@ func C216Compare(p C216Plan, trials []C216Trial) (C216Report, error) {
 			if t.SettlementAt != s.Expiry || !c216Time(t.SettlementAvailableAt) || t.SettlementAvailableAt < t.SettlementAt || t.UnderlyingSettlementTicks < 0 || t.UnderlyingSettlementTicks > c216MaxPrice {
 				return bad()
 			}
+			key := [2]int64{t.UnderlyingSettlementTicks, t.SettlementAvailableAt}
+			if prior, exists := settlements[s.Expiry]; exists && prior != key {
+				return bad()
+			}
+			settlements[s.Expiry] = key
 		} else if t.SettlementAt != 0 || t.SettlementAvailableAt != 0 || t.UnderlyingSettlementTicks != 0 {
 			return bad()
 		}
