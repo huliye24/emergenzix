@@ -6,13 +6,13 @@ HOLD. This gate neither ingests data nor trains models nor publishes anything.
 
 ## Inputs and decisions
 
-- Nonempty batch, unique IDs, content digests and independent receipt references.
+- Nonempty batch, unique bounded opaque IDs (ASCII token, never free text), content digests and independent receipt references.
 - Golden eligibility is **S only**; A may be regular training data under other
   gates but is not golden. B/C/D/UNKNOWN cannot pass.
 - Exact booleans: point-in-time, evaluation isolation, independence and record
   rights must be true; leakage must be false.
 - Batch rights denied/revoked reject, unverified holds. Any rejection takes
-  precedence over HOLD; no partially accepted IDs.
+  precedence over HOLD; no partially accepted IDs. Reasons use record ordinals, not caller text.
 - Each independent receipt is a SHA-256 reference to a separately supplied
   caller-verified index entry, bound to the exact batch/record/version/content.
   A reference alone, even a syntactically valid digest, is insufficient.
@@ -26,7 +26,7 @@ it is not an evidence issuer. Synthetic tests construct fixtures only.
 a mismatched decision. Manifest hashes cover the candidate and evidence digests,
 status, IDs, reasons and previous-version/hash pointer. v0 unbound manifests
 are not silently accepted as v1. Rollback validates a complete ordered chain of
-unique PASS versions and exact predecessor hashes before returning a deep copy.
+unique PASS versions, strict schema/keys/decision shape and exact predecessor hashes before returning a deep copy. Self-hash alone is insufficient.
 The caller must independently authenticate archived chain roots and receipts:
 hashes alone do not stop a malicious rewrite of an entire archive. Audit writes
 use a new path only, refuse overwrite, and do not publish.

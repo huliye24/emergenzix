@@ -63,7 +63,7 @@ class TestReleaseGate(unittest.TestCase):
         leak = batch(records=[record("r1", leakage_flag=True)])
         d = evaluate(leak)
         self.assertEqual(d.status, "REJECT")
-        self.assertIn("leakage_detected:r1", d.reasons)
+        self.assertIn("leakage_detected:record[0]", d.reasons)
         original = index(b)
         for k, v in (("version", "v2"), ("batch_id", "different")):
             amended = dict(b, **{k: v})
@@ -130,6 +130,36 @@ class TestReleaseGate(unittest.TestCase):
         returned = rg.rollback([m1,m2],"v2")
         returned["decision"]["reasons"].append("changed")
         self.assertEqual(m1["decision"]["reasons"],[])
+
+    def test_archive_schema_and_opaque_ids(self):
+        b = batch(records=[record("private arbitrary text",leakage_flag=True)])
+        d = evaluate(b)
+        self.assertEqual(d.status,"REJECT")
+        self.assertFalse(any("private arbitrary text" in x for x in d.reasons))
+        for bad in ("x"*129, "a/b", "a\n", " leading", ""):
+            self.assertEqual(evaluate(batch(records=[record(bad)])).status,"REJECT")
+        m = manifest(batch())
+        variants = [
+            {"decision": {}},
+            {"decision": {"accepted_ids": [], "reasons": []}},
+            {"decision": {"accepted_ids": ["r1","r1"], "reasons": []}},
+            {"decision": {"accepted_ids": ["r1"], "reasons": ["rights_not_verified"]}},
+            {"decision": {"accepted_ids": ["a\n"], "reasons": []}},
+            {"decision": {"accepted_ids": ["r1"], "reasons": [], "private": "unknown"}},
+            {"extra": "unknown"},
+            {"rollback": {"previous_version": "NONE", "previous_manifest_hash": None, "extra": "unknown"}},
+        ]
+        for patch in variants:
+            forged = dict(m, **patch)
+            forged["manifest_hash"] = rg._sha({k:v for k,v in forged.items() if k!="manifest_hash"})
+            child = manifest(batch(version="v2",previous_version="v1",previous_manifest_hash=forged["manifest_hash"]))
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                rg.rollback([forged,child],"v2")
+        malformed = dict(m,status="HOLD")
+        malformed["manifest_hash"] = rg._sha({k:v for k,v in malformed.items() if k!="manifest_hash"})
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(ValueError):
+                rg.write_manifest(Path(folder)/"bad.json", malformed)
 
     def test_immutable_write(self):
         with tempfile.TemporaryDirectory() as d:

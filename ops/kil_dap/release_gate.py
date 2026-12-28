@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 
 HASH_RE = re.compile(r"[0-9a-f]{64}")
+ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 SCHEMA = "kil-dap.golden-release.v1"
 
 
@@ -33,7 +34,7 @@ def _hash(value: Any) -> bool:
 
 
 def _identity(value: Any) -> bool:
-    return isinstance(value, str) and bool(value) and value == value.strip()
+    return isinstance(value, str) and ID_RE.fullmatch(value) is not None
 
 
 def receipt_binding(batch: dict[str, Any], record: dict[str, Any]) -> dict[str, Any]:
@@ -86,24 +87,25 @@ def evaluate_release(batch: dict[str, Any],
         reject.append("receipt_index_not_object")
         verified_receipts = {}
     seen, seen_hashes, seen_receipts = set(), set(), set()
-    for r in records:
+    for ordinal, r in enumerate(records):
         rid = r.get("id") if isinstance(r, dict) else None
         if not _identity(rid):
             reject.append("missing_record_id")
             continue
+        label = f"record[{ordinal}]"
         if rid in seen:
-            reject.append(f"duplicate_record:{rid}")
+            reject.append(f"duplicate_record:{label}")
         seen.add(rid)
         digest = r.get("content_hash")
         if not _hash(digest):
-            reject.append(f"invalid_content_hash:{rid}")
+            reject.append(f"invalid_content_hash:{label}")
         elif digest in seen_hashes:
-            reject.append(f"duplicate_content:{rid}")
+            reject.append(f"duplicate_content:{label}")
         else:
             seen_hashes.add(digest)
         # Golden is strictly S; A is regular data, not golden; B/C/D/UNKNOWN excluded.
         if r.get("grade") != "S":
-            reject.append(f"not_golden_grade:{rid}")
+            reject.append(f"not_golden_grade:{label}")
         for flag, expected, reason in (
             ("point_in_time_verified", True, "point_in_time_unverified"),
             ("leakage_flag", False, "leakage_detected"),
@@ -112,22 +114,22 @@ def evaluate_release(batch: dict[str, Any],
             ("claimed_independent", True, "independence_unverified"),
         ):
             if r.get(flag) is not expected:
-                reject.append(f"{reason}:{rid}")
+                reject.append(f"{reason}:{label}")
         ref = r.get("independent_receipt")
         if not _hash(ref):
-            reject.append(f"invalid_receipt_reference:{rid}")
+            reject.append(f"invalid_receipt_reference:{label}")
         elif ref in seen_receipts:
-            reject.append(f"duplicate_receipt:{rid}")
+            reject.append(f"duplicate_receipt:{label}")
         else:
             seen_receipts.add(ref)
             expected = None
             if _identity(batch.get("batch_id")) and _identity(version) and _hash(digest):
                 expected = receipt_binding(batch, r)
             if expected is None or verified_receipts.get(ref) != expected:
-                reject.append(f"unverified_evidence:{rid}")
+                reject.append(f"unverified_evidence:{label}")
     reasons = tuple(sorted(set(reject + hold)))
     state = "REJECT" if reject else "HOLD" if hold else "PASS"
-    return GateDecision(state, version if isinstance(version, str) else "UNKNOWN",
+    return GateDecision(state, version if _identity(version) else "UNKNOWN",
                         reasons, tuple(sorted(seen)) if not reasons else (), bh, eh)
 
 
@@ -136,7 +138,7 @@ def build_manifest(batch: dict[str, Any], decision: GateDecision,
     actual = evaluate_release(batch, verified_receipts)
     if actual != decision or not actual.batch_hash or not actual.evidence_hash:
         raise ValueError("decision not bound to evaluated candidate and evidence")
-    if not _identity(batch.get("batch_id")) or not _identity(actual.version):
+    if not _identity(batch.get("batch_id")) or not _identity(batch.get("version")) or batch["version"] != actual.version:
         raise ValueError("invalid manifest identity")
     result = {
         "schema": SCHEMA,
@@ -150,18 +152,68 @@ def build_manifest(batch: dict[str, Any], decision: GateDecision,
                      "previous_manifest_hash": batch.get("previous_manifest_hash")},
     }
     result["manifest_hash"] = _sha(result)
+    if not _valid_manifest(result):
+        raise ValueError("invalid manifest envelope")
     return result
 
 
+_REASON_GLOBAL = {
+    "missing_batch_id", "missing_version", "invalid_rollback_pointer",
+    "rights_denied", "rights_not_verified", "records_missing_or_empty",
+    "receipt_index_not_object", "missing_record_id",
+}
+_REASON_RECORD = re.compile(
+    r"(?:duplicate_record|invalid_content_hash|duplicate_content|not_golden_grade|"
+    r"point_in_time_unverified|leakage_detected|evaluation_not_isolated|"
+    r"record_rights_unverified|independence_unverified|invalid_receipt_reference|"
+    r"duplicate_receipt|unverified_evidence):record\[(?:0|[1-9][0-9]{0,19})\]"
+)
+
+
 def _valid_manifest(m: Any) -> bool:
-    if not isinstance(m, dict) or m.get("schema") != SCHEMA:
+    # Archive structure must be checked separately from its self-hash. No
+    # unchecked fields or arbitrary reason text may enter a returned manifest.
+    if not isinstance(m, dict) or set(m) != {
+        "schema", "batch_id", "version", "status", "decision", "batch_hash",
+        "evidence_hash", "rollback", "manifest_hash",
+    } or m.get("schema") != SCHEMA:
         return False
     try:
-        return (_identity(m.get("batch_id")) and _identity(m.get("version")) and
+        if not (_identity(m.get("batch_id")) and _identity(m.get("version")) and
                 m["version"] != "NONE" and _hash(m.get("batch_hash")) and
-                _hash(m.get("evidence_hash")) and
-                _hash(m.get("manifest_hash")) and
-                m["manifest_hash"] == _sha({k: v for k, v in m.items() if k != "manifest_hash"}))
+                _hash(m.get("evidence_hash")) and _hash(m.get("manifest_hash"))):
+            return False
+        decision = m["decision"]
+        if not isinstance(decision, dict) or set(decision) != {"reasons", "accepted_ids"}:
+            return False
+        reasons, ids = decision["reasons"], decision["accepted_ids"]
+        if not isinstance(reasons, list) or not isinstance(ids, list):
+            return False
+        if not all(isinstance(x, str) and (x in _REASON_GLOBAL or _REASON_RECORD.fullmatch(x))
+                   for x in reasons) or reasons != sorted(set(reasons)):
+            return False
+        if not all(_identity(x) for x in ids) or ids != sorted(set(ids)):
+            return False
+        if m["status"] == "PASS":
+            if reasons or not ids:
+                return False
+        elif m["status"] == "HOLD":
+            if reasons != ["rights_not_verified"] or ids:
+                return False
+        elif m["status"] == "REJECT":
+            if not reasons or reasons == ["rights_not_verified"] or ids:
+                return False
+        else:
+            return False
+        link = m["rollback"]
+        if not isinstance(link, dict) or set(link) != {"previous_version", "previous_manifest_hash"}:
+            return False
+        pv, ph = link["previous_version"], link["previous_manifest_hash"]
+        if not _identity(pv) or pv == m["version"] or (
+            ph is not None if pv == "NONE" else not _hash(ph)
+        ):
+            return False
+        return m["manifest_hash"] == _sha({k: v for k, v in m.items() if k != "manifest_hash"})
     except (ValueError, TypeError, OverflowError, RecursionError, KeyError):
         return False
 
