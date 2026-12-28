@@ -18,6 +18,16 @@ func KILSN11fixture(t *testing.T) (KILSN11FrozenProtocol, KILSN11Evidence) {
 		t.Fatal(e)
 	}
 	x := KILSN11Evidence{ProtocolID: p.ID, TrialsSpent: 20, TrialsComplete: 20, NullComplete: 100, NullPresent: true, NullValid: true, NullProtocolSHA: p.Protocol.NullProtocolSHA, NullP: .01, DevLiftPresent: true, DevLift: 10, OOSPresent: true, OOSIndependent: true, OOSMatched: true, SealedOOSSHA: p.Protocol.SealedOOSSHA, MetricID: p.Protocol.MetricID, ComparatorID: p.Protocol.ComparatorID, OOSLift: .3, OOSLower: .15, OOSUpper: .6, CostPresent: true, RiskPresent: true, StabilityPresent: true, CostEvaluatorSHA: p.Protocol.CostEvaluatorSHA, RiskEvaluatorSHA: p.Protocol.RiskEvaluatorSHA, StabilityProtocolSHA: p.Protocol.StabilityProtocolSHA, Cost: .02, Risk: .1, Stability: .9}
+	x.TrialPresent = true
+	link := func(dataset, receipt, related string) KILSN11Binding {
+		return KILSN11Binding{ProtocolID: p.ID, SearchFamilySHA: p.Protocol.SearchFamilySHA, DatasetSHA: dataset, ReceiptSHA: KILSN11hash(receipt), OOSReceiptSHA: related}
+	}
+	x.TrialBinding = link(p.Protocol.DevelopmentSHA, "2", "")
+	x.NullBinding = link(p.Protocol.DevelopmentSHA, "3", "")
+	x.OOSBinding = link(p.Protocol.SealedOOSSHA, "4", "")
+	x.CostBinding = link(p.Protocol.SealedOOSSHA, "5", x.OOSBinding.ReceiptSHA)
+	x.RiskBinding = link(p.Protocol.SealedOOSSHA, "6", x.OOSBinding.ReceiptSHA)
+	x.StabilityBinding = link(p.Protocol.SealedOOSSHA, "7", x.OOSBinding.ReceiptSHA)
 	return p, x
 }
 func TestKILSN11ArchiveNaNAndIncompleteNotAccepted(t *testing.T) {
@@ -116,5 +126,89 @@ func TestKILSN11InvalidProtocolAndMismatchedEvidence(t *testing.T) {
 		if r, e := KILSN11Decide(f, x); e == nil || r.Status != KILSN11Invalid || r.CompleteEvidence {
 			t.Fatal("invalid evidence", r, e)
 		}
+	}
+}
+
+func TestKILSN11UnboundInvalidCountsNotEchoed(t *testing.T) {
+	f, x := KILSN11fixture(t)
+	x.ProtocolID = ""
+	x.TrialsSpent = -1
+	r, e := KILSN11Decide(f, x)
+	if e == nil || r.Status != KILSN11Invalid || r.TrialsSpent != 0 || r.TrialsComplete != 0 || r.NullComplete != 0 {
+		t.Fatal("invalid unbound count echoed", r, e)
+	}
+}
+func TestKILSN11KnownNegativeOOSRetainedWithMissingCost(t *testing.T) {
+	f, x := KILSN11fixture(t)
+	x.OOSLift = -.1
+	x.OOSLower = -.2
+	x.OOSUpper = .1
+	x.CostPresent = false
+	x.Cost = math.NaN()
+	r, e := KILSN11Decide(f, x)
+	if e != nil || r.Status != KILSN11Unknown || r.CompleteEvidence || !r.Evidence.OOSPresent || r.Evidence.OOSLift != -.1 || len(r.Failures) == 0 || r.Evidence.CostPresent {
+		t.Fatal("known negative lost or invented cost", r, e)
+	}
+}
+func TestKILSN11NullCountsWithoutReceiptNotAccepted(t *testing.T) {
+	f, x := KILSN11fixture(t)
+	x.NullPresent = false
+	r, e := KILSN11Decide(f, x)
+	if e == nil || r.Status != KILSN11Invalid || r.NullComplete != 0 {
+		t.Fatal("unbound null counts accepted", r, e)
+	}
+}
+
+func TestKILSN11AllReceiptBindingsAndUnknownProjection(t *testing.T) {
+	f, _ := KILSN11fixture(t)
+	for _, change := range []func(*KILSN11Evidence){
+		func(x *KILSN11Evidence) { x.TrialPresent = false },
+		func(x *KILSN11Evidence) { x.TrialBinding.ProtocolID = KILSN11hash("9") },
+		func(x *KILSN11Evidence) { x.TrialBinding.DatasetSHA = f.Protocol.SealedOOSSHA },
+		func(x *KILSN11Evidence) { x.TrialBinding.ReceiptSHA = "" },
+		func(x *KILSN11Evidence) { x.NullBinding.SearchFamilySHA = KILSN11hash("9") },
+		func(x *KILSN11Evidence) { x.NullBinding.ReceiptSHA = x.TrialBinding.ReceiptSHA },
+		func(x *KILSN11Evidence) { x.NullBinding.DatasetSHA = f.Protocol.SealedOOSSHA },
+		func(x *KILSN11Evidence) { x.OOSBinding.DatasetSHA = f.Protocol.DevelopmentSHA },
+		func(x *KILSN11Evidence) { x.CostBinding.ProtocolID = KILSN11hash("9") },
+		func(x *KILSN11Evidence) { x.CostBinding.SearchFamilySHA = KILSN11hash("9") },
+		func(x *KILSN11Evidence) { x.CostBinding.DatasetSHA = f.Protocol.DevelopmentSHA },
+		func(x *KILSN11Evidence) { x.CostBinding.OOSReceiptSHA = KILSN11hash("9") },
+		func(x *KILSN11Evidence) { x.RiskBinding.ReceiptSHA = x.CostBinding.ReceiptSHA },
+		func(x *KILSN11Evidence) { x.RiskBinding.OOSReceiptSHA = KILSN11hash("9") },
+		func(x *KILSN11Evidence) { x.StabilityBinding.DatasetSHA = f.Protocol.DevelopmentSHA },
+		func(x *KILSN11Evidence) { x.StabilityBinding.ReceiptSHA = "" },
+	} {
+		_, x := KILSN11fixture(t)
+		change(&x)
+		r, e := KILSN11Decide(f, x)
+		if e == nil || r.Status != KILSN11Invalid || r.TrialsKnown || r.NullCountKnown || r.CompleteEvidence {
+			t.Fatal("invalid binding", r, e)
+		}
+	}
+	_, x := KILSN11fixture(t)
+	x.ProtocolID = ""
+	r, e := KILSN11Decide(f, x)
+	if e != nil || r.Status != KILSN11Unknown || r.TrialsKnown || r.NullCountKnown || r.TrialsSpent != 0 || r.TrialsComplete != 0 || r.NullComplete != 0 {
+		t.Fatal("unbound count exposed", r, e)
+	}
+	_, x = KILSN11fixture(t)
+	x.TrialPresent = false
+	x.TrialsSpent = 0
+	x.TrialsComplete = 0
+	x.DevLiftPresent = false
+	r, e = KILSN11Decide(f, x)
+	if e != nil || r.Status != KILSN11Unknown || r.TrialsKnown || r.Evidence.TrialPresent || !r.NullCountKnown {
+		t.Fatal("missing count not explicit", r, e)
+	}
+	_, x = KILSN11fixture(t)
+	x.OOSLift = -.1
+	x.OOSLower = -.2
+	x.OOSUpper = .1
+	x.NullPresent = false
+	x.NullComplete = 0
+	r, e = KILSN11Decide(f, x)
+	if e != nil || r.Status != KILSN11Unknown || r.NullCountKnown || r.Evidence.NullPresent || !r.Evidence.OOSPresent || len(r.Failures) != 2 {
+		t.Fatal("partial negative not retained", r, e)
 	}
 }

@@ -29,7 +29,18 @@ type KILSN11FrozenProtocol struct {
 	Protocol KILSN11Protocol
 }
 
+// KILSN11Binding is a caller-declared, content-addressed receipt linkage,
+// not cryptographic authentication of execution. OOSReceiptSHA binds cost,
+// risk or stability evidence to the same exact OOS receipt; other roles
+// leave it empty.
+type KILSN11Binding struct {
+	ProtocolID, SearchFamilySHA, DatasetSHA, ReceiptSHA, OOSReceiptSHA string
+}
+
 type KILSN11Evidence struct {
+	TrialPresent                                             bool
+	TrialBinding, NullBinding, OOSBinding                    KILSN11Binding
+	CostBinding, RiskBinding, StabilityBinding               KILSN11Binding
 	ProtocolID                                               string
 	TrialsSpent, TrialsComplete, NullComplete                int
 	NullPresent, NullValid                                   bool
@@ -47,8 +58,9 @@ type KILSN11Evidence struct {
 type KILSN11Receipt struct {
 	ProtocolID, Status, Reason                                              string
 	ExpectedTrials, TrialsSpent, TrialsComplete, ExpectedNull, NullComplete int
-	// Bound, complete finite evidence is retained when we can make a
-	// comparison. Missing or invalid input never fabricates numeric evidence.
+	// Explicit known flags distinguish missing count evidence from zero.
+	TrialsKnown, NullCountKnown bool
+	// Retain validated present evidence even when another gate is missing.
 	CompleteEvidence      bool
 	Evidence              KILSN11Evidence
 	Failures              []string
@@ -135,7 +147,12 @@ func KILSN11Decide(frozen KILSN11FrozenProtocol, e KILSN11Evidence) (KILSN11Rece
 		return invalid("frozen protocol conflict")
 	}
 	p := check.Protocol
-	r := KILSN11Receipt{ProtocolID: check.ID, ExpectedTrials: p.TrialBudget, TrialsSpent: e.TrialsSpent, TrialsComplete: e.TrialsComplete, ExpectedNull: p.NullBudget, NullComplete: e.NullComplete}
+	// Validate even unbound counts before projecting any denominators.
+	if e.TrialsSpent < 0 || e.TrialsComplete < 0 || e.TrialsSpent > p.TrialBudget || e.TrialsComplete > e.TrialsSpent || e.NullComplete < 0 || e.NullComplete > p.NullBudget ||
+		(!e.TrialPresent && (e.TrialsSpent != 0 || e.TrialsComplete != 0 || e.DevLiftPresent)) || (!e.NullPresent && e.NullComplete != 0) {
+		return invalid("inconsistent or unmarked evidence budget")
+	}
+	r := KILSN11Receipt{ProtocolID: check.ID, ExpectedTrials: p.TrialBudget, ExpectedNull: p.NullBudget}
 	stop := func(status, reason string) (KILSN11Receipt, error) {
 		r.Status, r.Reason = status, reason
 		return r, nil
@@ -146,46 +163,102 @@ func KILSN11Decide(frozen KILSN11FrozenProtocol, e KILSN11Evidence) (KILSN11Rece
 	if e.ProtocolID != check.ID {
 		return invalid("evidence protocol mismatch")
 	}
-	if e.TrialsSpent < 0 || e.TrialsComplete < 0 || e.TrialsSpent > p.TrialBudget || e.TrialsComplete > e.TrialsSpent || e.NullComplete < 0 || e.NullComplete > p.NullBudget {
-		return invalid("inconsistent evidence budget")
+	r.Evidence.ProtocolID = check.ID
+
+	// A distinct receipt per evidence class; linked OOS identities are
+	// explicit, so a standalone metric or reused digest cannot fill a gate.
+	seen := make(map[string]bool, 6)
+	bound := func(b KILSN11Binding, dataset, oosReceipt string) bool {
+		if b.ProtocolID != check.ID || b.SearchFamilySHA != p.SearchFamilySHA || b.DatasetSHA != dataset || b.OOSReceiptSHA != oosReceipt || !KILSN11sha(b.ReceiptSHA) || seen[b.ReceiptSHA] {
+			return false
+		}
+		seen[b.ReceiptSHA] = true
+		return true
 	}
-	// Check the identities and numeric shape of any *present* payload even
-	// if other evidence is missing; absent payload cannot manufacture zero.
+	addFailure := func(ok bool, reason string) {
+		if !ok {
+			r.Failures = append(r.Failures, reason)
+		}
+	}
+
+	if e.TrialPresent {
+		if !bound(e.TrialBinding, p.DevelopmentSHA, "") {
+			return invalid("trial count receipt binding mismatch")
+		}
+		r.TrialsKnown = true
+		r.TrialsSpent, r.TrialsComplete = e.TrialsSpent, e.TrialsComplete
+		r.Evidence.TrialPresent = true
+		r.Evidence.TrialBinding = e.TrialBinding
+		r.Evidence.TrialsSpent, r.Evidence.TrialsComplete = e.TrialsSpent, e.TrialsComplete
+		if e.DevLiftPresent {
+			if !KILSN11finite(e.DevLift) {
+				return invalid("invalid development diagnostic")
+			}
+			r.Evidence.DevLiftPresent, r.Evidence.DevLift = true, e.DevLift
+		}
+	}
 	if e.NullPresent {
-		if e.NullProtocolSHA != p.NullProtocolSHA {
-			return invalid("null protocol mismatch")
+		if e.NullProtocolSHA != p.NullProtocolSHA || !bound(e.NullBinding, p.DevelopmentSHA, "") {
+			return invalid("null receipt binding mismatch")
 		}
 		if !KILSN11finite(e.NullP) || e.NullP < 0 || e.NullP > 1 {
 			return invalid("invalid null probability")
 		}
-	}
-	if e.DevLiftPresent && !KILSN11finite(e.DevLift) {
-		return invalid("invalid development diagnostic")
+		r.NullCountKnown = true
+		r.NullComplete = e.NullComplete
+		r.Evidence.NullBinding = e.NullBinding
+		r.Evidence.NullPresent, r.Evidence.NullValid = e.NullPresent, e.NullValid
+		r.Evidence.NullComplete, r.Evidence.NullProtocolSHA, r.Evidence.NullP = e.NullComplete, e.NullProtocolSHA, e.NullP
+		if e.NullValid && e.NullComplete == p.NullBudget {
+			addFailure(e.NullP <= p.MaxNullP, "null calibration not passed")
+		}
 	}
 	if e.OOSPresent {
-		if e.SealedOOSSHA != p.SealedOOSSHA || e.MetricID != p.MetricID || e.ComparatorID != p.ComparatorID {
-			return invalid("OOS identity mismatch")
+		if e.SealedOOSSHA != p.SealedOOSSHA || e.MetricID != p.MetricID || e.ComparatorID != p.ComparatorID || !bound(e.OOSBinding, p.SealedOOSSHA, "") {
+			return invalid("OOS receipt binding mismatch")
 		}
 		if !KILSN11finite(e.OOSLift) || !KILSN11finite(e.OOSLower) || !KILSN11finite(e.OOSUpper) || e.OOSLower > e.OOSLift || e.OOSUpper < e.OOSLift {
 			return invalid("invalid OOS effect/uncertainty")
 		}
+		r.Evidence.OOSPresent, r.Evidence.OOSIndependent, r.Evidence.OOSMatched = e.OOSPresent, e.OOSIndependent, e.OOSMatched
+		r.Evidence.OOSBinding = e.OOSBinding
+		r.Evidence.SealedOOSSHA, r.Evidence.MetricID, r.Evidence.ComparatorID = e.SealedOOSSHA, e.MetricID, e.ComparatorID
+		r.Evidence.OOSLift, r.Evidence.OOSLower, r.Evidence.OOSUpper = e.OOSLift, e.OOSLower, e.OOSUpper
+		if e.OOSIndependent && e.OOSMatched {
+			addFailure(e.OOSLift >= p.MinOOSLift, "OOS effect below floor")
+			addFailure(e.OOSLower >= p.MinOOSLower, "OOS uncertainty bound below floor")
+		}
 	}
-	if e.CostPresent && (e.CostEvaluatorSHA != p.CostEvaluatorSHA || !KILSN11finite(e.Cost) || e.Cost < 0) {
-		return invalid("invalid cost evidence")
+	if e.CostPresent {
+		if !e.OOSPresent || e.CostEvaluatorSHA != p.CostEvaluatorSHA || !bound(e.CostBinding, p.SealedOOSSHA, e.OOSBinding.ReceiptSHA) || !KILSN11finite(e.Cost) || e.Cost < 0 {
+			return invalid("invalid cost receipt binding or value")
+		}
+		r.Evidence.CostPresent, r.Evidence.CostBinding, r.Evidence.CostEvaluatorSHA, r.Evidence.Cost = true, e.CostBinding, e.CostEvaluatorSHA, e.Cost
+		addFailure(e.Cost <= p.MaxCost, "cost exceeds cap")
 	}
-	if e.RiskPresent && (e.RiskEvaluatorSHA != p.RiskEvaluatorSHA || !KILSN11finite(e.Risk) || e.Risk < 0) {
-		return invalid("invalid risk evidence")
+	if e.RiskPresent {
+		if !e.OOSPresent || e.RiskEvaluatorSHA != p.RiskEvaluatorSHA || !bound(e.RiskBinding, p.SealedOOSSHA, e.OOSBinding.ReceiptSHA) || !KILSN11finite(e.Risk) || e.Risk < 0 {
+			return invalid("invalid risk receipt binding or value")
+		}
+		r.Evidence.RiskPresent, r.Evidence.RiskBinding, r.Evidence.RiskEvaluatorSHA, r.Evidence.Risk = true, e.RiskBinding, e.RiskEvaluatorSHA, e.Risk
+		addFailure(e.Risk <= p.MaxRisk, "risk exceeds cap")
 	}
-	if e.StabilityPresent && (e.StabilityProtocolSHA != p.StabilityProtocolSHA || !KILSN11finite(e.Stability) || e.Stability < 0 || e.Stability > 1) {
-		return invalid("invalid stability evidence")
+	if e.StabilityPresent {
+		if !e.OOSPresent || e.StabilityProtocolSHA != p.StabilityProtocolSHA || !bound(e.StabilityBinding, p.SealedOOSSHA, e.OOSBinding.ReceiptSHA) || !KILSN11finite(e.Stability) || e.Stability < 0 || e.Stability > 1 {
+			return invalid("invalid stability receipt binding or value")
+		}
+		r.Evidence.StabilityPresent, r.Evidence.StabilityBinding, r.Evidence.StabilityProtocolSHA, r.Evidence.Stability = true, e.StabilityBinding, e.StabilityProtocolSHA, e.Stability
+		addFailure(e.Stability >= p.MinStability, "stability below floor")
 	}
-	if e.TrialsSpent < p.TrialBudget {
-		return stop(KILSN11Unknown, "incomplete trial spend")
+	// Partial evidence and known failures survive UNKNOWN/BUDGET_EXHAUSTED;
+	// absent or unbound payloads have not been copied into the receipt.
+	if !r.TrialsKnown || e.TrialsSpent < p.TrialBudget {
+		return stop(KILSN11Unknown, "incomplete trial spend or evidence")
 	}
 	if e.TrialsComplete < p.TrialBudget {
 		return stop(KILSN11BudgetExhausted, "budget spent but incomplete trial evidence")
 	}
-	if e.NullComplete < p.NullBudget || !e.NullPresent || !e.NullValid {
+	if !r.NullCountKnown || e.NullComplete < p.NullBudget || !e.NullValid {
 		return stop(KILSN11Unknown, "missing or incomplete valid null calibration")
 	}
 	if !e.OOSPresent || !e.OOSIndependent || !e.OOSMatched {
@@ -194,29 +267,9 @@ func KILSN11Decide(frozen KILSN11FrozenProtocol, e KILSN11Evidence) (KILSN11Rece
 	if !e.CostPresent || !e.RiskPresent || !e.StabilityPresent {
 		return stop(KILSN11Unknown, "missing cost/risk/stability")
 	}
-	// Normalize absent optional descriptive field before exposing evidence.
-	if !e.DevLiftPresent {
-		e.DevLift = 0
-	}
-	r.Evidence = e
 	r.CompleteEvidence = true
-	// Inclusive preregistered boundary policy: null p, cost and risk <= caps;
-	// OOS effect/lower bound and stability >= floors. Preserve all failures.
-	for _, check := range []struct {
-		ok     bool
-		reason string
-	}{
-		{e.NullP <= p.MaxNullP, "null calibration not passed"},
-		{e.OOSLift >= p.MinOOSLift, "OOS effect below floor"},
-		{e.OOSLower >= p.MinOOSLower, "OOS uncertainty bound below floor"},
-		{e.Cost <= p.MaxCost, "cost exceeds cap"},
-		{e.Risk <= p.MaxRisk, "risk exceeds cap"},
-		{e.Stability >= p.MinStability, "stability below floor"},
-	} {
-		if !check.ok {
-			r.Failures = append(r.Failures, check.reason)
-		}
-	}
+	// Inclusive preregistered boundaries; only complete evidence can yield
+	// an evaluative conclusion, and only further research may be considered.
 	if len(r.Failures) > 0 {
 		return stop(KILSN11NoAdvantage, "preregistered comparative evidence gates not met")
 	}
