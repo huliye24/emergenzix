@@ -31,8 +31,9 @@ type KILFE08Manifest struct {
 	FeatureVersion, CostEvaluatorVersion, ComparatorID string
 	Partitions                                         []KILFE08Partition
 	SearchRoles                                        []string
-	// Last search-label availability allowed, never in the sealed partition.
-	DecisionCutoffUTC                   int64
+	// Caller-declared freeze must precede all evaluation/rejection events.
+	// Last search-label and receipt availability allowed, never in sealed.
+	FrozenAtUTC, DecisionCutoffUTC      int64
 	LabelHorizonSeconds, EmbargoSeconds int64
 	Seed                                int64
 	TrialBudget                         int
@@ -41,13 +42,23 @@ type KILFE08FrozenManifest struct {
 	ID        string
 	Canonical KILFE08Manifest
 }
+
+// KILFE08PartitionRef identifies the actual declared search slice consumed by
+// an attempt; it binds both role and exact content SHA.
+type KILFE08PartitionRef struct {
+	Role, ContentSHA string
+}
 type KILFE08Outcome struct {
-	ManifestID  string
-	Attempt     int // predeclared 1..TrialBudget
-	State       string
-	HasScore    bool
-	Score       float64
-	EvidenceSHA string
+	ManifestID                string
+	Attempt                   int // predeclared 1..TrialBudget
+	State                     string
+	HasScore                  bool
+	Score                     float64
+	EvidenceSHA               string
+	EvalAtUTC, AvailableAtUTC int64
+	UsedPartitions            []KILFE08PartitionRef
+	// Only an explicit, unscored pre-data rejection can have no partition use.
+	NoPartitionUsed bool
 }
 type KILFE08OutcomeCensus struct {
 	ManifestID, Status                                     string
@@ -112,7 +123,7 @@ func KILFE08Freeze(m KILFE08Manifest) (KILFE08FrozenManifest, error) {
 		return bad("missing or invalid provenance")
 	}
 	if len(m.Partitions) != 3 || len(m.SearchRoles) == 0 || len(m.SearchRoles) > 2 ||
-		m.DecisionCutoffUTC <= 0 || m.LabelHorizonSeconds <= 0 || m.EmbargoSeconds < 0 || m.Seed < 0 ||
+		m.FrozenAtUTC <= 0 || m.DecisionCutoffUTC <= m.FrozenAtUTC || m.LabelHorizonSeconds <= 0 || m.EmbargoSeconds < 0 || m.Seed < 0 ||
 		m.TrialBudget <= 0 || m.TrialBudget > KILFE08MaxAttempts {
 		return bad("invalid contract dimensions, times or budget")
 	}
@@ -173,8 +184,10 @@ func KILFE08Freeze(m KILFE08Manifest) (KILFE08FrozenManifest, error) {
 
 // KILFE08AuditOutcomes binds supplied attempt receipts to a frozen manifest
 // without updating its identity, allocating attempts, searching or selecting.
-// Explicit missing records and unobserved budget slots remain UNKNOWN;
-// an evaluated/rejected receipt is not an independently validated claim.
+// Explicit missing records and unobserved budget slots remain UNKNOWN.
+// Caller-declared freeze/evaluation/availability times and exact role/slice
+// identities must agree; they cannot certify actual chronology or data use.
+// Each evidence digest binds one attempt, not a shared reusable receipt.
 func KILFE08AuditOutcomes(frozen KILFE08FrozenManifest, records []KILFE08Outcome) (KILFE08OutcomeCensus, error) {
 	bad := func(s string) (KILFE08OutcomeCensus, error) { return KILFE08OutcomeCensus{}, errors.New(s) }
 	check, err := KILFE08Freeze(frozen.Canonical)
@@ -187,6 +200,12 @@ func KILFE08AuditOutcomes(frozen KILFE08FrozenManifest, records []KILFE08Outcome
 	}
 	out := KILFE08OutcomeCensus{ManifestID: check.ID, Expected: budget, Missing: budget - len(records)}
 	seen := make(map[int]bool, len(records))
+	seenEvidence := make(map[string]bool, len(records))
+	var allowedRoles [2]bool
+	for _, role := range check.Canonical.SearchRoles {
+		allowedRoles[KILFE08roleIndex(role)] = true
+	}
+	out.Records = make([]KILFE08Outcome, 0, len(records))
 	for _, r := range records {
 		if r.ManifestID != check.ID || r.Attempt <= 0 || r.Attempt > budget || seen[r.Attempt] {
 			return bad("invalid or duplicate attempt binding")
@@ -204,25 +223,68 @@ func KILFE08AuditOutcomes(frozen KILFE08FrozenManifest, records []KILFE08Outcome
 		}
 		switch r.State {
 		case KILFE08Evaluated:
-			if !r.HasScore || !KILFE08validSHA(r.EvidenceSHA) {
-				return bad("evaluated outcome lacks evidence")
+			if !r.HasScore {
+				return bad("evaluated outcome lacks score")
 			}
 			out.Evaluated++
 		case KILFE08Rejected:
-			if !KILFE08validSHA(r.EvidenceSHA) {
-				return bad("rejected outcome lacks evidence")
-			}
 			out.Rejected++
 		case KILFE08Missing:
-			if r.HasScore || r.EvidenceSHA != "" {
+			if r.HasScore || r.EvidenceSHA != "" || r.EvalAtUTC != 0 || r.AvailableAtUTC != 0 || len(r.UsedPartitions) != 0 || r.NoPartitionUsed {
 				return bad("missing outcome has conflicting evidence")
 			}
 			out.Missing++
 		default:
 			return bad("unknown outcome state")
 		}
+		if r.State != KILFE08Missing {
+			// Declared clocks only: require strict freeze-before-event and
+			// availability by the frozen search cutoff, never in sealed.
+			if r.EvalAtUTC <= check.Canonical.FrozenAtUTC || r.AvailableAtUTC < r.EvalAtUTC || r.AvailableAtUTC > check.Canonical.DecisionCutoffUTC {
+				return bad("receipt not frozen before evaluation or not available at cutoff")
+			}
+			if !KILFE08validSHA(r.EvidenceSHA) || seenEvidence[r.EvidenceSHA] {
+				return bad("missing or reused attempt evidence digest")
+			}
+			seenEvidence[r.EvidenceSHA] = true
+			if r.NoPartitionUsed {
+				if r.State != KILFE08Rejected || r.HasScore || len(r.UsedPartitions) != 0 {
+					return bad("conflicting no-partition rejection")
+				}
+			} else {
+				if len(r.UsedPartitions) == 0 || len(r.UsedPartitions) > 2 {
+					return bad("missing or excessive search partition binding")
+				}
+				var used [2]bool
+				var refs [2]KILFE08PartitionRef
+				for _, ref := range r.UsedPartitions {
+					idx := KILFE08roleIndex(ref.Role)
+					if idx < 0 || idx >= 2 || !allowedRoles[idx] || used[idx] {
+						return bad("sealed, unplanned or duplicate receipt role")
+					}
+					p := check.Canonical.Partitions[idx]
+					if ref.ContentSHA != p.ContentSHA {
+						return bad("receipt partition identity mismatch")
+					}
+					last, ok := KILFE08lastLabel(p, check.Canonical.LabelHorizonSeconds)
+					if !ok || r.EvalAtUTC < last {
+						return bad("evaluation before declared labels available")
+					}
+					used[idx], refs[idx] = true, ref
+				}
+				r.UsedPartitions = make([]KILFE08PartitionRef, 0, len(r.UsedPartitions))
+				for i, yes := range used {
+					if yes {
+						r.UsedPartitions = append(r.UsedPartitions, refs[i])
+					}
+				}
+			}
+		}
+		if len(r.UsedPartitions) == 0 {
+			r.UsedPartitions = nil
+		}
+		out.Records = append(out.Records, r)
 	}
-	out.Records = append([]KILFE08Outcome(nil), records...)
 	sort.Slice(out.Records, func(i, j int) bool { return out.Records[i].Attempt < out.Records[j].Attempt })
 	out.Status = "COMPLETE_CENSUS_NOT_ACCEPTANCE"
 	if out.Missing > 0 {
