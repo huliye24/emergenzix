@@ -147,3 +147,14 @@ func TestKILPV03InvalidInputsAtomic(t *testing.T) {
 		t.Fatal(l, e)
 	}
 }
+
+func TestKILPV03ReviewerSubnormalLocalDerivative(t *testing.T) {
+	n := &KILPV03Network{W1: [][]float64{{1}}, B1: []float64{373}, Wpol: [][]float64{{1}}, Bpol: []float64{0}, Wval: []float64{1}, Bval: 0}
+	if q, e := n.KILPV03Backward([]float64{0}, []bool{false}, []float64{1e300}, 0); e == nil || q != nil {
+		t.Fatal("subnormal derivative rounded before rescaling", q, e)
+	}
+	q, e := n.KILPV03Backward([]float64{0}, []bool{true}, []float64{0}, 0)
+	if e != nil || q.DB1[0] != 0 || q.DX[0] != 0 {
+		t.Fatal("zero upstream must remain zero", q, e)
+	}
+}

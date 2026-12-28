@@ -172,7 +172,10 @@ func (n *KILPV03Network) KILPV03Backward(x []float64, illegal []bool, dLogit []f
 			}
 		}
 		deriv := kilPV03derivative(z[k])
-		if !kilPV03finite(deriv) || (deriv == 0 && dh.Sign() != 0) {
+		// A subnormal binary64 local derivative has lost substantial relative
+		// precision before rescaling by an arbitrary upstream gradient. Reject
+		// a nonzero dh in that range; exact zero dh remains mathematically zero.
+		if !kilPV03finite(deriv) || (deriv < math.Float64frombits(0x0010000000000000) && dh.Sign() != 0) {
 			return bad()
 		}
 		dz := new(big.Rat).Mul(dh, kilPV03rat(deriv))
