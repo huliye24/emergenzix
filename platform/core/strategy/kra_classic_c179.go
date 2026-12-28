@@ -41,6 +41,7 @@ type C179Row struct {
 	DirectionalMoveBP                                           int64
 }
 type C179Report struct {
+	Cutoff                                                                                                                        int64
 	Identity                                                                                                                      C179Identity
 	PlanSHA                                                                                                                       string
 	Expected, Due, NotDue, Registered, NoSignal, Missed, SignalFailed, UnknownRegistration, LateRegistration, PendingRegistration int
@@ -185,7 +186,7 @@ func EvaluateC179(p C179Plan, signals []C179Signal, outcomes []C179Outcome) (C17
 		}
 		results[v.ID] = v
 	}
-	r := C179Report{Identity: id, PlanSHA: sha, Expected: len(p.Slots), Capital: "ZERO_CAPITAL_SYNTHETIC", Execution: "NO_EXECUTION", Economics: "UNKNOWN_NO_REALIZED_OUTCOME", Costs: "UNKNOWN_FEE_FUNDING_SLIPPAGE", Source: "UNVERIFIED_SYNTHETIC_FIXTURE"}
+	r := C179Report{Identity: id, PlanSHA: sha, Cutoff: p.Cutoff, Expected: len(p.Slots), Capital: "ZERO_CAPITAL_SYNTHETIC", Execution: "NO_EXECUTION", Economics: "UNKNOWN_NO_REALIZED_OUTCOME", Costs: "UNKNOWN_FEE_FUNDING_SLIPPAGE", Source: "UNVERIFIED_SYNTHETIC_FIXTURE"}
 	for _, slot := range p.Slots {
 		q := C179Row{ID: slot.ID, At: slot.At, OutcomeAt: slot.At + p.Horizon, RegistrationStatus: "UNKNOWN", OutcomeStatus: "NOT_APPLICABLE"}
 		if slot.At > p.Cutoff {

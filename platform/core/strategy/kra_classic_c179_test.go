@@ -114,3 +114,17 @@ func TestC179MarkStartBindingDeadline(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestC179ReportAsOfCutoff(t *testing.T) {
+	p, s, o := c179Fixture()
+	p.Cutoff = 23
+	a, e := EvaluateC179(p, s, o)
+	p.Cutoff = 24
+	b, e2 := EvaluateC179(p, s, o)
+	if e != nil || e2 != nil || a.PlanSHA != b.PlanSHA || a.OutcomePending != b.OutcomePending || reflect.DeepEqual(a, b) {
+		t.Fatal("distinct as-of reports must expose their cutoff", a, b, e, e2)
+	}
+	if a.Cutoff != 23 || b.Cutoff != 24 {
+		t.Fatal("as-of cutoff not exactly retained", a.Cutoff, b.Cutoff)
+	}
+}
