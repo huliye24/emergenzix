@@ -85,3 +85,26 @@ func TestKILQB06WideFiniteAndMalformed(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+func TestKILQB06ExactTopKAndUnderflow(t *testing.T) {
+	p, v := KILQB06Fixture([]float64{1, 2, 3, 100})
+	r, e := KILQB06Compare(p, v, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, bad := range []float64{3, 102} {
+		mt := KILQB06MT07{r.PlanSHA, r.SequenceSHA, 4, 2, 500000, true, bad}
+		if q, e := KILQB06Compare(p, v, &mt); e == nil || q.CallerMT07Q.Known {
+			t.Errorf("in-range wrong top-k result admitted: %v", bad)
+		}
+	}
+	p, v = KILQB06Fixture([]float64{math.SmallestNonzeroFloat64, 0})
+	r, e = KILQB06Compare(p, v, nil)
+	if e != nil || r.Mean.Known || r.Median.Known {
+		t.Errorf("nonzero half-ULP represented as known zero")
+	}
+	exact := reflect.ValueOf(r.Mean).FieldByName("Exact")
+	if !exact.IsValid() || exact.String() == "" || exact.String() == "0" {
+		t.Errorf("exact nonzero underflow missing")
+	}
+}

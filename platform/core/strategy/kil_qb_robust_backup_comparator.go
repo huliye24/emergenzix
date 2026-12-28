@@ -32,15 +32,17 @@ type KILQB06MT07 struct {
 	Q                    float64
 }
 type KILQB06Value struct {
-	Known bool
-	Value float64
+	Known   bool
+	Value   float64
+	Exact   string // exact rational pre-rounding, even when nonzero underflows to display zero
+	Rounded bool
 }
 type KILQB06Report struct {
-	Scope, Status, PlanSHA, SequenceSHA                                                         string
-	Expected, Received, Eligible, Failed, ExplicitUnknown, Missing                              int
-	Trim, LowerRank                                                                             int
-	Mean, Median, Trimmed, LowerQuantile, MeanQ, MedianQ, TrimmedQ, LowerQuantileQ, CallerMT07Q KILQB06Value
-	ActualVerified                                                                              bool
+	Scope, Status, PlanSHA, SequenceSHA                                                                         string
+	Expected, Received, Eligible, Failed, ExplicitUnknown, Missing                                              int
+	Trim, LowerRank                                                                                             int
+	Mean, Median, Trimmed, LowerQuantile, MeanQ, MedianQ, TrimmedQ, LowerQuantileQ, CallerMT07Q, ReferenceMT07Q KILQB06Value
+	ActualVerified                                                                                              bool
 }
 
 func KILQB06DigestOK(s string) bool {
@@ -89,13 +91,18 @@ func kilQB06ExactMean(v []float64) *big.Rat {
 	}
 	return s.Quo(s, new(big.Rat).SetInt64(int64(len(v))))
 }
+func kilQB06Value(r *big.Rat) KILQB06Value {
+	if r == nil {
+		return KILQB06Value{}
+	}
+	v, exact := r.Float64()
+	return KILQB06Value{Known: v != 0 || r.Sign() == 0, Value: v, Exact: r.RatString(), Rounded: !exact}
+}
 func kilQB06Pair(r *big.Rat, offset float64) (KILQB06Value, KILQB06Value) {
 	if r == nil {
 		return KILQB06Value{}, KILQB06Value{}
 	}
-	v, _ := r.Float64()
-	q, _ := new(big.Rat).Add(r, new(big.Rat).SetFloat64(offset)).Float64()
-	return KILQB06Value{true, v}, KILQB06Value{true, q}
+	return kilQB06Value(r), kilQB06Value(new(big.Rat).Add(r, new(big.Rat).SetFloat64(offset)))
 }
 
 // Fixed exact empirical conventions: median averages central pair when even,
@@ -103,8 +110,10 @@ func kilQB06Pair(r *big.Rat, offset float64) (KILQB06Value, KILQB06Value) {
 // lower quantile is nearest-rank ceil(n*num/den), one based. Means use exact
 // binary64 rational input arithmetic then round once. Every heuristic sees
 // the same visible eligible sequence; unknown/failure are never zero-filled.
-// Caller MT07 Q is separately supplied, not a heap implementation or verified
-// financial estimator. The offset is applied equally to alternate backups.
+// Caller MT07 Q is separately supplied and checked against an independent
+// sorted exact reference r+beta*mean(top-k)+(1-beta)*max(top-k), where
+// beta is exact PPM, and final conversion rounds once. No heap or actual
+// financial estimator is implemented. The offset is applied equally to alternate backups.
 func KILQB06Compare(p KILQB06Plan, rows []KILQB06Reward, mt *KILQB06MT07) (KILQB06Report, error) {
 	fail := func() (KILQB06Report, error) {
 		return KILQB06Report{}, fmt.Errorf("INVALID synthetic backup comparison")
@@ -182,6 +191,15 @@ func KILQB06Compare(p KILQB06Plan, rows []KILQB06Reward, mt *KILQB06MT07) (KILQB
 		r.LowerRank = rank
 		r.LowerQuantile, r.LowerQuantileQ = kilQB06Pair(new(big.Rat).SetFloat64(values[rank-1]), p.Offset)
 	}
+	if n >= p.K {
+		mean := kilQB06ExactMean(values[n-p.K:])
+		max := new(big.Rat).SetFloat64(values[n-1])
+		beta := new(big.Rat).SetFrac64(int64(p.BetaPPM), 1000000)
+		other := new(big.Rat).Sub(big.NewRat(1, 1), beta)
+		q := new(big.Rat).Add(new(big.Rat).Mul(beta, mean), new(big.Rat).Mul(other, max))
+		q.Add(q, new(big.Rat).SetFloat64(p.Offset))
+		r.ReferenceMT07Q = kilQB06Value(q)
+	}
 	if mt != nil {
 		if mt.PlanSHA != sha || mt.SequenceSHA != r.SequenceSHA || mt.Eligible != n || mt.K != p.K || mt.BetaPPM != p.BetaPPM {
 			return fail()
@@ -190,12 +208,10 @@ func KILQB06Compare(p KILQB06Plan, rows []KILQB06Reward, mt *KILQB06MT07) (KILQB
 			if n < p.K || math.IsNaN(mt.Q) || math.IsInf(mt.Q, 0) || math.Abs(mt.Q) > 2*KILQB06MaxReward {
 				return fail()
 			}
-			_, lo := kilQB06Pair(new(big.Rat).SetFloat64(values[0]), p.Offset)
-			_, hi := kilQB06Pair(new(big.Rat).SetFloat64(values[n-1]), p.Offset)
-			if mt.Q < lo.Value || mt.Q > hi.Value {
+			if !r.ReferenceMT07Q.Known || mt.Q != r.ReferenceMT07Q.Value {
 				return fail()
 			}
-			r.CallerMT07Q = KILQB06Value{true, mt.Q}
+			r.CallerMT07Q = r.ReferenceMT07Q
 		} else if mt.Q != 0 {
 			return fail()
 		}
