@@ -99,3 +99,15 @@ func TestT900x335ExactVolumeReference(t *testing.T) {
 		}
 	}
 }
+
+func TestT900x335WrongVolumeUnit(t *testing.T) {
+	p, a := t900x335Fixture()
+	p.VolumeUnit = "USD"
+	for i := range a {
+		a[i].VolumeUnit = "USD"
+	}
+	r, e := T900x335AuditOBV(p, a)
+	if e == nil || r.Status != "INVALID" || r.Points != nil {
+		t.Fatal(r, e)
+	}
+}

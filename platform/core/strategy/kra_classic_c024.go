@@ -16,6 +16,7 @@ const (
 )
 const T900x335MaxRows = 10000
 
+// Asset is the bare base asset; VolumeUnit equals Asset and PriceUnit is quote/base.
 // Freeze the rule and source: a positive-volume up-close contributes +volume,
 // a down-close -volume, unchanged close or known zero-volume contributes zero.
 // OBV is base-volume, not quote value or a measure of money flowing in/out.
@@ -45,6 +46,13 @@ type T900x335Report struct {
 	Points                                                                                                                  []T900x335Point
 }
 
+func t900x335Units(asset, price, volume string) bool {
+	if !t900x335Label(asset) || volume != asset {
+		return false
+	}
+	q, b, ok := strings.Cut(price, "/")
+	return ok && b == asset && q != asset && t900x335Label(q) && !strings.Contains(q, "/") && !strings.Contains(asset, "/")
+}
 func t900x335Label(s string) bool   { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
 func t900x335Finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
@@ -62,7 +70,7 @@ func T900x335VerifyOBV(price, volume, tradeVol float64) T900x335ConsistencyResul
 // orders, execution, P&L, cost assessment, or empirical admission.
 func T900x335AuditOBV(p T900x335Plan, in []T900x335Sample) (T900x335Report, error) {
 	bad := T900x335Report{Status: "INVALID", Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
-	if !t900x335Label(p.Asset) || !t900x335Label(p.Version) || !t900x335Label(p.Source) || !t900x335Label(p.PriceUnit) || !t900x335Label(p.VolumeUnit) || !t900x335Label(p.TimeUnit) || p.Start < 0 || p.Step <= 0 || p.Cutoff < p.Start || p.Expected <= 0 || p.Expected > T900x335MaxRows || len(in) > p.Expected || (p.Cutoff-p.Start)/p.Step != int64(p.Expected-1) {
+	if !t900x335Label(p.Asset) || !t900x335Label(p.Version) || !t900x335Label(p.Source) || !t900x335Units(p.Asset, p.PriceUnit, p.VolumeUnit) || !t900x335Label(p.TimeUnit) || p.Start < 0 || p.Step <= 0 || p.Cutoff < p.Start || p.Expected <= 0 || p.Expected > T900x335MaxRows || len(in) > p.Expected || (p.Cutoff-p.Start)/p.Step != int64(p.Expected-1) {
 		return bad, errors.New("invalid frozen OBV plan")
 	}
 	rows := make([]T900x335Sample, p.Expected)
