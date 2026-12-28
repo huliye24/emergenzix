@@ -121,3 +121,39 @@ func TestC298RejectUnsafeInput(t *testing.T) {
 		t.Fatal("row budget")
 	}
 }
+
+// Gross 1 minus 2^-54 then minus 1 is strictly negative in exact binary
+// input arithmetic, although a left-associated Float64 subtraction rounds
+// it to zero. Equal nonconstant sequences are mathematically +1 correlated.
+func TestC298ExactNetAndCorrelationEndpoints(t *testing.T) {
+	c, w, a := c298Fixture()
+	c.HighCorrelationThreshold = 1
+	for i := range a[0].Returns {
+		a[0].Returns[i].GrossBP = float64(i + 1)
+		a[1].Returns[i].GrossBP = float64(i + 1)
+	}
+	short := []C298Account{{ID: a[0].ID, Returns: a[0].Returns[:3]}, {ID: a[1].ID, Returns: a[1].Returns[:3]}}
+	r, e := C298SynchronousStress(c, w[:3], short)
+	if e != nil || !r.Pairs[0].HighCorrelation || r.Pairs[0].Correlation != 1 {
+		t.Errorf("perfect correlation missed at exact threshold: %+v %v", r, e)
+	}
+	a = a[:2]
+	for j := range a {
+		a[j].Returns[0].GrossBP = 1
+		a[j].Returns[0].FeeBP = math.Ldexp(1, -54)
+		a[j].Returns[0].SlippageBP = 1
+	}
+	r, e = C298SynchronousStress(c, w, a)
+	if e != nil || r.Pairs[0].JointLosses != 1 || r.AllAccountsLossIntervals != 1 || r.AggregateLeftTailBP != -math.Ldexp(1, -53) || r.AggregateMaxDrawdownBP != math.Ldexp(1, -53) {
+		t.Errorf("negative cancellation misclassified: %+v %v", r, e)
+	}
+	// Near-perfect but not mathematically perfect: no false admission at 1.
+	c, w, a = c298Fixture()
+	c.HighCorrelationThreshold = 1
+	a = a[:2]
+	a[0].Returns[0].GrossBP = math.Nextafter(a[0].Returns[0].GrossBP, 0)
+	r, e = C298SynchronousStress(c, w, a)
+	if e != nil || !r.Pairs[0].CorrelationKnown || r.Pairs[0].HighCorrelation || r.Pairs[0].Correlation >= 1 {
+		t.Errorf("near-perfect correlation falsely certified at 1: %+v %v", r, e)
+	}
+}

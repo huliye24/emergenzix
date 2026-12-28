@@ -3,6 +3,7 @@ package strategy
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"sort"
 	"strings"
 )
@@ -71,34 +72,121 @@ func c298ReturnValid(o C298Return, w C298Interval, cutoff int64) bool {
 			return false
 		}
 	}
-	return o.FeeBP+o.SlippageBP+o.FundingBP <= c298MaxBP
+	return c298Cost(o).Cmp(c298Scaled(c298MaxBP)) <= 0
 }
-func c298Net(o C298Return) float64  { return o.GrossBP - o.FeeBP - o.SlippageBP - o.FundingBP }
-func c298Cost(o C298Return) float64 { return o.FeeBP + o.SlippageBP + o.FundingBP }
+
+// Every bounded finite binary64 input is an exact dyadic integer when
+// multiplied by 2^1074. Do arithmetic and loss classification on that common
+// scale, avoiding premature rounding from sequential floating subtraction.
+// The scale is implicit; at most ~1100 bits per input and ~2240 bits for
+// bounded centered products, irrespective of caller-supplied numeric scale.
+func c298Scaled(v float64) *big.Int {
+	bits := math.Float64bits(v)
+	exp := (bits >> 52) & 0x7ff
+	mant := bits & ((uint64(1) << 52) - 1)
+	if exp != 0 {
+		mant |= uint64(1) << 52
+	}
+	z := new(big.Int).SetUint64(mant)
+	if exp > 0 {
+		z.Lsh(z, uint(exp-1))
+	}
+	if bits>>63 != 0 {
+		z.Neg(z)
+	}
+	return z
+}
+func c298Cost(o C298Return) *big.Int {
+	z := c298Scaled(o.FeeBP)
+	z.Add(z, c298Scaled(o.SlippageBP))
+	return z.Add(z, c298Scaled(o.FundingBP))
+}
+func c298Net(o C298Return) *big.Int {
+	z := c298Scaled(o.GrossBP)
+	return z.Sub(z, c298Cost(o))
+}
+func c298Float(z *big.Int) float64 {
+	f := new(big.Float).SetInt(z)
+	f.SetMantExp(f, -1074)
+	out, _ := f.Float64()
+	return out
+}
 
 type c298Moments struct {
-	n                   int
-	mx, my, vx, vy, cov float64
+	n                     int
+	sx, sy, sxx, syy, sxy big.Int
 }
 
-func (s *c298Moments) add(x, y float64) {
+func (s *c298Moments) add(x, y *big.Int) {
 	s.n++
-	dx, dy := x-s.mx, y-s.my
-	s.mx += dx / float64(s.n)
-	s.my += dy / float64(s.n)
-	s.vx += dx * (x - s.mx)
-	s.vy += dy * (y - s.my)
-	s.cov += dx * (y - s.my)
+	s.sx.Add(&s.sx, x)
+	s.sy.Add(&s.sy, y)
+	var p big.Int
+	p.Mul(x, x)
+	s.sxx.Add(&s.sxx, &p)
+	p.Mul(y, y)
+	s.syy.Add(&s.syy, &p)
+	p.Mul(x, y)
+	s.sxy.Add(&s.sxy, &p)
 }
-func (s c298Moments) result(min int) (float64, bool) {
-	if s.n < min || s.vx <= 0 || s.vy <= 0 {
-		return 0, false
+func (s *c298Moments) result(min int, threshold float64) (float64, bool, bool) {
+	if s.n < min {
+		return 0, false, false
 	}
-	v := s.cov / math.Sqrt(s.vx) / math.Sqrt(s.vy)
-	if !c298Finite(v) || math.Abs(v) > 1+1e-12 {
-		return 0, false
+	n := big.NewInt(int64(s.n))
+	var vx, vy, cov, tmp big.Int
+	vx.Mul(&s.sxx, n)
+	tmp.Mul(&s.sx, &s.sx)
+	vx.Sub(&vx, &tmp)
+	vy.Mul(&s.syy, n)
+	tmp.Mul(&s.sy, &s.sy)
+	vy.Sub(&vy, &tmp)
+	if vx.Sign() <= 0 || vy.Sign() <= 0 {
+		return 0, false, false
 	}
-	return math.Max(-1, math.Min(1, v)), true
+	cov.Mul(&s.sxy, n)
+	tmp.Mul(&s.sx, &s.sy)
+	cov.Sub(&cov, &tmp)
+	var sq, den big.Int
+	sq.Mul(&cov, &cov)
+	den.Mul(&vx, &vy)
+	cmp := sq.Cmp(&den)
+	if cmp > 0 {
+		return 0, false, false
+	}
+	// Compare positive correlation >= exact supplied binary64 threshold by
+	// squaring both sides and cross-multiplying integers; avoid sqrt/roundoff
+	// near any threshold, especially the mathematically perfect +1 endpoint.
+	tr := new(big.Rat).SetFloat64(threshold)
+	var lhs, rhs big.Int
+	lhs.Mul(tr.Denom(), tr.Denom())
+	lhs.Mul(&lhs, &sq)
+	rhs.Mul(tr.Num(), tr.Num())
+	rhs.Mul(&rhs, &den)
+	high := cov.Sign() > 0 && lhs.Cmp(&rhs) >= 0
+	if cmp == 0 {
+		if cov.Sign() > 0 {
+			return 1, true, high
+		}
+		return -1, true, high
+	}
+	if cov.Sign() == 0 {
+		return 0, true, false
+	}
+	// Display is rounded only after the exact classification. Reserve +/-1
+	// for true endpoints, so near-perfect values never display as certified 1.
+	f := new(big.Float).SetPrec(128).SetInt(&cov)
+	root := new(big.Float).SetPrec(128).SetInt(&den)
+	root.Sqrt(root)
+	f.Quo(f, root)
+	v, _ := f.Float64()
+	if !c298Finite(v) {
+		return 0, false, false
+	}
+	if math.Abs(v) >= 1 {
+		v = math.Copysign(math.Nextafter(1, 0), v)
+	}
+	return v, true, high
 }
 
 // C298SynchronousStress compares caller-frozen aligned intervals. Each
@@ -107,7 +195,9 @@ func (s c298Moments) result(min int) (float64, bool) {
 // diagnostic, not verified returns or proof of independence. Pair correlations
 // use pairwise valid observations and list their own denominators. The
 // aggregate uses fully known intervals only; missing intervals are UNKNOWN,
-// never reported as flat or zero profit. No fitted parameters or account access.
+// never reported as flat or zero profit. Net, costs, loss signs, cumulative
+// drawdown, and threshold comparisons are exact on finite binary64 inputs;
+// displayed metrics are rounded only at output. No account access.
 func C298SynchronousStress(cfg C298Config, intervals []C298Interval, accounts []C298Account) (C298Report, error) {
 	fail := func() (C298Report, error) { return C298Report{}, fmt.Errorf("invalid C298 frozen synchronous stress") }
 	n, m := len(intervals), len(accounts)
@@ -137,9 +227,9 @@ func C298SynchronousStress(cfg C298Config, intervals []C298Interval, accounts []
 		}
 	}
 	out := C298Report{DatasetVersion: cfg.DatasetVersion, Partition: cfg.Partition, Cutoff: cfg.Cutoff, ExpectedIntervals: n, AccountCount: m, Scope: "SYNTHETIC_ALIGNED_EQUAL_NOTIONAL_STRESS_NOT_INDEPENDENT_SAMPLES"}
-	var peak float64
+	var aggregate, aggregateCost, tail, drawdown, peak big.Int
 	for i := range intervals {
-		sum, cost := 0.0, 0.0
+		var sum, cost big.Int
 		losses, active := 0, 0
 		known := true
 		for _, a := range sorted {
@@ -149,9 +239,9 @@ func C298SynchronousStress(cfg C298Config, intervals []C298Interval, accounts []
 				break
 			}
 			v := c298Net(o)
-			sum += v
-			cost += c298Cost(o)
-			if v < 0 {
+			sum.Add(&sum, v)
+			cost.Add(&cost, c298Cost(o))
+			if v.Sign() < 0 {
 				losses++
 			}
 			if o.Active {
@@ -162,8 +252,8 @@ func C298SynchronousStress(cfg C298Config, intervals []C298Interval, accounts []
 			continue
 		}
 		out.CompleteIntervals++
-		out.AggregateNetBP += sum
-		out.AggregateCostBP += cost
+		aggregate.Add(&aggregate, &sum)
+		aggregateCost.Add(&aggregateCost, &cost)
 		if losses == m {
 			out.AllAccountsLossIntervals++
 		}
@@ -173,16 +263,22 @@ func C298SynchronousStress(cfg C298Config, intervals []C298Interval, accounts []
 		if active == 0 {
 			out.FlatIntervals++
 		}
-		if out.CompleteIntervals == 1 || sum < out.AggregateLeftTailBP {
-			out.AggregateLeftTailBP = sum
+		if out.CompleteIntervals == 1 || sum.Cmp(&tail) < 0 {
+			tail.Set(&sum)
 		}
-		if out.AggregateNetBP > peak {
-			peak = out.AggregateNetBP
+		if aggregate.Cmp(&peak) > 0 {
+			peak.Set(&aggregate)
 		}
-		if dd := peak - out.AggregateNetBP; dd > out.AggregateMaxDrawdownBP {
-			out.AggregateMaxDrawdownBP = dd
+		var dd big.Int
+		dd.Sub(&peak, &aggregate)
+		if dd.Cmp(&drawdown) > 0 {
+			drawdown.Set(&dd)
 		}
 	}
+	out.AggregateNetBP = c298Float(&aggregate)
+	out.AggregateCostBP = c298Float(&aggregateCost)
+	out.AggregateLeftTailBP = c298Float(&tail)
+	out.AggregateMaxDrawdownBP = c298Float(&drawdown)
 	out.UnknownIntervals = n - out.CompleteIntervals
 	out.AggregateKnown = out.CompleteIntervals > 0
 	for i, a := range sorted {
@@ -196,14 +292,13 @@ func C298SynchronousStress(cfg C298Config, intervals []C298Interval, accounts []
 				}
 				u, v := c298Net(x), c298Net(y)
 				s.add(u, v)
-				if u < 0 && v < 0 {
+				if u.Sign() < 0 && v.Sign() < 0 {
 					q.JointLosses++
 				}
 			}
 			q.Valid = s.n
 			q.Unknown = n - q.Valid
-			q.Correlation, q.CorrelationKnown = s.result(cfg.MinPairSamples)
-			q.HighCorrelation = q.CorrelationKnown && q.Correlation >= cfg.HighCorrelationThreshold
+			q.Correlation, q.CorrelationKnown, q.HighCorrelation = s.result(cfg.MinPairSamples, cfg.HighCorrelationThreshold)
 			out.Pairs = append(out.Pairs, q)
 		}
 	}
