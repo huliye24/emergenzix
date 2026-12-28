@@ -8,7 +8,9 @@ import (
 
 func c303fixture() (C303Plan, []C303Receipt) {
 	p := C303Plan{Scope: "SYNTHETIC_ENGINEERING", Dataset: "d", Version: "v", Instrument: "synthetic", Venue: "fixture", Unit: "UTC_UNIX_MS", Split: "SYNTHETIC_DEV", FrozenAt: 1, Cutoff: 50, Events: []C303Expected{{"e1", "publication", "reviewer", 10}, {"e2", "publication", "reviewer", 30}}}
-	x := C303Receipt{ID: "e1", PlanSHA: C303PlanSHA(p), Source: "publication", IndependentSource: "reviewer", PublicationSHA: strings.Repeat("1", 64), VerificationSHA: strings.Repeat("2", 64), EventAt: 10, PublishedAt: 11, AvailableAt: 12, VerifiedAt: 13, VerificationAvailableAt: 14, Known: true, Corroborated: true}
+	x := C303Receipt{ID: "e1", PlanSHA: C303PlanSHA(p), Source: "publication", IndependentSource: "reviewer", EventAt: 10, PublishedAt: 11, AvailableAt: 12, VerifiedAt: 13, VerificationAvailableAt: 14, Known: true, Corroborated: true}
+	x.PublicationSHA = C303PublicationSHA(x)
+	x.VerificationSHA = C303VerificationSHA(x)
 	return p, []C303Receipt{x}
 }
 func TestC303RiskNotRecommendation(t *testing.T) {
@@ -56,5 +58,40 @@ func TestC303RejectAndImmutable(t *testing.T) {
 		if _, e := C303Audit(p, x); e == nil {
 			t.Fatal("invalid")
 		}
+	}
+}
+
+func TestC303StalePublicationAndVerifier(t *testing.T) {
+	p, v := c303fixture()
+	v[0].PublishedAt = v[0].EventAt
+	if _, e := C303Audit(p, v); e == nil {
+		t.Fatal("stale publication accepted")
+	}
+	p, v = c303fixture()
+	v[0].VerifiedAt++
+	v[0].VerificationAvailableAt++
+	if _, e := C303Audit(p, v); e == nil {
+		t.Fatal("stale verification accepted")
+	}
+}
+
+func TestC303VerifierBoundToPublication(t *testing.T) {
+	p, v := c303fixture()
+	oldP, oldV := v[0].PublicationSHA, v[0].VerificationSHA
+	v[0].AvailableAt++
+	v[0].PublicationSHA = C303PublicationSHA(v[0])
+	if oldP == v[0].PublicationSHA {
+		t.Fatal("publication reused")
+	}
+	if _, e := C303Audit(p, v); e == nil {
+		t.Fatal("old verification rebound")
+	}
+	v[0].VerificationSHA = C303VerificationSHA(v[0])
+	if oldV == v[0].VerificationSHA {
+		t.Fatal("verifier reused")
+	}
+	r, e := C303Audit(p, v)
+	if e != nil || r.Flagged != 1 || r.Flags[0].PublicationAvailableAt != 13 || r.Flags[0].VerifiedAt != 13 || r.Flags[0].VerificationAvailableAt != 14 || r.Flags[0].AvailableAt != 14 {
+		t.Fatal(r, e)
 	}
 }

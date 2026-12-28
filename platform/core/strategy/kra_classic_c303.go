@@ -27,8 +27,8 @@ type C303Receipt struct {
 	Known, Corroborated                                                     bool
 }
 type C303Flag struct {
-	ID, Source, IndependentSource, PublicationSHA, VerificationSHA, Status string
-	EventAt, PublishedAt, AvailableAt                                      int64
+	ID, Source, IndependentSource, PublicationSHA, VerificationSHA, Status                         string
+	EventAt, PublishedAt, AvailableAt, PublicationAvailableAt, VerifiedAt, VerificationAvailableAt int64
 }
 type C303Report struct {
 	PlanSHA, Status, EconomicStatus                                string
@@ -66,6 +66,39 @@ func C303PlanSHA(p C303Plan) string {
 		return ""
 	}
 	h := sha256.Sum256(append([]byte("C303-plan-v1\x00"), b...))
+	return hex.EncodeToString(h[:])
+}
+
+// C303PublicationSHA and C303VerificationSHA bind structured caller assertions,
+// not real publication bytes or authenticated source receipts.
+func C303PublicationSHA(x C303Receipt) string {
+	if !x.Known || !c303token(x.ID) || !c303token(x.Source) || !c303sha(x.PlanSHA) || x.EventAt <= 0 || x.PublishedAt < x.EventAt || x.AvailableAt < x.PublishedAt {
+		return ""
+	}
+	b, e := json.Marshal(struct {
+		ID, PlanSHA, Source               string
+		EventAt, PublishedAt, AvailableAt int64
+		Known                             bool
+	}{x.ID, x.PlanSHA, x.Source, x.EventAt, x.PublishedAt, x.AvailableAt, x.Known})
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(append([]byte("C303-publication-v1\x00"), b...))
+	return hex.EncodeToString(h[:])
+}
+func C303VerificationSHA(x C303Receipt) string {
+	if !x.Corroborated || !c303token(x.IndependentSource) || x.IndependentSource == x.Source || !c303sha(x.PublicationSHA) || x.PublicationSHA != C303PublicationSHA(x) || x.VerifiedAt < x.PublishedAt || x.VerificationAvailableAt < x.VerifiedAt {
+		return ""
+	}
+	b, e := json.Marshal(struct {
+		PublicationSHA, PlanSHA, ID, Source, IndependentSource string
+		EventAt, VerifiedAt, VerificationAvailableAt           int64
+		Corroborated                                           bool
+	}{x.PublicationSHA, x.PlanSHA, x.ID, x.Source, x.IndependentSource, x.EventAt, x.VerifiedAt, x.VerificationAvailableAt, x.Corroborated})
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(append([]byte("C303-verification-v1\x00"), b...))
 	return hex.EncodeToString(h[:])
 }
 
@@ -110,7 +143,7 @@ func C303Audit(p C303Plan, obs []C303Receipt) (C303Report, error) {
 			}
 			continue
 		}
-		if x.PublishedAt < x.EventAt || x.AvailableAt < x.PublishedAt || !c303sha(x.PublicationSHA) || proof[x.PublicationSHA] {
+		if x.PublishedAt < x.EventAt || x.AvailableAt < x.PublishedAt || !c303sha(x.PublicationSHA) || x.PublicationSHA != C303PublicationSHA(x) || proof[x.PublicationSHA] {
 			return bad()
 		}
 		if _, ok := by[x.ID]; ok {
@@ -118,7 +151,7 @@ func C303Audit(p C303Plan, obs []C303Receipt) (C303Report, error) {
 		}
 		proof[x.PublicationSHA] = true
 		if x.Corroborated {
-			if x.IndependentSource != w.IndependentSource || x.VerifiedAt < x.PublishedAt || x.VerificationAvailableAt < x.VerifiedAt || !c303sha(x.VerificationSHA) || proof[x.VerificationSHA] {
+			if x.IndependentSource != w.IndependentSource || x.VerifiedAt < x.PublishedAt || x.VerificationAvailableAt < x.VerifiedAt || !c303sha(x.VerificationSHA) || x.VerificationSHA != C303VerificationSHA(x) || proof[x.VerificationSHA] {
 				return bad()
 			}
 			proof[x.VerificationSHA] = true
@@ -143,6 +176,7 @@ func C303Audit(p C303Plan, obs []C303Receipt) (C303Report, error) {
 				f.Source = x.Source
 				f.PublishedAt = x.PublishedAt
 				f.AvailableAt = x.AvailableAt
+				f.PublicationAvailableAt = x.AvailableAt
 				f.PublicationSHA = x.PublicationSHA
 				if !x.Corroborated {
 					r.Uncorroborated++
@@ -152,6 +186,8 @@ func C303Audit(p C303Plan, obs []C303Receipt) (C303Report, error) {
 					f.Status = "CALLER_CORROBORATED_SYNTHETIC_RISK_EVENT"
 					f.IndependentSource = x.IndependentSource
 					f.VerificationSHA = x.VerificationSHA
+					f.VerifiedAt = x.VerifiedAt
+					f.VerificationAvailableAt = x.VerificationAvailableAt
 					if x.VerificationAvailableAt > f.AvailableAt {
 						f.AvailableAt = x.VerificationAvailableAt
 					}
