@@ -26,12 +26,14 @@ type C178Reference struct {
 	EntryAt, ExitAt, EntryAvailableAt, ExitAvailableAt, EntryTicks, ExitTicks int64
 }
 type C178Stress struct {
-	ID, PlanSHA, SlotID, ReferenceSHA, CostSHA, Status, ReceiptSHA                                                                                                                                                                                        string
-	QueueAt, QueueAvailableAt, QueueAheadLots, ObservedQueueConsumptionLots, FilledLots, EntryAt, EntryAvailableAt, ExitAt, ExitAvailableAt, FinalAvailableAt, EntryTicks, ExitTicks, FeeAtoms, FundingDebitAtoms, IncrementalSlipAtoms, FailureCostAtoms int64
+	ID, PlanSHA, SlotID, ReferenceSHA, CostSHA, Status, ReceiptSHA                                                                                                                                                                                                                                      string
+	QueueAt, QueueAvailableAt, QueueAheadLots, ObservedQueueConsumptionLots, FilledLots, EntryAt, EntryAvailableAt, ExitAt, ExitAvailableAt, FinalAvailableAt, EntryTicks, ExitTicks, FeeAtoms, FundingDebitAtoms, IncrementalSlipAtoms, FailureCostAtoms, ConsumptionThroughAt, ConsumptionAvailableAt int64
 }
 type C178Row struct {
 	ID, Status, StressStatus                                                            string
 	ReferenceKnown, StressKnown, Matched                                                bool
+	RetrospectiveCapChecked                                                             bool
+	QueueAvailableAt, ConsumptionThroughAt, ConsumptionAvailableAt                      int64
 	IntendedLots, FilledLots, UnfilledLots, DelayMillis, ReferenceNet, StressNet, Delta int64
 }
 type C178Metrics struct {
@@ -41,6 +43,7 @@ type C178Metrics struct {
 }
 type C178Report struct {
 	PlanSHA, Status, EconomicStatus                                                         string
+	Cutoff                                                                                  int64
 	Expected, Due, NotDue, Matched, Unknown, FullFills, PartialFills, NoFills, Flat, Failed int
 	Reference, Stress                                                                       C178Metrics
 	MatchedReferenceNet, MatchedStressNet, MatchedDelta                                     int64
@@ -158,7 +161,7 @@ func c178Metrics(v []int64, complete bool) C178Metrics {
 // Reference full-size mark-to-mark is a synthetic frictionless comparator,
 // never a fill. Stress consumes separate caller-supplied synthetic terminal
 // receipts (no generated fills); queue volume is only a conservative consistency
-// cap on FILLED lots, not actual execution proof. Incremental slippage is an
+// cap on FILLED lots, not actual execution proof. Queue evidence must be available and consumption measured through and available by declared entry. Incremental slippage is an
 // explicitly additional cash debit beyond supplied fill prices. Funding debit
 // may be a credit. Closed-window additive net/drawdown and empirical 5% lower
 // rank only on complete full census; actual trading costs/results UNKNOWN.
@@ -207,15 +210,15 @@ func C178Audit(p C178Plan, refs []C178Reference, stress []C178Stress) (C178Repor
 			return bad()
 		}
 		if r.Status == "FLAT" {
-			if r.QueueAt != 0 || r.QueueAvailableAt != 0 || r.QueueAheadLots != 0 || r.ObservedQueueConsumptionLots != 0 {
+			if r.QueueAt != 0 || r.QueueAvailableAt != 0 || r.QueueAheadLots != 0 || r.ObservedQueueConsumptionLots != 0 || r.ConsumptionThroughAt != 0 || r.ConsumptionAvailableAt != 0 {
 				return bad()
 			}
 		} else {
-			if r.QueueAt < v.DecisionAt || r.QueueAt >= v.EndAt || r.QueueAvailableAt < r.QueueAt || r.QueueAvailableAt > r.FinalAvailableAt {
+			if r.QueueAt < v.DecisionAt || r.QueueAt >= v.EndAt || r.QueueAvailableAt < r.QueueAt || r.QueueAvailableAt > r.FinalAvailableAt || r.ConsumptionThroughAt < r.QueueAt || r.ConsumptionThroughAt > v.EndAt || r.ConsumptionAvailableAt < r.ConsumptionThroughAt || r.ConsumptionAvailableAt < r.QueueAvailableAt || r.ConsumptionAvailableAt > r.FinalAvailableAt {
 				return bad()
 			}
 			if r.Status == "SYNTHETIC_CLOSED" {
-				if r.EntryAt < r.QueueAt || r.EntryAvailableAt < r.QueueAvailableAt || r.ExitAt != v.EndAt || r.FilledLots > r.ObservedQueueConsumptionLots-r.QueueAheadLots {
+				if r.EntryAt < r.QueueAt || r.QueueAvailableAt > r.EntryAt || r.ConsumptionThroughAt > r.EntryAt || r.ConsumptionAvailableAt > r.EntryAt || r.ExitAt != v.EndAt || r.FilledLots > r.ObservedQueueConsumptionLots-r.QueueAheadLots {
 					return bad()
 				}
 			}
@@ -226,7 +229,7 @@ func C178Audit(p C178Plan, refs []C178Reference, stress []C178Stress) (C178Repor
 		ids[r.ID] = true
 		sb[r.SlotID] = r
 	}
-	out := C178Report{PlanSHA: h, Status: "UNKNOWN_INCOMPLETE", EconomicStatus: "UNKNOWN_NO_ACTUAL_EXECUTION", Expected: len(p.Slots)}
+	out := C178Report{PlanSHA: h, Status: "UNKNOWN_INCOMPLETE", EconomicStatus: "UNKNOWN_NO_ACTUAL_EXECUTION", Cutoff: p.Cutoff, Expected: len(p.Slots)}
 	var refVals, stressVals []int64
 	for _, v := range p.Slots {
 		r := C178Row{ID: v.ID, IntendedLots: v.IntendedLots, Status: "NOT_DUE"}
@@ -254,6 +257,10 @@ func C178Audit(p C178Plan, refs []C178Reference, stress []C178Stress) (C178Repor
 			gross := int64(0)
 			if x.Status == "SYNTHETIC_CLOSED" {
 				r.DelayMillis = x.EntryAt - v.DecisionAt
+				r.RetrospectiveCapChecked = true
+				r.QueueAvailableAt = x.QueueAvailableAt
+				r.ConsumptionThroughAt = x.ConsumptionThroughAt
+				r.ConsumptionAvailableAt = x.ConsumptionAvailableAt
 				gross = c178Net(v.Side, x.EntryTicks, x.ExitTicks, x.FilledLots)
 				if x.FilledLots == v.IntendedLots {
 					out.FullFills++
