@@ -14,6 +14,11 @@ type Threshold struct {
 
 // CoExStats holds descriptive co‑exceedance statistics for two aligned series.
 type CoExStats struct {
+	// N is the exact paired denominator, including non-tail observations.
+	// Empty input has N=0 and undefined (NaN) joint frequencies.
+	N                   int
+	JointUpperFrequency float64
+	JointLowerFrequency float64
 	// Marginal counts
 	MarginalUpperX int
 	MarginalUpperY int
@@ -21,8 +26,8 @@ type CoExStats struct {
 	MarginalLowerY int
 
 	// Joint counts
-	JointUpper   int
-	JointLower   int
+	JointUpper int
+	JointLower int
 
 	// Conditional fractions (0..1). NaN indicates undefined due to zero marginal.
 	ConditionalUpperXGivenY float64
@@ -62,7 +67,7 @@ func TailCoExceedance(xs, ys []float64, thX, thY Threshold) (*CoExStats, error) 
 		return nil, &ErrInvalidInput{msg: "threshold Y lower must be < upper"}
 	}
 
-	stats := &CoExStats{}
+	stats := &CoExStats{N: len(xs)}
 
 	for i := 0; i < len(xs); i++ {
 		x := xs[i]
@@ -96,17 +101,20 @@ func TailCoExceedance(xs, ys []float64, thX, thY Threshold) (*CoExStats, error) 
 		}
 	}
 
+	// Joint frequencies use the entire aligned sample denominator, not a tail marginal.
+	stats.JointUpperFrequency = tailCoExFraction(stats.JointUpper, stats.N)
+	stats.JointLowerFrequency = tailCoExFraction(stats.JointLower, stats.N)
 	// Conditional fractions
-	stats.ConditionalUpperXGivenY = fraction(stats.JointUpper, stats.MarginalUpperY)
-	stats.ConditionalUpperYGivenX = fraction(stats.JointUpper, stats.MarginalUpperX)
-	stats.ConditionalLowerXGivenY = fraction(stats.JointLower, stats.MarginalLowerY)
-	stats.ConditionalLowerYGivenX = fraction(stats.JointLower, stats.MarginalLowerX)
+	stats.ConditionalUpperXGivenY = tailCoExFraction(stats.JointUpper, stats.MarginalUpperY)
+	stats.ConditionalUpperYGivenX = tailCoExFraction(stats.JointUpper, stats.MarginalUpperX)
+	stats.ConditionalLowerXGivenY = tailCoExFraction(stats.JointLower, stats.MarginalLowerY)
+	stats.ConditionalLowerYGivenX = tailCoExFraction(stats.JointLower, stats.MarginalLowerX)
 
 	return stats, nil
 }
 
-// fraction returns a/b as float64, or NaN if b==0.
-func fraction(a, b int) float64 {
+// tailCoExFraction returns a/b as float64, or NaN if b==0.
+func tailCoExFraction(a, b int) float64 {
 	if b == 0 {
 		return math.NaN()
 	}
