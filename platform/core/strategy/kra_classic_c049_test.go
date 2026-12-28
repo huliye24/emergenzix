@@ -177,7 +177,7 @@ func TestC049BoundaryAndLateCannotClaimComplete(t *testing.T) {
 	s[3].AvailableAt = c.Cutoff.Add(time.Second)
 	c.ExpectedSamples = 3
 	a, e = AnalyzeC049(s, c)
-	if e != nil || a.Status != "UNKNOWN" || a.LateSamples != 1 || a.MissingSamples != 0 {
+	if e != nil || a.Status != "COMPLETE_QUOTE_DIAGNOSTIC" || a.LateSamples != 1 || a.MissingSamples != 0 {
 		t.Fatal(a, e)
 	}
 }
@@ -214,5 +214,36 @@ func TestC049FrozenSourceBinding(t *testing.T) {
 	c.FrozenAt = c.Start.Add(time.Second)
 	if _, e := AnalyzeC049(s, c); e == nil {
 		t.Fatal("posthoc freeze accepted")
+	}
+}
+
+func TestC049TransportCannotAlterDecisionCompleteness(t *testing.T) {
+	s, c := c049Fixture(5, 20, 8)
+	want, e := AnalyzeC049(s, c)
+	if e != nil || want.Status != "COMPLETE_QUOTE_DIAGNOSTIC" {
+		t.Fatal(want, e)
+	}
+	late := s[2]
+	late.AvailableAt = c.Cutoff.Add(time.Second)
+	late.Ask = math.NaN()
+	got, e := AnalyzeC049(append(s, late), c)
+	if e != nil || got.Status != want.Status || got.Reason != want.Reason || !reflect.DeepEqual(got.Events, want.Events) || got.ValidSamples != want.ValidSamples || got.MissingSamples != want.MissingSamples {
+		t.Fatal(got, e)
+	}
+}
+
+func TestC049ExplicitPriceUnitAndStrictFreeze(t *testing.T) {
+	s, c := c049Fixture(5, 20, 8)
+	c.FrozenAt = c.Start
+	if _, e := AnalyzeC049(s, c); e == nil {
+		t.Fatal("equal freeze accepted")
+	}
+	s, c = c049Fixture(5, 20, 8)
+	c.QuoteUnit = "arbitrary"
+	for i := range s {
+		s[i].QuoteUnit = c.QuoteUnit
+	}
+	if _, e := AnalyzeC049(s, c); e == nil {
+		t.Fatal("unsupported quote unit")
 	}
 }
