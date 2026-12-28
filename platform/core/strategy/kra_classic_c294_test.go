@@ -179,3 +179,66 @@ func TestC294InvalidNoPartialAndLegacy(t *testing.T) {
 		}
 	}
 }
+
+func TestC294CompleteBlockCensusCannotHideUnselectedUnknown(t *testing.T) {
+	p, r := c294Fixture()
+	p.BlockBars = 1
+	p.TrainEnd = 4
+	p.TrainCutoff = 4
+	p.FrozenAt = 4
+	p.DevStart = 5
+	p.Requests = []C294Request{{"review", "TREND", 0, 5, 5}}
+	for c294Word(p.Requests[0].Seed)%3 == 2 {
+		p.Requests[0].Seed++
+	}
+	r = r[:3]
+	r[2] = C294TrainingRow{Identity: p.Identity, At: 3, StateAvailableAt: 3, OutcomeAvailableAt: 4, Regime: "TREND", Status: "UNKNOWN"}
+	got, e := AuditC294(p, r)
+	if e != nil || got.EligibleStarts != 3 || got.NetCompleteStarts != 2 || got.NetUnknownStarts != 1 || got.UnavailableStarts != 0 ||
+		got.PairedKnown != 1 || got.FullKnown || got.Status != "UNKNOWN_INCOMPLETE_BLOCK_EVIDENCE" ||
+		got.Results[0].ConditionalStarts != 3 || got.Results[0].ConditionalNetCompleteStarts != 2 || got.Results[0].ConditionalNetUnknownStarts != 1 {
+		t.Fatal(got, e)
+	}
+	// A block with a received fill but unknown cost also remains eligible,
+	// not silently filtered out of its conditional universe.
+	r[2] = r[1]
+	r[2].At = 3
+	r[2].StateAvailableAt = 3
+	r[2].OutcomeAvailableAt = 4
+	r[2].CostKnown = false
+	r[2].FeeBP = 0
+	r[2].SpreadBP = 0
+	r[2].SlippageBP = 0
+	r[2].FundingBP = 0
+	got, e = AuditC294(p, r)
+	if e != nil || got.EligibleStarts != 3 || got.NetUnknownStarts != 1 || got.FullKnown {
+		t.Fatal(got, e)
+	}
+	r[2].CostKnown = true
+	got, e = AuditC294(p, r)
+	if e != nil || got.NetCompleteStarts != 3 || got.NetUnknownStarts != 0 || !got.FullKnown {
+		t.Fatal(got, e)
+	}
+}
+func TestC294NoPositionRequiresKnownZeroReceipt(t *testing.T) {
+	p, _ := c294Fixture()
+	p.BlockBars = 1
+	p.TrainEnd = 2
+	p.TrainCutoff = 2
+	p.FrozenAt = 2
+	p.DevStart = 3
+	p.Requests = []C294Request{{"review", "TREND", 1, 3, 3}}
+	for _, status := range []string{"FLAT", "NO_FILL"} {
+		for _, flags := range [][2]bool{{false, false}, {true, false}, {false, true}, {true, true}} {
+			rows := []C294TrainingRow{{Identity: p.Identity, At: 1, StateAvailableAt: 1, OutcomeAvailableAt: 2, Regime: "TREND", Status: status, GrossKnown: flags[0], CostKnown: flags[1]}}
+			got, e := AuditC294(p, rows)
+			want := flags[0] && flags[1]
+			if e != nil || got.EligibleStarts != 1 || got.FullKnown != want || got.Results[0].Conditional.FullKnown != want || got.Results[0].Conditional.Steps[0].GrossKnown != flags[0] {
+				t.Fatal(status, flags, got, e)
+			}
+			if want && got.NetCompleteStarts != 1 || !want && got.NetUnknownStarts != 1 {
+				t.Fatal(status, flags, got)
+			}
+		}
+	}
+}

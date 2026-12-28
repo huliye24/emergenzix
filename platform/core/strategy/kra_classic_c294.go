@@ -55,18 +55,20 @@ type C294Path struct {
 	Steps                                                                                                             []C294Step
 }
 type C294Result struct {
-	RequestID, Regime                                                    string
-	Seed                                                                 uint64
-	ExpectedStarts, EligibleStarts, ConditionalStarts, UnavailableStarts int
-	Conditional, Unconditional, NoTrade                                  C294Path
-	PairedKnown                                                          bool
-	DifferenceBP                                                         int64
+	RequestID, Regime                                                                              string
+	Seed                                                                                           uint64
+	ExpectedStarts, EligibleStarts, ConditionalStarts, UnavailableStarts                           int
+	NetCompleteStarts, NetUnknownStarts, ConditionalNetCompleteStarts, ConditionalNetUnknownStarts int
+	Conditional, Unconditional, NoTrade                                                            C294Path
+	PairedKnown                                                                                    bool
+	DifferenceBP                                                                                   int64
 }
 type C294Report struct {
 	Scope, Status, ActualOOS                                                                          string
 	Identity                                                                                          C294Identity
 	ExpectedTrainSlots, ObservedTrainSlots, MissingTrainSlots, LateTrainSlots                         int
 	ExpectedStarts, EligibleStarts, UnavailableStarts, ExpectedRequests, PairedKnown, UnknownRequests int
+	NetCompleteStarts, NetUnknownStarts                                                               int
 	MatchedDeltaBP                                                                                    int64
 	FullKnown                                                                                         bool
 	Results                                                                                           []C294Result
@@ -96,8 +98,9 @@ func c294StepFrom(r C294TrainingRow) C294Step {
 		FeeBP: r.FeeBP, SpreadBP: r.SpreadBP, SlippageBP: r.SlippageBP, FundingBP: r.FundingBP, FailureCostBP: r.FailureCostBP}
 	switch r.Status {
 	case "FLAT", "NO_FILL":
-		s.GrossKnown = true
-		s.NetKnown = true
+		// A no-position status is not proof that both gross and costs are known zero.
+		// Preserve the caller evidence flags and only count net zero when both are known.
+		s.NetKnown = r.GrossKnown && r.CostKnown
 	case "FILLED", "FAILED":
 		s.NetKnown = r.GrossKnown && r.CostKnown
 		if s.NetKnown {
@@ -261,23 +264,35 @@ func AuditC294(p C294Plan, rows []C294TrainingRow) (C294Report, error) {
 	expected := slots - p.BlockBars + 1
 	starts := []int64{}
 	byRegime := map[string][]int64{}
+	netCompleteStarts := 0
+	netCompleteByRegime := map[string]int{}
 	for i := 0; i < expected; i++ {
 		start := p.TrainStart + int64(i)*p.StepMillis
-		complete := true
+		complete, netComplete := true, true
 		for j := 0; j < p.BlockBars; j++ {
-			if !present[start+int64(j)*p.StepMillis] {
+			at := start + int64(j)*p.StepMillis
+			if !present[at] {
 				complete = false
 				break
+			}
+			if !c294StepFrom(table[at]).NetKnown {
+				netComplete = false
 			}
 		}
 		if complete {
 			starts = append(starts, start)
 			r := table[start].Regime
 			byRegime[r] = append(byRegime[r], start)
+			// Keep every observed contiguous block in its original universe,
+			// even if its net outcome is unknown. Counting is not filtering.
+			if netComplete {
+				netCompleteStarts++
+				netCompleteByRegime[r]++
+			}
 		}
 	}
 	out := C294Report{Identity: id, Scope: C294Scope, Status: "SYNTHETIC_COMPARISON_ONLY", ActualOOS: "HOLD_UNVERIFIED_HISTORY_E0_AND_REAL_OOS", ExpectedTrainSlots: slots, ObservedTrainSlots: len(table), MissingTrainSlots: slots - len(table), LateTrainSlots: late,
-		ExpectedStarts: expected, EligibleStarts: len(starts), UnavailableStarts: expected - len(starts), ExpectedRequests: len(p.Requests)}
+		ExpectedStarts: expected, EligibleStarts: len(starts), UnavailableStarts: expected - len(starts), NetCompleteStarts: netCompleteStarts, NetUnknownStarts: len(starts) - netCompleteStarts, ExpectedRequests: len(p.Requests)}
 	choose := func(universe []int64, word uint64) C294Path {
 		if len(universe) == 0 {
 			return c294UnknownPath(p.BlockBars)
@@ -295,7 +310,7 @@ func AuditC294(p C294Plan, rows []C294TrainingRow) (C294Report, error) {
 		for i := range zero {
 			zero[i] = C294Step{Status: "FLAT", GrossKnown: true, NetKnown: true}
 		}
-		r := C294Result{RequestID: q.ID, Regime: q.Regime, Seed: q.Seed, ExpectedStarts: expected, EligibleStarts: len(starts), ConditionalStarts: len(byRegime[q.Regime]), UnavailableStarts: expected - len(starts),
+		r := C294Result{RequestID: q.ID, Regime: q.Regime, Seed: q.Seed, ExpectedStarts: expected, EligibleStarts: len(starts), ConditionalStarts: len(byRegime[q.Regime]), UnavailableStarts: expected - len(starts), NetCompleteStarts: netCompleteStarts, NetUnknownStarts: len(starts) - netCompleteStarts, ConditionalNetCompleteStarts: netCompleteByRegime[q.Regime], ConditionalNetUnknownStarts: len(byRegime[q.Regime]) - netCompleteByRegime[q.Regime],
 			Conditional: choose(byRegime[q.Regime], word), Unconditional: choose(starts, word), NoTrade: c294Summarize(zero, p.BlockBars, p.JumpAbsGrossBP, 0)}
 		if r.Conditional.FullKnown && r.Unconditional.FullKnown {
 			r.PairedKnown = true
@@ -307,10 +322,10 @@ func AuditC294(p C294Plan, rows []C294TrainingRow) (C294Report, error) {
 		}
 		out.Results = append(out.Results, r)
 	}
-	out.FullKnown = out.PairedKnown == out.ExpectedRequests && out.UnavailableStarts == 0
+	out.FullKnown = out.PairedKnown == out.ExpectedRequests && out.UnavailableStarts == 0 && out.NetUnknownStarts == 0
 	// Incomplete historical block census cannot be mistaken for complete
 	// conditional support, even if every sampled synthetic block was known.
-	if !out.FullKnown || out.UnavailableStarts > 0 {
+	if !out.FullKnown {
 		out.Status = "UNKNOWN_INCOMPLETE_BLOCK_EVIDENCE"
 	}
 	return out, nil
