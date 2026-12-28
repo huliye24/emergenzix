@@ -1,6 +1,9 @@
 package strategy
 
 import (
+	"math"
+	"math/rand"
+	"reflect"
 	"testing"
 
 	"github.com/huliye24/emergenzix/platform/core/domain"
@@ -63,5 +66,83 @@ func TestT900x325C012KeltnerInvalidAndImmutable(t *testing.T) {
 	}
 	if _, err := T900x325C012Keltner(bars[:2], 3, 3, 0.25); err == nil {
 		t.Fatal("insufficient history must reject")
+	}
+}
+
+func TestT900x325OriginalATRBoundary(t *testing.T) {
+	b := []domain.Bar{{Open: 100, High: 101, Low: 99, Close: 100}, {Open: 110, High: 112, Low: 109, Close: 111}}
+	r, e := T900x325C012Keltner(b, 1, 1, 1)
+	if e != nil || r.ATR != 12 {
+		t.Fatalf("ATR period1 must include the latest entire true range: %+v %v", r, e)
+	}
+}
+
+func TestT900x325FrozenKeltner(t *testing.T) {
+	p := T900x325Plan{"BTC", "v1", "synthetic", "1h", 100, 10, 145, 5}
+	base := T900x325c012Bars(domain.Bar{Instrument: "BTC", Open: 110, High: 112, Low: 109, Close: 111})
+	a := []T900x325Sample{}
+	for i, b := range base {
+		at := int64(100 + i*10)
+		b.Interval = "1h"
+		b.OpenTime = at - 10
+		b.CloseTime = at
+		a = append(a, T900x325Sample{b, "v1", "synthetic", at + 1, true})
+	}
+	before := append([]T900x325Sample(nil), a...)
+	r, e := T900x325AuditKeltner(p, a, 3, 3, .5)
+	if e != nil || r.Status != "OK" || math.Abs(r.ATR-16.0/3) > 1e-15 || r.Observed != 5 || r.DecisionAt != 145 || r.DonchianBaseline != "long" || r.PriorDonchianUpper != 101 || r.Empirical != "HOLD" || !reflect.DeepEqual(before, a) {
+		t.Fatal(r, e)
+	}
+	missing := append([]T900x325Sample(nil), a[:2]...)
+	missing = append(missing, a[3:]...)
+	r, e = T900x325AuditKeltner(p, missing, 3, 3, .5)
+	if e != nil || r.Status != "UNKNOWN" || r.Observed != 4 {
+		t.Fatal(r, e)
+	}
+	for _, f := range []func(*T900x325Sample){func(s *T900x325Sample) { s.Available = 146 }, func(s *T900x325Sample) { s.Bar.CloseTime++ }, func(s *T900x325Sample) { s.Bar.Instrument = "ETH" }, func(s *T900x325Sample) { s.Bar.Close = math.NaN() }, func(s *T900x325Sample) { s.Bar.Close = 200 }} {
+		bad := append([]T900x325Sample(nil), a...)
+		f(&bad[2])
+		r, e = T900x325AuditKeltner(p, bad, 3, 3, .5)
+		if e == nil || r.Status != "INVALID" {
+			t.Fatal(r, e)
+		}
+	}
+}
+func TestT900x325IndependentATRAndBollinger(t *testing.T) {
+	rng := rand.New(rand.NewSource(325))
+	for trial := 0; trial < 100; trial++ {
+		a := make([]domain.Bar, 12)
+		for i := range a {
+			x := float64(100 + rng.Intn(20))
+			a[i] = domain.Bar{Open: x, High: x + 1, Low: x - 1, Close: x}
+		}
+		period := 1 + rng.Intn(10)
+		r, e := T900x325C012Keltner(a, 3, period, 1.5)
+		sum, mean := 0., 0.
+		window := a[len(a)-period:]
+		for i, b := range window {
+			p := a[len(a)-period+i-1].Close
+			h := math.Max(b.High, p)
+			l := math.Min(b.Low, p)
+			sum += h - l
+			mean += b.Close
+		}
+		mean /= float64(period)
+		ss := 0.
+		for _, b := range window {
+			ss += (b.Close - mean) * (b.Close - mean)
+		}
+		sd := math.Sqrt(ss / float64(period))
+		if e != nil || r.Status != "OK" || math.Abs(r.ATR-sum/float64(period)) > 1e-12 || math.Abs(r.BollingerUpper-(mean+2*sd)) > 1e-12 || math.Abs(r.BollingerLower-(mean-2*sd)) > 1e-12 {
+			t.Fatal(r, e, sum, mean, sd)
+		}
+	}
+	// Large common offsets do not make variance from x^2-mean^2 vanish.
+	// For two closes m,m+4 the population SD=2, upper=m+6.
+	m := math.Ldexp(1, 53)
+	bars := []domain.Bar{{Open: m, High: m, Low: m, Close: m}, {Open: m, High: m, Low: m, Close: m}, {Open: m + 4, High: m + 4, Low: m + 4, Close: m + 4}}
+	r, e := T900x325C012Keltner(bars, 1, 2, 1)
+	if e != nil || r.Status != "OK" || r.BollingerUpper != m+6 || r.BollingerLower != m-2 {
+		t.Fatal(r, e)
 	}
 }
