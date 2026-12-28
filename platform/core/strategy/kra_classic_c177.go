@@ -20,7 +20,7 @@ type C177Observation struct {
 	Identity                                          C177Identity
 	At, AvailableAt                                   int64  // actual observation receipt can reach audit after event
 	PositionState                                     string // OPEN/CLOSED/UNKNOWN; observed only
-	LossAvailableAt                                   int64  // mark and cost receipt must be known no later than review
+	LossEventAt, LossAvailableAt                      int64  // mark and cost receipt must be known no later than review
 	LossKnown                                         bool
 	GrossAtoms, FeeAtoms, FundingAtoms, SlippageAtoms int64
 	ProposalKnown                                     bool // true means observed proposed changes; not permission
@@ -28,10 +28,10 @@ type C177Observation struct {
 	ProposedRuleID, ProposedRuleVersion               string
 }
 type C177Row struct {
-	At, ObservationAvailableAt                       int64
-	Status, LossStatus, ProposalStatus, ExitEvidence string
-	NetAtoms                                         int64
-	NetKnown                                         bool
+	At, ObservationAvailableAt                                                 int64
+	Status, LossStatus, ProposalStatus, ExitEvidence, ProposedDeadlineEvidence string
+	NetAtoms                                                                   int64
+	NetKnown                                                                   bool
 }
 type C177Report struct {
 	Identity                                                                                                                                                                                         C177Identity
@@ -39,7 +39,7 @@ type C177Report struct {
 	RuleID, RuleVersion                                                                                                                                                                              string
 	Expected, Due, Pending, Received, Missing, UnknownPosition, LossKnown, LossUnknown, ObservedProposals, Relaxations, RelaxationsDuringLoss, RelaxationsLossUnknown, RuleReviewHolds, OpenPastExit int
 	Rows                                                                                                                                                                                             []C177Row
-	EconomicStatus, Execution, SourceStatus                                                                                                                                                          string
+	EconomicStatus, Execution, SourceStatus, FrozenDeadlineEvidence                                                                                                                                  string
 	ActualVerified                                                                                                                                                                                   bool
 }
 
@@ -112,7 +112,7 @@ func EvaluateC177(p C177Plan, rows []C177Observation) (C177Report, error) {
 			r.UnknownPosition++
 		}
 		// Missing or post-decision mark/cost receipt cannot establish loss.
-		if v.LossKnown && v.LossAvailableAt > 0 && v.LossAvailableAt <= at {
+		if v.LossKnown && v.LossEventAt == at && v.LossEventAt >= p.EntryAt && v.LossAvailableAt >= v.LossEventAt && v.LossAvailableAt <= at {
 			if v.GrossAtoms < -C177MaxAtoms || v.GrossAtoms > C177MaxAtoms || v.FeeAtoms < 0 || v.FeeAtoms > C177MaxAtoms || v.FundingAtoms < -C177MaxAtoms || v.FundingAtoms > C177MaxAtoms || v.SlippageAtoms < 0 || v.SlippageAtoms > C177MaxAtoms {
 				return z, fmt.Errorf("invalid visible loss input")
 			}
@@ -124,10 +124,10 @@ func EvaluateC177(p C177Plan, rows []C177Observation) (C177Report, error) {
 			}
 			r.LossKnown++
 		} else {
-			if !v.LossKnown && v.LossAvailableAt <= at && (v.LossAvailableAt != 0 || v.GrossAtoms != 0 || v.FeeAtoms != 0 || v.FundingAtoms != 0 || v.SlippageAtoms != 0) {
+			if !v.LossKnown && v.LossAvailableAt <= at && (v.LossEventAt != 0 || v.LossAvailableAt != 0 || v.GrossAtoms != 0 || v.FeeAtoms != 0 || v.FundingAtoms != 0 || v.SlippageAtoms != 0) {
 				return z, fmt.Errorf("missing mark carries visible payload")
 			}
-			if v.LossKnown && v.LossAvailableAt < 0 {
+			if v.LossKnown && (v.LossAvailableAt < 0 || v.LossEventAt < 0) {
 				return z, fmt.Errorf("invalid mark availability")
 			}
 			r.LossUnknown++
@@ -165,6 +165,34 @@ func EvaluateC177(p C177Plan, rows []C177Observation) (C177Report, error) {
 			}
 		}
 		r.Rows = append(r.Rows, q)
+	}
+	// Coverage at each declared deadline is a separate retrospective
+	// observation, not evidence that a proposed rule was enacted.
+	deadlineEvidence := func(deadline int64) string {
+		if deadline > p.Cutoff {
+			return "UNKNOWN_NOT_DUE"
+		}
+		d, ok := by[deadline]
+		if !ok || d.PositionState == "UNKNOWN" {
+			return "UNKNOWN_MISSING_REVIEW"
+		}
+		if d.PositionState == "CLOSED" {
+			return "OBSERVED_CLOSED_AT_DEADLINE"
+		}
+		return "OBSERVED_OPEN_AT_DEADLINE"
+	}
+	r.FrozenDeadlineEvidence = deadlineEvidence(p.OriginalDeadline)
+	for i := range r.Rows {
+		step := &r.Rows[i]
+		if v, ok := by[step.At]; ok && v.ProposalKnown {
+			if v.ProposedDeadline < step.At {
+				step.ProposedDeadlineEvidence = "UNKNOWN_RETROACTIVE_PROPOSAL"
+			} else {
+				step.ProposedDeadlineEvidence = deadlineEvidence(v.ProposedDeadline)
+			}
+		} else {
+			step.ProposedDeadlineEvidence = "UNKNOWN_NO_PROPOSAL"
+		}
 	}
 	return r, nil
 }

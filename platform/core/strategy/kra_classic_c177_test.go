@@ -14,7 +14,7 @@ func c177Fixture() (C177Plan, []C177Observation) {
 		if i == 4 {
 			state = "CLOSED"
 		}
-		rows = append(rows, C177Observation{Identity: id, At: at, AvailableAt: at, PositionState: state, LossAvailableAt: at, LossKnown: true, GrossAtoms: -10, FeeAtoms: 2, FundingAtoms: 1, SlippageAtoms: 2})
+		rows = append(rows, C177Observation{Identity: id, At: at, AvailableAt: at, PositionState: state, LossEventAt: at, LossAvailableAt: at, LossKnown: true, GrossAtoms: -10, FeeAtoms: 2, FundingAtoms: 1, SlippageAtoms: 2})
 	}
 	rows[0].ProposalKnown = true
 	rows[0].ProposedDeadline = 50
@@ -115,5 +115,43 @@ func TestC177Malformed(t *testing.T) {
 		if e == nil || len(q.Rows) > 0 {
 			t.Fatal(q, e)
 		}
+	}
+}
+
+func TestC177StaleMarkCannotClassifyLoss(t *testing.T) {
+	p, r := c177Fixture()
+	r[0].LossAvailableAt = p.EntryAt - 1
+	q, e := EvaluateC177(p, r)
+	if e != nil || q.Rows[0].LossStatus != "UNKNOWN" || q.RelaxationsLossUnknown != 1 {
+		t.Error("pre-entry mark classified as loss")
+	}
+	p, r = c177Fixture()
+	r[0].LossAvailableAt = r[0].At - 1
+	q, e = EvaluateC177(p, r)
+	if e != nil || q.Rows[0].LossStatus != "UNKNOWN" {
+		t.Error("stale mark classified at review")
+	}
+}
+func TestC177FreshMarkAndDeadlineCoverage(t *testing.T) {
+	p, r := c177Fixture()
+	q, e := EvaluateC177(p, r)
+	if e != nil || q.FrozenDeadlineEvidence != "OBSERVED_OPEN_AT_DEADLINE" || q.Rows[0].ProposedDeadlineEvidence != "OBSERVED_OPEN_AT_DEADLINE" {
+		t.Fatal(q, e)
+	}
+	r[0].ProposedDeadline = 55
+	q, e = EvaluateC177(p, r)
+	if e != nil || q.Rows[0].ProposedDeadlineEvidence != "UNKNOWN_MISSING_REVIEW" {
+		t.Fatal(q, e)
+	}
+	p, r = c177Fixture()
+	r[0].LossEventAt = r[0].At - 1
+	q, e = EvaluateC177(p, r)
+	if e != nil || q.Rows[0].NetKnown || q.RelaxationsLossUnknown != 1 {
+		t.Fatal(q, e)
+	}
+	p, r = c177Fixture()
+	q, e = EvaluateC177(p, append(append([]C177Observation(nil), r[:2]...), r[3:]...))
+	if e != nil || q.FrozenDeadlineEvidence != "UNKNOWN_MISSING_REVIEW" {
+		t.Fatal(q, e)
 	}
 }
