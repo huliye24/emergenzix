@@ -3,6 +3,7 @@ package strategy
 import (
 	"errors"
 	"github.com/huliye24/emergenzix/platform/core/domain"
+	"sort"
 	"strings"
 )
 
@@ -402,5 +403,248 @@ func C036BasisStudy(p C036Plan, rows []C036Event) (C036Report, error) {
 	if marksComplete {
 		out.MarkDrawdown = dd
 	}
+	return out, nil
+}
+
+const c036MaxCohortPaths = 128
+const c036MaxBaselineAtom int64 = 1000000000000000
+
+// A cohort freezes every candidate path and its identical baseline window
+// before any observations. Cumulative drawdown is only over chronologically
+// nonoverlapping terminal checkpoints, never intrahold or portfolio risk.
+type C036CohortPath struct {
+	ID   string
+	Plan C036Plan
+}
+type C036CohortPlan struct {
+	Identity                   C036Identity
+	FrozenAt, Cutoff, Quantity int64
+	SpotSide                   int
+	BaselineID, BaselineMode   string // FLAT or CALLER_CLOSED_SYNTHETIC
+	Paths                      []C036CohortPath
+}
+type C036BaselineReceipt struct {
+	Identity                                 C036Identity
+	PathID, ModelID, EvidenceID, Status      string
+	OpenAt, EndAt, AvailableAt, Quantity     int64
+	Gross, Fee, Slippage, Carry, FailureCost int64
+}
+type C036CohortRow struct {
+	PathID   string
+	Events   []C036Event
+	Baseline C036BaselineReceipt
+}
+type C036BaselineResult struct {
+	Status                                   string
+	Known                                    bool
+	Net                                      int64
+	Gross, Fee, Slippage, Carry, FailureCost int64
+	AvailableAt                              int64
+	EvidenceID                               string
+}
+type C036CohortOutcome struct {
+	PathID        string
+	OpenAt, EndAt int64
+	Candidate     C036Report
+	Baseline      C036BaselineResult
+	PairedKnown   bool
+	PairedDelta   int64
+}
+type C036CohortStats struct {
+	Expected, Known, Unknown, Closed, Flat, NoFill, Failed, Negative int
+	KnownNetSum                                                      int64
+	KnownWorstSet                                                    bool
+	KnownWorst, KnownTailSum                                         int64 // known subset, not complete when FullKnown false
+	KnownTailCount                                                   int
+	FullKnown                                                        bool
+	FullNet, FullCheckpointDrawdown                                  int64 // only complete terminal-window cohort
+}
+type C036CohortReport struct {
+	Identity                                       C036Identity
+	Scope, Economics, BaselineID, BaselineMode     string
+	FrozenAt, Cutoff, Quantity                     int64
+	SpotSide                                       int
+	Expected, Observed, Missing, Paired, Unmatched int
+	MatchedDelta                                   int64
+	MatchedWorstSet                                bool
+	MatchedWorstDelta, MatchedTailSum              int64
+	MatchedTailCount                               int
+	FullPaired                                     bool
+	Candidate, Baseline                            C036CohortStats
+	Outcomes                                       []C036CohortOutcome
+}
+
+func c036CohortMoney(v int64) bool { return v >= -c036MaxBaselineAtom && v <= c036MaxBaselineAtom }
+func c036CohortCost(v int64) bool  { return v >= 0 && v <= c036MaxBaselineAtom }
+
+// C036CompareCohort wraps the unchanged one-path ledger. Every expected
+// path, cost convention, baseline and window is frozen; an absent path or
+// missing caller baseline is UNKNOWN, not a zero. A flat baseline is an
+// explicit no-position counterfactual, not an inferred fill. Source/rights
+// and any actual return, market or strategy claim stay independently HOLD.
+func C036CompareCohort(p C036CohortPlan, rows []C036CohortRow) (C036CohortReport, error) {
+	fail := func() (C036CohortReport, error) {
+		return C036CohortReport{}, errors.New("invalid frozen C036 paired cohort")
+	}
+	if !c036ID(p.BaselineID) || p.BaselineID == p.Identity.ExecutionModel || (p.BaselineMode != "FLAT" && p.BaselineMode != "CALLER_CLOSED_SYNTHETIC") || len(p.Paths) == 0 || len(p.Paths) > c036MaxCohortPaths || len(rows) > len(p.Paths) {
+		return fail()
+	}
+	expected := map[string]C036CohortPath{}
+	previous := p.FrozenAt
+	for _, x := range p.Paths {
+		v := x.Plan
+		if !c036ID(x.ID) || v.Identity != p.Identity || v.FrozenAt != p.FrozenAt || v.Cutoff != p.Cutoff || v.Quantity != p.Quantity || v.SpotSide != p.SpotSide || v.OpenAt < previous || len(v.Contracts) == 0 || len(v.Contracts) > c036MaxContracts {
+			return fail()
+		}
+		if _, ok := expected[x.ID]; ok {
+			return fail()
+		}
+		if _, e := C036BasisStudy(v, nil); e != nil {
+			return fail()
+		}
+		previous = v.Contracts[len(v.Contracts)-1].ExpiryAt
+		expected[x.ID] = x
+	}
+	by := map[string]C036CohortRow{}
+	for _, r := range rows {
+		if _, ok := expected[r.PathID]; !ok {
+			return fail()
+		}
+		if _, ok := by[r.PathID]; ok {
+			return fail()
+		}
+		if p.BaselineMode == "FLAT" && r.Baseline != (C036BaselineReceipt{}) {
+			return fail()
+		}
+		by[r.PathID] = r
+	}
+	out := C036CohortReport{Identity: p.Identity, Scope: "SYNTHETIC_PAIRED_BASIS_COHORT_NOT_RISK_FREE_OR_REALIZED_RETURN", Economics: "TERMINAL_CHECKPOINT_DRAWDOWN_ONLY_ACTUAL_MARKET_HOLD", BaselineID: p.BaselineID, BaselineMode: p.BaselineMode, FrozenAt: p.FrozenAt, Cutoff: p.Cutoff, Quantity: p.Quantity, SpotSide: p.SpotSide, Expected: len(p.Paths), Observed: len(rows), Missing: len(p.Paths) - len(rows)}
+	out.Candidate.Expected = out.Expected
+	out.Baseline.Expected = out.Expected
+	var known [2][]int64
+	var matched []int64
+	var equity, peak, dd [2]int64
+	evidence := map[string]bool{}
+	add := func(i int, s *C036CohortStats, valid bool, status string, failed bool, net int64) {
+		if failed {
+			s.Failed++
+		}
+		if !valid {
+			s.Unknown++
+			return
+		}
+		s.Known++
+		s.KnownNetSum += net
+		known[i] = append(known[i], net)
+		if !s.KnownWorstSet || net < s.KnownWorst {
+			s.KnownWorstSet = true
+			s.KnownWorst = net
+		}
+		if net < 0 {
+			s.Negative++
+		}
+		switch status {
+		case "CLOSED_SYNTHETIC_LEDGER", "SYNTHETIC_CLOSED", "FAILED_CLOSED":
+			s.Closed++
+		case "FLAT", "FLAT_NO_ENTRY":
+			s.Flat++
+		case "NO_FILL":
+			s.NoFill++
+		}
+		equity[i] += net
+		if equity[i] > peak[i] {
+			peak[i] = equity[i]
+		}
+		if peak[i]-equity[i] > dd[i] {
+			dd[i] = peak[i] - equity[i]
+		}
+	}
+	for _, x := range p.Paths {
+		row, ok := by[x.ID]
+		v := x.Plan
+		end := v.Contracts[len(v.Contracts)-1].ExpiryAt
+		a := C036CohortOutcome{PathID: x.ID, OpenAt: v.OpenAt, EndAt: end, Baseline: C036BaselineResult{Status: C036Unknown}}
+		events := []C036Event(nil)
+		if ok {
+			events = row.Events
+		}
+		candidate, e := C036BasisStudy(v, events)
+		if e != nil {
+			return fail()
+		}
+		a.Candidate = candidate
+		if p.BaselineMode == "FLAT" {
+			a.Baseline = C036BaselineResult{Status: "FLAT", Known: true}
+		} else if ok && row.Baseline != (C036BaselineReceipt{}) && row.Baseline != (C036BaselineReceipt{Status: C036Unknown}) {
+			b := row.Baseline
+			if b.Identity != p.Identity || b.PathID != x.ID || b.ModelID != p.BaselineID || b.Quantity != v.Quantity || b.OpenAt != v.OpenAt || b.EndAt != end || b.AvailableAt < end {
+				return fail()
+			}
+			// A later baseline receipt is not available for this historical cohort.
+			if b.AvailableAt <= p.Cutoff {
+				if !c036ID(b.EvidenceID) || evidence[b.EvidenceID] || !c036CohortMoney(b.Gross) || !c036CohortCost(b.Fee) || !c036CohortCost(b.Slippage) || !c036CohortMoney(b.Carry) || !c036CohortCost(b.FailureCost) {
+					return fail()
+				}
+				switch b.Status {
+				case "FLAT", "NO_FILL":
+					if b.Gross != 0 || b.Fee != 0 || b.Slippage != 0 || b.Carry != 0 || b.FailureCost != 0 {
+						return fail()
+					}
+				case "SYNTHETIC_CLOSED":
+					if b.FailureCost != 0 {
+						return fail()
+					}
+				case "FAILED_CLOSED":
+				default:
+					return fail()
+				}
+				evidence[b.EvidenceID] = true
+				a.Baseline = C036BaselineResult{Status: b.Status, Known: true, Net: b.Gross - b.Fee - b.Slippage - b.Carry - b.FailureCost, Gross: b.Gross, Fee: b.Fee, Slippage: b.Slippage, Carry: b.Carry, FailureCost: b.FailureCost, AvailableAt: b.AvailableAt, EvidenceID: b.EvidenceID}
+			}
+		}
+		failed := !candidate.Complete && (candidate.NoFillLegs > 0 || candidate.PartialLegs > 0)
+		status := candidate.Status
+		if candidate.FlatNoEntry {
+			status = "NO_FILL"
+		}
+		add(0, &out.Candidate, candidate.Complete, status, failed, candidate.Net)
+		add(1, &out.Baseline, a.Baseline.Known, a.Baseline.Status, a.Baseline.Status == "FAILED_CLOSED", a.Baseline.Net)
+		if candidate.Complete && a.Baseline.Known {
+			a.PairedKnown = true
+			a.PairedDelta = candidate.Net - a.Baseline.Net
+			out.Paired++
+			out.MatchedDelta += a.PairedDelta
+			matched = append(matched, a.PairedDelta)
+			if !out.MatchedWorstSet || a.PairedDelta < out.MatchedWorstDelta {
+				out.MatchedWorstSet = true
+				out.MatchedWorstDelta = a.PairedDelta
+			}
+		} else {
+			out.Unmatched++
+		}
+		out.Outcomes = append(out.Outcomes, a)
+	}
+	tail := func(v []int64) (int, int64) {
+		if len(v) == 0 {
+			return 0, 0
+		}
+		sort.Slice(v, func(i, j int) bool { return v[i] < v[j] })
+		n := (len(v) + 9) / 10
+		sum := int64(0)
+		for _, x := range v[:n] {
+			sum += x
+		}
+		return n, sum
+	}
+	for i, s := range []*C036CohortStats{&out.Candidate, &out.Baseline} {
+		s.KnownTailCount, s.KnownTailSum = tail(known[i])
+		s.FullKnown = s.Known == s.Expected
+		if s.FullKnown {
+			s.FullNet = equity[i]
+			s.FullCheckpointDrawdown = dd[i]
+		}
+	}
+	out.MatchedTailCount, out.MatchedTailSum = tail(matched)
+	out.FullPaired = out.Unmatched == 0
 	return out, nil
 }

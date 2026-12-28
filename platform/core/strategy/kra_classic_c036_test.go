@@ -101,3 +101,105 @@ func TestC036InvalidAndLegacy(t *testing.T) {
 		})
 	}
 }
+
+func c036CohortFixture() (C036CohortPlan, []C036CohortRow) {
+	p, r := c036Fixture()
+	cp := C036CohortPlan{Identity: p.Identity, FrozenAt: p.FrozenAt, Cutoff: 200, Quantity: p.Quantity, SpotSide: p.SpotSide, BaselineID: "flat-v1", BaselineMode: "FLAT"}
+	var rr []C036CohortRow
+	for i := 0; i < 3; i++ {
+		plan := p
+		plan.Cutoff = cp.Cutoff
+		plan.Contracts = append([]C036Contract(nil), p.Contracts...)
+		plan.RollAt = append([]int64(nil), p.RollAt...)
+		shift := int64(50 * i)
+		plan.OpenAt += shift
+		for j := range plan.Contracts {
+			plan.Contracts[j].ExpiryAt += shift
+		}
+		for j := range plan.RollAt {
+			plan.RollAt[j] += shift
+		}
+		id := []string{"p1", "p2", "p3"}[i]
+		cp.Paths = append(cp.Paths, C036CohortPath{id, plan})
+		events := append([]C036Event(nil), r...)
+		for j := range events {
+			v := &events[j]
+			v.At += shift
+			for _, q := range []*C036Quote{&v.SpotQuote, &v.OldQuote, &v.NewQuote} {
+				if q.Known {
+					q.ObservedAt += shift
+					q.AvailableAt += shift
+				}
+			}
+			for _, l := range []*C036Leg{&v.Spot, &v.CloseFuture, &v.OpenFuture} {
+				if l.Status != "" {
+					l.At += shift
+					l.AvailableAt += shift
+				}
+			}
+			if v.Carry.Known {
+				v.Carry.AvailableAt += shift
+			}
+		}
+		if i == 1 {
+			events[2].Spot.Price = 98
+		} // -20 vs first path, net -12
+		rr = append(rr, C036CohortRow{PathID: id, Events: events})
+	}
+	return cp, rr
+}
+func TestC036CohortPairedTailAndCheckpoints(t *testing.T) {
+	p, r := c036CohortFixture()
+	before := append([]C036CohortRow(nil), r...)
+	q, e := C036CompareCohort(p, r)
+	if e != nil || !q.FullPaired || q.Paired != 3 || q.Candidate.FullNet != 4 || q.Candidate.KnownWorst != -12 || q.Candidate.KnownTailCount != 1 || q.Candidate.KnownTailSum != -12 || q.Candidate.FullCheckpointDrawdown != 12 || q.Candidate.Negative != 1 || q.Baseline.FullNet != 0 || q.MatchedDelta != 4 || q.MatchedWorstDelta != -12 || q.MatchedTailSum != -12 || !reflect.DeepEqual(before, r) {
+		t.Fatal(q, e)
+	}
+	r[0], r[2] = r[2], r[0]
+	again, e := C036CompareCohort(p, r)
+	if e != nil || !reflect.DeepEqual(q, again) {
+		t.Fatal(q, again, e)
+	}
+}
+func TestC036CohortMissingAndCallerBaseline(t *testing.T) {
+	p, r := c036CohortFixture()
+	r[1].Events[1].OpenFuture = C036Leg{Role: "FUTURE_OPEN", Instrument: "F2", Status: C036NoFill, At: 70, AvailableAt: 70}
+	q, e := C036CompareCohort(p, r[:2])
+	if e != nil || q.FullPaired || q.Paired != 1 || q.Unmatched != 2 || q.Candidate.Failed != 1 || q.Candidate.Unknown != 2 || q.Candidate.FullKnown || q.Candidate.KnownTailSum != 8 || !q.Baseline.FullKnown || q.Missing != 1 {
+		t.Fatal(q, e)
+	}
+	p, r = c036CohortFixture()
+	p.BaselineMode = "CALLER_CLOSED_SYNTHETIC"
+	p.BaselineID = "caller-v1"
+	for i := range r {
+		v := p.Paths[i].Plan
+		r[i].Baseline = C036BaselineReceipt{Identity: p.Identity, PathID: r[i].PathID, ModelID: p.BaselineID, EvidenceID: r[i].PathID + "receipt", Status: "SYNTHETIC_CLOSED", OpenAt: v.OpenAt, EndAt: v.Contracts[len(v.Contracts)-1].ExpiryAt, AvailableAt: v.Contracts[len(v.Contracts)-1].ExpiryAt, Quantity: p.Quantity, Gross: 5, Fee: 1, Slippage: 1, Carry: 1}
+	}
+	q, e = C036CompareCohort(p, r)
+	if e != nil || !q.FullPaired || q.Baseline.FullNet != 6 || q.MatchedDelta != -2 || q.MatchedWorstDelta != -14 {
+		t.Fatal(q, e)
+	}
+	r[1].Baseline.AvailableAt = p.Cutoff + 1
+	r[1].Baseline.Status = "malformed future"
+	r[1].Baseline.Fee = -9
+	q, e = C036CompareCohort(p, r)
+	if e != nil || q.FullPaired || q.Paired != 2 || q.MatchedDelta != 12 || q.Baseline.Unknown != 1 {
+		t.Fatal(q, e)
+	}
+	r[1].Baseline.AvailableAt = p.Cutoff
+	if q, e = C036CompareCohort(p, r); e == nil {
+		t.Fatal("visible malformed baseline", q)
+	}
+}
+func TestC036CohortEnvelope(t *testing.T) {
+	for name, f := range map[string]func(*C036CohortPlan, []C036CohortRow){"overlap": func(p *C036CohortPlan, r []C036CohortRow) { p.Paths[1].Plan.OpenAt = 20 }, "duplicate path": func(p *C036CohortPlan, r []C036CohortRow) { p.Paths[1].ID = p.Paths[0].ID }, "wrong units": func(p *C036CohortPlan, r []C036CohortRow) { p.Paths[1].Plan.Quantity++ }, "wrong path": func(p *C036CohortPlan, r []C036CohortRow) { r[0].PathID = "extra" }, "flat hidden baseline": func(p *C036CohortPlan, r []C036CohortRow) { r[0].Baseline.Gross = 10 }, "duplicate row": func(p *C036CohortPlan, r []C036CohortRow) { r[1] = r[0] }} {
+		t.Run(name, func(t *testing.T) {
+			p, r := c036CohortFixture()
+			f(&p, r)
+			q, e := C036CompareCohort(p, r)
+			if e == nil || q.Expected != 0 {
+				t.Fatal(q, e)
+			}
+		})
+	}
+}
