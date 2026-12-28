@@ -48,7 +48,7 @@ func TestKILQB06NegativeTiesUnknown(t *testing.T) {
 	v[1].Status = "FAILED"
 	v[1].Value = 0
 	v[2].Status = "UNKNOWN"
-	v[2].AvailableAt = 0
+	v[2].AvailableAt = v[2].EventAt + 1
 	v[2].Value = 0
 	v[3].AvailableAt = 101
 	r, e = KILQB06Compare(p, v, nil)
@@ -106,5 +106,40 @@ func TestKILQB06ExactTopKAndUnderflow(t *testing.T) {
 	exact := reflect.ValueOf(r.Mean).FieldByName("Exact")
 	if !exact.IsValid() || exact.String() == "" || exact.String() == "0" {
 		t.Errorf("exact nonzero underflow missing")
+	}
+}
+
+func TestKILQB06UnknownReceiptAvailability(t *testing.T) {
+	p, v := KILQB06Fixture([]float64{1, 2, 3, 4})
+	sentinel := v[2]
+	sentinel.Status = "UNKNOWN"
+	sentinel.AvailableAt = 0
+	sentinel.Value = 0
+	omitted := append(append([]KILQB06Reward(nil), v[:2]...), v[3:]...)
+	want, e := KILQB06Compare(p, omitted, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	got, e := KILQB06Compare(p, append(append([]KILQB06Reward(nil), omitted...), sentinel), nil)
+	if e != nil || !reflect.DeepEqual(want, got) || got.Received != 3 || got.Missing != 1 || got.ExplicitUnknown != 0 {
+		t.Errorf("unreceived placeholder alters as-of evidence")
+	}
+	seen := sentinel
+	seen.AvailableAt = seen.EventAt + 1
+	got, e = KILQB06Compare(p, append(append([]KILQB06Reward(nil), omitted...), seen), nil)
+	if e != nil || got.Received != 4 || got.Missing != 0 || got.ExplicitUnknown != 1 || got.SequenceSHA == want.SequenceSHA {
+		t.Errorf("visible UNKNOWN receipt not retained")
+	}
+	late := seen
+	late.AvailableAt = p.Cutoff + 1
+	late.Value = math.NaN()
+	late.ID = "unseen"
+	got, e = KILQB06Compare(p, append(append([]KILQB06Reward(nil), omitted...), late), nil)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Errorf("unseen late malformed payload alters as-of evidence")
+	}
+	seen.AvailableAt = seen.EventAt - 1
+	if q, e := KILQB06Compare(p, append(append([]KILQB06Reward(nil), omitted...), seen), nil); e == nil || q.Expected != 0 {
+		t.Errorf("early UNKNOWN receipt accepted")
 	}
 }

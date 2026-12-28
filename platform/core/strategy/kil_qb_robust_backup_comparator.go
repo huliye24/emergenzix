@@ -131,6 +131,14 @@ func KILQB06Compare(p KILQB06Plan, rows []KILQB06Reward, mt *KILQB06MT07) (KILQB
 		if x.AvailableAt > p.Cutoff {
 			continue
 		}
+		// An UNKNOWN placeholder without an actual receipt carries no as-of
+		// evidence. Treat it as absent; only received explicit UNKNOWN contributes.
+		if x.Status == "UNKNOWN" && x.AvailableAt == 0 {
+			if x.Value != 0 {
+				return fail()
+			}
+			continue
+		}
 		if !KILQB06DigestOK(x.ID) || !expected[x.ID] || x.PlanSHA != sha || x.EventAt <= p.FrozenAt || x.EventAt > p.Cutoff {
 			return fail()
 		}
@@ -147,7 +155,7 @@ func KILQB06Compare(p KILQB06Plan, rows []KILQB06Reward, mt *KILQB06MT07) (KILQB
 				return fail()
 			}
 		case "UNKNOWN":
-			if x.AvailableAt != 0 || x.Value != 0 {
+			if x.AvailableAt < x.EventAt || x.Value != 0 {
 				return fail()
 			}
 		default:
