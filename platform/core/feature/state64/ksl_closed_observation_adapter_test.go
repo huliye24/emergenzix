@@ -94,3 +94,23 @@ func TestKSL143RejectOverlappingOrGappedHistory(t *testing.T) {
 		}
 	}
 }
+
+func TestKSL143ReviewerDailyCloseCannotBackdate(t *testing.T) {
+	h := ksl143Bars(300, "4h", 14400000, ksl143End, 1000, 1)
+	d := ksl143Bars(300, "1d", 86400000, ksl143End+1, 1000, 1)
+	s, e := Compute(h, d, ksl143End+1)
+	if e != nil || s.Last4HCloseMs != ksl143End || s.Last1DCloseMs != ksl143End+1 {
+		t.Fatal("review fixture invalid", s, e)
+	}
+	o, e := BuildKSLClosedObservation("BTCUSDT", h, d, ksl143End+1, "synthetic", ksl143Hash())
+	if e == nil || o != (domain.KSLClosedObservation{}) {
+		t.Errorf("later daily close backdated to H4: %+v %v", o, e)
+	}
+	// Later processing time itself is fine when both consumed close timestamps
+	// are at or before the emitted H4 event.
+	d = ksl143Bars(300, "1d", 86400000, ksl143End, 1000, 1)
+	o, e = BuildKSLClosedObservation("BTCUSDT", h, d, ksl143End+1, "synthetic", ksl143Hash())
+	if e != nil || o.CloseMs != ksl143End || o.AsOfMs != ksl143End+1 {
+		t.Fatal(o, e)
+	}
+}

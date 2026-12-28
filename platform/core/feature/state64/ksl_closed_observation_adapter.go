@@ -73,6 +73,11 @@ func BuildKSLClosedObservation(instrument string, h4, d1 []domain.Bar, asOfMs in
 	if err != nil {
 		return zero, err
 	}
+	// CloseMs is the H4 event consumed by PAPER. A later daily close can
+	// change the trend computed at asOfMs, but cannot be backdated to H4.
+	if s.Last1DCloseMs > s.Last4HCloseMs {
+		return zero, fmt.Errorf("daily close after observation close")
+	}
 	if math.IsNaN(s.ATR14) || math.IsInf(s.ATR14, 0) {
 		return zero, fmt.Errorf("invalid computed state numeric result")
 	}
