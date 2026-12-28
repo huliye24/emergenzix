@@ -10,7 +10,7 @@ import (
 
 func KILPRN06Hash(s string) string { h := sha256.Sum256([]byte(s)); return hex.EncodeToString(h[:]) }
 func KILPRN06Fixture() (KILPRN06Plan, KILPRN06Program, KILPRN06Receipt, KILPRN06Callback, KILPRN06Callback) {
-	p := KILPRN06Plan{"SYNTHETIC", KILPRN06Hash("snapshot"), KILPRN06Hash("context"), "GUARDED_DIV", "V1", 10, 20, 100}
+	p := KILPRN06Plan{"SYNTHETIC", KILPRN06Hash("snapshot"), KILPRN06Hash("context"), "GUARDED_DIV", "V1", "TERMINAL", "V1", 10, 20, 100}
 	v := KILPRN06Program{[]KILPRN06Instruction{{"DEAD", "ADD", []string{"HIGH", "HIGH"}}, {"A", "COPY", []string{"CLOSE"}}, {"B", "DIV_GUARDED", []string{"A", "A"}}}, "B"}
 	oracle := func(p KILPRN06Plan, v KILPRN06Program) (KILPRN06Receipt, error) {
 		return KILPRN06Receipt{p.Snapshot, p.Context, KILPRN06ProgramSHA(v), "VALID", "TERMINAL", "V1", KILPRN06Hash("valid"), 15}, nil
@@ -35,6 +35,9 @@ func TestKILPRN06GuardedDivideAndRepeatedReferences(t *testing.T) {
 		t.Fatal(r, e)
 	}
 	q, e := KILPRN06Reduce(p, v, h, o, b)
+	if r.Work != 4*len(r.Tested) || len(r.Tested) < 3 {
+		t.Fatal(r)
+	}
 	if e != nil || !reflect.DeepEqual(q, r) {
 		t.Fatal(q, e)
 	}
@@ -90,5 +93,34 @@ func TestKILPRN06RejectErrorsAndBindings(t *testing.T) {
 	q, e := KILPRN06Reduce(p, v, h, o, b)
 	if e == nil || q.Status != "" {
 		t.Fatal(q, e)
+	}
+}
+
+func TestKILPRN06FrozenOracleAndNonmatchReceiptHash(t *testing.T) {
+	p, v, h, o, b := KILPRN06Fixture()
+	changed := func(p KILPRN06Plan, v KILPRN06Program) (KILPRN06Receipt, error) {
+		r, e := o(p, v)
+		if len(v.Instructions) < 3 {
+			r.Version = "V2"
+		}
+		return r, e
+	}
+	if q, e := KILPRN06Reduce(p, v, h, changed, b); e == nil || q.LocalMinimal {
+		t.Errorf("changed oracle version accepted")
+	}
+	reject := func(w string) KILPRN06Callback {
+		return func(p KILPRN06Plan, v KILPRN06Program) (KILPRN06Receipt, error) {
+			r, e := b(p, v)
+			if len(v.Instructions) < 3 {
+				r.Rule = "OTHER"
+				r.Witness = KILPRN06Hash(w)
+			}
+			return r, e
+		}
+	}
+	q, e := KILPRN06Reduce(p, v, h, o, reject("nonmatch1"))
+	v2, e2 := KILPRN06Reduce(p, v, h, o, reject("nonmatch2"))
+	if e != nil || e2 != nil || !q.LocalMinimal || !v2.LocalMinimal || q.ReducedSHA != v2.ReducedSHA || q.ReplaySHA == v2.ReplaySHA {
+		t.Errorf("nonmatch evidence not bound into replay")
 	}
 }

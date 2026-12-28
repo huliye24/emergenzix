@@ -19,9 +19,9 @@ type KILPRN06Program struct {
 	Output       string
 }
 type KILPRN06Plan struct {
-	Scope, Snapshot, Context, Rule, Version string
-	FrozenAt, Cutoff                        int64
-	WorkCap                                 int
+	Scope, Snapshot, Context, Rule, Version, OracleRule, OracleVersion string
+	FrozenAt, Cutoff                                                   int64
+	WorkCap                                                            int
 }
 type KILPRN06Receipt struct {
 	Snapshot, Context, ProgramSHA, Decision, Rule, Version, Witness string
@@ -33,11 +33,16 @@ type KILPRN06Transform struct {
 	Kind, BeforeSHA, AfterSHA string
 	Oracle, Prune             KILPRN06Receipt
 }
+type KILPRN06Tested struct {
+	ProgramSHA, Outcome string
+	Oracle, Prune       KILPRN06Receipt
+}
 type KILPRN06Report struct {
 	Scope, Status, OriginalSHA, ReducedSHA, ReplaySHA string
 	Original, Reduced                                 KILPRN06Program
 	Work                                              int
 	Transforms                                        []KILPRN06Transform
+	Tested                                            []KILPRN06Tested
 	LocalMinimal, ActualVerified                      bool
 }
 
@@ -151,10 +156,11 @@ func KILPRN06Reduce(p KILPRN06Plan, original KILPRN06Program, hard KILPRN06Recei
 		return KILPRN06Report{}, fmt.Errorf("INVALID synthetic counterexample evidence")
 	}
 	sha := KILPRN06ProgramSHA(original)
-	if p.Scope != "SYNTHETIC" || !KILPRN06DigestOK(p.Snapshot) || !KILPRN06DigestOK(p.Context) || !KILPRN06Token(p.Rule) || !KILPRN06Token(p.Version) || p.FrozenAt <= 0 || p.Cutoff < p.FrozenAt || p.WorkCap < 1 || p.WorkCap > KILPRN06MaxWork || sha == "" || oracle == nil || prune == nil || !KILPRN06SameReceipt(hard, p, sha) || hard.Decision != "HARD_REJECT" || hard.Rule != p.Rule || hard.Version != p.Version {
+	if p.Scope != "SYNTHETIC" || !KILPRN06DigestOK(p.Snapshot) || !KILPRN06DigestOK(p.Context) || !KILPRN06Token(p.Rule) || !KILPRN06Token(p.Version) || !KILPRN06Token(p.OracleRule) || !KILPRN06Token(p.OracleVersion) || p.FrozenAt <= 0 || p.Cutoff < p.FrozenAt || p.WorkCap < 1 || p.WorkCap > KILPRN06MaxWork || sha == "" || oracle == nil || prune == nil || !KILPRN06SameReceipt(hard, p, sha) || hard.Decision != "HARD_REJECT" || hard.Rule != p.Rule || hard.Version != p.Version {
 		return fail()
 	}
 	used := 0
+	var tested []KILPRN06Tested
 	test := func(v KILPRN06Program) (KILPRN06Receipt, KILPRN06Receipt, string, error) {
 		if used > p.WorkCap-4 {
 			return KILPRN06Receipt{}, KILPRN06Receipt{}, "HOLD_BUDGET", nil
@@ -172,7 +178,7 @@ func KILPRN06Reduce(p KILPRN06Plan, original KILPRN06Program, hard KILPRN06Recei
 			if e != nil {
 				return aa, bb, "", e
 			}
-			if !KILPRN06SameReceipt(a, p, h) || !KILPRN06SameReceipt(b, p, h) || i == 1 && (a != aa || b != bb) {
+			if !KILPRN06SameReceipt(a, p, h) || a.Rule != p.OracleRule || a.Version != p.OracleVersion || !KILPRN06SameReceipt(b, p, h) || i == 1 && (a != aa || b != bb) {
 				return aa, bb, "", fmt.Errorf("invalid or nonrepeatable receipt")
 			}
 			aa, bb = a, b
@@ -188,15 +194,18 @@ func KILPRN06Reduce(p KILPRN06Plan, original KILPRN06Program, hard KILPRN06Recei
 			return aa, bb, "", fmt.Errorf("invalid prune verdict")
 		}
 		if aa.Decision == "UNKNOWN" || bb.Decision == "UNKNOWN" {
+			tested = append(tested, KILPRN06Tested{h, "HOLD_UNKNOWN", aa, bb})
 			return aa, bb, "HOLD_UNKNOWN", nil
 		}
 		if aa.Decision == "VALID" && bb.Decision == "HARD_REJECT" && bb.Rule == p.Rule && bb.Version == p.Version {
+			tested = append(tested, KILPRN06Tested{h, "MATCH", aa, bb})
 			return aa, bb, "MATCH", nil
 		}
+		tested = append(tested, KILPRN06Tested{h, "NO_MATCH", aa, bb})
 		return aa, bb, "NO_MATCH", nil
 	}
 	hold := func(status string) KILPRN06Report {
-		return KILPRN06Report{Scope: "SYNTHETIC_LOCAL_REDUCTION", Status: status, OriginalSHA: sha, Original: kilPRN06Copy(original), Work: used}
+		return KILPRN06Report{Scope: "SYNTHETIC_LOCAL_REDUCTION", Status: status, OriginalSHA: sha, Original: kilPRN06Copy(original), Work: used, Tested: tested}
 	}
 	oa, ob, status, e := test(original)
 	if e != nil {
@@ -228,7 +237,7 @@ func KILPRN06Reduce(p KILPRN06Plan, original KILPRN06Program, hard KILPRN06Recei
 			i = -1
 		}
 	}
-	r := KILPRN06Report{Scope: "SYNTHETIC_LOCAL_REDUCTION", Status: "LOCAL_MINIMUM_DECLARED_ORDER", OriginalSHA: sha, ReducedSHA: KILPRN06ProgramSHA(current), Original: kilPRN06Copy(original), Reduced: kilPRN06Copy(current), Work: used, Transforms: transforms, LocalMinimal: true}
+	r := KILPRN06Report{Scope: "SYNTHETIC_LOCAL_REDUCTION", Status: "LOCAL_MINIMUM_DECLARED_ORDER", OriginalSHA: sha, ReducedSHA: KILPRN06ProgramSHA(current), Original: kilPRN06Copy(original), Reduced: kilPRN06Copy(current), Work: used, Transforms: transforms, Tested: tested, LocalMinimal: true}
 	b, _ := json.Marshal(struct {
 		Plan          KILPRN06Plan
 		Oracle, Prune KILPRN06Receipt
