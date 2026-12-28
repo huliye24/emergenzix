@@ -34,15 +34,16 @@ type KILSN05Receipt struct {
 	Budget, Attempted                                            int
 }
 type KILSN05Run struct {
-	SeedID, MappingSHA, Status string
-	Mapping                    []KILSN05Map
-	Attempted                  int
+	SeedID, MappingSHA, MappingContentSHA, Status string
+	RepeatedMapping, IdentityMapping              bool
+	Mapping                                       []KILSN05Map
+	Attempted                                     int
 }
 type KILSN05Report struct {
-	PlanSHA, Status                                string
-	Excluded, Eligible, Failed, Completed, Missing int
-	Runs                                           []KILSN05Run
-	ActualVerified, InferentialValid               bool
+	PlanSHA, Status                                                                  string
+	Excluded, Eligible, Failed, Completed, Missing, UniqueMappings, RepeatedMappings int
+	Runs                                                                             []KILSN05Run
+	ActualVerified, InferentialValid                                                 bool
 }
 
 func kILSN05SHA(s string) bool {
@@ -104,7 +105,7 @@ func KILSN05Build(p KILSN05Plan, receipts []KILSN05Receipt) (KILSN05Report, erro
 	seeds := map[string]bool{}
 	seedVals := map[int64]bool{}
 	for _, v := range p.Seeds {
-		if !kILSN05Token(v.ID) || seeds[v.ID] || seedVals[v.Value] {
+		if !kILSN05Token(v.ID) || seeds[v.ID] || seedVals[v.Value] || v.Value < 1 || v.Value > 2147483646 {
 			return bad()
 		}
 		seeds[v.ID] = true
@@ -150,6 +151,7 @@ func KILSN05Build(p KILSN05Plan, receipts []KILSN05Receipt) (KILSN05Report, erro
 	if p.Exchangeability == "DECLARED" && permutable {
 		out.Status = "SYNTHETIC_NULL_PLAN_DECLARED_NOT_VERIFIED"
 	}
+	seenMappings := map[string]bool{}
 	for _, seed := range p.Seeds {
 		rng := rand.New(rand.NewSource(seed.Value))
 		run := KILSN05Run{SeedID: seed.ID, Status: "MISSING"}
@@ -161,6 +163,21 @@ func KILSN05Build(p KILSN05Plan, receipts []KILSN05Receipt) (KILSN05Report, erro
 					run.Mapping = append(run.Mapping, KILSN05Map{p.Slots[dst+k].At, p.Slots[src+k].At})
 				}
 			}
+		}
+		run.MappingContentSHA = kILSN05Hash(run.Mapping)
+		run.IdentityMapping = true
+		for _, x := range run.Mapping {
+			if x.Source != x.Destination {
+				run.IdentityMapping = false
+				break
+			}
+		}
+		if seenMappings[run.MappingContentSHA] {
+			run.RepeatedMapping = true
+			out.RepeatedMappings++
+		} else {
+			seenMappings[run.MappingContentSHA] = true
+			out.UniqueMappings++
 		}
 		run.MappingSHA = kILSN05Hash(struct {
 			Plan, Seed string

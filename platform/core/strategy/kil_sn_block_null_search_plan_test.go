@@ -72,3 +72,28 @@ func TestKILSN05Invalid(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestKILSN05ReviewerSeedAlias(t *testing.T) {
+	p := kILSN05Fixture()
+	p.Seeds[0].Value = 1
+	p.Seeds[1].Value = 2147483648
+	if q, e := KILSN05Build(p, nil); e == nil || !reflect.DeepEqual(q, KILSN05Report{}) {
+		t.Errorf("alias seed pair accepted: %+v %v", q, e)
+	}
+}
+
+func TestKILSN05ReviewerCoincidentMappings(t *testing.T) {
+	p := kILSN05Fixture()
+	p.Seeds = append(p.Seeds, KILSN05Seed{"third", 123})
+	q, e := KILSN05Build(p, nil)
+	if e != nil || q.UniqueMappings+q.RepeatedMappings != 3 || q.RepeatedMappings < 1 {
+		t.Fatal(q, e)
+	}
+	for i, a := range q.Runs {
+		for j, b := range q.Runs[:i] {
+			if reflect.DeepEqual(a.Mapping, b.Mapping) && (a.MappingContentSHA != b.MappingContentSHA || !a.RepeatedMapping || a.MappingSHA == b.MappingSHA) {
+				t.Fatal(i, j, a, b)
+			}
+		}
+	}
+}
