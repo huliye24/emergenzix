@@ -82,3 +82,10 @@ Evidence and status:
   separate owner authorization and a verified rights receipt.
 - No live order authority, deployment, promotion, merge or close is granted by
   this doctrine or by an AI output.
+
+
+## 6. RHEO data-centric refinement (2026-12-28)
+
+See [RHEO theory and evidence ledger](RHEO_THEORY.md). The strategic asset is rights-checked external evidence, including failure/correction pairs and abstention, rather than the number of lines of code. Model knowledge alone is not a substitute for observed market and engineering experience. Use the existing protocols only: RDAP identifies, KDR refines, KHAP preserves/restores, DNE selects suitable evidence. S-grade requires authentic evidence, independent reproducibility and leakage checks; A-grade requires reliable provenance and quality review; B exploratory, C raw, D quarantine. Verified negative outcomes can be S; synthetic evidence is always distinct from real-market evidence. A/B/Evidence tags must not automatically authorize training or trading; actual rights and suitability still gate each use.
+
+Keep validated and rejected hypotheses, all trials, model version, actual as-of observation/decision and eventual outcome, including opportunities not traded. Avoid raw proprietary/public-source redistribution without permission. Publish sanitized experimental aggregates with pointers, not account data, book history or sealed holdouts. No new visual/chart tasks before data and model gates, and no duplicated catalogues, automatic live promotion, or deleting existing modules. Prioritize one verifiable daily data asset or small experiment instead of multiplying tasks.
