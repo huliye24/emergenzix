@@ -19,6 +19,8 @@ const rheoBeliefEpsilon = 1e-12
 
 type RHEOBeliefConfig struct {
 	Version string
+	// BaseAsset is caller-supplied provenance metadata, not independent evidence of source identity.
+	BaseAsset string
 	// Retention = P(H_t | H_{t-1}); Recovery = P(H_t | !H_{t-1}).
 	Retention, Recovery float64
 	Enter, Exit         float64
@@ -41,6 +43,7 @@ type RHEOBeliefState struct {
 
 type RHEOBeliefEvidence struct {
 	Group, CalibrationID string
+	BaseAsset            string
 	Known                bool
 	EventAt, AvailableAt time.Time
 	// Conditional likelihoods of the actually observed evidence, not
@@ -90,14 +93,22 @@ func rheoBeliefInterior(x float64) bool {
 	return rheoBeliefFinite(x) && x >= rheoBeliefEpsilon && x <= 1-rheoBeliefEpsilon
 }
 func rheoBeliefDay(t time.Time) bool {
-	return !t.IsZero() && t.Location() == time.UTC && t.Hour() == 0 &&
+	return rheoBeliefUTC(t) && t.Hour() == 0 &&
 		t.Minute() == 0 && t.Second() == 0 && t.Nanosecond() == 0
 }
-func rheoBeliefUTC(t time.Time) bool { return !t.IsZero() && t.Location() == time.UTC }
+func rheoBeliefUTC(t time.Time) bool {
+	if t.IsZero() || t.Location() != time.UTC {
+		return false
+	}
+	seconds := t.Unix()
+	epoch := time.Unix(0, 0).UTC()
+	return time.Unix(seconds, int64(t.Nanosecond())).UTC().Equal(t) &&
+		(t.Before(epoch) == (seconds < 0))
+}
 
 func rheoBeliefDigest(c RHEOBeliefConfig) (string, error) {
 	validID := func(s string) bool { return utf8.ValidString(s) && strings.TrimSpace(s) != "" }
-	if !validID(c.Version) || len(c.Groups) == 0 || len(c.Groups) > 16 ||
+	if c.BaseAsset != "BTC" || !validID(c.Version) || len(c.Groups) == 0 || len(c.Groups) > 16 ||
 		!rheoBeliefUnit(c.Retention) || !rheoBeliefUnit(c.Recovery) ||
 		(c.Retention == 0 && c.Recovery == 0) || (c.Retention == 1 && c.Recovery == 1) ||
 		!rheoBeliefInterior(c.Enter) || !rheoBeliefInterior(c.Exit) || c.Exit >= c.Enter ||
@@ -160,6 +171,7 @@ func RHEOUpdateBelief(c RHEOBeliefConfig, prev RHEOBeliefState, cutoff time.Time
 		return out, err
 	}
 	if prev.ConfigDigest != digest || !rheoBeliefDay(prev.Cutoff) || !rheoBeliefDay(cutoff) ||
+		!cutoff.After(prev.Cutoff) || cutoff.Sub(prev.Cutoff) != 24*time.Hour ||
 		!cutoff.Equal(prev.Cutoff.Add(24*time.Hour)) || !rheoBeliefInterior(prev.Probability) ||
 		prev.LastEvent == nil {
 		return out, errors.New("invalid state, changed configuration, or nonconsecutive daily cutoff")
@@ -195,7 +207,7 @@ func RHEOUpdateBelief(c RHEOBeliefConfig, prev RHEOBeliefState, cutoff time.Time
 		if !e.Known {
 			continue
 		}
-		if e.CalibrationID != id || !rheoBeliefUTC(e.EventAt) || !rheoBeliefUTC(e.AvailableAt) ||
+		if e.BaseAsset != c.BaseAsset || e.CalibrationID != id || !rheoBeliefUTC(e.EventAt) || !rheoBeliefUTC(e.AvailableAt) ||
 			e.EventAt.After(e.AvailableAt) || e.AvailableAt.After(cutoff) ||
 			!e.AvailableAt.After(prev.Cutoff) ||
 			!rheoBeliefInterior(e.GivenThesis) || !rheoBeliefInterior(e.GivenNotThesis) {

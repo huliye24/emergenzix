@@ -8,10 +8,10 @@ import (
 )
 
 func beliefFixture() (RHEOBeliefConfig, time.Time) {
-	return RHEOBeliefConfig{Version: "synthetic-v0", Retention: 1, Recovery: 0, Enter: .7, Exit: .3, Groups: map[string]string{"spot": "cal-spot"}, ConflictLogLR: .1}, time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+	return RHEOBeliefConfig{Version: "synthetic-v0", BaseAsset: "BTC", Retention: 1, Recovery: 0, Enter: .7, Exit: .3, Groups: map[string]string{"spot": "cal-spot"}, ConflictLogLR: .1}, time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
 }
 func beliefObs(group, id string, day time.Time, p, q float64) RHEOBeliefEvidence {
-	return RHEOBeliefEvidence{Group: group, CalibrationID: id, Known: true, EventAt: day.Add(-time.Hour), AvailableAt: day.Add(-time.Minute), GivenThesis: p, GivenNotThesis: q}
+	return RHEOBeliefEvidence{Group: group, CalibrationID: id, BaseAsset: "BTC", Known: true, EventAt: day.Add(-time.Hour), AvailableAt: day.Add(-time.Minute), GivenThesis: p, GivenNotThesis: q}
 }
 func TestRHEOBeliefBayesAndHysteresis(t *testing.T) {
 	c, d := beliefFixture()
@@ -179,5 +179,52 @@ func TestRHEOBeliefNeutralBoundary(t *testing.T) {
 	c.Version = string([]byte{255})
 	if _, err := RHEONewBelief(c, d, .5); err == nil {
 		t.Fatal("invalid model ID")
+	}
+}
+
+func TestRHEOBeliefBTCOnly(t *testing.T) {
+	c, d := beliefFixture()
+	c.BaseAsset = "ETH"
+	if _, err := RHEONewBelief(c, d, .5); err == nil {
+		t.Fatal("non-BTC configuration accepted")
+	}
+	c.BaseAsset = ""
+	if _, err := RHEONewBelief(c, d, .5); err == nil {
+		t.Fatal("missing asset accepted")
+	}
+	c.BaseAsset = "BTC"
+	s, err := RHEONewBelief(c, d, .5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := d.Add(24 * time.Hour)
+	ev := beliefObs("spot", "cal-spot", n, .75, .25)
+	for _, asset := range []string{"ETH", "", "btc"} {
+		ev.BaseAsset = asset
+		if _, err := RHEOUpdateBelief(c, s, n, []RHEOBeliefEvidence{ev}, RHEOBeliefFlat, RHEOBeliefRiskClear); err == nil {
+			t.Fatalf("invalid asset %q accepted", asset)
+		}
+	}
+	ev.BaseAsset = "BTC"
+	out, err := RHEOUpdateBelief(c, s, n, []RHEOBeliefEvidence{ev}, RHEOBeliefFlat, RHEOBeliefRiskClear)
+	if err != nil || out.Action != RHEOBeliefEnter {
+		t.Fatalf("BTC rejected: %+v %v", out, err)
+	}
+}
+
+func TestRHEOBeliefWrappedUnix(t *testing.T) {
+	c, d := beliefFixture()
+	s, err := RHEONewBelief(c, d, .5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := d.Add(24 * time.Hour)
+	ev := beliefObs("spot", "cal-spot", n, .75, .25)
+	ev.EventAt = time.Unix(math.MaxInt64, 0).UTC()
+	if !ev.EventAt.Before(d) {
+		t.Fatal("fixture must be wrapped before prior cutoff")
+	}
+	if _, err := RHEOUpdateBelief(c, s, n, []RHEOBeliefEvidence{ev}, RHEOBeliefFlat, RHEOBeliefRiskClear); err == nil {
+		t.Fatal("wrapped Unix observation accepted")
 	}
 }
