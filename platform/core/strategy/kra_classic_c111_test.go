@@ -51,3 +51,35 @@ func TestC111Invalid(t *testing.T) {
 		t.Fatal("duplicate")
 	}
 }
+
+func TestC111LateIsolation(t *testing.T) {
+	p, r := c111Fixture()
+	base, e := C111Classify(p, r)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := r[0]
+	late.AvailableAt = late.CloseAt + p.DecisionLag + 1
+	late.High = -99
+	q, e := C111Classify(p, append(r, late))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("late duplicate changed timely report", q, e)
+	}
+	late.CloseAt = p.StartClose + 1
+	late.AvailableAt = late.CloseAt + p.DecisionLag + 1
+	q, e = C111Classify(p, append(r, late))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("late off-grid changed timely report", q, e)
+	}
+	late = r[0]
+	late.AvailableAt = late.CloseAt + p.DecisionLag + 1
+	late.High = -99
+	q, e = C111Classify(p, append(r[1:], late, late))
+	if e != nil || q.Late != 1 {
+		t.Fatal("late-only schedule count", q, e)
+	}
+	late.AvailableAt = late.CloseAt
+	if _, e = C111Classify(p, append(r[1:], late)); e == nil {
+		t.Fatal("visible timely malformed accepted")
+	}
+}

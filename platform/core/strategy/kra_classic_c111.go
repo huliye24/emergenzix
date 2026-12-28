@@ -37,8 +37,17 @@ func C111Classify(p C111Plan, bars []C111Bar) (C111Report, error) {
 		return bad()
 	}
 	by := map[int64]C111Bar{}
+	lateOnly := map[int64]bool{}
 	for _, b := range bars {
 		if b.AvailableAt > p.Cutoff {
+			continue
+		}
+		// Deadline-excluded rows never enter the evidence map, including malformed
+		// payloads and duplicates. Count late-only valid schedule IDs separately.
+		if b.CloseAt <= int64(1<<63-1)-p.DecisionLag && b.AvailableAt > b.CloseAt+p.DecisionLag {
+			if b.CloseAt >= p.StartClose && b.CloseAt <= p.StartClose+int64(p.Count-1)*p.Step && (b.CloseAt-p.StartClose)%p.Step == 0 {
+				lateOnly[b.CloseAt] = true
+			}
 			continue
 		}
 		if b.CloseAt < p.StartClose || b.CloseAt > p.StartClose+int64(p.Count-1)*p.Step || (b.CloseAt-p.StartClose)%p.Step != 0 || b.AvailableAt < b.CloseAt {
@@ -68,9 +77,11 @@ func C111Classify(p C111Plan, bars []C111Bar) (C111Report, error) {
 		point := C111Point{CloseAt: at, DecisionAt: due, State: "UNKNOWN"}
 		b, ok := by[at]
 		if !ok {
-			q.Missing++
-		} else if b.AvailableAt > due {
-			q.Late++
+			if lateOnly[at] {
+				q.Late++
+			} else {
+				q.Missing++
+			}
 		} else if !b.Known {
 			q.ExplicitUnknown++
 		} else {
