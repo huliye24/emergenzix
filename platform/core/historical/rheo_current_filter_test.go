@@ -241,3 +241,19 @@ func TestRHEOCurrentBTCOnlyAndExactTemporalBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestRHEOCurrentSingularState(t *testing.T) {
+	c, d := currentFixture()
+	st, err := RHEONewCurrent(c, currentPair(d, 1, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st.Covariance = RHEOCurrentCovariance{{2, 2, 0, 0}, {2, 2, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}
+	if _, err = RHEOUpdateCurrent(c, st, currentPair(d.Add(c.Step), 1, 1)); err == nil {
+		t.Fatal("accepted rank-deficient prior")
+	}
+	c.SpotSource = string([]byte{255})
+	if _, err = rheoCurrentConfigID(c); err == nil {
+		t.Fatal("invalid source ID")
+	}
+}

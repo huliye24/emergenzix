@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // RHEO-CURRENT v0 estimates persistent log-price level, velocity per slot,
@@ -70,7 +72,8 @@ func rheoCurrentSlot(c RHEOCurrentConfig, t time.Time) bool {
 	return !t.IsZero() && t.Location() == time.UTC && t.Nanosecond() == 0 && t.Unix()%int64(c.Step/time.Second) == 0
 }
 func rheoCurrentConfigID(c RHEOCurrentConfig) (string, error) {
-	if c.Version == "" || c.SpotSource == "" || c.PerpSource == "" || c.SpotSource == c.PerpSource || c.Quote == "" || c.BaseAsset != "BTC" ||
+	validID := func(s string) bool { return utf8.ValidString(s) && strings.TrimSpace(s) != "" }
+	if !validID(c.Version) || !validID(c.SpotSource) || !validID(c.PerpSource) || c.SpotSource == c.PerpSource || !validID(c.Quote) || c.BaseAsset != "BTC" ||
 		c.Step < time.Second || c.Step > 24*time.Hour || c.Step%time.Second != 0 ||
 		c.DecisionLag < 0 || c.DecisionLag >= c.Step ||
 		!rheoCurrentFinite(c.RhoTransient) || math.Abs(c.RhoTransient) >= 1 ||
@@ -131,28 +134,28 @@ func rheoCurrentInputOK(c RHEOCurrentConfig, in RHEOCurrentInput) error {
 // Cholesky verifies finite symmetric positive definite 4x4 covariance; do not
 // regularize corrupt input or silently manufacture confidence.
 func rheoCurrentPD(p RHEOCurrentCovariance) bool {
-	var l RHEOCurrentCovariance
-	for i := 0; i < 4; i++ {
-		for j := 0; j < 4; j++ {
+	// Exact Schur complements on the fixed 4x4 matrix avoid accepting a
+	// singular state when a rounded Cholesky pivot happens to be positive.
+	var a [4][4]big.Rat
+	for i := range p {
+		for j := range p[i] {
 			if !rheoCurrentFinite(p[i][j]) || p[i][j] != p[j][i] {
 				return false
 			}
+			a[i][j].SetFloat64(p[i][j])
 		}
-		for j := 0; j <= i; j++ {
-			s := p[i][j]
-			for k := 0; k < j; k++ {
-				s -= l[i][k] * l[j][k]
-			}
-			if i == j {
-				if !rheoCurrentPositive(s) {
-					return false
-				}
-				l[i][j] = math.Sqrt(s)
-			} else {
-				l[i][j] = s / l[j][j]
-				if !rheoCurrentFinite(l[i][j]) {
-					return false
-				}
+	}
+	for k := 0; k < 4; k++ {
+		if a[k][k].Sign() <= 0 {
+			return false
+		}
+		for i := k + 1; i < 4; i++ {
+			var scale big.Rat
+			scale.Quo(&a[i][k], &a[k][k])
+			for j := k + 1; j <= i; j++ {
+				var term big.Rat
+				term.Mul(&scale, &a[j][k])
+				a[i][j].Sub(&a[i][j], &term)
 			}
 		}
 	}
