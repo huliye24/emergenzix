@@ -1,77 +1,204 @@
 package strategy
 
-import "fmt"
+import (
+	"errors"
+	"math"
+	"strings"
+)
 
-// Candlestick represents a market bar with OHLC and Volume data.
-// The fields are in ascending order of importance for readability.
-// All values are expected to be real numbers.
-//
-// This type is kept minimal and deliberately exported so that external
-// packages (e.g., tests) can construct their own input slices.
-//
-// Note: Volume must be non‑negative. If zero volume is provided, the
-// indicator will treat it as neutral for that period.
-//
-// Example usage:
-//  candles := []Candlestick{{High:10, Low:5, Close:8, Volume:100}, ...}
-//  cmf := ChaikinMoneyFlow(candles, 3)
-//
-// End.
-//
-// Author: Codex.
+const T900x340MaxBars = 10000
+const T900x340MaxWork = 1000000
 
-type T900x340Candlestick struct {
-	High   float64
-	Low    float64
-	Close  float64
-	Volume float64
+// Candlestick contains base-volume and positive quote/base prices.
+type T900x340Candlestick struct{ High, Low, Close, Volume float64 }
+
+// Plan binds a complete frozen ordinal slot grid to one asset, data version and units.
+// Times are nonnegative UTC ticks in the caller-declared single unit.
+type T900x340Plan struct {
+	Asset, Version, Source, PriceUnit, VolumeUnit, TimeUnit string
+	Start, Step, Cutoff                                     int64
+	Expected, Period                                        int
+}
+type T900x340Sample struct {
+	Asset, Version, Source, PriceUnit, VolumeUnit string
+	At, Available                                 int64
+	Known                                         bool
+	Candle                                        T900x340Candlestick
+}
+type T900x340Window struct {
+	EndAt, DecisionAt                                   int64
+	Expected, Valid, PositiveVolume, Missing, ZeroRange int
+	Value                                               float64
+	Status                                              string
+}
+type T900x340Report struct {
+	Expected, Observed, Missing int
+	Windows                     []T900x340Window
+	Status                      string
+	// This is a descriptive indicator, not execution or P&L.
+	Execution, Costs, Empirical string
 }
 
-// ChaikinMoneyFlow calculates the Chaikin Money Flow (CMF) indicator for a
-// slice of candlesticks over the specified period. The function returns a
-// slice of CMF values aligned with the ending bar of each window. For a
-// window of period N, the CMF is:
-//
-//	Σ((2*Close - High - Low) * Volume) / Σ(Volume)
-//
-// Parameters:
-//
-//	candles: slice of Candlestick data in chronological order.
-//	period: number of consecutive bars to base the calculation on.
-//
-// The function enforces the following semantics:
-//   - period must be > 0; otherwise an error is returned.
-//   - If the input slice has fewer than period bars, an empty slice and nil
-//     error are returned.
-//   - When volume sum for a window is zero, the CMF for that window is
-//     set to 0.0 to avoid division by zero.
-//   - The returned slice length is len(candles)-period+1.
-//
-// The implementation is purely functional, has no external dependencies
-// and compiles with Go 1.22.
-func T900x340ChaikinMoneyFlow(candles []T900x340Candlestick, period int) ([]float64, error) {
-	if period <= 0 {
-		return nil, fmt.Errorf("period must be positive, got %d", period)
-	}
-	n := len(candles)
-	if n < period {
-		return []float64{}, nil
-	}
-	result := make([]float64, 0, n-period+1)
-	for i := period - 1; i < n; i++ {
-		var sumNumer float64
-		var sumVol float64
-		for j := i - period + 1; j <= i; j++ {
-			c := candles[j]
-			mfm := (2*c.Close - c.High - c.Low)
-			sumNumer += mfm * c.Volume
-			sumVol += c.Volume
+func t900x340Finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+func t900x340Label(s string) bool   { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
+func t900x340Validate(c T900x340Candlestick) bool {
+	return t900x340Finite(c.High) && t900x340Finite(c.Low) && t900x340Finite(c.Close) && t900x340Finite(c.Volume) &&
+		c.Low > 0 && c.High >= c.Low && c.Close >= c.Low && c.Close <= c.High && c.Volume >= 0
+}
+func t900x340Budget(n, p int) bool {
+	return p > 0 && p <= T900x340MaxBars && n <= T900x340MaxBars && (n < p || n-p+1 <= T900x340MaxWork/p)
+}
+
+type t900x340Observation struct {
+	known     bool
+	candle    T900x340Candlestick
+	available int64
+}
+
+// CMF = sum(((C-L)-(H-C))/(H-L)*V)/sum(V).
+// Exact zero range is undefined if it carries positive volume: do not impute zero.
+// A known zero-volume row has no influence (including a zero-range row).
+func t900x340Window(rows []t900x340Observation) T900x340Window {
+	w := T900x340Window{Expected: len(rows), Status: "UNKNOWN"}
+	maxVol := 0.0
+	for _, r := range rows {
+		if !r.known {
+			w.Missing++
+			continue
 		}
-		if sumVol == 0 {
-			result = append(result, 0)
+		w.Valid++
+		c := r.candle
+		if c.High == c.Low {
+			w.ZeroRange++
+		}
+		if c.Volume > 0 {
+			w.PositiveVolume++
+			if c.Volume > maxVol {
+				maxVol = c.Volume
+			}
+		}
+	}
+	if w.Missing != 0 || maxVol == 0 {
+		return w
+	}
+	// Scaled weights avoid volume sum/product overflow at finite binary64 input.
+	// Neumaier compensated sums reduce cancellation; output is binary64, not exact rational.
+	var p, pc, v, vc float64
+	add := func(sum, comp *float64, x float64) {
+		t := *sum + x
+		if math.Abs(*sum) >= math.Abs(x) {
+			*comp += (*sum - t) + x
 		} else {
-			result = append(result, sumNumer/sumVol)
+			*comp += (x - t) + *sum
+		}
+		*sum = t
+	}
+	for _, r := range rows {
+		c := r.candle
+		if c.Volume == 0 {
+			continue
+		}
+		if c.High == c.Low {
+			return w
+		}
+		mult := ((c.Close - c.Low) - (c.High - c.Close)) / (c.High - c.Low)
+		weight := c.Volume / maxVol
+		if !t900x340Finite(mult) || math.Abs(mult) > 1 || weight == 0 {
+			return w
+		}
+		add(&p, &pc, mult*weight)
+		add(&v, &vc, weight)
+	}
+	den, num := v+vc, p+pc
+	if den <= 0 || !t900x340Finite(den) || !t900x340Finite(num) {
+		return w
+	}
+	val := num / den
+	if !t900x340Finite(val) || math.Abs(val) > 1 {
+		return w
+	}
+	w.Value = val
+	w.Status = "OK"
+	return w
+}
+
+// T900x340AuditCMF consumes only closed and available synthetic samples from a
+// frozen grid, never retrieves data or emits decisions. Missing slots remain
+// UNKNOWN; wrong scope, late values, duplicates and malformed rows are INVALID.
+func T900x340AuditCMF(plan T900x340Plan, in []T900x340Sample) (T900x340Report, error) {
+	bad := T900x340Report{Status: "INVALID", Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
+	if !t900x340Label(plan.Asset) || !t900x340Label(plan.Version) || !t900x340Label(plan.Source) || !t900x340Label(plan.PriceUnit) || !t900x340Label(plan.VolumeUnit) || !t900x340Label(plan.TimeUnit) || plan.Start < 0 || plan.Step <= 0 || plan.Cutoff < plan.Start || plan.Expected <= 0 || !t900x340Budget(plan.Expected, plan.Period) || len(in) > plan.Expected || (plan.Cutoff-plan.Start)/plan.Step != int64(plan.Expected-1) {
+		return bad, errors.New("invalid frozen CMF plan")
+	}
+	rows := make([]t900x340Observation, plan.Expected)
+	prev := -1
+	known := 0
+	for _, s := range in {
+		if s.Asset != plan.Asset || s.Version != plan.Version || s.Source != plan.Source || s.PriceUnit != plan.PriceUnit || s.VolumeUnit != plan.VolumeUnit || s.At < plan.Start || s.At > plan.Cutoff || (s.At-plan.Start)%plan.Step != 0 {
+			return bad, errors.New("CMF scope or grid mismatch")
+		}
+		i := int((s.At - plan.Start) / plan.Step)
+		if i <= prev || i >= plan.Expected {
+			return bad, errors.New("duplicate or unsorted CMF row")
+		}
+		prev = i
+		if !s.Known {
+			if s.Available != 0 || s.Candle != (T900x340Candlestick{}) {
+				return bad, errors.New("unknown row has payload")
+			}
+			continue
+		}
+		if s.Available < s.At || s.Available > plan.Cutoff || s.Available-s.At >= plan.Step || !t900x340Validate(s.Candle) {
+			return bad, errors.New("invalid or late CMF row")
+		}
+		rows[i] = t900x340Observation{true, s.Candle, s.Available}
+		known++
+	}
+	out := T900x340Report{Expected: plan.Expected, Observed: known, Missing: plan.Expected - known, Status: "OK", Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
+	if plan.Expected < plan.Period {
+		out.Status = "UNKNOWN"
+		return out, nil
+	}
+	for i := plan.Period - 1; i < len(rows); i++ {
+		w := t900x340Window(rows[i-plan.Period+1 : i+1])
+		w.EndAt = plan.Start + int64(i)*plan.Step
+		w.DecisionAt = w.EndAt
+		if rows[i].known && rows[i].available > w.DecisionAt {
+			w.DecisionAt = rows[i].available
+		}
+		// Every source observation must actually be available at this window's
+		// evaluation. Closed-time-only ordinal windows are evaluated at the end of
+		// their slot (EndAt+Step, exclusive), and samples are bound to that slot.
+		if w.Status != "OK" {
+			out.Status = "UNKNOWN"
+		}
+		out.Windows = append(out.Windows, w)
+	}
+	return out, nil
+}
+
+// T900x340ChaikinMoneyFlow is a legacy ordinal synthetic indicator helper.
+// It has no PIT metadata and cannot be admitted as empirical evidence.
+// Undefined windows are NaN, not fabricated neutral values.
+func T900x340ChaikinMoneyFlow(c []T900x340Candlestick, p int) ([]float64, error) {
+	if !t900x340Budget(len(c), p) {
+		return nil, errors.New("invalid CMF period or work budget")
+	}
+	rows := make([]t900x340Observation, len(c))
+	for i, x := range c {
+		if !t900x340Validate(x) {
+			return nil, errors.New("invalid CMF candle")
+		}
+		rows[i] = t900x340Observation{known: true, candle: x}
+	}
+	out := make([]float64, 0)
+	for i := p - 1; i < len(rows); i++ {
+		w := t900x340Window(rows[i-p+1 : i+1])
+		if w.Status == "OK" {
+			out = append(out, w.Value)
+		} else {
+			out = append(out, math.NaN())
 		}
 	}
-	return result, nil
+	return out, nil
 }

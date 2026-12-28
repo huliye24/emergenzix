@@ -2,57 +2,100 @@ package strategy
 
 import (
 	"math"
+	"math/rand"
+	"reflect"
 	"testing"
 )
 
-func T900x340almostEqual(a, b, eps float64) bool {
-	return math.Abs(a-b) < eps
-}
-
-func TestT900x340ChaikinMoneyFlow_ComputedValues(t *testing.T) {
-	candles := []T900x340Candlestick{
-		{High: 10, Low: 5, Close: 8, Volume: 100},
-		{High: 12, Low: 6, Close: 11, Volume: 200},
-		{High: 13, Low: 7, Close: 12, Volume: 150},
-		{High: 14, Low: 8, Close: 13, Volume: 120},
-	}
-	cmf, err := T900x340ChaikinMoneyFlow(candles, 3)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(cmf) != 2 {
-		t.Fatalf("expected 2 CMF values, got %d", len(cmf))
-	}
-	if !T900x340almostEqual(cmf[0], 1500.0/450.0, 1e-6) {
-		t.Fatalf("first CMF mismatch: got %v, want %v", cmf[0], 1500.0/450.0)
-	}
-	if !T900x340almostEqual(cmf[1], 1880.0/470.0, 1e-6) {
-		t.Fatalf("second CMF mismatch: got %v, want %v", cmf[1], 1880.0/470.0)
+func TestT900x340OriginalCounterexample(t *testing.T) {
+	// High-low=5: close at high produces dimensionless +1, not +5.
+	a := []T900x340Candlestick{{10, 5, 10, 100}, {12, 6, 6, 200}}
+	got, e := T900x340ChaikinMoneyFlow(a, 2)
+	if e != nil || len(got) != 1 || math.Abs(got[0]+1.0/3) > 1e-15 {
+		t.Fatal(got, e)
 	}
 }
-
-func TestT900x340ChaikinMoneyFlow_EdgeCases(t *testing.T) {
-	// Period zero error
-	_, err := T900x340ChaikinMoneyFlow([]T900x340Candlestick{}, 0)
-	if err == nil {
-		t.Fatalf("expected error for period 0, got nil")
+func TestT900x340ZeroAndInvalid(t *testing.T) {
+	for _, a := range [][]T900x340Candlestick{{{10, 10, 10, 1}}, {{10, 5, 7, 0}}, {{10, 10, 10, 0}}} {
+		r, e := T900x340ChaikinMoneyFlow(a, 1)
+		if e != nil || len(r) != 1 || !math.IsNaN(r[0]) {
+			t.Fatal(r, e)
+		}
 	}
-	// Period greater than length returns empty slice
-	candles := []T900x340Candlestick{{High: 10, Low: 5, Close: 8, Volume: 100}}
-	res, err := T900x340ChaikinMoneyFlow(candles, 5)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	r, e := T900x340ChaikinMoneyFlow([]T900x340Candlestick{{10, 10, 10, 0}, {10, 5, 10, math.MaxFloat64}}, 2)
+	if e != nil || r[0] != 1 {
+		t.Fatal(r, e)
 	}
-	if len(res) != 0 {
-		t.Fatalf("expected empty slice, got %d items", len(res))
+	r, e = T900x340ChaikinMoneyFlow([]T900x340Candlestick{{10, 5, 10, math.MaxFloat64}, {10, 5, 5, math.MaxFloat64}}, 2)
+	if e != nil || r[0] != 0 {
+		t.Fatal(r, e)
 	}
-	// Zero volume handling
-	zeroVol := []T900x340Candlestick{{High: 10, Low: 5, Close: 8, Volume: 0}}
-	res, err = T900x340ChaikinMoneyFlow(zeroVol, 1)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	for _, x := range []T900x340Candlestick{{10, 5, 11, 1}, {10, 5, 5, -1}, {math.Inf(1), 5, 5, 1}, {10, 5, 5, math.NaN()}} {
+		if r, e := T900x340ChaikinMoneyFlow([]T900x340Candlestick{x}, 1); e == nil || r != nil {
+			t.Fatal(r, e)
+		}
 	}
-	if len(res) != 1 || res[0] != 0 {
-		t.Fatalf("expected CMF 0 for zero volume, got %v", res)
+	if _, e := T900x340ChaikinMoneyFlow(nil, 0); e == nil {
+		t.Fatal("invalid period")
+	}
+	if r, e := T900x340ChaikinMoneyFlow([]T900x340Candlestick{{10, 5, 6, 1}}, 2); e != nil || len(r) != 0 {
+		t.Fatal(r, e)
+	}
+}
+func t900x340Fixture() (T900x340Plan, []T900x340Sample) {
+	p := T900x340Plan{"BTC", "v1", "synthetic", "USD/BTC", "BTC", "UTC-ms", 100, 10, 125, 3, 2}
+	a := []T900x340Sample{}
+	for i := 0; i < 3; i++ {
+		at := 100 + int64(i)*10
+		a = append(a, T900x340Sample{"BTC", "v1", "synthetic", "USD/BTC", "BTC", at, at + 1, true, T900x340Candlestick{10, 5, 5 + float64(i)*2.5, 100}})
+	}
+	return p, a
+}
+func TestT900x340FrozenGrid(t *testing.T) {
+	p, a := t900x340Fixture()
+	before := append([]T900x340Sample(nil), a...)
+	r, e := T900x340AuditCMF(p, a)
+	if e != nil || r.Status != "OK" || r.Empirical != "HOLD" || r.Execution != "NOT_EVALUATED" || r.Missing != 0 || r.Observed != 3 || len(r.Windows) != 2 || r.Windows[0].Value != -.5 || r.Windows[0].DecisionAt != 111 || r.Windows[1].Value != .5 || !reflect.DeepEqual(a, before) {
+		t.Fatal(r, e)
+	}
+	r, e = T900x340AuditCMF(p, []T900x340Sample{a[0], a[2]})
+	if e != nil || r.Missing != 1 || r.Observed != 2 || r.Status != "UNKNOWN" || r.Windows[0].Missing != 1 || r.Windows[1].Status != "UNKNOWN" {
+		t.Fatal(r, e)
+	}
+	for _, mut := range []func(*T900x340Sample){func(s *T900x340Sample) { s.Available = 126 }, func(s *T900x340Sample) { s.Asset = "ETH" }, func(s *T900x340Sample) { s.PriceUnit = "USDT" }, func(s *T900x340Sample) { s.At = 111 }, func(s *T900x340Sample) { s.Known = false }} {
+		bad := append([]T900x340Sample(nil), a...)
+		mut(&bad[1])
+		r, e = T900x340AuditCMF(p, bad)
+		if e == nil || r.Status != "INVALID" || r.Windows != nil {
+			t.Fatal(r, e)
+		}
+	}
+}
+func TestT900x340IndependentReference(t *testing.T) {
+	rng := rand.New(rand.NewSource(340))
+	for trial := 0; trial < 100; trial++ {
+		a := make([]T900x340Candlestick, 10)
+		for i := range a {
+			l := float64(1 + rng.Intn(20))
+			a[i] = T900x340Candlestick{l + 4, l, l + float64(rng.Intn(5)), float64(1 + rng.Intn(10))}
+		}
+		before := append([]T900x340Candlestick(nil), a...)
+		r, e := T900x340ChaikinMoneyFlow(a, 3)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for i, x := range r {
+			num, den := 0., 0.
+			for _, c := range a[i : i+3] {
+				num += (2*c.Close - c.High - c.Low) * c.Volume / (c.High - c.Low)
+				den += c.Volume
+			}
+			if math.Abs(x-num/den) > 1e-14 || math.Abs(x) > 1 {
+				t.Fatal(x, num/den)
+			}
+		}
+		if !reflect.DeepEqual(a, before) {
+			t.Fatal("mutated input")
+		}
 	}
 }
