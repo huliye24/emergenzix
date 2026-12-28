@@ -7,12 +7,10 @@ import (
 
 // DrawdownEpisode contains details of a single drawdown episode.
 // The episode always starts at the peak that existed before the episode began.
-// If the episode is fully recovered, RecoveryIndex/Time/Value are set to the
-// last point before the recovery (i.e. the point at or before the peak again).
-// If the episode is not recovered, the Recovery fields are nil.
-// Runtimes are expressed in the same units as the input timestamps.
-// The episode's underwater duration is RecoveryTime - TroughTime if
-// recovered, otherwise LastTimestamp - TroughTime.
+// Recovery is the first observation at or above the preceding peak.
+// Equal highs refresh the peak timestamp; equal troughs retain the earliest.
+// Epoch UTC milliseconds are nonnegative. Underwater duration is elapsed
+// peak-to-recovery or peak-to-last observation when censored.
 // The Depth is the fractional drop from peak to trough.
 // The Episode fields are intentionally simple for ease of use in tests.
 //
@@ -32,6 +30,7 @@ type T900x163DrawdownEpisode struct {
 	RecoveryValue      *float64
 	Depth              float64
 	UnderwaterDuration int64
+	Censored           bool
 }
 
 // DrawdownResult is the output of AnalyzeDrawdownEpisodes.
@@ -61,12 +60,15 @@ func T900x163AnalyzeDrawdownEpisodes(times []int64, values []float64) (T900x163D
 		return T900x163DrawdownResult{}, errors.New("times and values length mismatch")
 	}
 	n := len(times)
-	if n == 0 {
-		return T900x163DrawdownResult{MaxDepth: 0, Episodes: nil}, nil
+	if n == 0 || n > 1000000 {
+		return T900x163DrawdownResult{}, errors.New("invalid sample count")
 	}
 
 	// Validation checks.
 	for i := 0; i < n; i++ {
+		if times[i] < 0 {
+			return T900x163DrawdownResult{}, errors.New("negative UTC epoch timestamp")
+		}
 		if !T900x163drawdownFinite(values[i]) {
 			return T900x163DrawdownResult{}, errors.New("non‑finite value encountered")
 		}
@@ -76,9 +78,6 @@ func T900x163AnalyzeDrawdownEpisodes(times []int64, values []float64) (T900x163D
 		if i > 0 {
 			if times[i] <= times[i-1] {
 				return T900x163DrawdownResult{}, errors.New("timestamps must be strictly increasing")
-			}
-			if !T900x163drawdownFinite(float64(times[i])) {
-				return T900x163DrawdownResult{}, errors.New("non‑finite timestamp")
 			}
 		}
 	}
@@ -100,13 +99,13 @@ func T900x163AnalyzeDrawdownEpisodes(times []int64, values []float64) (T900x163D
 		t := times[i]
 		if v >= peakVal { // new peak or equal
 			if curr != nil {
-				recIdx := i - 1
+				recIdx := i
 				recTime := times[recIdx]
 				recVal := values[recIdx]
 				curr.RecoveryIndex = &recIdx
 				curr.RecoveryTime = &recTime
 				curr.RecoveryValue = &recVal
-				curr.UnderwaterDuration = recTime - curr.TroughTime
+				curr.UnderwaterDuration = recTime - curr.PeakTime
 				episodes = append(episodes, *curr)
 			}
 			peakVal = v
@@ -116,7 +115,7 @@ func T900x163AnalyzeDrawdownEpisodes(times []int64, values []float64) (T900x163D
 			continue
 		}
 		depth := (peakVal - v) / peakVal
-		if curr == nil || depth > curr.Depth+1e-12 {
+		if curr == nil || v < curr.TroughValue {
 			if curr == nil {
 				c := &T900x163DrawdownEpisode{
 					PeakIndex:   peakIdx,
@@ -146,7 +145,8 @@ func T900x163AnalyzeDrawdownEpisodes(times []int64, values []float64) (T900x163D
 		curr.RecoveryIndex = nil
 		curr.RecoveryTime = nil
 		curr.RecoveryValue = nil
-		curr.UnderwaterDuration = times[lastIdx] - curr.TroughTime
+		curr.UnderwaterDuration = times[lastIdx] - curr.PeakTime
+		curr.Censored = true
 		episodes = append(episodes, *curr)
 	}
 
