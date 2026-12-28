@@ -35,12 +35,12 @@ type C169Row struct {
 	Known                               bool
 }
 type C169Report struct {
-	Identity                                                     C169Identity
-	PlanSHA, Status                                              string
-	Cutoff                                                       int64
-	Windows, EmptyWindows, Expected, Due, Known, Missing, NotDue int
-	Rows                                                         []C169Row
-	TradingPermitted                                             bool
+	Identity                                                                      C169Identity
+	PlanSHA, Status                                                               string
+	Cutoff                                                                        int64
+	Windows, UnfrozenWindows, EmptyWindows, Expected, Due, Known, Missing, NotDue int
+	Rows                                                                          []C169Row
+	TradingPermitted                                                              bool
 }
 
 func c169Token(s string) bool { return s != "" && len(s) <= 128 && strings.TrimSpace(s) == s }
@@ -98,6 +98,9 @@ func C169Audit(p C169Plan, rows []C169Observation) (C169Report, error) {
 	roster := map[[2]string]bool{}
 	for _, w := range p.Windows {
 		windows[w.ID] = w
+		if w.FrozenAt > p.Cutoff {
+			continue
+		}
 		for _, s := range w.Symbols {
 			roster[[2]string{w.ID, s}] = true
 		}
@@ -112,7 +115,7 @@ func C169Audit(p C169Plan, rows []C169Observation) (C169Report, error) {
 		if !ok {
 			return bad()
 		}
-		if w.End > p.Cutoff {
+		if w.FrozenAt > p.Cutoff || w.End > p.Cutoff {
 			continue
 		}
 		if x.AvailableAt > w.End {
@@ -137,8 +140,15 @@ func C169Audit(p C169Plan, rows []C169Observation) (C169Report, error) {
 		}
 		by[k] = x
 	}
-	r := C169Report{Identity: p.Identity, PlanSHA: d, Cutoff: p.Cutoff, Windows: len(p.Windows), Status: "SYNTHETIC_FROZEN_ROSTER_ONLY"}
+	r := C169Report{Identity: p.Identity, PlanSHA: d, Cutoff: p.Cutoff, Status: "SYNTHETIC_FROZEN_ROSTER_ONLY"}
 	for _, w := range p.Windows {
+		// Only the global declaration commitment and unfrozen-window count are
+		// visible before the caller's declared freeze; no future symbols/counts.
+		if w.FrozenAt > p.Cutoff {
+			r.UnfrozenWindows++
+			continue
+		}
+		r.Windows++
 		if len(w.Symbols) == 0 {
 			r.EmptyWindows++
 		}

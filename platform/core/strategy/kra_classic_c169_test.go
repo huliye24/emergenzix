@@ -76,3 +76,23 @@ func TestC169RejectInvalid(t *testing.T) {
 		t.Fatal("duplicate")
 	}
 }
+
+func TestC169UnfrozenRosterInvisible(t *testing.T) {
+	p, _ := c169Fixture()
+	p.Cutoff = 15
+	a, e := C169Audit(p, nil)
+	if e != nil || a.Expected != 3 || len(a.Rows) != 3 || a.Windows != 1 || a.UnfrozenWindows != 2 || a.EmptyWindows != 0 {
+		t.Fatal(a, e)
+	}
+	p.Windows[1].Symbols = []string{"SYNTH-NEW", "SYNTH-OTHER", "SYNTH-THIRD"}
+	p.Windows[2].Symbols = []string{"SYNTH-HIDDEN"}
+	p.PlanSHA = C169Digest(p)
+	b, e := C169Audit(p, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b.PlanSHA = a.PlanSHA // global declared commitment may differ; visible prefix must not
+	if !reflect.DeepEqual(a, b) {
+		t.Fatal("future roster changes visible prefix", a, b)
+	}
+}
