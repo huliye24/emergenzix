@@ -22,10 +22,10 @@ func TestKILDA13RevisionIdentity(t *testing.T) {
 
 func KILDA13Fixture() (KILDA13Plan, []KILDA13Observation) {
 	c := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
-	p := KILDA13Plan{DecisionID: "d", Instrument: "BTC", Venue: "synthetic", Contract: "spot", DatasetRevision: "r1", EvaluatorVersion: "eval", ModelVersion: "model", StrategyVersion: "strategy", Cutoff: c, Features: []KILDA13Feature{{"bar", "BAR", "s1", 3600}, {"funding", "FUNDING", "s2", 3600}}}
+	p := KILDA13Plan{DecisionID: "d", Instrument: "BTC", Venue: "synthetic", Contract: "spot", DatasetRevision: "r1", EvaluatorVersion: "eval", ModelVersion: "model", StrategyVersion: "strategy", Partition: "TRAIN", Usage: "SYNTHETIC_OFFLINE_RESEARCH", Cutoff: c, Features: []KILDA13Feature{{"bar", "BAR", "s1", 3600}, {"funding", "FUNDING", "s2", 3600}}}
 	x := []KILDA13Observation{}
 	for _, f := range p.Features {
-		x = append(x, KILDA13Observation{DecisionID: p.DecisionID, Instrument: p.Instrument, Venue: p.Venue, Contract: p.Contract, SourceEvent: "event-" + f.FeatureID, Timestamp: c.Add(-time.Minute), FeatureID: f.FeatureID, EvaluatorVersion: p.EvaluatorVersion, StrategyVersion: p.StrategyVersion, DatasetRevision: p.DatasetRevision, AvailableAt: c.Add(-time.Second), ModelVersion: p.ModelVersion, Source: f.Source, Kind: f.Kind, Quality: "GOOD", EvidenceSHA: KILDA13Hash("evidence-" + f.FeatureID), ValueSHA: KILDA13Hash("value-" + f.FeatureID)})
+		x = append(x, KILDA13Observation{DecisionID: p.DecisionID, Instrument: p.Instrument, Venue: p.Venue, Contract: p.Contract, SourceEvent: "event-" + f.FeatureID, Timestamp: c.Add(-time.Minute), FeatureID: f.FeatureID, EvaluatorVersion: p.EvaluatorVersion, StrategyVersion: p.StrategyVersion, DatasetRevision: p.DatasetRevision, AvailableAt: c.Add(-time.Second), ModelVersion: p.ModelVersion, Source: f.Source, Kind: f.Kind, Partition: p.Partition, Usage: p.Usage, Quality: "GOOD", EvidenceSHA: KILDA13Hash("evidence-" + f.FeatureID), ValueSHA: KILDA13Hash("value-" + f.FeatureID)})
 	}
 	return p, x
 }
@@ -53,7 +53,7 @@ func TestKILDA13LateIsMissingNoFutureHash(t *testing.T) {
 	x[0].AvailableAt = p.Cutoff.Add(time.Second)
 	a, e := KILDA13BuildBoundSnapshot(p, h, x)
 	b, e2 := KILDA13BuildBoundSnapshot(p, h, x[1:])
-	if e != nil || e2 != nil || a.Status != "UNKNOWN" || a.Complete != 1 || a.Late != 1 || a.Slots[0].Mask != "UNKNOWN" || a.CanonicalHash != b.CanonicalHash || b.Late != 0 || len(a.Observations) != 1 || a.Observations[0].FeatureID != "funding" {
+	if e != nil || e2 != nil || a.Status != "UNKNOWN" || a.Complete != 1 || a.Slots[0].Mask != "UNKNOWN" || a.CanonicalHash != b.CanonicalHash || len(a.Observations) != 1 || a.Observations[0].FeatureID != "funding" {
 		t.Fatal(a, b, e, e2)
 	}
 	x[0].ValueSHA = KILDA13Hash("later correction")
@@ -163,7 +163,7 @@ func TestKILDA13BoundsAndUTC(t *testing.T) {
 	if r, e := KILDA13BuildBoundSnapshot(p, "", x); e != nil || r.Status != "UNKNOWN" || r.CanonicalHash != "" {
 		t.Fatal(r, e)
 	}
-	if r, e := KILDA13BuildBoundSnapshot(p, h, make([]KILDA13Observation, KILDA13MaxFeatures+1)); e == nil || r.Status != "INVALID" {
+	if r, e := KILDA13BuildBoundSnapshot(p, h, make([]KILDA13Observation, KILDA13MaxInputRows+1)); e == nil || r.Status != "INVALID" {
 		t.Fatal(r, e)
 	}
 	p.Features = make([]KILDA13Feature, KILDA13MaxFeatures+1)
@@ -174,5 +174,72 @@ func TestKILDA13BoundsAndUTC(t *testing.T) {
 	p.Cutoff = p.Cutoff.In(time.FixedZone("offset", 3600))
 	if KILDA13PlanSHA(p) != "" {
 		t.Fatal("UTC required")
+	}
+}
+
+func TestKILDA13ReviewerLateAppendInvisible(t *testing.T) {
+	p, x := KILDA13Fixture()
+	h := KILDA13PlanSHA(p)
+	before, e := KILDA13BuildBoundSnapshot(p, h, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := x[0]
+	late.AvailableAt = p.Cutoff.Add(time.Hour)
+	late.DatasetRevision = "future"
+	late.ValueSHA = "malformed"
+	late.Source = "future"
+	after, e := KILDA13BuildBoundSnapshot(p, h, append(x, late))
+	if e != nil || !reflect.DeepEqual(before, after) {
+		t.Fatalf("future revision altered prior decision: %+v %v", after, e)
+	}
+}
+
+func TestKILDA13ReviewerPartitionAndDiagnostic(t *testing.T) {
+	p, x := KILDA13Fixture()
+	h := KILDA13PlanSHA(p)
+	before, e := KILDA13BuildBoundSnapshot(p, h, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	held := x[0]
+	held.Partition = "SEALED"
+	held.ValueSHA = "malformed"
+	future := x[0]
+	future.AvailableAt = p.Cutoff.Add(time.Second)
+	future.ValueSHA = "malformed"
+	later := append(append([]KILDA13Observation(nil), x...), held, future)
+	after, e := KILDA13BuildBoundSnapshot(p, h, later)
+	if e != nil || !reflect.DeepEqual(before, after) {
+		t.Fatal(after, e)
+	}
+	n, e := KILDA13AuditLateCount(p, later)
+	if e != nil || n != 1 {
+		t.Fatal(n, e)
+	}
+	x[0].ValueSHA = "0000000000000000000000000000000000000000000000000000000000000000"
+	if r, e := KILDA13BuildBoundSnapshot(p, h, x); e == nil || r.Status != "INVALID" {
+		t.Fatal(r, e)
+	}
+	p, x = KILDA13Fixture()
+	x[0].Quality = "BAD"
+	a, e := KILDA13BuildBoundSnapshot(p, h, x)
+	if e != nil || a.Slots[0].DiagnosticSHA == "" || a.Complete != 1 || len(a.Observations) != 1 {
+		t.Fatal(a, e)
+	}
+	x[0].SourceEvent = "changed"
+	x[0].ValueSHA = KILDA13Hash("changed-but-ineligible")
+	b, e := KILDA13BuildBoundSnapshot(p, h, x)
+	if e != nil || a.CanonicalHash == b.CanonicalHash || a.Slots[0].DiagnosticSHA == b.Slots[0].DiagnosticSHA || len(b.Observations) != 1 {
+		t.Fatal(b, e)
+	}
+	x[0].ValueSHA = KILDA13Hash("another-ineligible-value")
+	c, e := KILDA13BuildBoundSnapshot(p, h, x)
+	if e != nil || !reflect.DeepEqual(b, c) {
+		t.Fatal(c, e)
+	}
+	p.Partition = "SEALED"
+	if KILDA13PlanSHA(p) != "" {
+		t.Fatal("sealed plan")
 	}
 }
