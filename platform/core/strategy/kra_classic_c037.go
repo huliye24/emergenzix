@@ -61,9 +61,22 @@ type C037LagDiagnostic struct {
 	Lag              int
 	Correlation      float64
 	CorrelationKnown bool
-	// Nonzero-lag economics uses a preregistered sign-following rule and
-	// always-long / always-flat baselines on precisely the same anchors.
+	// Opportunity counts are per-lag, before applying other lags' mask,
+	// within the report's fixed shared horizon. The natural extra tail
+	// (shorter lags only) is counted explicitly, not silently treated as
+	// observed or missing. IndependentEligible+IndependentMissing+
+	// IndependentLate equals report.ExpectedAnchors.
+	IndependentEligible, IndependentMissing, IndependentLate int
+	CrossLagExcludedEligible, TailOutsideSharedHorizon       int
+	// Shared-mask, conditional complete-case economics. Selection may
+	// depend on later outcomes of another lag: NOT realized or tradeable
+	// performance. Do not interpret a favorable conditional number as
+	// a favorable independent eligible-pair diagnostic.
 	SignFollowing, AlwaysLong, AlwaysFlat C037Economics
+	// Own eligible-pair, observed-only economics on the same preregistered
+	// horizon, WITHOUT excluding rows for other lags. Explicit unknown
+	// pairs still preclude interpreting this as full realized performance.
+	IndependentSignFollowing, IndependentAlwaysLong, IndependentAlwaysFlat C037Economics
 }
 
 type C037Report struct {
@@ -75,6 +88,7 @@ type C037Report struct {
 	FeeBP, SlippageBP, FundingBP                     float64
 	// All candidate correlations remain visible; tied/undefined results
 	// never nominate an arbitrary winner. BestKnown is descriptive only.
+	EconomicsScope  string
 	BestKnown       bool
 	BestLag         int
 	BestCorrelation float64
@@ -248,9 +262,13 @@ func c037Sign(v float64) int {
 // single common anchor mask is applied to ALL preregistered candidates,
 // including opposite/zero directions, so lag selection cannot exploit
 // unequal sample counts. Missing and late anchors are retained as counts,
-// with missing taking precedence if both categories apply. Economics is
-// evaluated chronologically on the same common mask; no fitted coefficients,
-// selection-to-orders, significance, confidence intervals, or causal claim.
+// with missing taking precedence if both categories apply. Economics on
+// the common mask is retrospective COMPLETE-CASE conditional arithmetic:
+// later outcomes from other lags may decide inclusion. Separate own-eligible
+// arithmetic preserves otherwise discarded losses on the same horizon.
+// Neither report estimates realized performance in the presence of unknown
+// outcomes. No fitted coefficients, selection-to-orders, significance,
+// confidence intervals, or causal claim.
 func C037LeadLagDiagnostic(cfg C037Config, x, y []C037Observation) (C037Report, error) {
 	var zero C037Report
 	lags, maxAbs, err := c037Validate(cfg, x, y)
@@ -262,6 +280,7 @@ func C037LeadLagDiagnostic(cfg C037Config, x, y []C037Observation) (C037Report, 
 		expected = 0
 	}
 	out := C037Report{DatasetVersion: cfg.DatasetVersion, MarketX: cfg.MarketX, MarketY: cfg.MarketY, Partition: cfg.Partition, Cutoff: cfg.Cutoff, ExpectedAnchors: expected, MinCommonSamples: cfg.MinCommonSamples, FirstStart: x[0].Start, LastEnd: x[len(x)-1].End, StepMillis: x[0].End - x[0].Start, FeeBP: cfg.FeeBP, SlippageBP: cfg.SlippageBP, FundingBP: cfg.FundingBP, Lags: make([]C037LagDiagnostic, len(lags))}
+	out.EconomicsScope = "CONDITIONAL_COMPLETE_CASES_AND_SEPARATE_ELIGIBLE_PAIRS_NOT_REALIZED_RETURNS"
 	masks := make([]bool, expected)
 	for i := 0; i < expected; i++ {
 		missing, late := false, false
@@ -293,11 +312,36 @@ func C037LeadLagDiagnostic(cfg C037Config, x, y []C037Observation) (C037Report, 
 	for j, lag := range lags {
 		var corr c037Corr
 		var signed, long, flat c037Econ
+		var independentSigned, independentLong, independentFlat c037Econ
+		absLag := lag
+		if absLag < 0 {
+			absLag = -absLag
+		}
+		naturalExpected := len(x) - absLag
+		if naturalExpected < 0 {
+			naturalExpected = 0
+		}
+		d := C037LagDiagnostic{Lag: lag, TailOutsideSharedHorizon: naturalExpected - expected}
 		for i, valid := range masks {
-			if !valid {
+			a, b := c037Pair(x, y, i, lag)
+			if !a.Known || !b.Known {
+				d.IndependentMissing++
 				continue
 			}
-			a, b := c037Pair(x, y, i, lag)
+			if lag != 0 && a.AvailableAt > b.Start {
+				d.IndependentLate++
+				continue
+			}
+			d.IndependentEligible++
+			if lag != 0 {
+				independentSigned.add(c037Sign(a.ReturnBP), b.ReturnBP, cost)
+				independentLong.add(1, b.ReturnBP, cost)
+				independentFlat.add(0, b.ReturnBP, cost)
+			}
+			if !valid {
+				d.CrossLagExcludedEligible++
+				continue
+			}
 			corr.add(a.ReturnBP, b.ReturnBP)
 			if lag != 0 {
 				signed.add(c037Sign(a.ReturnBP), b.ReturnBP, cost)
@@ -305,8 +349,19 @@ func C037LeadLagDiagnostic(cfg C037Config, x, y []C037Observation) (C037Report, 
 				flat.add(0, b.ReturnBP, cost)
 			}
 		}
+		// Report observed arithmetic even below MinCommonSamples: the
+		// sample-size gate governs association and common-case diagnostics,
+		// not whether a known individual loss can be retained.
+		if lag != 0 {
+			d.IndependentSignFollowing = independentSigned.finish(expected)
+			d.IndependentAlwaysLong = independentLong.finish(expected)
+			d.IndependentAlwaysFlat = independentFlat.finish(expected)
+		} else {
+			d.IndependentSignFollowing = C037Economics{Expected: expected, Unknown: expected}
+			d.IndependentAlwaysLong = d.IndependentSignFollowing
+			d.IndependentAlwaysFlat = d.IndependentSignFollowing
+		}
 		r, known := corr.result()
-		d := C037LagDiagnostic{Lag: lag}
 		if out.CommonAnchors >= cfg.MinCommonSamples && known {
 			d.CorrelationKnown = true
 			d.Correlation = r

@@ -265,3 +265,42 @@ func TestC037NegativeCorrelationAndExtremeBoundedValues(t *testing.T) {
 		t.Fatalf("negative link must preserve adverse economics %+v %v", got, err)
 	}
 }
+
+// A missing future target for the longer lag must not delete an otherwise
+// eligible loss from the shorter lag's independently observed diagnostic.
+// The common-complete-case result is conditional, not a realized return.
+func TestC037CrossLagMissingDoesNotHideIndependentLoss(t *testing.T) {
+	cfg, x, y := c037Fixture([]float64{1, 2, -1, 3, -2, 4, -3, 5}, []float64{0, -100, 0, 1, 1, -1, 1, -1})
+	cfg.Lags = []int{-1, -2}
+	y[2].Known = false
+	y[2].AvailableAt = 0
+	got, err := C037LeadLagDiagnostic(cfg, x, y)
+	if err != nil || got.ExpectedAnchors != 6 || got.CommonAnchors != 4 || got.ExcludedMissing != 2 {
+		t.Fatalf("unexpected common-complete-case counters %+v %v", got, err)
+	}
+	short := got.Lags[1]
+	if short.Lag != -1 || short.SignFollowing.TotalNetBP != 2 {
+		t.Fatalf("negative control must show conditional +2 bp: %+v", short)
+	}
+	// This field is intentionally accessed reflectively so the exact same
+	// regression compiles against the previous version and fails with the
+	// observed omission instead of only a missing-field compile error.
+	independent := reflect.ValueOf(short).FieldByName("IndependentSignFollowing")
+	if !independent.IsValid() {
+		t.Fatalf("conditional +2 bp hides eligible -100 bp row: missing independent observed diagnostic")
+	}
+	econ, ok := independent.Interface().(C037Economics)
+	if !ok || !econ.Known || econ.TotalNetBP != -98 || econ.Valid != 5 || econ.Expected != 6 || econ.Unknown != 1 || econ.LeftTailBP != -100 || econ.Losses != 2 {
+		t.Fatalf("independent shorter-lag losses not preserved on shared horizon: %+v", econ)
+	}
+	for name, want := range map[string]int64{"IndependentEligible": 5, "IndependentMissing": 1, "IndependentLate": 0, "CrossLagExcludedEligible": 1, "TailOutsideSharedHorizon": 1} {
+		f := reflect.ValueOf(short).FieldByName(name)
+		if !f.IsValid() || f.Int() != want {
+			t.Fatalf("%s want %d in %+v", name, want, short)
+		}
+	}
+	scope := reflect.ValueOf(got).FieldByName("EconomicsScope")
+	if !scope.IsValid() || scope.String() != "CONDITIONAL_COMPLETE_CASES_AND_SEPARATE_ELIGIBLE_PAIRS_NOT_REALIZED_RETURNS" {
+		t.Fatalf("missing explicit conditional/non-realized scope: %+v", got)
+	}
+}
