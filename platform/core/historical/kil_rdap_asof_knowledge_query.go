@@ -134,6 +134,7 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 	// Filter scope and actual visibility from routing envelope before inspecting
 	// any score/grade/polarity/evidence of unrelated, future or sealed records.
 	// Input cap is a transport-level safety bound, not a corpus count.
+	revocations := KILRDAPRD02RevocationIndex(q)
 	candidates := []KILRDAPRD02Record{}
 	for _, r := range records {
 		if !KILRDAPRD02Scope(q, r) || !sources[r.EvidenceSource] || r.AvailableAt.After(q.Cutoff) {
@@ -143,6 +144,11 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 		// Explicitly unauthorized or not-yet-known rights envelopes are invisible:
 		// do not inspect their identifiers, revisions, payload, or duplicates.
 		if !KILRDAPRD02GrantVisible(q, r) {
+			continue
+		}
+		// A known effective matching revocation is also an opaque routing
+		// decision. Filter before inspecting identity, duplicate or quality.
+		if through, revoked := revocations[KILRDAPRD02RevocationKey{r.ID, r.EvidenceSource}]; revoked && r.Revision <= through {
 			continue
 		}
 		if !KILRDAPRD02Time(r.AvailableAt) || !KILRDAPRD02ID(r.ID) || r.Revision == 0 {
@@ -171,11 +177,7 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 	out := KILRDAPRD02Result{Status: "UNKNOWN", Authority: "SYNTHETIC_ONLY_UNVERIFIED"}
 	visible := []KILRDAPRD02Record{}
 	eligible := []KILRDAPRD02Record{}
-	revocations := KILRDAPRD02RevocationIndex(q)
 	for _, r := range latest {
-		if revocations[KILRDAPRD02RevocationKey{r.ID, r.EvidenceSource}] >= r.Revision {
-			continue
-		}
 		if !grades[r.EvidenceGrade] {
 			continue
 		}

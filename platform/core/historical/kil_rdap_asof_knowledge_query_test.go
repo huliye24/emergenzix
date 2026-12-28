@@ -246,3 +246,31 @@ func TestKILRDAPRD02ReviewerFutureRightsNoRetroRevocation(t *testing.T) {
 		t.Fatal(after, e)
 	}
 }
+
+func TestKILRDAPRD02ReviewerRevokedDuplicateInvisible(t *testing.T) {
+	q, x := KILRDAPRD02Fixture()
+	q.Revocations = []KILRDAPRD02Revocation{{RecordID: "a", Source: x[0].EvidenceSource, Version: q.Version, Scope: q.Scope, Use: "RESEARCH_ONLY", ReceiptSHA: KILRDAPRD02Hash("revocation"), ThroughRevision: 1, EffectiveAt: q.Cutoff, AvailableAt: q.Cutoff}}
+	before, e := KILRDAPRD02Lookup(q, x)
+	if e != nil || before.Returned != 1 {
+		t.Fatal(before, e)
+	}
+	hidden := x[0]
+	hidden.MetadataScore = math.NaN()
+	hidden.EvidenceBacking = "malformed"
+	got, e := KILRDAPRD02Lookup(q, append(x, hidden, hidden))
+	if e != nil || !reflect.DeepEqual(before, got) {
+		t.Fatalf("known revoked duplicate altered visible output: %+v %v", got, e)
+	}
+}
+
+func TestKILRDAPRD02ReviewerVisibleDuplicateStillInvalid(t *testing.T) {
+	q, x := KILRDAPRD02Fixture()
+	q.Revocations = []KILRDAPRD02Revocation{{RecordID: "a", Source: x[0].EvidenceSource, Version: q.Version, Scope: q.Scope, Use: "RESEARCH_ONLY", ReceiptSHA: KILRDAPRD02Hash("revocation"), ThroughRevision: 1, EffectiveAt: q.Cutoff, AvailableAt: q.Cutoff}}
+	later := x[0]
+	later.Revision = 2
+	later.AvailableAt = q.Cutoff
+	x = append(x, later, later)
+	if got, e := KILRDAPRD02Lookup(q, x); e == nil || got.Status != "INVALID" || len(got.Records) > 0 {
+		t.Fatal(got, e)
+	}
+}
