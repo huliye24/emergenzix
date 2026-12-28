@@ -17,7 +17,9 @@ func c304fixture() (C304Plan, []C304Observation) {
 	}
 	v := []C304Observation{}
 	for i, w := range p.Windows {
-		v = append(v, C304Observation{w.ID, C304PlanSHA(p), p.Source, fmt.Sprintf("%064x", i+1), w.At, w.At, true, i < 3})
+		x := C304Observation{w.ID, C304PlanSHA(p), p.Source, "", w.At, w.At, true, i < 3}
+		x.ReceiptSHA = C304ReceiptSHA(x)
+		v = append(v, x)
 	}
 	return p, v
 }
@@ -28,12 +30,14 @@ func TestC304ExactAndControls(t *testing.T) {
 		t.Fatal(r, e)
 	}
 	v[3].Synchronous = true
+	v[3].ReceiptSHA = C304ReceiptSHA(v[3])
 	r, e = C304Audit(p, v)
 	if e != nil || r.ExactP != "1/5" || r.StatisticallySignificant || r.NormalPositiveRate != "1/3" || !reflect.DeepEqual(r.NormalPositiveIDs, []string{"3"}) {
 		t.Fatal(r, e)
 	}
 	for i := range v {
 		v[i].Synchronous = false
+		v[i].ReceiptSHA = C304ReceiptSHA(v[i])
 	}
 	r, e = C304Audit(p, v)
 	if e != nil || r.ExactP != "1" || r.StatisticallySignificant {
@@ -72,5 +76,32 @@ func TestC304RejectAndImmutable(t *testing.T) {
 		if _, e := C304Audit(p, w); e == nil {
 			t.Fatal("accepted invalid")
 		}
+	}
+}
+
+func TestC304StaleReceipt(t *testing.T) {
+	p, v := c304fixture()
+	v[0].Synchronous = !v[0].Synchronous
+	if _, e := C304Audit(p, v); e == nil {
+		t.Fatal("stale outcome receipt accepted")
+	}
+	p, v = c304fixture()
+	v[0].AvailableAt++
+	if _, e := C304Audit(p, v); e == nil {
+		t.Fatal("stale arrival receipt accepted")
+	}
+}
+
+func TestC304IntentionalReceiptRebind(t *testing.T) {
+	p, v := c304fixture()
+	old := v[0].ReceiptSHA
+	v[0].Synchronous = false
+	v[0].ReceiptSHA = C304ReceiptSHA(v[0])
+	if old == v[0].ReceiptSHA {
+		t.Fatal("digest reused")
+	}
+	r, e := C304Audit(p, v)
+	if e != nil || r.TestPositive != 2 {
+		t.Fatal(r, e)
 	}
 }

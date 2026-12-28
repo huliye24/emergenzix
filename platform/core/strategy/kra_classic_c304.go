@@ -72,6 +72,20 @@ func C304PlanSHA(p C304Plan) string {
 	return hex.EncodeToString(h[:])
 }
 
+// C304ReceiptSHA is a canonical caller assertion, not an authenticated receipt.
+func C304ReceiptSHA(v C304Observation) string {
+	if !c304token(v.ID) || !c304token(v.Source) || !c304sha(v.PlanSHA) || v.At <= 0 || !v.Known || v.AvailableAt < v.At {
+		return ""
+	}
+	v.ReceiptSHA = ""
+	b, e := json.Marshal(v)
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(append([]byte("C304-observation-v1\x00"), b...))
+	return hex.EncodeToString(h[:])
+}
+
 // Audit compares caller-declared aggregate synchronization indicators, not individuals.
 // Exact one-sided Fisher conditional hypergeometric test assumes independent,
 // exchangeable windows under the null, a single prespecified comparison and
@@ -107,7 +121,7 @@ func C304Audit(p C304Plan, obs []C304Observation) (C304Report, error) {
 			}
 			continue
 		}
-		if v.AvailableAt < v.At || !c304sha(v.ReceiptSHA) || receipts[v.ReceiptSHA] {
+		if v.AvailableAt < v.At || !c304sha(v.ReceiptSHA) || v.ReceiptSHA != C304ReceiptSHA(v) || receipts[v.ReceiptSHA] {
 			return bad()
 		}
 		if _, ok := by[v.ID]; ok {
