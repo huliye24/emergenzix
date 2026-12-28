@@ -68,7 +68,7 @@ func C213Audit(p C213Plan, trades []C213Trade, mark C213Mark) (C213Report, error
 			return bad()
 		}
 		if v.AvailableAt > v.At+p.Lag {
-			if v.At >= p.Start && v.At < end && (v.At-p.Start)%p.Step == 0 {
+			if v.Identity == id && v.At >= p.Start && v.At < end && (v.At-p.Start)%p.Step == 0 {
 				late[v.At] = true
 			}
 			continue

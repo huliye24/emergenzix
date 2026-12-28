@@ -68,3 +68,24 @@ func TestC213RealDuplicateAndBounds(t *testing.T) {
 		}
 	}
 }
+
+func TestC213ForeignLateIsNotTransportEvidence(t *testing.T) {
+	p, v, m := c213fixture()
+	absence, e := C213Audit(p, v[1:], m)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := v[0]
+	late.AvailableAt = 12
+	late.Identity.Source = "foreign"
+	late.Price = -1
+	q, e := C213Audit(p, append(append([]C213Trade(nil), v[1:]...), late), m)
+	if e != nil || !reflect.DeepEqual(q, absence) {
+		t.Fatal(q, e)
+	}
+	late.Identity = v[0].Identity
+	q, e = C213Audit(p, append(append([]C213Trade(nil), v[1:]...), late), m)
+	if e != nil || q.Late != 1 {
+		t.Fatal(q, e)
+	}
+}
