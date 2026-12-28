@@ -1,91 +1,174 @@
 package strategy
 
 import (
+	"errors"
 	"github.com/huliye24/emergenzix/platform/core/domain"
+	"math"
+	"strings"
 )
 
-// K011 implements a MACD trend confirmation helper. It calculates a fast
-// EMA, a slow EMA, and a signal line from the difference of the two EMA
-// series. The Positions method returns the final fast EMA, the final signal
-// EMA and a flag indicating an upward trend. The trend flag is true when the
-// final fast EMA is greater than the final signal EMA.
-//
-// The struct is intentionally minimal; it does not track state across
-// calls and can be reused safely by multiple goroutines.
-//
-// A minimal implementation keeps neutral edge-case handling: if the number
-// of bars is insufficient for any of the requested periods the method
-// returns zero values and a false trend flag.
-//
-// Note: The algorithm uses the standard EMA recurrence:
-//   EMA[i] = Close[i]*α + EMA[i‑1]*(1‑α),  α = 2/(n+1).
-// The first EMA value is set to the first close price.
-// The MACD is computed as the point‑wise difference of the fast and
-// slow EMA streams. The signal line EMA is computed over that difference.
+const T900x323MaxBars = 100000
 
-// K011 holds the EMA periods used by the algorithm.
-type T900x323K011 struct {
-	Fast   int
-	Slow   int
-	Signal int
+type T900x323K011 struct{ Fast, Slow, Signal int }
+type T900x323MACDReport struct {
+	Expected, Observed                           int
+	FastEMA, SlowEMA, MACD, SignalEMA, Histogram float64
+	Trend, EMABaseline                           int
+	Status, Execution, Costs, Empirical          string
+	DecisionAt                                   int64
+}
+type T900x323Plan struct {
+	Instrument, Version, Source, Interval string
+	Start, Step, Cutoff                   int64
+	Expected                              int
+}
+type T900x323Sample struct {
+	Bar             domain.Bar
+	Version, Source string
+	Available       int64
+	Known           bool
 }
 
-// Positions calculates the fast EMA, signal EMA, and trend flag for the
-// provided slice of market bars. It uses the Close field of each bar. If
-// any period is zero, or if the input slice does not contain enough
-// entries to satisfy the longest period, the function returns zeros and
-// false for trend.
-func (k *T900x323K011) Positions(bars []domain.Bar) (fastEMA float64, signalEMA float64, trend bool) {
-	if len(bars) == 0 || k.Fast <= 0 || k.Slow <= 0 || k.Signal <= 0 {
-		return 0, 0, false
+func t900x323Finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+func t900x323ID(s string) bool      { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
+func t900x323Valid(k *T900x323K011) bool {
+	return k != nil && k.Fast > 0 && k.Fast < k.Slow && k.Slow <= T900x323MaxBars && k.Signal > 0 && k.Signal <= T900x323MaxBars && k.Slow+k.Signal-1 <= T900x323MaxBars
+}
+func t900x323Empty(status string) T900x323MACDReport {
+	return T900x323MACDReport{Status: status, Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
+}
+func t900x323Direction(x float64) int {
+	if x > 0 {
+		return 1
 	}
-	maxPeriod := T900x323max(k.Fast, k.Slow, k.Signal)
-	if len(bars) < maxPeriod {
-		return 0, 0, false
+	if x < 0 {
+		return -1
 	}
-	closes := make([]float64, len(bars))
-	for i, b := range bars {
-		closes[i] = b.Close
-	}
-	emaFast := T900x323emaSeries(closes, k.Fast)
-	emaSlow := T900x323emaSeries(closes, k.Slow)
-	diff := make([]float64, len(closes))
-	for i := range closes {
-		diff[i] = emaFast[i] - emaSlow[i]
-	}
-	signal := T900x323emaSeries(diff, k.Signal)
-	fastEMA = emaFast[len(emaFast)-1]
-	signalEMA = signal[len(signal)-1]
-	trend = diff[len(diff)-1] > 0
-	return
+	return 0
+}
+func t900x323Advance(mean, x float64, p int) (float64, bool) {
+	// First-value seeded EWMA. Difference form preserves a constant path.
+	delta := x - mean
+	next := mean + delta*(2/float64(p+1))
+	return next, t900x323Finite(delta) && t900x323Finite(next)
 }
 
-// emaSeries returns a slice of EMA values for the given period. The first
-// EMA value equals the first input value. This helper is intentionally
-// lightweight and does not attempt to warm‑up beyond this simple
-// recurrence.
-func T900x323emaSeries(values []float64, period int) []float64 {
-	if period <= 0 || len(values) == 0 {
-		return make([]float64, len(values))
+// T900x323MACD calculates an ordinal frozen synthetic indicator. Both price
+// EMAs are first-close seeded and considered warmed after Slow samples.
+// Signal EMA is seeded by the first warmed MACD and requires Signal samples.
+// Confirming direction is sign(MACD - signal); sign(MACD) is the separate
+// fast-vs-slow EMA baseline. Exact equality is neutral, not a reversal.
+// No order or actual profitability claim; this ordinal API has no PIT metadata.
+func T900x323MACD(k *T900x323K011, bars []domain.Bar) (T900x323MACDReport, error) {
+	bad := t900x323Empty("INVALID")
+	if !t900x323Valid(k) || len(bars) > T900x323MaxBars {
+		return bad, errors.New("invalid MACD config or budget")
 	}
-	alpha := 2.0 / (float64(period) + 1.0)
-	ema := make([]float64, len(values))
-	ema[0] = values[0]
-	for i := 1; i < len(values); i++ {
-		ema[i] = values[i]*alpha + ema[i-1]*(1-alpha)
-	}
-	return ema
-}
-
-func T900x323max(a, b, c int) int {
-	if a > b {
-		if a > c {
-			return a
+	for _, b := range bars {
+		if !t900x323Finite(b.Close) || b.Close <= 0 {
+			return bad, errors.New("invalid close")
 		}
-		return c
 	}
-	if b > c {
-		return b
+	r := t900x323Empty("UNKNOWN")
+	r.Expected = len(bars)
+	r.Observed = len(bars)
+	if len(bars) < k.Slow+k.Signal-1 {
+		return r, nil
 	}
-	return c
+	fast, slow, sig := bars[0].Close, bars[0].Close, 0.
+	for i, b := range bars {
+		if i > 0 {
+			var ok bool
+			fast, ok = t900x323Advance(fast, b.Close, k.Fast)
+			if !ok {
+				return bad, errors.New("fast EMA overflow")
+			}
+			slow, ok = t900x323Advance(slow, b.Close, k.Slow)
+			if !ok {
+				return bad, errors.New("slow EMA overflow")
+			}
+		}
+		if i >= k.Slow-1 {
+			d := fast - slow
+			if !t900x323Finite(d) {
+				return bad, errors.New("MACD overflow")
+			}
+			if i == k.Slow-1 {
+				sig = d
+			} else {
+				var ok bool
+				sig, ok = t900x323Advance(sig, d, k.Signal)
+				if !ok {
+					return bad, errors.New("signal EMA overflow")
+				}
+			}
+		}
+	}
+	d := fast - slow
+	h := d - sig
+	if !t900x323Finite(d) || !t900x323Finite(h) {
+		return bad, errors.New("MACD arithmetic overflow")
+	}
+	r.FastEMA, r.SlowEMA, r.MACD, r.SignalEMA, r.Histogram = fast, slow, d, sig, h
+	r.Trend = t900x323Direction(h)
+	r.EMABaseline = t900x323Direction(d)
+	r.Status = "OK"
+	return r, nil
+}
+
+// T900x323AuditMACD binds the ordinal diagnostic to a caller-supplied full
+// frozen closed-bar grid in UTC milliseconds. Each observed price must identify
+// instrument, interval, source and version, and availability in its own slot,
+// before the decision cutoff. Missing grid rows remain UNKNOWN (no forward fill).
+func T900x323AuditMACD(k *T900x323K011, p T900x323Plan, in []T900x323Sample) (T900x323MACDReport, error) {
+	bad := t900x323Empty("INVALID")
+	if !t900x323Valid(k) || !t900x323ID(p.Instrument) || !t900x323ID(p.Version) || !t900x323ID(p.Source) || !t900x323ID(p.Interval) || p.Start < 0 || p.Step <= 0 || p.Start < p.Step || p.Cutoff < p.Start || p.Expected <= 0 || p.Expected > T900x323MaxBars || len(in) > p.Expected || (p.Cutoff-p.Start)/p.Step != int64(p.Expected-1) {
+		return bad, errors.New("invalid frozen MACD grid")
+	}
+	bars := make([]domain.Bar, p.Expected)
+	prev := -1
+	known := 0
+	decision := p.Cutoff
+	for _, s := range in {
+		b := s.Bar
+		if b.Instrument != p.Instrument || b.Interval != p.Interval || s.Version != p.Version || s.Source != p.Source || b.CloseTime < p.Start || b.CloseTime > p.Cutoff || (b.CloseTime-p.Start)%p.Step != 0 || b.OpenTime != b.CloseTime-p.Step {
+			return bad, errors.New("MACD source or time grid mismatch")
+		}
+		i := int((b.CloseTime - p.Start) / p.Step)
+		if i <= prev || i >= p.Expected {
+			return bad, errors.New("duplicate or unordered MACD bar")
+		}
+		prev = i
+		if !s.Known {
+			if b.Close != 0 || s.Available != 0 {
+				return bad, errors.New("unknown close contains payload")
+			}
+			continue
+		}
+		if !t900x323Finite(b.Close) || b.Close <= 0 || s.Available < b.CloseTime || s.Available > p.Cutoff || s.Available-b.CloseTime >= p.Step {
+			return bad, errors.New("invalid or late MACD close")
+		}
+		bars[i] = b
+		known++
+	}
+	if known != p.Expected {
+		r := t900x323Empty("UNKNOWN")
+		r.Expected = p.Expected
+		r.Observed = known
+		r.DecisionAt = decision
+		return r, nil
+	}
+	r, e := T900x323MACD(k, bars)
+	r.DecisionAt = decision
+	return r, e
+}
+
+// Positions preserves the legacy tuple; false includes neutral and undefined.
+// Synthetic users needing status, direction, baseline and PIT should use AuditMACD.
+func (k *T900x323K011) Positions(bars []domain.Bar) (fastEMA, signalEMA float64, trend bool) {
+	r, e := T900x323MACD(k, bars)
+	if e != nil || r.Status != "OK" {
+		return 0, 0, false
+	}
+	return r.FastEMA, r.SignalEMA, r.Trend > 0
 }
