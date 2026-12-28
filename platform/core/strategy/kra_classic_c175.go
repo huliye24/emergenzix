@@ -1,6 +1,9 @@
 package strategy
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"math"
 	"strings"
@@ -17,6 +20,7 @@ type C175Plan struct {
 	FrozenAt, FirstStart, Step, Cutoff int64
 	Expected                           int
 	Asia, Europe, America              C175Window
+	CostDescription                    string
 }
 type C175Outcome struct {
 	Identity                              C175Identity
@@ -24,6 +28,7 @@ type C175Outcome struct {
 	Status                                string
 	Known                                 bool
 	GrossBP, FeeBP, FundingBP, SlippageBP int64
+	PlanSHA                               string
 }
 type C175Metrics struct{ NetSumBP, MaxDrawdownBP, WorstPeriodBP int64 }
 type C175Group struct {
@@ -38,13 +43,13 @@ type C175Row struct {
 	Status     string
 }
 type C175Report struct {
-	Plan                           C175Plan
-	Identity                       C175Identity
-	Groups                         [8]C175Group
-	Rows                           []C175Row
-	Expected, Due, Pending, Known  int
-	Evidence, Economics, Execution string
-	ActualVerified                 bool
+	Plan                                                C175Plan
+	Identity                                            C175Identity
+	Groups                                              [8]C175Group
+	Rows                                                []C175Row
+	Expected, Due, Pending, Known                       int
+	Evidence, Economics, Execution, PlanSHA, CostStatus string
+	ActualVerified                                      bool
 }
 
 func c175Token(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
@@ -73,19 +78,36 @@ func c175Mask(p C175Plan, at int64) int {
 // fixed Tokyo opens. Each slot is wholly in one mask because windows and
 // slot grid align. Outcomes are caller-supplied synthetic fixed-notional
 // BP only, measured cumulatively within each cohort, no simulated fills.
+// C175PlanSHA pins the full fixed windows, slot schedule, cost policy and
+// declared cost description but not the reporting cutoff. Costs themselves
+// are variable caller-supplied evidence under that policy, not computed fees.
+func C175PlanSHA(p C175Plan) string {
+	id := p.Identity
+	if id.Scope != "SYNTHETIC_HOLDOUT" || id.ReturnUnit != "FIXED_NOTIONAL_BP" {
+		return ""
+	}
+	for _, s := range []string{id.Dataset, id.Version, id.Instrument, id.Venue, id.Source, id.CostPolicy, id.RuleVersion, p.CostDescription} {
+		if !c175Token(s) {
+			return ""
+		}
+	}
+	if p.FrozenAt <= 0 || p.FirstStart < p.FrozenAt || p.Cutoff < p.FrozenAt || p.Step <= 0 || p.Step > C175DayMillis || C175DayMillis%p.Step != 0 || p.FirstStart%p.Step != 0 || p.Expected <= 0 || p.Expected > C175MaxRows || !c175WindowOK(p.Asia, p.Step) || !c175WindowOK(p.Europe, p.Step) || !c175WindowOK(p.America, p.Step) || int64(p.Expected) > (math.MaxInt64-p.FirstStart)/p.Step {
+		return ""
+	}
+	p.Cutoff = 0
+	b, e := json.Marshal(p)
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(append([]byte("C175/frozen-plan/v1\x00"), b...))
+	return hex.EncodeToString(h[:])
+}
 func EvaluateC175(p C175Plan, v []C175Outcome) (C175Report, error) {
 	var z C175Report
 	id := p.Identity
-	if id.Scope != "SYNTHETIC_HOLDOUT" || id.ReturnUnit != "FIXED_NOTIONAL_BP" {
-		return z, fmt.Errorf("invalid scope/units")
-	}
-	for _, s := range []string{id.Dataset, id.Version, id.Instrument, id.Venue, id.Source, id.CostPolicy, id.RuleVersion} {
-		if !c175Token(s) {
-			return z, fmt.Errorf("invalid identity")
-		}
-	}
-	if p.FrozenAt <= 0 || p.FirstStart < p.FrozenAt || p.Cutoff < p.FrozenAt || p.Step <= 0 || p.Step > C175DayMillis || C175DayMillis%p.Step != 0 || p.FirstStart%p.Step != 0 || p.Expected <= 0 || p.Expected > C175MaxRows || len(v) > C175MaxRows || !c175WindowOK(p.Asia, p.Step) || !c175WindowOK(p.Europe, p.Step) || !c175WindowOK(p.America, p.Step) || int64(p.Expected) > (math.MaxInt64-p.FirstStart)/p.Step {
-		return z, fmt.Errorf("invalid frozen windows/grid")
+	sha := C175PlanSHA(p)
+	if sha == "" || len(v) > C175MaxRows {
+		return z, fmt.Errorf("invalid frozen C175 plan")
 	}
 	lastEnd := p.FirstStart + int64(p.Expected)*p.Step
 	by := map[int64]C175Outcome{}
@@ -93,7 +115,7 @@ func EvaluateC175(p C175Plan, v []C175Outcome) (C175Report, error) {
 		if x.AvailableAt > p.Cutoff {
 			continue
 		}
-		if x.Identity != id || x.Start < p.FirstStart || x.Start >= lastEnd || (x.Start-p.FirstStart)%p.Step != 0 || x.AvailableAt < x.Start+p.Step {
+		if x.Identity != id || x.PlanSHA != sha || x.Start < p.FirstStart || x.Start >= lastEnd || (x.Start-p.FirstStart)%p.Step != 0 || x.AvailableAt < x.Start+p.Step {
 			return z, fmt.Errorf("invalid visible outcome identity/time")
 		}
 		if _, ok := by[x.Start]; ok {
@@ -101,7 +123,7 @@ func EvaluateC175(p C175Plan, v []C175Outcome) (C175Report, error) {
 		}
 		by[x.Start] = x
 	}
-	r := C175Report{Plan: p, Identity: id, Expected: p.Expected, Evidence: "UNVERIFIED_SYNTHETIC_WINDOWS_NO_DST_CLAIM", Economics: "SYNTHETIC_FIXED_NOTIONAL_BP_ONLY", Execution: "NO_EXECUTION"}
+	r := C175Report{Plan: p, Identity: id, PlanSHA: sha, CostStatus: "CALLER_VARIABLE_COSTS_UNDER_FROZEN_POLICY_NOT_COMPUTED", Expected: p.Expected, Evidence: "UNVERIFIED_SYNTHETIC_WINDOWS_NO_DST_CLAIM", Economics: "SYNTHETIC_FIXED_NOTIONAL_BP_ONLY", Execution: "NO_EXECUTION"}
 	labels := [8]string{"OUTSIDE", "ASIA", "EUROPE", "ASIA_EUROPE", "AMERICA", "ASIA_AMERICA", "EUROPE_AMERICA", "ALL_THREE"}
 	var sums [8]C175Metrics
 	var peaks [8]int64

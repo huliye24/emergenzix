@@ -10,11 +10,12 @@ const c175Hour int64 = 3600000
 func c175Fixture() (C175Plan, []C175Outcome) {
 	h := c175Hour
 	id := C175Identity{"SYNTHETIC_HOLDOUT", "fixture", "v1", "BTC", "venue", "source", "FIXED_NOTIONAL_BP", "cost-v1", "v1"}
-	p := C175Plan{id, 23 * h, 24 * h, h, 49 * h, 24, C175Window{22 * h, 8 * h}, C175Window{6 * h, 15 * h}, C175Window{13 * h, 21 * h}}
+	p := C175Plan{id, 23 * h, 24 * h, h, 49 * h, 24, C175Window{22 * h, 8 * h}, C175Window{6 * h, 15 * h}, C175Window{13 * h, 21 * h}, "caller synthetic fee/funding/slippage BP"}
+	sha := C175PlanSHA(p)
 	rows := []C175Outcome{}
 	for i := 0; i < 24; i++ {
 		at := p.FirstStart + int64(i)*h
-		rows = append(rows, C175Outcome{id, at, at + h, "MARK", true, 10, 1, 0, 1})
+		rows = append(rows, C175Outcome{id, at, at + h, "MARK", true, 10, 1, 0, 1, sha})
 	}
 	return p, rows
 }
@@ -93,5 +94,30 @@ func TestC175RejectInvalid(t *testing.T) {
 		if e == nil || len(q.Rows) > 0 {
 			t.Fatal(q, e)
 		}
+	}
+}
+
+func TestC175FrozenScheduleReceiptBinding(t *testing.T) {
+	p, v := c175Fixture()
+	p.Asia = C175Window{2 * c175Hour, 4 * c175Hour}
+	if q, e := EvaluateC175(p, v); e == nil || len(q.Rows) > 0 {
+		t.Errorf("posthoc schedule accepted with old receipt")
+	}
+}
+func TestC175CostAndCutoffIdentity(t *testing.T) {
+	p, v := c175Fixture()
+	sha := C175PlanSHA(p)
+	p.Cutoff = p.FirstStart + 5*p.Step
+	if C175PlanSHA(p) != sha {
+		t.Fatal("report cutoff changed frozen SHA")
+	}
+	q, e := EvaluateC175(p, v)
+	if e != nil || q.PlanSHA != sha || q.CostStatus != "CALLER_VARIABLE_COSTS_UNDER_FROZEN_POLICY_NOT_COMPUTED" {
+		t.Fatal(q, e)
+	}
+	p, v = c175Fixture()
+	p.CostDescription = "different interpretation"
+	if q, e = EvaluateC175(p, v); e == nil || len(q.Rows) > 0 {
+		t.Fatal(q, e)
 	}
 }
