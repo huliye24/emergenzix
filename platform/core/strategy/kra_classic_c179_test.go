@@ -10,7 +10,7 @@ func c179Fixture() (C179Plan, []C179Signal, []C179Outcome) {
 	p := C179Plan{id, 9, 80, 10, 2, []C179Slot{{"a", 20}, {"b", 30}, {"c", 40}, {"d", 50}, {"e", 60}, {"f", 70}}}
 	sha := C179PlanSHA(p)
 	s := []C179Signal{{id, "a", "REGISTERED", "LONG", 20, 21, sha}, {id, "b", "REGISTERED", "SHORT", 30, 31, sha}, {id, "c", "MISSED", "", 40, 41, sha}, {id, "d", "FAILED", "", 50, 51, sha}, {id, "e", "NO_SIGNAL", "", 60, 61, sha}, {id, "f", "REGISTERED", "LONG", 70, 71, sha}}
-	o := []C179Outcome{{id, "a", C179SignalSHA(s[0]), "MARK", 30, 31, -50, sha}, {id, "b", C179SignalSHA(s[1]), "MARK", 40, 41, -20, sha}, {id, "f", C179SignalSHA(s[5]), "FAILED", 80, 80, 0, sha}}
+	o := []C179Outcome{{id, "a", C179SignalSHA(s[0]), "MARK", 30, 31, -50, 21, sha}, {id, "b", C179SignalSHA(s[1]), "MARK", 40, 41, -20, 31, sha}, {id, "f", C179SignalSHA(s[5]), "FAILED", 80, 80, 0, 71, sha}}
 	return p, s, o
 }
 func TestC179ChronologicalFrozenCensus(t *testing.T) {
@@ -77,6 +77,40 @@ func TestC179LateAndMissingNotInvented(t *testing.T) {
 	p, s, o = c179Fixture()
 	q, e = EvaluateC179(p, s[1:], o[1:])
 	if e != nil || q.UnknownRegistration != 1 || q.Missed != 1 {
+		t.Fatal(q, e)
+	}
+}
+
+func TestC179MarkStartAndPendingRegistration(t *testing.T) {
+	p, s, o := c179Fixture()
+	o[0].MarkStartAt = s[0].EventAt
+	if q, e := EvaluateC179(p, s, o); e == nil || len(q.Rows) > 0 {
+		t.Errorf("mark begins before registration")
+	}
+	p, s, o = c179Fixture()
+	p.Cutoff = s[0].EventAt
+	q, e := EvaluateC179(p, s, o)
+	if e != nil || q.Rows[0].RegistrationStatus != "PENDING_REGISTRATION" || q.UnknownRegistration != 0 || q.PendingRegistration != 1 {
+		t.Errorf("not-yet-due registration marked unknown: %+v %v", q, e)
+	}
+}
+func TestC179MarkStartBindingDeadline(t *testing.T) {
+	p, s, o := c179Fixture()
+	q, e := EvaluateC179(p, s, o)
+	if e != nil || q.Rows[0].MarkStartAt != s[0].RegisteredAt {
+		t.Fatal(q, e)
+	}
+	for _, at := range []int64{20, 22, 30} {
+		p, s, o = c179Fixture()
+		o[0].MarkStartAt = at
+		if q, e = EvaluateC179(p, s, o); e == nil || len(q.Rows) > 0 {
+			t.Fatal(at, q, e)
+		}
+	}
+	p, s, o = c179Fixture()
+	p.Cutoff = 22
+	q, e = EvaluateC179(p, s[1:], nil)
+	if e != nil || q.UnknownRegistration != 1 || q.PendingRegistration != 0 || q.Rows[0].RegistrationStatus != "UNKNOWN" {
 		t.Fatal(q, e)
 	}
 }

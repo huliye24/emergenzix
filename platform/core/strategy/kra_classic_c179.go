@@ -29,25 +29,25 @@ type C179Signal struct {
 	PlanSHA               string
 }
 type C179Outcome struct {
-	Identity                        C179Identity
-	ID, SignalSHA, Status           string
-	EventAt, AvailableAt, RawMoveBP int64
-	PlanSHA                         string
+	Identity                                     C179Identity
+	ID, SignalSHA, Status                        string
+	EventAt, AvailableAt, RawMoveBP, MarkStartAt int64
+	PlanSHA                                      string
 }
 type C179Row struct {
 	ID, RegistrationStatus, SignalSHA, Direction, OutcomeStatus string
-	At, OutcomeAt                                               int64
+	At, OutcomeAt, MarkStartAt                                  int64
 	MoveKnown                                                   bool
 	DirectionalMoveBP                                           int64
 }
 type C179Report struct {
-	Identity                                                                                                 C179Identity
-	PlanSHA                                                                                                  string
-	Expected, Due, NotDue, Registered, NoSignal, Missed, SignalFailed, UnknownRegistration, LateRegistration int
-	OutcomeKnown, OutcomeFailed, OutcomeUnknown, OutcomePending, Gain, Loss, Flat                            int
-	Rows                                                                                                     []C179Row
-	Capital, Execution, Economics, Costs, Source                                                             string
-	ActualVerified                                                                                           bool
+	Identity                                                                                                                      C179Identity
+	PlanSHA                                                                                                                       string
+	Expected, Due, NotDue, Registered, NoSignal, Missed, SignalFailed, UnknownRegistration, LateRegistration, PendingRegistration int
+	OutcomeKnown, OutcomeFailed, OutcomeUnknown, OutcomePending, Gain, Loss, Flat                                                 int
+	Rows                                                                                                                          []C179Row
+	Capital, Execution, Economics, Costs, Source                                                                                  string
+	ActualVerified                                                                                                                bool
 }
 
 func c179Token(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
@@ -106,7 +106,9 @@ func C179SignalSHA(s C179Signal) string {
 }
 
 // EvaluateC179 is an immutable zero-capital synthetic signal/endpoint log.
-// Rule and opportunity roster are frozen before any event. Registration is
+// Rule and opportunity roster are frozen before any event. The endpoint
+// mark interval begins exactly at the preregistered receipt time, before its
+// fixed endpoint, so a move cannot predate a registered signal. Registration is
 // separate from later endpoint receipt, and only an identical timely signal
 // digest can bind a result. No trade/fill, account, PnL or economic claim.
 func EvaluateC179(p C179Plan, signals []C179Signal, outcomes []C179Outcome) (C179Report, error) {
@@ -166,7 +168,7 @@ func EvaluateC179(p C179Plan, signals []C179Signal, outcomes []C179Outcome) (C17
 			return z, fmt.Errorf("duplicate endpoint")
 		}
 		s, ok := by[v.ID]
-		if !ok || s.Status != "REGISTERED" || v.SignalSHA != C179SignalSHA(s) {
+		if !ok || s.Status != "REGISTERED" || v.SignalSHA != C179SignalSHA(s) || v.MarkStartAt != s.RegisteredAt || v.MarkStartAt >= v.EventAt {
 			return z, fmt.Errorf("endpoint lacks matching preregistered signal")
 		}
 		switch v.Status {
@@ -195,7 +197,10 @@ func EvaluateC179(p C179Plan, signals []C179Signal, outcomes []C179Outcome) (C17
 		r.Due++
 		s, ok := by[slot.ID]
 		if !ok {
-			if late[slot.ID] {
+			if p.Cutoff < slot.At+p.RegistrationLag {
+				q.RegistrationStatus = "PENDING_REGISTRATION"
+				r.PendingRegistration++
+			} else if late[slot.ID] {
 				q.RegistrationStatus = "LATE"
 				r.LateRegistration++
 			} else {
@@ -216,6 +221,7 @@ func EvaluateC179(p C179Plan, signals []C179Signal, outcomes []C179Outcome) (C17
 				r.Registered++
 				q.Direction = s.Direction
 				q.SignalSHA = C179SignalSHA(s)
+				q.MarkStartAt = s.RegisteredAt
 				if q.OutcomeAt > p.Cutoff {
 					q.OutcomeStatus = "PENDING"
 					r.OutcomePending++
