@@ -2,6 +2,7 @@ package historical
 
 import (
 	"math"
+	"reflect"
 	"testing"
 )
 
@@ -62,5 +63,40 @@ func TestT900x172PairedCovarianceBetaConstantsInvalidAndNoMutation(t *testing.T)
 		if _, err := T900x172PairedCovarianceBeta(c[0], c[1]); err == nil {
 			t.Fatalf("bad case %d should reject", i)
 		}
+	}
+}
+
+func TestT900x172LargeCommonOffsetAndCorrelationProduct(t *testing.T) {
+	a := []float64{1e16, 1e16 + 2}
+	r, e := T900x172PairedCovarianceBeta(a, a)
+	if e != nil || r.VarianceCandidate != 2 || r.VarianceReference != 2 || r.Covariance != 2 || r.Correlation != 1 || r.Beta != 1 || r.Intercept != 0 {
+		t.Fatal("rounded mean distorts centered moments", r, e)
+	}
+	a = []float64{1e150, 2e150, 3e150}
+	r, e = T900x172PairedCovarianceBeta(a, a)
+	if e != nil || !r.CorrelationDefined || r.Correlation != 1 || r.Beta != 1 || r.Intercept != 0 {
+		t.Fatal("variance product overflow hid finite correlation", r, e)
+	}
+}
+
+func TestT900x172ExactBoundaries(t *testing.T) {
+	a := []float64{1e16, 1e16 + 2}
+	x, e := T900x172PairedCovarianceBeta(a, a)
+	b := []float64{a[1], a[0]}
+	y, e2 := T900x172PairedCovarianceBeta(b, b)
+	if e != nil || e2 != nil || !reflect.DeepEqual(x, y) || x.VarianceCandidate != 2 || x.Intercept != 0 {
+		t.Fatal(x, y, e, e2)
+	}
+	r, e := T900x172PairedCovarianceBeta([]float64{7, 7}, []float64{1, 2})
+	if e != nil || !r.BetaDefined || r.Beta != 0 || r.Intercept != 7 || r.CorrelationDefined {
+		t.Fatal(r, e)
+	}
+	for _, a := range [][]float64{{1e-200, -1e-200}, {math.MaxFloat64, -math.MaxFloat64}} {
+		if r, e = T900x172PairedCovarianceBeta(a, a); e == nil {
+			t.Fatal("nonzero underflow or overflow accepted", r)
+		}
+	}
+	if _, e = T900x172PairedCovarianceBeta(make([]float64, T900x172MaxSamples+1), make([]float64, T900x172MaxSamples+1)); e == nil {
+		t.Fatal("sample bound")
 	}
 }
