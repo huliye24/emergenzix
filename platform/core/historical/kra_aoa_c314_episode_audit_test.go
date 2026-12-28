@@ -23,7 +23,7 @@ func KRAAOAC314Cash(p KRAAOAC314Plan, id string, kind KRAAOAC314EventType, at, a
 }
 func TestKRAAOAC314PartialAndReverseConservation(t *testing.T) {
 	p := KRAAOAC314Fixture()
-	a := []KRAAOAC314Event{KRAAOAC314Trade(p, "a", "order", "BUY", 10, 10000, 110, 100), KRAAOAC314Trade(p, "b", "order", "SELL", 4, 20000, 120, 40)}
+	a := []KRAAOAC314Event{KRAAOAC314Trade(p, "a1", "order", "BUY", 6, 10000, 109, 60), KRAAOAC314Trade(p, "a2", "order", "BUY", 4, 10000, 110, 40), KRAAOAC314Trade(p, "b", "reduce", "SELL", 4, 20000, 120, 40)}
 	r, e := KRAAOAC314Reconstruct(p, a)
 	if e != nil || r.FinalPosition != 6 || len(r.Episodes) != 1 || r.Episodes[0].RemainingQty != 6 || r.Reversals != 0 || r.Completed != 0 || r.Reductions != 1 || r.GrossBTC != "1/50" || !r.Episodes[0].Censored {
 		t.Fatal(r, e)
@@ -39,7 +39,7 @@ func TestKRAAOAC314PartialAndReverseConservation(t *testing.T) {
 	p.FinalSats = 106501050
 	p.WalletReceiptSHA = strings.Repeat("c", 64)
 	r, e = KRAAOAC314Reconstruct(p, a)
-	if e != nil || r.Status != "SYNTHETIC_AUDIT_ONLY" || r.Completed != 2 || r.FinalPosition != 0 || r.Reversals != 1 || r.FillCount != 4 || r.KnownOrders != 3 || r.MultiFillOrders != 1 || r.BuyQty != 13 || r.SellQty != 13 || r.GrossBTC != "13/200" || r.RealizedNetBTC != "13/200" || r.WalletStatus != "MATCH_SYNTHETIC_CONVENTION" || r.ClosedWins != 2 || r.ClosedNetUnknown != 0 || r.Episodes[0].ClosedQty != 10 || r.Episodes[1].OpenQty != 3 || r.Episodes[0].FeesBTC != "1/500000" || r.Episodes[1].FeesBTC != "0" || !reflect.DeepEqual(a, before) {
+	if e != nil || r.Status != "SYNTHETIC_AUDIT_ONLY" || r.Completed != 2 || r.FinalPosition != 0 || r.Reversals != 1 || r.FillCount != 5 || r.KnownOrders != 4 || r.MultiFillOrders != 1 || r.BuyQty != 13 || r.SellQty != 13 || r.GrossBTC != "13/200" || r.RealizedNetBTC != "13/200" || r.WalletStatus != "MATCH_SYNTHETIC_CONVENTION" || r.ClosedWins != 2 || r.ClosedNetUnknown != 0 || r.Episodes[0].ClosedQty != 10 || r.Episodes[1].OpenQty != 3 || r.Episodes[0].FeesBTC != "1/500000" || r.Episodes[1].FeesBTC != "0" || !reflect.DeepEqual(a, before) {
 		t.Fatal(r, e)
 	}
 }
@@ -104,6 +104,8 @@ func TestKRAAOAC314InvalidAndReference(t *testing.T) {
 	// Direct inverse hand-reference for independent complete long/short lots.
 	for q := int64(1); q <= 20; q++ {
 		a := []KRAAOAC314Event{KRAAOAC314Trade(p, "a", "", "BUY", q, 10000, 110, 0), KRAAOAC314Trade(p, "b", "", "SELL", q, 20000, 120, 0), KRAAOAC314Trade(p, "c", "", "SELL", q, 10000, 130, 0), KRAAOAC314Trade(p, "d", "", "BUY", q, 20000, 140, 0)}
+		p.ExpectedEvents = KRAAOAC314Expected(a)
+		p.EventManifestSHA = strings.Repeat("d", 64)
 		r, e := KRAAOAC314Reconstruct(p, a)
 		ref := big.NewRat(q, 200).RatString()
 		if e != nil || r.Completed != 2 || r.Episodes[0].GrossBTC != ref || r.Episodes[1].GrossBTC != "-"+ref || r.GrossBTC != "0" || r.ClosedWins != 1 || r.ClosedLosses != 1 {
@@ -172,5 +174,45 @@ func TestKRAAOAC314ManifestIdentity(t *testing.T) {
 	p.ExpectedEvents[1] = p.ExpectedEvents[0]
 	if _, e = KRAAOAC314Reconstruct(p, a); e == nil {
 		t.Fatal("duplicate manifest ID")
+	}
+}
+
+func TestKRAAOAC314OrderSideIdentity(t *testing.T) {
+	p := KRAAOAC314Fixture()
+	a := []KRAAOAC314Event{KRAAOAC314Trade(p, "buy", "one", "BUY", 10, 10000, 110, 0), KRAAOAC314Trade(p, "sell", "one", "SELL", 4, 20000, 120, 0)}
+	if r, e := KRAAOAC314Reconstruct(p, a); e == nil {
+		t.Fatal("opposite fills assigned to one order identity", r)
+	}
+}
+func TestKRAAOAC314MissingExpectedTradeFunding(t *testing.T) {
+	p := KRAAOAC314Fixture()
+	a := []KRAAOAC314Event{KRAAOAC314Trade(p, "buy", "b", "BUY", 1, 10000, 110, 0), KRAAOAC314Trade(p, "sell", "s", "SELL", 1, 20000, 130, 0)}
+	p.EventManifestSHA = strings.Repeat("d", 64)
+	for _, kind := range []KRAAOAC314EventType{KRAAOAC314EventTrade, KRAAOAC314EventFunding} {
+		p.ExpectedEvents = append(KRAAOAC314Expected(a), KRAAOAC314ExpectedEvent{"missing", kind})
+		r, e := KRAAOAC314Reconstruct(p, a)
+		if e != nil || r.NetKnown || r.RealizedNetBTC != "" || len(r.Episodes) != 1 || r.Episodes[0].NetKnown || r.Episodes[0].NetBTC != "" || r.ClosedWins != 0 || r.ClosedNetUnknown != 1 || r.PositionPathComplete || !r.ObservedNetKnown || r.ObservedRealizedNetBTC != "1/200" || !r.Episodes[0].ObservedNetKnown || r.Episodes[0].ObservedNetBTC != "1/200" || r.Start != p.Start || r.End != p.End || r.Cutoff != p.Cutoff || r.InputRows != 2 || r.ExpectedEventCount != 3 || r.ReceiptKnown != 2 {
+			t.Fatal("incomplete census returned full net", kind, r, e)
+		}
+	}
+}
+
+func TestKRAAOAC314CompleteObservedVersusPeriod(t *testing.T) {
+	p := KRAAOAC314Fixture()
+	a := []KRAAOAC314Event{KRAAOAC314Trade(p, "b", "b", "BUY", 1, 10000, 110, 0), KRAAOAC314Trade(p, "s", "s", "SELL", 1, 20000, 130, 0)}
+	r, e := KRAAOAC314Reconstruct(p, a)
+	if e != nil || r.NetKnown || r.PositionPathComplete || !r.ObservedNetKnown || r.Status != "UNKNOWN" || r.Episodes[0].NetKnown || !r.Episodes[0].ObservedNetKnown {
+		t.Fatal("unfrozen census mislabeled", r, e)
+	}
+	p.ExpectedEvents = KRAAOAC314Expected(a)
+	p.EventManifestSHA = strings.Repeat("d", 64)
+	r, e = KRAAOAC314Reconstruct(p, a)
+	if e != nil || !r.NetKnown || !r.PositionPathComplete || r.RealizedNetBTC != "1/200" || r.Episodes[0].NetBTC != "1/200" || r.ClosedWins != 1 || r.MonetaryScope != "COMPLETE_SYNTHETIC_CENSUS" {
+		t.Fatal("complete synthetic census", r, e)
+	}
+	a[0].ReceiptAt = 0
+	r, e = KRAAOAC314Reconstruct(p, a)
+	if e != nil || r.NetKnown || r.PositionPathComplete || !r.ObservedNetKnown || r.Episodes[0].NetKnown || r.ReceiptKnown != 1 || r.ReceiptUnknown != 1 {
+		t.Fatal("unknown receipt mislabeled", r, e)
 	}
 }
