@@ -65,13 +65,20 @@ func t900x169CUSUM(n int, sample func(int) (float64, error), mu, allowance, thre
 		if !finite(x) {
 			return out, errors.New("non-finite observation")
 		}
-		// Center before adding to the running scores. Adding the uncentered
-		// observation first can round away a small accumulated score.
+		// Center and subtract the allowance before adding to the score.
+		// Adding either large, offsetting term first can lose the prior score.
 		delta := x - mu
-		p, m := cplus+delta-allowance, cminus-delta-allowance
+		if !finite(delta) {
+			return out, errors.New("CUSUM arithmetic overflow")
+		}
+		up, down := delta-allowance, -delta-allowance
+		if !finite(up) || !finite(down) {
+			return out, errors.New("CUSUM arithmetic overflow")
+		}
+		p, m := cplus+up, cminus+down
 		// Reject nonfinite intermediates before truncating negative scores;
 		// clipping -Inf to zero would otherwise hide arithmetic overflow.
-		if !finite(delta) || !finite(p) || !finite(m) {
+		if !finite(p) || !finite(m) {
 			return out, errors.New("CUSUM arithmetic overflow")
 		}
 		cplus, cminus = math.Max(0, p), math.Max(0, m)

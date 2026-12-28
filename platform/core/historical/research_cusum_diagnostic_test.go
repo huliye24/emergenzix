@@ -2,6 +2,7 @@ package historical
 
 import (
 	"math"
+	"math/big"
 	"reflect"
 	"testing"
 )
@@ -227,5 +228,97 @@ func TestT900x169CUSUMIndependentReference(t *testing.T) {
 				t.Fatalf("path=%v params=%v got=%+v err=%v timed=%+v err=%v want=%+v", values, p, got, err, timedGot, timedErr, want)
 			}
 		}
+	}
+}
+
+func TestT900x169CUSUMAllowanceBeforeAccumulation(t *testing.T) {
+	m := math.Ldexp(1, 53)
+	for _, tc := range []struct {
+		name string
+		x    []float64
+		want T900x169CUSUMResult
+	}{
+		{"positive", []float64{m, m}, T900x169CUSUMResult{Crossing: true, Index: 1, Direction: 1, CPlus: 2, Scores: []float64{1, 0, 2, 0}}},
+		{"negative", []float64{-m, -m}, T900x169CUSUMResult{Crossing: true, Index: 1, Direction: -1, CMinus: 2, Scores: []float64{0, 1, 0, 2}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := T900x169CUSUMDetect(tc.x, 0, m-1, 2)
+			if err != nil || !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("lost accumulated score: got %+v err=%v want %+v", got, err, tc.want)
+			}
+		})
+	}
+}
+
+// t900x169ExactSuffixReference evaluates the maximum contiguous suffix sums
+// directly using exact rationals of the binary64 inputs, not the recurrence or
+// rounded intermediate increments. Test configurations keep the nonnegative
+// scores representable while exercising large offsetting terms.
+func t900x169ExactSuffixReference(values []float64, mu, k, h float64) T900x169CUSUMResult {
+	out := T900x169CUSUMResult{Index: -1}
+	muRat, kRat, hRat := new(big.Rat).SetFloat64(mu), new(big.Rat).SetFloat64(k), new(big.Rat).SetFloat64(h)
+	for end := range values {
+		var maxP, maxM big.Rat
+		for start := 0; start <= end; start++ {
+			var p, m big.Rat
+			for j := start; j <= end; j++ {
+				d := new(big.Rat).Sub(new(big.Rat).SetFloat64(values[j]), muRat)
+				p.Add(&p, new(big.Rat).Sub(d, kRat))
+				m.Add(&m, new(big.Rat).Sub(new(big.Rat).Neg(d), kRat))
+			}
+			if p.Cmp(&maxP) > 0 {
+				maxP.Set(&p)
+			}
+			if m.Cmp(&maxM) > 0 {
+				maxM.Set(&m)
+			}
+		}
+		out.CPlus, _ = maxP.Float64()
+		out.CMinus, _ = maxM.Float64()
+		out.Scores = append(out.Scores, out.CPlus, out.CMinus)
+		if maxP.Cmp(hRat) >= 0 || maxM.Cmp(hRat) >= 0 {
+			out.Crossing = true
+			out.Index = end
+			out.Direction = 1
+			if maxP.Cmp(hRat) < 0 || (maxM.Cmp(hRat) >= 0 && maxM.Cmp(&maxP) > 0) {
+				out.Direction = -1
+			}
+			return out
+		}
+	}
+	return out
+}
+
+func TestT900x169CUSUMExactLargeOffsetReference(t *testing.T) {
+	m := math.Ldexp(1, 53)
+	for _, tc := range []struct {
+		name     string
+		alphabet [5]float64
+		mu, k, h float64
+	}{
+		{"large_allowance", [5]float64{-m, -(m - 1), 0, m - 1, m}, 0, m - 1, 3},
+		{"large_positive_center", [5]float64{m - 2, m - 1, m, m + 2, m + 4}, m, .5, 4},
+		{"large_negative_center", [5]float64{-m - 4, -m - 2, -m, -m + 1, -m + 2}, -m, .5, 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Exhaust every 4-row path over five values: 625 paths/config.
+			for code := 0; code < 625; code++ {
+				var x [4]float64
+				var timed [4]T900x169CUSUMSample
+				n := code
+				for i := range x {
+					x[i] = tc.alphabet[n%5]
+					timed[i] = T900x169CUSUMSample{At: int64(100 + 3*i), Value: x[i]}
+					n /= 5
+				}
+				want := t900x169ExactSuffixReference(x[:], tc.mu, tc.k, tc.h)
+				old, oldTimed := x, timed
+				got, err := T900x169CUSUMDetect(x[:], tc.mu, tc.k, tc.h)
+				timedGot, timedErr := T900x169CUSUMDetectTimed(timed[:], tc.mu, tc.k, tc.h)
+				if err != nil || timedErr != nil || !reflect.DeepEqual(got, want) || !reflect.DeepEqual(timedGot, want) || x != old || timed != oldTimed {
+					t.Fatalf("path=%v got=%+v err=%v timed=%+v timedErr=%v want=%+v", x, got, err, timedGot, timedErr, want)
+				}
+			}
+		})
 	}
 }
