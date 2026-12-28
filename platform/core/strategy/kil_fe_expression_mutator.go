@@ -52,7 +52,7 @@ type KILFE05Report struct {
 	ActualVerified                                         bool
 }
 
-func KILFE05ID(s string) bool {
+func kilFE05ID(s string) bool {
 	if len(s) == 0 || len(s) > 64 {
 		return false
 	}
@@ -67,10 +67,10 @@ func KILFE05ID(s string) bool {
 	}
 	return true
 }
-func KILFE05Unit(s string) bool {
+func kilFE05Unit(s string) bool {
 	return s == "series" || s == "price" || s == "volume" || s == "dimensionless" || s == "boolean"
 }
-func KILFE05Arity(op string) (int, bool) {
+func kilFE05Arity(op string) (int, bool) {
 	switch op {
 	case "add", "sub", "mul", "div", "eq", "neq", "lt", "le", "gt", "ge":
 		return 2, false
@@ -80,7 +80,7 @@ func KILFE05Arity(op string) (int, bool) {
 		return 0, false
 	}
 }
-func KILFE05Normalize(t KILFE05Token, schema map[string]string) (KILFE05Token, bool) {
+func kilFE05Normalize(t KILFE05Token, schema map[string]string) (KILFE05Token, bool) {
 	if math.IsNaN(t.Number) || math.IsInf(t.Number, 0) || math.Abs(t.Number) > KILFE05MaxConstant {
 		return KILFE05Token{}, false
 	}
@@ -89,11 +89,11 @@ func KILFE05Normalize(t KILFE05Token, schema map[string]string) (KILFE05Token, b
 	} // numeric identity normalizes signed zero
 	switch t.Kind {
 	case "operand":
-		if !KILFE05ID(t.FeatureID) || !KILFE05Unit(t.Unit) || schema[t.FeatureID] != t.Unit || t.Opcode != "" || t.Number != 0 || t.Bool || t.Lookback != 0 {
+		if !kilFE05ID(t.FeatureID) || !kilFE05Unit(t.Unit) || schema[t.FeatureID] != t.Unit || t.Opcode != "" || t.Number != 0 || t.Bool || t.Lookback != 0 {
 			return KILFE05Token{}, false
 		}
 	case "constant":
-		if !KILFE05Unit(t.Unit) || t.Unit == "series" || t.FeatureID != "" || t.Opcode != "" || t.Lookback != 0 {
+		if !kilFE05Unit(t.Unit) || t.Unit == "series" || t.FeatureID != "" || t.Opcode != "" || t.Lookback != 0 {
 			return KILFE05Token{}, false
 		}
 		if t.Unit == "boolean" {
@@ -104,7 +104,7 @@ func KILFE05Normalize(t KILFE05Token, schema map[string]string) (KILFE05Token, b
 			return KILFE05Token{}, false
 		}
 	case "operator":
-		arity, window := KILFE05Arity(t.Opcode)
+		arity, window := kilFE05Arity(t.Opcode)
 		if arity == 0 || t.Unit != "" || t.FeatureID != "" || t.Number != 0 || t.Bool {
 			return KILFE05Token{}, false
 		}
@@ -124,7 +124,7 @@ func KILFE05Normalize(t KILFE05Token, schema map[string]string) (KILFE05Token, b
 // Local standalone structural arity/unit check aligned to causal FE01
 // vocabulary; not an expression evaluator, a second discovery engine or
 // a substitute for FE01 independent compile and adapter.
-func KILFE05Binary(op string, a, b KILFE05StackItem) (KILFE05StackItem, bool) {
+func kilFE05Binary(op string, a, b KILFE05StackItem) (KILFE05StackItem, bool) {
 	unit := ""
 	switch op {
 	case "add", "sub":
@@ -165,7 +165,7 @@ func KILFE05Binary(op string, a, b KILFE05StackItem) (KILFE05StackItem, bool) {
 	}
 	return KILFE05StackItem{unit, a.Series || b.Series, depth}, true
 }
-func KILFE05CheckRPN(tokens []KILFE05Token) (KILFE05StackItem, bool) {
+func kilFE05CheckRPN(tokens []KILFE05Token) (KILFE05StackItem, bool) {
 	if len(tokens) == 0 || len(tokens) > KILFE05MaxTokens {
 		return KILFE05StackItem{}, false
 	}
@@ -175,7 +175,7 @@ func KILFE05CheckRPN(tokens []KILFE05Token) (KILFE05StackItem, bool) {
 		case "operand", "constant":
 			stack = append(stack, KILFE05StackItem{Unit: t.Unit, Series: t.Kind == "operand"})
 		case "operator":
-			arity, window := KILFE05Arity(t.Opcode)
+			arity, window := kilFE05Arity(t.Opcode)
 			if arity <= 0 || len(stack) < arity {
 				return KILFE05StackItem{}, false
 			}
@@ -195,7 +195,7 @@ func KILFE05CheckRPN(tokens []KILFE05Token) (KILFE05StackItem, bool) {
 				stack[len(stack)-1] = a
 			} else {
 				a, b := stack[len(stack)-2], stack[len(stack)-1]
-				v, ok := KILFE05Binary(t.Opcode, a, b)
+				v, ok := kilFE05Binary(t.Opcode, a, b)
 				if !ok {
 					return KILFE05StackItem{}, false
 				}
@@ -211,7 +211,7 @@ func KILFE05CheckRPN(tokens []KILFE05Token) (KILFE05StackItem, bool) {
 	}
 	return stack[0], true
 }
-func KILFE05Hash(v any) string {
+func kilFE05Hash(v any) string {
 	raw, e := json.Marshal(v)
 	if e != nil {
 		return ""
@@ -219,25 +219,25 @@ func KILFE05Hash(v any) string {
 	h := sha256.Sum256(raw)
 	return hex.EncodeToString(h[:])
 }
-func KILFE05ExpressionSHA(tokens []KILFE05Token, r KILFE05StackItem) string {
-	return KILFE05Hash(struct {
+func kilFE05ExpressionSHA(tokens []KILFE05Token, r KILFE05StackItem) string {
+	return kilFE05Hash(struct {
 		Domain string
 		Tokens []KILFE05Token
 		Result KILFE05StackItem
 	}{"KILFE05/standalone-RPN/v1", tokens, r})
 }
-func KILFE05Compatible(a, b KILFE05Token) bool {
+func kilFE05Compatible(a, b KILFE05Token) bool {
 	if a.Kind != b.Kind {
 		return false
 	}
 	if a.Kind != "operator" {
 		return a.Unit == b.Unit
 	}
-	aa, _ := KILFE05Arity(a.Opcode)
-	ba, _ := KILFE05Arity(b.Opcode)
+	aa, _ := kilFE05Arity(a.Opcode)
+	ba, _ := kilFE05Arity(b.Opcode)
 	return aa != 0 && aa == ba
 }
-func KILFE05Next(state *uint64) uint64 {
+func kilFE05Next(state *uint64) uint64 {
 	*state += 0x9e3779b97f4a7c15
 	z := *state
 	z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9
@@ -245,7 +245,7 @@ func KILFE05Next(state *uint64) uint64 {
 	return z ^ (z >> 31)
 }
 
-type KILFE05CandidateKey struct {
+type kilFE05CandidateKey struct {
 	Index int
 	Token KILFE05Token
 }
@@ -266,24 +266,24 @@ func KILFE05Generate(q KILFE05Request) KILFE05Report {
 	}
 	schema := map[string]string{}
 	for _, f := range q.Features {
-		if !KILFE05ID(f.ID) || !KILFE05Unit(f.Unit) || schema[f.ID] != "" {
+		if !kilFE05ID(f.ID) || !kilFE05Unit(f.Unit) || schema[f.ID] != "" {
 			return invalid("INVALID_FEATURE_CATALOG")
 		}
 		schema[f.ID] = f.Unit
 	}
 	parent := make([]KILFE05Token, len(q.Parent))
 	for i, t := range q.Parent {
-		v, ok := KILFE05Normalize(t, schema)
+		v, ok := kilFE05Normalize(t, schema)
 		if !ok {
 			return invalid("INVALID_PARENT_TOKEN")
 		}
 		parent[i] = v
 	}
-	root, ok := KILFE05CheckRPN(parent)
+	root, ok := kilFE05CheckRPN(parent)
 	if !ok {
 		return invalid("INVALID_PARENT_ARITY_UNIT_OR_LOOKBACK")
 	}
-	digest := KILFE05ExpressionSHA(parent, root)
+	digest := kilFE05ExpressionSHA(parent, root)
 	if digest == "" {
 		return invalid("PARENT_HASH_FAILED")
 	}
@@ -299,9 +299,9 @@ func KILFE05Generate(q KILFE05Request) KILFE05Report {
 	allowed := make([]KILFE05Substitution, 0, len(q.Substitutions))
 	declared := map[KILFE05Substitution]bool{}
 	for _, edit := range q.Substitutions {
-		a, okA := KILFE05Normalize(edit.From, schema)
-		b, okB := KILFE05Normalize(edit.To, schema)
-		if !okA || !okB || !KILFE05Compatible(a, b) {
+		a, okA := kilFE05Normalize(edit.From, schema)
+		b, okB := kilFE05Normalize(edit.To, schema)
+		if !okA || !okB || !kilFE05Compatible(a, b) {
 			return invalid("INCOMPATIBLE_ALLOWLIST_SUBSTITUTION")
 		}
 		pair := KILFE05Substitution{a, b}
@@ -312,13 +312,13 @@ func KILFE05Generate(q KILFE05Request) KILFE05Report {
 		if a == b {
 			continue
 		} // identity never proposed
-		if _, window := KILFE05Arity(b.Opcode); window && !domain[b.Lookback] {
+		if _, window := kilFE05Arity(b.Opcode); window && !domain[b.Lookback] {
 			return invalid("LOOKBACK_NOT_IN_FROZEN_DOMAIN")
 		}
 		allowed = append(allowed, pair)
 	}
 	out := KILFE05Report{Status: "NO_VALID_MUTATION", Reason: "EMPTY_LEGAL_SPACE", Seed: q.Seed, ParentSHA: digest}
-	seen := map[KILFE05CandidateKey]bool{}
+	seen := map[kilFE05CandidateKey]bool{}
 	candidates := []KILFE05Mutation{}
 	// A single defensive scratch token slice is reused for candidate checks.
 	// Only selected proposals receive independently copied child slices.
@@ -327,7 +327,7 @@ func KILFE05Generate(q KILFE05Request) KILFE05Report {
 		if to == parent[i] {
 			return
 		}
-		key := KILFE05CandidateKey{i, to}
+		key := kilFE05CandidateKey{i, to}
 		if seen[key] {
 			out.DuplicateSkipped++
 			return
@@ -335,20 +335,20 @@ func KILFE05Generate(q KILFE05Request) KILFE05Report {
 		seen[key] = true
 		out.Trials++
 		scratch[i] = to
-		child, ok := KILFE05CheckRPN(scratch)
+		child, ok := kilFE05CheckRPN(scratch)
 		if !ok || child.Unit != root.Unit || child.Series != root.Series {
 			out.RejectedCandidates++
 			scratch[i] = parent[i]
 			return
 		}
-		childSHA := KILFE05ExpressionSHA(scratch, child)
+		childSHA := kilFE05ExpressionSHA(scratch, child)
 		scratch[i] = parent[i]
 		if childSHA == "" || childSHA == digest {
 			out.RejectedCandidates++
 			return
 		}
 		mutation := KILFE05Mutation{Index: i, Before: parent[i], After: to, ParentSHA: digest, ChildSHA: childSHA, Result: child}
-		mutation.MutationSHA = KILFE05Hash(struct {
+		mutation.MutationSHA = kilFE05Hash(struct {
 			Domain, ParentSHA, ChildSHA string
 			Index                       int
 			Before, After               KILFE05Token
@@ -365,7 +365,7 @@ func KILFE05Generate(q KILFE05Request) KILFE05Report {
 				propose(i, edit.To)
 			}
 		}
-		if _, window := KILFE05Arity(t.Opcode); window {
+		if _, window := kilFE05Arity(t.Opcode); window {
 			for _, v := range lookbacks {
 				to := t
 				to.Lookback = v
@@ -385,7 +385,7 @@ func KILFE05Generate(q KILFE05Request) KILFE05Report {
 	})
 	rng := q.Seed
 	for i := len(candidates) - 1; i > 0; i-- {
-		j := int(KILFE05Next(&rng) % uint64(i+1))
+		j := int(kilFE05Next(&rng) % uint64(i+1))
 		candidates[i], candidates[j] = candidates[j], candidates[i]
 	}
 	count := q.MaxResults

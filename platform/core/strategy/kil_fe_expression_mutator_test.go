@@ -1,6 +1,9 @@
 package strategy
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"math"
 	"reflect"
 	"testing"
@@ -142,6 +145,27 @@ func TestKILFE05WorkBoundsAndConstantUnit(t *testing.T) {
 	for _, bad := range []KILFE05Token{KILFE05Num("series", 1), KILFE05Num("boolean", 1), KILFE05Num("price", math.Inf(1)), KILFE05Num("volume", KILFE05MaxConstant+1)} {
 		if r := KILFE05Generate(KILFE05Request{Parent: []KILFE05Token{bad}, MaxResults: 1}); r.Status != "INVALID" {
 			t.Fatal(bad, r)
+		}
+	}
+}
+
+func TestKILFE05OnlyBoundedPublicEntryPoint(t *testing.T) {
+	f, e := parser.ParseFile(token.NewFileSet(), "kil_fe_expression_mutator.go", nil, 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, d := range f.Decls {
+		if fn, ok := d.(*ast.FuncDecl); ok && fn.Name.IsExported() && fn.Name.Name != "KILFE05Generate" {
+			t.Errorf("unexpected public helper %s", fn.Name.Name)
+		}
+	}
+	for _, bad := range [][]KILFE05Token{
+		{KILFE05Feat("close", "price"), KILFE05Op("lag", 0)},
+		{KILFE05Feat("close", "arbitrary")},
+	} {
+		r := KILFE05Generate(KILFE05Request{Parent: bad, Features: []KILFE05Feature{{"close", "price"}}, MaxResults: 1})
+		if r.Status != "INVALID" || len(r.Mutations) != 0 {
+			t.Fatal(r)
 		}
 	}
 }
