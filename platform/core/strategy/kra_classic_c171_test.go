@@ -84,3 +84,55 @@ func TestC171FrozenTimingAndReceiptRejection(t *testing.T) {
 		}
 	}
 }
+
+func TestC171PrematureNoFillOrderInvariant(t *testing.T) {
+	p, x := c171Fixture()
+	q := x[0]
+	q.Receipt = "early-incomplete"
+	q.Filled = false
+	q.EntryAt = 0
+	q.ExitAt = 0
+	q.EntryPrice = 0
+	q.ExitPrice = 0
+	q.Fee = 0
+	q.Slippage = 0
+	q.Funding = 0
+	q.FillAvailableAt = 25
+	want, e := EvaluateC171(p, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	// Separate two-row order fixture: both attempts must ignore the premature
+	// no-fill evidence rather than depend on supplied ordering.
+	l := []C171Leg{q, x[0], x[1], x[2]}
+	r := []C171Leg{x[0], q, x[1], x[2]}
+	a, ea := EvaluateC171(p, l)
+	b, eb := EvaluateC171(p, r)
+	if ea != nil || eb != nil || !reflect.DeepEqual(a, b) || a.Pre.NetTicks != want.Pre.NetTicks || a.Post.Missing != 1 {
+		t.Fatalf("order-dependent result: %+v %v / %+v %v", a, ea, b, eb)
+	}
+}
+
+func TestC171PrematureReceiptDoesNotReserveIdentity(t *testing.T) {
+	p, x := c171Fixture()
+	q := x[0]
+	q.Filled = false
+	q.EntryAt = 0
+	q.ExitAt = 0
+	q.EntryPrice = 0
+	q.ExitPrice = 0
+	q.Fee = 0
+	q.Slippage = 0
+	q.Funding = 0
+	q.FillAvailableAt = 25
+	a, ea := EvaluateC171(p, []C171Leg{q, x[0], x[1], x[2]})
+	b, eb := EvaluateC171(p, []C171Leg{x[0], q, x[1], x[2]})
+	if ea != nil || eb != nil || !reflect.DeepEqual(a, b) {
+		t.Fatalf("premature ID reservation %v %v", ea, eb)
+	}
+	q = x[0]
+	q.Receipt = "second-valid"
+	if _, e := EvaluateC171(p, []C171Leg{q, x[0], x[1], x[2]}); e == nil {
+		t.Fatal("complete duplicate accepted")
+	}
+}

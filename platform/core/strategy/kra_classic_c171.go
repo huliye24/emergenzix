@@ -95,18 +95,14 @@ func EvaluateC171(p C171Plan, input []C171Leg) (C171Report, error) {
 			return bad()
 		}
 		k := key{l.EventID, l.Phase}
-		if _, ok := by[k]; ok {
-			return bad()
-		}
 		if !l.Known {
 			if l.PreviousObservedAt != 0 || l.PreviousAvailableAt != 0 || l.SignalObservedAt != 0 || l.SignalAvailableAt != 0 || l.EntryAt != 0 || l.ExitAt != 0 || l.FillAvailableAt != 0 || l.Filled || l.Receipt != "" || l.PreviousPrice != 0 || l.SignalPrice != 0 || l.EntryPrice != 0 || l.ExitPrice != 0 || l.Fee != 0 || l.Slippage != 0 || l.Funding != 0 {
 				return bad()
 			}
 		} else {
-			if !c171Token(l.Receipt) || receipts[l.Receipt] || l.PreviousObservedAt != d-2*p.SignalLag || l.PreviousAvailableAt < l.PreviousObservedAt || l.SignalObservedAt != d-p.SignalLag || l.SignalAvailableAt < l.SignalObservedAt || !c171Price(l.PreviousPrice) || !c171Price(l.SignalPrice) {
+			if !c171Token(l.Receipt) || l.PreviousObservedAt != d-2*p.SignalLag || l.PreviousAvailableAt < l.PreviousObservedAt || l.SignalObservedAt != d-p.SignalLag || l.SignalAvailableAt < l.SignalObservedAt || !c171Price(l.PreviousPrice) || !c171Price(l.SignalPrice) {
 				return bad()
 			}
-			receipts[l.Receipt] = true
 			if l.Filled {
 				if l.SignalPrice == l.PreviousPrice || l.EntryAt != d+p.EntryLag || l.ExitAt != l.EntryAt+p.Holding || l.FillAvailableAt < l.ExitAt ||
 					!c171Price(l.EntryPrice) || !c171Price(l.ExitPrice) || !c171Cost(l.Fee) || !c171Cost(l.Slippage) || l.Funding < -1e9 || l.Funding > 1e9 {
@@ -119,6 +115,16 @@ func EvaluateC171(p C171Plan, input []C171Leg) (C171Report, error) {
 			} else if l.SignalPrice == l.PreviousPrice && l.FillAvailableAt != 0 {
 				return bad()
 			}
+		}
+		// Only structurally valid, timely complete evidence consumes an identity.
+		if _, ok := by[k]; ok {
+			return bad()
+		}
+		if l.Known {
+			if receipts[l.Receipt] {
+				return bad()
+			}
+			receipts[l.Receipt] = true
 		}
 		by[k] = l
 	}
