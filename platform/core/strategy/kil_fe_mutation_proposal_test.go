@@ -130,3 +130,32 @@ func TestKILFE04ParentEvidenceHypothesisAndSize(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestKILFE04ExactDecimalBoundary(t *testing.T) {
+	base := KILFE04TestBase()
+	old := `{"id":"edit1","target_id":"node1","kind":"replace_operand","unit":"price","operand":"close"}`
+	for _, tc := range []struct {
+		value  string
+		accept bool
+	}{
+		{"1000000.00000000001", false}, {"-1000000.00000000001", false}, {"100000000000000001e-11", false},
+		{"1000000", true}, {"-1e6", true}, {"999999.99999999999", true}, {"1e-324", false}, {"5e-324", true}, {"0e999999", false}, {"0e+400", true}, {"0." + strings.Repeat("0", 130), false},
+	} {
+		edit := `{"id":"edit1","target_id":"node1","kind":"replace_constant","unit":"price","value":` + tc.value + `}`
+		r := KILFE04DecodeProposal([]byte(strings.Replace(base, old, edit, 1)), KILFE04TestParent())
+		if (r.Status == "ACCEPTED_FOR_REVIEW") != tc.accept {
+			t.Errorf("constant %s: %s", tc.value, r.Status)
+		}
+	}
+	for _, tc := range []struct {
+		value  string
+		accept bool
+	}{
+		{"2.0000000000000001", false}, {"20000000000000001e-16", false}, {"2", true}, {"1.99999999999999999", true}, {"5e-324", true}, {"1e-324", false},
+	} {
+		r := KILFE04DecodeProposal([]byte(strings.Replace(base, "0.01", tc.value, 1)), KILFE04TestParent())
+		if (r.Status == "ACCEPTED_FOR_REVIEW") != tc.accept {
+			t.Errorf("delta %s: %s", tc.value, r.Status)
+		}
+	}
+}

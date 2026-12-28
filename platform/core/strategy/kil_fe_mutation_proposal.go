@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"io"
 	"math"
+	"math/big"
 	"sort"
 	"strconv"
 	"strings"
@@ -153,8 +154,27 @@ func KILFE04ExactObject(raw []byte, fields ...string) (map[string]json.RawMessag
 	}
 	return m, true
 }
-func KILFE04FiniteNumber(raw json.RawMessage) (float64, bool) {
-	v, e := strconv.ParseFloat(string(raw), 64)
+
+// Bounds apply to the exact JSON decimal prior to binary64 conversion.
+// Limit lexeme and exponent before rational parsing to bound allocation,
+// including zero with an otherwise irrelevant huge exponent. The caller
+// has already validated JSON syntax and excluded null and quoted values.
+func kilFE04BoundedNumber(raw json.RawMessage, maxAbs int64) (float64, bool) {
+	if len(raw) == 0 || len(raw) > 128 {
+		return 0, false
+	}
+	s := string(raw)
+	if i := strings.IndexAny(s, "eE"); i >= 0 {
+		exp, e := strconv.Atoi(s[i+1:])
+		if e != nil || exp < -400 || exp > 400 {
+			return 0, false
+		}
+	}
+	exact, ok := new(big.Rat).SetString(s)
+	if !ok || new(big.Rat).Abs(exact).Cmp(new(big.Rat).SetInt64(maxAbs)) > 0 {
+		return 0, false
+	}
+	v, e := strconv.ParseFloat(s, 64)
 	if e != nil || math.IsNaN(v) || math.IsInf(v, 0) {
 		return 0, false
 	}
@@ -215,14 +235,14 @@ func KILFE04DecodeProposal(data []byte, parent KILFE04Parent) KILFE04Result {
 	if p.Version != KILFE04Version || !KILFE04ID(p.ID) || p.ParentID != parent.ID || p.ParentSHA256 != parent.SHA256 {
 		return reject("VERSION_ID_OR_PARENT_MISMATCH")
 	}
-	delta, ok := KILFE04FiniteNumber(h["min_delta"])
+	delta, ok := kilFE04BoundedNumber(h["min_delta"], KILFE04MaxAbsConstant)
 	if !ok || delta <= 0 || p.Hypothesis.HorizonBars < 1 || p.Hypothesis.HorizonBars > KILFE04MaxLookback || p.Hypothesis.MinSamples < 2 || p.Hypothesis.MinSamples > 1_000_000 ||
 		(p.Hypothesis.Direction != "increase" && p.Hypothesis.Direction != "decrease") {
 		return reject("INVALID_FALSIFIABLE_HYPOTHESIS")
 	}
 	switch p.Hypothesis.Metric {
 	case "rank_ic", "pearson_ic":
-		if delta > 2 {
+		if _, exactOK := kilFE04BoundedNumber(h["min_delta"], 2); !exactOK {
 			return reject("METRIC_DELTA_OUT_OF_RANGE")
 		}
 	case "turnover_bps", "error_bps":
@@ -299,7 +319,7 @@ func KILFE04DecodeProposal(data []byte, parent KILFE04Parent) KILFE04Result {
 			return reject("UNKNOWN_MISSING_OR_CONFLICTING_EDIT_FIELD")
 		}
 		if e.Kind == "replace_constant" {
-			v, ok := KILFE04FiniteNumber(m["value"])
+			v, ok := kilFE04BoundedNumber(m["value"], KILFE04MaxAbsConstant)
 			if !ok || math.Abs(v) > KILFE04MaxAbsConstant {
 				return reject("CONSTANT_OUT_OF_RANGE")
 			}
