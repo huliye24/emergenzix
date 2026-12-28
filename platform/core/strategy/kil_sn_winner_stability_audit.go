@@ -153,14 +153,16 @@ func KILSN07Audit(p KILSN07Plan, receipts []KILSN07Receipt) (KILSN07Report, erro
 			return fail()
 		}
 		key := [3]int{i, j, arm}
-		if _, ok := by[key]; ok {
-			return fail()
-		}
+		// No-receipt placeholders cannot reserve the cell or collide with
+		// an actually visible observation, regardless of transport order.
 		if v.Status == "UNKNOWN" && v.AvailableAt == 0 {
 			if v.LossAtoms != 0 || v.CostAtoms != 0 {
 				return fail()
 			}
 			continue
+		}
+		if _, ok := by[key]; ok {
+			return fail()
 		}
 		if v.AvailableAt < p.Windows[j].End {
 			return fail()

@@ -74,3 +74,34 @@ func TestKILSN07InvalidPermutation(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestKILSN07NoReceiptSentinelOrder(t *testing.T) {
+	p, v := KILSN07Fixture([]int64{1, 2, 3, 4, 5, 6})
+	want, e := KILSN07Audit(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	sentinel := v[0]
+	sentinel.Status = "UNKNOWN"
+	sentinel.AvailableAt = 0
+	sentinel.LossAtoms = 0
+	sentinel.CostAtoms = 0
+	for _, rows := range [][]KILSN07Receipt{append([]KILSN07Receipt{sentinel}, v...), append(append([]KILSN07Receipt(nil), v...), sentinel)} {
+		q, e := KILSN07Audit(p, rows)
+		if e != nil || !reflect.DeepEqual(q, want) {
+			t.Errorf("no-receipt sentinel changes visible receipt: %v", e)
+		}
+	}
+	missing, e := KILSN07Audit(p, v[1:])
+	if e != nil {
+		t.Fatal(e)
+	}
+	q, e := KILSN07Audit(p, append(append([]KILSN07Receipt(nil), v[1:]...), sentinel))
+	if e != nil || !reflect.DeepEqual(q, missing) {
+		t.Fatal(q, e)
+	}
+	sentinel.LossAtoms = 1
+	if _, e := KILSN07Audit(p, append(append([]KILSN07Receipt(nil), v...), sentinel)); e == nil {
+		t.Fatal("nonzero sentinel payload")
+	}
+}
