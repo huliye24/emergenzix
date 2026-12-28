@@ -63,14 +63,16 @@ func C311Replay(p C311Plan, marks []C311Mark) (C311Report, error) {
 		if v.End < p.FirstEnd || v.End > last || (v.End-p.FirstEnd)%p.Step != 0 || v.Identity != id {
 			return bad()
 		}
-		if _, ok := m[v.End]; ok {
-			return bad()
-		}
 		if !v.Known {
 			if v.Price != 0 || v.AvailableAt != 0 {
 				return bad()
 			}
-		} else if v.AvailableAt < v.End || v.Price < 0 || v.Price > 1000000000000 {
+			continue
+		}
+		if _, ok := m[v.End]; ok {
+			return bad()
+		}
+		if v.AvailableAt < v.End || v.Price < 0 || v.Price > 1000000000000 {
 			return bad()
 		}
 		m[v.End] = v

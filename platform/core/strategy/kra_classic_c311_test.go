@@ -74,3 +74,39 @@ func TestC311ExactBoundaryAndInvalid(t *testing.T) {
 		}
 	}
 }
+
+func TestC311UnknownPlaceholderIsNotReceipt(t *testing.T) {
+	p, v := c311fixture()
+	q, e := C311Replay(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	blank := v[2]
+	blank.Known = false
+	blank.AvailableAt = 0
+	blank.Price = 0
+	for _, rows := range [][]C311Mark{append([]C311Mark{blank}, v...), append(append([]C311Mark(nil), v...), blank)} {
+		r, e := C311Replay(p, rows)
+		if e != nil || !reflect.DeepEqual(q, r) {
+			t.Fatal(r, e)
+		}
+	}
+	missing := append(append([]C311Mark(nil), v[:2]...), v[3:]...)
+	r, e := C311Replay(p, append(missing, blank))
+	want, e2 := C311Replay(p, missing)
+	if e != nil || e2 != nil || !reflect.DeepEqual(r, want) {
+		t.Fatal(r, e, e2)
+	}
+	blank.Price = 1
+	if _, e := C311Replay(p, append(v, blank)); e == nil {
+		t.Fatal("malformed placeholder")
+	}
+	blank.Price = 0
+	blank.Identity.Source = "bad"
+	if _, e := C311Replay(p, append(v, blank)); e == nil {
+		t.Fatal("foreign placeholder")
+	}
+	if _, e := C311Replay(p, append(v, v[2])); e == nil {
+		t.Fatal("duplicate actual receipt")
+	}
+}
