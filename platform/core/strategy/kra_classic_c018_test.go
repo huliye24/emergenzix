@@ -112,3 +112,27 @@ func TestC018SyntheticMirroredInventoryAndDepth(t *testing.T) {
 		t.Fatalf("%+v %v", r, e)
 	}
 }
+
+func TestC018IncompleteStillValidatesPresentEvidence(t *testing.T) {
+	cfg, rows := c018Fixture()
+	bad := append([]C018SyntheticEvent(nil), rows[:4]...)
+	bad[0].BidTicks = bad[0].AskTicks
+	if r, e := C018ReplaySynthetic(cfg, bad); e == nil {
+		t.Fatalf("invalid known book counted as complete with missing evidence: %+v", r)
+	}
+	bad = append([]C018SyntheticEvent(nil), rows...)
+	bad[1].Complete = false
+	bad[2] = bad[0] // internally valid but repeats the earlier known receipt across missing slot
+	if r, e := C018ReplaySynthetic(cfg, bad); e == nil {
+		t.Fatalf("known chronological contradiction bypassed by missing row: %+v", r)
+	}
+}
+
+func TestC018UnknownPayloadIgnoredWithoutMetrics(t *testing.T) {
+	cfg, rows := c018Fixture()
+	rows[1] = C018SyntheticEvent{Complete: false, BidTicks: -999}
+	r, e := C018ReplaySynthetic(cfg, rows)
+	if e != nil || r.Defined || r.Complete != 4 || r.Missing != 1 || len(r.Capped.Steps) != 0 || len(r.Uncapped.Steps) != 0 || r.NetDifference != 0 {
+		t.Fatalf("unknown payload must not be interpreted: %+v %v", r, e)
+	}
+}

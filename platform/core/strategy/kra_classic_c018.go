@@ -44,7 +44,9 @@ type C018SyntheticConfig struct {
 // buy at bid, -1 sell at ask. Under the explicit first-queue assumption,
 // replayable matched size is min(policy capacity, displayed depth, demand).
 // These are hypothetical matches, not inferred real fills. Complete=false
-// means unknown evidence and prevents all path accounting.
+// means unknown evidence and prevents all path accounting. Its payload is
+// ignored as untrusted (including side, price, and timestamps); no field of
+// such a row may establish evidence or contribute metrics.
 type C018SyntheticEvent struct {
 	Complete                                                          bool
 	BookTime, BookAvailableAt, Decision                               time.Time
@@ -85,27 +87,28 @@ func C018ReplaySynthetic(cfg C018SyntheticConfig, rows []C018SyntheticEvent) (C0
 		return C018SyntheticResult{}, fmt.Errorf("invalid frozen synthetic config")
 	}
 	result := C018SyntheticResult{Expected: cfg.ExpectedRows, Status: "UNKNOWN_MISSING_EVIDENCE"}
+	var previous C018SyntheticEvent
 	for _, r := range rows {
-		if r.Complete {
-			result.Complete++
-		}
-	}
-	result.Missing = result.Expected - result.Complete
-	if result.Missing != 0 {
-		return result, nil
-	}
-	for i, r := range rows {
+		if !r.Complete {
+			continue
+		} // explicitly unknown, no payload is trusted
 		for _, ts := range []time.Time{r.BookTime, r.BookAvailableAt, r.Decision, r.EventTime, r.EventAvailableAt, r.MarkTime, r.MarkAvailableAt} {
 			if !c018UTC(ts) {
 				return C018SyntheticResult{}, fmt.Errorf("invalid UTC timestamp")
 			}
 		}
-		if r.BookAvailableAt.Before(r.BookTime) || r.Decision.Before(r.BookAvailableAt) || !r.EventTime.After(r.Decision) || r.EventAvailableAt.Before(r.EventTime) || !r.MarkTime.After(r.EventTime) || r.MarkAvailableAt.Before(r.MarkTime) || r.MarkAvailableAt.After(cfg.Cutoff) || r.EventAvailableAt.After(cfg.Cutoff) || (i > 0 && (!r.Decision.After(rows[i-1].Decision) || r.Decision.Before(rows[i-1].MarkAvailableAt) || r.Decision.Before(rows[i-1].EventAvailableAt))) {
+		if r.BookAvailableAt.Before(r.BookTime) || r.Decision.Before(r.BookAvailableAt) || !r.EventTime.After(r.Decision) || r.EventAvailableAt.Before(r.EventTime) || !r.MarkTime.After(r.EventTime) || r.MarkAvailableAt.Before(r.MarkTime) || r.MarkAvailableAt.After(cfg.Cutoff) || r.EventAvailableAt.After(cfg.Cutoff) || (result.Complete > 0 && (!r.Decision.After(previous.Decision) || r.Decision.Before(previous.MarkAvailableAt) || r.Decision.Before(previous.EventAvailableAt))) {
 			return C018SyntheticResult{}, fmt.Errorf("noncausal synthetic event chronology")
 		}
 		if !c018Price(r.BidTicks) || !c018Price(r.AskTicks) || r.BidTicks >= r.AskTicks || !c018Price(r.MarkTicks) || !c018Size(r.BidLots) || !c018Size(r.AskLots) || !c018Size(r.DemandLots) || (r.Side != 1 && r.Side != -1) {
 			return C018SyntheticResult{}, fmt.Errorf("invalid synthetic book or demand")
 		}
+		result.Complete++
+		previous = r
+	}
+	result.Missing = result.Expected - result.Complete
+	if result.Missing != 0 {
+		return result, nil
 	}
 	// With 1024*1000 lots, max 1e6 ticks and scale 1e4 all cumulative
 	// cash/fees/markouts/equity and drawdown differences are <1e18 in int64.
