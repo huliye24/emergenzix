@@ -7,7 +7,7 @@ import (
 )
 
 func kilQB04Fixture() (KILQB04Plan, []KILQB04Reward, []KILQB04Competitor) {
-	id := KILQB04Identity{"SYNTHETIC_OFFLINE", "fixture", "1", "reward", "unit", "r1", "TOP_K_BLEND_FIXED_K_V1"}
+	id := KILQB04Identity{"SYNTHETIC_OFFLINE", "fixture", "1", "reward", "unit", "r1", "TOP_K_BLEND_FIXED_K_BINARY64_RANK_V2"}
 	p := KILQB04Plan{id, 1, 20, "candidate", []string{"a", "b", "c"}, []string{"other"}, 2, 1, 0, 1}
 	ps := KILQB04PlanDigest(p)
 	a := []KILQB04Reward{{id, "a", "ra", "VALID", ps, 2, 3, 100}, {id, "b", "rb", "VALID", ps, 2, 3, 10}, {id, "c", "rc", "VALID", ps, 2, 3, 9}}
@@ -91,5 +91,19 @@ func TestKILQB04InvalidAndExtreme(t *testing.T) {
 	a[0].Value = math.NaN()
 	if q, e = KILQB04Audit(p, a, c); e == nil {
 		t.Fatal(q)
+	}
+}
+
+func TestKILQB04ReviewerCommonRankPrecision(t *testing.T) {
+	p, a, c := kilQB04Fixture()
+	p.K = 3
+	a[0].Value = .1
+	a[1].Value = .1
+	a[2].Value = math.Nextafter(.1, 0)
+	c[0].Score = .1
+	kilQB04Refresh(p, a, c)
+	q, e := KILQB04Audit(p, a, c)
+	if e != nil || q.BaseBlend != .1 || q.Rank != 1 {
+		t.Fatal("same binary64 displayed score must tie", q, e)
 	}
 }

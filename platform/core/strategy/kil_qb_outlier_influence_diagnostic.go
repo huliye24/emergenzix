@@ -44,7 +44,7 @@ type KILQB04Report struct {
 	Status, Interpretation                                                                                                               string
 	Expected, Observed, Valid, Failed, Unknown, CompetitorsExpected, CompetitorsKnown, DeletionExpected, DeletionKnown, RankChangedCount int
 	FullKnown, RankKnown, ShareKnown                                                                                                     bool
-	BaseBlend, FullMean, LowerTailMean, LargestInfluence, TopContributionShare                                                           float64
+	BaseBlend, FullMean, LowerTailMean, LargestInfluence, LargestInfluenceShare                                                          float64
 	BaseBlendExact, FullMeanExact, LowerTailExact, LargestInfluenceExact, ShareExact                                                     string
 	Rank                                                                                                                                 int
 	Deletions                                                                                                                            []KILQB04Deletion
@@ -113,7 +113,7 @@ func KILQB04Audit(p KILQB04Plan, attempts []KILQB04Reward, competitors []KILQB04
 	id := p.Identity
 	n := len(p.AttemptIDs)
 	m := len(p.CompetitorIDs)
-	if id.Scope != "SYNTHETIC_OFFLINE" || id.ScoreContract != "TOP_K_BLEND_FIXED_K_V1" || !kilQB04id(id.Dataset) || !kilQB04id(id.Version) || !kilQB04id(id.Metric) || !kilQB04id(id.Unit) || !kilQB04id(id.RewardContract) || !kilQB04id(p.CandidateID) || p.FrozenAt < 0 || p.Cutoff <= p.FrozenAt || n < 1 || n > KILQB04MaxRows || m < 1 || m > KILQB04MaxRows || len(attempts) > KILQB04MaxRows || len(competitors) > KILQB04MaxRows || p.K < 1 || p.K > n || p.TailK < 1 || p.TailK > n || !kilQB04finite(p.BaseReward) || !kilQB04finite(p.Beta) || p.Beta < 0 || p.Beta > 1 {
+	if id.Scope != "SYNTHETIC_OFFLINE" || id.ScoreContract != "TOP_K_BLEND_FIXED_K_BINARY64_RANK_V2" || !kilQB04id(id.Dataset) || !kilQB04id(id.Version) || !kilQB04id(id.Metric) || !kilQB04id(id.Unit) || !kilQB04id(id.RewardContract) || !kilQB04id(p.CandidateID) || p.FrozenAt < 0 || p.Cutoff <= p.FrozenAt || n < 1 || n > KILQB04MaxRows || m < 1 || m > KILQB04MaxRows || len(attempts) > KILQB04MaxRows || len(competitors) > KILQB04MaxRows || p.K < 1 || p.K > n || p.TailK < 1 || p.TailK > n || !kilQB04finite(p.BaseReward) || !kilQB04finite(p.Beta) || p.Beta < 0 || p.Beta > 1 {
 		return bad()
 	}
 	ex := map[string]bool{}
@@ -130,7 +130,7 @@ func KILQB04Audit(p KILQB04Plan, attempts []KILQB04Reward, competitors []KILQB04
 		}
 		ce[s] = true
 	}
-	out := KILQB04Report{Status: "UNKNOWN_INCOMPLETE_REWARD_COHORT", Interpretation: "SYNTHETIC_INFLUENCE_NOT_CAUSATION_OR_EXPECTED_RETURN", Expected: n, CompetitorsExpected: m, DeletionExpected: n}
+	out := KILQB04Report{Status: "UNKNOWN_INCOMPLETE_REWARD_COHORT", Interpretation: "SYNTHETIC_MAX_ABS_LEAVE_ONE_OUT_INFLUENCE_SHARE_NOT_REWARD_SHARE_OR_CAUSATION", Expected: n, CompetitorsExpected: m, DeletionExpected: n}
 	ps := KILQB04PlanDigest(p)
 	if ps == "" {
 		return bad()
@@ -215,10 +215,13 @@ func KILQB04Audit(p KILQB04Plan, attempts []KILQB04Reward, competitors []KILQB04
 	out.BaseBlendExact = q.RatString()
 	out.FullMeanExact = mean.RatString()
 	out.LowerTailExact = tail.RatString()
+	// All ranks compare the same binary64 display, not exact candidate rational
+	// against rounded competitor scores. Exact influence remains separate.
 	rank := func(v *big.Rat) int {
+		f, _ := v.Float64()
 		r := 1
 		for _, s := range cs {
-			if kilQB04rat(s.Score).Cmp(v) > 0 {
+			if s.Score > f {
 				r++
 			}
 		}
@@ -269,7 +272,7 @@ func KILQB04Audit(p KILQB04Plan, attempts []KILQB04Reward, competitors []KILQB04
 	out.LargestInfluenceExact = max.RatString()
 	if total.Sign() > 0 {
 		share := new(big.Rat).Quo(max, total)
-		out.TopContributionShare, ok = kilQB04display(share)
+		out.LargestInfluenceShare, ok = kilQB04display(share)
 		if !ok {
 			return bad()
 		}
