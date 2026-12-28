@@ -1,0 +1,352 @@
+package historical
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"time"
+)
+
+// RHEO-CURRENT v0 estimates persistent log-price level, velocity per slot,
+// common transient displacement and perpetual-specific basis. Research only:
+// no fitted market parameters, trade signals, orders, or runtime integration.
+type RHEOCurrentVector [4]float64
+type RHEOCurrentCovariance [4][4]float64
+
+type RHEOCurrentConfig struct {
+	Version, SpotSource, PerpSource, Quote string
+	Step, DecisionLag                      time.Duration
+	RhoTransient, RhoBasis                 float64
+	ProcessVariance, InitialVariance       RHEOCurrentVector
+	// Observation covariance for [log spot, log perpetual - log spot].
+	// The cross covariance is not assumed zero.
+	SpotVariance, SpreadVariance, CrossCovariance float64
+	RobustZ                                       float64
+}
+
+type RHEOCurrentObservation struct {
+	Known                bool
+	Source, Quote        string
+	Price                float64
+	EventAt, AvailableAt time.Time
+}
+type RHEOCurrentInput struct {
+	Slot       time.Time
+	Spot, Perp RHEOCurrentObservation
+}
+type RHEOCurrentState struct {
+	ConfigDigest string
+	Slot         time.Time
+	Mean         RHEOCurrentVector
+	Covariance   RHEOCurrentCovariance
+}
+type RHEOCurrentMode string
+
+const (
+	RHEOCurrentComplete    RHEOCurrentMode = "COMPLETE"
+	RHEOCurrentPartialSpot RHEOCurrentMode = "PARTIAL_SPOT"
+	RHEOCurrentPredictOnly RHEOCurrentMode = "PREDICT_ONLY"
+)
+
+type RHEOCurrentEstimate struct {
+	State                                       RHEOCurrentState
+	Mode                                        RHEOCurrentMode
+	DecisionAt                                  time.Time
+	Innovation, NormalizedInnovation, Inflation [2]float64
+	InnovationKnown                             [2]bool
+	// BasisObserved describes this step only, not certainty in latent basis.
+	BasisObserved bool
+}
+
+func rheoCurrentFinite(x float64) bool   { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+func rheoCurrentPositive(x float64) bool { return rheoCurrentFinite(x) && x > 0 }
+func rheoCurrentSlot(c RHEOCurrentConfig, t time.Time) bool {
+	return !t.IsZero() && t.Location() == time.UTC && t.Nanosecond() == 0 && t.Unix()%int64(c.Step/time.Second) == 0
+}
+func rheoCurrentConfigID(c RHEOCurrentConfig) (string, error) {
+	if c.Version == "" || c.SpotSource == "" || c.PerpSource == "" || c.SpotSource == c.PerpSource || c.Quote == "" ||
+		c.Step < time.Second || c.Step > 24*time.Hour || c.Step%time.Second != 0 ||
+		c.DecisionLag < 0 || c.DecisionLag >= c.Step ||
+		!rheoCurrentFinite(c.RhoTransient) || math.Abs(c.RhoTransient) >= 1 ||
+		!rheoCurrentFinite(c.RhoBasis) || math.Abs(c.RhoBasis) >= 1 ||
+		!rheoCurrentPositive(c.SpotVariance) || !rheoCurrentPositive(c.SpreadVariance) ||
+		!rheoCurrentFinite(c.CrossCovariance) || !rheoCurrentPositive(c.RobustZ) {
+		return "", errors.New("invalid current configuration")
+	}
+	if math.Abs(c.CrossCovariance)/math.Sqrt(c.SpotVariance)/math.Sqrt(c.SpreadVariance) >= 1 {
+		return "", errors.New("observation covariance is not positive definite")
+	}
+	for i, q := range c.ProcessVariance {
+		if !rheoCurrentFinite(q) || q < 0 || !rheoCurrentPositive(c.InitialVariance[i]) {
+			return "", errors.New("invalid process or initial variance")
+		}
+	}
+	b, err := json.Marshal(c)
+	if err != nil {
+		return "", err
+	}
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:]), nil
+}
+func rheoCurrentObservation(c RHEOCurrentConfig, slot time.Time, o RHEOCurrentObservation, source string) error {
+	if !o.Known {
+		return nil
+	}
+	if o.Source != source || o.Quote != c.Quote || !rheoCurrentPositive(o.Price) ||
+		o.EventAt.Location() != time.UTC || !o.EventAt.Equal(slot) ||
+		o.AvailableAt.IsZero() || o.AvailableAt.Location() != time.UTC ||
+		o.AvailableAt.Before(slot) || o.AvailableAt.After(slot.Add(c.DecisionLag)) {
+		return fmt.Errorf("invalid/late/mismatched observation %q", source)
+	}
+	return nil
+}
+func rheoCurrentInputOK(c RHEOCurrentConfig, in RHEOCurrentInput) error {
+	if !rheoCurrentSlot(c, in.Slot) {
+		return errors.New("invalid UTC observation slot")
+	}
+	if err := rheoCurrentObservation(c, in.Slot, in.Spot, c.SpotSource); err != nil {
+		return err
+	}
+	return rheoCurrentObservation(c, in.Slot, in.Perp, c.PerpSource)
+}
+
+// Cholesky verifies finite symmetric positive definite 4x4 covariance; do not
+// regularize corrupt input or silently manufacture confidence.
+func rheoCurrentPD(p RHEOCurrentCovariance) bool {
+	var l RHEOCurrentCovariance
+	for i := 0; i < 4; i++ {
+		for j := 0; j < 4; j++ {
+			if !rheoCurrentFinite(p[i][j]) || p[i][j] != p[j][i] {
+				return false
+			}
+		}
+		for j := 0; j <= i; j++ {
+			s := p[i][j]
+			for k := 0; k < j; k++ {
+				s -= l[i][k] * l[j][k]
+			}
+			if i == j {
+				if !rheoCurrentPositive(s) {
+					return false
+				}
+				l[i][j] = math.Sqrt(s)
+			} else {
+				l[i][j] = s / l[j][j]
+				if !rheoCurrentFinite(l[i][j]) {
+					return false
+				}
+			}
+		}
+	}
+	return true
+}
+func rheoCurrentStateOK(s RHEOCurrentState) bool {
+	for _, x := range s.Mean {
+		if !rheoCurrentFinite(x) {
+			return false
+		}
+	}
+	return rheoCurrentPD(s.Covariance)
+}
+func rheoCurrentMul(a, b RHEOCurrentCovariance) (r RHEOCurrentCovariance) {
+	for i := 0; i < 4; i++ {
+		for j := 0; j < 4; j++ {
+			for k := 0; k < 4; k++ {
+				r[i][j] += a[i][k] * b[k][j]
+			}
+		}
+	}
+	return
+}
+func rheoCurrentTranspose(a RHEOCurrentCovariance) (r RHEOCurrentCovariance) {
+	for i := range a {
+		for j := range a[i] {
+			r[i][j] = a[j][i]
+		}
+	}
+	return
+}
+func rheoCurrentSym(a RHEOCurrentCovariance) RHEOCurrentCovariance {
+	for i := 0; i < 4; i++ {
+		for j := i + 1; j < 4; j++ {
+			v := a[i][j]/2 + a[j][i]/2
+			a[i][j] = v
+			a[j][i] = v
+		}
+	}
+	return a
+}
+
+// RHEONewCurrent requires a valid synchronous spot/perpetual pair. The
+// initial latent split is a convention, not an identified intrinsic value.
+func RHEONewCurrent(c RHEOCurrentConfig, in RHEOCurrentInput) (RHEOCurrentState, error) {
+	var st RHEOCurrentState
+	d, err := rheoCurrentConfigID(c)
+	if err != nil {
+		return st, err
+	}
+	if err = rheoCurrentInputOK(c, in); err != nil {
+		return st, err
+	}
+	if !in.Spot.Known || !in.Perp.Known {
+		return st, errors.New("initial paired observations required")
+	}
+	st.ConfigDigest = d
+	st.Slot = in.Slot
+	s := math.Log(in.Spot.Price)
+	f := math.Log(in.Perp.Price)
+	st.Mean = RHEOCurrentVector{s, 0, 0, f - s}
+	for i, v := range c.InitialVariance {
+		st.Covariance[i][i] = v
+	}
+	if !rheoCurrentStateOK(st) {
+		return RHEOCurrentState{}, errors.New("invalid initial numerical state")
+	}
+	return st, nil
+}
+
+// RHEOUpdateCurrent executes exactly one causal step. All exogenous flow
+// coefficients and mode selection are intentionally outside this v0.
+func RHEOUpdateCurrent(c RHEOCurrentConfig, prev RHEOCurrentState, in RHEOCurrentInput) (RHEOCurrentEstimate, error) {
+	var zero RHEOCurrentEstimate
+	d, err := rheoCurrentConfigID(c)
+	if err != nil {
+		return zero, err
+	}
+	if !rheoCurrentSlot(c, prev.Slot) || prev.ConfigDigest != d || !in.Slot.Equal(prev.Slot.Add(c.Step)) || !rheoCurrentStateOK(prev) {
+		return zero, errors.New("invalid state, configuration change or nonconsecutive slot")
+	}
+	if err = rheoCurrentInputOK(c, in); err != nil {
+		return zero, err
+	}
+	T := RHEOCurrentCovariance{{1, 1, 0, 0}, {0, 1, 0, 0}, {0, 0, c.RhoTransient, 0}, {0, 0, 0, c.RhoBasis}}
+	next := RHEOCurrentState{ConfigDigest: d, Slot: in.Slot}
+	for i := 0; i < 4; i++ {
+		for j := 0; j < 4; j++ {
+			next.Mean[i] += T[i][j] * prev.Mean[j]
+		}
+	}
+	P := rheoCurrentMul(rheoCurrentMul(T, prev.Covariance), rheoCurrentTranspose(T))
+	for i, q := range c.ProcessVariance {
+		P[i][i] += q
+	}
+	next.Covariance = rheoCurrentSym(P)
+	P = next.Covariance
+	if !rheoCurrentStateOK(next) {
+		return zero, errors.New("invalid predicted numerical state")
+	}
+	out := RHEOCurrentEstimate{State: next, Mode: RHEOCurrentPredictOnly, DecisionAt: in.Slot.Add(c.DecisionLag)}
+	if !in.Spot.Known {
+		return out, nil
+	} // no spot anchor, no measurement update
+	n := 1
+	out.Mode = RHEOCurrentPartialSpot
+	if in.Perp.Known {
+		n = 2
+		out.Mode = RHEOCurrentComplete
+		out.BasisObserved = true
+	}
+	H := [2][4]float64{{1, 0, 1, 0}, {0, 0, 0, 1}}
+	y := [2]float64{math.Log(in.Spot.Price), 0}
+	if n == 2 {
+		y[1] = math.Log(in.Perp.Price) - y[0]
+	}
+	R := [2][2]float64{{c.SpotVariance, c.CrossCovariance}, {c.CrossCovariance, c.SpreadVariance}}
+	var hp [2][4]float64
+	var hph [2][2]float64
+	for i := 0; i < n; i++ {
+		for j := 0; j < 4; j++ {
+			for k := 0; k < 4; k++ {
+				hp[i][j] += H[i][k] * P[k][j]
+			}
+			y[i] -= H[i][j] * next.Mean[j]
+		}
+		for j := 0; j < n; j++ {
+			for k := 0; k < 4; k++ {
+				hph[i][j] += hp[i][k] * H[j][k]
+			}
+		}
+		out.InnovationKnown[i] = true
+		out.Innovation[i] = y[i]
+		sii := hph[i][i] + R[i][i]
+		if !rheoCurrentPositive(sii) {
+			return zero, errors.New("invalid innovation variance")
+		}
+		z := y[i] / math.Sqrt(sii)
+		infl := math.Max(1, math.Abs(z)/c.RobustZ)
+		if !rheoCurrentFinite(z) || !rheoCurrentFinite(infl) {
+			return zero, errors.New("invalid innovation")
+		}
+		out.NormalizedInnovation[i] = z
+		out.Inflation[i] = infl
+	}
+	var rr, S [2][2]float64
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			rr[i][j] = out.Inflation[i] * R[i][j] * out.Inflation[j]
+			S[i][j] = hph[i][j] + rr[i][j]
+			if !rheoCurrentFinite(S[i][j]) || !rheoCurrentFinite(rr[i][j]) {
+				return zero, errors.New("invalid robust measurement covariance")
+			}
+		}
+	}
+	// Solve the symmetric 1x1/2x2 system using Cholesky rather than forming
+	// an unscaled determinant. K_i = solve(S, (H P)[:,i]).
+	var K [4][2]float64
+	if !rheoCurrentPositive(S[0][0]) {
+		return zero, errors.New("nonpositive innovation system")
+	}
+	l00 := math.Sqrt(S[0][0])
+	var l10, l11 float64
+	if n == 2 {
+		s01 := S[0][1]/2 + S[1][0]/2
+		l10 = s01 / l00
+		v := S[1][1] - l10*l10
+		if !rheoCurrentPositive(v) {
+			return zero, errors.New("singular innovation system")
+		}
+		l11 = math.Sqrt(v)
+	}
+	for i := 0; i < 4; i++ {
+		z0 := hp[0][i] / l00
+		if n == 1 {
+			K[i][0] = z0 / l00
+		} else {
+			z1 := (hp[1][i] - l10*z0) / l11
+			K[i][1] = z1 / l11
+			K[i][0] = (z0 - l10*K[i][1]) / l00
+		}
+		for j := 0; j < n; j++ {
+			next.Mean[i] += K[i][j] * y[j]
+		}
+	}
+	// Joseph update (I-KH)P(I-KH)' + K R_eff K'.
+	var A RHEOCurrentCovariance
+	for i := 0; i < 4; i++ {
+		A[i][i] = 1
+		for j := 0; j < 4; j++ {
+			for k := 0; k < n; k++ {
+				A[i][j] -= K[i][k] * H[k][j]
+			}
+		}
+	}
+	pn := rheoCurrentMul(rheoCurrentMul(A, P), rheoCurrentTranspose(A))
+	for i := 0; i < 4; i++ {
+		for j := 0; j < 4; j++ {
+			for k := 0; k < n; k++ {
+				for l := 0; l < n; l++ {
+					pn[i][j] += K[i][k] * rr[k][l] * K[j][l]
+				}
+			}
+		}
+	}
+	next.Covariance = rheoCurrentSym(pn)
+	if !rheoCurrentStateOK(next) {
+		return zero, errors.New("invalid updated numerical state")
+	}
+	out.State = next
+	return out, nil
+}
