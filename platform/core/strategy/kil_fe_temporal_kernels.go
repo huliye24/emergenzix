@@ -25,7 +25,7 @@ type KILFE02Observation struct {
 	Value                float64
 }
 type KILFE02Result struct {
-	Status, Unit                              string
+	Status, Unit, Scope                       string
 	Known                                     bool
 	Value                                     float64
 	Expected, Observed, Missing, Late, Warmup int
@@ -36,39 +36,40 @@ type KILFE02Scalar struct {
 	Known bool
 	Value float64
 }
-type KILFE02Slot struct {
+type kilFE02Slot struct {
 	value       float64
 	known, late bool
 }
-type KILFE02Window struct {
-	slots  []KILFE02Slot
+type kilFE02Window struct {
+	plan   KILFE02Plan // exact plan binding for internal invariant checks
+	slots  []kilFE02Slot
 	latest int
 }
 
-func KILFE02ID(s string) bool {
+func kilFE02ID(s string) bool {
 	return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s && !strings.ContainsAny(s, "\x00\t\r\n")
 }
-func KILFE02Unit(s string) bool {
+func kilFE02Unit(s string) bool {
 	return s == "PRICE" || s == "VOLUME" || s == "SERIES" || s == "DIMENSIONLESS"
 }
-func KILFE02Finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
-func KILFE02UTC(t time.Time) bool {
+func kilFE02Finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+func kilFE02UTC(t time.Time) bool {
 	return !t.IsZero() && t.Location() == time.UTC && t.Unix() >= 0 && time.Unix(0, t.UnixNano()).UTC().Equal(t)
 }
-func KILFE02Bad() (KILFE02Result, error) {
+func kilFE02Bad() (KILFE02Result, error) {
 	return KILFE02Result{Status: "INVALID"}, errors.New("invalid KILFE02 frozen typed series")
 }
-func KILFE02Float(x *big.Rat) (float64, bool) {
+func kilFE02Float(x *big.Rat) (float64, bool) {
 	v, _ := x.Float64()
-	return v, KILFE02Finite(v) && (v != 0 || x.Sign() == 0)
+	return v, kilFE02Finite(v) && (v != 0 || x.Sign() == 0)
 }
 
-// KILFE02Prepare validates the frozen ordered time grid and copies only slots
+// kilFE02Prepare validates the frozen ordered time grid and copies only slots
 // visible at cutoff. Future suffix numeric payload is never interpreted.
-func KILFE02Prepare(p KILFE02Plan, rows []KILFE02Observation) (KILFE02Window, error) {
-	bad := func() (KILFE02Window, error) { return KILFE02Window{}, errors.New("invalid KILFE02 plan/slot") }
+func kilFE02Prepare(p KILFE02Plan, rows []KILFE02Observation) (kilFE02Window, error) {
+	bad := func() (kilFE02Window, error) { return kilFE02Window{}, errors.New("invalid KILFE02 plan/slot") }
 	id := p.Identity
-	if id.Scope != "SYNTHETIC_OFFLINE" || !KILFE02ID(id.DatasetVersion) || !KILFE02ID(id.Source) || !KILFE02ID(id.Asset) || !KILFE02ID(id.FeatureID) || !KILFE02Unit(id.Unit) || !KILFE02UTC(p.FrozenAt) || !KILFE02UTC(p.FirstEvent) || !KILFE02UTC(p.Cutoff) || p.FrozenAt.After(p.FirstEvent) || p.Cutoff.Before(p.FrozenAt) || p.Step <= 0 || p.ExpectedSlots < 1 || p.ExpectedSlots > KILFE02MaxSamples || len(rows) > p.ExpectedSlots {
+	if id.Scope != "SYNTHETIC_OFFLINE" || !kilFE02ID(id.DatasetVersion) || !kilFE02ID(id.Source) || !kilFE02ID(id.Asset) || !kilFE02ID(id.FeatureID) || !kilFE02Unit(id.Unit) || !kilFE02UTC(p.FrozenAt) || !kilFE02UTC(p.FirstEvent) || !kilFE02UTC(p.Cutoff) || p.FrozenAt.After(p.FirstEvent) || p.Cutoff.Before(p.FrozenAt) || p.Step <= 0 || p.ExpectedSlots < 1 || p.ExpectedSlots > KILFE02MaxSamples || len(rows) > p.ExpectedSlots {
 		return bad()
 	}
 	if int64(p.ExpectedSlots-1) > (math.MaxInt64-p.FirstEvent.UnixNano())/int64(p.Step) {
@@ -84,10 +85,10 @@ func KILFE02Prepare(p KILFE02Plan, rows []KILFE02Observation) (KILFE02Window, er
 		}
 		latest = int(idx)
 	}
-	w := KILFE02Window{slots: make([]KILFE02Slot, latest+1), latest: latest}
+	w := kilFE02Window{plan: p, slots: make([]kilFE02Slot, latest+1), latest: latest}
 	prev := -1
 	for _, r := range rows {
-		if r.Identity != id || !KILFE02UTC(r.EventAt) || r.EventAt.Before(p.FirstEvent) || r.EventAt.UnixNano() > last {
+		if r.Identity != id || !kilFE02UTC(r.EventAt) || r.EventAt.Before(p.FirstEvent) || r.EventAt.UnixNano() > last {
 			return bad()
 		}
 		delta := r.EventAt.UnixNano() - p.FirstEvent.UnixNano()
@@ -105,7 +106,7 @@ func KILFE02Prepare(p KILFE02Plan, rows []KILFE02Observation) (KILFE02Window, er
 			}
 			continue
 		}
-		if !KILFE02UTC(r.AvailableAt) || r.AvailableAt.Before(r.EventAt) {
+		if !kilFE02UTC(r.AvailableAt) || r.AvailableAt.Before(r.EventAt) {
 			return bad()
 		}
 		if i > latest {
@@ -115,15 +116,19 @@ func KILFE02Prepare(p KILFE02Plan, rows []KILFE02Observation) (KILFE02Window, er
 			w.slots[i].late = true
 			continue
 		}
-		if !KILFE02Finite(r.Value) {
+		if !kilFE02Finite(r.Value) {
 			return bad()
 		}
-		w.slots[i] = KILFE02Slot{value: r.Value, known: true}
+		w.slots[i] = kilFE02Slot{value: r.Value, known: true}
 	}
 	return w, nil
 }
-func KILFE02Range(p KILFE02Plan, w KILFE02Window, offset, count int) (KILFE02Result, []float64) {
-	r := KILFE02Result{Status: "UNKNOWN", Unit: p.Identity.Unit, Expected: count}
+func kilFE02Range(p KILFE02Plan, w kilFE02Window, offset, count int) (KILFE02Result, []float64) {
+	if p != w.plan || offset < 0 || offset > KILFE02MaxLookback || count < 1 || count > KILFE02MaxLookback || w.latest < -1 || w.latest >= p.ExpectedSlots || len(w.slots) != w.latest+1 {
+		return KILFE02Result{Status: "INVALID"}, nil
+	}
+
+	r := KILFE02Result{Status: "UNKNOWN", Unit: p.Identity.Unit, Scope: "FROZEN_TEMPORAL_SLOTS", Expected: count}
 	end := w.latest - offset
 	if end < 0 {
 		r.Warmup = count
@@ -156,13 +161,13 @@ func KILFE02Range(p KILFE02Plan, w KILFE02Window, offset, count int) (KILFE02Res
 // slot, never the latest surviving observation or average age.
 func KILFE02Lag(p KILFE02Plan, rows []KILFE02Observation, lag int) (KILFE02Result, error) {
 	if lag < 0 || lag > KILFE02MaxLookback {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
-	w, e := KILFE02Prepare(p, rows)
+	w, e := kilFE02Prepare(p, rows)
 	if e != nil {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
-	r, v := KILFE02Range(p, w, lag, 1)
+	r, v := kilFE02Range(p, w, lag, 1)
 	if len(v) == 1 {
 		r.Known = true
 		r.Value = v[0]
@@ -172,13 +177,13 @@ func KILFE02Lag(p KILFE02Plan, rows []KILFE02Observation, lag int) (KILFE02Resul
 }
 func KILFE02Mean(p KILFE02Plan, rows []KILFE02Observation, lookback int) (KILFE02Result, error) {
 	if lookback < 1 || lookback > KILFE02MaxLookback {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
-	w, e := KILFE02Prepare(p, rows)
+	w, e := kilFE02Prepare(p, rows)
 	if e != nil {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
-	r, v := KILFE02Range(p, w, 0, lookback)
+	r, v := kilFE02Range(p, w, 0, lookback)
 	if len(v) == 0 {
 		return r, nil
 	}
@@ -187,9 +192,9 @@ func KILFE02Mean(p KILFE02Plan, rows []KILFE02Observation, lookback int) (KILFE0
 		sum.Add(sum, new(big.Rat).SetFloat64(x))
 	}
 	sum.Quo(sum, big.NewRat(int64(len(v)), 1))
-	val, ok := KILFE02Float(sum)
+	val, ok := kilFE02Float(sum)
 	if !ok {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
 	r.Known = true
 	r.Value = val
@@ -198,13 +203,13 @@ func KILFE02Mean(p KILFE02Plan, rows []KILFE02Observation, lookback int) (KILFE0
 }
 func KILFE02Std(p KILFE02Plan, rows []KILFE02Observation, lookback, ddof int) (KILFE02Result, error) {
 	if lookback < 1 || lookback > KILFE02MaxLookback || ddof < 0 || ddof > KILFE02MaxLookback {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
-	w, e := KILFE02Prepare(p, rows)
+	w, e := kilFE02Prepare(p, rows)
 	if e != nil {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
-	r, v := KILFE02Range(p, w, 0, lookback)
+	r, v := kilFE02Range(p, w, 0, lookback)
 	if len(v) == 0 || lookback <= ddof {
 		return r, nil
 	}
@@ -220,25 +225,28 @@ func KILFE02Std(p KILFE02Plan, rows []KILFE02Observation, lookback, ddof int) (K
 	f := new(big.Float).SetPrec(256).SetRat(center)
 	f.Sqrt(f)
 	val, _ := f.Float64()
-	if !KILFE02Finite(val) || (val == 0 && center.Sign() != 0) {
-		return KILFE02Bad()
+	if !kilFE02Finite(val) || (val == 0 && center.Sign() != 0) {
+		return kilFE02Bad()
 	}
 	r.Known = true
 	r.Value = val
 	r.Status = "KNOWN"
 	return r, nil
 }
+
+// KILFE02SafeDivide is pure arithmetic on caller-declared scalar values;
+// it supplies no temporal, source or availability evidence by itself.
 func KILFE02SafeDivide(num, den KILFE02Scalar) (KILFE02Result, error) {
-	if !KILFE02Unit(num.Unit) || !KILFE02Unit(den.Unit) || (!num.Known && num.Value != 0) || (!den.Known && den.Value != 0) || (num.Known && !KILFE02Finite(num.Value)) || (den.Known && !KILFE02Finite(den.Value)) {
-		return KILFE02Bad()
+	if !kilFE02Unit(num.Unit) || !kilFE02Unit(den.Unit) || (!num.Known && num.Value != 0) || (!den.Known && den.Value != 0) || (num.Known && !kilFE02Finite(num.Value)) || (den.Known && !kilFE02Finite(den.Value)) {
+		return kilFE02Bad()
 	}
 	unit := "DIMENSIONLESS"
 	if den.Unit == "DIMENSIONLESS" {
 		unit = num.Unit
 	} else if num.Unit != den.Unit {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
-	r := KILFE02Result{Status: "UNKNOWN", Unit: unit, Expected: 2}
+	r := KILFE02Result{Status: "UNKNOWN", Unit: unit, Scope: "ARITHMETIC_ONLY_NO_TEMPORAL_EVIDENCE", Expected: 2}
 	if num.Known {
 		r.Observed++
 	}
@@ -250,9 +258,9 @@ func KILFE02SafeDivide(num, den KILFE02Scalar) (KILFE02Result, error) {
 		return r, nil
 	}
 	q := new(big.Rat).Quo(new(big.Rat).SetFloat64(num.Value), new(big.Rat).SetFloat64(den.Value))
-	v, ok := KILFE02Float(q)
+	v, ok := kilFE02Float(q)
 	if !ok {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
 	r.Status = "KNOWN"
 	r.Known = true
@@ -264,20 +272,21 @@ func KILFE02SafeDivide(num, den KILFE02Scalar) (KILFE02Result, error) {
 // independently surviving samples. The adapter must freeze comparable units.
 func KILFE02Ratio(a, b KILFE02Plan, x, y []KILFE02Observation) (KILFE02Result, error) {
 	if a.Identity.Scope != b.Identity.Scope || a.Identity.Asset != b.Identity.Asset || a.Identity.DatasetVersion != b.Identity.DatasetVersion || a.Identity.Source != b.Identity.Source || !a.FrozenAt.Equal(b.FrozenAt) || !a.FirstEvent.Equal(b.FirstEvent) || !a.Cutoff.Equal(b.Cutoff) || a.Step != b.Step || a.ExpectedSlots != b.ExpectedSlots {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
 	ar, e := KILFE02Lag(a, x, 0)
 	if e != nil {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
 	br, e := KILFE02Lag(b, y, 0)
 	if e != nil {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
 	r, e := KILFE02SafeDivide(KILFE02Scalar{ar.Unit, ar.Known, ar.Value}, KILFE02Scalar{br.Unit, br.Known, br.Value})
 	if e != nil {
-		return KILFE02Bad()
+		return kilFE02Bad()
 	}
+	r.Scope = "FROZEN_TEMPORAL_SLOTS"
 	r.EndEvent = ar.EndEvent
 	r.Observed = ar.Observed + br.Observed
 	r.Missing = ar.Missing + br.Missing

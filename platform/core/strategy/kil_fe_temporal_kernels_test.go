@@ -143,3 +143,34 @@ func TestKILFE02RejectInvalidAndExtreme(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+func TestKILFE02PrivateRangeAndPublicBounds(t *testing.T) {
+	p, x := KILFE02Fixture()
+	w, e := kilFE02Prepare(p, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, z := range [][2]int{{-1, 1}, {0, -1}, {0, KILFE02MaxLookback + 1}, {KILFE02MaxLookback + 1, 1}} {
+		r, v := kilFE02Range(p, w, z[0], z[1])
+		if r.Status != "INVALID" || v != nil {
+			t.Fatal(r, v)
+		}
+	}
+	q := p
+	q.Identity.FeatureID = "other"
+	if r, v := kilFE02Range(q, w, 0, 1); r.Status != "INVALID" || v != nil {
+		t.Fatal(r, v)
+	}
+	if r, e := KILFE02Lag(p, x, -1); e == nil || r.Status != "INVALID" {
+		t.Fatal(r, e)
+	}
+	if r, e := KILFE02Mean(p, x, KILFE02MaxLookback+1); e == nil || r.Status != "INVALID" {
+		t.Fatal(r, e)
+	}
+	if r, e := KILFE02SafeDivide(KILFE02Scalar{"PRICE", true, 2}, KILFE02Scalar{"PRICE", true, 1}); e != nil || !r.Known || r.Scope != "ARITHMETIC_ONLY_NO_TEMPORAL_EVIDENCE" || !r.EndEvent.IsZero() {
+		t.Fatal(r, e)
+	}
+	if r, e := KILFE02Ratio(p, p, x, x); e != nil || !r.Known || r.Scope != "FROZEN_TEMPORAL_SLOTS" {
+		t.Fatal(r, e)
+	}
+}
