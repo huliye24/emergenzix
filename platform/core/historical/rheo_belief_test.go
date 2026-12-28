@@ -159,3 +159,25 @@ func TestRHEOBeliefBoundAndUnknown(t *testing.T) {
 		t.Fatalf("%+v %v", z, e)
 	}
 }
+
+func TestRHEOBeliefNeutralBoundary(t *testing.T) {
+	c, d := beliefFixture()
+	for i := 1; i < 99; i++ {
+		p := float64(i) / 100
+		c.Enter = p
+		c.Exit = p / 2
+		s, err := RHEONewBelief(c, d, p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		next := d.Add(24 * time.Hour)
+		a, err := RHEOUpdateBelief(c, s, next, []RHEOBeliefEvidence{beliefObs("spot", "cal-spot", next, .5, .5)}, RHEOBeliefFlat, RHEOBeliefRiskClear)
+		if err != nil || a.Posterior != p || a.Action != RHEOBeliefEnter {
+			t.Fatalf("neutral evidence changed %g to %.18g: %v", p, a.Posterior, err)
+		}
+	}
+	c.Version = string([]byte{255})
+	if _, err := RHEONewBelief(c, d, .5); err == nil {
+		t.Fatal("invalid model ID")
+	}
+}

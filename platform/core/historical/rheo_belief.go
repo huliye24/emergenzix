@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // RHEO-BELIEF is an offline, binary thesis filter. It is not a trained
@@ -94,7 +96,8 @@ func rheoBeliefDay(t time.Time) bool {
 func rheoBeliefUTC(t time.Time) bool { return !t.IsZero() && t.Location() == time.UTC }
 
 func rheoBeliefDigest(c RHEOBeliefConfig) (string, error) {
-	if c.Version == "" || len(c.Groups) == 0 || len(c.Groups) > 16 ||
+	validID := func(s string) bool { return utf8.ValidString(s) && strings.TrimSpace(s) != "" }
+	if !validID(c.Version) || len(c.Groups) == 0 || len(c.Groups) > 16 ||
 		!rheoBeliefUnit(c.Retention) || !rheoBeliefUnit(c.Recovery) ||
 		(c.Retention == 0 && c.Recovery == 0) || (c.Retention == 1 && c.Recovery == 1) ||
 		!rheoBeliefInterior(c.Enter) || !rheoBeliefInterior(c.Exit) || c.Exit >= c.Enter ||
@@ -102,7 +105,7 @@ func rheoBeliefDigest(c RHEOBeliefConfig) (string, error) {
 		return "", errors.New("invalid belief configuration")
 	}
 	for g, id := range c.Groups {
-		if g == "" || id == "" {
+		if !validID(g) || !validID(id) {
 			return "", errors.New("missing evidence group or calibration ID")
 		}
 	}
@@ -228,7 +231,11 @@ func RHEOUpdateBelief(c RHEOBeliefConfig, prev RHEOBeliefState, cutoff time.Time
 		out.Used = append(out.Used, g)
 		nextEvents[g] = e.EventAt
 	}
-	post, satPost := rheoBeliefClamp(rheoBeliefLogistic(math.Log(pred) - math.Log1p(-pred) + ll))
+	// A neutral update must preserve the prior exactly at decision thresholds.
+	post, satPost := pred, false
+	if ll != 0 {
+		post, satPost = rheoBeliefClamp(rheoBeliefLogistic(math.Log(pred) - math.Log1p(-pred) + ll))
+	}
 	out.State = RHEOBeliefState{ConfigDigest: digest, Cutoff: cutoff, Probability: post, LastEvent: nextEvents}
 	out.PredictedPrior = pred
 	out.Posterior = post
