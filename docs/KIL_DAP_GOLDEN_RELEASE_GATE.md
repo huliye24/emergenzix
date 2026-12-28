@@ -1,46 +1,43 @@
-# KIL-DAP v0 DA05: Golden Data Release and Independent Evidence Gate
+# KIL-DAP DA05: Golden Data Release and Independent Evidence Gate
 
-Status: v0 offline gate, 2026-12-27. It integrates DNE grading intent and KDR
-refinement at the metadata level; it does not ingest data, train models or
-approve commercial rights.
+Status: offline metadata only. Actual candidate, rights, provenance, independent
+receipt authentication, leakage review, release and owner authorization remain
+HOLD. This gate neither ingests data nor trains models nor publishes anything.
 
-## 1. Gate inputs
+## Inputs and decisions
 
-A candidate batch contains a frozen `batch_id`, `version`, caller-provided
-rights status, and records with:
+- Nonempty batch, unique IDs, content digests and independent receipt references.
+- Golden eligibility is **S only**; A may be regular training data under other
+  gates but is not golden. B/C/D/UNKNOWN cannot pass.
+- Exact booleans: point-in-time, evaluation isolation, independence and record
+  rights must be true; leakage must be false.
+- Batch rights denied/revoked reject, unverified holds. Any rejection takes
+  precedence over HOLD; no partially accepted IDs.
+- Each independent receipt is a SHA-256 reference to a separately supplied
+  caller-verified index entry, bound to the exact batch/record/version/content.
+  A reference alone, even a syntactically valid digest, is insufficient.
+  The caller must authenticate the external evidence. The gate verifies binding,
+  not the truth of an assertion or legitimacy of a review.
 
-- unique `id`; SHA-256 `content_hash`
-- `grade` in `S/A/B/C/D/UNKNOWN`
-- `point_in_time_verified` (no future observation)
-- `leakage_flag` (any suspected leakage rejects the batch)
-- `evaluation_isolated`
-- `rights_verified`
-- `claimed_independent` plus an `independent_receipt` when independence is
-  claimed
+`evaluate_release(batch, verified_receipts)` returns an offline metadata decision.
+Omitting the index fails closed. `receipt_binding` defines the expected binding;
+it is not an evidence issuer. Synthetic tests construct fixtures only.
+`build_manifest` recomputes the decision against both exact inputs and rejects
+a mismatched decision. Manifest hashes cover the candidate and evidence digests,
+status, IDs, reasons and previous-version/hash pointer. v0 unbound manifests
+are not silently accepted as v1. Rollback validates a complete ordered chain of
+unique PASS versions and exact predecessor hashes before returning a deep copy.
+The caller must independently authenticate archived chain roots and receipts:
+hashes alone do not stop a malicious rewrite of an entire archive. Audit writes
+use a new path only, refuse overwrite, and do not publish.
 
-## 2. Decision
-
-- `PASS`: all checks hold and no record was rejected.
-- `REJECT`: leakage, forged/independent-evidence mismatch, duplicate IDs,
-  invalid hash/grade, missing point-in-time or evaluation isolation.
-- `HOLD`: rights not yet verified.
-
-`build_manifest` records a deterministic batch hash and previous-version
-rollback pointer. `rollback` returns an earlier manifest and refuses an unknown
-or first version; it never fabricates a previous release.
-
-## 3. Safety boundary
-
-The gate works only on caller-supplied metadata. An actual release requires
-verified rights/provenance, an immutable manifest, independent evaluation and
-owner approval. A forged `independent_receipt` or a leakage flag is rejected,
-not overridden by a high grade.
-
-## 4. Verification
+## Verification
 
 ```bash
 python3 -m unittest ops/kil_dap/test_release_gate.py
 ```
 
-Tests cover PASS, forged evidence, leakage, rights HOLD, duplicates, manifest
-determinism and rollback.
+Synthetic tests cover empty, non-golden, malformed booleans, duplicates,
+fabricated/mismatched receipts and decisions, leakage with rights HOLD,
+explicit denial, deterministic manifest, wrong links/ordering/duplicates and
+immutable writes. Real candidate batch acceptance remains HOLD.
