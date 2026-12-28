@@ -78,3 +78,20 @@ func TestC034MatchedFrozenStrata(t *testing.T) {
 		t.Fatal("posthoc changed groups")
 	}
 }
+
+func TestC034InvalidUTF8PlanIdentity(t *testing.T) {
+	id := C034ID{"SYNTHETIC_ENGINEERING", "D", "V", "S", "VENUE", "CAPITAL_TICKS", "BASIS_POINTS", "BASE_LOTS", "BASIS_POINTS", "UTC_UNIX_MS"}
+	p := C034Plan{Identity: id, FrozenAt: 10, OOSStart: 20, OOSEnd: 30, Cutoff: 35, SizeCut: 50, QualityCutBP: 5000, MinLiquidity: 1, CostBP: 5, Assets: []C034Asset{{ID: "a", FeatureAt: 8, AvailableAt: 9, Size: 1, QualityBP: 1, Liquidity: 1, Known: true, Tradable: true}}}
+	p.Assets[0].ID = string([]byte{0xff})
+	if C034PlanSHA(p) != "" {
+		t.Error("malformed asset ID hashed rather than rejected")
+	}
+	p.Assets[0].ID = "a"
+	p.Identity.Source = string([]byte{0xfe})
+	if C034PlanSHA(p) != "" {
+		t.Error("malformed source ID hashed rather than rejected")
+	}
+	if _, e := T900x347C034SizeFactor([]T900x347C034Asset{{ID: string([]byte{0xff}), Size: 1, Liquidity: 1, Tradable: true}}, 0, 0); e == nil {
+		t.Error("legacy malformed ID accepted")
+	}
+}

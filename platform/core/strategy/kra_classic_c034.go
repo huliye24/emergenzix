@@ -10,6 +10,8 @@ import (
 	"math/big"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 type T900x347C034Asset struct {
@@ -40,7 +42,7 @@ func T900x347C034SizeFactor(assets []T900x347C034Asset, minLiquidity, feeBps flo
 	seen := map[string]bool{}
 	var v []T900x347C034Asset
 	for _, a := range assets {
-		if a.ID == "" || seen[a.ID] || !c034Finite(a.Size) || a.Size <= 0 || !c034Finite(a.Quality) || !c034Finite(a.Liquidity) || a.Liquidity < 0 || !c034Finite(a.Return) {
+		if !c034ID(a.ID) || seen[a.ID] || !c034Finite(a.Size) || a.Size <= 0 || !c034Finite(a.Quality) || !c034Finite(a.Liquidity) || a.Liquidity < 0 || !c034Finite(a.Return) {
 			return bad()
 		}
 		seen[a.ID] = true
@@ -134,7 +136,9 @@ type C034Report struct {
 	TradingPermitted                                                bool
 }
 
-func c034ID(s string) bool { return s != "" && len(s) <= 128 && strings.TrimSpace(s) == s }
+func c034ID(s string) bool {
+	return s != "" && len(s) <= 128 && utf8.ValidString(s) && strings.TrimSpace(s) == s && strings.IndexFunc(s, unicode.IsControl) < 0
+}
 
 // Full fixed caller plan digest; cutoff excluded so one roster is replayable.
 func C034PlanSHA(p C034Plan) string {
@@ -206,7 +210,7 @@ func C034Audit(p C034Plan, rows []C034Outcome) (C034Report, error) {
 		if x.AvailableAt > p.Cutoff {
 			continue
 		}
-		if !roster[x.Asset] || x.Identity != p.Identity || x.PlanSHA != sha || x.From != p.OOSStart || x.To != p.OOSEnd {
+		if !c034ID(x.Asset) || !roster[x.Asset] || x.Identity != p.Identity || x.PlanSHA != sha || x.From != p.OOSStart || x.To != p.OOSEnd {
 			return bad()
 		}
 		if _, ok := by[x.Asset]; ok {
