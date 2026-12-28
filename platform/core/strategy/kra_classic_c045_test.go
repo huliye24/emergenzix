@@ -120,3 +120,36 @@ func TestT900x358DetectReversal(t *testing.T) {
 		t.Fatalf("expected false due to insufficient data")
 	}
 }
+
+func TestC045ReviewerUnits(t *testing.T) {
+	for _, mutate := range []func(*C045Identity){func(i *C045Identity) { i.PriceUnit = "SECONDS" }, func(i *C045Identity) { i.CashUnit = "SECONDS" }} {
+		p, m, f, c := c045fixture()
+		mutate(&p.Identity)
+		for j := range m {
+			m[j].Identity = p.Identity
+		}
+		f[0].Identity = p.Identity
+		c[0].Identity = p.Identity
+		if r, e := C045Audit(p, m, f, c); e == nil || r.Status != "INVALID" {
+			t.Error("invalid dimension accepted", r, e)
+		}
+	}
+}
+
+func TestC045ReviewerCashIndependence(t *testing.T) {
+	p, m, f, c := c045fixture()
+	c[0].CashAtoms = 7
+	r, e := C045Audit(p, m, f, c)
+	if e != nil || r.FundingCashAtoms != 7 || r.CashKnownAt != 23 || r.RateKnownAt != 22 || !r.PreMoveKnown || !r.PostMoveKnown {
+		t.Fatal(r, e)
+	}
+	r, e = C045Audit(p, m[:1], nil, c)
+	if e != nil || r.FundingCashAtoms != 7 || r.FundingCashStatus != "SUPPLIED_SYNTHETIC_SETTLEMENT" || r.ProxyKnownAt != 0 || r.RateKnownAt != 0 || r.PreMoveKnown || r.PostMoveKnown {
+		t.Fatal(r, e)
+	}
+	c[0].CashAtoms = 0
+	r, e = C045Audit(p, m, nil, c)
+	if e != nil || r.ObservedCash != 1 || r.FundingCashAtoms != 0 {
+		t.Fatal(r, e)
+	}
+}

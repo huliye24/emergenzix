@@ -48,21 +48,22 @@ type C045Rate struct {
 }
 type C045FundingCash struct {
 	Identity                             C045Identity
-	SettlementAt, AvailableAt, CashAtoms int64
+	SettlementAt, AvailableAt, CashAtoms int64 // signed synthetic cash: positive receipt, negative payment, zero explicit no cash
 	PositionSide, ReceiptID              string
 }
 type C045Report struct {
 	Status, Crowding, PreTrend, Outcome, FundingCashStatus, ExecutionStatus                     string
 	ExpectedPrices, ObservedPrices, ExpectedRates, ObservedRates, ExpectedCash, ObservedCash    int
 	FundingRatePPM, FundingCashAtoms, PreMoveTicks, PostMoveTicks, ProxyKnownAt, OutcomeKnownAt int64
-	EconomicOutcomeKnown, ActualVerified                                                        bool
+	RateKnownAt, CashKnownAt                                                                    int64
+	PreMoveKnown, PostMoveKnown, EconomicOutcomeKnown, ActualVerified                           bool
 }
 
 func c045id(s string) bool {
 	return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s && !strings.ContainsAny(s, "\x00\n\r\t")
 }
 func c045valid(i C045Identity) bool {
-	return i.Scope == "SYNTHETIC_OFFLINE" && c045id(i.Instrument) && c045id(i.Venue) && c045id(i.PriceSource) && c045id(i.FundingSource) && c045id(i.CashSource) && i.PriceSource != i.FundingSource && i.FundingSource != i.CashSource && i.PriceSource != i.CashSource && c045id(i.DatasetVersion) && c045id(i.PriceUnit) && c045id(i.CashUnit) && i.RateUnit == "PPM_PER_SETTLEMENT"
+	return i.Scope == "SYNTHETIC_OFFLINE" && c045id(i.Instrument) && c045id(i.Venue) && c045id(i.PriceSource) && c045id(i.FundingSource) && c045id(i.CashSource) && i.PriceSource != i.FundingSource && i.FundingSource != i.CashSource && i.PriceSource != i.CashSource && c045id(i.DatasetVersion) && i.PriceUnit == "TICK" && i.CashUnit == "ATOM" && i.RateUnit == "PPM_PER_SETTLEMENT"
 }
 func c045dir(x, t int64) string {
 	if x >= t {
@@ -110,7 +111,7 @@ func C045Audit(p C045Plan, prices []C045Price, rates []C045Rate, cash []C045Fund
 			return bad()
 		}
 		r.ObservedRates = 1
-		r.ProxyKnownAt = v.AvailableAt
+		r.RateKnownAt = v.AvailableAt
 		r.FundingRatePPM = v.RatePPM
 		r.Crowding = "NOT_CROWDED"
 		if v.RatePPM >= p.CrowdedRatePPM {
@@ -134,18 +135,22 @@ func C045Audit(p C045Plan, prices []C045Price, rates []C045Rate, cash []C045Fund
 		r.ObservedCash = 1
 		r.FundingCashStatus = "SUPPLIED_SYNTHETIC_SETTLEMENT"
 		r.FundingCashAtoms = v.CashAtoms
+		r.CashKnownAt = v.AvailableAt
 	}
 	pre, a := observed[p.PreAt]
 	anchor, b := observed[p.AnchorAt]
 	post, c := observed[p.PostAt]
 	if a && b {
+		r.PreMoveKnown = true
 		r.PreMoveTicks = anchor - pre
 		r.PreTrend = c045dir(r.PreMoveTicks, p.MinimumPriceMoveTicks)
 	}
 	if b && c {
+		r.PostMoveKnown = true
 		r.PostMoveTicks = post - anchor
 	}
 	if r.ObservedRates == 1 && a && b {
+		r.ProxyKnownAt = r.RateKnownAt
 		if availability[p.PreAt] > r.ProxyKnownAt {
 			r.ProxyKnownAt = availability[p.PreAt]
 		}
