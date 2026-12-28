@@ -2,6 +2,7 @@ package historical
 
 import (
 	"math"
+	"math/rand"
 	"testing"
 )
 
@@ -118,4 +119,84 @@ func T900x181partialCorrelationEqualSlices(a, b []float64) bool {
 		}
 	}
 	return true
+}
+
+func TestT900x181OriginalExtremeCorrelation(t *testing.T) {
+	for _, scale := range []float64{1e100, 1e-200} {
+		x := []float64{-scale, 0, scale, 0}
+		y := append([]float64(nil), x...)
+		z := []float64{0, 1, 0, -1}
+		r := T900x181ComputePartialCorrelation(x, y, z)
+		if r.Status != "ok" || r.Partial != 1 || r.CorrelationXY != 1 || r.CorrelationXZ != 0 || r.CorrelationYZ != 0 {
+			t.Fatalf("scale %g: %+v", scale, r)
+		}
+	}
+}
+
+func TestT900x181ExactCollinearityAndBudget(t *testing.T) {
+	if r := T900x181ComputePartialCorrelation([]float64{1, 2, 3}, []float64{3, 2, 1}, []float64{1, 2, 3}); r.Status != "collinear" {
+		t.Fatal(r)
+	}
+	x := make([]float64, T900x181MaxPairs+1)
+	if r := T900x181ComputePartialCorrelation(x, x, x); r.Status != "budget" {
+		t.Fatal(r)
+	}
+}
+func TestT900x181IndependentResidualReference(t *testing.T) {
+	// Residualization reference computes least-squares residuals after
+	// centering and regressing each variable on z; bounded integer fixtures.
+	rng := rand.New(rand.NewSource(181))
+	for trial := 0; trial < 100; trial++ {
+		x, y, z := make([]float64, 8), make([]float64, 8), make([]float64, 8)
+		for i := range x {
+			x[i] = float64(rng.Intn(20) - 10)
+			y[i] = float64(rng.Intn(20) - 10)
+			z[i] = float64(i)
+		}
+		residual := func(a []float64) ([]float64, bool) {
+			ma, mz := 0., 0.
+			for i := range a {
+				ma += a[i]
+				mz += z[i]
+			}
+			ma /= float64(len(a))
+			mz /= float64(len(a))
+			c, v := 0., 0.
+			for i := range a {
+				c += (a[i] - ma) * (z[i] - mz)
+				v += (z[i] - mz) * (z[i] - mz)
+			}
+			if v == 0 {
+				return nil, false
+			}
+			b := c / v
+			out := make([]float64, len(a))
+			for i := range a {
+				out[i] = a[i] - ma - b*(z[i]-mz)
+			}
+			return out, true
+		}
+		rx, _ := residual(x)
+		ry, _ := residual(y)
+		xx, yy, xy := 0., 0., 0.
+		for i := range rx {
+			xx += rx[i] * rx[i]
+			yy += ry[i] * ry[i]
+			xy += rx[i] * ry[i]
+		}
+		if xx < 1e-12 || yy < 1e-12 {
+			continue
+		}
+		want := xy / math.Sqrt(xx*yy)
+		r := T900x181ComputePartialCorrelation(x, y, z)
+		if r.Status != "ok" || math.Abs(r.Partial-want) > 1e-13 {
+			t.Fatal(r, want)
+		}
+		a, b, c := append([]float64(nil), x...), append([]float64(nil), y...), append([]float64(nil), z...)
+		rng.Shuffle(len(a), func(i, j int) { a[i], a[j] = a[j], a[i]; b[i], b[j] = b[j], b[i]; c[i], c[j] = c[j], c[i] })
+		r2 := T900x181ComputePartialCorrelation(a, b, c)
+		if r != r2 {
+			t.Fatal("paired reorder", r, r2)
+		}
+	}
 }
