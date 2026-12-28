@@ -1,0 +1,118 @@
+package historical
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"sort"
+)
+
+// Candidate represents a strategy candidate with its metrics.
+// ID uniquely identifies the candidate; ContractID identifies the contract the candidate belongs to.
+// Score is the metric to maximize; Cost and Downside are metrics to minimize.
+// All metrics must be finite and non‑negative for Cost and Downside.
+// All candidates passed to DiagnosePareto must share the same ContractID.
+// The current implementation assumes a fixed contract; the function validates it.
+// It returns a deterministic list of best (non‑dominated) candidate IDs, and a map of leaked dominated IDs
+// to the lexicographically lowest witness that dominated it.
+// The function rejects duplicate IDs, non‑finite or negative cost/downside values, or contract mismatches.
+// No candidate is promoted or weighted; the function merely diagnoses dominance.
+//
+// The algorithm runs in O(n²) comparisons limited to ~2048 as per acceptance.
+
+type Candidate struct {
+	ID         string
+	ContractID string
+	Score      float64
+	Cost       float64
+	Downside   float64
+}
+
+// DominatedReason holds the witness id that dominates the candidate and the witness's score.
+// The witness is the lexicographically smallest ID that dominates the candidate.
+// DenominatorScore is the witness's score.
+//
+// This type is used in tests and diagnostics. The implementation guarantees deterministic witness selection.
+
+type DominatedReason struct {
+	Witness          string
+	DenominatorScore float64
+}
+
+// isFinite checks if the value is neither NaN nor infinite.
+func isFinite(x float64) bool {
+	return !math.IsNaN(x) && !math.IsInf(x, 0)
+}
+
+// DiagnosePareto implements the Pareto frontier logic.
+// It validates the input slice for uniqueness, finiteness, negative cost/downside, and contract matching.
+// Return nil, nil, and an error if validation fails.
+// Otherwise, it returns sorted non‑dominated candidate IDs and a map of dominated IDs to their lexicographically smallest witness.
+func DiagnosePareto(c []*Candidate) ([]string, map[string]DominatedReason, error) {
+	if len(c) == 0 {
+		return []string{}, map[string]DominatedReason{}, nil
+	}
+
+	idSet := make(map[string]struct{}, len(c))
+	var contract string
+	for i, cand := range c {
+		if _, ok := idSet[cand.ID]; ok {
+			return nil, nil, fmt.Errorf("dupID %q", cand.ID)
+		}
+		idSet[cand.ID] = struct{}{}
+
+		if !isFinite(cand.Score) || !isFinite(cand.Cost) || !isFinite(cand.Downside) {
+			return nil, nil, fmt.Errorf("nonfin %q", cand.ID)
+		}
+		if cand.Cost < 0 || cand.Downside < 0 {
+			return nil, nil, fmt.Errorf("neg %q", cand.ID)
+		}
+		if i == 0 {
+			contract = cand.ContractID
+			if contract == "" {
+				return nil, nil, errors.New("empty contr")
+			}
+		} else if cand.ContractID != contract {
+			return nil, nil, fmt.Errorf("contr %q mismatch %q", cand.ID, cand.ContractID)
+		}
+	}
+
+	// Helper to decide if a dominates b.
+	dominates := func(a, b *Candidate) bool {
+		// a dominates b if a is no worse on all metrics and strictly better on at least one.
+		if a.Score < b.Score || a.Cost > b.Cost || a.Downside > b.Downside {
+			return false
+		}
+		return a.Score > b.Score || a.Cost < b.Cost || a.Downside < b.Downside
+	}
+
+	ndSet := make(map[string]struct{}, len(c))
+	for _, cand := range c {
+		ndSet[cand.ID] = struct{}{}
+	}
+	domInfo := make(map[string]DominatedReason, len(c))
+
+	for i := 0; i < len(c); i++ {
+		for j := i + 1; j < len(c); j++ {
+			a, b := c[i], c[j]
+			if dominates(a, b) {
+				delete(ndSet, b.ID)
+				if e, ok := domInfo[b.ID]; !ok || a.ID < e.Witness {
+					domInfo[b.ID] = DominatedReason{Witness: a.ID, DenominatorScore: a.Score}
+				}
+			} else if dominates(b, a) {
+				delete(ndSet, a.ID)
+				if e, ok := domInfo[a.ID]; !ok || b.ID < e.Witness {
+					domInfo[a.ID] = DominatedReason{Witness: b.ID, DenominatorScore: b.Score}
+				}
+			}
+		}
+	}
+
+	nd := make([]string, 0, len(ndSet))
+	for id := range ndSet {
+		nd = append(nd, id)
+	}
+	sort.Strings(nd)
+	return nd, domInfo, nil
+}
