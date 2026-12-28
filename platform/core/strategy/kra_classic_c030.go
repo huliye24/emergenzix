@@ -16,7 +16,10 @@ func c030Finite(x float64) bool  { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 func c030Rat(x float64) *big.Rat { return new(big.Rat).SetFloat64(x) }
 func c030Float(x *big.Rat) (float64, bool) {
 	v, _ := x.Float64()
-	return v, c030Finite(v) && (v != 0 || x.Sign() == 0)
+	if !c030Finite(v) || (v == 0 && x.Sign() != 0) {
+		return 0, false
+	}
+	return v, true
 }
 func c030Token(s string) bool {
 	return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s && !strings.ContainsAny(s, "\x00\r\n\t")
@@ -258,6 +261,8 @@ func C030Audit(p C030Plan, in []C030Bar) (C030Report, error) {
 		out.Summary.MeanKnown = a && b && c
 		if out.Summary.MeanKnown {
 			out.Status = "SYNTHETIC_COMPARISON_ONLY"
+		} else {
+			out.Summary.BareMeanNet, out.Summary.ConfirmedMeanNet, out.Summary.IncrementMeanNet = 0, 0, 0
 		}
 	}
 	return out, nil

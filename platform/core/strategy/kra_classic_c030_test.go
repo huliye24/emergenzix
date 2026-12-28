@@ -148,3 +148,14 @@ func TestC030ZeroVolumeAndLegacy(t *testing.T) {
 		t.Fatal("nonfinite")
 	}
 }
+func TestC030UnavailableOutcomeNumericRange(t *testing.T) {
+	p, a := c030Fixture()
+	tiny := math.SmallestNonzeroFloat64
+	big := math.MaxFloat64
+	a[2].High, a[2].Low, a[2].Close = tiny, tiny, tiny
+	a[3].High, a[3].Low, a[3].Close = big, big, big
+	r, e := C030Audit(p, a)
+	if e != nil || r.Rows[2].OutcomeKnown || r.Rows[2].RawForwardReturn != 0 || r.Rows[2].CommonKnown || r.Summary.MeanKnown {
+		t.Fatal("unrepresentable outcome must be UNKNOWN without payload", r, e)
+	}
+}
