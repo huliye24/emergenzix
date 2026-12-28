@@ -119,3 +119,32 @@ func TestKILQB07MalformedStaleAndBounded(t *testing.T) {
 		t.Fatal("stale check")
 	}
 }
+
+func TestKILQB07GlobalEvidenceOwnership(t *testing.T) {
+	a := KILQB07Fixture("a", "BTC", 12)
+	for _, mut := range []func(*KILQB07Receipt){
+		func(r *KILQB07Receipt) { r.Candidate.ID = a.Candidate.ID; r.Candidate.ScoreAtoms = 99 },
+		func(r *KILQB07Receipt) { r.Baseline.ID = a.Candidate.ID },
+		func(r *KILQB07Receipt) { r.SourceEvidence = a.SourceEvidence },
+		func(r *KILQB07Receipt) { r.Candidate.ID = a.SourceEvidence },
+	} {
+		b := KILQB07Fixture("b", "BTC", 20)
+		mut(&b)
+		b.ReceiptSHA = KILQB07ReceiptSHA(b)
+		l, e := NewKILQB07Ledger(30, KILQB07Pins(a, b))
+		if e != nil {
+			t.Fatal(e)
+		}
+		first, e := l.Add(a)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if q, e := l.Add(b); e == nil || q.Status != "" || l.Count() != 1 {
+			t.Errorf("duplicate member evidence accepted")
+		}
+		q, e := l.Lookup(a.Candidate.Config, a.Baseline.Config, a.Context)
+		if e != nil || len(q.Compatible) != 1 || q.Compatible[0].Record != first {
+			t.Errorf("first evidence changed")
+		}
+	}
+}

@@ -51,6 +51,7 @@ type KILQB07Ledger struct {
 	pins     map[string]KILQB07Pin
 	records  map[string]KILQB07Record
 	obsolete map[string]bool
+	members  map[string]string // global identity ownership by run; no replay across roles
 }
 
 func KILQB07DigestOK(s string) bool {
@@ -112,7 +113,7 @@ func NewKILQB07Ledger(cutoff int64, pins []KILQB07Pin) (*KILQB07Ledger, error) {
 	if cutoff <= 0 || len(pins) == 0 || len(pins) > KILQB07MaxRecords {
 		return nil, fmt.Errorf("INVALID synthetic pins")
 	}
-	l := &KILQB07Ledger{cutoff: cutoff, pins: make(map[string]KILQB07Pin, len(pins)), records: map[string]KILQB07Record{}, obsolete: map[string]bool{}}
+	l := &KILQB07Ledger{cutoff: cutoff, pins: make(map[string]KILQB07Pin, len(pins)), records: map[string]KILQB07Record{}, obsolete: map[string]bool{}, members: map[string]string{}}
 	for _, p := range pins {
 		if !KILQB07DigestOK(p.RunID) || !KILQB07DigestOK(p.ReceiptSHA) || !KILQB07DigestOK(p.CheckerID) || p.CheckedAt <= 0 || p.CheckedAt > cutoff {
 			return nil, fmt.Errorf("INVALID synthetic pin")
@@ -138,6 +139,17 @@ func (l *KILQB07Ledger) Add(r KILQB07Receipt) (KILQB07Record, error) {
 	if _, ok := l.records[r.RunID]; ok || len(l.records) >= KILQB07MaxRecords {
 		return fail()
 	}
+	ids := [4]string{r.RunID, r.Candidate.ID, r.Baseline.ID, r.SourceEvidence}
+	for i, id := range ids {
+		if _, ok := l.members[id]; ok {
+			return fail()
+		}
+		for j := 0; j < i; j++ {
+			if ids[j] == id {
+				return fail()
+			}
+		}
+	}
 	q := KILQB07Record{Receipt: r, Pin: p, Status: "UNKNOWN_INCOMPLETE_PAIR"}
 	// Do not substitute zero for missing/failure outcomes. Only complete
 	// success in both arms gives matched common-budget mean comparisons.
@@ -157,6 +169,9 @@ func (l *KILQB07Ledger) Add(r KILQB07Receipt) (KILQB07Record, error) {
 		}
 	}
 	l.records[r.RunID] = q
+	for _, id := range ids {
+		l.members[id] = r.RunID
+	}
 	if r.Supersedes != "" {
 		l.obsolete[r.Supersedes] = true
 	}
