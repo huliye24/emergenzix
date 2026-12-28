@@ -1,91 +1,104 @@
 package strategy
 
 import (
+	"reflect"
 	"testing"
 	"time"
 )
 
-func TestT900x326WeeklyMultiplier(t *testing.T) {
-	// Monday, 2024-01-01
-	monday := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326WeeklyMultiplier(monday) != 1.2 {
-		t.Fatalf("expected 1.2 on Monday, got %v", T900x326WeeklyMultiplier(monday))
-	}
-	// Wednesday, 2024-01-03
-	wednesday := time.Date(2024, time.January, 3, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326WeeklyMultiplier(wednesday) != 1.2 {
-		t.Fatalf("expected 1.2 on Wednesday, got %v", T900x326WeeklyMultiplier(wednesday))
-	}
-	// Friday, 2024-01-05
-	friday := time.Date(2024, time.January, 5, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326WeeklyMultiplier(friday) != 0.8 {
-		t.Fatalf("expected 0.8 on Friday, got %v", T900x326WeeklyMultiplier(friday))
-	}
-	// Thursday, 2024-01-04
-	thursday := time.Date(2024, time.January, 4, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326WeeklyMultiplier(thursday) != 1.0 {
-		t.Fatalf("expected 1.0 on Thursday, got %v", T900x326WeeklyMultiplier(thursday))
+func TestT900x326LegacyNeutral(t *testing.T) {
+	for _, x := range []int64{0, time.Date(2024, 1, 1, 13, 0, 0, 0, time.UTC).UnixMilli(), time.Date(2024, 7, 5, 2, 0, 0, 0, time.UTC).UnixMilli()} {
+		if T900x326WeeklyMultiplier(x) != 1 || T900x326MonthlyMultiplier(x) != 1 || T900x326UTCHourMultiplier(x) != 1 || T900x326TotalSeasonalFactor(x) != 1 {
+			t.Fatal(x)
+		}
 	}
 }
-
-func TestT900x326MonthlyMultiplier(t *testing.T) {
-	// January
-	jan := time.Date(2024, time.January, 15, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326MonthlyMultiplier(jan) != 1.3 {
-		t.Fatalf("expected 1.3 in January, got %v", T900x326MonthlyMultiplier(jan))
+func c016Fixture() (C016Plan, []C016Receipt) {
+	start := time.Date(2024, 1, 1, 13, 0, 0, 0, time.UTC).UnixMilli()
+	week := int64(7 * 24 * 60 * 60 * 1000)
+	p := C016Plan{"SYNTHETIC_HOLDOUT", "data", "v1", "caller", "NET_RETURN_BP", "explicit", start - 1, start + 12*week - 1, start + 24*week, 50000, nil}
+	for i := int64(0); i < 24; i++ {
+		p.Episodes = append(p.Episodes, C016Episode{start + i*week, start + i*week + 1000})
 	}
-	// December
-	dec := time.Date(2024, time.December, 15, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326MonthlyMultiplier(dec) != 1.3 {
-		t.Fatalf("expected 1.3 in December, got %v", T900x326MonthlyMultiplier(dec))
+	h := C016PlanSHA(p)
+	q := make([]C016Receipt, 0, 24)
+	for _, x := range p.Episodes {
+		q = append(q, C016Receipt{h, x.Start, x.End, x.End, 2, 1})
 	}
-	// July
-	jul := time.Date(2024, time.July, 15, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326MonthlyMultiplier(jul) != 0.9 {
-		t.Fatalf("expected 0.9 in July, got %v", T900x326MonthlyMultiplier(jul))
+	return p, q
+}
+func TestC016FrozenGroupingExactFamilyAndReplication(t *testing.T) {
+	p, q := c016Fixture()
+	before := append([]C016Receipt(nil), q...)
+	r, e := C016Evaluate(p, q)
+	if e != nil || r.ActualVerified || r.Expected != 24 || r.Known != 24 || len(r.Buckets) != 62 || r.FamilySize != 62 || !reflect.DeepEqual(q, before) {
+		t.Fatal(r, e)
 	}
-	// August
-	aug := time.Date(2024, time.August, 15, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326MonthlyMultiplier(aug) != 0.9 {
-		t.Fatalf("expected 0.9 in August, got %v", T900x326MonthlyMultiplier(aug))
+	for _, k := range []int{1, 7 + 31 + 13} {
+		b := r.Buckets[k]
+		if b.Dev.Expected != 12 || b.Dev.Positive != 12 || b.Dev.NetBPSum != 12 || b.Holdout.Positive != 12 || b.DevBonferroniP != "31/1024" || b.HoldoutBonferroniP != "31/1024" || b.Status != "REPLICATED_SYNTHETIC_IID_ONLY" {
+			t.Fatal(b)
+		}
 	}
-	// March
-	mar := time.Date(2024, time.March, 15, 0, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326MonthlyMultiplier(mar) != 1.0 {
-		t.Fatalf("expected 1.0 in March, got %v", T900x326MonthlyMultiplier(mar))
+	if r.Buckets[0].Status != "NO_DEV_EPISODES" {
+		t.Fatal(r.Buckets[0])
+	}
+	for i := 12; i < 24; i++ {
+		q[i].GrossBP = 0
+	}
+	r, e = C016Evaluate(p, q)
+	if e != nil || r.Buckets[1].Status != "NOT_REPLICATED_SYNTHETIC" {
+		t.Fatal(r, e)
 	}
 }
-
-func TestT900x326UTCHourMultiplier(t *testing.T) {
-	// 02:00 UTC
-	early := time.Date(2024, time.January, 1, 2, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326UTCHourMultiplier(early) != 0.85 {
-		t.Fatalf("expected 0.85 early hour, got %v", T900x326UTCHourMultiplier(early))
+func TestC016NoLookaheadOrSurvivorSignificance(t *testing.T) {
+	p, q := c016Fixture()
+	q[0].AvailableAt = p.DevCutoff + 1
+	r, e := C016Evaluate(p, q)
+	if e != nil || r.Missing != 1 || r.Buckets[1].Status != "UNKNOWN_DEV_INCOMPLETE" || r.Buckets[1].DevBonferroniP != "" {
+		t.Fatal(r, e)
 	}
-	// 13:00 UTC
-	peak := time.Date(2024, time.January, 1, 13, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326UTCHourMultiplier(peak) != 1.15 {
-		t.Fatalf("expected 1.15 peak hour, got %v", T900x326UTCHourMultiplier(peak))
+	p, q = c016Fixture()
+	want, e := C016Evaluate(p, q)
+	if e != nil {
+		t.Fatal(e)
 	}
-	// 21:00 UTC
-	late := time.Date(2024, time.January, 1, 21, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326UTCHourMultiplier(late) != 0.85 {
-		t.Fatalf("expected 0.85 late hour, got %v", T900x326UTCHourMultiplier(late))
+	late := q[0]
+	late.AvailableAt = p.DevCutoff + 1
+	late.GrossBP = -100
+	gotLate, e := C016Evaluate(p, append(append([]C016Receipt(nil), q...), late))
+	if e != nil || !reflect.DeepEqual(want, gotLate) {
+		t.Fatal("late dev receipt changed frozen evidence", gotLate, e)
 	}
-	// 10:00 UTC
-	normal := time.Date(2024, time.January, 1, 10, 0, 0, 0, time.UTC).UnixMilli()
-	if T900x326UTCHourMultiplier(normal) != 1.0 {
-		t.Fatalf("expected 1.0 normal hour, got %v", T900x326UTCHourMultiplier(normal))
+	p, q = c016Fixture()
+	p.Cutoff = p.DevCutoff
+	r, e = C016Evaluate(p, q)
+	if e != nil || r.Known != 12 || r.Pending != 12 || r.Buckets[1].Status != "UNKNOWN_HOLDOUT_INCOMPLETE" {
+		t.Fatal(r, e)
+	}
+	q[23].PlanSHA = "foreign"
+	q[23].Start = -1
+	got, e := C016Evaluate(p, q)
+	if e != nil || !reflect.DeepEqual(r, got) {
+		t.Fatal(got, e)
 	}
 }
-
-func TestT900x326TotalSeasonalFactor(t *testing.T) {
-	// Pick a timestamp: 2024-01-03 13:00 UTC (Wednesday, Jan 3, 13:00 UTC)
-	timestamp := time.Date(2024, time.January, 3, 13, 0, 0, 0, time.UTC).UnixMilli()
-	// Expected factors: Weekly 1.2, Monthly 1.3 (Jan), UTCHour 1.15 => product
-	expected := 1.2 * 1.3 * 1.15
-	actual := T900x326TotalSeasonalFactor(timestamp)
-	if actual != expected {
-		t.Fatalf("expected total %v, got %v", expected, actual)
+func TestC016ValidationAndNonSignificant(t *testing.T) {
+	p, q := c016Fixture()
+	for i := range q {
+		q[i].GrossBP = 1
+	}
+	r, e := C016Evaluate(p, q)
+	if e != nil || r.Buckets[1].Dev.Zero != 12 || r.Buckets[1].DevBonferroniP != "1" || r.Buckets[1].Status != "NO_DEV_SIGNAL" {
+		t.Fatal(r, e)
+	}
+	for _, bad := range []C016Receipt{q[0], {q[0].PlanSHA, q[1].Start, q[1].End, q[1].End - 1, 1, 1}, {q[0].PlanSHA, q[1].Start, q[1].End, q[1].End, 1, -1}, {q[0].PlanSHA, q[1].Start + 1, q[1].End, q[1].End, 1, 1}} {
+		if _, e := C016Evaluate(p, append(append([]C016Receipt(nil), q[:1]...), bad)); e == nil {
+			t.Fatal(bad)
+		}
+	}
+	p.Episodes[1].Start = p.Episodes[0].End
+	if _, e := C016Evaluate(p, nil); e == nil {
+		t.Fatal("overlap or same boundary")
 	}
 }
