@@ -45,7 +45,7 @@ func c188ID(s string) bool {
 func C188Audit(p C188Plan, rows []C188Bar) (C188Report, error) {
 	bad := func() (C188Report, error) { return C188Report{}, errors.New("invalid C188 frozen synthetic evidence") }
 	id := p.Identity
-	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "INTEGER_PRICE_TICKS" || !c188ID(id.Dataset) || !c188ID(id.Version) || !c188ID(id.Instrument) || p.Support <= 0 || p.Resistance > C188MaxPrice || p.Resistance <= p.Support || p.Buffer < 0 || p.Buffer >= p.Support || p.Buffer > C188MaxPrice-p.Resistance || p.Step <= 0 || p.FirstEnd < p.Step || p.FirstEnd%p.Step != 0 || p.FrozenAt < 0 || p.FrozenAt > p.FirstEnd-p.Step || p.Count < 2 || p.Count > C188MaxRows || p.Confirm < 2 || p.Confirm > p.Count || p.ChopFailures < 2 || p.ChopFailures > p.Count || p.Lag < 0 || p.Lag >= p.Step || len(rows) > p.Count {
+	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "INTEGER_PRICE_TICKS" || !c188ID(id.Dataset) || !c188ID(id.Version) || !c188ID(id.Instrument) || p.Support <= 0 || p.Resistance > C188MaxPrice || p.Resistance <= p.Support || p.Buffer < 0 || p.Buffer >= p.Support || p.Buffer > C188MaxPrice-p.Resistance || p.Step <= 0 || p.FirstEnd < p.Step || p.FirstEnd%p.Step != 0 || p.FrozenAt < 0 || p.FrozenAt > p.FirstEnd-p.Step || p.Count < 2 || p.Count > C188MaxRows || p.Confirm < 2 || p.Confirm > p.Count || p.ChopFailures < 2 || p.ChopFailures > p.Count || p.Lag < 0 || p.Lag >= p.Step || len(rows) > C188MaxRows {
 		return bad()
 	}
 	const maxTime int64 = 253402300799999
@@ -58,6 +58,10 @@ func C188Audit(p C188Plan, rows []C188Bar) (C188Report, error) {
 	}
 	by := map[int64]C188Bar{}
 	for _, v := range rows {
+		// Unavailable-at-cutoff receipts cannot alter the historical report.
+		if v.AvailableAt > p.Cutoff {
+			continue
+		}
 		if v.Identity != id || v.End < p.FirstEnd || v.End > last || (v.End-p.FirstEnd)%p.Step != 0 {
 			return bad()
 		}

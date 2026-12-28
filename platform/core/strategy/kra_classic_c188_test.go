@@ -68,3 +68,33 @@ func TestC188InvalidAndImmutable(t *testing.T) {
 		}
 	}
 }
+
+func TestC188ReviewerFutureRowsInvisible(t *testing.T) {
+	p, v := c188Fixture([]int64{105, 112, 113, 105, 98, 97})
+	prefix := append([]C188Bar(nil), v[:5]...)
+	r, e := C188Audit(p, prefix)
+	if e != nil {
+		t.Fatal(e)
+	}
+	dup := v[0]
+	dup.AvailableAt = p.Cutoff + 1
+	invalid := C188Bar{Identity: C188Identity{Scope: "WRONG"}, End: -1, AvailableAt: p.Cutoff + 2, Close: -99}
+	for _, extra := range [][]C188Bar{{dup}, {invalid}, {dup, invalid}} {
+		q, e := C188Audit(p, append(append([]C188Bar(nil), prefix...), extra...))
+		if e != nil || !reflect.DeepEqual(q, r) {
+			t.Error("future row changed historical result", q, e)
+		}
+	}
+	v[5].AvailableAt = p.Cutoff + 1
+	q, e := C188Audit(p, append(v, dup, invalid))
+	if e != nil || !reflect.DeepEqual(q, r) {
+		t.Error("whole vs prefix", q, e)
+	}
+	dup.AvailableAt = p.Cutoff
+	if q, e := C188Audit(p, append(prefix, dup)); e == nil {
+		t.Fatal("visible duplicate accepted", q)
+	}
+	if q, e := C188Audit(p, make([]C188Bar, C188MaxRows+1)); e == nil {
+		t.Fatal("input cap bypass", q)
+	}
+}
