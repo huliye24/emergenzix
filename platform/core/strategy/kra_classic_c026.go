@@ -16,7 +16,8 @@ type T900x340Candlestick struct{ High, Low, Close, Volume float64 }
 
 // Plan binds a complete frozen ordinal slot grid to one asset, data version and units.
 // Asset is the bare base asset, e.g. BTC; VolumeUnit must be that asset and
-// PriceUnit must be quote/base, e.g. USD/BTC. Times are nonnegative UTC ticks.
+// PriceUnit must be quote/base, e.g. USD/BTC. All timestamps, Step and
+// Cutoff are nonnegative UTC milliseconds; no other time unit is accepted.
 type T900x340Plan struct {
 	Asset, Version, Source, PriceUnit, VolumeUnit, TimeUnit string
 	Start, Step, Cutoff                                     int64
@@ -145,7 +146,7 @@ func t900x340Window(rows []t900x340Observation) T900x340Window {
 // UNKNOWN; wrong scope, late values, duplicates and malformed rows are INVALID.
 func T900x340AuditCMF(plan T900x340Plan, in []T900x340Sample) (T900x340Report, error) {
 	bad := T900x340Report{Status: "INVALID", Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
-	if !t900x340Label(plan.Asset) || !t900x340Label(plan.Version) || !t900x340Label(plan.Source) || !t900x340Units(plan.Asset, plan.PriceUnit, plan.VolumeUnit) || !t900x340Label(plan.TimeUnit) || plan.Start < 0 || plan.Step <= 0 || plan.Cutoff < plan.Start || plan.Expected <= 0 || !t900x340Budget(plan.Expected, plan.Period) || len(in) > plan.Expected || (plan.Cutoff-plan.Start)/plan.Step != int64(plan.Expected-1) {
+	if !t900x340Label(plan.Asset) || !t900x340Label(plan.Version) || !t900x340Label(plan.Source) || !t900x340Units(plan.Asset, plan.PriceUnit, plan.VolumeUnit) || plan.TimeUnit != "UTC-ms" || plan.Start < 0 || plan.Step <= 0 || plan.Cutoff < plan.Start || plan.Expected <= 0 || !t900x340Budget(plan.Expected, plan.Period) || len(in) > plan.Expected || (plan.Cutoff-plan.Start)/plan.Step != int64(plan.Expected-1) {
 		return bad, errors.New("invalid frozen CMF plan")
 	}
 	rows := make([]t900x340Observation, plan.Expected)
