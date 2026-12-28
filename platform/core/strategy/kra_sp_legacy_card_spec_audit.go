@@ -292,6 +292,7 @@ func KRASP07Audit(cards []KRASP07Card) (KRASP07Report, error) {
 			}
 		}
 		if out.SourceRelationship == "AMBIGUOUS_SOURCE_ID_REUSE" {
+			out.Relationship = "AMBIGUOUS_SOURCE_ID_REUSE_NOT_INDEPENDENT"
 			out.NextField = "SOURCE_IDENTITY"
 		}
 		if len(c.AllowedFiles) == 0 && out.NextField == "" {

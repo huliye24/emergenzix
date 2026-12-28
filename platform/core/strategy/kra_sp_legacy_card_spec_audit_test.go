@@ -105,14 +105,14 @@ func TestKRASP07NoGenericSpanAndSourceIdentityConflict(t *testing.T) {
 	b.SourceID = a.SourceID
 	b.HypothesisSHA = KRASP07Hash("other")
 	r, e = KRASP07Audit([]KRASP07Card{a, b})
-	if e != nil || r.Complete != 0 || r.Cards[0].NextField != "SOURCE_IDENTITY" || r.Cards[1].NextField != "SOURCE_IDENTITY" {
+	if e != nil || r.Complete != 0 || r.Cards[0].NextField != "SOURCE_IDENTITY" || r.Cards[1].NextField != "SOURCE_IDENTITY" || r.Cards[0].Relationship != "AMBIGUOUS_SOURCE_ID_REUSE_NOT_INDEPENDENT" || r.Cards[1].Relationship != "AMBIGUOUS_SOURCE_ID_REUSE_NOT_INDEPENDENT" {
 		t.Errorf("same source ID with unrelated bytes not quarantined")
 	}
 	b.HypothesisSHA = a.HypothesisSHA
 	b.Version = 2
 	b.ParentIssueID = 1
 	r, e = KRASP07Audit([]KRASP07Card{a, b})
-	if e != nil || r.Complete != 2 || r.Cards[1].Relationship != "FAMILY_REVISION" {
+	if e != nil || r.Complete != 2 || r.Cards[1].Relationship != "FAMILY_REVISION" || r.Cards[1].SourceRelationship != "SOURCE_VERSION_CHAIN" {
 		t.Errorf("valid explicit source revision not retained")
 	}
 }
