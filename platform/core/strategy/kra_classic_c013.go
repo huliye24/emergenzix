@@ -3,6 +3,7 @@ package strategy
 import (
 	"fmt"
 	"math"
+	"math/big"
 )
 
 const C013MaxRows = 100000
@@ -46,12 +47,13 @@ func T900x329NewIchimoku(high, low, close []float64) (*T900x329IchimokuResult, e
 		return a
 	}
 	r := &T900x329IchimokuResult{Tenkan: nanSlice(), Kijun: nanSlice(), SpanA: nanSlice(), SpanB: nanSlice(), Chikou: nanSlice(), ProjectedA: nanSlice(), ProjectedB: nanSlice(), ChikouPlotIndex: make([]int, n), Regime: make([]string, n), Expected: n}
-	// Positive finite price midpoint without an overflowing sum.
+	// Exact positive binary64 midpoint, one round-to-even conversion; avoids
+	// overflowing sums and subnormal double rounding.
 	midpoint := func(a, b float64) float64 {
-		if a > b {
-			a, b = b, a
-		}
-		return a + (b-a)/2
+		q := new(big.Rat).Add(new(big.Rat).SetFloat64(a), new(big.Rat).SetFloat64(b))
+		q.Quo(q, big.NewRat(2, 1))
+		v, _ := q.Float64()
+		return v
 	}
 	window := func(i, k int) float64 {
 		h, l := high[i], low[i]

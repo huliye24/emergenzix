@@ -163,3 +163,17 @@ func TestC013RejectAndExtreme(t *testing.T) {
 		t.Fatal("ambiguous series accepted")
 	}
 }
+
+func TestC013SubnormalMidpointRoundToEven(t *testing.T) {
+	d := math.SmallestNonzeroFloat64
+	h, l, c := make([]float64, 9), make([]float64, 9), make([]float64, 9)
+	for i := range h {
+		h[i] = 2 * d
+		l[i] = d
+		c[i] = d
+	}
+	r, e := T900x329NewIchimoku(h, l, c)
+	if e != nil || r.Tenkan[8] != 2*d {
+		t.Fatalf("exact midpoint 1.5 delta must round to 2 delta, got %g err %v", r.Tenkan[8], e)
+	}
+}
