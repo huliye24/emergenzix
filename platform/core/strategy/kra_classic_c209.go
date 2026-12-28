@@ -24,6 +24,8 @@ type C209Receipt struct {
 	CaseID, ContractID, Role             string
 	At, AvailableAt, Underlying, Premium int64
 	Known                                bool
+	Kind                                 string
+	Strike, ExpiryAt                     int64
 }
 type C209Row struct {
 	ID, Status                                                           string
@@ -88,6 +90,9 @@ func C209Audit(p C209Plan, receipts []C209Receipt) (C209Report, error) {
 		if v.AvailableAt > p.Cutoff {
 			continue
 		}
+		if (v.Role == "ENTRY" || v.Role == "REVIEW") && v.AvailableAt > v.At {
+			continue
+		}
 		if !c209token(v.CaseID) {
 			return bad()
 		}
@@ -108,7 +113,7 @@ func C209Audit(p C209Plan, receipts []C209Receipt) (C209Report, error) {
 		if v.Role != "SETTLEMENT" && v.AvailableAt > at {
 			continue
 		}
-		if v.Identity != id || v.ContractID != c.ContractID || v.At != at {
+		if v.Identity != id || v.ContractID != c.ContractID || v.Kind != c.Kind || v.Strike != c.Strike || v.ExpiryAt != c.ExpiryAt || v.At != at {
 			return bad()
 		}
 		if !v.Known {
