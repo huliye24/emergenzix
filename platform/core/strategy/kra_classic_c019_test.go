@@ -102,3 +102,32 @@ func TestC019IntegerAllocationReference(t *testing.T) {
 		}
 	}
 }
+
+func TestC019LegacySubnormalProductAndExactVolume(t *testing.T) {
+	v, e := T900x331ComputeVWAP([]T900x331Trade{{1e-300, 1e-100}}, 1e-100)
+	if e != nil || v != 1e-300 {
+		t.Fatal("weighted product underflow", v, e)
+	}
+	// The rounded float sum reaches 1; exact binary64 amounts do not.
+	if _, e := T900x331ComputeVWAP([]T900x331Trade{{1, math.Nextafter(1, 0)}, {1, math.Ldexp(1, -54)}}, 1); e == nil {
+		t.Fatal("rounded incomplete volume accepted")
+	}
+}
+func TestC019PlanRejectsInvalidUTF8BeforeBinding(t *testing.T) {
+	p, q := c019Fixture()
+	p.Dataset = string([]byte{0xff})
+	h := C019PlanSHA(p)
+	if h != "" {
+		t.Errorf("invalid UTF8 accepted: %s", h)
+	}
+	p.Dataset = string([]byte{0xfe})
+	if C019PlanSHA(p) != "" {
+		t.Error("second invalid UTF8 accepted")
+	}
+	for i := range q {
+		q[i].PlanSHA = h
+	}
+	if _, e := C019Compare(p, q); e == nil {
+		t.Error("invalid plan accepted matching aliased receipt")
+	}
+}

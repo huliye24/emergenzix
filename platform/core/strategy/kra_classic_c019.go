@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"math/big"
+	"unicode/utf8"
 )
 
 type T900x331Trade struct{ Price, Volume float64 }
@@ -21,20 +23,30 @@ func T900x331ComputeVWAP(trades []T900x331Trade, targetVolume float64) (float64,
 			return 0, fmt.Errorf("invalid trade")
 		}
 	}
-	var used, weighted float64
+	// Exact binary64-rational accumulation avoids underflow in Price*Volume
+	// and false completion from rounding volume sums.
+	target := new(big.Rat).SetFloat64(targetVolume)
+	used, weighted := new(big.Rat), new(big.Rat)
 	for _, tr := range trades {
-		remaining := targetVolume - used
-		if remaining <= 0 {
+		remaining := new(big.Rat).Sub(target, used)
+		if remaining.Sign() <= 0 {
 			break
 		}
-		v := math.Min(remaining, tr.Volume)
-		weighted += tr.Price * v
-		used += v
+		v := new(big.Rat).SetFloat64(tr.Volume)
+		if v.Cmp(remaining) > 0 {
+			v = remaining
+		}
+		weighted.Add(weighted, new(big.Rat).Mul(new(big.Rat).SetFloat64(tr.Price), v))
+		used.Add(used, v)
 	}
-	if used != targetVolume {
+	if used.Cmp(target) != 0 {
 		return 0, fmt.Errorf("incomplete synthetic target")
 	}
-	return weighted / used, nil
+	vwap, _ := new(big.Rat).Quo(weighted, used).Float64()
+	if vwap <= 0 || math.IsInf(vwap, 0) || math.IsNaN(vwap) {
+		return 0, fmt.Errorf("unrepresentable vwap")
+	}
+	return vwap, nil
 }
 
 func T900x331vwapBenchmark(price, volumePerTrade float64, count int) []T900x331Trade {
@@ -83,7 +95,7 @@ func C019PlanSHA(p C019Plan) string {
 		return ""
 	}
 	for _, s := range []string{p.Dataset, p.Version, p.Source, p.Instrument, p.Venue} {
-		if len(s) < 1 || len(s) > 128 {
+		if len(s) < 1 || len(s) > 128 || !utf8.ValidString(s) {
 			return ""
 		}
 	}
