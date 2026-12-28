@@ -20,6 +20,7 @@ type KILDIV01Identity struct {
 type KILDIV01Plan struct {
 	Identity                                    KILDIV01Identity
 	TrainStart, TrainEnd, TrainCutoff, FrozenAt int64
+	PreregisteredAt                             int64
 	Threshold                                   float64
 	ExpectedSupport, MinSupport                 int
 	SignRule                                    string
@@ -31,16 +32,19 @@ type KILDIV01TrainEvidence struct {
 	Planned, Valid                               int
 	ICKnown                                      bool
 	IC                                           float64
+	PlanSHA, PlanReceiptSHA                      string
+	PlanAvailableAt                              int64
 }
 type KILDIV01Receipt struct {
-	identity        KILDIV01Identity
-	frozenAt        int64
-	sign            int
-	status, digest  string
-	valid, expected int
-	trainIC         float64
+	identity                KILDIV01Identity
+	frozenAt                int64
+	sign                    int
+	status, digest, planSHA string
+	valid, expected         int
+	trainIC                 float64
 }
 
+func (r KILDIV01Receipt) KILDIV01PlanSHA() string     { return r.planSHA }
 func (r KILDIV01Receipt) KILDIV01Digest() string      { return r.digest }
 func (r KILDIV01Receipt) KILDIV01Sign() int           { return r.sign }
 func (r KILDIV01Receipt) KILDIV01Status() string      { return r.status }
@@ -82,6 +86,27 @@ func KILDIV01identity(i KILDIV01Identity) bool {
 	return i.Scope == "SYNTHETIC_OFFLINE" && KILDIV01id(i.Dataset) && KILDIV01id(i.Cohort) && KILDIV01id(i.OrientationVersion) && KILDIV01sha(i.ExpressionClassSHA) && KILDIV01sha(i.SignedFactorSHA) && (i.ExpressionPolarity == 1 || i.ExpressionPolarity == -1)
 }
 
+// Canonical preregistered rule digest. Caller must bind this plan and an
+// independently declared plan-receipt identity/time in the train evidence.
+// No authentic external timestamp or receipt authority is asserted here.
+func KILDIV01PlanDigest(p KILDIV01Plan) string {
+	if !KILDIV01identity(p.Identity) || p.SignRule != "TRAIN_IC_SIGN_STRICT_ABS_THRESHOLD" || p.PreregisteredAt <= 0 || p.PreregisteredAt >= p.TrainStart || p.TrainStart <= 0 || p.TrainEnd <= p.TrainStart || p.TrainCutoff < p.TrainEnd || p.FrozenAt < p.TrainCutoff || !KILDIV01finite(p.Threshold) || p.Threshold < 0 || p.Threshold > 1 || p.ExpectedSupport < 1 || p.ExpectedSupport > 1000000 || p.MinSupport < 2 || p.MinSupport > p.ExpectedSupport {
+		return ""
+	}
+	h := sha256.New()
+	num := func(v uint64) { var b [8]byte; binary.BigEndian.PutUint64(b[:], v); h.Write(b[:]) }
+	str := func(s string) { num(uint64(len(s))); h.Write([]byte(s)) }
+	id := p.Identity
+	for _, s := range []string{"KILDIV01-preregister-v1", id.Scope, id.Dataset, id.Cohort, id.ExpressionClassSHA, id.SignedFactorSHA, id.OrientationVersion, p.SignRule} {
+		str(s)
+	}
+	for _, v := range []int64{int64(id.ExpressionPolarity), p.PreregisteredAt, p.TrainStart, p.TrainEnd, p.TrainCutoff, p.FrozenAt, int64(p.ExpectedSupport), int64(p.MinSupport)} {
+		num(uint64(v))
+	}
+	num(math.Float64bits(p.Threshold))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
 // Frozen sign comes only from exact declared TRAIN evidence; no downstream
 // labels are accepted by Freeze. The digest binds support/fit/proof, plan,
 // identity and all sign-driving values, not authenticity of the caller claim.
@@ -89,13 +114,14 @@ func KILDIV01Freeze(p KILDIV01Plan, e KILDIV01TrainEvidence) (KILDIV01Receipt, e
 	bad := func() (KILDIV01Receipt, error) {
 		return KILDIV01Receipt{}, errors.New("invalid KILDIV01 train orientation evidence")
 	}
-	if !KILDIV01identity(p.Identity) || p.SignRule != "TRAIN_IC_SIGN_STRICT_ABS_THRESHOLD" || p.TrainStart <= 0 || p.TrainEnd <= p.TrainStart || p.TrainCutoff < p.TrainEnd || p.FrozenAt < p.TrainCutoff || !KILDIV01finite(p.Threshold) || p.Threshold < 0 || p.Threshold > 1 || p.ExpectedSupport < 1 || p.ExpectedSupport > 1000000 || p.MinSupport < 2 || p.MinSupport > p.ExpectedSupport {
+	planSHA := KILDIV01PlanDigest(p)
+	if planSHA == "" || e.PlanSHA != planSHA || !KILDIV01sha(e.PlanReceiptSHA) || e.PlanReceiptSHA == e.TrainFitSHA || e.PlanReceiptSHA == e.SupportSHA || e.PlanReceiptSHA == e.ProofSHA || e.PlanAvailableAt < p.PreregisteredAt || e.PlanAvailableAt >= p.TrainStart {
 		return bad()
 	}
 	if e.Identity != p.Identity || e.Partition != "TRAIN" || !KILDIV01sha(e.TrainFitSHA) || !KILDIV01sha(e.SupportSHA) || !KILDIV01sha(e.ProofSHA) || e.TrainFitSHA == e.ProofSHA || e.SupportSHA == e.ProofSHA || e.TrainFitSHA == e.SupportSHA || e.TrainStart != p.TrainStart || e.TrainEnd != p.TrainEnd || e.AvailableAt < e.TrainEnd || e.AvailableAt > p.TrainCutoff || e.Planned != p.ExpectedSupport || e.Valid < 0 || e.Valid > e.Planned || !KILDIV01finite(e.IC) || math.Abs(e.IC) > 1 || !e.ICKnown && e.IC != 0 {
 		return bad()
 	}
-	r := KILDIV01Receipt{identity: p.Identity, frozenAt: p.FrozenAt, status: "UNKNOWN", valid: e.Valid, expected: e.Planned, trainIC: e.IC}
+	r := KILDIV01Receipt{identity: p.Identity, frozenAt: p.FrozenAt, status: "UNKNOWN", planSHA: planSHA, valid: e.Valid, expected: e.Planned, trainIC: e.IC}
 	if e.ICKnown && e.Valid >= p.MinSupport && math.Abs(e.IC) > p.Threshold {
 		r.status = "FROZEN_TRAIN_SIGN"
 		r.sign = 1
@@ -107,10 +133,10 @@ func KILDIV01Freeze(p KILDIV01Plan, e KILDIV01TrainEvidence) (KILDIV01Receipt, e
 	num := func(v uint64) { var b [8]byte; binary.BigEndian.PutUint64(b[:], v); h.Write(b[:]) }
 	str := func(s string) { num(uint64(len(s))); h.Write([]byte(s)) }
 	id := p.Identity
-	for _, s := range []string{"KILDIV01-v1", id.Scope, id.Dataset, id.Cohort, id.ExpressionClassSHA, id.SignedFactorSHA, id.OrientationVersion, p.SignRule, e.Partition, e.TrainFitSHA, e.SupportSHA, e.ProofSHA, r.status} {
+	for _, s := range []string{"KILDIV01-v1", id.Scope, id.Dataset, id.Cohort, id.ExpressionClassSHA, id.SignedFactorSHA, id.OrientationVersion, p.SignRule, e.Partition, e.TrainFitSHA, e.SupportSHA, e.ProofSHA, e.PlanSHA, e.PlanReceiptSHA, r.status} {
 		str(s)
 	}
-	for _, v := range []int64{int64(id.ExpressionPolarity), p.TrainStart, p.TrainEnd, p.TrainCutoff, p.FrozenAt, int64(p.ExpectedSupport), int64(p.MinSupport), e.AvailableAt, int64(e.Valid), int64(r.sign)} {
+	for _, v := range []int64{int64(id.ExpressionPolarity), p.TrainStart, p.TrainEnd, p.TrainCutoff, p.FrozenAt, int64(p.ExpectedSupport), int64(p.MinSupport), e.PlanAvailableAt, e.AvailableAt, int64(e.Valid), int64(r.sign)} {
 		num(uint64(v))
 	}
 	num(math.Float64bits(p.Threshold))
@@ -140,7 +166,7 @@ func KILDIV01Apply(receipts []KILDIV01Receipt, values []KILDIV01DevValue, decisi
 	classes := map[string]bool{}
 	base := receipts[0].identity
 	for _, r := range receipts {
-		if !KILDIV01identity(r.identity) || !KILDIV01sha(r.digest) || r.frozenAt >= decisionCutoff || r.frozenAt <= 0 || r.identity.Dataset != base.Dataset || r.identity.Cohort != base.Cohort || r.identity.OrientationVersion != base.OrientationVersion || classes[r.identity.ExpressionClassSHA] || (r.status == "FROZEN_TRAIN_SIGN" && (r.sign != 1 && r.sign != -1)) || (r.status != "FROZEN_TRAIN_SIGN" && (r.status != "UNKNOWN" || r.sign != 0)) {
+		if !KILDIV01identity(r.identity) || !KILDIV01sha(r.digest) || !KILDIV01sha(r.planSHA) || r.frozenAt >= decisionCutoff || r.frozenAt <= 0 || r.identity.Dataset != base.Dataset || r.identity.Cohort != base.Cohort || r.identity.OrientationVersion != base.OrientationVersion || classes[r.identity.ExpressionClassSHA] || (r.status == "FROZEN_TRAIN_SIGN" && (r.sign != 1 && r.sign != -1)) || (r.status != "FROZEN_TRAIN_SIGN" && (r.status != "UNKNOWN" || r.sign != 0)) {
 			return bad()
 		}
 		if _, ok := by[r.identity.SignedFactorSHA]; ok {

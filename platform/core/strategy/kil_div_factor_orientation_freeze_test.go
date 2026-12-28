@@ -11,8 +11,8 @@ import (
 func KILDIV01digest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
 func KILDIV01fixture(pol int, ic float64) (KILDIV01Plan, KILDIV01TrainEvidence) {
 	id := KILDIV01Identity{"SYNTHETIC_OFFLINE", "d", "c", KILDIV01digest("expression"), KILDIV01digest(fmt.Sprint("signed", pol)), "v1", pol}
-	p := KILDIV01Plan{id, 1, 10, 12, 13, .01, 10, 4, "TRAIN_IC_SIGN_STRICT_ABS_THRESHOLD"}
-	e := KILDIV01TrainEvidence{id, "TRAIN", KILDIV01digest("fit"), KILDIV01digest("support"), KILDIV01digest("proof"), 1, 10, 11, 10, 8, true, ic}
+	p := KILDIV01Plan{Identity: id, TrainStart: 2, TrainEnd: 10, TrainCutoff: 12, FrozenAt: 13, PreregisteredAt: 1, Threshold: .01, ExpectedSupport: 10, MinSupport: 4, SignRule: "TRAIN_IC_SIGN_STRICT_ABS_THRESHOLD"}
+	e := KILDIV01TrainEvidence{Identity: id, Partition: "TRAIN", TrainFitSHA: KILDIV01digest("fit"), SupportSHA: KILDIV01digest("support"), ProofSHA: KILDIV01digest("proof"), TrainStart: 2, TrainEnd: 10, AvailableAt: 11, Planned: 10, Valid: 8, ICKnown: true, IC: ic, PlanSHA: KILDIV01PlanDigest(p), PlanReceiptSHA: KILDIV01digest("planreceipt"), PlanAvailableAt: 1}
 	return p, e
 }
 func TestKILDIV01NegationCombination(t *testing.T) {
@@ -78,6 +78,38 @@ func TestKILDIV01InvalidEvidence(t *testing.T) {
 		f(&v)
 		if q, e := KILDIV01Apply([]KILDIV01Receipt{r}, []KILDIV01DevValue{v}, 16); e == nil || q.CombinationKnown {
 			t.Fatal(q)
+		}
+	}
+}
+func TestKILDIV01ReviewerPosthocThreshold(t *testing.T) {
+	p, e := KILDIV01fixture(1, .3)
+	r, err := KILDIV01Freeze(p, e)
+	if err != nil || r.KILDIV01Sign() != 1 {
+		t.Fatal(r, err)
+	}
+	p.Threshold = .4
+	if q, err := KILDIV01Freeze(p, e); err == nil {
+		t.Fatal("same evidence replay under changed threshold", q)
+	}
+}
+func TestKILDIV01ReviewerPreregistrationBinding(t *testing.T) {
+	p, e := KILDIV01fixture(1, .3)
+	r, err := KILDIV01Freeze(p, e)
+	if err != nil || r.KILDIV01PlanSHA() != e.PlanSHA || r.KILDIV01Sign() != 1 {
+		t.Fatal(r, err)
+	}
+	for _, f := range []func(*KILDIV01Plan){func(p *KILDIV01Plan) { p.MinSupport = 8 }, func(p *KILDIV01Plan) { p.ExpectedSupport = 11 }, func(p *KILDIV01Plan) { p.TrainCutoff = 13 }, func(p *KILDIV01Plan) { p.PreregisteredAt = 2 }} {
+		v := p
+		f(&v)
+		if q, err := KILDIV01Freeze(v, e); err == nil {
+			t.Fatal("changed plan admitted", q)
+		}
+	}
+	for _, f := range []func(*KILDIV01TrainEvidence){func(e *KILDIV01TrainEvidence) { e.PlanAvailableAt = 2 }, func(e *KILDIV01TrainEvidence) { e.PlanAvailableAt = 0 }, func(e *KILDIV01TrainEvidence) { e.PlanReceiptSHA = e.ProofSHA }, func(e *KILDIV01TrainEvidence) { e.PlanSHA = KILDIV01digest("changed") }} {
+		v := e
+		f(&v)
+		if q, err := KILDIV01Freeze(p, v); err == nil {
+			t.Fatal("invalid preregistration evidence", q)
 		}
 	}
 }
