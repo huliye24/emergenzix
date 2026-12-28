@@ -1,0 +1,129 @@
+package strategy
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"math"
+	"reflect"
+	"testing"
+)
+
+func KILPV04digest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
+func KILPV04fixture() (KILPV04Plan, KILPV04Target, KILPV04Prediction) {
+	a := []string{"A", "B", "MASKED"}
+	id := KILPV04Identity{"SYNTHETIC_TRAIN_ONLY", KILPV04digest("data"), KILPV04digest("state"), KILPV04digest("visit"), KILPV04digest("reward"), KILPV04ActionSchemaDigest(a)}
+	p := KILPV04Plan{id, 1, 20, a, []bool{true, true, false}, "VISIT_POLICY", "MSE", "PER_EXAMPLE_SUM", 2, 0}
+	d := KILPV04PlanDigest(p)
+	y := KILPV04Target{Identity: id, PlanSHA: d, StateReceiptSHA: KILPV04digest("sr"), VisitReceiptSHA: KILPV04digest("vr"), RewardReceiptSHA: KILPV04digest("rr"), StateAvailableAt: 3, VisitAvailableAt: 5, RewardAvailableAt: 6, VisitKnown: true, RewardKnown: true, Visits: []uint64{7, 3, 0}, Pi: []float64{.7, .3, 0}, Z: .25}
+	y.TargetSHA = KILPV04TargetDigest(y)
+	x := KILPV04Prediction{id, d, append([]string(nil), a...), []float64{0, 0, 1e9}, .5}
+	return p, y, x
+}
+func TestKILPV04HandAndExtreme(t *testing.T) {
+	p, y, x := KILPV04fixture()
+	q, e := KILPV04SupervisedLoss(p, y, x)
+	if e != nil || !q.PolicyKnown || !q.ValueKnown || math.Abs(q.PolicyLoss-math.Log(2)) > 1e-14 || q.ValueLoss != .125 || q.GradValue != 1 || math.Abs(q.GradLogits[0]+.2) > 1e-14 || math.Abs(q.GradLogits[1]-.2) > 1e-14 || q.GradLogits[2] != 0 {
+		t.Fatal(q, e)
+	}
+	x.Logits = []float64{1e9, 0, math.MaxFloat64}
+	q, e = KILPV04SupervisedLoss(p, y, x)
+	if e != nil || q.PolicyLoss != 3e8 || math.Abs(q.GradLogits[0]-.3) > 1e-14 || q.GradLogits[1] != -.3 || q.GradLogits[2] != 0 {
+		t.Fatal(q, e)
+	}
+	x.Logits = []float64{1e100, 1e100, -1e100}
+	q, e = KILPV04SupervisedLoss(p, y, x)
+	if e != nil || math.Abs(q.PolicyLoss-math.Log(2)) > 1e-14 {
+		t.Fatal(q, e)
+	}
+}
+func TestKILPV04FiniteDifferenceAndImmutability(t *testing.T) {
+	p, y, x := KILPV04fixture()
+	p.ValueLoss = "HUBER"
+	p.HuberDelta = .1
+	x.PlanSHA = KILPV04PlanDigest(p)
+	y.PlanSHA = x.PlanSHA
+	y.TargetSHA = KILPV04TargetDigest(y)
+	x.Logits = []float64{.4, -.2, 10}
+	before := append([]float64(nil), x.Logits...)
+	q, e := KILPV04SupervisedLoss(p, y, x)
+	if e != nil || !reflect.DeepEqual(before, x.Logits) {
+		t.Fatal(q, e)
+	}
+	h := 1e-6
+	for j := range x.Logits {
+		a, b := x, x
+		a.Logits = append([]float64(nil), x.Logits...)
+		b.Logits = append([]float64(nil), x.Logits...)
+		a.Logits[j] += h
+		b.Logits[j] -= h
+		u, e1 := KILPV04SupervisedLoss(p, y, a)
+		v, e2 := KILPV04SupervisedLoss(p, y, b)
+		if e1 != nil || e2 != nil || math.Abs((u.TotalLoss-v.TotalLoss)/(2*h)-q.GradLogits[j]) > 1e-8 {
+			t.Fatal(j, u, v, q)
+		}
+	}
+	a, b := x, x
+	a.Value += h
+	b.Value -= h
+	u, _ := KILPV04SupervisedLoss(p, y, a)
+	v, _ := KILPV04SupervisedLoss(p, y, b)
+	if math.Abs((u.TotalLoss-v.TotalLoss)/(2*h)-q.GradValue) > 1e-8 {
+		t.Fatal(u, v, q)
+	}
+}
+func TestKILPV04TerminalUnknownAndInvalid(t *testing.T) {
+	p, y, x := KILPV04fixture()
+	p.PolicyMode = "TERMINAL_VALUE_ONLY"
+	p.Legal = []bool{false, false, false}
+	x.PlanSHA = KILPV04PlanDigest(p)
+	y.PlanSHA = x.PlanSHA
+	y.VisitKnown = false
+	y.VisitReceiptSHA = ""
+	y.VisitAvailableAt = 0
+	y.Visits = nil
+	y.Pi = nil
+	y.TargetSHA = KILPV04TargetDigest(y)
+	q, e := KILPV04SupervisedLoss(p, y, x)
+	if e != nil || q.PolicyKnown || !q.ValueKnown || q.PolicyLoss != 0 || !reflect.DeepEqual(q.GradLogits, []float64{0, 0, 0}) {
+		t.Fatal(q, e)
+	}
+	y.RewardKnown = false
+	y.RewardReceiptSHA = ""
+	y.RewardAvailableAt = 0
+	y.Z = 0
+	y.TargetSHA = KILPV04TargetDigest(y)
+	q, e = KILPV04SupervisedLoss(p, y, x)
+	if e != nil || q.ValueKnown || len(q.GradLogits) != 0 || q.Status != "UNKNOWN_TARGET" {
+		t.Fatal(q, e)
+	}
+	for _, f := range []func(*KILPV04Plan, *KILPV04Target, *KILPV04Prediction){func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) {
+		y.Pi[0] = .8
+		y.TargetSHA = KILPV04TargetDigest(*y)
+	}, func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) {
+		y.Visits = []uint64{0, 0, 0}
+		y.Pi = []float64{0, 0, 0}
+		y.TargetSHA = KILPV04TargetDigest(*y)
+	}, func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) { p.Legal = []bool{false, false, false} }, func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) { x.Value = 2 }, func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) { y.RewardReceiptSHA = "" }, func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) { x.Logits = nil }, func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) { x.Logits[0] = math.NaN() }, func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) { x.ActionOrder[0] = "B" }, func(p *KILPV04Plan, y *KILPV04Target, x *KILPV04Prediction) {
+		y.Z = -2
+		y.TargetSHA = KILPV04TargetDigest(*y)
+	}} {
+		p, y, x = KILPV04fixture()
+		f(&p, &y, &x)
+		if q, e = KILPV04SupervisedLoss(p, y, x); e == nil || q.Status != "INVALID" || len(q.GradLogits) != 0 {
+			t.Fatal(q, e)
+		}
+	}
+}
+func TestKILPV04OneLegal(t *testing.T) {
+	p, y, x := KILPV04fixture()
+	p.Legal = []bool{true, false, false}
+	x.PlanSHA = KILPV04PlanDigest(p)
+	y.PlanSHA = x.PlanSHA
+	y.Visits = []uint64{1, 0, 0}
+	y.Pi = []float64{1, 0, 0}
+	y.TargetSHA = KILPV04TargetDigest(y)
+	q, e := KILPV04SupervisedLoss(p, y, x)
+	if e != nil || q.PolicyLoss != 0 || !reflect.DeepEqual(q.GradLogits, []float64{0, 0, 0}) {
+		t.Fatal(q, e)
+	}
+}
