@@ -104,6 +104,9 @@ func KILCO02Analyze(p KILCO02Plan) (KILCO02Report, error) {
 		}
 		nodes[n.ID] = true
 		for _, v := range n.Uses {
+			if !kilCO02value(v) {
+				return bad()
+			}
 			i, ok := by[v]
 			if !ok {
 				return bad()
@@ -117,7 +120,7 @@ func KILCO02Analyze(p KILCO02Plan) (KILCO02Report, error) {
 		}
 		regs := map[string]bool{}
 		for _, v := range n.Defines {
-			if regs[v.ID.Register] || !define(v, at) {
+			if !kilCO02value(v.ID) || regs[v.ID.Register] || !define(v, at) {
 				return bad()
 			}
 			regs[v.ID.Register] = true
@@ -125,8 +128,11 @@ func KILCO02Analyze(p KILCO02Plan) (KILCO02Report, error) {
 	}
 	seenPin := map[string]bool{}
 	for _, v := range p.Pins {
+		if !kilCO02value(v.Value) || !kilCO02ID(v.ID) || (v.Kind != "OUTPUT" && v.Kind != "EVIDENCE") {
+			return bad()
+		}
 		i, ok := by[v.Value]
-		if !ok || !kilCO02ID(v.ID) || seenPin[v.ID] || (v.Kind != "OUTPUT" && v.Kind != "EVIDENCE") {
+		if !ok || seenPin[v.ID] {
 			return bad()
 		}
 		seenPin[v.ID] = true

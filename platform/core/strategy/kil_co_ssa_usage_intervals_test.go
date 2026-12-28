@@ -1,7 +1,9 @@
 package strategy
 
 import (
+	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -45,5 +47,45 @@ func TestKILCO02PersistentAndMultipleOutputs(t *testing.T) {
 	q, e := KILCO02Analyze(p)
 	if e != nil || q.PeakPersistent != 2 || q.PeakOwned != 1 || q.PeakAll != 3 || q.Intervals[0].LiveUntil != 2 || q.Intervals[1].LiveUntil != 2 || q.Intervals[2].LiveUntil != 2 {
 		t.Fatal(q, e)
+	}
+}
+
+func kilCO02OverlongPlan(mode string, long string) KILCO02Plan {
+	defs := []KILCO02Definition{}
+	for i := 0; i < 32; i++ {
+		defs = append(defs, kilCO02d(fmt.Sprintf("r%d", i), 1))
+	}
+	p := KILCO02Plan{Scope: "SYNTHETIC_OFFLINE", PlanID: "length-bound", Nodes: []KILCO02Node{{"a", defs, nil}, {"b", nil, []KILCO02ValueID{kilCO02v("r0", 1)}}}}
+	switch mode {
+	case "Use":
+		p.Nodes[1].Uses[0] = kilCO02v(long, 1)
+	case "Define":
+		p.Nodes[0].Defines = append(p.Nodes[0].Defines, kilCO02d(long, 1))
+	case "Pin":
+		p.Pins = []KILCO02Pin{{"pin", "OUTPUT", kilCO02v(long, 1)}}
+	}
+	return p
+}
+func TestKILCO02ReviewerOversizedIdentifiers(t *testing.T) {
+	long := strings.Repeat("x", 1<<20)
+	for _, mode := range []string{"Use", "Define", "Pin"} {
+		p := kilCO02OverlongPlan(mode, long)
+		if q, e := KILCO02Analyze(p); e == nil || q.Intervals != nil {
+			t.Fatal(mode, "oversized identifier accepted", q, e)
+		}
+	}
+}
+func BenchmarkKILCO02ReviewerOversizedIdentifiers(b *testing.B) {
+	long := strings.Repeat("x", 8<<20)
+	for _, mode := range []string{"Use", "Define", "Pin"} {
+		p := kilCO02OverlongPlan(mode, long)
+		b.Run(mode, func(b *testing.B) {
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				if q, e := KILCO02Analyze(p); e == nil || q.Intervals != nil {
+					b.Fatal(mode, q, e)
+				}
+			}
+		})
 	}
 }
