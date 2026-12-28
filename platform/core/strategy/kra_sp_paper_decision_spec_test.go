@@ -12,7 +12,7 @@ func kRASP04Fixture() (KRASP04Plan, KRASP04Contract, KRASP04Evidence) {
 	h := kRASP04TestHash
 	p := KRASP04Plan{"SYNTHETIC_PERPETUAL_SIMULATION", "BTC-PERP", "SIM", "v1", "RANK", "PERCENTILE_0_1", h("score"), "LONG_POSITIVE_SHORT_NEGATIVE", "FLAT", "ABSTAIN_FLAT_HOLD_OPEN", "EXIT_PRIORITY_ABSTAIN_ENTRY_TIE", h("entry"), h("exit"), h("abstain"), KRASP04Authority{"SIM_AUTHORITY", "v1", h("constraint"), h("hold"), h("position"), h("cost"), h("risk")}, 10, 20, 10, 40, 10}
 	c, _ := KRASP04Build(p)
-	e := KRASP04Evidence{c.KRASP04Digest(), p.Version, p.Instrument, p.Venue, p.ScoreSpecSHA, p.Authority, "FLAT", "LONG", "ENTRY_LONG", 20, 0, 15, 16, true, true, true, false, false}
+	e := KRASP04Evidence{c.KRASP04Digest(), p.Version, p.Instrument, p.Venue, p.ScoreSpecSHA, p.Authority, "FLAT", "LONG", "ENTRY_LONG", 20, 0, 15, 16, true, true, true, false, false, 13, 14}
 	return p, c, e
 }
 func TestKRASP04DeclaredSidesAndConflict(t *testing.T) {
@@ -95,5 +95,41 @@ func TestKRASP04InvalidReferences(t *testing.T) {
 		if err == nil || !reflect.DeepEqual(q, KRASP04Report{}) {
 			t.Fatal(q, err)
 		}
+	}
+}
+
+func TestKRASP04ReviewerInitialState(t *testing.T) {
+	_, c, e := kRASP04Fixture()
+	e.From = "TERMINAL"
+	e.To = "TERMINAL"
+	e.Event = "TERMINAL_HOLD"
+	e.EntryLong = false
+	if q, err := KRASP04Audit(c, e); err == nil || !reflect.DeepEqual(q, KRASP04Report{}) {
+		t.Errorf("terminal at initial flat clock admitted: %+v %v", q, err)
+	}
+}
+
+func TestKRASP04ReviewerDataChronology(t *testing.T) {
+	_, c, e := kRASP04Fixture()
+	q, err := KRASP04Audit(c, e)
+	if err != nil || !q.InitialStateChecked || q.LifecycleVerified {
+		t.Fatal(q, err)
+	}
+	for _, d := range [][2]int64{{13, 21}, {14, 13}, {13, 16}, {0, 0}} {
+		_, _, e = kRASP04Fixture()
+		e.DataEventAt = d[0]
+		e.DataAvailableAt = d[1]
+		if q, err = KRASP04Audit(c, e); err == nil || !reflect.DeepEqual(q, KRASP04Report{}) {
+			t.Errorf("bad data chronology accepted %v %+v %v", d, q, err)
+		}
+	}
+	_, _, e = kRASP04Fixture()
+	e.DecisionAt = 30
+	e.ScoreAt = 25
+	e.ScoreAvailableAt = 26
+	e.DataEventAt = 22
+	e.DataAvailableAt = 23
+	if q, err = KRASP04Audit(c, e); err != nil || q.InitialStateChecked || q.LifecycleVerified {
+		t.Fatal(q, err)
 	}
 }

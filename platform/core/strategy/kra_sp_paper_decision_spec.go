@@ -27,10 +27,12 @@ type KRASP04Evidence struct {
 	From, To, Event                                    string
 	DecisionAt, EnteredAt, ScoreAt, ScoreAvailableAt   int64
 	ScoreKnown, DataKnown, EntryLong, EntryShort, Exit bool
+	DataEventAt, DataAvailableAt                       int64
 }
 type KRASP04Report struct {
-	Status, PlanSHA                  string
-	ActualVerified, TradingPermitted bool
+	Status, PlanSHA                        string
+	ActualVerified, TradingPermitted       bool
+	InitialStateChecked, LifecycleVerified bool
 }
 
 func kRASP04SHA(s string) bool {
@@ -98,12 +100,23 @@ func (c KRASP04Contract) KRASP04Canonical() string { return c.canonical }
 // A supplied hypothetical decision is checked against the predeclared
 // grammar; nothing is emitted for execution. Terminal has no transitions
 // except terminal hold. No unknown-data entry or ambiguous reversal.
+// A later receipt checks just its caller-supplied state; it does not verify a full lifecycle.
 func KRASP04Audit(c KRASP04Contract, e KRASP04Evidence) (KRASP04Report, error) {
 	bad := func() (KRASP04Report, error) {
 		return KRASP04Report{}, fmt.Errorf("INVALID synthetic decision declaration")
 	}
 	p := c.plan
 	if c.digest == "" || e.PlanSHA != c.digest || e.Version != p.Version || e.Instrument != p.Instrument || e.Venue != p.Venue || e.ScoreSpecSHA != p.ScoreSpecSHA || e.Authority != p.Authority || e.DecisionAt < p.FirstDecisionAt || (e.DecisionAt-p.FirstDecisionAt)%p.StepMillis != 0 {
+		return bad()
+	}
+	if e.DecisionAt == p.FirstDecisionAt && e.From != p.InitialState {
+		return bad()
+	}
+	if e.DataKnown {
+		if e.DataEventAt < p.FrozenAt || e.DataEventAt > e.DataAvailableAt || e.DataAvailableAt > e.DecisionAt {
+			return bad()
+		}
+	} else if e.DataEventAt != 0 || e.DataAvailableAt != 0 {
 		return bad()
 	}
 	hold := e.From == "LONG" || e.From == "SHORT"
@@ -118,7 +131,7 @@ func KRASP04Audit(c KRASP04Contract, e KRASP04Evidence) (KRASP04Report, error) {
 		return bad()
 	}
 	if e.ScoreKnown {
-		if e.ScoreAt < p.FrozenAt || e.ScoreAt > e.ScoreAvailableAt || e.ScoreAvailableAt > e.DecisionAt || e.DecisionAt-e.ScoreAt > p.MaxScoreAgeMillis {
+		if (e.DataKnown && e.ScoreAt < e.DataAvailableAt) || e.ScoreAt < p.FrozenAt || e.ScoreAt > e.ScoreAvailableAt || e.ScoreAvailableAt > e.DecisionAt || e.DecisionAt-e.ScoreAt > p.MaxScoreAgeMillis {
 			return bad()
 		}
 	} else if e.ScoreAt != 0 || e.ScoreAvailableAt != 0 {
@@ -175,5 +188,5 @@ func KRASP04Audit(c KRASP04Contract, e KRASP04Evidence) (KRASP04Report, error) {
 	if !e.ScoreKnown || !e.DataKnown {
 		status = "UNKNOWN"
 	}
-	return KRASP04Report{Status: status, PlanSHA: c.digest}, nil
+	return KRASP04Report{Status: status, PlanSHA: c.digest, InitialStateChecked: e.DecisionAt == p.FirstDecisionAt}, nil
 }
