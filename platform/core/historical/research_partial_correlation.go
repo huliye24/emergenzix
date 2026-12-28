@@ -1,152 +1,164 @@
 package historical
 
-import "math"
+import (
+	"math"
+	"math/big"
+)
 
-// PartialCorrResult holds computed partial correlation data.
-// Status describes the result: "ok" for successful calculation, otherwise a short reason.
-// The struct also holds the individual Pearson correlations rxy, rxz, ryz, the partial correlation, and sample size N.
-// The computation is pure: the input slices are not modified.
-//
-// Accepted states:
-//   "ok" – partial correlation computed.
-//   "mismatch" – input lengths differ or too short (n < 3).
-//   "nonfinite" – any input contains NaN or Inf.
-//   "constant" – any of the three series is constant.
-//   "collinear" – control is nearly perfectly collinear with both x and y (denominator <= 1e-12).
-//
-// The partial correlation is only set when the status is "ok".
-//
-// Example usage:
-//  res := ComputePartialCorrelation(x, y, z)
-//  if res.Status == "ok" {
-//      fmt.Println("partial:", res.Partial)
-//  }
-//
-// The implementation follows the standard formula:
-//   (rxy - rxz*ryz) / sqrt((1-rxz^2)*(1-ryz^2))
-//
-// Ref: https://en.wikipedia.org/wiki/Partial_correlation
-//
-// The tolerances and thresholds are chosen to avoid floating point noise.
-//
-// Output is deterministic and purely numeric, with no external dependencies.
-//
-// This file is part of the historical analysis utilities.
+const T900x181MaxPairs = 100000
+const T900x181CollinearTolerance = 1e-12
 
-// PartialCorrResult holds computed partial correlation data.
-// The struct is intentionally small and straightforward.
-// Exported fields allow caller introspection and tests.
-//
-//   CorrelationXY – Pearson r between x and y.
-//   CorrelationXZ – Pearson r between x and z.
-//   CorrelationYZ – Pearson r between y and z.
-//   Partial        – Partial correlation r(x,y|z). Only valid when Status == "ok".
-//   N              – sample size.
-//   Status         – Result status code.
-//
-// All fields are exported for testing and debugging.
-
-// NOTE: The struct is defined before the ComputePartialCorrelation function to avoid circular imports.
-
+// T900x181PartialCorrResult reports descriptive pairwise and one-control
+// linear correlations. Status is ok, mismatch, budget, nonfinite,
+// constant, or collinear. Partial is meaningful only on ok.
 type T900x181PartialCorrResult struct {
-	CorrelationXY float64
-	CorrelationXZ float64
-	CorrelationYZ float64
-	Partial       float64
-	N             int
-	Status        string
+	CorrelationXY, CorrelationXZ, CorrelationYZ, Partial float64
+	N                                                    int
+	Status                                               string
 }
 
-// ComputePartialCorrelation computes a partial linear correlation between two frozen paired scalar series (x and y), conditional on a measured control series (z).
-// It returns a PartialCorrResult containing the partial correlation, individual correlations, sample size, and a status string.
-// The function operates purely on the input data and does not modify the slices.
-//
-// Parameters:
-//
-//	x – first series.
-//	y – second series.
-//	z – control series.
-//
-// Returns:
-//
-//	PartialCorrResult
-//
-// The partial correlation is calculated via the standard formula using the centered Pearson correlations.
-// If the input does not meet the requirements (lengths, finiteness, constancy, collinearity), the Status field indicates the failure.
+// t900x181Units converts a checked finite binary64 exactly to integer units of
+// 2^-1074. The largest magnitude is 2098 bits. All sum/product sizes are bounded
+// by MaxPairs, with no arbitrary-precision denominator growth.
+func t900x181Units(dst *big.Int, x float64) {
+	bits := math.Float64bits(x)
+	e := (bits >> 52) & 0x7ff
+	m := bits & ((uint64(1) << 52) - 1)
+	if e != 0 {
+		m |= uint64(1) << 52
+	}
+	dst.SetUint64(m)
+	if e > 1 {
+		dst.Lsh(dst, uint(e-1))
+	}
+	if bits>>63 != 0 {
+		dst.Neg(dst)
+	}
+}
+
+// Signed numerator divided by sqrt(positive squared denominator).
+// Reject values outside [-1,1] by exact Cauchy-Schwarz check before conversion.
+// The only approximate step is the square root at 256-bit precision followed
+// by binary64 display. A nonzero coefficient unrepresentable as binary64
+// is undefined rather than fabricated zero.
+func t900x181Ratio(num, denSq *big.Int) (float64, bool) {
+	if denSq.Sign() <= 0 {
+		return 0, false
+	}
+	var square big.Int
+	square.Mul(num, num)
+	if square.Cmp(denSq) > 0 {
+		return 0, false
+	}
+	if num.Sign() == 0 {
+		return 0, true
+	}
+	a := new(big.Float).SetPrec(256).SetInt(num)
+	b := new(big.Float).SetPrec(256).SetInt(denSq)
+	b.Sqrt(b)
+	a.Quo(a, b)
+	x, _ := a.Float64()
+	if !T900x181partialCorrelationFinite(x) || x == 0 || math.Abs(x) > 1 {
+		return 0, false
+	}
+	return x, true
+}
+
+// T900x181ComputePartialCorrelation computes exact centered moment products
+// Mij = n*sum(x_i*x_j)-sum(x_i)*sum(x_j) using dyadic integer arithmetic.
+// Partial numerator = Mxy*Mzz-Mxz*Myz and denominator is sqrt(Dx*Dy)
+// where Dx=Mxx*Mzz-Mxz^2 and Dy=Myy*Mzz-Myz^2. This is algebraically the
+// centered Pearson formula, without rounding cancellation or product overflow.
+// The original dimensionless denominator tolerance 1e-12 is checked exactly
+// against squared normalized moments before any float conversion. Finite input
+// only, bounded pair count, immutable slices, no pair drops or causal claim.
 func T900x181ComputePartialCorrelation(x, y, z []float64) T900x181PartialCorrResult {
-	res := T900x181PartialCorrResult{}
 	n := len(x)
-	res.N = n
-
-	// Basic checks
+	r := T900x181PartialCorrResult{N: n}
 	if n < 3 || len(y) != n || len(z) != n {
-		res.Status = "mismatch"
-		return res
+		r.Status = "mismatch"
+		return r
 	}
-
-	constTol := 1e-12
-	// Detect nonfinite values and constancy in a single pass
-	constX, constY, constZ := true, true, true
+	if n > T900x181MaxPairs {
+		r.Status = "budget"
+		return r
+	}
+	var sums, u [3]big.Int
+	var prod [3][3]big.Int
+	var term, other big.Int
 	for i := 0; i < n; i++ {
-		vx, vy, vz := x[i], y[i], z[i]
-		if !T900x181partialCorrelationFinite(vx) || !T900x181partialCorrelationFinite(vy) || !T900x181partialCorrelationFinite(vz) {
-			res.Status = "nonfinite"
-			return res
+		for j, v := range [3]float64{x[i], y[i], z[i]} {
+			if !T900x181partialCorrelationFinite(v) {
+				r.Status = "nonfinite"
+				return r
+			}
+			t900x181Units(&u[j], v)
+			sums[j].Add(&sums[j], &u[j])
 		}
-		if constX && vx != x[0] {
-			constX = false
-		}
-		if constY && vy != y[0] {
-			constY = false
-		}
-		if constZ && vz != z[0] {
-			constZ = false
+		for j := 0; j < 3; j++ {
+			for k := j; k < 3; k++ {
+				term.Mul(&u[j], &u[k])
+				prod[j][k].Add(&prod[j][k], &term)
+			}
 		}
 	}
-	if constX || constY || constZ {
-		res.Status = "constant"
-		return res
+	var count big.Int
+	count.SetInt64(int64(n))
+	for j := 0; j < 3; j++ {
+		for k := j; k < 3; k++ {
+			prod[j][k].Mul(&prod[j][k], &count)
+			term.Mul(&sums[j], &sums[k])
+			prod[j][k].Sub(&prod[j][k], &term)
+		}
 	}
-
-	// Compute means
-	var sumX, sumY, sumZ float64
-	for i := 0; i < n; i++ {
-		sumX += x[i]
-		sumY += y[i]
-		sumZ += z[i]
+	xx, yy, zz := &prod[0][0], &prod[1][1], &prod[2][2]
+	xy, xz, yz := &prod[0][1], &prod[0][2], &prod[1][2]
+	if xx.Sign() <= 0 || yy.Sign() <= 0 || zz.Sign() <= 0 {
+		r.Status = "constant"
+		return r
 	}
-	meanX, meanY, meanZ := sumX/float64(n), sumY/float64(n), sumZ/float64(n)
-
-	// Compute centered cross‑products and variances
-	var sx2, sy2, sz2, sxy, sxz, syz float64
-	for i := 0; i < n; i++ {
-		dx := x[i] - meanX
-		dy := y[i] - meanY
-		dz := z[i] - meanZ
-		sxy += dx * dy
-		sxz += dx * dz
-		syz += dy * dz
-		sx2 += dx * dx
-		sy2 += dy * dy
-		sz2 += dz * dz
+	var xxzz, yyzz, xxyy, dx, dy, den, rawDen, numerator big.Int
+	xxzz.Mul(xx, zz)
+	yyzz.Mul(yy, zz)
+	xxyy.Mul(xx, yy)
+	a, ok1 := t900x181Ratio(xy, &xxyy)
+	b, ok2 := t900x181Ratio(xz, &xxzz)
+	c, ok3 := t900x181Ratio(yz, &yyzz)
+	if !ok1 || !ok2 || !ok3 {
+		r.Status = "nonfinite"
+		return r
 	}
-
-	rxy := sxy / math.Sqrt(sx2*sy2)
-	rxz := sxz / math.Sqrt(sx2*sz2)
-	ryz := syz / math.Sqrt(sy2*sz2)
-	res.CorrelationXY = rxy
-	res.CorrelationXZ = rxz
-	res.CorrelationYZ = ryz
-
-	denom := math.Sqrt((1.0 - rxz*rxz) * (1.0 - ryz*ryz))
-	if denom <= constTol {
-		res.Status = "collinear"
-		return res
+	r.CorrelationXY, r.CorrelationXZ, r.CorrelationYZ = a, b, c
+	term.Mul(xz, xz)
+	dx.Sub(&xxzz, &term)
+	term.Mul(yz, yz)
+	dy.Sub(&yyzz, &term)
+	if dx.Sign() <= 0 || dy.Sign() <= 0 {
+		r.Status = "collinear"
+		return r
 	}
-
-	res.Partial = (rxy - rxz*ryz) / denom
-	res.Status = "ok"
-	return res
+	den.Mul(&dx, &dy)
+	rawDen.Mul(&xxzz, &yyzz)
+	tol := new(big.Rat).SetFloat64(T900x181CollinearTolerance)
+	// Compare den/rawDen <= tol^2 without division or approximation.
+	term.Mul(tol.Denom(), tol.Denom())
+	term.Mul(&term, &den)
+	other.Mul(tol.Num(), tol.Num())
+	other.Mul(&other, &rawDen)
+	if term.Cmp(&other) <= 0 {
+		r.Status = "collinear"
+		return r
+	}
+	numerator.Mul(xy, zz)
+	term.Mul(xz, yz)
+	numerator.Sub(&numerator, &term)
+	value, ok := t900x181Ratio(&numerator, &den)
+	if !ok {
+		r.Status = "nonfinite"
+		return r
+	}
+	r.Partial = value
+	r.Status = "ok"
+	return r
 }
-
 func T900x181partialCorrelationFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
