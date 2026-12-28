@@ -136,6 +136,10 @@ func KILSN10Sample(p KILSN10Plan, records []KILSN10Record, pins []KILSN10Pin) (K
 	p.Contexts = cs
 	pm := map[string]KILSN10Pin{}
 	for _, x := range pins {
+		// Future checker receipt has no as-of effect, including malformed payload or duplicate IDs.
+		if x.CheckedAt > p.Cutoff {
+			continue
+		}
 		if !kILSN10SHA(x.RecordID) || !kILSN10SHA(x.ReceiptSHA) || !kILSN10SHA(x.CheckerSHA) || x.CheckedAt <= 0 || x.CheckedAt > p.Cutoff {
 			return bad()
 		}
@@ -192,7 +196,7 @@ func KILSN10Sample(p KILSN10Plan, records []KILSN10Record, pins []KILSN10Pin) (K
 		case r.Kind == "INFRASTRUCTURE":
 			item.Status = "INFRASTRUCTURE_EXCLUDED"
 			out.Infrastructure++
-		case r.Category == "STALE_EVIDENCE" || p.Cutoff-r.AvailableAt > p.MaxAge:
+		case r.Category == "STALE_EVIDENCE" || p.Cutoff-r.OccurredAt > p.MaxAge:
 			item.Status = "STALE_EXCLUDED"
 			out.Stale++
 		case r.Kind == "UNKNOWN":

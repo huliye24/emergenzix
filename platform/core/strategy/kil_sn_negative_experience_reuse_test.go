@@ -85,3 +85,25 @@ func TestKILSN10CycleAndAllSuccess(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestKILSN10ReviewerFuturePinAndEventAge(t *testing.T) {
+	p, r, pins := kILSN10Fixture()
+	base, e := KILSN10Sample(p, r, pins)
+	if e != nil {
+		t.Fatal(e)
+	}
+	future := KILSN10Pin{r[0].ID, "bad", "bad", p.Cutoff + 1}
+	q, e := KILSN10Sample(p, r, append(append([]KILSN10Pin(nil), pins...), future))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Errorf("unseen future pin changes historical report: %+v %v", q, e)
+	}
+	r[0].OccurredAt = 1
+	r[0].AvailableAt = 99
+	r[0].ReceiptSHA = KILSN10ReceiptSHA(r[0])
+	pins[0].ReceiptSHA = r[0].ReceiptSHA
+	pins[0].CheckedAt = 100
+	q, e = KILSN10Sample(p, r, pins)
+	if e != nil || q.Stale != 1 || q.Eligible != 1 {
+		t.Errorf("stale old event revived by fresh arrival: %+v %v", q, e)
+	}
+}
