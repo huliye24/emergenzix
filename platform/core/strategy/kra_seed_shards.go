@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"math/bits"
 	"sort"
 )
 
@@ -81,10 +82,10 @@ func SeedShardHashManifest(ranges []SeedRange) (map[int]string, error) {
 }
 
 // BuildSeedShardsFromStartCount constructs a contiguous list of seed ranges
-// split into "count" shards starting at seed "start". Validation ensures
-// that the count is non‑zero and that the ranges lie within the bounds
-// 1..maxSeeds. The last shard may be smaller if maxSeeds is not divisible
-// evenly.
+// split into "count" shards starting at seed "start" up to "end" inclusive.
+// Validation ensures that the count is non‑zero, start >=1, end >= start, and
+// that count is not greater than the number of seeds from start to end.
+// The last shard may be smaller if the range does not divide evenly.
 func BuildSeedShardsFromStartCount(start, end uint64, count uint64) ([]SeedRange, error) {
 	if count == 0 {
 		return nil, fmt.Errorf("count must be > 0")
@@ -96,7 +97,12 @@ func BuildSeedShardsFromStartCount(start, end uint64, count uint64) ([]SeedRange
 		return nil, fmt.Errorf("end seed must be >= start")
 	}
 
+	// total seeds in the range
 	total := end - start + 1
+	if count > total {
+		return nil, fmt.Errorf("count (%d) exceeds total seeds (%d)", count, total)
+	}
+
 	base := total / count
 	remainder := total % count
 
@@ -107,9 +113,22 @@ func BuildSeedShardsFromStartCount(start, end uint64, count uint64) ([]SeedRange
 		if i < remainder {
 			sz++
 		}
-		r := SeedRange{Start: current, End: current + sz - 1}
+		// Compute end of this shard safely
+		endVal, carry := bits.Add64(current, sz-1, 0)
+		if carry != 0 {
+			return nil, fmt.Errorf("overflow when calculating shard %d end", i+1)
+		}
+		r := SeedRange{Start: current, End: endVal}
 		ranges = append(ranges, r)
-		current = r.End + 1
+		// Advance current safely
+		next, carry := bits.Add64(endVal, 1, 0)
+		if carry != 0 {
+			// If we are at the last shard this overflow is acceptable only if endVal==end
+			if i+1 != count {
+				return nil, fmt.Errorf("overflow when advancing to next shard after shard %d", i+1)
+			}
+		}
+		current = next
 	}
 	return ranges, nil
 }

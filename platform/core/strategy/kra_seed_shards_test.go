@@ -66,3 +66,20 @@ func TestBuildSeedShardsFromStartCount(t *testing.T) {
 		}
 	}
 }
+
+// New tests for boundary conditions
+func TestBuildSeedShardsOverCount(t *testing.T) {
+	_, err := BuildSeedShardsFromStartCount(1, 10, 11)
+	if err == nil {
+		t.Fatalf("expected error when count exceeds total seeds")
+	}
+}
+
+func TestBuildSeedShardsOverflow(t *testing.T) {
+	// Using very large values that still fit in uint64 without overflow
+	maxMinusOne := ^uint64(0) - 1
+	_, err := BuildSeedShardsFromStartCount(1, maxMinusOne, 2)
+	if err != nil {
+		t.Fatalf("unexpected error for large values: %v", err)
+	}
+}

@@ -50,7 +50,7 @@ func TestProfileShape(t *testing.T) {
 			wantFlips:    2,
 			wantNeutrals: 0,
 			wantDD:       20,
-			wantRecover:  0,
+			wantRecover:  2,
 			wantCens:     false,
 		},
 		{

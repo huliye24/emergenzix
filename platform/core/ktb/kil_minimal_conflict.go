@@ -75,6 +75,7 @@ func containsSet(ss []PatchSet, target PatchSet) bool {
 	return false
 }
 
+// KILMinimalConflict computes minimal conflict sets from the given failures.
 func KILMinimalConflict(failures [][]string) minimalConflictResult {
 	norm := []PatchSet{}
 	for _, f := range failures {
@@ -110,21 +111,96 @@ DISJ:
 	return minimalConflictResult{Minimal: minimal, Missing: missing}
 }
 
-// Helper to compare sets ignoring order.
+// eqSetSlice compares two slices of PatchSet regardless of order.
+// Uses null character as separator to avoid delimiter collision.
 func eqSetSlice(a, b []PatchSet) bool {
 	if len(a) != len(b) {
 		return false
 	}
 	m := map[string]bool{}
 	for _, s := range a {
-		key := strings.Join(s, ",")
+		key := strings.Join(s, "\x00")
 		m[key] = true
 	}
 	for _, s := range b {
-		key := strings.Join(s, ",")
+		key := strings.Join(s, "\x00")
 		if !m[key] {
 			return false
 		}
 	}
 	return true
 }
+
+// KILMinimalConflictBounded computes minimal conflict sets with explicit budgets.
+// maxInputSets limits the number of unique normalized input sets.
+// maxEmitted limits the number of strict subsets to emit.
+// Returns error if any limit is exceeded or invalid.
+func KILMinimalConflictBounded(failures [][]string, maxInputSets int, maxEmitted int) (minimalConflictResult, error) {
+	if maxInputSets <= 0 {
+		return minimalConflictResult{}, ErrBudgetExceeded{msg: "maxInputSets must be positive"}
+	}
+	if maxEmitted <= 0 {
+		return minimalConflictResult{}, ErrBudgetExceeded{msg: "maxEmitted must be positive"}
+	}
+
+	// Normalize without modifying original failures
+	norm := []PatchSet{}
+	for _, f := range failures {
+		ps := PatchSet(f).sorted()
+		if !containsSet(norm, ps) {
+			norm = append(norm, ps)
+		}
+	}
+
+	if len(norm) > maxInputSets {
+		return minimalConflictResult{}, ErrBudgetExceeded{msg: "input set count exceeds maxInputSets"}
+	}
+
+	minimal := []PatchSet{}
+DISJ2:
+	for i, a := range norm {
+		for j, b := range norm {
+			if i == j {
+				continue
+			}
+			if isSubset(b, a) {
+				continue DISJ2
+			}
+		}
+		minimal = append(minimal, a)
+	}
+
+	missing := []PatchSet{}
+	nMissingEmitted := 0
+	for _, ms := range minimal {
+		n := len(ms)
+		if n >= 63 { // potential overflow
+			return minimalConflictResult{}, ErrBudgetExceeded{msg: "minimal set size too large"}
+		}
+		totalSubsets := 1 << n
+		// totalSubsets includes empty and full set; we need strict subsets excluding full
+		possibleEmitted := totalSubsets - 2
+		if anyAbove := nMissingEmitted + possibleEmitted; anyAbove > maxEmitted {
+			return minimalConflictResult{}, ErrBudgetExceeded{msg: "subset emission exceeds maxEmitted"}
+		}
+		subs := generateAllStrictSubsets(ms)
+		for _, sub := range subs {
+			if !containsSet(norm, sub) {
+				if !containsSet(missing, sub) {
+					missing = append(missing, sub)
+					nMissingEmitted++
+					if nMissingEmitted > maxEmitted {
+						return minimalConflictResult{}, ErrBudgetExceeded{msg: "subset emission exceeds maxEmitted"}
+					}
+				}
+			}
+		}
+	}
+
+	return minimalConflictResult{Minimal: minimal, Missing: missing}, nil
+}
+
+// ErrBudgetExceeded indicates a budget limit was surpassed.
+type ErrBudgetExceeded struct{ msg string }
+
+func (e ErrBudgetExceeded) Error() string { return e.msg }

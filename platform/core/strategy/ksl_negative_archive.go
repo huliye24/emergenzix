@@ -3,6 +3,7 @@ package strategy
 import (
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -15,7 +16,7 @@ import (
 //
 // Allowed values:
 //
-//	"rejected", "hold", "invalid", "missing_data", "failed_arm"
+//  "rejected", "hold", "invalid", "missing_data", "failed_arm"
 //
 // The zero value is considered invalid.
 type NegativeOutcome string
@@ -39,8 +40,8 @@ const (
 //
 // Example use:
 //
-//	r := &NegativeRecord{ID:"xyz", Version:5, Outcome:OutcomeRejected, Reason:"market closed"}
-//	err := archive.Add(r)
+//  r := &NegativeRecord{ID:"xyz", Version:5, Outcome:OutcomeRejected, Reason:"market closed"}
+//  err := archive.Add(r)
 //
 // The archive enforces: no duplicate ID+Version, valid outcome.
 //
@@ -62,7 +63,7 @@ type NegativeRecord struct {
 }
 
 // NegativeArchive stores all negative records. The key for each record is
-// the strategy id and version joined by “@“. This mirrors the
+// the strategy id and version joined by "@". This mirrors the
 // keying scheme used by EvidenceRegistry.
 //
 // The archive is intentionally lightweight and safe for concurrent
@@ -70,12 +71,12 @@ type NegativeRecord struct {
 //
 // Example:
 //
-//	archive := NewNegativeArchive()
-//	archive.Add(&NegativeRecord{ID:"a", Version:1, Outcome:OutcomeRejected})
+//  archive := NewNegativeArchive()
+//  archive.Add(&NegativeRecord{ID:"a", Version:1, Outcome:OutcomeRejected})
 //
 // retrieving records:
 //
-//	recs, _ := archive.Get("a", 1)
+//  recs, _ := archive.Get("a", 1)
 type NegativeArchive struct {
 	mu    sync.RWMutex
 	items map[string]NegativeRecord
@@ -86,8 +87,9 @@ func NewNegativeArchive() *NegativeArchive {
 	return &NegativeArchive{items: map[string]NegativeRecord{}}
 }
 
+// archiveKey builds the key string for a record given id and version.
 func archiveKey(id string, version int) string {
-	return fmt.Sprintf("%s@%d", strings.TrimSpace(id), version)
+	return id + "@" + strconv.Itoa(version)
 }
 
 // validOutcome checks whether an outcome is one of the compliant constants.
@@ -128,6 +130,7 @@ func (a *NegativeArchive) Add(rec *NegativeRecord) error {
 // Get retrieves the negative record for the given strategy id and
 // version. It returns the record and true if found.
 func (a *NegativeArchive) Get(id string, version int) (NegativeRecord, bool) {
+	id = strings.TrimSpace(id)
 	k := archiveKey(id, version)
 	a.mu.RLock()
 	defer a.mu.RUnlock()

@@ -54,6 +54,11 @@ func NewT21TransitionCounts() T21TransitionCounts {
 // slots are ignored.
 // Returns a map from symbol to its transition counts.
 func T21CountTransitions(records []T21Record) map[string]T21TransitionCounts {
+	// Fast path: if records are already sorted by Symbol then Slot
+	if isSorted(records) {
+		return fastPath(records)
+	}
+	// Fallback: buffer and sort per symbol (original behaviour)
 	bySym := make(map[string][]T21Record)
 	for _, r := range records {
 		bySym[r.Symbol] = append(bySym[r.Symbol], r)
@@ -74,7 +79,6 @@ func T21CountTransitions(records []T21Record) map[string]T21TransitionCounts {
 				// Skip duplicate or regressing slot.
 				continue
 			}
-
 			// If first record.
 			if !prevSet {
 				currentRun = 1
@@ -102,6 +106,82 @@ func T21CountTransitions(records []T21Record) map[string]T21TransitionCounts {
 			prev = r
 			prevSet = true
 		}
+	}
+
+	return results
+}
+
+// isSorted checks whether records are sorted by Symbol ascending, then Slot ascending
+func isSorted(records []T21Record) bool {
+	if len(records) <= 1 {
+		return true
+	}
+	prev := records[0]
+	for i := 1; i < len(records); i++ {
+		r := records[i]
+		if r.Symbol < prev.Symbol {
+			return false
+		}
+		if r.Symbol == prev.Symbol {
+			if r.Slot <= prev.Slot {
+				return false
+			}
+		}
+		prev = r
+	}
+	return true
+}
+
+// fastPath processes records assuming they are sorted and slot values per symbol are strictly increasing.
+// It streams the data, maintaining the previous record and run length per symbol.
+func fastPath(records []T21Record) map[string]T21TransitionCounts {
+	results := make(map[string]T21TransitionCounts)
+	last := make(map[string]T21Record) // last record per symbol
+	run := make(map[string]int)        // current run length per symbol
+
+	for _, r := range records {
+		sym := r.Symbol
+		if _, exists := results[sym]; !exists {
+			results[sym] = NewT21TransitionCounts()
+		}
+		prev, ok := last[sym]
+		if !ok {
+			// First record for symbol
+			run[sym] = 1
+			// Update max run for the phase
+			if max, ok1 := results[sym].MaxRuns[r.Phase]; !ok1 || run[sym] > max {
+				results[sym].MaxRuns[r.Phase] = run[sym]
+			}
+			last[sym] = r
+			continue
+		}
+
+		// Ignore duplicate or regressing slot
+		if r.Slot <= prev.Slot {
+			continue
+		}
+
+		if r.Slot == prev.Slot+1 {
+			// Consecutive slot.
+			if r.Phase == prev.Phase {
+				run[sym]++
+			} else {
+				run[sym] = 1
+			}
+			// Record transition (including self).
+			t := T21Transition{From: prev.Phase, To: r.Phase}
+			results[sym].Counts[t]++
+		} else {
+			// Gap
+			run[sym] = 1
+		}
+
+		// Update max run for current phase
+		if max, ok1 := results[sym].MaxRuns[r.Phase]; !ok1 || run[sym] > max {
+			results[sym].MaxRuns[r.Phase] = run[sym]
+		}
+
+		last[sym] = r
 	}
 
 	return results

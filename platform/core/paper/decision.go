@@ -34,32 +34,41 @@ type Decision struct {
 	Info       string
 }
 
+// decisionKey is used for idempotency lookups.
+type decisionKey struct {
+	inst string
+	ts   int64
+}
+
 // DecisionLedger holds a set of immutable Decision records.
 // It is safe for concurrent use.
 // On Append, duplicate timestamps are ignored to enforce idempotency.
 // An entry with the same Timestamp is considered already processed.
 // This mirrors the behavior required by the task statement.
-
 type DecisionLedger struct {
 	mu      sync.Mutex
 	entries []Decision
+	index   map[decisionKey]struct{}
 }
 
 // NewDecisionLedger creates an empty decision ledger.
 func NewDecisionLedger() *DecisionLedger {
-	return &DecisionLedger{entries: make([]Decision, 0)}
+	return &DecisionLedger{entries: make([]Decision, 0), index: make(map[decisionKey]struct{})}
 }
 
 // Append adds a Decision to the ledger if its Timestamp has not been recorded yet.
 func (d *DecisionLedger) Append(entry Decision) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	for _, e := range d.entries {
-		if e.Instrument == entry.Instrument && e.Timestamp == entry.Timestamp {
-			return // already recorded; idempotent for this symbol/timestamp
-		}
+	key := decisionKey{inst: entry.Instrument, ts: entry.Timestamp}
+	if d.index == nil {
+		d.index = make(map[decisionKey]struct{})
+	}
+	if _, exists := d.index[key]; exists {
+		return // already recorded; idempotent for this symbol/timestamp
 	}
 	d.entries = append(d.entries, entry)
+	d.index[key] = struct{}{}
 }
 
 // Entries returns a copy of all Decision entries.

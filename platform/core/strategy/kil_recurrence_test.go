@@ -56,3 +56,78 @@ func TestEmptyInput(t *testing.T) {
 		t.Fatalf("expected no results for empty input, got %d items", len(res))
 	}
 }
+
+// Helper to generate records for benchmarks
+func generateRecords(mods int, fprs int, vers int) []ErrorRecord {
+	records := make([]ErrorRecord, 0, mods*fprs*vers)
+	for mi := 0; mi < mods; mi++ {
+		module := "mod" + string(rune('a'+mi))
+		for fi := 0; fi < fprs; fi++ {
+			fp := "fp" + string(rune('a'+fi))
+			for vi := 1; vi <= vers; vi++ {
+				records = append(records, ErrorRecord{Module: module, Fingerprint: fp, Version: vi})
+			}
+		}
+	}
+	return records
+}
+
+func BenchmarkComputeRecurrenceHighRecurrence1k(b *testing.B) {
+	records := make([]ErrorRecord, 0, 1000)
+	// 10 modules, 1 fingerprint each, 100 versions each => 1000 records
+	for m := 0; m < 10; m++ {
+		mod := "mod" + string(rune('a'+m))
+		for v := 1; v <= 100; v++ {
+			records = append(records, ErrorRecord{Module: mod, Fingerprint: "fp", Version: v})
+		}
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		ComputeRecurrence(records)
+	}
+}
+
+func BenchmarkComputeRecurrenceHighRecurrence100k(b *testing.B) {
+	records := make([]ErrorRecord, 0, 100000)
+	// 10 modules, 1 fingerprint each, 10000 versions each => 100k records
+	for m := 0; m < 10; m++ {
+		mod := "mod" + string(rune('a'+m))
+		for v := 1; v <= 10000; v++ {
+			records = append(records, ErrorRecord{Module: mod, Fingerprint: "fp", Version: v})
+		}
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		ComputeRecurrence(records)
+	}
+}
+
+func BenchmarkComputeRecurrenceHighCardinality1k(b *testing.B) {
+	records := make([]ErrorRecord, 0, 1000)
+	// 10 modules, 100 fingerprints each, 1 version each => 1000 records
+	for m := 0; m < 10; m++ {
+		mod := "mod" + string(rune('a'+m))
+		for f := 0; f < 100; f++ {
+			records = append(records, ErrorRecord{Module: mod, Fingerprint: "fp" + string(rune('a'+f)), Version: 1})
+		}
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		ComputeRecurrence(records)
+	}
+}
+
+func BenchmarkComputeRecurrenceHighCardinality100k(b *testing.B) {
+	records := make([]ErrorRecord, 0, 100000)
+	// 10 modules, 10000 fingerprints each, 1 version each => 100k records
+	for m := 0; m < 10; m++ {
+		mod := "mod" + string(rune('a'+m))
+		for f := 0; f < 10000; f++ {
+			records = append(records, ErrorRecord{Module: mod, Fingerprint: "fp" + string(rune('a'+f)), Version: 1})
+		}
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		ComputeRecurrence(records)
+	}
+}

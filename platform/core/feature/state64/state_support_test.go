@@ -98,3 +98,36 @@ func TestPhaseCounts(t *testing.T) {
 		t.Fatalf("state30 expected %s got %s", StateSupportUnreachable, res[30].Class)
 	}
 }
+
+// Benchmarks to observe allocation/latency benefit of preallocated labels
+func BenchmarkClassify(b *testing.B) {
+	rules := AllReachable()
+	classifier := NewStateSupport(rules, 3)
+	counts := make(map[uint8]int, 64)
+	for i := 0; i < 64; i++ {
+		counts[uint8(i)] = i % 5
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_, err := classifier.Classify(counts)
+		if err != nil {
+			b.Fatalf("unexpected error: %v", err)
+		}
+	}
+}
+
+func BenchmarkPhaseCounts(b *testing.B) {
+	reachable := []uint8{0, 1, 2, 3, 4, 5}
+	min := 2
+	counts := make(map[uint8]int, 64)
+	for i := 0; i < 64; i++ {
+		counts[uint8(i)] = i % 5
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_, err := PhaseCounts(counts, reachable, min)
+		if err != nil {
+			b.Fatalf("unexpected error: %v", err)
+		}
+	}
+}

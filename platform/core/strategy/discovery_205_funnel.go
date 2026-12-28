@@ -58,6 +58,13 @@ type Funnel struct {
 	mu          sync.Mutex
 	problems    map[string]*ProblemInfo
 	predictions map[string]struct{}
+
+	// Incremental counts maintained for O(1) snapshots.
+	contactCount      int
+	verificationCount int
+	prototypeCount    int
+	reproductionCount int
+	unresolvedCount   int
 }
 
 // NewFunnel returns a fresh funnel instance.
@@ -77,27 +84,51 @@ func (f *Funnel) MarkStage(id string, stage FunnelStage, pred string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
+	// Lazy initialization of maps for zero-value support.
+	if f.problems == nil {
+		f.problems = make(map[string]*ProblemInfo)
+	}
 	pi, ok := f.problems[id]
 	if !ok {
 		pi = &ProblemInfo{}
 		f.problems[id] = pi
+		// New problem is initially unresolved.
+		f.unresolvedCount++
 	}
 
 	switch stage {
 	case FunnelFunnelStageContact:
-		pi.Contact = true
+		if !pi.Contact {
+			pi.Contact = true
+			f.contactCount++
+		}
 	case FunnelStagePrediction:
 		if !pi.Prediction {
 			pi.Prediction = true
 			pi.PredictionText = pred
-			f.predictions[pred] = struct{}{}
+			if f.predictions == nil {
+				f.predictions = make(map[string]struct{})
+			}
+			if _, exists := f.predictions[pred]; !exists {
+				f.predictions[pred] = struct{}{}
+			}
 		}
 	case FunnelStageVerification:
-		pi.Verification = true
+		if !pi.Verification {
+			pi.Verification = true
+			f.verificationCount++
+		}
 	case FunnelStagePrototype:
-		pi.Prototype = true
+		if !pi.Prototype {
+			pi.Prototype = true
+			f.prototypeCount++
+		}
 	case FunnelStageReproduction:
-		pi.Reproduction = true
+		if !pi.Reproduction {
+			pi.Reproduction = true
+			f.reproductionCount++
+			f.unresolvedCount--
+		}
 	}
 }
 
@@ -126,30 +157,12 @@ func (f *Funnel) Snapshot() CountsSnapshot {
 
 	var cs CountsSnapshot
 	cs.SourceProblems = len(f.problems)
-	for _, pi := range f.problems {
-		if pi.Contact {
-			cs.ContactCount++
-		}
-		if pi.Prediction {
-			cs.PredictionUnique++
-		}
-		if pi.Verification {
-			cs.VerificationCount++
-		}
-		if pi.Prototype {
-			cs.PrototypeCount++
-		}
-		if pi.Reproduction {
-			cs.ReproductionCount++
-		}
-	}
+	cs.ContactCount = f.contactCount
 	cs.PredictionUnique = len(f.predictions)
-	cs.UnresolvedCount = 0
-	for _, pi := range f.problems {
-		if !pi.Reproduction {
-			cs.UnresolvedCount++
-		}
-	}
+	cs.VerificationCount = f.verificationCount
+	cs.PrototypeCount = f.prototypeCount
+	cs.ReproductionCount = f.reproductionCount
+	cs.UnresolvedCount = f.unresolvedCount
 	return cs
 }
 
