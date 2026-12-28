@@ -143,7 +143,15 @@ func KILQB03AuditMatched(p KILQB03Plan, attempts []KILQB03Attempt) (KILQB03Repor
 	terminals := map[[2]string]bool{}
 	dups := map[string]int{}
 	for _, a := range attempts {
+		// Omit future receipts before any payload or census validation. Node identity is
+		// used only to select its predeclared cutoff; unmatched identities use plan cutoff.
+		if a.AvailableAt > p.Cutoff {
+			continue
+		}
 		n, ok := nodes[a.NodeID]
+		if ok && a.AvailableAt > n.Cutoff {
+			continue
+		}
 		v, exists := byPlan[a.NodeID][a.Key]
 		if !ok || !exists || a.Identity != id || a.PlanSHA != planSHA || a.StateSHA != n.StateSHA || a.AttemptID != v.AttemptID || a.AvailableAt < v.At || a.Cost < 0 || a.Cost > 1e9 || a.Depth < 0 || a.Depth > n.DepthBudget {
 			return z, fmt.Errorf("invalid receipt identity/budget")
@@ -173,7 +181,7 @@ func KILQB03AuditMatched(p KILQB03Plan, attempts []KILQB03Attempt) (KILQB03Repor
 		default:
 			return z, fmt.Errorf("invalid status")
 		}
-		if a.AvailableAt <= n.Cutoff && (!KILQB03Bound(a.Reward) || (a.Status != "KNOWN" && a.Reward != 0)) {
+		if !KILQB03Bound(a.Reward) || (a.Status != "KNOWN" && a.Reward != 0) {
 			return z, fmt.Errorf("invalid observed reward")
 		}
 		m[a.Key] = a
@@ -244,10 +252,6 @@ func KILQB03AuditMatched(p KILQB03Plan, attempts []KILQB03Attempt) (KILQB03Repor
 				q.Missing++
 				continue
 			}
-			if a.AvailableAt > n.Cutoff {
-				q.Unknown++
-				continue
-			}
 			q.Cost += a.Cost
 			switch a.Status {
 			case "KNOWN":
@@ -273,7 +277,7 @@ func KILQB03AuditMatched(p KILQB03Plan, attempts []KILQB03Attempt) (KILQB03Repor
 			plan := byPlan[n.NodeID][v.Key]
 			q.MatchedAttemptIDs = append(q.MatchedAttemptIDs, plan.AttemptID)
 			a, ok := by[n.NodeID][v.Key]
-			if ok && a.AvailableAt <= n.Cutoff {
+			if ok {
 				q.MatchedCost += a.Cost
 				vCost := [2]int64{a.Cost, int64(a.Depth)}
 				if j == 0 {

@@ -103,3 +103,38 @@ func TestKILQB03SeedPlanBinding(t *testing.T) {
 		t.Fatal(q)
 	}
 }
+
+func TestKILQB03FutureOmission(t *testing.T) {
+	p, a := KILQB03Fixture()
+	want, e := KILQB03AuditMatched(p, append(append([]KILQB03Attempt{}, a[:1]...), a[2:]...))
+	if e != nil {
+		t.Fatal(e)
+	}
+	a[1].AvailableAt = 301
+	a[1].TerminalID = a[0].TerminalID
+	a[1].Cost = -1
+	a[1].Reward = 0
+	got, e := KILQB03AuditMatched(p, a)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatal("late changes visible census", e)
+	}
+	p, a = KILQB03Fixture()
+	want, e = KILQB03AuditMatched(p, a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := a[0]
+	late.AvailableAt = 301
+	late.Status = "bad"
+	late.Depth = -1
+	got, e = KILQB03AuditMatched(p, append([]KILQB03Attempt{late}, a...))
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatal("late retry changed visible", e)
+	}
+	late.NodeID = "unknown"
+	late.AvailableAt = p.Cutoff + 1
+	got, e = KILQB03AuditMatched(p, append(a, late))
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatal("future invalid node changed report", e)
+	}
+}
