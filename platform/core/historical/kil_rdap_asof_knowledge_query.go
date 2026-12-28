@@ -28,15 +28,24 @@ type KILRDAPRD02Record struct {
 	RightsAvailableAt, RightsExpiresAt                                time.Time
 	RightsSource, RightsVersion, RightsScope, RightsUse               string
 }
+
+// Separate synthetic revocation routing receipt; only a declaration known
+// by cutoff can suppress older grant revisions. No authentication is implied.
+type KILRDAPRD02Revocation struct {
+	RecordID, Source, Version, Scope, Use, ReceiptSHA string
+	ThroughRevision                                   uint64
+	EffectiveAt, AvailableAt                          time.Time
+}
 type KILRDAPRD02Query struct {
 	Cutoff                                                                               time.Time
 	Instrument, Regime, Mechanism, Scope, Version, Split, ModelContext, RankingPolicySHA string
 	AllowedSources, AllowedGrades                                                        []string
 	MaxResults, MaxMetadataBytes                                                         int
 	MinScore                                                                             float64
+	Revocations                                                                          []KILRDAPRD02Revocation
 }
 type KILRDAPRD02Result struct {
-	Status, SnapshotSHA, ResultSHA                                                 string
+	Status, SnapshotSHA, ResultSHA, Authority                                      string
 	Records                                                                        []KILRDAPRD02Record
 	Expected, AsOf, Eligible, Supporting, Counterexamples, Returned, MetadataBytes int
 }
@@ -105,7 +114,7 @@ func KILRDAPRD02Scope(q KILRDAPRD02Query, r KILRDAPRD02Record) bool {
 func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAPRD02Result, error) {
 	bad := KILRDAPRD02Result{Status: "INVALID"}
 	invalid := func() (KILRDAPRD02Result, error) { return bad, errors.New("invalid bounded RDAP query or evidence") }
-	if len(records) > KILRDAPRD02MaxRecords || !KILRDAPRD02Time(q.Cutoff) || q.MaxResults <= 0 || q.MaxResults > KILRDAPRD02MaxResults || q.MaxMetadataBytes <= 0 || q.MaxMetadataBytes > KILRDAPRD02MaxBytes || !KILRDAPRD02Score(q.MinScore) || !(q.Split == "TRAIN" || q.Split == "DEV") || !KILRDAPRD02SHA(q.RankingPolicySHA) {
+	if len(records) > KILRDAPRD02MaxRecords || len(q.Revocations) > KILRDAPRD02MaxRecords || !KILRDAPRD02Time(q.Cutoff) || q.MaxResults <= 0 || q.MaxResults > KILRDAPRD02MaxResults || q.MaxMetadataBytes <= 0 || q.MaxMetadataBytes > KILRDAPRD02MaxBytes || !KILRDAPRD02Score(q.MinScore) || !(q.Split == "TRAIN" || q.Split == "DEV") || !KILRDAPRD02SHA(q.RankingPolicySHA) {
 		return invalid()
 	}
 	for _, v := range []string{q.Instrument, q.Regime, q.Mechanism, q.Scope, q.Version, q.ModelContext} {
@@ -128,6 +137,12 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 	candidates := []KILRDAPRD02Record{}
 	for _, r := range records {
 		if !KILRDAPRD02Scope(q, r) || !sources[r.EvidenceSource] || r.AvailableAt.After(q.Cutoff) {
+			continue
+		}
+
+		// Explicitly unauthorized or not-yet-known rights envelopes are invisible:
+		// do not inspect their identifiers, revisions, payload, or duplicates.
+		if !KILRDAPRD02GrantVisible(q, r) {
 			continue
 		}
 		if !KILRDAPRD02Time(r.AvailableAt) || !KILRDAPRD02ID(r.ID) || r.Revision == 0 {
@@ -153,13 +168,12 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 			latest = append(latest, r)
 		}
 	}
-	out := KILRDAPRD02Result{Status: "UNKNOWN"}
+	out := KILRDAPRD02Result{Status: "UNKNOWN", Authority: "SYNTHETIC_ONLY_UNVERIFIED"}
 	visible := []KILRDAPRD02Record{}
 	eligible := []KILRDAPRD02Record{}
+	revocations := KILRDAPRD02RevocationIndex(q)
 	for _, r := range latest {
-		// A current revoked, absent or expired grant suppresses its older revision
-		// without exposing the denied record or count in model-visible results.
-		if r.Rights != "ALLOWED_RESEARCH" || r.RightsSource != r.EvidenceSource || r.RightsVersion != r.Version || r.RightsScope != r.Scope || r.RightsUse != "RESEARCH_ONLY" || !KILRDAPRD02SHA(r.RightsReceiptSHA) || !KILRDAPRD02Time(r.RightsAvailableAt) || !KILRDAPRD02Time(r.RightsExpiresAt) || r.RightsAvailableAt.After(q.Cutoff) || !r.RightsExpiresAt.After(q.Cutoff) || !r.RightsExpiresAt.After(r.RightsAvailableAt) {
+		if revocations[KILRDAPRD02RevocationKey{r.ID, r.EvidenceSource}] >= r.Revision {
 			continue
 		}
 		if !grades[r.EvidenceGrade] {
@@ -194,6 +208,9 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 	sort.Strings(q.AllowedSources)
 	q.AllowedGrades = append([]string(nil), q.AllowedGrades...)
 	sort.Strings(q.AllowedGrades)
+	// Do not expose unrelated/future/invalid revocation metadata in the query
+	// digest. Its only decision effect is removing a matching revoked grant.
+	q.Revocations = nil
 	out.SnapshotSHA = KILRDAPRD02Hash(struct {
 		Domain  string
 		Query   KILRDAPRD02Query
@@ -252,4 +269,29 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 		Result KILRDAPRD02Result
 	}{"RD02/result/v2", out})
 	return out, nil
+}
+
+// Rights metadata is an opaque caller-provided grant envelope. A real
+// authorization layer must authenticate the snapshot before use. Missing or
+// future grants are not usable; they cannot revoke prior grants by inference.
+func KILRDAPRD02GrantVisible(q KILRDAPRD02Query, r KILRDAPRD02Record) bool {
+	return r.Rights == "ALLOWED_RESEARCH" && r.RightsSource == r.EvidenceSource && r.RightsVersion == r.Version && r.RightsScope == r.Scope && r.RightsUse == "RESEARCH_ONLY" && KILRDAPRD02SHA(r.RightsReceiptSHA) && KILRDAPRD02Time(r.RightsAvailableAt) && KILRDAPRD02Time(r.RightsExpiresAt) && !r.RightsAvailableAt.After(q.Cutoff) && r.RightsExpiresAt.After(q.Cutoff) && r.RightsExpiresAt.After(r.RightsAvailableAt)
+}
+
+type KILRDAPRD02RevocationKey struct{ ID, Source string }
+
+func KILRDAPRD02RevocationIndex(q KILRDAPRD02Query) map[KILRDAPRD02RevocationKey]uint64 {
+	out := map[KILRDAPRD02RevocationKey]uint64{}
+	for _, v := range q.Revocations {
+		if v.Version != q.Version || v.Scope != q.Scope || v.Use != "RESEARCH_ONLY" || v.ThroughRevision == 0 || !KILRDAPRD02ID(v.RecordID) || !KILRDAPRD02ID(v.Source) {
+			continue
+		}
+		if KILRDAPRD02SHA(v.ReceiptSHA) && KILRDAPRD02Time(v.EffectiveAt) && KILRDAPRD02Time(v.AvailableAt) && !v.EffectiveAt.After(q.Cutoff) && !v.AvailableAt.After(q.Cutoff) {
+			key := KILRDAPRD02RevocationKey{v.RecordID, v.Source}
+			if v.ThroughRevision > out[key] {
+				out[key] = v.ThroughRevision
+			}
+		}
+	}
+	return out
 }

@@ -55,6 +55,13 @@ func TestKILRDAPRD02HistoricalRevision(t *testing.T) {
 		t.Fatal(r, e)
 	}
 	q.Cutoff = q.Cutoff.Add(time.Hour)
+	// A denied content row is not a revocation receipt. The older valid
+	// grant remains unless an effective, known, matching receipt exists.
+	r, e = KILRDAPRD02Lookup(q, x)
+	if e != nil || r.Returned != 2 {
+		t.Fatal(r, e)
+	}
+	q.Revocations = []KILRDAPRD02Revocation{{RecordID: "a", Source: x[0].EvidenceSource, Version: q.Version, Scope: q.Scope, Use: "RESEARCH_ONLY", ReceiptSHA: KILRDAPRD02Hash("revocation"), ThroughRevision: 1, EffectiveAt: q.Cutoff, AvailableAt: q.Cutoff}}
 	r, e = KILRDAPRD02Lookup(q, x)
 	if e != nil || r.Returned != 1 || r.Records[0].ID != "b" {
 		t.Fatal(r, e)
@@ -197,5 +204,45 @@ func TestKILRDAPRD02ReviewerSnapshotAndRightsBinding(t *testing.T) {
 	second, e := KILRDAPRD02Lookup(q, x)
 	if e != nil || first.SnapshotSHA == second.SnapshotSHA || first.ResultSHA == second.ResultSHA || !reflect.DeepEqual(first.Records, second.Records) {
 		t.Fatal(first, second, e)
+	}
+}
+
+func TestKILRDAPRD02ReviewerDeniedEnvelope(t *testing.T) {
+	q, x := KILRDAPRD02Fixture()
+	before, e := KILRDAPRD02Lookup(q, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	denied := x[0]
+	denied.ID = ""
+	denied.Revision = 0
+	denied.Rights = "DENIED"
+	denied.MetadataScore = math.NaN()
+	got, e := KILRDAPRD02Lookup(q, append(x, denied, denied))
+	if e != nil || !reflect.DeepEqual(before, got) {
+		t.Fatalf("denied malformed metadata altered visible result: %+v %v", got, e)
+	}
+}
+
+func TestKILRDAPRD02ReviewerFutureRightsNoRetroRevocation(t *testing.T) {
+	q, x := KILRDAPRD02Fixture()
+	before, e := KILRDAPRD02Lookup(q, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	futureGrant := x[0]
+	futureGrant.Revision = 2
+	futureGrant.AvailableAt = q.Cutoff
+	futureGrant.RightsAvailableAt = q.Cutoff.Add(time.Minute)
+	futureGrant.MetadataScore = math.NaN()
+	q.Revocations = []KILRDAPRD02Revocation{{RecordID: "a", Source: x[0].EvidenceSource, Version: q.Version, Scope: q.Scope, Use: "RESEARCH_ONLY", ReceiptSHA: KILRDAPRD02Hash("revocation"), ThroughRevision: 1, EffectiveAt: q.Cutoff, AvailableAt: q.Cutoff.Add(time.Minute)}}
+	after, e := KILRDAPRD02Lookup(q, append(x, futureGrant))
+	if e != nil || !reflect.DeepEqual(before, after) {
+		t.Fatal(after, e)
+	}
+	q.Revocations[0].AvailableAt = q.Cutoff
+	after, e = KILRDAPRD02Lookup(q, append(x, futureGrant))
+	if e != nil || after.Returned != 1 || after.Records[0].ID != "b" || after.Authority != "SYNTHETIC_ONLY_UNVERIFIED" {
+		t.Fatal(after, e)
 	}
 }
