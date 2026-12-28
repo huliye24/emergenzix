@@ -10,6 +10,8 @@ import (
 	"math/big"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 type T900x345C031Asset struct {
@@ -18,6 +20,7 @@ type T900x345C031Asset struct {
 	Tradable                        bool
 }
 type T900x345C031Result struct {
+	ResidualOOSBetaStatus, ActualFinancingStatus                           string
 	N                                                                      int
 	GrossExposure, PortfolioReturn, FinancingCost, NetReturn, ResidualBeta float64
 	Status                                                                 string
@@ -28,7 +31,7 @@ func c031Finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 // Legacy untimed arithmetic only; beta-ranked legs equally weighted within
 // leg then rescaled to one gross notional and exact training beta neutrality.
 func T900x345C031BettingAgainstBeta(assets []T900x345C031Asset, financingRate float64) (T900x345C031Result, error) {
-	r := T900x345C031Result{Status: "UNKNOWN"}
+	r := T900x345C031Result{Status: "UNKNOWN", ResidualOOSBetaStatus: "UNKNOWN_NO_OOS_MARKET_EVIDENCE", ActualFinancingStatus: "UNKNOWN_NO_ACTUAL_COST_EVIDENCE"}
 	bad := func() (T900x345C031Result, error) {
 		return T900x345C031Result{}, errors.New("invalid C031 legacy inputs")
 	}
@@ -38,7 +41,7 @@ func T900x345C031BettingAgainstBeta(assets []T900x345C031Asset, financingRate fl
 	seen := map[string]bool{}
 	var v []T900x345C031Asset
 	for _, a := range assets {
-		if a.ID == "" || seen[a.ID] || !c031Finite(a.Return) || math.Abs(a.Return) > 1e6 || !c031Finite(a.BetaTraining) || a.BetaTraining <= 0 || a.BetaTraining > 1e6 || !c031Finite(a.Financing) || a.Financing < 0 || a.Financing > 1e6 {
+		if !c031ID(a.ID) || seen[a.ID] || !c031Finite(a.Return) || math.Abs(a.Return) > 1e6 || !c031Finite(a.BetaTraining) || a.BetaTraining <= 0 || a.BetaTraining > 1e6 || !c031Finite(a.Financing) || a.Financing < 0 || a.Financing > 1e6 {
 			return bad()
 		}
 		seen[a.ID] = true
@@ -119,6 +122,7 @@ type C031Weight struct {
 	BetaMicro          int64
 }
 type C031Report struct {
+	ResidualOOSBetaStatus, ActualFinancingStatus, ActualCostStatus   string
 	Identity                                                         C031Identity
 	PlanSHA                                                          string
 	Cutoff                                                           int64
@@ -128,7 +132,9 @@ type C031Report struct {
 	TradingPermitted                                                 bool
 }
 
-func c031ID(s string) bool { return s != "" && len(s) <= 128 && strings.TrimSpace(s) == s }
+func c031ID(s string) bool {
+	return s != "" && len(s) <= 128 && utf8.ValidString(s) && strings.TrimSpace(s) == s && strings.IndexFunc(s, unicode.IsControl) < 0
+}
 func C031PlanSHA(p C031Plan) string {
 	id := p.Identity
 	if id.Scope != "SYNTHETIC_ENGINEERING" || id.BetaUnit != "MICRO_BETA" || id.ReturnUnit != "BASIS_POINTS" || id.TimeUnit != "UTC_UNIX_MS" || !c031ID(id.Dataset) || !c031ID(id.Version) || !c031ID(id.Source) || !c031ID(id.Venue) || p.TrainingStart <= 0 || p.TrainingEnd <= p.TrainingStart || p.FrozenAt < p.TrainingEnd || p.OOSStart <= p.FrozenAt || p.OOSEnd <= p.OOSStart || p.Cutoff < p.FrozenAt || p.LongCostBP < 0 || p.LongCostBP > 10000 || p.ShortCostBP < 0 || p.ShortCostBP > 10000 || len(p.Estimates) < 1 || len(p.Estimates) > C031MaxAssets {
@@ -171,7 +177,7 @@ func C031Audit(p C031Plan, rows []C031Outcome) (C031Report, error) {
 	if sha == "" || len(rows) > 2*C031MaxAssets {
 		return bad()
 	}
-	r := C031Report{Identity: p.Identity, PlanSHA: sha, Cutoff: p.Cutoff, Expected: len(p.Estimates), Status: "HOLD_UNKNOWN_OR_INSUFFICIENT"}
+	r := C031Report{Identity: p.Identity, PlanSHA: sha, Cutoff: p.Cutoff, Expected: len(p.Estimates), Status: "HOLD_UNKNOWN_OR_INSUFFICIENT", ResidualOOSBetaStatus: "UNKNOWN_NO_OOS_MARKET_EVIDENCE", ActualFinancingStatus: "UNKNOWN_NO_ACTUAL_FINANCING_EVIDENCE", ActualCostStatus: "UNKNOWN_NO_ACTUAL_COST_EVIDENCE"}
 	roster := map[string]bool{}
 	var usable []C031Estimate
 	for _, a := range p.Estimates {
@@ -190,7 +196,7 @@ func C031Audit(p C031Plan, rows []C031Outcome) (C031Report, error) {
 		if x.AvailableAt > p.Cutoff {
 			continue
 		}
-		if !roster[x.Asset] || x.Identity != p.Identity || x.PlanSHA != sha || x.From != p.OOSStart || x.To != p.OOSEnd {
+		if !c031ID(x.Asset) || !roster[x.Asset] || x.Identity != p.Identity || x.PlanSHA != sha || x.From != p.OOSStart || x.To != p.OOSEnd {
 			return bad()
 		}
 		if _, ok := by[x.Asset]; ok {

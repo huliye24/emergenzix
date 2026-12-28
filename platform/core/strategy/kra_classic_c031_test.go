@@ -90,3 +90,30 @@ func TestC031PositiveSameSideAndNegativeCost(t *testing.T) {
 		t.Fatal("negative financing")
 	}
 }
+
+func TestC031InvalidUTF8PlanIdentity(t *testing.T) {
+	id := C031Identity{"SYNTHETIC_ENGINEERING", "D", "V", "S", "VENUE", "MICRO_BETA", "BASIS_POINTS", "UTC_UNIX_MS"}
+	p := C031Plan{id, 1, 10, 12, 20, 30, 35, 4, 8, []C031Estimate{{"low", "r1", 11, 500000, true, true}, {"high", "r2", 12, 1500000, true, true}}}
+	p.Estimates[0].Asset = string([]byte{0xff})
+	if C031PlanSHA(p) != "" {
+		t.Error("malformed asset ID hashed rather than rejected")
+	}
+	p.Estimates[0].Asset = "low"
+	p.Estimates[0].ReceiptID = string([]byte{0xfe})
+	if C031PlanSHA(p) != "" {
+		t.Error("malformed receipt ID hashed rather than rejected")
+	}
+	if _, e := T900x345C031BettingAgainstBeta([]T900x345C031Asset{{ID: string([]byte{0xff}), BetaTraining: .5, Tradable: true}}, 0); e == nil {
+		t.Error("legacy malformed ID accepted")
+	}
+}
+
+func TestC031ActualOOSAndCostRemainUnknown(t *testing.T) {
+	id := C031Identity{"SYNTHETIC_ENGINEERING", "D", "V", "S", "VENUE", "MICRO_BETA", "BASIS_POINTS", "UTC_UNIX_MS"}
+	p := C031Plan{id, 1, 10, 12, 20, 30, 35, 4, 8, []C031Estimate{{"low", "r1", 11, 500000, true, true}, {"high", "r2", 12, 1500000, true, true}}}
+	rows := []C031Outcome{{id, "low", C031PlanSHA(p), 20, 30, 31, 100, true}, {id, "high", C031PlanSHA(p), 20, 30, 31, -40, true}}
+	r, e := C031Audit(p, rows)
+	if e != nil || r.ResidualTrainingBeta != "0" || r.ResidualOOSBetaStatus != "UNKNOWN_NO_OOS_MARKET_EVIDENCE" || r.ActualFinancingStatus != "UNKNOWN_NO_ACTUAL_FINANCING_EVIDENCE" || r.ActualCostStatus != "UNKNOWN_NO_ACTUAL_COST_EVIDENCE" {
+		t.Fatal(r, e)
+	}
+}
