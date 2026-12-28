@@ -139,3 +139,30 @@ func T900x152equal(a, b []float64) bool {
 	}
 	return true
 }
+
+func TestT900x152StrictArithmetic(t *testing.T) {
+	if _, _, _, _, e := T900x152IntervalScore([]float64{0}, []float64{1}, []float64{.5}, math.NaN()); e == nil {
+		t.Fatal("NaN alpha accepted")
+	}
+	if _, _, _, _, e := T900x152IntervalScore([]float64{0, 0}, []float64{math.MaxFloat64, math.MaxFloat64}, []float64{0, 0}, .5); e == nil {
+		t.Fatal("accumulator overflow accepted")
+	}
+}
+
+func TestT900x152ExactFiniteAndBounds(t *testing.T) {
+	// 2/alpha alone is not representable, but the actual rational penalty is 2.
+	_, w, s, n, e := T900x152IntervalScore([]float64{0}, []float64{0}, []float64{math.SmallestNonzeroFloat64}, math.SmallestNonzeroFloat64)
+	if e != nil || w != 0 || s != 2 || n != 1 {
+		t.Fatal(w, s, n, e)
+	}
+	if _, _, _, _, e = T900x152IntervalScore([]float64{-math.MaxFloat64}, []float64{math.MaxFloat64}, []float64{0}, .5); e == nil {
+		t.Fatal("width overflow")
+	}
+	cv, w, s, n, e := T900x152IntervalScore([]float64{0, 0}, []float64{1, 1}, []float64{0, 1}, .5)
+	if e != nil || cv != 1 || w != 1 || s != 1 || n != 2 {
+		t.Fatal(cv, w, s, n, e)
+	}
+	if _, _, _, _, e = T900x152IntervalScore(make([]float64, T900x152MaxSamples+1), make([]float64, T900x152MaxSamples+1), make([]float64, T900x152MaxSamples+1), .5); e == nil {
+		t.Fatal("size cap")
+	}
+}
