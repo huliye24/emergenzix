@@ -294,3 +294,28 @@ func TestKILDA01TypedEvidenceAndBounds(t *testing.T) {
 		t.Fatal("budget")
 	}
 }
+
+func TestKILDA01UnknownSourceAndZeroDigestRegression(t *testing.T) {
+	c := NewKILDA01Catalog()
+	v := true
+	a := KILDA01Asset{Name: "a", Version: "v1", Kind: KILDA01AssetKindRawObservation, ContentHash: KILDA01ComputeHash([]byte("x")), KILDA01Size: 1, Schema: "s", Owner: "synthetic", RetentionCategory: "short", Source: "unknown", EvidenceClass: "SYNTHETIC", ReceiptSHA: KILDA01ComputeHash([]byte("r")), Rights: "synthetic", ProvenanceVisibility: &v}
+	if e := c.Add(a); e != nil {
+		t.Fatal(e)
+	}
+	got, _ := c.Get(a.Name, a.Version)
+	if got.KILDA01MetadataStatus() != "UNKNOWN" {
+		t.Errorf("unknown source treated as structural: %+v", got)
+	}
+	zero := "0000000000000000000000000000000000000000000000000000000000000000"
+	a.Name = "b"
+	a.ContentHash = zero
+	if c.Add(a) == nil {
+		t.Error("zero content hash accepted")
+	}
+	a.Name = "c"
+	a.ContentHash = KILDA01ComputeHash([]byte("x"))
+	a.ReceiptSHA = zero
+	if c.Add(a) == nil {
+		t.Error("zero receipt hash accepted")
+	}
+}

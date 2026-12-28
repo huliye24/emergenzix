@@ -66,7 +66,7 @@ func KILDA01Field(s string) bool {
 	return len(s) > 0 && len(s) <= KILDA01MaxFieldBytes && utf8.ValidString(s) && strings.TrimSpace(s) == s && strings.IndexFunc(s, unicode.IsControl) < 0
 }
 func KILDA01HashValid(s string) bool {
-	if len(s) != 64 {
+	if len(s) != 64 || s == strings.Repeat("0", 64) {
 		return false
 	}
 	for _, c := range s {
@@ -87,7 +87,7 @@ func KILDA01Clone(a KILDA01Asset) KILDA01Asset {
 // MetadataStatus expresses missing evidence, not actual rights, data availability,
 // or training authorization. A supplied receipt is only a caller assertion.
 func (a KILDA01Asset) KILDA01MetadataStatus() string {
-	if a.Source == "UNKNOWN" || a.Source == "" || a.Rights == "" || strings.EqualFold(a.Rights, "unknown") || a.ProvenanceVisibility == nil || a.EvidenceClass == "UNKNOWN" || a.EvidenceClass == "" || a.ReceiptSHA == "" {
+	if strings.EqualFold(a.Source, "UNKNOWN") || a.Source == "" || a.Rights == "" || strings.EqualFold(a.Rights, "unknown") || a.ProvenanceVisibility == nil || a.EvidenceClass == "UNKNOWN" || a.EvidenceClass == "" || a.ReceiptSHA == "" {
 		return "UNKNOWN"
 	}
 	return "STRUCTURAL_METADATA_ONLY"
@@ -120,7 +120,7 @@ func KILDA01Validate(a KILDA01Asset) error {
 // Add inserts the asset into the catalog. It rejects conflicting definitions: same name and version with differing fields.
 func (c *KILDA01Catalog) Add(a KILDA01Asset) error {
 	// Legacy missing source/class is explicitly UNKNOWN, not a source grant.
-	if a.Source == "" {
+	if a.Source == "" || strings.EqualFold(a.Source, "UNKNOWN") {
 		a.Source = "UNKNOWN"
 	}
 	if a.EvidenceClass == "" {
