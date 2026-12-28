@@ -21,18 +21,18 @@ type KRAC042Plan struct {
 }
 type KRAC042Observation struct {
 	Instrument, Source, Version, PriceUnit, Cohort, Split string
-	At, AvailableAt, BasisAvailableAt                     time.Time
-	Action, Side                                          string  // DISPOSE (observed reduction/cover), HOLD, NO_POSITION, UNKNOWN; LONG/SHORT
-	Basis, Mark                                           float64 // positive price per unit, gross before cost
+	At, AvailableAt, BasisAvailableAt, MarkAvailableAt    time.Time // action receipt, basis receipt, mark receipt independently
+	Action, Side                                          string    // DISPOSE (observed reduction/cover), HOLD, NO_POSITION, UNKNOWN; LONG/SHORT
+	Basis, Mark                                           float64   // positive price per unit, gross before cost
 }
 type KRAC042Group struct {
 	Opportunities, Disposals, Holds int
 	DisposalFraction                *float64
 }
 type KRAC042Sample struct {
-	At                       time.Time
-	Class, Action, Side      string
-	Basis, Mark, GrossMoveBP float64
+	At, ActionAvailableAt, BasisAvailableAt, MarkAvailableAt time.Time
+	Class, Action, Side                                      string
+	Basis, Mark, GrossMoveBP                                 float64
 }
 type KRAC042Report struct {
 	Status, Reason, Economics, Costs, SourceEvidence        string
@@ -108,19 +108,32 @@ func kraC042Result(p KRAC042Plan, rows []KRAC042Observation) KRAC042Report {
 			continue
 		}
 		if r.Action == "NO_POSITION" {
-			if r.Side != "" || r.Basis != 0 || r.Mark != 0 || !r.BasisAvailableAt.IsZero() {
+			if r.Side != "" || r.Basis != 0 || r.Mark != 0 || !r.BasisAvailableAt.IsZero() || !r.MarkAvailableAt.IsZero() {
 				return invalid("NO_POSITION_CONTRADICTION")
 			}
 			out.NoPosition++
 			continue
 		}
-		if r.Action != "DISPOSE" && r.Action != "HOLD" || r.Side != "LONG" && r.Side != "SHORT" || !kraC042Price(r.Basis) || !kraC042Price(r.Mark) || !kraC042Time(r.BasisAvailableAt) {
+		if r.Action != "DISPOSE" && r.Action != "HOLD" || r.Side != "LONG" && r.Side != "SHORT" {
 			return invalid("INVALID_OBSERVATION")
 		}
-		if r.BasisAvailableAt.After(r.At) {
+		// Basis and mark must both have been known at the original opportunity.
+		// The observed action receipt can arrive later, but only through cutoff.
+		// Do not inspect unavailable mark/basis payloads, even if populated.
+		if r.BasisAvailableAt.IsZero() || r.MarkAvailableAt.IsZero() {
 			out.Unknown++
 			continue
-		} // not known at decision
+		}
+		if !kraC042Time(r.BasisAvailableAt) || !kraC042Time(r.MarkAvailableAt) {
+			return invalid("INVALID_PRICE_RECEIPT_TIME")
+		}
+		if r.BasisAvailableAt.After(r.At) || r.MarkAvailableAt.After(r.At) {
+			out.Unknown++
+			continue
+		}
+		if !kraC042Price(r.Basis) || !kraC042Price(r.Mark) {
+			return invalid("INVALID_OBSERVATION")
+		}
 		sign := 1.0
 		if r.Side == "SHORT" {
 			sign = -1
@@ -145,7 +158,7 @@ func kraC042Result(p KRAC042Plan, rows []KRAC042Observation) KRAC042Report {
 			g.Holds++
 		}
 		out.Valid++
-		out.Samples = append(out.Samples, KRAC042Sample{r.At, class, r.Action, r.Side, r.Basis, r.Mark, move})
+		out.Samples = append(out.Samples, KRAC042Sample{r.At, r.AvailableAt, r.BasisAvailableAt, r.MarkAvailableAt, class, r.Action, r.Side, r.Basis, r.Mark, move})
 	}
 	for _, g := range []*KRAC042Group{&out.Winners, &out.Losers, &out.Flat} {
 		if g.Opportunities > 0 {

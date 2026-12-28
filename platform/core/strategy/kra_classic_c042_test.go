@@ -20,6 +20,7 @@ func kraC042Fixture() (KRAC042Plan, []KRAC042Observation) {
 		if tc.side != "" {
 			r.Basis = 100
 			r.BasisAvailableAt = t
+			r.MarkAvailableAt = at
 		}
 		rows = append(rows, r)
 	}
@@ -77,5 +78,36 @@ func TestKRAC042UnboundFailsClosed(t *testing.T) {
 	k := &T900x357KRAClassicC042{}
 	if k.SellDecision(200, -100) || k.SellDecision(200, math.Inf(-1)) || k.SellDecision(200, 250) {
 		t.Fatal("unbound sell decision")
+	}
+}
+
+func TestKRAC042SeparateMarkAndActionReceipt(t *testing.T) {
+	p, r := kraC042Fixture()
+	r[0].AvailableAt = r[0].At.Add(time.Second) // actual action receipt later, but observed before cutoff
+	baseline := KRAC042Evaluate(p, r)
+	if baseline.Status != "DESCRIPTIVE_SYNTHETIC_ONLY" || baseline.Valid != 5 || baseline.Samples[0].Class != "GAIN" || !baseline.Samples[0].ActionAvailableAt.Equal(r[0].AvailableAt) || !baseline.Samples[0].MarkAvailableAt.Equal(r[0].At) {
+		t.Fatal(baseline)
+	}
+	for _, mark := range []float64{90, 110, math.NaN()} {
+		r[0].MarkAvailableAt = r[0].At.Add(time.Second)
+		r[0].Mark = mark
+		q := KRAC042Evaluate(p, r)
+		if q.Status != "UNKNOWN" || q.Unknown != 1 || q.Valid != 4 || q.DispositionGap != nil || q.Winners.Opportunities != 1 || q.Losers.Opportunities != 2 {
+			t.Fatal(q)
+		}
+	}
+	r[0].MarkAvailableAt = time.Time{}
+	if q := KRAC042Evaluate(p, r); q.Status != "UNKNOWN" || q.Unknown != 1 || q.Valid != 4 {
+		t.Fatal(q)
+	}
+	r[0].Mark = 110
+	r[0].MarkAvailableAt = r[0].At
+	r[0].AvailableAt = p.Cutoff
+	if q := KRAC042Evaluate(p, r); q.Status != "DESCRIPTIVE_SYNTHETIC_ONLY" || q.Valid != 5 {
+		t.Fatal(q)
+	}
+	r[0].AvailableAt = p.Cutoff.Add(time.Second)
+	if q := KRAC042Evaluate(p, r); q.Status != "UNKNOWN" || q.Unknown != 1 || q.Valid != 4 {
+		t.Fatal(q)
 	}
 }
