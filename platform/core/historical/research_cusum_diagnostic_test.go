@@ -322,3 +322,123 @@ func TestT900x169CUSUMExactLargeOffsetReference(t *testing.T) {
 		})
 	}
 }
+
+func TestT900x169CUSUMExactStateCrossings(t *testing.T) {
+	m := math.Ldexp(1, 53)
+	for _, tc := range []struct {
+		name     string
+		x        []float64
+		mu, k, h float64
+		want     T900x169CUSUMResult
+	}{
+		{"exact_center_allowance_positive", []float64{m}, -1, m, 1, T900x169CUSUMResult{Crossing: true, Index: 0, Direction: 1, CPlus: 1, Scores: []float64{1, 0}}},
+		{"exact_center_allowance_negative", []float64{-m}, 1, m, 1, T900x169CUSUMResult{Crossing: true, Index: 0, Direction: -1, CMinus: 1, Scores: []float64{0, 1}}},
+		{"retain_subulp_accumulation_positive", []float64{m, 1, 1}, 0, 0, m + 2, T900x169CUSUMResult{Crossing: true, Index: 2, Direction: 1, CPlus: m + 2, Scores: []float64{m, 0, m, 0, m + 2, 0}}},
+		{"retain_subulp_accumulation_negative", []float64{-m, -1, -1}, 0, 0, m + 2, T900x169CUSUMResult{Crossing: true, Index: 2, Direction: -1, CMinus: m + 2, Scores: []float64{0, m, 0, m, 0, m + 2}}},
+		{"rounded_display_not_crossing", []float64{m, 1.5}, 0, 0, m + 2, T900x169CUSUMResult{Index: -1, CPlus: m + 2, Scores: []float64{m, 0, m + 2, 0}}},
+		{"rounded_display_then_exact_crossing", []float64{m, 1.5, .5}, 0, 0, m + 2, T900x169CUSUMResult{Crossing: true, Index: 2, Direction: 1, CPlus: m + 2, Scores: []float64{m, 0, m + 2, 0, m + 2, 0}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := T900x169CUSUMDetect(tc.x, tc.mu, tc.k, tc.h)
+			if err != nil || !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("exact state mismatch: got %+v err=%v want %+v", got, err, tc.want)
+			}
+			ref := t900x169ExactSuffixReference(tc.x, tc.mu, tc.k, tc.h)
+			if !reflect.DeepEqual(ref, tc.want) {
+				t.Fatalf("independent reference mismatch: got %+v want %+v", ref, tc.want)
+			}
+			rows := make([]T900x169CUSUMSample, len(tc.x))
+			for i, v := range tc.x {
+				rows[i] = T900x169CUSUMSample{At: int64(100 + i), Value: v}
+			}
+			timed, timedErr := T900x169CUSUMDetectTimed(rows, tc.mu, tc.k, tc.h)
+			if timedErr != nil || !reflect.DeepEqual(timed, tc.want) {
+				t.Fatalf("timed exact mismatch: %+v err=%v want %+v", timed, timedErr, tc.want)
+			}
+		})
+	}
+}
+
+func TestT900x169CUSUMExactSubnormalAndRangeBoundary(t *testing.T) {
+	u := math.SmallestNonzeroFloat64
+	m := math.Ldexp(1, 53)
+	for _, tc := range []struct {
+		x        []float64
+		mu, k, h float64
+	}{
+		{[]float64{u, u, u}, 0, 0, 3 * u},
+		{[]float64{-u, -u, -u}, 0, 0, 3 * u},
+		{[]float64{m}, -u, m, u},
+		{[]float64{-m}, u, m, u},
+		{[]float64{m, u}, 0, 0, m + 2},
+		{[]float64{math.MaxFloat64}, 0, 0, math.MaxFloat64},
+	} {
+		want := t900x169ExactSuffixReference(tc.x, tc.mu, tc.k, tc.h)
+		got, err := T900x169CUSUMDetect(tc.x, tc.mu, tc.k, tc.h)
+		if err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("subnormal/range path %+v got %+v err=%v want %+v", tc, got, err, want)
+		}
+	}
+	// Exact intermediates just beyond MaxFloat64 are rejected even if
+	// converting to float64 could round them back to the largest finite value.
+	max := math.MaxFloat64
+	for _, tc := range []struct {
+		x     []float64
+		mu, k float64
+	}{
+		{[]float64{max}, -u, 0},
+		{[]float64{-max}, u, 0},
+		{[]float64{-max}, 0, u},
+		{[]float64{max}, 0, u},
+	} {
+		if _, err := T900x169CUSUMDetect(tc.x, tc.mu, tc.k, 1); err == nil {
+			t.Fatalf("hidden exact overflow accepted: %+v", tc)
+		}
+	}
+}
+
+func BenchmarkT900x169CUSUMBoundedBinary64Span(b *testing.B) {
+	// A million consumed samples with a mix of tiny and very large exponents
+	// exercises exact dyadic arithmetic without crossing the fixed threshold.
+	x := make([]float64, 1000000)
+	m := math.Ldexp(1, 53)
+	for i := range x {
+		if i%2 == 0 {
+			x[i] = m
+		} else {
+			x[i] = -m
+		}
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		got, err := T900x169CUSUMDetect(x, math.SmallestNonzeroFloat64, m-1, 10)
+		if err != nil || got.Crossing || len(got.Scores) != 2*len(x) {
+			b.Fatal("bounded span", err)
+		}
+	}
+}
+
+func TestT900x169CUSUMExactBinary64UnitConversion(t *testing.T) {
+	var units big.Int
+	denom := new(big.Int).Lsh(big.NewInt(1), 1074)
+	display := new(big.Float).SetPrec(2098).SetMode(big.ToNearestEven)
+	// Fixed mantissas across every exponent, including subnormals and the
+	// largest finite normal exponent. Verify against independent exact Rat.
+	for exponent := uint64(0); exponent < 2047; exponent++ {
+		for _, fraction := range []uint64{0, 1, (1 << 51) + 1, (1 << 52) - 1} {
+			for _, sign := range []uint64{0, 1 << 63} {
+				x := math.Float64frombits(sign | exponent<<52 | fraction)
+				t900x169ExactUnits(&units, x)
+				want := new(big.Rat).SetFloat64(x)
+				got := new(big.Rat).SetFrac(&units, denom)
+				if got.Cmp(want) != 0 {
+					t.Fatalf("exact units mismatch for bits %x", math.Float64bits(x))
+				}
+				if rounded := t900x169DisplayUnits(display, &units); rounded != x {
+					t.Fatalf("roundtrip mismatch for bits %x got %g", math.Float64bits(x), rounded)
+				}
+			}
+		}
+	}
+}
