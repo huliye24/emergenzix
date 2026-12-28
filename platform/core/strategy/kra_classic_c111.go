@@ -1,6 +1,12 @@
 package strategy
 
-import "fmt"
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"unicode/utf8"
+)
 
 const C111Max = 4096
 const C111Limit int64 = 1000000000000
@@ -11,6 +17,7 @@ type C111Plan struct {
 	Count, Lookback                                                            int
 }
 type C111Bar struct {
+	PlanSHA                string
 	CloseAt, AvailableAt   int64
 	Known                  bool
 	Open, High, Low, Close int64
@@ -21,6 +28,8 @@ type C111Point struct {
 	WindowLow, WindowHigh int64
 }
 type C111Report struct {
+	PlanSHA                                                 string
+	Cutoff                                                  int64
 	Expected, Known, Missing, Late, ExplicitUnknown, NotDue int
 	Points                                                  []C111Point
 	ActualVerified, TradingPermitted                        bool
@@ -33,7 +42,8 @@ type C111Report struct {
 // deadline; later observations cannot revise it.
 func C111Classify(p C111Plan, bars []C111Bar) (C111Report, error) {
 	bad := func() (C111Report, error) { return C111Report{}, fmt.Errorf("invalid synthetic structure") }
-	if p.Scope != "SYNTHETIC_ONLY" || p.Unit != "SYNTHETIC_PRICE_ATOM" || len(p.FixtureID) < 1 || len(p.FixtureID) > 128 || p.FrozenAt <= 0 || p.StartClose <= p.FrozenAt || p.StartClose > C111Limit || p.Step <= 0 || p.Step > C111Limit || p.DecisionLag < 0 || p.DecisionLag >= p.Step || p.Cutoff < p.FrozenAt || p.RangeWidth < 0 || p.RangeWidth > C111Limit || p.ImpulseMargin < 1 || p.ImpulseMargin > C111Limit || p.Lookback < 2 || p.Lookback > 128 || p.Count < 1 || p.Count > C111Max || len(bars) > C111Max {
+	h := C111PlanSHA(p)
+	if h == "" || len(bars) > C111Max {
 		return bad()
 	}
 	by := map[int64]C111Bar{}
@@ -45,12 +55,12 @@ func C111Classify(p C111Plan, bars []C111Bar) (C111Report, error) {
 		// Deadline-excluded rows never enter the evidence map, including malformed
 		// payloads and duplicates. Count late-only valid schedule IDs separately.
 		if b.CloseAt <= int64(1<<63-1)-p.DecisionLag && b.AvailableAt > b.CloseAt+p.DecisionLag {
-			if b.CloseAt >= p.StartClose && b.CloseAt <= p.StartClose+int64(p.Count-1)*p.Step && (b.CloseAt-p.StartClose)%p.Step == 0 {
+			if b.PlanSHA == h && b.CloseAt >= p.StartClose && b.CloseAt <= p.StartClose+int64(p.Count-1)*p.Step && (b.CloseAt-p.StartClose)%p.Step == 0 {
 				lateOnly[b.CloseAt] = true
 			}
 			continue
 		}
-		if b.CloseAt < p.StartClose || b.CloseAt > p.StartClose+int64(p.Count-1)*p.Step || (b.CloseAt-p.StartClose)%p.Step != 0 || b.AvailableAt < b.CloseAt {
+		if b.PlanSHA != h || b.CloseAt < p.StartClose || b.CloseAt > p.StartClose+int64(p.Count-1)*p.Step || (b.CloseAt-p.StartClose)%p.Step != 0 || b.AvailableAt < b.CloseAt {
 			return bad()
 		}
 		if _, ok := by[b.CloseAt]; ok {
@@ -65,7 +75,7 @@ func C111Classify(p C111Plan, bars []C111Bar) (C111Report, error) {
 		}
 		by[b.CloseAt] = b
 	}
-	q := C111Report{Expected: p.Count}
+	q := C111Report{PlanSHA: h, Cutoff: p.Cutoff, Expected: p.Count}
 	valid := make([]C111Bar, p.Count)
 	for i := 0; i < p.Count; i++ {
 		at := p.StartClose + int64(i)*p.Step
@@ -128,4 +138,17 @@ func C111Classify(p C111Plan, bars []C111Bar) (C111Report, error) {
 		q.Points = append(q.Points, point)
 	}
 	return q, nil
+}
+
+// Structural caller-supplied identity of the frozen synthetic plan. The report
+// cutoff is only a viewing horizon and is excluded. Late-only telemetry counts
+// only matching plan identity; it never enters timely evidence.
+func C111PlanSHA(p C111Plan) string {
+	if p.Scope != "SYNTHETIC_ONLY" || p.Unit != "SYNTHETIC_PRICE_ATOM" || len(p.FixtureID) < 1 || len(p.FixtureID) > 128 || !utf8.ValidString(p.FixtureID) || p.FrozenAt <= 0 || p.StartClose <= p.FrozenAt || p.StartClose > C111Limit || p.Step <= 0 || p.Step > C111Limit || p.DecisionLag < 0 || p.DecisionLag >= p.Step || p.Cutoff < p.FrozenAt || p.RangeWidth < 0 || p.RangeWidth > C111Limit || p.ImpulseMargin < 1 || p.ImpulseMargin > C111Limit || p.Lookback < 2 || p.Lookback > 128 || p.Count < 1 || p.Count > C111Max {
+		return ""
+	}
+	p.Cutoff = 0
+	b, _ := json.Marshal(p)
+	d := sha256.Sum256(append([]byte("C111-frozen-range-v1\x00"), b...))
+	return hex.EncodeToString(d[:])
 }

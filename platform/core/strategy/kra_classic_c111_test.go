@@ -6,7 +6,9 @@ import (
 )
 
 func c111Fixture() (C111Plan, []C111Bar) {
-	return C111Plan{"SYNTHETIC_ONLY", "SYNTHETIC_PRICE_ATOM", "fixture", 1, 2, 2, 1, 11, 4, 2, 5, 2}, []C111Bar{{2, 2, true, 100, 101, 99, 100}, {4, 4, true, 101, 102, 100, 101}, {6, 6, true, 100, 102, 99, 100}, {8, 8, true, 104, 106, 104, 105}, {10, 10, true, 95, 96, 94, 95}}
+	p := C111Plan{"SYNTHETIC_ONLY", "SYNTHETIC_PRICE_ATOM", "fixture", 1, 2, 2, 1, 11, 4, 2, 5, 2}
+	r := []C111Bar{{C111PlanSHA(p), 2, 2, true, 100, 101, 99, 100}, {C111PlanSHA(p), 4, 4, true, 101, 102, 100, 101}, {C111PlanSHA(p), 6, 6, true, 100, 102, 99, 100}, {C111PlanSHA(p), 8, 8, true, 104, 106, 104, 105}, {C111PlanSHA(p), 10, 10, true, 95, 96, 94, 95}}
+	return p, r
 }
 func TestC111States(t *testing.T) {
 	p, b := c111Fixture()
@@ -81,5 +83,31 @@ func TestC111LateIsolation(t *testing.T) {
 	late.AvailableAt = late.CloseAt
 	if _, e = C111Classify(p, append(r[1:], late)); e == nil {
 		t.Fatal("visible timely malformed accepted")
+	}
+}
+func TestC111PlanBinding(t *testing.T) {
+	p, r := c111Fixture()
+	q, e := C111Classify(p, r)
+	if e != nil || q.PlanSHA != C111PlanSHA(p) || q.Cutoff != p.Cutoff {
+		t.Fatal(q, e)
+	}
+	p.RangeWidth++
+	if _, e := C111Classify(p, r); e == nil {
+		t.Fatal("relabel threshold")
+	}
+	p, r = c111Fixture()
+	p.FixtureID += "other"
+	if _, e := C111Classify(p, r); e == nil {
+		t.Fatal("relabel fixture")
+	}
+	p, r = c111Fixture()
+	p.Cutoff = 3
+	q, e = C111Classify(p, r)
+	if e != nil || q.PlanSHA != r[0].PlanSHA || q.Cutoff != 3 {
+		t.Fatal(q, e)
+	}
+	r[0].PlanSHA = ""
+	if _, e := C111Classify(p, r); e == nil {
+		t.Fatal("unbound")
 	}
 }
