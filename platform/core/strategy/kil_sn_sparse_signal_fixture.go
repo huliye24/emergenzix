@@ -22,10 +22,10 @@ type KILSN04Anchor struct {
 	Sign                                int64
 }
 type KILSN04Plan struct {
-	Scope, DatasetSHA, SourceSHA, FeatureUnit, TargetUnit, NoiseSeedID                string
-	FrozenAt, HorizonMillis, NoiseSeed, SignalScale, NoiseScale, DesignSignalVariance int64
-	Features                                                                          []KILSN04FeatureSpec
-	Anchors                                                                           []KILSN04Anchor
+	Scope, DatasetSHA, SourceSHA, FeatureUnit, TargetUnit, NoiseSeedID, DesignVarianceBasis string
+	FrozenAt, HorizonMillis, NoiseSeed, SignalScale, NoiseScale, DesignSignedScoreVariance  int64
+	Features                                                                                []KILSN04FeatureSpec
+	Anchors                                                                                 []KILSN04Anchor
 }
 type KILSN04Feature struct {
 	ID, DatasetSHA, SourceSHA, Unit string
@@ -43,6 +43,7 @@ type KILSN04Row struct {
 }
 type KILSN04Report struct {
 	PlanSHA, NoiseSHA, Status, TargetSNR, RealizedSNR, SignalVariance, NoiseVariance string
+	TargetSNRBasis                                                                   string
 	TargetSNRKnown, RealizedSNRKnown, ActualVerified                                 bool
 	Expected, Known, Unknown                                                         int
 	Rows                                                                             []KILSN04Row
@@ -83,7 +84,7 @@ func kILSN04Variance(v []int64) *big.Rat {
 	return new(big.Rat).SetFrac(num, new(big.Int).Mul(n, n))
 }
 func KILSN04PlanDigest(p KILSN04Plan) string {
-	if p.Scope != "SYNTHETIC_DEVELOPMENT" || !kILSN04SHA(p.DatasetSHA) || !kILSN04SHA(p.SourceSHA) || !kILSN04Token(p.NoiseSeedID) || p.FeatureUnit != "INTEGER_FEATURE_ATOMS" || p.TargetUnit != "SYNTHETIC_TARGET_ATOMS" || p.FrozenAt <= 0 || p.HorizonMillis <= 0 || p.SignalScale < 0 || p.SignalScale > 1000000 || p.NoiseScale < 0 || p.NoiseScale > 1000000 || p.DesignSignalVariance < 0 || p.DesignSignalVariance > 1000000000000000000 || len(p.Features) < 1 || len(p.Features) > KILSN04MaxFeatures || len(p.Anchors) < 2 || len(p.Anchors) > KILSN04MaxRows {
+	if p.DesignVarianceBasis != "SIGNED_WEIGHTED_SCORE_PRE_SCALE_POPULATION_VARIANCE" || p.Scope != "SYNTHETIC_DEVELOPMENT" || !kILSN04SHA(p.DatasetSHA) || !kILSN04SHA(p.SourceSHA) || !kILSN04Token(p.NoiseSeedID) || p.FeatureUnit != "INTEGER_FEATURE_ATOMS" || p.TargetUnit != "SYNTHETIC_TARGET_ATOMS" || p.NoiseSeed < 1 || p.NoiseSeed > 2147483646 || p.FrozenAt <= 0 || p.HorizonMillis <= 0 || p.SignalScale < 0 || p.SignalScale > 1000000 || p.NoiseScale < 0 || p.NoiseScale > 1000000 || p.DesignSignedScoreVariance < 0 || p.DesignSignedScoreVariance > 1000000000000000000 || len(p.Features) < 1 || len(p.Features) > KILSN04MaxFeatures || len(p.Anchors) < 2 || len(p.Anchors) > KILSN04MaxRows {
 		return ""
 	}
 	seen := map[string]bool{}
@@ -111,7 +112,7 @@ func KILSN04PlanDigest(p KILSN04Plan) string {
 // Signal = frozen integer weighted score * signal scale * regime sign;
 // noise is independent seeded Rademacher +/- noise scale, consumed for every
 // anchor irrespective of feature availability, sign or signal scale. Target
-// SNR uses caller-preregistered raw score variance and design noise variance;
+// SNR uses caller-preregistered population variance of the signed score (weighted raw score multiplied by the frozen regime sign, before signal scale) and design noise variance;
 // realized SNR uses exact population variances of matched known rows only.
 // These are synthetic labels, not observed outcomes, empirical alpha or training.
 func KILSN04Generate(p KILSN04Plan, frames []KILSN04Frame) (KILSN04Report, error) {
@@ -122,9 +123,9 @@ func KILSN04Generate(p KILSN04Plan, frames []KILSN04Frame) (KILSN04Report, error
 	if h == "" || len(frames) != len(p.Anchors) {
 		return bad()
 	}
-	out := KILSN04Report{PlanSHA: h, Status: "SYNTHETIC_LABELS_ONLY", Expected: len(p.Anchors)}
+	out := KILSN04Report{PlanSHA: h, Status: "SYNTHETIC_LABELS_ONLY", Expected: len(p.Anchors), TargetSNRBasis: "CALLER_ASSERTED_SIGNED_WEIGHTED_SCORE_PRE_SCALE_POPULATION_VARIANCE"}
 	if p.NoiseScale != 0 {
-		sv := new(big.Int).Mul(big.NewInt(p.DesignSignalVariance), big.NewInt(p.SignalScale*p.SignalScale))
+		sv := new(big.Int).Mul(big.NewInt(p.DesignSignedScoreVariance), big.NewInt(p.SignalScale*p.SignalScale))
 		out.TargetSNR = new(big.Rat).SetFrac(sv, big.NewInt(p.NoiseScale*p.NoiseScale)).RatString()
 		out.TargetSNRKnown = true
 	}

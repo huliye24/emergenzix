@@ -12,7 +12,7 @@ import (
 func kILSN04TestSHA(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
 func kILSN04Fixture() (KILSN04Plan, []KILSN04Frame) {
 	h := kILSN04TestSHA
-	p := KILSN04Plan{"SYNTHETIC_DEVELOPMENT", h("data"), h("source"), "INTEGER_FEATURE_ATOMS", "SYNTHETIC_TARGET_ATOMS", "noise", 1, 10, 17, 1, 2, 4, []KILSN04FeatureSpec{{"active", 1}, {"inactive", 0}}, nil}
+	p := KILSN04Plan{"SYNTHETIC_DEVELOPMENT", h("data"), h("source"), "INTEGER_FEATURE_ATOMS", "SYNTHETIC_TARGET_ATOMS", "noise", "SIGNED_WEIGHTED_SCORE_PRE_SCALE_POPULATION_VARIANCE", 1, 10, 17, 1, 2, 4, []KILSN04FeatureSpec{{"active", 1}, {"inactive", 0}}, nil}
 	r := []KILSN04Frame{}
 	for i := 0; i < 8; i++ {
 		at := int64(20 + i*10)
@@ -80,5 +80,43 @@ func TestKILSN04Invalid(t *testing.T) {
 	p.Features = make([]KILSN04FeatureSpec, KILSN04MaxFeatures+1)
 	if _, e := KILSN04Generate(p, f); e == nil {
 		t.Fatal("cap")
+	}
+}
+
+func TestKILSN04ReviewerSignedVarianceDeclaration(t *testing.T) {
+	p, f := kILSN04Fixture()
+	for i := range f {
+		f[i].Features[0].Value = 5
+		if i%2 == 0 {
+			p.Anchors[i].Sign = -1
+		}
+	}
+	raw := reflect.ValueOf(&p).Elem()
+	varField := raw.FieldByName("DesignSignedScoreVariance")
+	if !varField.IsValid() {
+		t.Errorf("ambiguous raw design variance field, signed score variance contract missing")
+		return
+	}
+	varField.SetInt(25)
+	q, e := KILSN04Generate(p, f)
+	basis := reflect.ValueOf(q).FieldByName("TargetSNRBasis")
+	if e != nil || q.TargetSNR != "25/4" || q.SignalVariance != "25" || !basis.IsValid() || basis.String() != "CALLER_ASSERTED_SIGNED_WEIGHTED_SCORE_PRE_SCALE_POPULATION_VARIANCE" {
+		t.Errorf("wrong signed design/realized basis: %+v %v", q, e)
+	}
+}
+
+func TestKILSN04ReviewerNoiseSeedAlias(t *testing.T) {
+	p, f := kILSN04Fixture()
+	p.NoiseSeed = 2147483648
+	if q, e := KILSN04Generate(p, f); e == nil || !reflect.DeepEqual(q, KILSN04Report{}) {
+		t.Errorf("noncanonical random seed accepted")
+	}
+}
+
+func TestKILSN04ReviewerAmbiguousDesignRejected(t *testing.T) {
+	p, f := kILSN04Fixture()
+	p.DesignVarianceBasis = "RAW_UNSIGNED"
+	if q, e := KILSN04Generate(p, f); e == nil || !reflect.DeepEqual(q, KILSN04Report{}) {
+		t.Fatal(q, e)
 	}
 }
