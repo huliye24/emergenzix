@@ -34,6 +34,7 @@ type KILDIV02Evidence struct {
 	Cell                         KILDIV02CellPlan // exact plan/manifest binding
 	AvailableAt                  int64
 	Observed                     int
+	ObservedAssetIDs             []string // single CROSS_SECTION: one distinct asset per matched observation
 	VarianceOK, CorrelationKnown bool
 	SignedCorrelation            float64
 }
@@ -47,7 +48,8 @@ type KILDIV02CellResult struct {
 type KILDIV02GroupResult struct {
 	FactorA, FactorB, Group                          string
 	PlannedRegimes, SupportedRegimes, UnknownRegimes int
-	SignReversal                                     bool
+	SignReversal, SignReversalKnown                  bool
+	SignReversalStatus                               string
 	WorstKnown                                       bool
 	WorstRegime                                      string
 	WorstAbsolute, WorstSigned                       float64
@@ -86,7 +88,7 @@ func KILDIV02Summarize(p KILDIV02Plan, evidence []KILDIV02Evidence) (KILDIV02Rep
 	groups := map[[3]string]bool{}
 	for _, c := range p.Cells {
 		k := c.Key
-		if !KILDIV02Token(k.FactorA) || !KILDIV02Token(k.FactorB) || k.FactorA >= k.FactorB || !KILDIV02Token(k.Group) || !KILDIV02Token(k.Regime) || !KILDIV02Token(c.SupportManifest) || (c.SampleKind != "TIME_SERIES" && c.SampleKind != "CROSS_SECTION") || c.Start < p.FrozenAt || c.End <= c.Start || c.End > p.Cutoff || id.Horizon > p.Cutoff-c.End || c.Expected <= 0 || c.Expected > KILDIV02MaxSupport || c.Minimum < 3 || c.Minimum > c.Expected || c.Assets <= 0 || c.Assets > KILDIV02MaxSupport {
+		if !KILDIV02Token(k.FactorA) || !KILDIV02Token(k.FactorB) || k.FactorA >= k.FactorB || !KILDIV02Token(k.Group) || !KILDIV02Token(k.Regime) || !KILDIV02Token(c.SupportManifest) || (c.SampleKind != "TIME_SERIES" && c.SampleKind != "CROSS_SECTION") || c.Start < p.FrozenAt || c.End <= c.Start || c.End > p.Cutoff || id.Horizon > p.Cutoff-c.End || c.Expected < 0 || c.Expected > KILDIV02MaxSupport || c.Minimum < 3 || c.Minimum > KILDIV02MaxSupport || c.Assets <= 0 || c.Assets > KILDIV02MaxSupport || (c.SampleKind == "CROSS_SECTION" && c.Expected > c.Assets) {
 			return z, fmt.Errorf("invalid DIV02 cell")
 		}
 		if _, ok := planned[k]; ok {
@@ -98,6 +100,7 @@ func KILDIV02Summarize(p KILDIV02Plan, evidence []KILDIV02Evidence) (KILDIV02Rep
 		}
 	}
 	by := map[KILDIV02Key]KILDIV02Evidence{}
+	assetWork := 0
 	for _, e := range evidence {
 		k := e.Cell.Key
 		c, ok := planned[k]
@@ -109,7 +112,25 @@ func KILDIV02Summarize(p KILDIV02Plan, evidence []KILDIV02Evidence) (KILDIV02Rep
 		}
 		by[k] = e
 		if e.AvailableAt <= p.Cutoff {
-			if e.Observed < 0 || e.Observed > c.Expected || math.IsNaN(e.SignedCorrelation) || math.IsInf(e.SignedCorrelation, 0) || math.Abs(e.SignedCorrelation) > 1 || (!e.CorrelationKnown && e.SignedCorrelation != 0) || e.CorrelationKnown && (!e.VarianceOK || e.Observed < c.Minimum) {
+			if len(e.ObservedAssetIDs) > KILDIV02MaxSupport-assetWork {
+				return z, fmt.Errorf("asset evidence work cap exceeded")
+			}
+			assetWork += len(e.ObservedAssetIDs)
+			if c.SampleKind == "CROSS_SECTION" {
+				if e.Observed > c.Assets || len(e.ObservedAssetIDs) != e.Observed {
+					return z, fmt.Errorf("cross section requires one distinct asset per observed row")
+				}
+				assetSeen := map[string]bool{}
+				for _, a := range e.ObservedAssetIDs {
+					if !KILDIV02Token(a) || assetSeen[a] {
+						return z, fmt.Errorf("invalid or duplicate observed asset")
+					}
+					assetSeen[a] = true
+				}
+			} else if len(e.ObservedAssetIDs) != 0 {
+				return z, fmt.Errorf("asset list not single cross section")
+			}
+			if e.Observed < 0 || e.Observed > c.Expected || math.IsNaN(e.SignedCorrelation) || math.IsInf(e.SignedCorrelation, 0) || math.Abs(e.SignedCorrelation) > 1 || (!e.CorrelationKnown && e.SignedCorrelation != 0) {
 				return z, fmt.Errorf("invalid observed correlation evidence")
 			}
 		}
@@ -139,7 +160,7 @@ func KILDIV02Summarize(p KILDIV02Plan, evidence []KILDIV02Evidence) (KILDIV02Rep
 				q.Status = "UNKNOWN_LATE"
 			} else {
 				q.Observed = e.Observed
-				if c.SampleKind == "CROSS_SECTION" && c.Assets < 3 {
+				if c.SampleKind == "CROSS_SECTION" && (c.Assets < 3 || len(e.ObservedAssetIDs) < 3) {
 					q.Status = "UNKNOWN_DEGENERATE_CROSS_SECTION"
 				} else if e.Observed < c.Minimum {
 					q.Status = "UNKNOWN_LOW_SUPPORT"
@@ -198,6 +219,14 @@ func KILDIV02Summarize(p KILDIV02Plan, evidence []KILDIV02Evidence) (KILDIV02Rep
 	for _, k := range keys {
 		a := acc[k]
 		a.G.SignReversal = a.Pos && a.Neg
+		a.G.SignReversalKnown = a.G.SignReversal || a.G.UnknownRegimes == 0
+		if a.G.SignReversal {
+			a.G.SignReversalStatus = "OBSERVED_SUPPORTED_REVERSAL"
+		} else if a.G.SignReversalKnown {
+			a.G.SignReversalStatus = "COMPLETE_NO_REVERSAL"
+		} else {
+			a.G.SignReversalStatus = "UNKNOWN_INCOMPLETE_REGIMES"
+		}
 		r.Groups = append(r.Groups, a.G)
 	}
 	return r, nil
