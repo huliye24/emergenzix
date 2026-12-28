@@ -43,7 +43,10 @@ func CorrelationLags(x, y []float64, maxLag int, minOverlap ...int) ([]LagCorrel
 	}
 	// Prove the work and result allocation bounds before multiplying or
 	// converting to int. Works even with a caller's maximum native int.
-	maxResults := min(maxCrossLagResults, maxCrossLagWork/int64(len(x)))
+	maxResults := maxCrossLagResults
+	if byWork := maxCrossLagWork / int64(len(x)); byWork < maxResults {
+		maxResults = byWork
+	}
 	if maxResults < 1 || int64(maxLag) > (maxResults-1)/2 {
 		return nil, errors.New("cross-lag work or result count exceeds bounded maximum")
 	}
