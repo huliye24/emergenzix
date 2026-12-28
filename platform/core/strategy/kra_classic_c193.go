@@ -79,8 +79,24 @@ func C193Evaluate(p C193Plan, quotes []C193Quote) (C193Report, error) {
 	type key struct{ id, arm string }
 	by := map[key]C193Quote{}
 	late := map[key]bool{}
+	type quoteTuple struct{ Bid, Ask, BidQty, AskQty int64 }
+	world := map[int64]quoteTuple{}
 	for _, q := range quotes {
 		if q.AvailableAt > p.Cutoff {
+			continue
+		}
+		if q.EventAt > 0 && q.AvailableAt > q.EventAt {
+			if q.PlanSHA == h && (q.Arm == "REVIEW" || q.Arm == "BASELINE") && len(q.ID) <= 128 {
+				if c, ok := cases[q.ID]; ok {
+					at := c.EntryAt + p.ReviewLag
+					if q.Arm == "BASELINE" {
+						at = c.EntryAt + p.BaselineLag
+					}
+					if q.EventAt == at {
+						late[key{q.ID, q.Arm}] = true
+					}
+				}
+			}
 			continue
 		}
 		c, ok := cases[q.ID]
@@ -95,10 +111,6 @@ func C193Evaluate(p C193Plan, quotes []C193Quote) (C193Report, error) {
 			return z, fmt.Errorf("misaligned quote")
 		}
 		k := key{q.ID, q.Arm}
-		if q.AvailableAt > at {
-			late[k] = true
-			continue
-		}
 		if !q.Known {
 			if q.AvailableAt != 0 || q.BidTicks != 0 || q.AskTicks != 0 || q.BidQty != 0 || q.AskQty != 0 {
 				return z, fmt.Errorf("invalid unknown receipt")
@@ -111,6 +123,11 @@ func C193Evaluate(p C193Plan, quotes []C193Quote) (C193Report, error) {
 		if q.AvailableAt != at || q.BidTicks < 1 || q.AskTicks < q.BidTicks || q.AskTicks > 1000000000 || q.BidQty < 0 || q.BidQty > 1000000 || q.AskQty < 0 || q.AskQty > 1000000 {
 			return z, fmt.Errorf("invalid timely quote")
 		}
+		tuple := quoteTuple{q.BidTicks, q.AskTicks, q.BidQty, q.AskQty}
+		if old, ok := world[at]; ok && old != tuple {
+			return z, fmt.Errorf("conflicting same-world timely quote")
+		}
+		world[at] = tuple
 		by[k] = q
 	}
 	r := C193Report{PlanSHA: h, Cutoff: p.Cutoff, Expected: len(p.Cases), Source: "CALLER_SYNTHETIC_UNVERIFIED", Execution: "NO_EXECUTION", Economics: "NO_REALIZED_RETURNS_DRAWDOWN_OR_LEFT_TAIL"}

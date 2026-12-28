@@ -63,3 +63,60 @@ func TestC193IdentityAndImmutable(t *testing.T) {
 		t.Fatal("unbound cost")
 	}
 }
+
+func TestC193LateForeignCannotPoisonHistory(t *testing.T) {
+	p, q := c193Fixture()
+	want, e := C193Evaluate(p, q)
+	if e != nil {
+		t.Fatal(e)
+	}
+	f := q[1]
+	f.AvailableAt = 21
+	f.PlanSHA = "foreign"
+	f.ID = "unknown"
+	f.BidTicks = -1
+	for _, rows := range [][]C193Quote{append([]C193Quote{f}, q...), append(append([]C193Quote(nil), q...), f)} {
+		got, e := C193Evaluate(p, rows)
+		if e != nil || !reflect.DeepEqual(got, want) {
+			t.Errorf("late foreign poisons timely history: %v", e)
+		}
+	}
+	f.AvailableAt = f.EventAt
+	if _, e := C193Evaluate(p, append(append([]C193Quote(nil), q...), f)); e == nil {
+		t.Error("timely foreign accepted")
+	}
+}
+func TestC193SharedWorldConsistency(t *testing.T) {
+	p, q := c193Fixture()
+	p.Cases[1].EntryAt = 15
+	h := C193PlanSHA(p)
+	for i := range q {
+		q[i].PlanSHA = h
+	}
+	q[2].EventAt = 20
+	q[2].AvailableAt = 20
+	q[3].EventAt = 25
+	q[3].AvailableAt = 25
+	if _, e := C193Evaluate(p, q); e == nil {
+		t.Error("contradictory same-event quote accepted")
+	}
+	q[2].BidTicks = q[1].BidTicks
+	q[2].AskTicks = q[1].AskTicks
+	q[2].BidQty = q[1].BidQty
+	q[2].AskQty = q[1].AskQty
+	r, e := C193Evaluate(p, q)
+	if e != nil || r.PairedKnown != 2 {
+		t.Fatal(r, e)
+	}
+	q[2].BidQty++
+	if _, e := C193Evaluate(p, q); e == nil {
+		t.Error("conflicting depth accepted")
+	}
+	q[2].AvailableAt = 21
+	q[2].BidTicks = -1
+	got, e := C193Evaluate(p, q)
+	omitted, e2 := C193Evaluate(p, append(append([]C193Quote(nil), q[:2]...), q[3]))
+	if e != nil || e2 != nil || got.Rows[1].ReviewStatus != "UNKNOWN_LATE" || omitted.Rows[1].ReviewStatus != "UNKNOWN_MISSING" || got.Rows[0] != omitted.Rows[0] {
+		t.Fatal(got, omitted, e, e2)
+	}
+}
