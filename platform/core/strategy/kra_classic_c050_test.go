@@ -163,3 +163,35 @@ func TestC050FreezeAsOfAndOutcomeAvailability(t *testing.T) {
 		t.Errorf("ambiguous mark cost unit: %+v", r)
 	}
 }
+
+func TestC050NotDueIsNotMissing(t *testing.T) {
+	p, x := c050Fixture([]int64{100, 110, 110, 121})
+	p.Cutoff = 125
+	r, e := C050JumpStudy(p, x)
+	absent, ae := C050JumpStudy(p, x[:3])
+	if e != nil || ae != nil || !reflect.DeepEqual(r, absent) || r.UnknownPost != 1 || r.ExpectedCandidates != 1 {
+		t.Fatal(r, e)
+	}
+	z := r.Events[0]
+	if z.ExpectedPost != 2 || z.ObservedPost != 1 || z.MissingPost != 0 || z.LatePost != 0 || z.OutcomeKnown {
+		t.Fatalf("future post mark counted as failure: %+v", z)
+	}
+	n := reflect.ValueOf(z).FieldByName("NotDuePost")
+	if !n.IsValid() || n.Int() != 1 {
+		t.Fatalf("missing not-due count: %+v", z)
+	}
+	p.Cutoff = 130
+	r, e = C050JumpStudy(p, x[:3])
+	if e != nil || r.Events[0].MissingPost != 1 || r.Events[0].LatePost != 0 {
+		t.Fatal(r, e)
+	}
+	p.Cutoff = 105
+	r, e = C050JumpStudy(p, x)
+	if e != nil || r.UnknownTrigger != 1 || r.ExpectedCandidates != 1 {
+		t.Fatal(r, e)
+	}
+	nt := reflect.ValueOf(r).FieldByName("NotDueTrigger")
+	if !nt.IsValid() || nt.Int() != 1 {
+		t.Fatalf("missing not-due trigger count: %+v", r)
+	}
+}

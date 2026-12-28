@@ -63,18 +63,18 @@ type C050Event struct {
 	JumpKnown, Triggered, OutcomeKnown, MarkDiagnosticKnown                                                           bool
 	JumpSign                                                                                                          int
 	JumpNumerator, JumpDenominator, EndpointSignedMove, EndpointBase                                                  int64
-	ExpectedPost, ObservedPost, MissingPost, LatePost                                                                 int
+	ExpectedPost, ObservedPost, MissingPost, LatePost, NotDuePost                                                     int
 	ContinuationGross, ReversalGross, ContinuationNet, ReversalNet, ContinuationDrawdown, ReversalDrawdown, CostAtoms int64
 }
 type C050Report struct {
-	CostUnit                                                                                                                             string
-	Identity                                                                                                                             C050Identity
-	Scope, Status, EconomicStatus                                                                                                        string
-	ExpectedCandidates, KnownTriggers, NoJump, Triggered, UnknownTrigger, UnknownPost, Continuation, Reversal, Neither, KnownNonReversal int
-	MatchedMarkPaths, ContinuationNegative, ReversalNegative                                                                             int
-	ContinuationNetSum, ReversalNetSum, ContinuationWorst, ReversalWorst                                                                 int64
-	WorstKnown, ActualVerified                                                                                                           bool
-	Events                                                                                                                               []C050Event
+	CostUnit                                                                                                                                            string
+	Identity                                                                                                                                            C050Identity
+	Scope, Status, EconomicStatus                                                                                                                       string
+	ExpectedCandidates, KnownTriggers, NoJump, Triggered, UnknownTrigger, NotDueTrigger, UnknownPost, Continuation, Reversal, Neither, KnownNonReversal int
+	MatchedMarkPaths, ContinuationNegative, ReversalNegative                                                                                            int
+	ContinuationNetSum, ReversalNetSum, ContinuationWorst, ReversalWorst                                                                                int64
+	WorstKnown, ActualVerified                                                                                                                          bool
+	Events                                                                                                                                              []C050Event
 }
 
 func c050ID(s string) bool {
@@ -148,9 +148,16 @@ func C050JumpStudy(p C050Plan, rows []C050Price) (C050Report, error) {
 		entry := t + p.StepMS
 		end := t + int64(p.Horizon)*p.StepMS
 		z := C050Event{CandidateIndex: i, JumpAt: t, DecisionAt: dec, EntryMarkAt: entry, EndAt: end, Status: "UNKNOWN_TRIGGER"}
+		if dec > p.Cutoff {
+			r.UnknownTrigger++
+			r.NotDueTrigger++
+			z.Status = "UNKNOWN_TRIGGER_NOT_DUE"
+			r.Events = append(r.Events, z)
+			continue
+		}
 		a, ao := by[t-p.StepMS]
 		b, bo := by[t]
-		if !ao || !bo || !a.Known || !b.Known || dec > p.Cutoff || a.AvailableAt > dec || b.AvailableAt > dec {
+		if !ao || !bo || !a.Known || !b.Known || a.AvailableAt > dec || b.AvailableAt > dec {
 			r.UnknownTrigger++
 			r.Events = append(r.Events, z)
 			continue
@@ -181,12 +188,16 @@ func C050JumpStudy(p C050Plan, rows []C050Price) (C050Report, error) {
 		outcomeAt := z.TriggerKnownAt
 		for j := 1; j <= p.Horizon; j++ {
 			at := t + int64(j)*p.StepMS
+			if at > p.Cutoff {
+				z.NotDuePost++
+				continue
+			}
 			x, ok := by[at]
 			if !ok || !x.Known {
 				z.MissingPost++
 				continue
 			}
-			if x.AvailableAt > p.Cutoff || (j == 1 && x.AvailableAt > at) {
+			if j == 1 && x.AvailableAt > at {
 				z.LatePost++
 				continue
 			}
