@@ -26,6 +26,7 @@ type KILRDAPRD02Record struct {
 	AvailableAt                                                       time.Time
 	Split, ModelContext, Polarity, RankingPolicySHA, RightsReceiptSHA string
 	RightsAvailableAt, RightsExpiresAt                                time.Time
+	RightsSource, RightsVersion, RightsScope, RightsUse               string
 }
 type KILRDAPRD02Query struct {
 	Cutoff                                                                               time.Time
@@ -35,9 +36,9 @@ type KILRDAPRD02Query struct {
 	MinScore                                                                             float64
 }
 type KILRDAPRD02Result struct {
-	Status, SnapshotSHA                                                                             string
-	Records                                                                                         []KILRDAPRD02Record
-	Expected, AsOf, Eligible, Supporting, Counterexamples, Denied, Unknown, Returned, MetadataBytes int
+	Status, SnapshotSHA, ResultSHA                                                 string
+	Records                                                                        []KILRDAPRD02Record
+	Expected, AsOf, Eligible, Supporting, Counterexamples, Returned, MetadataBytes int
 }
 
 // The historical API cannot specify scope, actual arrival, split, rights,
@@ -57,7 +58,7 @@ func KILRDAPRD02ID(s string) bool {
 	return true
 }
 func KILRDAPRD02SHA(s string) bool {
-	if len(s) != 64 {
+	if len(s) != 64 || s == strings.Repeat("0", 64) {
 		return false
 	}
 	for _, c := range []byte(s) {
@@ -120,79 +121,60 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 	if !ok {
 		return invalid()
 	}
-	type KILRDAPRD02RevisionKey struct {
-		ID       string
-		Revision uint64
-	}
-	ids := map[KILRDAPRD02RevisionKey]bool{}
-	// Each ID is one immutable context; revisions cannot silently retarget.
-	identity := map[string]KILRDAPRD02Record{}
-	latest := map[string]KILRDAPRD02Record{}
+
+	// Filter scope and actual visibility from routing envelope before inspecting
+	// any score/grade/polarity/evidence of unrelated, future or sealed records.
+	// Input cap is a transport-level safety bound, not a corpus count.
+	candidates := []KILRDAPRD02Record{}
 	for _, r := range records {
-		for _, v := range []string{r.ID, r.Instrument, r.Regime, r.Mechanism, r.EvidenceSource, r.EvidenceGrade, r.Scope, r.Version, r.Split, r.ModelContext, r.Polarity, r.Rights} {
-			if !KILRDAPRD02ID(v) {
-				return invalid()
-			}
-		}
-		if !(r.Split == "TRAIN" || r.Split == "DEV" || r.Split == "SEALED" || r.Split == "OOS" || r.Split == "PAPER") || !(r.Polarity == "SUPPORT" || r.Polarity == "COUNTEREXAMPLE") || !(r.Rights == "ALLOWED_RESEARCH" || r.Rights == "DENIED" || r.Rights == "UNKNOWN") || !KILRDAPRD02Score(r.MetadataScore) || r.Revision == 0 || !KILRDAPRD02Time(r.DecisionTime) || !KILRDAPRD02Time(r.AvailableAt) || r.AvailableAt.Before(r.DecisionTime) || !KILRDAPRD02SHA(r.RankingPolicySHA) {
-			return invalid()
-		}
-		for _, v := range []string{r.EvidenceBacking, r.RightsReceiptSHA} {
-			if v != "" && !KILRDAPRD02SHA(v) {
-				return invalid()
-			}
-		}
-		if !r.RightsAvailableAt.IsZero() && !KILRDAPRD02Time(r.RightsAvailableAt) || !r.RightsExpiresAt.IsZero() && !KILRDAPRD02Time(r.RightsExpiresAt) {
-			return invalid()
-		}
-		if !r.RightsAvailableAt.IsZero() && !r.RightsExpiresAt.IsZero() && !r.RightsExpiresAt.After(r.RightsAvailableAt) {
-			return invalid()
-		}
-		key := KILRDAPRD02RevisionKey{r.ID, r.Revision}
-		if ids[key] {
-			return invalid()
-		}
-		ids[key] = true
-		if prev, exists := identity[r.ID]; exists && (prev.Instrument != r.Instrument || prev.Regime != r.Regime || prev.Mechanism != r.Mechanism || prev.Scope != r.Scope || prev.Version != r.Version || prev.Split != r.Split || prev.ModelContext != r.ModelContext || prev.EvidenceSource != r.EvidenceSource || prev.RankingPolicySHA != r.RankingPolicySHA) {
-			return invalid()
-		}
-		identity[r.ID] = r
-		if r.AvailableAt.After(q.Cutoff) {
+		if !KILRDAPRD02Scope(q, r) || !sources[r.EvidenceSource] || r.AvailableAt.After(q.Cutoff) {
 			continue
 		}
-		if prev, ok := latest[r.ID]; !ok || r.Revision > prev.Revision {
-			latest[r.ID] = r
-		}
-	}
-	// Revisions must be strictly chronological, preventing a higher revision
-	// from being treated as historical before a lower revision's availability.
-	order := append([]KILRDAPRD02Record(nil), records...)
-	sort.Slice(order, func(i, j int) bool {
-		if order[i].ID != order[j].ID {
-			return order[i].ID < order[j].ID
-		}
-		return order[i].Revision < order[j].Revision
-	})
-	for i := 1; i < len(order); i++ {
-		if order[i].ID == order[i-1].ID && !order[i].AvailableAt.After(order[i-1].AvailableAt) {
+		if !KILRDAPRD02Time(r.AvailableAt) || !KILRDAPRD02ID(r.ID) || r.Revision == 0 {
 			return invalid()
 		}
+		candidates = append(candidates, r)
 	}
-	out := KILRDAPRD02Result{Status: "UNKNOWN", Expected: len(records)}
+	sort.Slice(candidates, func(i, j int) bool {
+		if candidates[i].ID != candidates[j].ID {
+			return candidates[i].ID < candidates[j].ID
+		}
+		return candidates[i].Revision < candidates[j].Revision
+	})
+	latest := []KILRDAPRD02Record{}
+	for i, r := range candidates {
+		if i > 0 && r.ID == candidates[i-1].ID {
+			prev := candidates[i-1]
+			if r.Revision == prev.Revision || !r.AvailableAt.After(prev.AvailableAt) || r.EvidenceSource != prev.EvidenceSource {
+				return invalid()
+			}
+		}
+		if i == len(candidates)-1 || r.ID != candidates[i+1].ID {
+			latest = append(latest, r)
+		}
+	}
+	out := KILRDAPRD02Result{Status: "UNKNOWN"}
+	visible := []KILRDAPRD02Record{}
 	eligible := []KILRDAPRD02Record{}
 	for _, r := range latest {
-		if !KILRDAPRD02Scope(q, r) || !sources[r.EvidenceSource] || !grades[r.EvidenceGrade] {
+		// A current revoked, absent or expired grant suppresses its older revision
+		// without exposing the denied record or count in model-visible results.
+		if r.Rights != "ALLOWED_RESEARCH" || r.RightsSource != r.EvidenceSource || r.RightsVersion != r.Version || r.RightsScope != r.Scope || r.RightsUse != "RESEARCH_ONLY" || !KILRDAPRD02SHA(r.RightsReceiptSHA) || !KILRDAPRD02Time(r.RightsAvailableAt) || !KILRDAPRD02Time(r.RightsExpiresAt) || r.RightsAvailableAt.After(q.Cutoff) || !r.RightsExpiresAt.After(q.Cutoff) || !r.RightsExpiresAt.After(r.RightsAvailableAt) {
 			continue
 		}
-		out.AsOf++
-		if r.Rights == "DENIED" || !r.RightsExpiresAt.IsZero() && !r.RightsExpiresAt.After(q.Cutoff) {
-			out.Denied++
+		if !grades[r.EvidenceGrade] {
 			continue
 		}
-		if r.Rights != "ALLOWED_RESEARCH" || r.EvidenceBacking == "" || r.RightsReceiptSHA == "" || r.RightsAvailableAt.IsZero() || r.RightsAvailableAt.After(q.Cutoff) || r.RightsExpiresAt.IsZero() {
-			out.Unknown++
+		// Only currently authorized matching evidence is inspected. Missing proof
+		// is not returned; malformed authorized numeric/identity metadata fails
+		// closed and yields no partial selection.
+		if r.EvidenceBacking == "" {
 			continue
 		}
+		if !KILRDAPRD02SHA(r.EvidenceBacking) || !KILRDAPRD02Score(r.MetadataScore) || !(r.Polarity == "SUPPORT" || r.Polarity == "COUNTEREXAMPLE") || !KILRDAPRD02Time(r.DecisionTime) || r.AvailableAt.Before(r.DecisionTime) {
+			return invalid()
+		}
+		visible = append(visible, r)
 		if r.Polarity == "SUPPORT" && r.MetadataScore < q.MinScore {
 			continue
 		}
@@ -203,7 +185,20 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 		}
 		eligible = append(eligible, r)
 	}
+	out.Expected = len(visible)
+	out.AsOf = len(visible)
 	out.Eligible = len(eligible)
+	// Complete visible preselection digest, canonical logical-ID order,
+	// separate from result hash. No hidden/future counts or payload.
+	q.AllowedSources = append([]string(nil), q.AllowedSources...)
+	sort.Strings(q.AllowedSources)
+	q.AllowedGrades = append([]string(nil), q.AllowedGrades...)
+	sort.Strings(q.AllowedGrades)
+	out.SnapshotSHA = KILRDAPRD02Hash(struct {
+		Domain  string
+		Query   KILRDAPRD02Query
+		Visible []KILRDAPRD02Record
+	}{"RD02/preselection/v2", q, visible})
 	sort.Slice(eligible, func(i, j int) bool {
 		if eligible[i].MetadataScore != eligible[j].MetadataScore {
 			return eligible[i].MetadataScore > eligible[j].MetadataScore
@@ -251,16 +246,10 @@ func KILRDAPRD02Lookup(q KILRDAPRD02Query, records []KILRDAPRD02Record) (KILRDAP
 	if out.Returned == 0 {
 		return out, nil
 	}
-	if out.Unknown == 0 {
-		out.Status = "OK"
-	}
-	q.AllowedSources = append([]string(nil), q.AllowedSources...)
-	sort.Strings(q.AllowedSources)
-	q.AllowedGrades = append([]string(nil), q.AllowedGrades...)
-	sort.Strings(q.AllowedGrades)
-	out.SnapshotSHA = KILRDAPRD02Hash(struct {
-		Query  KILRDAPRD02Query
+	out.Status = "OK"
+	out.ResultSHA = KILRDAPRD02Hash(struct {
+		Domain string
 		Result KILRDAPRD02Result
-	}{q, out})
+	}{"RD02/result/v2", out})
 	return out, nil
 }

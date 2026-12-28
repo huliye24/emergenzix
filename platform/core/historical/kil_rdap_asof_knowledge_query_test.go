@@ -18,7 +18,7 @@ func TestKILRDAPRD02LegacyRejectsDenied(t *testing.T) {
 func KILRDAPRD02Fixture() (KILRDAPRD02Query, []KILRDAPRD02Record) {
 	c := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
 	q := KILRDAPRD02Query{Cutoff: c, Instrument: "BTC", Regime: "range", Mechanism: "flow", Scope: "research", Version: "v1", Split: "TRAIN", ModelContext: "model-v1", RankingPolicySHA: KILRDAPRD02Hash("policy"), AllowedSources: []string{"public-synthetic"}, AllowedGrades: []string{"A"}, MaxResults: 2, MaxMetadataBytes: 8192, MinScore: .5}
-	r := KILRDAPRD02Record{ID: "a", Revision: 1, DecisionTime: c.Add(-3 * time.Hour), AvailableAt: c.Add(-2 * time.Hour), Instrument: q.Instrument, Regime: q.Regime, Mechanism: q.Mechanism, EvidenceSource: "public-synthetic", EvidenceGrade: "A", Scope: q.Scope, Version: q.Version, Rights: "ALLOWED_RESEARCH", EvidenceBacking: KILRDAPRD02Hash("a backing"), MetadataScore: .9, Split: q.Split, ModelContext: q.ModelContext, Polarity: "SUPPORT", RankingPolicySHA: q.RankingPolicySHA, RightsReceiptSHA: KILRDAPRD02Hash("rights"), RightsAvailableAt: c.Add(-5 * time.Hour), RightsExpiresAt: c.Add(2 * time.Hour)}
+	r := KILRDAPRD02Record{ID: "a", Revision: 1, DecisionTime: c.Add(-3 * time.Hour), AvailableAt: c.Add(-2 * time.Hour), Instrument: q.Instrument, Regime: q.Regime, Mechanism: q.Mechanism, EvidenceSource: "public-synthetic", EvidenceGrade: "A", Scope: q.Scope, Version: q.Version, Rights: "ALLOWED_RESEARCH", EvidenceBacking: KILRDAPRD02Hash("a backing"), MetadataScore: .9, Split: q.Split, ModelContext: q.ModelContext, Polarity: "SUPPORT", RankingPolicySHA: q.RankingPolicySHA, RightsReceiptSHA: KILRDAPRD02Hash("rights"), RightsAvailableAt: c.Add(-5 * time.Hour), RightsExpiresAt: c.Add(2 * time.Hour), RightsSource: "public-synthetic", RightsVersion: q.Version, RightsScope: q.Scope, RightsUse: "RESEARCH_ONLY"}
 	b := r
 	b.ID = "b"
 	b.MetadataScore = .01
@@ -56,7 +56,7 @@ func TestKILRDAPRD02HistoricalRevision(t *testing.T) {
 	}
 	q.Cutoff = q.Cutoff.Add(time.Hour)
 	r, e = KILRDAPRD02Lookup(q, x)
-	if e != nil || r.Denied != 1 || r.Returned != 1 || r.Records[0].ID != "b" {
+	if e != nil || r.Returned != 1 || r.Records[0].ID != "b" {
 		t.Fatal(r, e)
 	}
 }
@@ -127,5 +127,75 @@ func TestKILRDAPRD02TieReferenceAndCaps(t *testing.T) {
 	}
 	if r, e := KILRDAPRD02Lookup(q, make([]KILRDAPRD02Record, KILRDAPRD02MaxRecords+1)); e == nil || r.Status != "INVALID" {
 		t.Fatal(r, e)
+	}
+}
+
+func TestKILRDAPRD02ReviewerInvisibleAppend(t *testing.T) {
+	q, x := KILRDAPRD02Fixture()
+	before, e := KILRDAPRD02Lookup(q, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	future := x[0]
+	future.ID = "future"
+	future.AvailableAt = q.Cutoff.Add(time.Hour)
+	future.MetadataScore = math.NaN()
+	held := x[0]
+	held.ID = "held"
+	held.Split = "SEALED"
+	held.MetadataScore = math.NaN()
+	got, e := KILRDAPRD02Lookup(q, append(x, future, held))
+	if e != nil || !reflect.DeepEqual(before, got) {
+		t.Fatalf("invisible append altered decision: before=%+v after=%+v err=%v", before, got, e)
+	}
+}
+
+func TestKILRDAPRD02ReviewerSnapshotAndRightsBinding(t *testing.T) {
+	q, x := KILRDAPRD02Fixture()
+	before, e := KILRDAPRD02Lookup(q, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	denied := x[0]
+	denied.ID = "denied"
+	denied.Rights = "DENIED"
+	denied.MetadataScore = math.NaN()
+	if got, e := KILRDAPRD02Lookup(q, append(x, denied)); e != nil || !reflect.DeepEqual(before, got) {
+		t.Fatal(got, e)
+	}
+	for _, change := range []func(*KILRDAPRD02Record){
+		func(r *KILRDAPRD02Record) { r.RightsSource = "other" },
+		func(r *KILRDAPRD02Record) { r.RightsVersion = "wrong" },
+		func(r *KILRDAPRD02Record) { r.RightsScope = "wrong" },
+		func(r *KILRDAPRD02Record) { r.RightsUse = "TRAINING" },
+		func(r *KILRDAPRD02Record) {
+			r.RightsReceiptSHA = "0000000000000000000000000000000000000000000000000000000000000000"
+		},
+	} {
+		q, x := KILRDAPRD02Fixture()
+		change(&x[0])
+		got, e := KILRDAPRD02Lookup(q, x)
+		if e != nil || got.Returned != 1 || got.Records[0].ID != "b" {
+			t.Fatal(got, e)
+		}
+	}
+	q, x = KILRDAPRD02Fixture()
+	x[0].EvidenceBacking = "0000000000000000000000000000000000000000000000000000000000000000"
+	if got, e := KILRDAPRD02Lookup(q, x); e == nil || got.Status != "INVALID" || len(got.Records) > 0 {
+		t.Fatal(got, e)
+	}
+	q, x = KILRDAPRD02Fixture()
+	extra := x[0]
+	extra.ID = "extra"
+	extra.MetadataScore = .1
+	x = append(x, extra)
+	first, e := KILRDAPRD02Lookup(q, x)
+	if e != nil || !reflect.DeepEqual(first.Records, before.Records) {
+		t.Fatal(first, e)
+	}
+	x[2].EvidenceBacking = KILRDAPRD02Hash("changed but not selected")
+	second, e := KILRDAPRD02Lookup(q, x)
+	if e != nil || first.SnapshotSHA == second.SnapshotSHA || first.ResultSHA == second.ResultSHA || !reflect.DeepEqual(first.Records, second.Records) {
+		t.Fatal(first, second, e)
 	}
 }
