@@ -56,23 +56,34 @@ func T900x346GrossProfitabilityPremiumFilter(companies []T900x346Company, thresh
 // factor portfolio. ValueScore is caller-frozen, dimensionless (larger is
 // cheaper); quality is gross profit / total assets, including negative values.
 type C033Member struct{ ID, Industry string }
+
+// Identity is caller-declared provenance, not verification of source authenticity.
+// FinancialUnit applies identically to gross profit and total assets, in Currency.
+// ReturnUnit is BASIS_POINTS, ValueDefinition declares the dimensionless score.
+type C033Identity struct{ Scope, Dataset, Source, Version, ValueDefinition, Currency, FinancialUnit, ReturnUnit string }
 type C033Protocol struct {
-	Scope, Version, ValueDefinition, Currency string
-	Universe                                  []C033Member
-	FrozenAt, DecisionAt, HorizonEnd, Cutoff  int64   // UTC Unix milliseconds
-	FeeBP, FundingBP, SlippageBP              float64 // adverse cost per single-period long
+	Scope, Version, ValueDefinition, Currency  string
+	Dataset, Source, FinancialUnit, ReturnUnit string
+	Universe                                   []C033Member
+	FrozenAt, DecisionAt, HorizonEnd, Cutoff   int64   // UTC Unix milliseconds
+	FeeBP, FundingBP, SlippageBP               float64 // adverse cost per single-period long
 }
 type C033Fundamental struct {
 	ID                                   string
 	Known                                bool
 	EventAt, AvailableAt                 int64
 	GrossProfit, TotalAssets, ValueScore float64
+	Identity                             C033Identity
+	Industry                             string
 }
 type C033Outcome struct {
 	ID                      string
 	Known                   bool
 	HorizonEnd, AvailableAt int64
 	ReturnBP                float64
+	Identity                C033Identity
+	Industry                string
+	DecisionAt              int64
 }
 type C033Rank struct {
 	ID, Industry, Reason      string
@@ -94,6 +105,7 @@ type C033IndustryResult struct {
 	DifferenceBP                   float64
 }
 type C033Report struct {
+	Identity                                                                 C033Identity
 	Version, ValueDefinition, Currency, Status, EconomicsScope               string
 	FrozenAt, DecisionAt, HorizonEnd, Cutoff                                 int64
 	Expected, Eligible, Unknown, LossMakers, IndustryCount, PairedIndustries int
@@ -114,6 +126,10 @@ func c033Bound(x float64) bool  { return c033Finite(x) && math.Abs(x) <= 1e6 }
 // hypothetical BP arithmetic is not an equity path or drawdown estimate.
 func EvaluateC033(p C033Protocol, f []C033Fundamental, o []C033Outcome) (C033Report, error) {
 	var z C033Report
+	id := C033Identity{p.Scope, p.Dataset, p.Source, p.Version, p.ValueDefinition, p.Currency, p.FinancialUnit, p.ReturnUnit}
+	if !c033Token(p.Dataset) || !c033Token(p.Source) || !c033Token(p.FinancialUnit) || p.ReturnUnit != "BASIS_POINTS" {
+		return z, fmt.Errorf("invalid data source or units")
+	}
 	if p.Scope != "SYNTHETIC" || !c033Token(p.Version) || !c033Token(p.ValueDefinition) || !c033Token(p.Currency) || p.FrozenAt < 0 || p.DecisionAt <= p.FrozenAt || p.HorizonEnd <= p.DecisionAt || p.Cutoff < p.HorizonEnd || len(p.Universe) == 0 || len(p.Universe) > 4096 || len(f) > len(p.Universe) || len(o) > len(p.Universe) {
 		return z, fmt.Errorf("invalid frozen protocol")
 	}
@@ -135,8 +151,8 @@ func EvaluateC033(p C033Protocol, f []C033Fundamental, o []C033Outcome) (C033Rep
 	fs := map[string]C033Fundamental{}
 	os := map[string]C033Outcome{}
 	for _, v := range f {
-		if ids[v.ID] == "" {
-			return z, fmt.Errorf("extra fundamental")
+		if ids[v.ID] == "" || v.Identity != id || v.Industry != ids[v.ID] {
+			return z, fmt.Errorf("extra or mismatched fundamental identity")
 		}
 		if _, ok := fs[v.ID]; ok {
 			return z, fmt.Errorf("duplicate fundamental")
@@ -150,8 +166,8 @@ func EvaluateC033(p C033Protocol, f []C033Fundamental, o []C033Outcome) (C033Rep
 		fs[v.ID] = v
 	}
 	for _, v := range o {
-		if ids[v.ID] == "" {
-			return z, fmt.Errorf("extra outcome")
+		if ids[v.ID] == "" || v.Identity != id || v.Industry != ids[v.ID] || v.DecisionAt != p.DecisionAt {
+			return z, fmt.Errorf("extra or mismatched outcome identity/window")
 		}
 		if _, ok := os[v.ID]; ok {
 			return z, fmt.Errorf("duplicate outcome")
@@ -164,7 +180,7 @@ func EvaluateC033(p C033Protocol, f []C033Fundamental, o []C033Outcome) (C033Rep
 		}
 		os[v.ID] = v
 	}
-	r := C033Report{Version: p.Version, ValueDefinition: p.ValueDefinition, Currency: p.Currency, FrozenAt: p.FrozenAt, DecisionAt: p.DecisionAt, HorizonEnd: p.HorizonEnd, Cutoff: p.Cutoff, Expected: len(ids), IndustryCount: len(groups), EconomicsScope: "SINGLE_PERIOD_HYPOTHETICAL_BP_NO_FILLS_OR_MARK_PATH", FeeBP: p.FeeBP, FundingBP: p.FundingBP, SlippageBP: p.SlippageBP, Status: "UNKNOWN"}
+	r := C033Report{Identity: id, Version: p.Version, ValueDefinition: p.ValueDefinition, Currency: p.Currency, FrozenAt: p.FrozenAt, DecisionAt: p.DecisionAt, HorizonEnd: p.HorizonEnd, Cutoff: p.Cutoff, Expected: len(ids), IndustryCount: len(groups), EconomicsScope: "SINGLE_PERIOD_HYPOTHETICAL_BP_NO_FILLS_OR_MARK_PATH", FeeBP: p.FeeBP, FundingBP: p.FundingBP, SlippageBP: p.SlippageBP, Status: "UNKNOWN"}
 	industries := make([]string, 0, len(groups))
 	for k := range groups {
 		industries = append(industries, k)
