@@ -298,3 +298,72 @@ func TestKRAAOAC315MissingRowsNotMergedAndBounds(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+// Keep the independent review counterexamples as permanent regressions.
+func TestKRAAOAC315ReviewerUnknownSizeBoundary(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	sm.SizeKnown = false
+	r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm}, cutoff)
+	if e == nil || r.ProvenanceReviewOnly != 0 || r.ObservationReviewOnly != 0 ||
+		r.Rows != nil || r.ActualDataAdmission != KRAAOAC315Hold {
+		t.Fatalf("contradictory unknown size accepted: %+v %v", r, e)
+	}
+	if !strings.Contains(sm.GenerateProvenanceReport(), "Metadata: INVALID") {
+		t.Fatal("legacy report accepted contradictory size")
+	}
+	// An actually unknown size is HOLD; an explicitly known zero is valid
+	// evidence metadata, but cannot confer actual data admission.
+	sm.Size = 0
+	r, e = KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm}, cutoff)
+	if e != nil || r.ObservationHold != 1 || r.Rows[0].Metadata.SizeKnown {
+		t.Fatal(r, e)
+	}
+	sm.SizeKnown = true
+	r, e = KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{sm}, cutoff)
+	if e != nil || r.ObservationReviewOnly != 1 || !r.Rows[0].Metadata.SizeKnown || r.ActualDataAdmission != KRAAOAC315Hold {
+		t.Fatal(r, e)
+	}
+}
+
+func TestKRAAOAC315ReviewerEvidenceStatusConflict(t *testing.T) {
+	sm, cutoff := KRAAOAC315Fixture()
+	for _, tc := range []struct {
+		name string
+		set  func(*KRAAOAC315SourceMetadata) *KRAAOAC315Evidence
+	}{
+		{"provenance", func(m *KRAAOAC315SourceMetadata) *KRAAOAC315Evidence { return &m.ProvenanceEvidence }},
+		{"license", func(m *KRAAOAC315SourceMetadata) *KRAAOAC315Evidence { return &m.License.Evidence }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, state := range []string{KRAAOAC315Rejected, KRAAOAC315Unavailable, KRAAOAC315Unknown} {
+				bad := sm
+				ev := tc.set(&bad)
+				ev.Status = state
+				// Case-insensitive hashes and equivalent UTC instants are one
+				// complete identity, not an escape from the conflict check.
+				ev.SHA256 = strings.ToUpper(ev.SHA256)
+				ev.FileSHA256 = strings.ToUpper(ev.FileSHA256)
+				ev.ReviewedAt = "2026-01-05T08:00:00+08:00"
+				for _, x := range [][]KRAAOAC315SourceMetadata{{sm, bad}, {bad, sm}} {
+					before := append([]KRAAOAC315SourceMetadata(nil), x...)
+					r, e := KRAAOAC315AuditManifest(x, cutoff)
+					if e == nil || !strings.Contains(e.Error(), "conflicting review receipt status") ||
+						r.ObservationReviewOnly != 0 || r.ProvenanceReviewOnly != 0 || r.Rows != nil ||
+						r.ActualDataAdmission != KRAAOAC315Hold || !reflect.DeepEqual(x, before) {
+						t.Fatalf("contradictory receipt accepted or input mutated: %s %+v %v", state, r, e)
+					}
+				}
+			}
+		})
+	}
+	// A distinctly timestamped later review is not the same receipt. Keep
+	// both historical rows (actual admission is still HOLD).
+	later := sm
+	later.License.Evidence.Status = KRAAOAC315Rejected
+	later.License.Evidence.ReviewedAt = "2026-01-06T00:00:00Z"
+	r, e := KRAAOAC315AuditManifest([]KRAAOAC315SourceMetadata{later, sm, sm}, cutoff)
+	if e != nil || r.UniqueRows != 2 || r.ExactDuplicates != 1 || r.ObservationReviewOnly != 1 ||
+		r.ObservationDenied != 1 || r.ActualDataAdmission != KRAAOAC315Hold {
+		t.Fatal(r, e)
+	}
+}

@@ -49,7 +49,8 @@ type KRAAOAC315License struct {
 
 // KRAAOAC315SourceMetadata describes one observation of a file manifest. Time
 // coverage uses RFC3339 start/end (half-open), size uses bytes and may be zero
-// when explicitly supplied. Empty/UNKNOWN means missing; missing information
+// when explicitly supplied. A nonzero size with SizeKnown=false is invalid.
+// Empty/UNKNOWN means missing; missing information
 // must never be inferred from file length, claimed record count or public URL.
 // UsageRights and VerificationStatus are retained as untrusted legacy claims
 // and NEVER interpreted as authorization or independent evidence.
@@ -185,7 +186,7 @@ func kraaoac315ValidateEvidence(sm KRAAOAC315SourceMetadata, e KRAAOAC315Evidenc
 // metadata contradictions. A nil error does NOT mean completeness,
 // authenticity, verified license or authorization. Missing fields remain UNKNOWN.
 func (sm *KRAAOAC315SourceMetadata) Validate() error {
-	if sm == nil || sm.invalidLegacyInput || sm.Size < 0 {
+	if sm == nil || sm.invalidLegacyInput || sm.Size < 0 || (!sm.SizeKnown && sm.Size != 0) {
 		return fmt.Errorf("invalid source metadata or byte length")
 	}
 	for _, field := range kraaoac315MetadataFields(sm) {
@@ -343,9 +344,6 @@ func kraaoac315Normalize(sm KRAAOAC315SourceMetadata) KRAAOAC315SourceMetadata {
 			*p = KRAAOAC315Unknown
 		}
 	}
-	if sm.Size != 0 {
-		sm.SizeKnown = true
-	}
 	hashes := []*string{&sm.SHA256, &sm.ProvenanceEvidence.SHA256, &sm.ProvenanceEvidence.FileSHA256, &sm.License.Evidence.SHA256, &sm.License.Evidence.FileSHA256}
 	for _, p := range hashes {
 		if !kraaoac315Missing(*p) {
@@ -364,6 +362,24 @@ func kraaoac315Normalize(sm KRAAOAC315SourceMetadata) KRAAOAC315SourceMetadata {
 		sm.TimeCoverage = a.Format(time.RFC3339Nano) + "/" + b.Format(time.RFC3339Nano)
 	}
 	return sm
+}
+
+// A review receipt identity is exact after normalization. Scope-independent
+// status consistency prevents one receipt from being both accepted as claimed
+// evidence and rejected in another row or review role. A later review time is
+// a different historical receipt and remains visible separately.
+type kraaoac315EvidenceKey struct {
+	Reference, SHA256, ReviewedAt, Source, FileID, DataVersion, FileSHA256 string
+}
+
+func kraaoac315EvidenceIdentity(e KRAAOAC315Evidence) (kraaoac315EvidenceKey, bool) {
+	k := kraaoac315EvidenceKey{e.Reference, e.SHA256, e.ReviewedAt, e.Source, e.FileID, e.DataVersion, e.FileSHA256}
+	for _, v := range []string{k.Reference, k.SHA256, k.ReviewedAt, k.Source, k.FileID, k.DataVersion, k.FileSHA256} {
+		if kraaoac315Missing(v) {
+			return kraaoac315EvidenceKey{}, false
+		}
+	}
+	return k, true
 }
 
 type kraaoac315VersionKey struct{ Source, FileID, DataVersion string }
@@ -394,7 +410,10 @@ func kraaoac315MergeFact(old *string, next string) bool {
 // content/hash/schema/coverage/size. A changed version may have new content;
 // identical content under conflicting versions of the same logical file is
 // rejected without an explicit alias policy. Separate sources retain separate
-// rights even when the content hash is equal. No bytes of the files are read.
+// rights even when the content hash is equal. Contradictory statuses for the
+// same full normalized review-receipt identity reject the entire report;
+// no verified row is counted before conflicts are ruled out. No bytes of
+// the files are read.
 func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Time) (KRAAOAC315ManifestReport, error) {
 	zero := KRAAOAC315ManifestReport{ActualDataAdmission: KRAAOAC315Hold}
 	if cutoff.IsZero() || cutoff.UTC().Year() < 1 || cutoff.UTC().Year() > 9999 || len(records) > KRAAOAC315MaxRows {
@@ -410,6 +429,7 @@ func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Tim
 	versionForHash := make(map[kraaoac315HashKey]string)
 	sizeForHash := make(map[string]int64)
 	licenses := make(map[kraaoac315LicenseKey]kraaoac315LicenseFacts)
+	evidenceStatus := make(map[kraaoac315EvidenceKey]string)
 	totalBytes := 0
 	for i, raw := range records {
 		if err := raw.Validate(); err != nil {
@@ -421,6 +441,14 @@ func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Tim
 		}
 		if totalBytes > KRAAOAC315MaxManifestBytes {
 			return zero, fmt.Errorf("manifest text byte budget exceeded")
+		}
+		for _, ev := range []KRAAOAC315Evidence{sm.ProvenanceEvidence, sm.License.Evidence} {
+			if key, complete := kraaoac315EvidenceIdentity(ev); complete {
+				if previous, exists := evidenceStatus[key]; exists && previous != ev.Status {
+					return zero, fmt.Errorf("conflicting review receipt status at row %d", i)
+				}
+				evidenceStatus[key] = ev.Status
+			}
 		}
 		vkey := kraaoac315VersionKey{sm.Source, sm.FileID, sm.DataVersion}
 		if !kraaoac315Missing(sm.Source) && !kraaoac315Missing(sm.FileID) && !kraaoac315Missing(sm.DataVersion) {
