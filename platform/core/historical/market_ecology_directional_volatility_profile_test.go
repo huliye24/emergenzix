@@ -92,3 +92,30 @@ func TestME271AsOfAndInvalid(t *testing.T) {
 		t.Fatal("duplicate")
 	}
 }
+
+func TestME271NoReceiptSentinelOmission(t *testing.T) {
+	p, v := me271Fixture()
+	base, e := ME271Audit(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	missing := v[0]
+	missing.Known = false
+	missing.AvailableAt = 0
+	missing.LogReturn = 0
+	for _, rows := range [][]ME271Observation{append([]ME271Observation{missing}, v...), append(append([]ME271Observation(nil), v...), missing)} {
+		got, e := ME271Audit(p, rows)
+		if e != nil || !reflect.DeepEqual(got, base) {
+			t.Errorf("zero sentinel alters receipt %v", e)
+		}
+	}
+	q, e := ME271Audit(p, v[1:])
+	got, e2 := ME271Audit(p, append([]ME271Observation{missing}, v[1:]...))
+	if e != nil || e2 != nil || !reflect.DeepEqual(q, got) {
+		t.Fatal(q, got, e, e2)
+	}
+	missing.LogReturn = 1
+	if _, e := ME271Audit(p, []ME271Observation{missing}); e == nil {
+		t.Fatal("payload in sentinel")
+	}
+}

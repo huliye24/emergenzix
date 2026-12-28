@@ -82,14 +82,17 @@ func ME271Audit(p ME271Plan, rows []ME271Observation) (ME271Report, error) {
 		if x.Identity != p.Identity || x.PlanSHA != sha || x.End < p.FirstEnd || x.End > last || (x.End-p.FirstEnd)%p.Step != 0 || x.End > p.Cutoff {
 			return bad()
 		}
-		if _, ok := by[x.End]; ok {
-			return bad()
-		}
 		if !x.Known {
 			if x.AvailableAt != 0 || x.LogReturn != 0 {
 				return bad()
 			}
-		} else if x.AvailableAt < x.End || !me271Finite(x.LogReturn) {
+			// Explicit no-receipt sentinel is equivalent to omission, never a duplicate.
+			continue
+		}
+		if _, ok := by[x.End]; ok {
+			return bad()
+		}
+		if x.AvailableAt < x.End || !me271Finite(x.LogReturn) {
 			return bad()
 		}
 		by[x.End] = x
