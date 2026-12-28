@@ -123,23 +123,26 @@ func KILDA07_AuditResultString(results map[string]string) string {
 // must be no later than the declared partition end. Each adjacent window
 // begins at least Horizon+Embargo seconds after its predecessor's end.
 type KILDA07_Partition struct {
-	ID                 string
-	StartUTC, EndUTC   int64
-	MemberIDs          []string
+	ID               string
+	StartUTC, EndUTC int64
+	MemberIDs        []string
+	// Snapshot evidence digests, deliberately excluded from SplitSHA.
 	MemberEvidenceSHAs []string
 }
 type KILDA07_FrozenSplit struct {
 	Train, Dev, Holdout            KILDA07_Partition
 	HorizonSeconds, EmbargoSeconds int64
 	FrozenAtUTC                    int64
-	HoldoutLocked                  bool
+	// Post-observation snapshot time, excluded from the predeclared plan.
+	EvidenceCollectedAtUTC int64
+	HoldoutLocked          bool
 }
 
 // KILDA07_SplitSHA produces a canonical membership-bound plan identity.
 // The expected SHA must come from the caller's frozen record; this routine
 // verifies consistency, not historical authenticity or access permissions.
 func KILDA07_SplitSHA(p KILDA07_FrozenSplit) string {
-	if !p.HoldoutLocked || p.FrozenAtUTC <= 0 || p.HorizonSeconds <= 0 || p.EmbargoSeconds < 0 ||
+	if !p.HoldoutLocked || p.FrozenAtUTC <= 0 || p.FrozenAtUTC > p.Holdout.StartUTC || p.HorizonSeconds <= 0 || p.EmbargoSeconds < 0 ||
 		p.HorizonSeconds > 315360000 || p.EmbargoSeconds > 315360000 {
 		return ""
 	}
@@ -149,7 +152,7 @@ func KILDA07_SplitSHA(p KILDA07_FrozenSplit) string {
 	total := 0
 	for i, x := range parts {
 		if !KILDA07_ID(x.ID) || ids[x.ID] || x.StartUTC <= 0 || x.EndUTC <= x.StartUTC ||
-			x.EndUTC-x.StartUTC < p.HorizonSeconds || len(x.MemberIDs) == 0 || len(x.MemberIDs) > KILDA07_MaxItems-total || len(x.MemberEvidenceSHAs) != len(x.MemberIDs) {
+			x.EndUTC-x.StartUTC < p.HorizonSeconds || len(x.MemberIDs) == 0 || len(x.MemberIDs) > KILDA07_MaxItems-total {
 			return ""
 		}
 		if i > 0 && (x.StartUTC < parts[i-1].EndUTC || x.StartUTC-parts[i-1].EndUTC < p.HorizonSeconds+p.EmbargoSeconds) {
@@ -157,26 +160,56 @@ func KILDA07_SplitSHA(p KILDA07_FrozenSplit) string {
 		}
 		ids[x.ID] = true
 		total += len(x.MemberIDs)
-		pairs := map[string]string{}
-		for j, id := range x.MemberIDs {
-			if !KILDA07_ID(id) || members[id] || !KILDA07_SHA(x.MemberEvidenceSHAs[j]) {
+		for _, id := range x.MemberIDs {
+			if !KILDA07_ID(id) || members[id] {
 				return ""
 			}
 			members[id] = true
-			pairs[id] = x.MemberEvidenceSHAs[j]
 		}
 		x.MemberIDs = append([]string(nil), x.MemberIDs...)
 		sort.Strings(x.MemberIDs)
-		x.MemberEvidenceSHAs = make([]string, len(x.MemberIDs))
-		for j, id := range x.MemberIDs {
-			x.MemberEvidenceSHAs[j] = pairs[id]
-		}
+		x.MemberEvidenceSHAs = nil
 	}
+	p.EvidenceCollectedAtUTC = 0
 	b, err := json.Marshal(p)
 	if err != nil {
 		return ""
 	}
-	return KILDA07_Fingerprint("KILDA07/split/v1:" + string(b))
+	return KILDA07_Fingerprint("KILDA07/split/v2:" + string(b))
+}
+
+// KILDA07_EvidenceSnapshotSHA independently binds the post-observation
+// evidence to the split plan. A caller must supply both frozen plan SHA
+// and separately archived evidence SHA. Neither digest authenticates the
+// declared clock, historical existence, independent source or permissions.
+func KILDA07_EvidenceSnapshotSHA(p KILDA07_FrozenSplit) string {
+	plan := KILDA07_SplitSHA(p)
+	if plan == "" || p.EvidenceCollectedAtUTC < p.Holdout.EndUTC {
+		return ""
+	}
+	type KILDA07_Member struct{ ID, SHA string }
+	members := make([]KILDA07_Member, 0)
+	for _, part := range []KILDA07_Partition{p.Train, p.Dev, p.Holdout} {
+		if len(part.MemberEvidenceSHAs) != len(part.MemberIDs) {
+			return ""
+		}
+		for i, id := range part.MemberIDs {
+			if !KILDA07_SHA(part.MemberEvidenceSHAs[i]) {
+				return ""
+			}
+			members = append(members, KILDA07_Member{id, part.MemberEvidenceSHAs[i]})
+		}
+	}
+	sort.Slice(members, func(i, j int) bool { return members[i].ID < members[j].ID })
+	b, err := json.Marshal(struct {
+		Plan      string
+		Collected int64
+		Members   []KILDA07_Member
+	}{plan, p.EvidenceCollectedAtUTC, members})
+	if err != nil {
+		return ""
+	}
+	return KILDA07_Fingerprint("KILDA07/evidence/v1:" + string(b))
 }
 
 // Synthetic caller evidence. RawEventSHAs is the declared complete set of
@@ -232,14 +265,14 @@ type KILDA07_AuditRow struct {
 	Reasons    []string
 }
 type KILDA07_AuditReport struct {
-	Status, SplitSHA string
-	Rows             []KILDA07_AuditRow
+	Status, SplitSHA, EvidenceSnapshotSHA string
+	Rows                                  []KILDA07_AuditRow
 }
 
 // KILDA07_AuditFrozen checks a frozen membership snapshot, without moving
 // samples, accessing external sources or opening a holdout. Callers remain
 // responsible for independently authenticating their canonical evidence.
-func KILDA07_AuditFrozen(p KILDA07_FrozenSplit, expectedSHA string, items []KILDA07_ItemEvidence) KILDA07_AuditReport {
+func KILDA07_AuditFrozen(p KILDA07_FrozenSplit, expectedSHA, expectedEvidenceSHA string, items []KILDA07_ItemEvidence) KILDA07_AuditReport {
 	invalid := KILDA07_AuditReport{Status: "INVALID"}
 	digest := KILDA07_SplitSHA(p)
 	if digest == "" {
@@ -249,6 +282,13 @@ func KILDA07_AuditFrozen(p KILDA07_FrozenSplit, expectedSHA string, items []KILD
 		return KILDA07_AuditReport{Status: "UNKNOWN"}
 	}
 	if digest != expectedSHA || len(items) > KILDA07_MaxItems {
+		return invalid
+	}
+	if expectedEvidenceSHA == "" {
+		return KILDA07_AuditReport{Status: "UNKNOWN", SplitSHA: digest}
+	}
+	evidenceDigest := KILDA07_EvidenceSnapshotSHA(p)
+	if evidenceDigest == "" || expectedEvidenceSHA != evidenceDigest {
 		return invalid
 	}
 	parts := []KILDA07_Partition{p.Train, p.Dev, p.Holdout}
@@ -291,7 +331,7 @@ func KILDA07_AuditFrozen(p KILDA07_FrozenSplit, expectedSHA string, items []KILD
 				uniq[h] = true
 			}
 		}
-		if x.EventUTC < 0 || x.LabelEndUTC < 0 || x.AvailableUTC < 0 {
+		if x.EventUTC < 0 || x.LabelEndUTC < 0 || x.AvailableUTC < 0 || x.AvailableUTC > p.EvidenceCollectedAtUTC {
 			return invalid
 		}
 		if !x.ModelDerived && (x.ModelTargetSplitID != "" || len(x.ModelTargetEventSHAs) > 0) {
@@ -302,7 +342,7 @@ func KILDA07_AuditFrozen(p KILDA07_FrozenSplit, expectedSHA string, items []KILD
 		}
 	}
 	if len(items) != len(membership) {
-		return KILDA07_AuditReport{Status: "UNKNOWN", SplitSHA: digest}
+		return KILDA07_AuditReport{Status: "UNKNOWN", SplitSHA: digest, EvidenceSnapshotSHA: evidenceDigest}
 	}
 	// Cross-role bit masks avoid pairwise quadratic scanning. Evidence receipt
 	// reuse across roles is treated as contamination, not independent proof.
@@ -379,5 +419,5 @@ func KILDA07_AuditFrozen(p KILDA07_FrozenSplit, expectedSHA string, items []KILD
 		rows = append(rows, r)
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].ID < rows[j].ID })
-	return KILDA07_AuditReport{Status: status, SplitSHA: digest, Rows: rows}
+	return KILDA07_AuditReport{Status: status, SplitSHA: digest, EvidenceSnapshotSHA: evidenceDigest, Rows: rows}
 }

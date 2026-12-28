@@ -21,7 +21,7 @@ func TestKILDA07_LegacyFailClosed(t *testing.T) {
 }
 
 func KILDA07_fixture() (KILDA07_FrozenSplit, []KILDA07_ItemEvidence) {
-	p := KILDA07_FrozenSplit{Train: KILDA07_Partition{"train-v1", 10, 30, []string{"a"}, nil}, Dev: KILDA07_Partition{"dev-v1", 37, 57, []string{"b"}, nil}, Holdout: KILDA07_Partition{"sealed-v1", 64, 84, []string{"c"}, nil}, HorizonSeconds: 5, EmbargoSeconds: 2, FrozenAtUTC: 1, HoldoutLocked: true}
+	p := KILDA07_FrozenSplit{Train: KILDA07_Partition{"train-v1", 10, 30, []string{"a"}, nil}, Dev: KILDA07_Partition{"dev-v1", 37, 57, []string{"b"}, nil}, Holdout: KILDA07_Partition{"sealed-v1", 64, 84, []string{"c"}, nil}, HorizonSeconds: 5, EmbargoSeconds: 2, FrozenAtUTC: 1, EvidenceCollectedAtUTC: 84, HoldoutLocked: true}
 	items := []KILDA07_ItemEvidence{}
 	for i, id := range []string{"a", "b", "c"} {
 		h := func(s string) string { return KILDA07_Fingerprint(id + s) }
@@ -42,12 +42,12 @@ func TestKILDA07_FrozenDistinct(t *testing.T) {
 	if h == "" {
 		t.Fatal("plan invalid")
 	}
-	got := KILDA07_AuditFrozen(p, h, x)
+	got := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x)
 	if got.Status != "OK" || len(got.Rows) != 3 {
 		t.Fatalf("%+v", got)
 	}
 	x[0], x[2] = x[2], x[0]
-	if !reflect.DeepEqual(got, KILDA07_AuditFrozen(p, h, x)) {
+	if !reflect.DeepEqual(got, KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x)) {
 		t.Fatal("input order unstable")
 	}
 	if x[0].ID != "c" {
@@ -86,7 +86,7 @@ func TestKILDA07_LeakageKinds(t *testing.T) {
 			p, x := KILDA07_fixture()
 			c.mutate(x)
 			p = KILDA07_bind(p, x)
-			if r := KILDA07_AuditFrozen(p, KILDA07_SplitSHA(p), x); r.Status != "LEAKAGE" {
+			if r := KILDA07_AuditFrozen(p, KILDA07_SplitSHA(p), KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "LEAKAGE" {
 				t.Fatalf("%+v", r)
 			}
 		})
@@ -98,38 +98,38 @@ func TestKILDA07_UnknownAndInvalid(t *testing.T) {
 	x[0].RawEventSHAs = nil
 	p = KILDA07_bind(p, x)
 	h = KILDA07_SplitSHA(p)
-	if r := KILDA07_AuditFrozen(p, h, x); r.Status != "UNKNOWN" || r.Rows[0].Status != "UNKNOWN" {
+	if r := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "UNKNOWN" || r.Rows[0].Status != "UNKNOWN" {
 		t.Fatalf("%+v", r)
 	}
 	x[1].Content = x[0].Content
 	x[1].ContentSHA = x[0].ContentSHA
 	p = KILDA07_bind(p, x)
 	h = KILDA07_SplitSHA(p)
-	if r := KILDA07_AuditFrozen(p, h, x); r.Status != "LEAKAGE" {
+	if r := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "LEAKAGE" {
 		t.Fatalf("known negative lost: %+v", r)
 	}
-	if r := KILDA07_AuditFrozen(p, "", x); r.Status != "UNKNOWN" || len(r.Rows) != 0 {
+	if r := KILDA07_AuditFrozen(p, "", KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "UNKNOWN" || len(r.Rows) != 0 {
 		t.Fatalf("%+v", r)
 	}
 	x[1].ID = x[0].ID
-	if r := KILDA07_AuditFrozen(p, h, x); r.Status != "INVALID" || len(r.Rows) != 0 {
+	if r := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "INVALID" || len(r.Rows) != 0 {
 		t.Fatalf("%+v", r)
 	}
 	p, x = KILDA07_fixture()
 	h = KILDA07_SplitSHA(p)
 	x[0].Content = "corrupt"
-	if r := KILDA07_AuditFrozen(p, h, x); r.Status != "INVALID" || len(r.Rows) != 0 {
+	if r := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "INVALID" || len(r.Rows) != 0 {
 		t.Fatalf("%+v", r)
 	}
 	p, x = KILDA07_fixture()
 	h = KILDA07_SplitSHA(p)
 	x[0].SplitID = p.Holdout.ID
-	if r := KILDA07_AuditFrozen(p, h, x); r.Status != "INVALID" {
+	if r := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "INVALID" {
 		t.Fatalf("%+v", r)
 	}
 	p, x = KILDA07_fixture()
 	h = KILDA07_SplitSHA(p)
-	if r := KILDA07_AuditFrozen(p, h, x[:2]); r.Status != "UNKNOWN" || len(r.Rows) != 0 {
+	if r := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x[:2]); r.Status != "UNKNOWN" || len(r.Rows) != 0 {
 		t.Fatalf("%+v", r)
 	}
 }
@@ -152,7 +152,7 @@ func TestKILDA07_FrozenGapAndIdentity(t *testing.T) {
 	}
 	p, _ = KILDA07_fixture()
 	p.FrozenAtUTC++
-	if KILDA07_AuditFrozen(p, h, x).Status != "INVALID" {
+	if KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x).Status != "INVALID" {
 		t.Fatal("modified freeze accepted")
 	}
 	p, _ = KILDA07_fixture()
@@ -165,10 +165,10 @@ func TestKILDA07_Caps(t *testing.T) {
 	p, x := KILDA07_fixture()
 	h := KILDA07_SplitSHA(p)
 	x[0].RawEventSHAs = make([]string, KILDA07_MaxLinks+1)
-	if KILDA07_AuditFrozen(p, h, x).Status != "INVALID" {
+	if KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x).Status != "INVALID" {
 		t.Fatal("links cap")
 	}
-	if KILDA07_AuditFrozen(p, h, make([]KILDA07_ItemEvidence, KILDA07_MaxItems+1)).Status != "INVALID" {
+	if KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), make([]KILDA07_ItemEvidence, KILDA07_MaxItems+1)).Status != "INVALID" {
 		t.Fatal("item cap")
 	}
 	if KILDA07_AuditCorpus(make([]KILDA07_CorpusItem, KILDA07_MaxItems+1)) != nil {
@@ -185,7 +185,7 @@ func TestKILDA07_FrozenEvidenceTamper(t *testing.T) {
 	p, x := KILDA07_fixture()
 	h := KILDA07_SplitSHA(p)
 	x[0].SemanticSHA = KILDA07_Fingerprint("changed")
-	if r := KILDA07_AuditFrozen(p, h, x); r.Status != "INVALID" || len(r.Rows) != 0 {
+	if r := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "INVALID" || len(r.Rows) != 0 {
 		t.Fatalf("%+v", r)
 	}
 	p, x = KILDA07_fixture()
@@ -193,7 +193,45 @@ func TestKILDA07_FrozenEvidenceTamper(t *testing.T) {
 	p = KILDA07_bind(p, x)
 	h = KILDA07_SplitSHA(p)
 	x[0].RawEventSHAs[0], x[0].RawEventSHAs[1] = x[0].RawEventSHAs[1], x[0].RawEventSHAs[0]
-	if r := KILDA07_AuditFrozen(p, h, x); r.Status != "OK" {
+	if r := KILDA07_AuditFrozen(p, h, KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "OK" {
 		t.Fatalf("%+v", r)
+	}
+}
+
+func TestKILDA07_FreezeCannotPostdateHoldout(t *testing.T) {
+	p, x := KILDA07_fixture()
+	p.FrozenAtUTC = 85
+	if got := KILDA07_AuditFrozen(p, KILDA07_SplitSHA(p), KILDA07_EvidenceSnapshotSHA(p), x); got.Status != "INVALID" {
+		t.Fatalf("retroactive freeze accepted: %+v", got)
+	}
+}
+func TestKILDA07_SeparatePlanAndSnapshot(t *testing.T) {
+	p, x := KILDA07_fixture()
+	plan, evidence := KILDA07_SplitSHA(p), KILDA07_EvidenceSnapshotSHA(p)
+	if plan == "" || evidence == "" || plan == evidence {
+		t.Fatal("bad digest domains")
+	}
+	if r := KILDA07_AuditFrozen(p, plan, "", x); r.Status != "UNKNOWN" {
+		t.Fatal(r)
+	}
+	x[0].SemanticSHA = KILDA07_Fingerprint("revised")
+	p = KILDA07_bind(p, x)
+	if KILDA07_SplitSHA(p) != plan || KILDA07_EvidenceSnapshotSHA(p) == evidence {
+		t.Fatal("post-observation revision changed plan or failed to change snapshot")
+	}
+	if r := KILDA07_AuditFrozen(p, plan, evidence, x); r.Status != "INVALID" {
+		t.Fatal(r)
+	}
+	if r := KILDA07_AuditFrozen(p, plan, KILDA07_EvidenceSnapshotSHA(p), x); r.Status != "OK" {
+		t.Fatal(r)
+	}
+	p.EvidenceCollectedAtUTC = 63
+	if KILDA07_SplitSHA(p) != plan || KILDA07_EvidenceSnapshotSHA(p) != "" {
+		t.Fatal("premature evidence collected")
+	}
+	p.EvidenceCollectedAtUTC = 84
+	p.Train.MemberEvidenceSHAs = nil
+	if KILDA07_SplitSHA(p) != plan || KILDA07_EvidenceSnapshotSHA(p) != "" {
+		t.Fatal("predeclared plan depends on future evidence")
 	}
 }
