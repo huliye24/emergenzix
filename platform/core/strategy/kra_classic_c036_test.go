@@ -112,14 +112,18 @@ func c036CohortFixture() (C036CohortPlan, []C036CohortRow) {
 		plan.Contracts = append([]C036Contract(nil), p.Contracts...)
 		plan.RollAt = append([]int64(nil), p.RollAt...)
 		shift := int64(50 * i)
+		id := []string{"p1", "p2", "p3"}[i]
+		renamed := map[string]string{}
 		plan.OpenAt += shift
 		for j := range plan.Contracts {
+			old := plan.Contracts[j].ID
+			plan.Contracts[j].ID = old + "-" + id
+			renamed[old] = plan.Contracts[j].ID
 			plan.Contracts[j].ExpiryAt += shift
 		}
 		for j := range plan.RollAt {
 			plan.RollAt[j] += shift
 		}
-		id := []string{"p1", "p2", "p3"}[i]
 		cp.Paths = append(cp.Paths, C036CohortPath{id, plan})
 		events := append([]C036Event(nil), r...)
 		for j := range events {
@@ -127,12 +131,18 @@ func c036CohortFixture() (C036CohortPlan, []C036CohortRow) {
 			v.At += shift
 			for _, q := range []*C036Quote{&v.SpotQuote, &v.OldQuote, &v.NewQuote} {
 				if q.Known {
+					if value, ok := renamed[q.Instrument]; ok {
+						q.Instrument = value
+					}
 					q.ObservedAt += shift
 					q.AvailableAt += shift
 				}
 			}
 			for _, l := range []*C036Leg{&v.Spot, &v.CloseFuture, &v.OpenFuture} {
 				if l.Status != "" {
+					if value, ok := renamed[l.Instrument]; ok {
+						l.Instrument = value
+					}
 					l.At += shift
 					l.AvailableAt += shift
 				}
@@ -163,7 +173,7 @@ func TestC036CohortPairedTailAndCheckpoints(t *testing.T) {
 }
 func TestC036CohortMissingAndCallerBaseline(t *testing.T) {
 	p, r := c036CohortFixture()
-	r[1].Events[1].OpenFuture = C036Leg{Role: "FUTURE_OPEN", Instrument: "F2", Status: C036NoFill, At: 70, AvailableAt: 70}
+	r[1].Events[1].OpenFuture = C036Leg{Role: "FUTURE_OPEN", Instrument: p.Paths[1].Plan.Contracts[1].ID, Status: C036NoFill, At: 70, AvailableAt: 70}
 	q, e := C036CompareCohort(p, r[:2])
 	if e != nil || q.FullPaired || q.Paired != 1 || q.Unmatched != 2 || q.Candidate.Failed != 1 || q.Candidate.Unknown != 2 || q.Candidate.FullKnown || q.Candidate.KnownTailSum != 8 || !q.Baseline.FullKnown || q.Missing != 1 {
 		t.Fatal(q, e)
@@ -201,5 +211,26 @@ func TestC036CohortEnvelope(t *testing.T) {
 				t.Fatal(q, e)
 			}
 		})
+	}
+}
+
+func TestC036ReviewerContractExpiryAndStrictFreeze(t *testing.T) {
+	p, _ := c036CohortFixture()
+	p.Paths[1].Plan.Contracts[0].ID = p.Paths[0].Plan.Contracts[0].ID
+	if q, e := C036CompareCohort(p, nil); e == nil {
+		t.Errorf("same contract ID with different expiry accepted: %+v", q)
+	}
+	one, _ := c036Fixture()
+	one.FrozenAt = one.OpenAt
+	if q, e := C036BasisStudy(one, nil); e == nil {
+		t.Errorf("freeze at open accepted: %+v", q)
+	}
+	p, _ = c036CohortFixture()
+	p.FrozenAt = p.Paths[0].Plan.OpenAt
+	for i := range p.Paths {
+		p.Paths[i].Plan.FrozenAt = p.FrozenAt
+	}
+	if q, e := C036CompareCohort(p, nil); e == nil {
+		t.Errorf("cohort freeze at first open accepted: %+v", q)
 	}
 }

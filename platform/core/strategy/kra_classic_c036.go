@@ -111,7 +111,7 @@ func C036BasisStudy(p C036Plan, rows []C036Event) (C036Report, error) {
 			return fail()
 		}
 	}
-	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "QUOTE_ATOMS_PER_BASE_UNIT" || p.MaxQuoteAgeMS < 0 || p.MaxQuoteAgeMS > 3600000 || id.SettlementModel != "LINEAR_DATED_CASH_UNIT_MULTIPLIER_ONE" || id.BasisConvention != "FUTURE_MINUS_SPOT_OVER_SPOT" || p.FrozenAt <= 0 || p.OpenAt < p.FrozenAt || p.Cutoff < p.FrozenAt || p.Quantity <= 0 || p.Quantity > c036MaxQty || (p.SpotSide != 1 && p.SpotSide != -1) || len(p.Contracts) == 0 || len(p.Contracts) > c036MaxContracts || len(p.RollAt) != len(p.Contracts)-1 || len(rows) > len(p.Contracts)+1 {
+	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "QUOTE_ATOMS_PER_BASE_UNIT" || p.MaxQuoteAgeMS < 0 || p.MaxQuoteAgeMS > 3600000 || id.SettlementModel != "LINEAR_DATED_CASH_UNIT_MULTIPLIER_ONE" || id.BasisConvention != "FUTURE_MINUS_SPOT_OVER_SPOT" || p.FrozenAt <= 0 || p.OpenAt <= p.FrozenAt || p.Cutoff < p.FrozenAt || p.Quantity <= 0 || p.Quantity > c036MaxQty || (p.SpotSide != 1 && p.SpotSide != -1) || len(p.Contracts) == 0 || len(p.Contracts) > c036MaxContracts || len(p.RollAt) != len(p.Contracts)-1 || len(rows) > len(p.Contracts)+1 {
 		return fail()
 	}
 	ids := map[string]bool{}
@@ -490,6 +490,7 @@ func C036CompareCohort(p C036CohortPlan, rows []C036CohortRow) (C036CohortReport
 		return fail()
 	}
 	expected := map[string]C036CohortPath{}
+	contractExpiry := map[string]int64{}
 	previous := p.FrozenAt
 	for _, x := range p.Paths {
 		v := x.Plan
@@ -501,6 +502,13 @@ func C036CompareCohort(p C036CohortPlan, rows []C036CohortRow) (C036CohortReport
 		}
 		if _, e := C036BasisStudy(v, nil); e != nil {
 			return fail()
+		}
+		// A contract identity denotes one dated contract in the frozen market/dataset.
+		for _, c := range v.Contracts {
+			if prior, ok := contractExpiry[c.ID]; ok && prior != c.ExpiryAt {
+				return fail()
+			}
+			contractExpiry[c.ID] = c.ExpiryAt
 		}
 		previous = v.Contracts[len(v.Contracts)-1].ExpiryAt
 		expected[x.ID] = x
