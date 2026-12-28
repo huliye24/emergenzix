@@ -48,6 +48,8 @@ type C112Report struct {
 	Status, CostStatus, PerformanceStatus                                                    string
 	ExpectedIntervals, InputIntervals, KnownIntervals, MissingIntervals, LateIntervals       int
 	ExpectedMillis, ObservedMillis, MissingMillis, UnknownIntervalMillis, UncoveredGapMillis int64
+	// InputIntervals counts visible rows only; LateIntervals counts known
+	// intervals received after their end but by cutoff, a subset of KnownIntervals.
 	// Observed bins are conditional on available input. Full-session POC and
 	// value area are intentionally unknown until all declared coverage is known.
 	Bins                                                                           []C112Bin
@@ -90,11 +92,11 @@ func CalculateC112TimeProfile(c C112Config, rows []C112Interval) (C112Report, er
 	if e != nil {
 		return zero, e
 	}
-	if len(rows) > c.ExpectedIntervals {
+	if len(rows) > C112MaxIntervals {
 		return zero, fmt.Errorf("C112 input exceeds frozen interval count")
 	}
 	r := C112Report{Config: c, Status: "UNKNOWN_INCOMPLETE_SESSION", CostStatus: "NOT_EVALUATED_NO_TRADES", PerformanceStatus: "UNKNOWN_NO_EXECUTION",
-		ExpectedIntervals: c.ExpectedIntervals, InputIntervals: len(rows), ExpectedMillis: c.SessionEnd - c.SessionStart,
+		ExpectedIntervals: c.ExpectedIntervals, ExpectedMillis: c.SessionEnd - c.SessionStart,
 		Bins: make([]C112Bin, nb)}
 	for i := range r.Bins {
 		lo := c.LowerTick + int64(i)*c.BinWidthTicks
@@ -103,6 +105,16 @@ func CalculateC112TimeProfile(c C112Config, rows []C112Interval) (C112Report, er
 	prevEnd := c.SessionStart
 	var covered int64
 	for i, x := range rows {
+		// Receipt visibility precedes row metadata/shape validation and
+		// coverage accounting. Caller-predeclared missing placeholders have
+		// no receipt; only already-ended ones contribute known missing span.
+		if x.AvailableAt > c.Cutoff || (!x.Known && x.AvailableAt == 0 && x.End > c.Cutoff) {
+			continue
+		}
+		r.InputIntervals++
+		if r.InputIntervals > c.ExpectedIntervals {
+			return zero, fmt.Errorf("C112 visible input exceeds frozen interval count")
+		}
 		if x.Start < prevEnd || x.Start < c.SessionStart || x.End <= x.Start || x.End > c.SessionEnd {
 			return zero, fmt.Errorf("C112 interval overlap/outside session at row %d", i)
 		}
@@ -110,11 +122,6 @@ func CalculateC112TimeProfile(c C112Config, rows []C112Interval) (C112Report, er
 		duration := x.End - x.Start
 		// Disjoint in-session intervals imply covered <= session length.
 		covered += duration
-		if x.End > c.Cutoff {
-			r.LateIntervals++
-			r.UnknownIntervalMillis += duration
-			continue // payload was not available within cutoff.
-		}
 		if !x.Known {
 			if x.AvailableAt != 0 || x.PriceTick != 0 {
 				return zero, fmt.Errorf("C112 missing interval carries payload at row %d", i)
@@ -124,11 +131,6 @@ func CalculateC112TimeProfile(c C112Config, rows []C112Interval) (C112Report, er
 		}
 		if x.AvailableAt < x.End {
 			return zero, fmt.Errorf("C112 invalid interval availability at row %d", i)
-		}
-		if x.AvailableAt > c.Cutoff {
-			r.LateIntervals++
-			r.UnknownIntervalMillis += duration
-			continue
 		}
 		if x.SourceID != c.SourceID || x.DatasetVersion != c.DatasetVersion || x.Market != c.Market || x.PriceTickUnit != c.PriceTickUnit || x.TimeUnit != c.TimeUnit || x.Scope != c.Scope {
 			return zero, fmt.Errorf("C112 interval identity/unit mismatch at row %d", i)
@@ -141,6 +143,10 @@ func CalculateC112TimeProfile(c C112Config, rows []C112Interval) (C112Report, er
 		r.Bins[k].Intervals++
 		r.ObservedMillis += duration
 		r.KnownIntervals++
+		// Delay can only be measured for received, visible observations.
+		if x.AvailableAt > x.End {
+			r.LateIntervals++
+		}
 	}
 	r.UncoveredGapMillis = r.ExpectedMillis - covered
 	r.MissingMillis = r.ExpectedMillis - r.ObservedMillis
