@@ -18,6 +18,7 @@ func (T900x365KRAClassicC051) OnBar(ctx Context, bar domain.Bar) []domain.Decisi
 // C051 is a synthetic two-market confirmation diagnostic, not a canonical
 // Dow Theory rule. It compares simultaneous closed interval open/close
 // price displacement to a caller-preregistered basis-point threshold.
+// Freeze must occur at or before the start of the first observation interval.
 const C051MaxRows = 8192
 const C051MaxPrice int64 = 1000000000000
 
@@ -62,7 +63,7 @@ func c051Market(m C051Market) bool {
 func EvaluateC051(p C051Plan, a, b []C051Bar) (C051Report, error) {
 	var z C051Report
 	id := p.Identity
-	if id.Scope != "SYNTHETIC" || id.PriceUnit != "INTEGER_PRICE_TICKS" || !c051Token(id.Dataset) || !c051Token(id.Version) || !c051Market(p.A) || !c051Market(p.B) || p.A.Instrument == p.B.Instrument || p.FrozenAt < 0 || p.FirstEnd <= p.FrozenAt || p.Step <= 0 || p.FirstEnd < p.Step || p.FirstEnd%p.Step != 0 || p.Count <= 0 || p.Count > C051MaxRows || p.DecisionLag < 0 || p.DecisionLag >= p.Step || p.ThresholdBP <= 0 || p.ThresholdBP > 10000 || len(a) > p.Count || len(b) > p.Count {
+	if id.Scope != "SYNTHETIC" || id.PriceUnit != "INTEGER_PRICE_TICKS" || !c051Token(id.Dataset) || !c051Token(id.Version) || !c051Market(p.A) || !c051Market(p.B) || p.A.Instrument == p.B.Instrument || p.FrozenAt < 0 || p.Step <= 0 || p.FirstEnd < p.Step || p.FrozenAt > p.FirstEnd-p.Step || p.FirstEnd%p.Step != 0 || p.Count <= 0 || p.Count > C051MaxRows || p.DecisionLag < 0 || p.DecisionLag >= p.Step || p.ThresholdBP <= 0 || p.ThresholdBP > 10000 || len(a) > p.Count || len(b) > p.Count {
 		return z, fmt.Errorf("invalid C051 protocol")
 	}
 	if int64(p.Count-1) > (math.MaxInt64-p.FirstEnd)/p.Step {

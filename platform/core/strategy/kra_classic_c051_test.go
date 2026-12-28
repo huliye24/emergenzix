@@ -17,7 +17,7 @@ func TestT900x365KRAClassicC051Trend(t *testing.T) {
 func c051Fixture() (C051Plan, []C051Bar, []C051Bar) {
 	id := C051Identity{"SYNTHETIC", "fixture", "1", "INTEGER_PRICE_TICKS"}
 	a, b := C051Market{"A", "V", "srcA"}, C051Market{"B", "V", "srcB"}
-	p := C051Plan{id, a, b, 1, 10, 10, 1, 31, 3, 500}
+	p := C051Plan{id, a, b, 0, 10, 10, 1, 31, 3, 500}
 	x, y := []C051Bar{}, []C051Bar{}
 	for i := 0; i < 3; i++ {
 		end := int64(i+1) * 10
@@ -79,5 +79,30 @@ func TestC051LateMissingWrongMarket(t *testing.T) {
 		if r, e = EvaluateC051(p, a, b); e == nil {
 			t.Fatal(r)
 		}
+	}
+}
+
+func TestC051FreezeBeforeFirstInterval(t *testing.T) {
+	p, a, b := c051Fixture()
+	p.FirstEnd += 10
+	p.Cutoff += 10
+	for _, rows := range [][]C051Bar{a, b} {
+		for i := range rows {
+			rows[i].Start += 10
+			rows[i].End += 10
+			rows[i].AvailableAt += 10
+		}
+	}
+	p.FrozenAt = p.FirstEnd - p.Step
+	if q, e := EvaluateC051(p, a, b); e != nil || q.Complete != p.Count {
+		t.Fatal("exact interval start should pass", q, e)
+	}
+	p.FrozenAt++
+	if q, e := EvaluateC051(p, a, b); e == nil {
+		t.Fatal("frozen after first interval opened", q)
+	}
+	p.FrozenAt = -1
+	if q, e := EvaluateC051(p, a, b); e == nil {
+		t.Fatal("negative freeze", q)
 	}
 }
