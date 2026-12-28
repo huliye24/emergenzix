@@ -1,149 +1,212 @@
 package historical
 
 import (
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"math"
+	"math/big"
+	"sort"
 )
 
-// KILDAPDA04Receipt represents a resource receipt for a batch.
-// It is deliberately minimal for deterministic accounting.
+const KILDAPDA04Limit = 10000
+
+// Batch configuration freezes manifests, cohort membership and wall interval.
+type KILDAPDA04Batch struct {
+	BatchID, InputManifest, OutputManifest, Currency string
+	CostScale                                        int   // integer atoms per currency unit = 10^CostScale
+	Start, End                                       int64 // Unix seconds; half-open interval
+	ExpectedReceiptIDs, ExpectedAssetIDs             []string
+}
 type KILDAPDA04Receipt struct {
-	// Source is a unique identifier for the receipt (e.g., machine id or log id).
-	Source string
-	// BatchID identifies the batch this receipt belongs to.
-	BatchID string
-	// Quantity of resource units.
-	Quantity float64
-	// Currency of the cost.
-	Currency string
-	// Cost in the specified currency.
-	Cost float64
+	ID, SourceID, SourceHash, BatchID, InputManifest, OutputManifest, DeviceID, Currency string
+	CostScale                                                                            int
+	Start, End                                                                           int64 // one GPU device, half-open seconds, not wall-time aggregate
+	CostKnown                                                                            bool
+	CostAtoms                                                                            int64
 }
-
-// KILDAPDA04Asset represents candidate or accepted asset metadata.
-// The Grade is one of S, A, B, C, D or UNKNOWN.
-// Accepted indicates whether the asset was ultimately accepted.
 type KILDAPDA04Asset struct {
-	ID       string
-	Grade    string
-	Accepted bool
-	// ValidationStatus can be "validated" or "invalid"; used for counting.
-	ValidationStatus string
+	ID, SourceID, SourceHash, BatchID, InputManifest, OutputManifest, Grade, GradeVersion, ValidationStatus string
+	Accepted                                                                                                bool // caller assertion alone never counts
+	ReviewerID                                                                                              string
+	Signature                                                                                               [ed25519.SignatureSize]byte
 }
-
-// KILDAPDA04Report summarizes the deterministic accounting of a batch.
-// All fields are floating point or integer counts.
-// A Currency field reports the currency used; if multiple currencies are mixed
-// an error is returned before building the report.
-// If any overflow occurs during calculation, KILDAPDA04Report will contain
-// NaN in numeric fields and a non-nil Error.
-// +markdown formatting disabled.
-// +chart of how totals are derived is omitted.
-// +deterministic: same input produces same output.
-// +comprehensive: includes candidate and accepted counts, grade breakdown.
-// +safe: does not access external resources.
-
-// KILDAPDA04Report represents a deterministic, deterministic batch accounting report.
-// All computed numeric values are rounded to 2 decimal places via the usual floating point.
-// The report does not perform any currency conversion.
-// If no receipts are provided, quantities and costs are zero but currency remains "".
-// If receipts reference different batch IDs, the function returns an error.
-// If the receipts use more than one currency, the function returns an error.
-// If computation overflows, the report contains NaN values and an error.
-
-// +NOTE: This struct is intentionally kept minimal to satisfy tests.
-// +The JSON representation would look like:
-// + {
-// +   "BatchID":"batch123",
-// +   "TotalQuantity":100.0,
-// +   "TotalCost":5000.0,
-// +   "Currency":"USD",
-// +   "GradeBreakdown":{"S":1,"A":2,"UNKNOWN":1},
-// +   "CandidateCount":4,
-// +   "AcceptedCount":3,
-// +   "InvalidCount":1
-// + }
-
+type KILDAPDA04Ratio struct {
+	Known bool
+	Value float64
+}
 type KILDAPDA04Report struct {
-	BatchID        string
-	TotalQuantity  float64
-	TotalCost      float64
-	Currency       string
-	GradeBreakdown map[string]int
-	CandidateCount int
-	AcceptedCount  int
-	InvalidCount   int
+	BatchID, InputManifest, OutputManifest, Currency, Scope                                                                                                                string
+	CostScale                                                                                                                                                              int
+	WallSeconds, MeasuredDeviceSeconds, MeasuredCostAtoms                                                                                                                  int64
+	DeviceCount, ExpectedReceipts, UniqueReceipts, DuplicateReceipts, MissingReceipts, UnknownCostReceipts                                                                 int
+	GPUComplete, CostComplete                                                                                                                                              bool
+	ExpectedAssets, CandidateCount, DuplicateAssets, MissingAssets, AcceptedCount, AssertedAcceptedCount, UnverifiedAcceptedCount, InvalidCount, FailedCount, UnknownCount int
+	GradeBreakdown                                                                                                                                                         map[string]int
+	AcceptedPerGPUHour, AcceptedPerCostUnit                                                                                                                                KILDAPDA04Ratio
+	ActualBatchVerified                                                                                                                                                    bool // never inferred from supplied metadata or pins
 }
 
-// KILDAPDA04ComputeReport produces a deterministic report for a batch from given receipts and assets.
-// The receipts and assets are considered immutable; the function does not modify them.
-// Duplicate receipts by Source are ignored beyond the first occurrence.
-// Assets with ValidationStatus == "invalid" are counted in InvalidCount and are not considered accepted.
-// Only assets marked Accepted = true and with ValidationStatus == "validated" contribute to AcceptedCount.
-// CandidateCount counts all assets regardless of ValidationStatus.
-// InvalidCount counts assets where ValidationStatus is not "validated".
-// GradeBreakdown aggregates counts of assets by Grade irrespective of acceptance.
-// The function returns an error if receipts reference different BatchID or mixed currencies;
-// or if an arithmetic overflow occurs.
-// The error does not modify the partially computed report.
-func KILDAPDA04ComputeReport(nb []KILDAPDA04Receipt, assets []KILDAPDA04Asset) (KILDAPDA04Report, error) {
-	var rpt KILDAPDA04Report
-	// track seen receipt sources to dedup
-	seen := make(map[string]struct{})
-	var batchID string
-	var currency string
-	var totalQty, totalCost float64
-	if len(nb) == 0 {
-		// No receipts: return report with zeros and empty currency
-		rpt.GradeBreakdown = map[string]int{}
-		return rpt, nil
+func KILDAPDA04Digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
+func KILDAPDA04DigestOK(v string) bool {
+	if len(v) != 64 {
+		return false
 	}
-	for _, r := range nb {
-		if _, ok := seen[r.Source]; ok {
+	b, e := hex.DecodeString(v)
+	return e == nil && hex.EncodeToString(b) == v && v != "0000000000000000000000000000000000000000000000000000000000000000"
+}
+func KILDAPDA04Expected(ids []string) (map[string]bool, bool) {
+	m := make(map[string]bool, len(ids))
+	for _, v := range ids {
+		if !KILDAPDA04DigestOK(v) || m[v] {
+			return nil, false
+		}
+		m[v] = true
+	}
+	return m, true
+}
+func KILDAPDA04AcceptanceMessage(a KILDAPDA04Asset) []byte {
+	a.Signature = [ed25519.SignatureSize]byte{}
+	b, _ := json.Marshal(a)
+	return append([]byte("KILDAPDA04/asset-validation/v1\x00"), b...)
+}
+func KILDAPDA04RatioOf(n, scale, d int64) KILDAPDA04Ratio {
+	if d <= 0 {
+		return KILDAPDA04Ratio{}
+	}
+	v, _ := new(big.Rat).SetFrac(new(big.Int).Mul(big.NewInt(n), big.NewInt(scale)), big.NewInt(d)).Float64()
+	return KILDAPDA04Ratio{true, v}
+}
+
+// ComputeReport is a bounded offline calculation. The receipt IDs are frozen
+// independently; absent expected receipts make ratios UNKNOWN, never zero-cost.
+// Each counted resource receipt covers one named GPU and disjoint device time.
+// A valid signature against a caller-pinned distinct reviewer binds acceptance
+// metadata, but cannot establish real-world identity, eligibility or rights.
+func KILDAPDA04ComputeReport(b KILDAPDA04Batch, receipts []KILDAPDA04Receipt, assets []KILDAPDA04Asset, pins map[string]ed25519.PublicKey) (KILDAPDA04Report, error) {
+	fail := func() (KILDAPDA04Report, error) {
+		return KILDAPDA04Report{}, errors.New("INVALID or conflicting batch accounting")
+	}
+	if !KILDAPDA04DigestOK(b.BatchID) || !KILDAPDA04DigestOK(b.InputManifest) || !KILDAPDA04DigestOK(b.OutputManifest) || len(b.Currency) != 3 || b.CostScale < 0 || b.CostScale > 9 || b.Start <= 0 || b.End <= b.Start || len(receipts) > KILDAPDA04Limit || len(assets) > KILDAPDA04Limit || len(b.ExpectedReceiptIDs) > KILDAPDA04Limit || len(b.ExpectedAssetIDs) > KILDAPDA04Limit || len(pins) > KILDAPDA04Limit {
+		return fail()
+	}
+	for _, c := range b.Currency {
+		if c < 'A' || c > 'Z' {
+			return fail()
+		}
+	}
+	er, ok := KILDAPDA04Expected(b.ExpectedReceiptIDs)
+	if !ok {
+		return fail()
+	}
+	ea, ok := KILDAPDA04Expected(b.ExpectedAssetIDs)
+	if !ok {
+		return fail()
+	}
+	for id, k := range pins {
+		if len(k) != ed25519.PublicKeySize || id != KILDAPDA04Digest(k) {
+			return fail()
+		}
+	}
+	r := KILDAPDA04Report{BatchID: b.BatchID, InputManifest: b.InputManifest, OutputManifest: b.OutputManifest, Currency: b.Currency, CostScale: b.CostScale, WallSeconds: b.End - b.Start, ExpectedReceipts: len(er), ExpectedAssets: len(ea), GradeBreakdown: map[string]int{"S": 0, "A": 0, "B": 0, "C": 0, "D": 0, "UNKNOWN": 0}, Scope: "OFFLINE_RECEIPT_METADATA_NOT_REAL_BATCH_OR_KNOWLEDGE_VALUE"}
+	seen := map[string]KILDAPDA04Receipt{}
+	byDevice := map[string][]KILDAPDA04Receipt{}
+	for _, v := range receipts {
+		if !er[v.ID] || !KILDAPDA04DigestOK(v.SourceID) || !KILDAPDA04DigestOK(v.SourceHash) || !KILDAPDA04DigestOK(v.DeviceID) || v.BatchID != b.BatchID || v.InputManifest != b.InputManifest || v.OutputManifest != b.OutputManifest || v.Currency != b.Currency || v.CostScale != b.CostScale || v.Start < b.Start || v.End > b.End || v.End <= v.Start || v.CostAtoms < 0 || (!v.CostKnown && v.CostAtoms != 0) {
+			return fail()
+		}
+		if old, ok := seen[v.ID]; ok {
+			if old != v {
+				return fail()
+			}
+			r.DuplicateReceipts++
 			continue
 		}
-		seen[r.Source] = struct{}{}
-		if batchID == "" {
-			batchID = r.BatchID
-		} else if r.BatchID != batchID {
-			return rpt, errors.New("mixed batch IDs across receipts")
+		seen[v.ID] = v
+		byDevice[v.DeviceID] = append(byDevice[v.DeviceID], v)
+		seconds := v.End - v.Start
+		if r.MeasuredDeviceSeconds > math.MaxInt64-seconds || r.MeasuredCostAtoms > math.MaxInt64-v.CostAtoms {
+			return fail()
 		}
-		if currency == "" {
-			currency = r.Currency
-		} else if r.Currency != currency {
-			return rpt, errors.New("mixed currencies across receipts")
+		r.MeasuredDeviceSeconds += seconds
+		r.MeasuredCostAtoms += v.CostAtoms
+		if !v.CostKnown {
+			r.UnknownCostReceipts++
 		}
-		// Check overflow, including the case where adding a positive value is
-		// absorbed by MaxFloat64 without producing Inf.
-		nextQty := totalQty + r.Quantity
-		nextCost := totalCost + r.Cost
-		qtyOverflow := math.IsInf(nextQty, 0) || (r.Quantity != 0 && nextQty == totalQty)
-		costOverflow := math.IsInf(nextCost, 0) || (r.Cost != 0 && nextCost == totalCost)
-		if qtyOverflow || costOverflow {
-			totalQty = math.NaN()
-			totalCost = math.NaN()
-			continue
-		}
-		totalQty = nextQty
-		totalCost = nextCost
 	}
-	rpt.BatchID = batchID
-	rpt.TotalQuantity = totalQty
-	rpt.TotalCost = totalCost
-	rpt.Currency = currency
-	rpt.GradeBreakdown = make(map[string]int)
+	for _, vs := range byDevice {
+		sort.Slice(vs, func(i, j int) bool { return vs[i].Start < vs[j].Start })
+		for i := 1; i < len(vs); i++ {
+			if vs[i].Start < vs[i-1].End {
+				return fail()
+			}
+		}
+	}
+	r.DeviceCount = len(byDevice)
+	r.UniqueReceipts = len(seen)
+	r.MissingReceipts = len(er) - len(seen)
+	r.GPUComplete = len(er) > 0 && r.MissingReceipts == 0
+	r.CostComplete = r.GPUComplete && r.UnknownCostReceipts == 0
+	sa := map[string]KILDAPDA04Asset{}
 	for _, a := range assets {
-		rpt.CandidateCount++
-		if a.ValidationStatus != "validated" {
-			rpt.InvalidCount++
+		if !ea[a.ID] || !KILDAPDA04DigestOK(a.SourceID) || !KILDAPDA04DigestOK(a.SourceHash) || !KILDAPDA04DigestOK(a.GradeVersion) || a.BatchID != b.BatchID || a.InputManifest != b.InputManifest || a.OutputManifest != b.OutputManifest {
+			return fail()
 		}
-		if a.Grade != "S" && a.Grade != "A" && a.Grade != "B" && a.Grade != "C" && a.Grade != "D" {
-			a.Grade = "UNKNOWN"
+		if _, ok := r.GradeBreakdown[a.Grade]; !ok {
+			return fail()
 		}
-		rpt.GradeBreakdown[a.Grade]++
-		if a.Accepted && a.ValidationStatus == "validated" {
-			rpt.AcceptedCount++
+		switch a.ValidationStatus {
+		case "validated", "invalid", "failed", "unknown":
+		default:
+			return fail()
+		}
+		if old, ok := sa[a.ID]; ok {
+			if old != a {
+				return fail()
+			}
+			r.DuplicateAssets++
+			continue
+		}
+		sa[a.ID] = a
+		r.CandidateCount++
+		r.GradeBreakdown[a.Grade]++
+		switch a.ValidationStatus {
+		case "invalid":
+			r.InvalidCount++
+		case "failed":
+			r.FailedCount++
+		case "unknown":
+			r.UnknownCount++
+		}
+		if a.Accepted {
+			r.AssertedAcceptedCount++
+		}
+		signed := a.ReviewerID != "" || a.Signature != [ed25519.SignatureSize]byte{}
+		if signed {
+			key, ok := pins[a.ReviewerID]
+			if !ok || a.ReviewerID == a.SourceID || !ed25519.Verify(key, KILDAPDA04AcceptanceMessage(a), a.Signature[:]) {
+				return fail()
+			}
+		}
+		// Only S/A eligible for this conservative accepted-evidence accounting.
+		if a.Accepted && a.ValidationStatus == "validated" && (a.Grade == "S" || a.Grade == "A") && signed {
+			r.AcceptedCount++
+		} else if a.Accepted {
+			r.UnverifiedAcceptedCount++
 		}
 	}
-	return rpt, nil
+	r.MissingAssets = len(ea) - len(sa)
+	if r.MissingAssets == 0 && r.GPUComplete {
+		r.AcceptedPerGPUHour = KILDAPDA04RatioOf(int64(r.AcceptedCount), 3600, r.MeasuredDeviceSeconds)
+	}
+	if r.MissingAssets == 0 && r.CostComplete {
+		scale := int64(1)
+		for i := 0; i < b.CostScale; i++ {
+			scale *= 10
+		}
+		r.AcceptedPerCostUnit = KILDAPDA04RatioOf(int64(r.AcceptedCount), scale, r.MeasuredCostAtoms)
+	}
+	return r, nil
 }
