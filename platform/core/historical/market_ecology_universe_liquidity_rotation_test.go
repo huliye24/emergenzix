@@ -213,3 +213,51 @@ func TestR279BaselineCutoffNoFutureRevision(t *testing.T) {
 		t.Fatalf("equal cutoff should be valid: %+v %v", r, e)
 	}
 }
+
+// Explicit singleton and converted quote-notional fixtures from original ME12 acceptance.
+func TestR279SingleAssetAndZeroTotal(t *testing.T) {
+	p, b, c := r279Fixture()
+	p.Baseline.Members = p.Baseline.Members[:1]
+	p.Baseline.ExpectedCount = 1
+	p.Current.Members = p.Current.Members[1:]
+	p.Current.ExpectedCount = 1
+	b = b[:1]
+	c = c[1:]
+	r, e := R279LiquidityMigration(p, b, c)
+	if e != nil || r.ActualVerified || len(r.Changes) != 1 || !r.Baseline.SharesKnown || !r.Current.SharesKnown || r.Baseline.Assets[0].Share != 1 || r.Current.Assets[0].Share != 1 || r.Baseline.Observed != 1 || r.Current.Observed != 1 || r.Current.Coverage != 1 || !r.Changes[0].ChangeKnown || r.Changes[0].ShareChange != 0 {
+		t.Fatal(r, e)
+	}
+	c[0].Notional = 0
+	r, e = R279LiquidityMigration(p, b, c)
+	if e != nil || r.Current.Status != "UNKNOWN_ZERO_TOTAL" || r.Current.SharesKnown || r.Current.Observed != 1 || r.Current.Coverage != 1 || !r.Current.Assets[0].Observed || r.Current.Assets[0].ShareKnown || r.Changes[0].ChangeKnown {
+		t.Fatal(r, e)
+	}
+}
+func TestR279ConvertedQuoteNotional(t *testing.T) {
+	p, b, c := r279Fixture()
+	p.NotionalKind = "CONVERTED_QUOTE_NOTIONAL"
+	p.ConversionSHA = r279Digest("frozen-synthetic-published-conversion-method")
+	p.QuoteUnit = "EUR"
+	for _, rows := range [][]R279Observation{b, c} {
+		for i := range rows {
+			rows[i].NotionalKind = p.NotionalKind
+			rows[i].ConversionSHA = p.ConversionSHA
+			rows[i].QuoteUnit = p.QuoteUnit
+		}
+	}
+	// Converted nominal values are caller-supplied in the same explicit unit;
+	// this fixture does not infer a conversion rate or authenticate its source.
+	r, e := R279LiquidityMigration(p, b, c)
+	if e != nil || r.ActualVerified || r.Baseline.ObservedTotal != 100 || r.Current.ObservedTotal != 100 || r.Changes[0].ShareChange != .25 || !r.Changes[0].ChangeKnown {
+		t.Fatal(r, e)
+	}
+	c[0].ConversionSHA = r279Digest("different-conversion-method")
+	if r, e := R279LiquidityMigration(p, b, c); e == nil || r.Status != "INVALID" || len(r.Changes) != 0 {
+		t.Fatal(r, e)
+	}
+	c[0].ConversionSHA = p.ConversionSHA
+	c[0].QuoteUnit = "USD"
+	if r, e := R279LiquidityMigration(p, b, c); e == nil || r.Status != "INVALID" {
+		t.Fatal(r, e)
+	}
+}
