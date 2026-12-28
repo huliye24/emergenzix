@@ -32,16 +32,16 @@ type KILSN09Receipt struct {
 	UncertaintyPPM                              int64
 }
 type KILSN09Allocation struct {
-	ArmID, Status, Score                                                                                    string
-	Floor, Cap, Allocated, Attempts, Failed, Unknown, ReportedDuplicates, SharedVerified, ExclusiveVerified int
-	CostKnown, UncertaintyKnown                                                                             bool
-	Cost, UncertaintyPPM                                                                                    int64
+	ArmID, Status, Score                                                                                                               string
+	Floor, Cap, Allocated, Attempts, Failed, Unknown, ReportedDuplicates, SharedVerified, ExclusiveVerified, ObservedExclusiveVerified int
+	CostKnown, UncertaintyKnown, ExclusivityKnown                                                                                      bool
+	Cost, UncertaintyPPM                                                                                                               int64
 }
 type KILSN09Report struct {
-	PlanSHA, Status, Unit                                      string
-	Budget, Allocated, Unspent                                 int
-	Arms                                                       []KILSN09Allocation
-	ActualAllocationChanged, TrainingPermitted, ActualVerified bool
+	PlanSHA, Status, Unit                                                              string
+	Budget, Allocated, Unspent                                                         int
+	Arms                                                                               []KILSN09Allocation
+	ActualAllocationChanged, TrainingPermitted, ActualVerified, IdentityCensusComplete bool
 }
 
 func KILSN09DigestOK(s string) bool {
@@ -78,7 +78,9 @@ func KILSN09Digest(p KILSN09Plan) string {
 }
 
 // One synthetic suggestion only: reserve each arm's exploration floor,
-// price only globally exclusive verified IDs, discount by preregistered
+// price only globally exclusive verified IDs after a complete identity
+// census; reported duplicate attempts are repetitions represented by the
+// arm's distinct verified-ID set, not hidden candidate identities. Discount by preregistered
 // confidence (1−uncertainty), divide by same-unit measured work. Shared IDs
 // receive no attribution credit. Unknown costs/evidence do not gain
 // discretionary units; the floor preserves independent arms. Allocate
@@ -105,7 +107,7 @@ func KILSN09PlanBudget(p KILSN09Plan, receipts []KILSN09Receipt) (KILSN09Report,
 		if v.AvailableAt > p.Cutoff {
 			continue
 		}
-		if v.PlanSHA != h || !kilSN09ArmOK(v.ArmID) || !KILSN09DigestOK(v.ReceiptID) || v.AvailableAt <= p.FrozenAt || v.Attempts < 0 || v.Attempts > KILSN09MaxAttempts || v.Failed < 0 || v.Failed > v.Attempts || v.Unknown < 0 || v.Unknown > v.Attempts-v.Failed || v.Duplicates < 0 || v.Duplicates > v.Attempts-v.Failed-v.Unknown || len(v.VerifiedIDs) != v.Attempts-v.Failed-v.Unknown-v.Duplicates || v.CostKnown && (v.CostUnit != p.Unit || v.Cost <= 0 || v.Cost > KILSN09MaxBudget) || !v.CostKnown && (v.Cost != 0 || v.CostUnit != "") || v.UncertaintyKnown && (v.UncertaintyPPM < 0 || v.UncertaintyPPM > 1000000) || !v.UncertaintyKnown && v.UncertaintyPPM != 0 {
+		if v.PlanSHA != h || !kilSN09ArmOK(v.ArmID) || !KILSN09DigestOK(v.ReceiptID) || v.AvailableAt <= p.FrozenAt || v.Attempts < 0 || v.Attempts > KILSN09MaxAttempts || v.Failed < 0 || v.Failed > v.Attempts || v.Unknown < 0 || v.Unknown > v.Attempts-v.Failed || v.Duplicates < 0 || v.Duplicates > v.Attempts-v.Failed-v.Unknown || len(v.VerifiedIDs) != v.Attempts-v.Failed-v.Unknown-v.Duplicates || v.Duplicates > 0 && len(v.VerifiedIDs) == 0 || v.CostKnown && (v.CostUnit != p.Unit || v.Cost <= 0 || v.Cost > KILSN09MaxBudget) || !v.CostKnown && (v.Cost != 0 || v.CostUnit != "") || v.UncertaintyKnown && (v.UncertaintyPPM < 0 || v.UncertaintyPPM > 1000000) || !v.UncertaintyKnown && v.UncertaintyPPM != 0 {
 			return fail()
 		}
 		if _, ok := by[v.ArmID]; ok || used[v.ReceiptID] {
@@ -128,7 +130,16 @@ func KILSN09PlanBudget(p KILSN09Plan, receipts []KILSN09Receipt) (KILSN09Report,
 		by[v.ArmID] = v
 		used[v.ReceiptID] = true
 	}
-	r := KILSN09Report{PlanSHA: h, Status: "SYNTHETIC_FLOOR_ONLY", Unit: p.Unit, Budget: p.Budget, Allocated: floor}
+	complete := len(by) == len(arms)
+	for _, v := range by {
+		if v.Unknown != 0 || v.Status == "PARTIAL" {
+			complete = false
+		}
+	}
+	r := KILSN09Report{PlanSHA: h, Status: "SYNTHETIC_FLOOR_ONLY", Unit: p.Unit, Budget: p.Budget, Allocated: floor, IdentityCensusComplete: complete}
+	if !complete {
+		r.Status = "HOLD_INCOMPLETE_IDENTITY_CENSUS"
+	}
 	score := make([]*big.Rat, len(arms))
 	for i, a := range arms {
 		q := KILSN09Allocation{ArmID: a.ID, Status: "UNKNOWN_MISSING_RECEIPT", Floor: a.Floor, Cap: a.Cap, Allocated: a.Floor}
@@ -138,13 +149,20 @@ func KILSN09PlanBudget(p KILSN09Plan, receipts []KILSN09Receipt) (KILSN09Report,
 			q.CostKnown, q.UncertaintyKnown, q.Cost, q.UncertaintyPPM = v.CostKnown, v.UncertaintyKnown, v.Cost, v.UncertaintyPPM
 			for _, id := range v.VerifiedIDs {
 				if owners[id] == 1 {
-					q.ExclusiveVerified++
+					q.ObservedExclusiveVerified++
+					if complete {
+						q.ExclusiveVerified++
+					}
 				} else {
 					q.SharedVerified++
 				}
 			}
+			q.ExclusivityKnown = complete
 			q.Status = "UNKNOWN_INCOMPARABLE_PROGRESS"
-			if v.Status == "COMPLETE" && v.CostKnown && v.UncertaintyKnown {
+			if !complete {
+				q.Status = "UNKNOWN_GLOBAL_EXCLUSIVITY"
+			}
+			if complete && v.Status == "COMPLETE" && v.CostKnown && v.UncertaintyKnown {
 				score[i].SetFrac64(int64(q.ExclusiveVerified)*(1000000-v.UncertaintyPPM), v.Cost*1000000)
 				q.Score = score[i].RatString()
 				q.Status = "KNOWN_SYNTHETIC_SCORE"

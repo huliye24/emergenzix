@@ -103,3 +103,31 @@ func TestKILSN09InvalidAndExhausted(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+func TestKILSN09IncompleteIdentityCensus(t *testing.T) {
+	p, v := KILSN09Fixture()
+	for _, rows := range [][]KILSN09Receipt{v[:4], append([]KILSN09Receipt(nil), v...)} {
+		if len(rows) == 5 {
+			rows[4].Status = "PARTIAL"
+			rows[4].Unknown = 1
+			rows[4].Failed = 0
+		}
+		r, e := KILSN09PlanBudget(p, rows)
+		if e != nil || r.Allocated != 10 || r.Unspent != 10 || r.Status != "HOLD_INCOMPLETE_IDENTITY_CENSUS" {
+			t.Errorf("incomplete global ownership census allocated discretionary budget: %+v %v", r, e)
+		}
+		for _, a := range r.Arms {
+			if a.ArmID == "GP" && a.ObservedExclusiveVerified != 2 {
+				t.Errorf("conditional observed census not preserved: %+v", a)
+			}
+			if a.ExclusiveVerified != 0 || a.Score != "" || a.ExclusivityKnown {
+				t.Errorf("unconfirmed exclusivity credited: %+v", a)
+			}
+		}
+	}
+	p, v = KILSN09Fixture()
+	r, e := KILSN09PlanBudget(p, v)
+	if e != nil || r.Allocated != 16 || r.Unspent != 4 || !r.IdentityCensusComplete {
+		t.Errorf("complete candidate census with one unknown cost cannot suppress eligible known costs")
+	}
+}
