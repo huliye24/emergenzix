@@ -169,3 +169,66 @@ func TestFleet272C1Boundaries(t *testing.T) {
 		t.Fatal("bad checkpoint")
 	}
 }
+
+func TestFleet272C1RestoreRejectsForgedRetainedObservation(t *testing.T) {
+	c := Fleet272C1Cursor{Source: "khs"}
+	one, two := Fleet272C1Finding("khs", "one"), Fleet272C1Finding("khs", "two")
+	for i, rec := range []KILFindingRecord{one, two} {
+		if _, _, err := c.Ingest(1, uint64(i+1), rec); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, _, err := c.Ingest(1, 1, one); err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Fleet272C1Restore("khs", data); err != nil {
+		t.Fatal("valid retained redelivery rejected", err)
+	}
+	c.Observation = Fleet272C1Finding("khs", "forged")
+	data, err = json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Fleet272C1Restore("khs", data); err == nil {
+		t.Fatal("retained sequence accepted mismatched observation")
+	}
+}
+
+func TestFleet272C1MaxSequenceCheckpointRoundTrip(t *testing.T) {
+	max := ^uint64(0)
+	r := Fleet272C1Finding("khs", "prior")
+	c := Fleet272C1Cursor{Source: "khs", Generation: 1, Through: max - 1, LastSeen: max - 1, Observation: r, Product: r, Committed: map[uint64]KILFindingRecord{}}
+	for k := uint64(0); k < Fleet272C1Window; k++ {
+		c.Committed[c.Through-k] = r
+	}
+	b, err := json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err = Fleet272C1Restore("khs", b)
+	if err != nil {
+		t.Fatal("prior valid checkpoint", err)
+	}
+	last := Fleet272C1Finding("khs", "last")
+	if out, why, err := c.Ingest(1, max, last); err != nil || why != "accepted" || len(out) != 1 || c.Through != max {
+		t.Fatal("max ingest", why, err)
+	}
+	b, err = json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err = Fleet272C1Restore("khs", b)
+	if err != nil {
+		t.Fatal("max checkpoint cannot round trip", err)
+	}
+	if out, why, err := c.Ingest(1, max, last); err != nil || why != "redelivered" || len(out) != 0 {
+		t.Fatal("max redelivery", why, err)
+	}
+	if out, why, err := c.Ingest(2, 1, r); err != nil || why != "accepted" || len(out) != 1 || c.Generation != 2 || c.Through != 1 {
+		t.Fatal("new generation rollover", why, err)
+	}
+}

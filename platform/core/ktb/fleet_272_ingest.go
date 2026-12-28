@@ -153,9 +153,13 @@ func Fleet272C1Restore(source string, data []byte) (Fleet272C1Cursor, error) {
 		if uint64(len(c.Committed)) != c.Through-start+1 {
 			return zero, bad
 		}
-		for n := start; n <= c.Through; n++ {
+		// Stop before incrementing the upper bound: Through may be MaxUint64.
+		for n := start; ; n++ {
 			if _, ok := c.Committed[n]; !ok {
 				return zero, bad
+			}
+			if n == c.Through {
+				break
 			}
 		}
 		if c.Committed[c.Through] != c.Product {
@@ -173,6 +177,11 @@ func Fleet272C1Restore(source string, data []byte) (Fleet272C1Cursor, error) {
 		}
 	}
 	if c.LastSeen > c.Through && c.Pending[c.LastSeen] != c.Observation {
+		return zero, bad
+	}
+	// For retained committed evidence the last observed record must agree
+	// with its actual sequence. Evicted sequences cannot be reauthenticated here.
+	if r, ok := c.Committed[c.LastSeen]; ok && r != c.Observation {
 		return zero, bad
 	}
 	for _, n := range c.Late {
