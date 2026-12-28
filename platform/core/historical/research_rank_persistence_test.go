@@ -2,6 +2,7 @@ package historical
 
 import (
 	"math"
+	"reflect"
 	"testing"
 )
 
@@ -231,4 +232,35 @@ func T900x173equalMaps(a, b map[string]float64) bool {
 		}
 	}
 	return true
+}
+
+func TestT900x173RejectBlank(t *testing.T) {
+	if r, e := T900x173Turnover(1, map[string]float64{"": 1}, map[string]float64{"": 2}); e == nil {
+		t.Fatal("blank candidate accepted", r)
+	}
+}
+
+func TestT900x173EntriesAndBudget(t *testing.T) {
+	a := []T900x173RankEntry{{"B", 1}, {"A", 1}, {"C", 0}}
+	b := []T900x173RankEntry{{"C", 2}, {"A", 1}, {"B", 0}}
+	before := append([]T900x173RankEntry(nil), a...)
+	r, e := T900x173TurnoverEntries(2, a, b)
+	if e != nil || r.N != 3 || r.K != 2 || r.IntersectCount != 1 || r.TiedCount1 != 2 || r.TiedCount2 != 1 || !reflect.DeepEqual(r.TopK1, []string{"A", "B"}) || !reflect.DeepEqual(a, before) {
+		t.Fatal(r, e)
+	}
+	a[0], a[2] = a[2], a[0]
+	r2, e := T900x173TurnoverEntries(2, a, b)
+	if e != nil || !reflect.DeepEqual(r, r2) {
+		t.Fatal(r2, e)
+	}
+	a[0] = a[1]
+	if _, e = T900x173TurnoverEntries(2, a, b); e == nil {
+		t.Fatal("duplicate row accepted")
+	}
+	if _, e = T900x173TurnoverEntries(1, make([]T900x173RankEntry, T900x173MaxCandidates+1), make([]T900x173RankEntry, T900x173MaxCandidates+1)); e == nil {
+		t.Fatal("unbounded candidate census")
+	}
+	if _, e = T900x173Turnover(1, map[string]float64{" A ": 1}, map[string]float64{" A ": 2}); e == nil {
+		t.Fatal("noncanonical ID")
+	}
 }

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"sort"
+	"strings"
 )
 
 // TurnoverResult holds metrics for comparing top‑k rankings over two windows.
@@ -11,7 +12,43 @@ import (
 // All ID sets must be identical and non-empty.
 // k must be >=1 and <=size of universe.
 // The function does not mutate the input maps.
+const T900x173MaxCandidates = 100000
+
+type T900x173RankEntry struct {
+	ID    string
+	Score float64
+}
+
+// Use the slice entry point before collapsing IDs if source rows may contain
+// duplicates. The legacy map entry point cannot observe duplicates erased by
+// the caller. Both enforce identical nonblank canonical candidate universes.
+func T900x173TurnoverEntries(k int, a, b []T900x173RankEntry) (*T900x173TurnoverResult, error) {
+	if len(a) == 0 || len(a) > T900x173MaxCandidates || len(b) != len(a) {
+		return nil, errors.New("invalid candidate count")
+	}
+	convert := func(xs []T900x173RankEntry) (map[string]float64, error) {
+		m := make(map[string]float64, len(xs))
+		for _, x := range xs {
+			if _, ok := m[x.ID]; ok {
+				return nil, errors.New("duplicate candidate")
+			}
+			m[x.ID] = x.Score
+		}
+		return m, nil
+	}
+	ma, e := convert(a)
+	if e != nil {
+		return nil, e
+	}
+	mb, e := convert(b)
+	if e != nil {
+		return nil, e
+	}
+	return T900x173Turnover(k, ma, mb)
+}
+
 type T900x173TurnoverResult struct {
+	N, K                int
 	IntersectCount      int
 	UnionCount          int
 	Jaccard             float64
@@ -30,13 +67,16 @@ func T900x173Turnover(k int, a, b map[string]float64) (*T900x173TurnoverResult, 
 	if a == nil || b == nil {
 		return nil, errors.New("score maps cannot be nil")
 	}
-	if len(a) == 0 || len(b) == 0 {
+	if len(a) == 0 || len(b) == 0 || len(a) > T900x173MaxCandidates || len(b) > T900x173MaxCandidates {
 		return nil, errors.New("score maps cannot be empty")
 	}
 	if len(a) != len(b) {
 		return nil, errors.New("candidate universes differ in size")
 	}
 	for id, sa := range a {
+		if len(id) == 0 || len(id) > 128 || strings.TrimSpace(id) != id {
+			return nil, errors.New("invalid candidate ID")
+		}
 		sb, ok := b[id]
 		if !ok {
 			return nil, errors.New("candidate universe mismatched")
@@ -77,7 +117,7 @@ func T900x173Turnover(k int, a, b map[string]float64) (*T900x173TurnoverResult, 
 		jaccard = float64(intersect) / float64(union)
 	}
 	retained := float64(intersect) / float64(k)
-	replacement := 1.0 - retained
+	replacement := float64(k-intersect) / float64(k)
 	entered := make([]string, 0, k)
 	for id := range set2 {
 		if _, ok := set1[id]; !ok {
@@ -93,6 +133,7 @@ func T900x173Turnover(k int, a, b map[string]float64) (*T900x173TurnoverResult, 
 	sort.Strings(entered)
 	sort.Strings(exited)
 	res := &T900x173TurnoverResult{
+		N: n, K: k,
 		IntersectCount:      intersect,
 		UnionCount:          union,
 		Jaccard:             jaccard,
