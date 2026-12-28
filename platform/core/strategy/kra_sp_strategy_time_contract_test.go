@@ -100,51 +100,48 @@ func TestKRASP02Validate(t *testing.T) {
 	}
 }
 
-// TestKRASP02ValidIntervals ensures the contract validates for common interval combinations
+// Positive contract tests use the full validator, not just the duration guard.
 func TestKRASP02ValidIntervals(t *testing.T) {
-	intervals := []time.Duration{time.Minute * 15, time.Hour, time.Hour * 4}
-	for _, cd := range intervals {
-		tc := KRASP02TimeContract{
-			Cadence:          cd,
-			Warmup:           time.Minute,
-			EvaluationWindow: cd * 2,
-			TargetInterval:   cd * 4,
-			DecisionCadence:  cd * 4,
-			ForecastHorizon:  cd * 6,
-		}
-		if err := KRASP02Intervals(tc); err != nil {
-			t.Fatalf("interval %v unexpectedly invalid: %v", cd, err)
+	for _, cd := range []time.Duration{15 * time.Minute, time.Hour, 4 * time.Hour} {
+		t0 := time.Date(2025, 2, 1, 0, 0, 0, 0, time.UTC)
+		tc := KRASP02TimeContract{Cadence: cd, Warmup: 4 * cd, EvaluationWindow: 2 * cd, TargetInterval: 4 * cd, DecisionCadence: 4 * cd, ForecastHorizon: 8 * cd, Hold: 4 * cd, Exit: cd, Rebalance: 4 * cd, Anchor: t0.Add(-24 * cd), Cutoff: t0, Decision: t0, TargetStart: t0, TargetEnd: t0.Add(8 * cd), DifferentHold: true, AbstainOnGap: true, Features: []KRASP02Feature{{Resolution: cd, Lookback: cd, Closed: t0, Available: t0}}}
+		if err := KRASP02Validate(tc); err != nil {
+			t.Fatalf("cadence %v: %v", cd, err)
 		}
 	}
 }
-
-// TestKRASP02FractionalUnit verifies that a fractional cadence is accepted
 func TestKRASP02FractionalUnit(t *testing.T) {
-	tc := KRASP02TimeContract{
-		Cadence:          90 * time.Second, // 1.5 minutes
-		Warmup:           time.Minute,
-		EvaluationWindow: 5 * time.Minute,
-		TargetInterval:   10 * time.Minute,
-		DecisionCadence:  10 * time.Minute,
-		ForecastHorizon:  20 * time.Minute,
+	c := KRASP02Fixture()
+	c.Cadence = 90 * time.Second
+	c.Warmup = 6 * time.Minute
+	c.EvaluationWindow = 6 * time.Minute
+	c.TargetInterval = 3 * time.Minute
+	c.DecisionCadence = 6 * time.Minute
+	c.ForecastHorizon = 9 * time.Minute
+	c.Hold = 6 * time.Minute
+	c.Exit = 90 * time.Second
+	c.Rebalance = 6 * time.Minute
+	c.TargetEnd = c.Decision.Add(c.ForecastHorizon)
+	c.Features = nil
+	for _, res := range []time.Duration{90 * time.Second, 3 * time.Minute, 6 * time.Minute} {
+		c.Features = append(c.Features, KRASP02Feature{Resolution: res, Lookback: res, Closed: c.Decision, Available: c.Decision})
 	}
-	if err := KRASP02Intervals(tc); err != nil {
-		t.Fatalf("non-integer cadence invalid: %v", err)
+	if err := KRASP02Validate(c); err != nil {
+		t.Fatal("aligned fractional cadence rejected", err)
+	}
+	c.Warmup += time.Second
+	if err := KRASP02Validate(c); err != KRASP02Invalid {
+		t.Fatal("misaligned duration accepted", err)
 	}
 }
-
-// TestKRASP02ForecastHorizonMismatch allows the horizon to differ from target interval
 func TestKRASP02ForecastHorizonMismatch(t *testing.T) {
-	tc := KRASP02TimeContract{
-		Cadence:          time.Minute * 5,
-		Warmup:           time.Minute,
-		EvaluationWindow: time.Minute * 20,
-		TargetInterval:   time.Minute * 15,
-		DecisionCadence:  time.Minute * 20,
-		ForecastHorizon:  time.Minute * 5, // intentionally different
+	c := KRASP02Fixture()
+	if err := KRASP02Validate(c); err != nil {
+		t.Fatal("declared distinct hold rejected", err)
 	}
-	if err := KRASP02Intervals(tc); err != nil {
-		t.Fatalf("forecast horizon mismatch should still be valid: %v", err)
+	c.DifferentHold = false
+	if err := KRASP02Validate(c); err != KRASP02Invalid {
+		t.Fatal("undeclared hold mismatch accepted", err)
 	}
 }
 
@@ -189,5 +186,50 @@ func TestKRASP02Evidence(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestKRASP02RejectOffTargetLattice(t *testing.T) {
+	c := KRASP02Fixture()
+	c.Decision = c.Anchor.Add(25 * time.Hour)
+	c.Cutoff = c.Decision
+	c.TargetInterval = 45 * time.Minute
+	c.ForecastHorizon = 90 * time.Minute
+	c.TargetStart = c.Decision
+	c.TargetEnd = c.Decision.Add(c.ForecastHorizon)
+	c.Features[0].Closed = c.Decision
+	c.Features[0].Available = c.Decision
+	c.Features[1].Closed = c.Decision
+	c.Features[1].Available = c.Decision
+	if err := KRASP02Validate(c); err != KRASP02Invalid {
+		t.Fatalf("off-target lattice accepted: %v", err)
+	}
+}
+func TestKRASP02RejectIncompleteAndMisalignedDeclaration(t *testing.T) {
+	c := KRASP02Fixture()
+	c.Warmup = time.Minute
+	if err := KRASP02Intervals(c); err != KRASP02Invalid {
+		t.Fatalf("misaligned warmup accepted: %v", err)
+	}
+	c = KRASP02Fixture()
+	c.Hold = 0
+	if err := KRASP02Intervals(c); err != KRASP02Invalid {
+		t.Fatalf("missing hold accepted: %v", err)
+	}
+}
+func TestKRASP02RejectSaturatedTargetEnd(t *testing.T) {
+	c := KRASP02Fixture()
+	d := time.Unix(int64(1<<63-1)-62135596800, 0).UTC()
+	c.Anchor = d.Add(-24 * time.Hour)
+	c.Decision = d
+	c.Cutoff = d
+	c.TargetStart = d
+	c.TargetEnd = d.Add(c.ForecastHorizon)
+	for i := range c.Features {
+		c.Features[i].Closed = d
+		c.Features[i].Available = d
+	}
+	if err := KRASP02Validate(c); err != KRASP02Invalid {
+		t.Fatalf("saturated target end accepted: %v", err)
 	}
 }

@@ -26,12 +26,21 @@ var (
 	KRASP02Invalid = errors.New("INVALID: inconsistent time contract")
 )
 
-// KRASP02Intervals checks declarations only. It cannot authorize use of a sample.
+// KRASP02Intervals checks all duration declarations only. It cannot authorize use of a sample.
 func KRASP02Intervals(tc KRASP02TimeContract) error {
 	if tc.Cadence <= 0 || tc.Warmup <= 0 || tc.ForecastHorizon <= 0 ||
 		tc.EvaluationWindow < tc.Cadence || tc.TargetInterval < tc.Cadence ||
 		tc.DecisionCadence < tc.TargetInterval || tc.Warmup > math.MaxInt64-tc.EvaluationWindow ||
 		tc.Warmup+tc.EvaluationWindow > math.MaxInt64-tc.DecisionCadence {
+		return KRASP02Invalid
+	}
+	for _, d := range []time.Duration{tc.Warmup, tc.EvaluationWindow, tc.TargetInterval, tc.DecisionCadence, tc.ForecastHorizon, tc.Hold, tc.Exit, tc.Rebalance} {
+		if d <= 0 || d%tc.Cadence != 0 {
+			return KRASP02Invalid
+		}
+	}
+	if tc.DecisionCadence%tc.TargetInterval != 0 || tc.ForecastHorizon%tc.TargetInterval != 0 ||
+		tc.DifferentHold != (tc.ForecastHorizon != tc.Hold) || tc.Hold%tc.Exit != 0 || tc.Rebalance%tc.DecisionCadence != 0 {
 		return KRASP02Invalid
 	}
 	return nil
@@ -55,22 +64,15 @@ func KRASP02Validate(tc KRASP02TimeContract) error {
 			return KRASP02Invalid
 		}
 	}
-	for _, d := range []time.Duration{tc.Warmup, tc.EvaluationWindow, tc.TargetInterval, tc.DecisionCadence, tc.ForecastHorizon, tc.Hold, tc.Exit, tc.Rebalance} {
-		if d <= 0 || d%tc.Cadence != 0 {
-			return KRASP02Invalid
-		}
-	}
-	if tc.DifferentHold != (tc.ForecastHorizon != tc.Hold) || tc.Hold%tc.Exit != 0 || tc.Rebalance%tc.DecisionCadence != 0 {
-		return KRASP02Invalid
-	}
 	aligned := func(t time.Time, step time.Duration) bool {
 		delta := t.Sub(tc.Anchor)
 		return delta >= 0 && delta%step == 0 && tc.Anchor.Add(delta).Equal(t)
 	}
 	if !aligned(tc.Decision, tc.DecisionCadence) || !aligned(tc.Cutoff, tc.Cadence) || tc.Cutoff.After(tc.Decision) ||
 		tc.Cutoff.Sub(tc.Anchor) < tc.Warmup+tc.EvaluationWindow ||
-		!tc.TargetStart.Equal(tc.Decision) || !tc.TargetEnd.Equal(tc.Decision.Add(tc.ForecastHorizon)) ||
-		tc.ForecastHorizon%tc.TargetInterval != 0 {
+		!aligned(tc.TargetStart, tc.TargetInterval) || !aligned(tc.TargetEnd, tc.TargetInterval) ||
+		!tc.TargetStart.Equal(tc.Decision) || !tc.TargetEnd.After(tc.Decision) ||
+		tc.TargetEnd.Sub(tc.Decision) != tc.ForecastHorizon || !tc.TargetEnd.Equal(tc.Decision.Add(tc.ForecastHorizon)) {
 		return KRASP02Invalid
 	}
 	for _, f := range tc.Features {
