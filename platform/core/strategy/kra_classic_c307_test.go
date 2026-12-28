@@ -70,3 +70,35 @@ func TestC307BoundAndInvalid(t *testing.T) {
 		}
 	}
 }
+
+func TestC307UnknownPlaceholderIsNotReceipt(t *testing.T) {
+	p, v := c307fixture()
+	q, e := C307Audit(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	blank := C307Snapshot{Identity: v[1].Identity, TrialID: v[1].TrialID, Role: v[1].Role, At: v[1].At}
+	for _, rows := range [][]C307Snapshot{append([]C307Snapshot{blank}, v...), append(append([]C307Snapshot(nil), v...), blank)} {
+		r, e := C307Audit(p, rows)
+		if e != nil || !reflect.DeepEqual(q, r) {
+			t.Fatal(r, e)
+		}
+	}
+	r, e := C307Audit(p, append(v[:1:1], blank))
+	want, e2 := C307Audit(p, v[:1])
+	if e != nil || e2 != nil || !reflect.DeepEqual(r, want) {
+		t.Fatal(r, e, e2)
+	}
+	blank.FloorKnown = true
+	if _, e := C307Audit(p, append(v, blank)); e == nil {
+		t.Fatal("malformed placeholder")
+	}
+	blank.FloorKnown = false
+	blank.Identity.Source = "bad"
+	if _, e := C307Audit(p, append(v, blank)); e == nil {
+		t.Fatal("foreign placeholder")
+	}
+	if _, e := C307Audit(p, append(v, v[1])); e == nil {
+		t.Fatal("duplicate actual receipt")
+	}
+}

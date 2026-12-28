@@ -76,9 +76,6 @@ func C307Audit(p C307Plan, snapshots []C307Snapshot) (C307Report, error) {
 			continue
 		}
 		k := key{v.TrialID, v.Role}
-		if _, ok := by[k]; ok {
-			return bad()
-		}
 		at := t.BaselineAt
 		if v.Role == "STRESS" {
 			at = t.StressAt
@@ -92,7 +89,12 @@ func C307Audit(p C307Plan, snapshots []C307Snapshot) (C307Report, error) {
 			if v.AvailableAt != 0 || v.Bid != 0 || v.Ask != 0 || v.DepthLots != 0 || v.FloorKnown || v.RecoveryFloorTick != 0 {
 				return bad()
 			}
-		} else if v.AvailableAt < v.At || v.Bid < 0 || v.Ask < v.Bid || v.Ask > 1000000000 || v.DepthLots < 0 || v.DepthLots > 1000000 || v.RecoveryFloorTick < 0 || v.RecoveryFloorTick > v.Bid || (!v.FloorKnown && v.RecoveryFloorTick != 0) {
+			continue
+		}
+		if _, ok := by[k]; ok {
+			return bad()
+		}
+		if v.AvailableAt < v.At || v.Bid < 0 || v.Ask < v.Bid || v.Ask > 1000000000 || v.DepthLots < 0 || v.DepthLots > 1000000 || v.RecoveryFloorTick < 0 || v.RecoveryFloorTick > v.Bid || (!v.FloorKnown && v.RecoveryFloorTick != 0) {
 			return bad()
 		}
 		by[k] = v
