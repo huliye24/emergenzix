@@ -40,7 +40,7 @@ type C184Report struct {
 	DatasetVersion, Partition, LevelID, PriceUnit, Instrument, Venue, Source, Scope, Status   string
 	Cutoff, LevelTicks, GeneratedAt, LevelAvailableAt, MinDepartureTicks, TouchToleranceTicks int64
 	Side                                                                                      int
-	Expected, Inspected, Valid, Missing, Unexamined, Dwelling, DepartureCount                 int
+	Expected, Inspected, Valid, Missing, Unexamined, NotDue, Dwelling, DepartureCount         int
 	MaxDepartureTicks, FirstDepartureAt, FirstDepartureKnownAt                                int64
 	InvalidationAt, InvalidationKnownAt                                                       int64
 	Complete                                                                                  bool // complete frozen window or definitive invalidation before omitted suffix
@@ -69,19 +69,32 @@ func c184Abs(v int64) int64 {
 func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 	fail := func() (C184Report, error) { return C184Report{}, fmt.Errorf("invalid C184 frozen level lifecycle") }
 	n := len(c.ExpectedTimes)
-	if !c184ID(c.DatasetVersion) || !c184ID(c.Instrument) || !c184ID(c.Venue) || !c184ID(c.Source) || !c184ID(c.LevelID) || !c184ID(c.PriceUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.Side != 1 && c.Side != -1) || c.LevelTicks <= 0 || c.LevelTicks > c184MaxPrice || c.GeneratedAt <= 0 || c.LevelAvailableAt < c.GeneratedAt || c.Cutoff < c.LevelAvailableAt || c.TouchToleranceTicks < 0 || c.MinDepartureTicks <= c.TouchToleranceTicks || c.MinDepartureTicks > c184MaxPrice || n == 0 || n > c184MaxEvents || len(marks) > n {
+	if !c184ID(c.DatasetVersion) || !c184ID(c.Instrument) || !c184ID(c.Venue) || !c184ID(c.Source) || !c184ID(c.LevelID) || !c184ID(c.PriceUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.Side != 1 && c.Side != -1) || c.LevelTicks <= 0 || c.LevelTicks > c184MaxPrice || c.GeneratedAt <= 0 || c.LevelAvailableAt < c.GeneratedAt || c.Cutoff < c.LevelAvailableAt || c.TouchToleranceTicks < 0 || c.MinDepartureTicks <= c.TouchToleranceTicks || c.MinDepartureTicks > c184MaxPrice || n == 0 || n > c184MaxEvents || len(marks) > c184MaxEvents {
 		return fail()
 	}
 	prev := c.LevelAvailableAt
+	due := 0
 	for _, at := range c.ExpectedTimes {
 		if at <= prev {
 			return fail()
 		}
 		prev = at
+		if at <= c.Cutoff {
+			due++
+		}
 	}
 	prev = c.LevelAvailableAt
 	j := 0
+	// An as-of report must be identical to physically omitting unseen
+	// receipts. The frozen schedule, not future data, defines the denominator.
+	visible := make([]C184Mark, 0, len(marks))
 	for _, m := range marks {
+		if m.AvailableAt > c.Cutoff || (!m.Known && m.AvailableAt == 0 && m.At > c.Cutoff) {
+			continue
+		}
+		if len(visible) >= n {
+			return fail()
+		}
 		if m.DatasetVersion != c.DatasetVersion || m.Partition != c.Partition || m.LevelID != c.LevelID || m.PriceUnit != c.PriceUnit || m.Instrument != c.Instrument || m.Venue != c.Venue || m.Source != c.Source || m.At <= prev || m.At > c.Cutoff {
 			return fail()
 		}
@@ -100,18 +113,20 @@ func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 			return fail()
 		}
 		prev = m.At
+		visible = append(visible, m)
 	}
-	r := C184Report{DatasetVersion: c.DatasetVersion, Instrument: c.Instrument, Venue: c.Venue, Source: c.Source, Partition: c.Partition, LevelID: c.LevelID, PriceUnit: c.PriceUnit, Cutoff: c.Cutoff, LevelTicks: c.LevelTicks, GeneratedAt: c.GeneratedAt, LevelAvailableAt: c.LevelAvailableAt, MinDepartureTicks: c.MinDepartureTicks, TouchToleranceTicks: c.TouchToleranceTicks, Side: c.Side, Expected: n, Status: C184NoDeparture, Scope: "SYNTHETIC_FROZEN_LEVEL_DIAGNOSTIC_NOT_TRADABLE_VALIDITY"}
+	marks = visible
+	r := C184Report{DatasetVersion: c.DatasetVersion, Instrument: c.Instrument, Venue: c.Venue, Source: c.Source, Partition: c.Partition, LevelID: c.LevelID, PriceUnit: c.PriceUnit, Cutoff: c.Cutoff, LevelTicks: c.LevelTicks, GeneratedAt: c.GeneratedAt, LevelAvailableAt: c.LevelAvailableAt, MinDepartureTicks: c.MinDepartureTicks, TouchToleranceTicks: c.TouchToleranceTicks, Side: c.Side, Expected: n, NotDue: n - due, Status: C184NoDeparture, Scope: "SYNTHETIC_FROZEN_LEVEL_DIAGNOSTIC_NOT_TRADABLE_VALIDITY"}
 	knownAt := c.LevelAvailableAt
 	armed := false
 	var peak, firstPeak int64
 	j = 0
-	for i, at := range c.ExpectedTimes {
+	for i, at := range c.ExpectedTimes[:due] {
 		r.Inspected++
 		if j >= len(marks) || marks[j].At != at || !marks[j].Known {
 			r.Status = C184Unknown
 			r.Missing = 1
-			r.Unexamined = n - i - 1
+			r.Unexamined = due - i - 1
 			return r, nil
 		}
 		m := marks[j]
@@ -128,7 +143,7 @@ func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 			r.Status = C184Invalidated
 			r.InvalidationAt = at
 			r.InvalidationKnownAt = knownAt
-			r.Unexamined = n - i - 1
+			r.Unexamined = due - i - 1
 			r.Complete = true
 			r.TerminalInvalidation = true
 			return r, nil
@@ -161,6 +176,10 @@ func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 			armed = false
 			peak = 0
 		}
+	}
+	if r.NotDue > 0 {
+		r.Status = C184Unknown
+		return r, nil
 	}
 	r.Complete = true
 	if r.DepartureCount > 0 {
