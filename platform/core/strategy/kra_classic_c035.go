@@ -97,8 +97,12 @@ func (s *T900x349KraClassicC035) Basket() []T900x349AssetWeight {
 // integer micro-log-price (1e-6 natural log), with one common unit. Row
 // availability is caller-frozen max actual availability of all constituents.
 // NO inference from asynchronous timestamps, forward filling, or trading.
+// C035Identity is exact caller provenance, not source authentication.
+// Unit must be MICRO_NATURAL_LOG_PRICE for every constituent.
+type C035Identity struct{ Scope, Dataset, Source, Version, Unit string }
 type C035Protocol struct {
 	Scope, Version                                                                 string
+	Dataset, Source, Unit                                                          string
 	Assets                                                                         []string // target first, then two or more preregistered regressors
 	FrozenAt, FirstEvent, Step, LastTrainEvent, TrainCutoff, LastTestEvent, Cutoff int64
 	BreakAbsMicroLog                                                               float64 // predeclared absolute residual alert threshold
@@ -107,6 +111,9 @@ type C035Frame struct {
 	EventAt, AvailableAt int64
 	Known                bool
 	Levels               []int64 // matches frozen asset order
+	Identity             C035Identity
+	AssetOrder           []string // labels each column in order; must equal frozen roster
+	LegAvailableAt       []int64  // actual per-leg arrival, max must equal AvailableAt
 }
 type C035ResidualSummary struct {
 	Expected, Eligible, Unknown, Exceedances int
@@ -114,6 +121,7 @@ type C035ResidualSummary struct {
 	Mean, MeanAbsolute, MaxAbsolute          float64
 }
 type C035Report struct {
+	Identity                                                     C035Identity
 	Scope, Version, Status, EconomicStatus                       string
 	Assets                                                       []string
 	FrozenAt, TrainCutoff, LastTrainEvent, LastTestEvent, Cutoff int64
@@ -223,6 +231,10 @@ func c035Summarize(rows [][]int64, expected int, w []*big.Rat, threshold *big.Ra
 }
 func EvaluateC035(p C035Protocol, frames []C035Frame) (C035Report, error) {
 	var z C035Report
+	id := C035Identity{p.Scope, p.Dataset, p.Source, p.Version, p.Unit}
+	if !c035Token(p.Dataset) || !c035Token(p.Source) || p.Unit != "MICRO_NATURAL_LOG_PRICE" {
+		return z, fmt.Errorf("invalid dataset, source or unit")
+	}
 	if p.Scope != "SYNTHETIC" || !c035Token(p.Version) || len(p.Assets) < 3 || len(p.Assets) > 8 || p.FrozenAt < 0 || p.FirstEvent <= p.FrozenAt || p.Step <= 0 || p.LastTrainEvent < p.FirstEvent || p.TrainCutoff < p.LastTrainEvent || p.LastTestEvent <= p.TrainCutoff || p.Cutoff < p.LastTestEvent || p.TrainCutoff >= p.LastTestEvent || math.IsNaN(p.BreakAbsMicroLog) || math.IsInf(p.BreakAbsMicroLog, 0) || p.BreakAbsMicroLog <= 0 || p.BreakAbsMicroLog > 1e9 {
 		return z, fmt.Errorf("invalid frozen basket/time/threshold")
 	}
@@ -245,7 +257,7 @@ func EvaluateC035(p C035Protocol, frames []C035Frame) (C035Report, error) {
 	if nTest < 2 {
 		return z, fmt.Errorf("insufficient heldout cohort")
 	}
-	r := C035Report{Scope: p.Scope, Version: p.Version, Assets: append([]string(nil), p.Assets...), FrozenAt: p.FrozenAt, TrainCutoff: p.TrainCutoff, LastTrainEvent: p.LastTrainEvent, LastTestEvent: p.LastTestEvent, Cutoff: p.Cutoff, Status: "UNKNOWN", EconomicStatus: "NOT_EVALUATED_NO_EXECUTION_OR_FILLS", Train: C035ResidualSummary{Expected: int(nTrain), Unknown: int(nTrain)}, Test: C035ResidualSummary{Expected: nTest, Unknown: nTest}}
+	r := C035Report{Identity: id, Scope: p.Scope, Version: p.Version, Assets: append([]string(nil), p.Assets...), FrozenAt: p.FrozenAt, TrainCutoff: p.TrainCutoff, LastTrainEvent: p.LastTrainEvent, LastTestEvent: p.LastTestEvent, Cutoff: p.Cutoff, Status: "UNKNOWN", EconomicStatus: "NOT_EVALUATED_NO_EXECUTION_OR_FILLS", Train: C035ResidualSummary{Expected: int(nTrain), Unknown: int(nTrain)}, Test: C035ResidualSummary{Expected: nTest, Unknown: nTest}}
 	train, test := [][]int64{}, [][]int64{}
 	var last int64 = -1
 	for _, f := range frames {
@@ -253,13 +265,39 @@ func EvaluateC035(p C035Protocol, frames []C035Frame) (C035Report, error) {
 			return z, fmt.Errorf("non-lattice, extra or duplicate event")
 		}
 		last = f.EventAt
+		if f.Identity != id || len(f.AssetOrder) != len(p.Assets) {
+			return z, fmt.Errorf("mismatched frame identity or roster")
+		}
+		for i, a := range f.AssetOrder {
+			if a != p.Assets[i] {
+				return z, fmt.Errorf("mismatched ordered asset roster")
+			}
+		}
 		cutoff := p.Cutoff
 		isTrain := f.EventAt <= p.LastTrainEvent
 		if isTrain {
 			cutoff = p.TrainCutoff
 		}
 		if !f.Known {
+			if f.AvailableAt != 0 || len(f.Levels) != 0 || len(f.LegAvailableAt) != 0 {
+				return z, fmt.Errorf("missing frame carries payload or availability")
+			}
 			continue
+		}
+		if len(f.LegAvailableAt) != len(p.Assets) {
+			return z, fmt.Errorf("missing per-leg actual availability")
+		}
+		maxAt := int64(0)
+		for _, at := range f.LegAvailableAt {
+			if at < f.EventAt {
+				return z, fmt.Errorf("invalid leg availability")
+			}
+			if at > maxAt {
+				maxAt = at
+			}
+		}
+		if f.AvailableAt != maxAt {
+			return z, fmt.Errorf("aggregate availability does not equal latest leg")
 		}
 		if f.AvailableAt < f.EventAt {
 			return z, fmt.Errorf("invalid actual availability")
