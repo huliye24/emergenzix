@@ -48,7 +48,7 @@ m 是潜在持续价格水平，v/a 是速度和加速度，b 是可能衰减的
 - 迟达、缺失、无效或不连续的输入给出显式弃权。回放按开盘到下一开盘，单位起始权益，无杠杆、无短仓，现金收益0；每次调仓及最终清仓扣除明确单边比例成本。无资金费或真实冲击模型。交易成本、资金费、滑点、最小名义金额等均需在永续迁移时独立验证。
 - DUAL 只是冻结的候选研究基线，不是因果交易模型或训练后的AI。模型升级应由真实新证据触发，明确拒绝、回滚和校准逻辑。
 
-实现候选： [PR #1141](https://github.com/huliye24/emergenzix/pull/1141)，head `23283dccfbfbcb75d01df5904054e20e3b8e1119`，tree `136c248ee6761149414e21e1e98b1a28133c6349`。两文件 `platform/core/historical/rheo_trend_baseline.go` 和 `rheo_trend_baseline_test.go`。局部历史测试、vet、build通过（Go1.26.2 Windows/386）；全仓测试未通过：既有KTB子进程 go/sh及/tmp路径问题。尚无独立Linux Go1.22/KTB验收；不能把候选测试当作合并或实盘资格。
+实现候选（早期历史快照）： [PR #1141](https://github.com/huliye24/emergenzix/pull/1141)，head `23283dccfbfbcb75d01df5904054e20e3b8e1119`，tree `136c248ee6761149414e21e1e98b1a28133c6349`。两文件 `platform/core/historical/rheo_trend_baseline.go` 和 `rheo_trend_baseline_test.go`。局部历史测试、vet、build通过（Go1.26.2 Windows/386）；全仓测试未通过：既有KTB子进程 go/sh及/tmp路径问题。该早期快照尚无独立Linux Go1.22/KTB验收；不能把候选测试当作合并或实盘资格。最新 #1141 仍为独立候选，继续等待其自身审查与最新累计树验收。
 
 ## 4. 实验账本：2026-12-28（探索性方法与状态，非独立验收）
 
@@ -76,6 +76,23 @@ m 是潜在持续价格水平，v/a 是速度和加速度，b 是可能衰减的
 | Verify | KTB 与研究分支的独立PR审查 | 最新累计树、按卡白名单、真实历史及前瞻证据 |
 
 具体Go路径（除策略目录的KIL-FE/NE/POOL外）在 `platform/core/historical/`。表为静态清单，非完整调用图或运行证明；暂不删除/迁移任何代码。重复候选标为待审查而非删减。
+
+
+### Static inventory and reuse checkpoint (target c414ea5e67be5eeb9117ed9b9ec4469bfa8ee6f5)
+
+The following exact source and paired test declarations were inspected at the target revision. The test files are code evidence, not proof of deployed callers or actual data. KEEP means retain the existing candidate interface, CONSOLIDATE means consider reuse across layers only after contract comparison, HOLD means no operative admission yet. No archive candidate is justified by filename or test presence alone.
+
+| Layer / classification | Existing interface / data contract | Test source checked |
+|---|---|---|
+| Sense / KEEP, PIT HOLD | `historical/khs_ex_asof_join.go`: `AsOfJoin([]Bar, cutoff, maxAge)` selects an eligible bar; availability semantics need separate provenance | `TestAsOfJoin_EqualCutoff`, `TestAsOfJoin_Stale`, `TestAsOfJoin_Duplicate` |
+| Learn / CONSOLIDATE | `strategy/kil_fe_dsl_stack_vm.go`: `NewKILFEDSLVMV0(maxDepth,maxSteps,callbacks)`, `Execute([]string)`, `Stack()`; reuse bounded evaluator, not a second VM | `TestVMStepBudget`, `TestVMStackUnderflow`, `TestVMDivZero` |
+| Learn / KEEP, integration HOLD | `strategy/kil_ne_incremental_ridge.go`: `KILNE18Matrix`, `KILNE18Gram`, `KILNE18Solution`; compare fixed-row-set incremental solve and full reference before reuse | `TestKILNE18WrongRowSetRejected`, `TestKILNE18IncrementalFeatureEquivalence` |
+| Learn / KEEP, integration HOLD | `strategy/kil_pool_transaction.go`: `KILAP07NewTransaction`, Expand/ProposeDrop/Refit/Validate/Commit; preserve pool transaction semantics | `TestKILAP07TransactionRollbackOnFailure`, `TestKILAP07DuplicateEventID` |
+| Decide / KEEP, RHEO binding HOLD | `historical/replay.go`: `Run(instrument,h4,d1,Config) (Result,error)`; historical strategy replays must not be mistaken for order execution | `TestRunInsufficientHistoryFailsClosedWithoutTrades`, `TestRunRejectsUnsupportedInstrument` |
+| Memory / KEEP, real asset admission HOLD | `historical/kil_data_asset_catalog_contract.go`: `NewKILDA01Catalog`, Add/Get/All, content hash and size; no proof of persistence by this interface alone | `TestKILDA01UnknownRights`, `TestKILDA01SyntheticVsRealReceipt` |
+| Orchestration / KEEP, deployment HOLD | `ops/orchestration/research_director.py` plan/publish; `feedback_to_github.py` collect/body/main; existing source only, no timer or worker modifications | `test_research_director.py` exists; actual scheduling and real day idempotency not established by a source declaration |
+
+Actual runtime callers, complete call graph, overlap and duplicate/unused status remain HOLD, not inferred. First smallest existing task is #1138's real authorized USD-M complete-day pilot and replay verification; if input rights or PIT are absent, WAIT and record it, rather than adding a new card. No removals, moves, new scheduler, or replacement model.
 
 ## 6. 每日研究及模型进化
 
