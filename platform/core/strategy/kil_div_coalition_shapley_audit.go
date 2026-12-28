@@ -1,6 +1,9 @@
 package strategy
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"math"
 	"math/big"
@@ -24,6 +27,7 @@ const (
 type KILDIV05Protocol struct {
 	Scope, SnapshotID, DataRevision, TrainCohort, DevelopmentCohort                 string
 	TrainFitProtocol, RefitProtocol, EvalProtocol, CostProtocol, MetricID, BudgetID string
+	FactorFamilySHA256                                                              string // canonical ordered identities defining mask bit positions
 	Cutoff                                                                          int64
 }
 
@@ -58,6 +62,30 @@ type KILDIV05Report struct {
 
 func kildiv05ID(s string) bool      { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
 func kildiv05Finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+
+// KILDIV05FactorFamilyHash binds the ordered factor IDs to exact mask bit
+// positions, using a domain-separated length-framed encoding of raw string
+// bytes. This is structural binding, not authentication of external receipts.
+func KILDIV05FactorFamilyHash(factors []string) (string, error) {
+	if len(factors) < 1 || len(factors) > KILDIV05MaxFactors {
+		return "", errors.New("invalid factor family")
+	}
+	seen := make(map[string]bool, len(factors))
+	h := sha256.New()
+	h.Write([]byte("KILDIV05/ordered-factor-family/v1\x00"))
+	h.Write([]byte{byte(len(factors))})
+	var size [2]byte
+	for _, id := range factors {
+		if !kildiv05ID(id) || seen[id] {
+			return "", errors.New("invalid or duplicate factor identity")
+		}
+		seen[id] = true
+		binary.BigEndian.PutUint16(size[:], uint16(len(id)))
+		h.Write(size[:])
+		h.Write([]byte(id))
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
 func kildiv05ValidProtocol(p KILDIV05Protocol) bool {
 	if p.Scope != KILDIV05SyntheticScope || p.Cutoff <= 0 || p.TrainCohort == p.DevelopmentCohort {
 		return false
@@ -97,12 +125,9 @@ func KILDIV05ComputeExactShapley(in KILDIV05Input) (KILDIV05Report, error) {
 	if expected > KILDIV05MaxCoalitions || terms > KILDIV05MaxTerms || len(in.Coalitions) > expected {
 		return kildiv05Invalid("coalition or work bound exceeded")
 	}
-	factorSet := make(map[string]bool, n)
-	for _, id := range in.Factors {
-		if !kildiv05ID(id) || factorSet[id] {
-			return kildiv05Invalid("invalid or duplicate factor identity")
-		}
-		factorSet[id] = true
+	familyHash, err := KILDIV05FactorFamilyHash(in.Factors)
+	if err != nil || in.Protocol.FactorFamilySHA256 != familyHash {
+		return kildiv05Invalid("ordered factor family identity mismatch")
 	}
 	seen := make([]bool, expected)
 	values := make([]*big.Rat, expected)

@@ -14,6 +14,8 @@ func kildiv05Fixture(n int, scores []float64) KILDIV05Input {
 	for i := 0; i < n; i++ {
 		in.Factors = append(in.Factors, fmt.Sprintf("factor%d", i))
 	}
+	p.FactorFamilySHA256, _ = KILDIV05FactorFamilyHash(in.Factors)
+	in.Protocol = p
 	for m, v := range scores {
 		in.Coalitions = append(in.Coalitions, KILDIV05Coalition{Mask: uint64(m), Protocol: p, ReceiptID: fmt.Sprintf("score%d", m), RefitReceiptID: fmt.Sprintf("fit%d", m), AvailableAt: 100, Known: true, Score: v})
 	}
@@ -186,5 +188,49 @@ func TestKILDIV05SubnormalSynergyUnderflow(t *testing.T) {
 		if e != nil || good.Status != KILDIV05StatusComplete || len(good.Contributions) != 2 || good.Contributions[0].Phi != score || good.Contributions[1].Phi != score {
 			t.Fatalf("representable subnormal attribution lost: score=%g result=%+v err=%v", score, good, e)
 		}
+	}
+}
+
+// Fixed masks and receipts bind the ordered factor identities, not merely
+// the number of factors. Relabeling a family must not relabel contributions.
+func TestKILDIV05FrozenFactorIdentityRegression(t *testing.T) {
+	for _, rename := range []bool{false, true} {
+		in := kildiv05Fixture(2, []float64{0, 2, -1, 1})
+		if rename {
+			in.Factors[0] = "replacement"
+		} else {
+			in.Factors[0], in.Factors[1] = in.Factors[1], in.Factors[0]
+		}
+		got, e := KILDIV05ComputeExactShapley(in)
+		if e == nil || got.Status != KILDIV05StatusInvalid || got.Contributions != nil {
+			t.Errorf("relabelled fixed mask evidence accepted: %+v %v", got, e)
+		}
+	}
+}
+
+func TestKILDIV05FactorFamilyHashAndRowBinding(t *testing.T) {
+	a, e := KILDIV05FactorFamilyHash([]string{"a", "bc"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := KILDIV05FactorFamilyHash([]string{"ab", "c"})
+	if e != nil || a == b {
+		t.Fatal("length framing ambiguous", e)
+	}
+	c, e := KILDIV05FactorFamilyHash([]string{"bc", "a"})
+	if e != nil || a == c {
+		t.Fatal("order omitted", e)
+	}
+	d, e := KILDIV05FactorFamilyHash([]string{"a", "bc"})
+	if e != nil || d != a {
+		t.Fatal("nondeterministic", e)
+	}
+	x := kildiv05Fixture(2, []float64{0, 2, -1, 1})
+	// Updating the top-level ordered factor declaration alone cannot authorize
+	// old row receipts for a different ordered family.
+	x.Factors[0], x.Factors[1] = x.Factors[1], x.Factors[0]
+	x.Protocol.FactorFamilySHA256, _ = KILDIV05FactorFamilyHash(x.Factors)
+	if got, e := KILDIV05ComputeExactShapley(x); e == nil || got.Status != KILDIV05StatusInvalid || got.Contributions != nil {
+		t.Fatal("row family binding omitted", got, e)
 	}
 }
