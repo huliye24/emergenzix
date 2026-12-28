@@ -1,6 +1,12 @@
 package strategy
 
-import "fmt"
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"unicode/utf8"
+)
 
 const C116Max = 4096
 const C116Limit int64 = 1000000000000
@@ -11,6 +17,7 @@ type C116Plan struct {
 	Pairs                                                                                          int
 }
 type C116Mark struct {
+	PlanSHA              string
 	EventAt, AvailableAt int64
 	Known                bool
 	Price                int64
@@ -22,6 +29,8 @@ type C116Pair struct {
 	Gross, Net, Baseline int64
 }
 type C116Report struct {
+	PlanSHA                                                                                                string
+	Cutoff                                                                                                 int64
 	Expected, Received, Missing, Late, ExplicitUnknown, NotDue, Evaluated, EdgeCases, FlatCases, LossCases int
 	Stopped, Complete, ActualVerified, TradingPermitted                                                    bool
 	KnownNet, KnownBaseline, CheckpointDrawdown, WorstNet                                                  int64
@@ -36,7 +45,8 @@ type C116Report struct {
 // unknown breaks contiguous evaluation, preventing selective favorable pairs.
 func C116Evaluate(p C116Plan, marks []C116Mark) (C116Report, error) {
 	bad := func() (C116Report, error) { return C116Report{}, fmt.Errorf("invalid synthetic balance range") }
-	if p.Scope != "SYNTHETIC_ONLY" || p.Unit != "SYNTHETIC_PRICE_ATOM" || len(p.FixtureID) < 1 || len(p.FixtureID) > 128 || p.FrozenAt <= 0 || p.StartAt <= p.FrozenAt || p.StartAt > C116Limit || p.Step <= 0 || p.Step > C116Limit || p.DecisionLag < 0 || p.DecisionLag >= p.Step || p.Cutoff < p.FrozenAt || p.Lower <= 0 || p.Upper > C116Limit || p.Upper <= p.Lower || p.EdgeWidth < 0 || p.EdgeWidth >= (p.Upper-p.Lower+1)/2 || p.Fee < 0 || p.Fee > C116Limit || p.Slip < 0 || p.Slip > C116Limit || p.FundingDebit < -C116Limit || p.FundingDebit > C116Limit || p.Pairs < 1 || p.Pairs > C116Max/2 || len(marks) > C116Max {
+	h := C116PlanSHA(p)
+	if h == "" || len(marks) > C116Max {
 		return bad()
 	}
 	by := map[int64]C116Mark{}
@@ -48,12 +58,12 @@ func C116Evaluate(p C116Plan, marks []C116Mark) (C116Report, error) {
 		// Deadline-excluded rows never enter the evidence map, including malformed
 		// payloads and duplicates. Count late-only valid schedule IDs separately.
 		if m.EventAt <= int64(1<<63-1)-p.DecisionLag && m.AvailableAt > m.EventAt+p.DecisionLag {
-			if m.EventAt >= p.StartAt && m.EventAt <= p.StartAt+int64(2*p.Pairs-1)*p.Step && (m.EventAt-p.StartAt)%p.Step == 0 {
+			if m.PlanSHA == h && m.EventAt >= p.StartAt && m.EventAt <= p.StartAt+int64(2*p.Pairs-1)*p.Step && (m.EventAt-p.StartAt)%p.Step == 0 {
 				lateOnly[m.EventAt] = true
 			}
 			continue
 		}
-		if m.EventAt < p.StartAt || m.EventAt > p.StartAt+int64(2*p.Pairs-1)*p.Step || (m.EventAt-p.StartAt)%p.Step != 0 || m.AvailableAt < m.EventAt {
+		if m.PlanSHA != h || m.EventAt < p.StartAt || m.EventAt > p.StartAt+int64(2*p.Pairs-1)*p.Step || (m.EventAt-p.StartAt)%p.Step != 0 || m.AvailableAt < m.EventAt {
 			return bad()
 		}
 		if _, ok := by[m.EventAt]; ok {
@@ -68,7 +78,7 @@ func C116Evaluate(p C116Plan, marks []C116Mark) (C116Report, error) {
 		}
 		by[m.EventAt] = m
 	}
-	q := C116Report{Expected: p.Pairs}
+	q := C116Report{PlanSHA: h, Cutoff: p.Cutoff, Expected: p.Pairs}
 	peak := int64(0)
 	blocked := false
 	get := func(at int64) (C116Mark, bool) {
@@ -165,4 +175,17 @@ func C116Evaluate(p C116Plan, marks []C116Mark) (C116Report, error) {
 	}
 	q.Complete = q.Evaluated == p.Pairs || q.Stopped && !blocked
 	return q, nil
+}
+
+// Structural caller-supplied identity of the frozen synthetic plan. The report
+// cutoff is only a viewing horizon and is excluded. Late-only telemetry counts
+// only matching plan identity; it never enters timely evidence.
+func C116PlanSHA(p C116Plan) string {
+	if p.Scope != "SYNTHETIC_ONLY" || p.Unit != "SYNTHETIC_PRICE_ATOM" || len(p.FixtureID) < 1 || len(p.FixtureID) > 128 || !utf8.ValidString(p.FixtureID) || p.FrozenAt <= 0 || p.StartAt <= p.FrozenAt || p.StartAt > C116Limit || p.Step <= 0 || p.Step > C116Limit || p.DecisionLag < 0 || p.DecisionLag >= p.Step || p.Cutoff < p.FrozenAt || p.Lower <= 0 || p.Upper > C116Limit || p.Upper <= p.Lower || p.EdgeWidth < 0 || p.EdgeWidth >= (p.Upper-p.Lower+1)/2 || p.Fee < 0 || p.Fee > C116Limit || p.Slip < 0 || p.Slip > C116Limit || p.FundingDebit < -C116Limit || p.FundingDebit > C116Limit || p.Pairs < 1 || p.Pairs > C116Max/2 {
+		return ""
+	}
+	p.Cutoff = 0
+	b, _ := json.Marshal(p)
+	d := sha256.Sum256(append([]byte("C116-frozen-range-v1\x00"), b...))
+	return hex.EncodeToString(d[:])
 }

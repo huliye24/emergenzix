@@ -6,7 +6,9 @@ import (
 )
 
 func c116Fixture() (C116Plan, []C116Mark) {
-	return C116Plan{"SYNTHETIC_ONLY", "SYNTHETIC_PRICE_ATOM", "fixture", 1, 2, 2, 1, 13, 90, 110, 2, 1, 0, 1, 3}, []C116Mark{{2, 2, true, 90}, {4, 4, true, 100}, {6, 6, true, 110}, {8, 8, true, 115}, {10, 10, true, 90}, {12, 12, true, 110}}
+	p := C116Plan{"SYNTHETIC_ONLY", "SYNTHETIC_PRICE_ATOM", "fixture", 1, 2, 2, 1, 13, 90, 110, 2, 1, 0, 1, 3}
+	r := []C116Mark{{C116PlanSHA(p), 2, 2, true, 90}, {C116PlanSHA(p), 4, 4, true, 100}, {C116PlanSHA(p), 6, 6, true, 110}, {C116PlanSHA(p), 8, 8, true, 115}, {C116PlanSHA(p), 10, 10, true, 90}, {C116PlanSHA(p), 12, 12, true, 110}}
+	return p, r
 }
 func TestC116Range(t *testing.T) {
 	p, m := c116Fixture()
@@ -71,5 +73,31 @@ func TestC116LateIsolation(t *testing.T) {
 	late.AvailableAt = late.EventAt
 	if _, e = C116Evaluate(p, append(r[1:], late)); e == nil {
 		t.Fatal("visible timely malformed accepted")
+	}
+}
+func TestC116PlanBinding(t *testing.T) {
+	p, r := c116Fixture()
+	q, e := C116Evaluate(p, r)
+	if e != nil || q.PlanSHA != C116PlanSHA(p) || q.Cutoff != p.Cutoff {
+		t.Fatal(q, e)
+	}
+	p.Lower++
+	if _, e := C116Evaluate(p, r); e == nil {
+		t.Fatal("relabel threshold")
+	}
+	p, r = c116Fixture()
+	p.FixtureID += "other"
+	if _, e := C116Evaluate(p, r); e == nil {
+		t.Fatal("relabel fixture")
+	}
+	p, r = c116Fixture()
+	p.Cutoff = 3
+	q, e = C116Evaluate(p, r)
+	if e != nil || q.PlanSHA != r[0].PlanSHA || q.Cutoff != 3 {
+		t.Fatal(q, e)
+	}
+	r[0].PlanSHA = ""
+	if _, e := C116Evaluate(p, r); e == nil {
+		t.Fatal("unbound")
 	}
 }
