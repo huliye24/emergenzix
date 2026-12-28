@@ -99,3 +99,28 @@ func TestT900x340IndependentReference(t *testing.T) {
 		}
 	}
 }
+
+func TestT900x340ExactUnderflowAndCancellation(t *testing.T) {
+	tiny := math.SmallestNonzeroFloat64
+	r, e := T900x340ChaikinMoneyFlow([]T900x340Candlestick{{3, 1, 2, 1}, {5, 1, 4, tiny}, {5, 1, 4, tiny}}, 3)
+	if e != nil || len(r) != 1 || r[0] != tiny {
+		t.Fatal(r, e)
+	}
+}
+func TestT900x340ExactCenterCancellation(t *testing.T) {
+	r, e := T900x340ChaikinMoneyFlow([]T900x340Candlestick{{2, math.Ldexp(1, -54), 1, 1}}, 1)
+	if e != nil || len(r) != 1 || r[0] != -math.Ldexp(1, -55) {
+		t.Fatal(r, e)
+	}
+}
+func TestT900x340WrongVolumeUnit(t *testing.T) {
+	p, a := t900x340Fixture()
+	p.VolumeUnit = "USD"
+	for i := range a {
+		a[i].VolumeUnit = "USD"
+	}
+	r, e := T900x340AuditCMF(p, a)
+	if e == nil || r.Status != "INVALID" || r.Windows != nil {
+		t.Fatal(r, e)
+	}
+}

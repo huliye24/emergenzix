@@ -3,17 +3,20 @@ package strategy
 import (
 	"errors"
 	"math"
+	"math/big"
 	"strings"
 )
 
 const T900x340MaxBars = 10000
 const T900x340MaxWork = 1000000
+const T900x340MaxRationalBits = 16384
 
 // Candlestick contains base-volume and positive quote/base prices.
 type T900x340Candlestick struct{ High, Low, Close, Volume float64 }
 
 // Plan binds a complete frozen ordinal slot grid to one asset, data version and units.
-// Times are nonnegative UTC ticks in the caller-declared single unit.
+// Asset is the bare base asset, e.g. BTC; VolumeUnit must be that asset and
+// PriceUnit must be quote/base, e.g. USD/BTC. Times are nonnegative UTC ticks.
 type T900x340Plan struct {
 	Asset, Version, Source, PriceUnit, VolumeUnit, TimeUnit string
 	Start, Step, Cutoff                                     int64
@@ -40,7 +43,14 @@ type T900x340Report struct {
 }
 
 func t900x340Finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
-func t900x340Label(s string) bool   { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
+func t900x340Units(asset, price, volume string) bool {
+	if !t900x340Label(asset) || volume != asset {
+		return false
+	}
+	q, b, ok := strings.Cut(price, "/")
+	return ok && b == asset && q != asset && t900x340Label(q) && !strings.Contains(q, "/") && !strings.Contains(asset, "/")
+}
+func t900x340Label(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
 func t900x340Validate(c T900x340Candlestick) bool {
 	return t900x340Finite(c.High) && t900x340Finite(c.Low) && t900x340Finite(c.Close) && t900x340Finite(c.Volume) &&
 		c.Low > 0 && c.High >= c.Low && c.Close >= c.Low && c.Close <= c.High && c.Volume >= 0
@@ -81,17 +91,12 @@ func t900x340Window(rows []t900x340Observation) T900x340Window {
 	if w.Missing != 0 || maxVol == 0 {
 		return w
 	}
-	// Scaled weights avoid volume sum/product overflow at finite binary64 input.
-	// Neumaier compensated sums reduce cancellation; output is binary64, not exact rational.
-	var p, pc, v, vc float64
-	add := func(sum, comp *float64, x float64) {
-		t := *sum + x
-		if math.Abs(*sum) >= math.Abs(x) {
-			*comp += (*sum - t) + x
-		} else {
-			*comp += (x - t) + *sum
-		}
-		*sum = t
+	// Exact rational binary64 inputs avoid small differences/products rounding
+	// away before the volume-weighted division. Bound rational sizes; a window
+	// exceeding the budget remains UNKNOWN instead of yielding a partial score.
+	var num, den, hi, lo, cl, vol, left, right, span, mult, weighted big.Rat
+	bounded := func(x *big.Rat) bool {
+		return x.Num().BitLen() <= T900x340MaxRationalBits && x.Denom().BitLen() <= T900x340MaxRationalBits
 	}
 	for _, r := range rows {
 		c := r.candle
@@ -101,20 +106,33 @@ func t900x340Window(rows []t900x340Observation) T900x340Window {
 		if c.High == c.Low {
 			return w
 		}
-		mult := ((c.Close - c.Low) - (c.High - c.Close)) / (c.High - c.Low)
-		weight := c.Volume / maxVol
-		if !t900x340Finite(mult) || math.Abs(mult) > 1 || weight == 0 {
+		hi.SetFloat64(c.High)
+		lo.SetFloat64(c.Low)
+		cl.SetFloat64(c.Close)
+		vol.SetFloat64(c.Volume)
+		left.Sub(&cl, &lo)
+		right.Sub(&hi, &cl)
+		span.Sub(&hi, &lo)
+		mult.Sub(&left, &right)
+		mult.Quo(&mult, &span)
+		weighted.Mul(&mult, &vol)
+		num.Add(&num, &weighted)
+		den.Add(&den, &vol)
+		if !bounded(&num) || !bounded(&den) {
 			return w
 		}
-		add(&p, &pc, mult*weight)
-		add(&v, &vc, weight)
 	}
-	den, num := v+vc, p+pc
-	if den <= 0 || !t900x340Finite(den) || !t900x340Finite(num) {
+	if den.Sign() <= 0 {
 		return w
 	}
-	val := num / den
-	if !t900x340Finite(val) || math.Abs(val) > 1 {
+	mult.Quo(&num, &den)
+	if !bounded(&mult) {
+		return w
+	}
+	val, _ := mult.Float64()
+	// Do not fabricate neutral when a nonzero exact score is too small to
+	// represent, otherwise perform one correctly rounded binary64 conversion.
+	if !t900x340Finite(val) || math.Abs(val) > 1 || (val == 0 && mult.Sign() != 0) {
 		return w
 	}
 	w.Value = val
@@ -127,7 +145,7 @@ func t900x340Window(rows []t900x340Observation) T900x340Window {
 // UNKNOWN; wrong scope, late values, duplicates and malformed rows are INVALID.
 func T900x340AuditCMF(plan T900x340Plan, in []T900x340Sample) (T900x340Report, error) {
 	bad := T900x340Report{Status: "INVALID", Execution: "NOT_EVALUATED", Costs: "NOT_EVALUATED", Empirical: "HOLD"}
-	if !t900x340Label(plan.Asset) || !t900x340Label(plan.Version) || !t900x340Label(plan.Source) || !t900x340Label(plan.PriceUnit) || !t900x340Label(plan.VolumeUnit) || !t900x340Label(plan.TimeUnit) || plan.Start < 0 || plan.Step <= 0 || plan.Cutoff < plan.Start || plan.Expected <= 0 || !t900x340Budget(plan.Expected, plan.Period) || len(in) > plan.Expected || (plan.Cutoff-plan.Start)/plan.Step != int64(plan.Expected-1) {
+	if !t900x340Label(plan.Asset) || !t900x340Label(plan.Version) || !t900x340Label(plan.Source) || !t900x340Units(plan.Asset, plan.PriceUnit, plan.VolumeUnit) || !t900x340Label(plan.TimeUnit) || plan.Start < 0 || plan.Step <= 0 || plan.Cutoff < plan.Start || plan.Expected <= 0 || !t900x340Budget(plan.Expected, plan.Period) || len(in) > plan.Expected || (plan.Cutoff-plan.Start)/plan.Step != int64(plan.Expected-1) {
 		return bad, errors.New("invalid frozen CMF plan")
 	}
 	rows := make([]t900x340Observation, plan.Expected)
