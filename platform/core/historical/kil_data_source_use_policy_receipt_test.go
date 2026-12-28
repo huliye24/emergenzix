@@ -10,7 +10,7 @@ import (
 
 func KILDA03Fixture() (KILDA03Query, KILDA03DataSourceUsePolicyReceipt) {
 	cut := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	r := KILDA03DataSourceUsePolicyReceipt{SourceID: "fixture", SourceType: "synthetic dataset", OriginVersion: "v1", PermissionScope: "restricted", LicenseRef: "fixture-license", AllowedOperations: []string{"ingest", "train"}, AvailableAt: cut.Add(-time.Hour), Expiration: cut.Add(time.Hour), Classification: "public", RetentionConstraint: "synthetic-only", DocumentSHA: strings.Repeat("a", 64)}
+	r := KILDA03DataSourceUsePolicyReceipt{SourceID: "fixture", SourceType: "synthetic dataset", OriginVersion: "v1", PermissionScope: "restricted", LicenseRef: "fixture-license", AllowedOperations: []string{"ingest", "train"}, AvailableAt: cut.Add(-time.Hour), Expiration: cut.Add(time.Hour), Classification: "public", RetentionConstraint: "NO_ARCHIVE", RetentionState: KILDA03RetentionNoArchive, DocumentSHA: strings.Repeat("a", 64)}
 	return KILDA03Query{Partition: "SYNTHETIC_METADATA", Operation: "train", Cutoff: cut, Expected: []KILDA03SourceKey{{r.SourceID, r.OriginVersion}}}, r
 }
 func TestKILDA03ValidPublicRestricted(t *testing.T) {
@@ -113,5 +113,56 @@ func TestKILDA03InvalidNoPartialAndLegacy(t *testing.T) {
 	}
 	if got, e := KILDA03AuditPolicy(q, nil); e == nil || got.Status != "INVALID" {
 		t.Fatal(got, e)
+	}
+}
+
+func TestKILDA03RetentionConstraintRegression(t *testing.T) {
+	q, r := KILDA03Fixture()
+	q.Operation = "archive"
+	r.AllowedOperations = []string{"archive"}
+	r.RetentionConstraint = "NO_ARCHIVE"
+	got, e := KILDA03AuditPolicy(q, []KILDA03DataSourceUsePolicyReceipt{r})
+	if e != nil || got.Status != "HOLD" {
+		t.Errorf("explicit no archive accepted: %+v %v", got, e)
+	}
+	r.RetentionConstraint = "retention expired"
+	got, e = KILDA03AuditPolicy(q, []KILDA03DataSourceUsePolicyReceipt{r})
+	if e != nil || got.Status != "HOLD" {
+		t.Errorf("unknown free-text retention accepted: %+v %v", got, e)
+	}
+}
+
+func TestKILDA03TypedRetentionExpiryAndContradictions(t *testing.T) {
+	q, r := KILDA03Fixture()
+	q.Operation = "archive"
+	r.AllowedOperations = []string{"archive"}
+	r.RetentionState = KILDA03RetentionUntil
+	r.RetentionConstraint = "UNTIL"
+	r.RetentionUntil = q.Cutoff.Add(time.Minute)
+	got, e := KILDA03AuditPolicy(q, []KILDA03DataSourceUsePolicyReceipt{r})
+	if e != nil || got.Status != "STRUCTURAL_METADATA_ONLY" {
+		t.Fatal(got, e)
+	}
+	for _, tc := range []struct {
+		reason string
+		mut    func(*KILDA03DataSourceUsePolicyReceipt)
+	}{
+		{"RETENTION_EXPIRED", func(x *KILDA03DataSourceUsePolicyReceipt) { x.RetentionUntil = q.Cutoff }},
+		{"RETENTION_UNKNOWN_OR_CONTRADICTION", func(x *KILDA03DataSourceUsePolicyReceipt) { x.RetentionUntil = time.Time{} }},
+		{"RETENTION_UNKNOWN_OR_CONTRADICTION", func(x *KILDA03DataSourceUsePolicyReceipt) { x.RetentionUntil = x.Expiration.Add(time.Nanosecond) }},
+		{"RETENTION_UNKNOWN_OR_CONTRADICTION", func(x *KILDA03DataSourceUsePolicyReceipt) { x.RetentionConstraint = "NO_ARCHIVE" }},
+		{"RETENTION_UNKNOWN_OR_CONTRADICTION", func(x *KILDA03DataSourceUsePolicyReceipt) { x.RetentionState = "UNKNOWN" }},
+		{"RETENTION_NO_ARCHIVE", func(x *KILDA03DataSourceUsePolicyReceipt) {
+			x.RetentionState = KILDA03RetentionNoArchive
+			x.RetentionConstraint = "NO_ARCHIVE"
+			x.RetentionUntil = time.Time{}
+		}},
+	} {
+		bad := r
+		tc.mut(&bad)
+		got, e := KILDA03AuditPolicy(q, []KILDA03DataSourceUsePolicyReceipt{bad})
+		if e != nil || got.Status != "HOLD" || got.Rows[0].Reason != tc.reason {
+			t.Fatalf("%s %+v %v", tc.reason, got, e)
+		}
 	}
 }
