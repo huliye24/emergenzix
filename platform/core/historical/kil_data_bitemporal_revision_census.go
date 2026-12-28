@@ -1,172 +1,172 @@
 package historical
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
-	"fmt"
 	"sort"
+	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
-// KILDA04Revision represents an immutable revision record.
-// All fields are required and must satisfy the invariant rules
-// enforced during NewKILDA04RevisionCensus. The type is kept simple
-// to keep test fixtures portable.
-//
-// The event interval [EventStart, EventEnd) is half‑open by convention.
-// ObservedAt is when the record was observed; AvailableAt is when
-// the record became public. A revision is considered valid only after
-// its AvailableAt.
-// ContentID uniquely identifies the payload; Predecessor points to
-// the previous revision ContentID (empty string for the first).
-// Reason documents the correction cause.
+const KILDA04MaxRevisions = 8192
+const KILDA04MaxField = 256
+
+// Event intervals are half-open. Observation inside an unfinished interval
+// is allowed as an observation, not a claim of a completed candle.
 type KILDA04Revision struct {
-	Source      string
-	Instrument  string
-	Field       string
-	EventStart  time.Time
-	EventEnd    time.Time
-	ObservedAt  time.Time
-	AvailableAt time.Time
-	ContentID   string
-	Predecessor string
-	Reason      string
+	Source, Instrument, Field                     string
+	EventStart, EventEnd, ObservedAt, AvailableAt time.Time
+	ContentID, Predecessor, Reason                string
 }
-
-// kilda04RevisionKey uniquely identifies a series of revisions.
-func kilda04RevisionKey(r KILDA04Revision) string {
-	return fmt.Sprintf("%s|%s|%s|%s|%s", r.Source, r.Instrument, r.Field, r.EventStart.UTC(), r.EventEnd.UTC())
+type KILDA04SeriesKey struct {
+	Source, Instrument, Field string
+	EventStart, EventEnd      time.Time
 }
-
-// KILDA04RevisionCensus aggregates immutable revisions and allows queries.
-// All exported symbols are prefixed with KILDA04.
-//
-// The constructor validates the series for monotonic Observed/Available
-// timestamps, correct Predecessor links, and unique ContentID values.
-// It is deterministic; series slices are sorted by ObservedAt.
-//
-// After construction the state is immutable.
 type KILDA04RevisionCensus struct {
-	series map[string][]KILDA04Revision
+	series map[KILDA04SeriesKey][]KILDA04Revision
+	count  int
 }
 
-// NewKILDA04RevisionCensus builds the census from a slice of revisions.
+func KILDA04Field(s string) bool {
+	return len(s) > 0 && len(s) <= KILDA04MaxField && utf8.ValidString(s) && strings.TrimSpace(s) == s && strings.IndexFunc(s, unicode.IsControl) < 0
+}
+func KILDA04UTC(t time.Time) bool {
+	return !t.IsZero() && t.Location() == time.UTC && t.Year() >= 1970 && t.Year() <= 9999
+}
+func KILDA04KeyValid(k KILDA04SeriesKey) bool {
+	return KILDA04Field(k.Source) && KILDA04Field(k.Instrument) && KILDA04Field(k.Field) && !strings.EqualFold(k.Source, "unknown") && !strings.EqualFold(k.Instrument, "unknown") && !strings.EqualFold(k.Field, "unknown") && KILDA04UTC(k.EventStart) && KILDA04UTC(k.EventEnd) && k.EventStart.Before(k.EventEnd)
+}
+func KILDA04Key(r KILDA04Revision) KILDA04SeriesKey {
+	return KILDA04SeriesKey{r.Source, r.Instrument, r.Field, r.EventStart, r.EventEnd}
+}
+func KILDA04SeriesID(k KILDA04SeriesKey) string {
+	if !KILDA04KeyValid(k) {
+		return ""
+	}
+	raw, e := json.Marshal(k)
+	if e != nil {
+		return ""
+	}
+	h := sha256.Sum256(raw)
+	return hex.EncodeToString(h[:])
+}
+func KILDA04RevisionValid(r KILDA04Revision) bool {
+	return KILDA04KeyValid(KILDA04Key(r)) && KILDA04UTC(r.ObservedAt) && KILDA04UTC(r.AvailableAt) && !r.ObservedAt.Before(r.EventStart) && !r.AvailableAt.Before(r.ObservedAt) && KILDA04Field(r.ContentID) && KILDA04Field(r.Reason) && (r.Predecessor == "" || KILDA04Field(r.Predecessor)) && r.Predecessor != r.ContentID
+}
+
+// NewCensus validates a complete caller-frozen history once; malformed or
+// conflicting receipts invalidate this snapshot, never a partially valid ledger.
+// Input ordering does not imply chronology; exact observed/predecessor order does.
 func NewKILDA04RevisionCensus(revs []KILDA04Revision) (*KILDA04RevisionCensus, error) {
 	if len(revs) == 0 {
-		return nil, errors.New("no revisions provided")
+		return nil, errors.New("UNKNOWN: no revisions")
 	}
-
-	series := make(map[string][]KILDA04Revision)
-	contentSet := make(map[string]struct{})
-
+	if len(revs) > KILDA04MaxRevisions {
+		return nil, errors.New("INVALID: revision work budget")
+	}
+	series := map[KILDA04SeriesKey][]KILDA04Revision{}
+	ids := map[string]bool{}
 	for _, r := range revs {
-		// Basic field validation
-		if r.EventStart.IsZero() || r.EventEnd.IsZero() || r.ObservedAt.IsZero() || r.AvailableAt.IsZero() {
-			return nil, errors.New("timestamp fields cannot be zero")
+		if !KILDA04RevisionValid(r) || ids[r.ContentID] {
+			return nil, errors.New("INVALID: malformed or duplicate revision")
 		}
-		if !r.EventStart.Before(r.EventEnd) {
-			return nil, errors.New("event interval must be non‑empty")
-		}
-		if r.ObservedAt.After(r.AvailableAt) {
-			return nil, errors.New("observed time must be <= available time")
-		}
-
-		k := kilda04RevisionKey(r)
-		list := series[k]
-
-		// Unique ContentID globally
-		if _, ok := contentSet[r.ContentID]; ok {
-			return nil, fmt.Errorf("duplicate content id %s", r.ContentID)
-		}
-		contentSet[r.ContentID] = struct{}{}
-
-		// Validate series ordering and predecessor
-		if len(list) > 0 {
-			last := list[len(list)-1]
-			if !r.ObservedAt.After(last.ObservedAt) {
-				return nil, fmt.Errorf("non‑monotonic observed time for revision %s", r.ContentID)
-			}
-			if r.AvailableAt.Before(last.AvailableAt) {
-				return nil, fmt.Errorf("non‑monotonic available time for revision %s", r.ContentID)
-			}
-			if r.Predecessor != last.ContentID {
-				return nil, fmt.Errorf("predecessor mismatch: expected %s got %s", last.ContentID, r.Predecessor)
-			}
-		} else {
-			if r.Predecessor != "" {
-				return nil, fmt.Errorf("first revision of series %s must have empty predecessor", k)
-			}
-		}
-
-		series[k] = append(list, r)
+		ids[r.ContentID] = true
+		k := KILDA04Key(r)
+		series[k] = append(series[k], r)
 	}
-
-	// Ensure each series is sorted by ObservedAt
 	for _, list := range series {
-		sort.Slice(list, func(i, j int) bool { return list[i].ObservedAt.Before(list[j].ObservedAt) })
-	}
-
-	return &KILDA04RevisionCensus{series: series}, nil
-}
-
-// Timeline returns all revisions sorted by AvailableAt globally.
-func (c *KILDA04RevisionCensus) Timeline() []KILDA04Revision {
-	all := make([]KILDA04Revision, 0, c.totalCount())
-	for _, list := range c.series {
-		all = append(all, list...)
-	}
-	sort.Slice(all, func(i, j int) bool { return all[i].AvailableAt.Before(all[j].AvailableAt) })
-	return all
-}
-
-func (c *KILDA04RevisionCensus) totalCount() int {
-	cnt := 0
-	for _, list := range c.series {
-		cnt += len(list)
-	}
-	return cnt
-}
-
-// EligibleVersionProof returns the revision available at or before the
-// provided cutoff.  If multiple revisions share the same AvailableAt
-// timestamp the function reports a conflict.  The method is deterministic.
-func (c *KILDA04RevisionCensus) EligibleVersionProof(cutoff time.Time) (*KILDA04Revision, error) {
-	// Gather all revisions with AvailableAt <= cutoff
-	var candidates []KILDA04Revision
-	var latestAt time.Time
-	for _, list := range c.series {
-		for _, rev := range list {
-			if !rev.AvailableAt.After(cutoff) {
-				if rev.AvailableAt.After(latestAt) {
-					latestAt = rev.AvailableAt
-					candidates = []KILDA04Revision{rev}
-				} else if rev.AvailableAt.Equal(latestAt) {
-					candidates = append(candidates, rev)
+		sort.Slice(list, func(i, j int) bool {
+			if !list[i].ObservedAt.Equal(list[j].ObservedAt) {
+				return list[i].ObservedAt.Before(list[j].ObservedAt)
+			}
+			return list[i].ContentID < list[j].ContentID
+		})
+		for i, r := range list {
+			if i == 0 {
+				if r.Predecessor != "" {
+					return nil, errors.New("INVALID: missing initial predecessor")
 				}
+				continue
+			}
+			prev := list[i-1]
+			if !r.ObservedAt.After(prev.ObservedAt) || r.AvailableAt.Before(prev.AvailableAt) || r.Predecessor != prev.ContentID {
+				return nil, errors.New("INVALID: nonmonotonic or wrong predecessor")
 			}
 		}
 	}
-
-	if len(candidates) == 0 {
-		return nil, errors.New("no eligible revision at given cutoff")
-	}
-	if len(candidates) > 1 {
-		return nil, errors.New("conflict: multiple revisions share identical available timestamp")
-	}
-	return &candidates[0], nil
+	return &KILDA04RevisionCensus{series: series, count: len(revs)}, nil
 }
-
-// Series returns a copy of the slice of revisions for a given series key.
-func (c *KILDA04RevisionCensus) Series(key string) []KILDA04Revision {
-	list, ok := c.series[key]
-	if !ok {
+func (c *KILDA04RevisionCensus) Timeline() []KILDA04Revision {
+	if c == nil {
 		return nil
 	}
-	copied := make([]KILDA04Revision, len(list))
-	copied = append(copied[:len(list)], list...)
-	return copied
+	out := make([]KILDA04Revision, 0, c.count)
+	for _, list := range c.series {
+		out = append(out, list...)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].AvailableAt.Equal(out[j].AvailableAt) {
+			return out[i].AvailableAt.Before(out[j].AvailableAt)
+		}
+		// Globally unique ContentID deterministic tie break for presentation only.
+		return out[i].ContentID < out[j].ContentID
+	})
+	return out
 }
 
-// Helper for test construction
-func kilda04NewRevision(src, inst, field string, evStart, evEnd, obs, avail time.Time, cid, pred, reason string) KILDA04Revision {
+// EligibleVersionProofFor is exact to a source, instrument, field and event
+// interval. If several revisions become known at the same latest cutoff,
+// no arbitrary winner is emitted; later distinct availability may supersede.
+func (c *KILDA04RevisionCensus) KILDA04EligibleVersionProofFor(key KILDA04SeriesKey, cutoff time.Time) (*KILDA04Revision, error) {
+	if c == nil || !KILDA04KeyValid(key) || !KILDA04UTC(cutoff) {
+		return nil, errors.New("INVALID: exact UTC key/cutoff required")
+	}
+	list := c.series[key]
+	i := sort.Search(len(list), func(i int) bool { return list[i].AvailableAt.After(cutoff) })
+	if i == 0 {
+		return nil, errors.New("UNKNOWN: no revision available")
+	}
+	if i > 1 && list[i-1].AvailableAt.Equal(list[i-2].AvailableAt) {
+		return nil, errors.New("UNKNOWN: conflicting latest availability")
+	}
+	v := list[i-1]
+	return &v, nil
+}
+
+// Legacy global query is safe only with exactly one series. Never choose
+// an unrelated field/source/interval just because it arrived more recently.
+func (c *KILDA04RevisionCensus) EligibleVersionProof(cutoff time.Time) (*KILDA04Revision, error) {
+	if c == nil || len(c.series) != 1 {
+		return nil, errors.New("UNKNOWN: exact series key required")
+	}
+	for k := range c.series {
+		return c.KILDA04EligibleVersionProofFor(k, cutoff)
+	}
+	return nil, errors.New("UNKNOWN: no series")
+}
+func (c *KILDA04RevisionCensus) KILDA04Series(key KILDA04SeriesKey) []KILDA04Revision {
+	if c == nil || !KILDA04KeyValid(key) {
+		return nil
+	}
+	return append([]KILDA04Revision(nil), c.series[key]...)
+}
+
+// Series takes the unambiguous canonical key digest from KILDA04SeriesID.
+func (c *KILDA04RevisionCensus) Series(key string) []KILDA04Revision {
+	if c == nil || key == "" {
+		return nil
+	}
+	for k := range c.series {
+		if KILDA04SeriesID(k) == key {
+			return c.KILDA04Series(k)
+		}
+	}
+	return nil
+}
+func KILDA04NewRevision(src, inst, field string, evStart, evEnd, obs, avail time.Time, cid, pred, reason string) KILDA04Revision {
 	return KILDA04Revision{Source: src, Instrument: inst, Field: field, EventStart: evStart, EventEnd: evEnd, ObservedAt: obs, AvailableAt: avail, ContentID: cid, Predecessor: pred, Reason: reason}
 }
