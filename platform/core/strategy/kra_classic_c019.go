@@ -1,84 +1,215 @@
 package strategy
 
-import "fmt"
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math"
+)
 
-// Trade represents a market trade with a price and a traded volume.
-// It is a simple, immutable value type used by VWAP calculations.
-//
-// Price should be expressed in the quote asset's unit. Volume should be in
-// the base asset.
+type T900x331Trade struct{ Price, Volume float64 }
 
-type T900x331Trade struct {
-	Price  float64
-	Volume float64
-}
-
-// ComputeVWAP calculates the weighted average price (VWAP) for executing a
-// target volume using the provided slice of trades in chronological order.
-// It emulates how a broker might fill an order by consuming the available
-// depth of the order book or historical trades.
-//
-// The function consumes trades sequentially until the targetVolume is
-// satisfied or there are no more trades.  If the target volume exceeds
-// the sum of all trade volumes, the VWAP is computed over the entire
-// provided trade set.
-//
-// Return values:
-//
-//	vwap  – the price indicator for the executed portion.
-//	err   – nil if the calculation succeeded, or an error if the input is
-//	        invalid (e.g. negative targetVolume).
-//
-// The algorithm is deterministic and relies only on standard library
-// functions, guaranteeing reproducible results for the same inputs.
+// T900x331ComputeVWAP is a legacy quote-only helper. It reports a VWAP only
+// for a complete target; partial and absent completion require the typed
+// diagnostic below. It does not infer fills from actual market trades.
 func T900x331ComputeVWAP(trades []T900x331Trade, targetVolume float64) (float64, error) {
-	if targetVolume < 0 {
-		return 0, fmt.Errorf("negative target volume %v", targetVolume)
+	if math.IsNaN(targetVolume) || math.IsInf(targetVolume, 0) || targetVolume <= 0 || targetVolume > 1e6 || len(trades) > 4096 {
+		return 0, fmt.Errorf("invalid target")
 	}
-	if len(trades) == 0 {
-		return 0, nil
-	}
-
-	var usedVolume float64
-	var weightedSum float64
-
 	for _, tr := range trades {
-		if usedVolume >= targetVolume {
+		if math.IsNaN(tr.Price) || math.IsInf(tr.Price, 0) || tr.Price <= 0 || tr.Price > 1e9 || math.IsNaN(tr.Volume) || math.IsInf(tr.Volume, 0) || tr.Volume < 0 || tr.Volume > 1e6 {
+			return 0, fmt.Errorf("invalid trade")
+		}
+	}
+	var used, weighted float64
+	for _, tr := range trades {
+		remaining := targetVolume - used
+		if remaining <= 0 {
 			break
 		}
-		remaining := targetVolume - usedVolume
-		// Nothing to consume from this trade
-		if tr.Volume <= 0 {
-			continue
-		}
-		// Apply as much as possible from this trade
-		consume := tr.Volume
-		if consume > remaining {
-			consume = remaining
-		}
-
-		weightedSum += tr.Price * consume
-		usedVolume += consume
+		v := math.Min(remaining, tr.Volume)
+		weighted += tr.Price * v
+		used += v
 	}
-
-	// If no volume was consumed ( e.g. all trades had zero volume) return 0
-	if usedVolume == 0 {
-		return 0, nil
+	if used != targetVolume {
+		return 0, fmt.Errorf("incomplete synthetic target")
 	}
-
-	return weightedSum / usedVolume, nil
+	return weighted / used, nil
 }
 
-// vwapBenchmark is a helper for generating synthetic trade data for
-// unit tests or offline diagnostics. It produces a slice of trades that
-// simulate a simple market with a given price and constant trade size.
-//
-// The function can be removed or replaced by more sophisticated libraries
-// such as go data generators or embedded CSV fixtures.
-func T900x331vwapBenchmark(price float64, volumePerTrade float64, count int) []T900x331Trade {
-	trades := make([]T900x331Trade, 0, count)
-	for i := 0; i < count; i++ {
-		trades = append(trades, T900x331Trade{Price: price, Volume: volumePerTrade})
+func T900x331vwapBenchmark(price, volumePerTrade float64, count int) []T900x331Trade {
+	if count < 0 || count > 4096 {
+		return nil
+	}
+	trades := make([]T900x331Trade, count)
+	for i := range trades {
+		trades[i] = T900x331Trade{price, volumePerTrade}
 	}
 	return trades
+}
+
+type C019Plan struct {
+	Scope, Dataset, Version, Source, Instrument, Venue, Unit, Side                       string
+	FrozenAt, ForecastAvailableAt, Start, Step, Cutoff, Target, ArrivalTicks, FeePerUnit int64
+	// ForecastWeights are frozen ex-ante, never realized future volume.
+	ForecastWeights []int64
+}
+type C019Receipt struct {
+	PlanSHA, Arm                             string
+	Slot                                     int
+	EventAt, AvailableAt, PriceTicks, Filled int64
+}
+type C019Slot struct {
+	DueAt, Target, Filled, Delay int64
+	Status                       string
+}
+type C019Arm struct {
+	Status                                                                                    string
+	ExpectedSlots, KnownSlots, PendingSlots, MissingSlots, NoFillSlots, DelayedSlots          int
+	Target, Filled, UnfilledOrUnknown, KnownUnfilled, FeeTicks, KnownShortfallTicks, MaxDelay int64
+	PartialVWAP                                                                               float64
+	PartialVWAPKnown                                                                          bool
+	Slots                                                                                     []C019Slot
+}
+type C019Report struct {
+	PlanSHA, Source, Economics string
+	EqualTime, VolumeWeighted  C019Arm
+	ActualVerified             bool
+}
+
+func C019PlanSHA(p C019Plan) string {
+	n := len(p.ForecastWeights)
+	if p.Scope != "SYNTHETIC_HOLDOUT" || p.Unit != "PRICE_TICKS_QUANTITY_ATOMS" || (p.Side != "BUY" && p.Side != "SELL") || p.FrozenAt <= 0 || p.ForecastAvailableAt <= 0 || p.ForecastAvailableAt > p.FrozenAt || p.Start <= p.FrozenAt || p.Step <= 0 || p.Cutoff < p.FrozenAt || n < 2 || n > 4096 || p.Step > (math.MaxInt64-p.Start)/int64(n-1) || p.Target < 1 || p.Target > 1e6 || p.ArrivalTicks < 1 || p.ArrivalTicks > 1e9 || p.FeePerUnit < 0 || p.FeePerUnit > 1e9 {
+		return ""
+	}
+	for _, s := range []string{p.Dataset, p.Version, p.Source, p.Instrument, p.Venue} {
+		if len(s) < 1 || len(s) > 128 {
+			return ""
+		}
+	}
+	var total int64
+	for _, v := range p.ForecastWeights {
+		if v < 0 || v > 1e6 {
+			return ""
+		}
+		total += v
+	}
+	if total == 0 {
+		return ""
+	}
+	p.Cutoff = 0
+	b, e := json.Marshal(p)
+	if e != nil {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(b))
+}
+
+// C019Compare compares two precommitted schedules using caller-supplied
+// terminal synthetic receipts, not historical traded-volume imputation.
+// Price is the hypothetical execution price (spread/slippage relative to
+// arrival already included); explicit fees are additionally charged. No
+// mark-to-market, funding, realized returns or actual orders are inferred.
+func C019Compare(p C019Plan, receipts []C019Receipt) (C019Report, error) {
+	var z C019Report
+	h := C019PlanSHA(p)
+	n := len(p.ForecastWeights)
+	if h == "" || len(receipts) > 2*n {
+		return z, fmt.Errorf("invalid protocol")
+	}
+	var total int64
+	for _, w := range p.ForecastWeights {
+		total += w
+	}
+	alloc := [2][]int64{make([]int64, n), make([]int64, n)}
+	var prefix int64
+	for i, w := range p.ForecastWeights {
+		alloc[0][i] = p.Target*int64(i+1)/int64(n) - p.Target*int64(i)/int64(n)
+		alloc[1][i] = p.Target*(prefix+w)/total - p.Target*prefix/total
+		prefix += w
+	}
+	by := [2][]*C019Receipt{make([]*C019Receipt, n), make([]*C019Receipt, n)}
+	for _, r := range receipts {
+		if r.AvailableAt > p.Cutoff {
+			continue
+		}
+		arm := 0
+		if r.Arm == "VOLUME_WEIGHTED" {
+			arm = 1
+		} else if r.Arm != "EQUAL_TIME" {
+			return z, fmt.Errorf("invalid arm")
+		}
+		if r.PlanSHA != h || r.Slot < 0 || r.Slot >= n || alloc[arm][r.Slot] == 0 || by[arm][r.Slot] != nil {
+			return z, fmt.Errorf("invalid receipt identity")
+		}
+		due := p.Start + int64(r.Slot)*p.Step
+		if r.EventAt < due || r.AvailableAt < r.EventAt || r.Filled < 0 || r.Filled > alloc[arm][r.Slot] || (r.Filled == 0 && r.PriceTicks != 0) || (r.Filled > 0 && (r.PriceTicks < 1 || r.PriceTicks > 1e9)) {
+			return z, fmt.Errorf("invalid receipt")
+		}
+		copy := r
+		by[arm][r.Slot] = &copy
+	}
+	calc := func(arm int) C019Arm {
+		a := C019Arm{Target: p.Target}
+		var weighted int64
+		for i, q := range alloc[arm] {
+			row := C019Slot{DueAt: p.Start + int64(i)*p.Step, Target: q, Status: "NO_ALLOCATION"}
+			if q > 0 {
+				a.ExpectedSlots++
+				r := by[arm][i]
+				if row.DueAt > p.Cutoff {
+					row.Status = "PENDING"
+					a.PendingSlots++
+				} else if r == nil {
+					row.Status = "UNKNOWN_MISSING"
+					a.MissingSlots++
+				} else {
+					a.KnownSlots++
+					row.Filled = r.Filled
+					row.Delay = r.EventAt - row.DueAt
+					row.Status = "PARTIAL"
+					a.KnownUnfilled += q - r.Filled
+					if row.Delay > 0 {
+						a.DelayedSlots++
+						if row.Delay > a.MaxDelay {
+							a.MaxDelay = row.Delay
+						}
+					}
+					if r.Filled == 0 {
+						row.Status = "NO_FILL"
+						a.NoFillSlots++
+					} else if r.Filled == q {
+						row.Status = "COMPLETE"
+					}
+					a.Filled += r.Filled
+					weighted += r.Filled * r.PriceTicks
+					fee := p.FeePerUnit * r.Filled
+					a.FeeTicks += fee
+					move := r.PriceTicks - p.ArrivalTicks
+					if p.Side == "SELL" {
+						move = -move
+					}
+					a.KnownShortfallTicks += move*r.Filled + fee
+				}
+			}
+			a.Slots = append(a.Slots, row)
+		}
+		a.UnfilledOrUnknown = a.Target - a.Filled
+		a.Status = "PARTIAL"
+		if a.Filled == a.Target {
+			a.Status = "COMPLETE"
+		} else if a.MissingSlots > 0 {
+			a.Status = "UNKNOWN"
+		} else if a.PendingSlots > 0 {
+			a.Status = "PENDING"
+		} else if a.Filled == 0 {
+			a.Status = "NO_FILL"
+		}
+		if a.Filled > 0 {
+			a.PartialVWAPKnown = true
+			a.PartialVWAP = float64(weighted) / float64(a.Filled)
+		}
+		return a
+	}
+	return C019Report{PlanSHA: h, Source: "CALLER_SYNTHETIC_UNVERIFIED", Economics: "HYPOTHETICAL_IMPLEMENTATION_SHORTFALL_ONLY_NO_REALIZED_RETURNS_OR_TAIL", EqualTime: calc(0), VolumeWeighted: calc(1)}, nil
 }
