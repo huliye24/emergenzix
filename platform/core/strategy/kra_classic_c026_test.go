@@ -124,3 +124,19 @@ func TestT900x340WrongVolumeUnit(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+func TestT900x340UTCUnitContract(t *testing.T) {
+	p, a := t900x340Fixture()
+	r, e := T900x340AuditCMF(p, a)
+	if e != nil || r.Status != "OK" || len(r.Windows) != 2 || r.Windows[0].DecisionAt != 111 {
+		t.Fatal(r, e)
+	}
+	for _, unit := range []string{"", "USD", "BANANA", "UTC-s", "UTC-ms "} {
+		bad := p
+		bad.TimeUnit = unit
+		r, e = T900x340AuditCMF(bad, a)
+		if e == nil || r.Status != "INVALID" || r.Windows != nil {
+			t.Errorf("invalid time unit %q accepted: %+v %v", unit, r, e)
+		}
+	}
+}
