@@ -102,3 +102,15 @@ day.
 ---
 
 *Author: __[KTB]__ – last updated 2026‑12‑27*
+
+
+## 10. RHEO pilot (2026-12-28, research-only)
+
+[RHEO theory and experiment ledger](RHEO_THEORY.md) is the working research contract. Reuse existing T101/T102/T89; daily feedback at 00:10 UTC (08:10 UTC+8) is the evidence entry point. This is not a new timer, executor, production deployment, or a claim that the prior 02:00 UTC example is installed. Actual installed schedules remain authoritative.
+
+1. Select the latest mature, authorized complete UTC day and record asset, venue, source, event/availability time, coverage, rights, version and raw digest; preserve zero versus missing, revisions and rejected rows. Missing real data -> HOLD.
+2. Refine using KDR, register RDAP, archive KHAP, classify DNE; report real, simulated and synthetic separately. Freeze input and reproduce the baseline in KHS, then compare one preregistered hypothesis against identical time/cost controls. Keep negative results and no-trade cases.
+3. At most **one smallest eligible research task per UTC day** in the pilot, reuse an existing issue first; no new development when review/repair backlog, incomplete data, repeated task, or absent new evidence. GPT-OSS only executes ordinary scoped tasks and returns receipts; no self-approval, closure, merge, or promotion. Existing two-attempt task-card repair cap takes precedence over generic retry examples above; after two failed repairs, manual/Codex candidate, never reset.
+4. KTB independently tests original Acceptance and exact whitelist on candidate and latest cumulative tree; only authorized reviewer may merge/close after evidence. Separate real-data gate, code gate, and forward readiness. No runtime changes or trading permissions.
+5. One logical daily ledger key: (UTC date, instrument/venue, frozen data version, experiment spec version). A repeated identical invocation reads prior receipt and produces no new logical task or result. Record monotonic start/finish, queue and compute time separately. The real one-day BTCUSDT USD-M ingestion→refinement→archive→twice reproducible replay→independent KTB pilot and idempotency counterexamples are still HOLD, not delivered by this documentation.
+6. Every week compare same-spec baselines and verify archive restore. Output WAIT when nothing qualifies. Record explicit reason for stopped/failed/abstained. A candidate may not replace a baseline merely because it dominates a reused historical period.
