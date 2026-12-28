@@ -3,6 +3,7 @@ package strategy
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"path"
 	"sort"
@@ -18,9 +19,9 @@ type KRASP07Pointer struct {
 	Start, End         int
 }
 type KRASP07Clause struct {
-	Field, Form, RuleType, DefinitionSHA, Unit               string
-	Evidence                                                 KRASP07Pointer
-	ObservationMS, DecisionLagMS, AvailableOffsetMS, LabelMS int64
+	Field, Form, RuleType, DefinitionSHA, Unit, DefinitionRef string
+	Evidence                                                  KRASP07Pointer
+	ObservationMS, DecisionLagMS, AvailableOffsetMS, LabelMS  int64
 }
 type KRASP07Card struct {
 	IssueID, ParentIssueID, Version                               int64
@@ -33,11 +34,11 @@ type KRASP07FieldResult struct {
 	Evidence              KRASP07Pointer
 }
 type KRASP07CardResult struct {
-	Card                            KRASP07Card
-	Fields                          []KRASP07FieldResult
-	Status, NextField, Relationship string
-	DuplicateSource                 bool
-	ActualVerified                  bool
+	Card                                                KRASP07Card
+	Fields                                              []KRASP07FieldResult
+	Status, NextField, Relationship, SourceRelationship string
+	DuplicateSource                                     bool
+	ActualVerified                                      bool
 }
 type KRASP07Report struct {
 	Expected, Complete, Incomplete int
@@ -109,7 +110,7 @@ func kraSP07CardOK(c KRASP07Card) bool {
 	}
 	seen = map[string]bool{}
 	for _, v := range c.Clauses {
-		if len(v.Field) > 64 || !names[v.Field] || seen[v.Field] || len(v.Form) > 64 || len(v.RuleType) > 64 || len(v.DefinitionSHA) > 64 || len(v.Unit) > 64 || len(v.Evidence.SourceSHA) > 64 || len(v.Evidence.SpanSHA) > 64 {
+		if len(v.Field) > 64 || !names[v.Field] || seen[v.Field] || len(v.Form) > 64 || len(v.RuleType) > 64 || len(v.DefinitionSHA) > 64 || len(v.DefinitionRef) > 64 || len(v.Unit) > 64 || len(v.Evidence.SourceSHA) > 64 || len(v.Evidence.SpanSHA) > 64 {
 			return false
 		}
 		seen[v.Field] = true
@@ -122,6 +123,31 @@ func kraSP07PointerOK(c KRASP07Card, p KRASP07Pointer) bool {
 	}
 	v := c.SourceText[p.Start:p.End]
 	return utf8.ValidString(v) && strings.TrimSpace(v) != "" && KRASP07Hash(v) == p.SpanSHA
+}
+
+// A COMPLETE status is a structural declaration only: its individual
+// source span must contain the exact canonical typed clause descriptor,
+// including the referenced definition identity. No inference from prose,
+// independent authentication, or validation of that referenced rule.
+func KRASP07CanonicalClause(v KRASP07Clause) string {
+	if v.Form != "FORMAL" || !KRASP07Token(v.Field) || !KRASP07Token(v.RuleType) || !KRASP07Token(v.Unit) || !KRASP07DigestOK(v.DefinitionRef) {
+		return ""
+	}
+	known := false
+	for i, name := range kraSP07Names() {
+		if v.Field == name && v.RuleType == kraSP07RuleTypes()[i] {
+			known = true
+			break
+		}
+	}
+	if !known {
+		return ""
+	}
+	b, _ := json.Marshal(struct {
+		Field, RuleType, Unit, DefinitionRef                     string
+		ObservationMS, DecisionLagMS, AvailableOffsetMS, LabelMS int64
+	}{v.Field, v.RuleType, v.Unit, v.DefinitionRef, v.ObservationMS, v.DecisionLagMS, v.AvailableOffsetMS, v.LabelMS})
+	return string(b)
 }
 func kraSP07Field(c KRASP07Card, v KRASP07Clause, field, ruleType string, ok bool) KRASP07FieldResult {
 	r := KRASP07FieldResult{Field: field, Status: "MISSING", Reason: "NO_DECLARATION"}
@@ -163,8 +189,14 @@ func kraSP07Field(c KRASP07Card, v KRASP07Clause, field, ruleType string, ok boo
 		r.Reason = "UNEXPECTED_TIMING_FIELDS"
 		return r
 	}
+	canonical := KRASP07CanonicalClause(v)
+	if canonical == "" || v.DefinitionSHA != KRASP07Hash(canonical) || c.SourceText[v.Evidence.Start:v.Evidence.End] != canonical {
+		r.Status = "AMBIGUOUS"
+		r.Reason = "CALLER_ONLY_OR_UNBOUND_CANONICAL_DECLARATION"
+		return r
+	}
 	r.Status = "COMPLETE"
-	r.Reason = "TYPED_DECLARATION_BOUND_TO_SOURCE_SPAN_NOT_INDEPENDENTLY_VERIFIED"
+	r.Reason = "CANONICAL_TYPED_DECLARATION_BOUND_NOT_INDEPENDENTLY_VERIFIED"
 	return r
 }
 
@@ -181,6 +213,7 @@ func KRASP07Audit(cards []KRASP07Card) (KRASP07Report, error) {
 	}
 	by := map[int64]KRASP07Card{}
 	sourceCount := map[string]int{}
+	sourceGroups := map[string][]KRASP07Card{}
 	familyRevision := map[string]bool{}
 	ids := make([]int64, 0, len(cards))
 	for _, c := range cards {
@@ -199,6 +232,31 @@ func KRASP07Audit(cards []KRASP07Card) (KRASP07Report, error) {
 		by[c.IssueID] = c
 		ids = append(ids, c.IssueID)
 		sourceCount[c.SourceSHA]++
+		sourceGroups[c.SourceID] = append(sourceGroups[c.SourceID], c)
+	}
+	sourceState := map[string]string{}
+	for source, group := range sourceGroups {
+		hashes := map[string]bool{}
+		for _, c := range group {
+			hashes[c.SourceSHA] = true
+		}
+		if len(hashes) <= 1 {
+			continue
+		}
+		sort.Slice(group, func(i, j int) bool { return group[i].Version < group[j].Version })
+		chain := true
+		for i := 1; i < len(group); i++ {
+			a, b := group[i-1], group[i]
+			if b.ParentIssueID != a.IssueID || b.Version != a.Version+1 || b.Family != a.Family || b.HypothesisSHA != a.HypothesisSHA {
+				chain = false
+				break
+			}
+		}
+		if chain {
+			sourceState[source] = "SOURCE_VERSION_CHAIN"
+		} else {
+			sourceState[source] = "AMBIGUOUS_SOURCE_ID_REUSE"
+		}
 	}
 	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 	r := KRASP07Report{Expected: len(cards)}
@@ -214,6 +272,10 @@ func KRASP07Audit(cards []KRASP07Card) (KRASP07Report, error) {
 		}
 		out := KRASP07CardResult{Card: copyCard, Status: "COMPLETE_DECLARATION_ONLY", Relationship: "INDEPENDENT_HYPOTHESIS", DuplicateSource: sourceCount[c.SourceSHA] > 1}
 		out.Card.Clauses = nil
+		out.SourceRelationship = sourceState[c.SourceID]
+		if out.SourceRelationship == "" {
+			out.SourceRelationship = "SINGLE_CONTENT_IDENTITY"
+		}
 		if c.Version > 1 || c.ParentIssueID != 0 {
 			parent, ok := by[c.ParentIssueID]
 			if ok && c.Version == parent.Version+1 && c.Family == parent.Family && c.HypothesisSHA == parent.HypothesisSHA {
@@ -228,6 +290,9 @@ func KRASP07Audit(cards []KRASP07Card) (KRASP07Report, error) {
 			if out.NextField == "" {
 				out.NextField = "SOURCE_RELATION"
 			}
+		}
+		if out.SourceRelationship == "AMBIGUOUS_SOURCE_ID_REUSE" {
+			out.NextField = "SOURCE_IDENTITY"
 		}
 		if len(c.AllowedFiles) == 0 && out.NextField == "" {
 			out.NextField = "ALLOWED_FILES"
