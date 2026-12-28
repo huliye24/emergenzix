@@ -64,12 +64,14 @@ func C203Evaluate(p C203Plan, quotes []C203Quote) (C203Report, error) {
 		if q.AvailableAt > p.Cutoff {
 			continue
 		}
+		if q.EventAt > 0 && q.AvailableAt > q.EventAt {
+			if q.PlanSHA == h && q.EventAt >= p.TriggerAt && q.EventAt <= p.TriggerAt+(p.Slots-1)*p.Step && (q.EventAt-p.TriggerAt)%p.Step == 0 {
+				late[q.EventAt] = true
+			}
+			continue
+		}
 		if q.EventAt < p.TriggerAt || q.EventAt > p.TriggerAt+(p.Slots-1)*p.Step || (q.EventAt-p.TriggerAt)%p.Step != 0 || q.PlanSHA != h {
 			return z, fmt.Errorf("foreign quote")
-		}
-		if q.AvailableAt > q.EventAt {
-			late[q.EventAt] = true
-			continue
 		}
 		if !q.Known {
 			if q.AvailableAt != 0 || q.BidTicks != 0 || q.AskTicks != 0 || q.BidQty != 0 || q.AskQty != 0 {

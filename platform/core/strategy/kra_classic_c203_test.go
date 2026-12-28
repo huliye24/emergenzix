@@ -71,3 +71,25 @@ func TestC203IdentityAndReference(t *testing.T) {
 		t.Fatal("duplicate")
 	}
 }
+
+func TestC203LateForeignCannotPoisonHistory(t *testing.T) {
+	p, q := c203Fixture()
+	want, e := C203Evaluate(p, q)
+	if e != nil {
+		t.Fatal(e)
+	}
+	f := q[1]
+	f.AvailableAt = 21
+	f.PlanSHA = "foreign"
+	f.BidTicks = -1
+	for _, rows := range [][]C203Quote{append([]C203Quote{f}, q...), append(append([]C203Quote(nil), q...), f)} {
+		got, e := C203Evaluate(p, rows)
+		if e != nil || !reflect.DeepEqual(got, want) {
+			t.Errorf("late foreign poisons timely history: %v", e)
+		}
+	}
+	f.AvailableAt = f.EventAt
+	if _, e := C203Evaluate(p, append(append([]C203Quote(nil), q...), f)); e == nil {
+		t.Error("timely foreign accepted")
+	}
+}
