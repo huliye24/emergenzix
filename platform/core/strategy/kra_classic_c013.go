@@ -5,155 +5,112 @@ import (
 	"math"
 )
 
-// IchimokuResult holds the computed Ichimoku indicator lines.
-// Each slice is aligned with the input time series index. Undefined
-// values are represented by math.NaN().
-//
-// TenkanSen (Conversion line) uses 9‑period look‑back.
-// KijunSen (Base line)   uses 26‑period look‑back.
-// SenkouSpanA is the average of TenkanSen and KijunSen, projected
-// 26 periods ahead.
-// SenkouSpanB is the 52‑period look‑back high/low average, projected
-// 26 periods ahead.
-// ChikouSpan is the close price projected 26 periods back.
-//
-// The indicator follows the standard Ichimoku Kinko Hyo calculations.
-// It operates purely on historical data; no future values are accessed.
-//
-// Data must be sorted chronologically, index 0 being the oldest bar.
-// The slices are of equal length as the input.
-//
-// This implementation is deterministic and suitable for offline
-// research and regression testing.
+const C013MaxRows = 100000
 
+// Each array uses decision index (known by the close of that bar). Tenkan and
+// Kijun use 9 and 26 bars. SpanA and SpanB are the cloud plotted at index i
+// using the computations from i-26. Chikou is the known close at i, with
+// explicit plot coordinate i-26; never index an already-backfilled chart as
+// a decision feature. ProjectedA/B are known now for coordinate i+26.
+// NaN means unavailable warm-up only, not an accepted missing input.
+// Caller supplies a single frozen, chronological, complete slot sequence;
+// timestamps/market/source receipts are not proven by this numerical API.
 type T900x329IchimokuResult struct {
-	Tenkan []float64
-	Kijun  []float64
-	SpanA  []float64
-	SpanB  []float64
-	Chikou []float64
+	Tenkan, Kijun, SpanA, SpanB, Chikou []float64
+	ProjectedA, ProjectedB              []float64
+	ChikouPlotIndex                     []int
+	Regime                              []string
+	Expected, CloudDefined              int
 }
 
-// NewIchimoku computes the Ichimoku indicator from high, low and close series.
-// It returns an IchimokuResult where undefined values are math.NaN() because
-// the required look‑back window is not yet available.
 func T900x329NewIchimoku(high, low, close []float64) (*T900x329IchimokuResult, error) {
 	n := len(high)
-	if len(low) != n || len(close) != n {
-		return nil, fmt.Errorf("high, low, and close slices must be same length")
+	if n > C013MaxRows || len(low) != n || len(close) != n {
+		return nil, fmt.Errorf("invalid OHLC length or row budget")
 	}
-	if n == 0 {
-		return &T900x329IchimokuResult{
-			Tenkan: make([]float64, 0),
-			Kijun:  make([]float64, 0),
-			SpanA:  make([]float64, 0),
-			SpanB:  make([]float64, 0),
-			Chikou: make([]float64, 0),
-		}, nil
-	}
-
-	tenkan := make([]float64, n)
-	kijun := make([]float64, n)
-	spanA := make([]float64, n)
-	spanB := make([]float64, n)
-	chikou := make([]float64, n)
-
-	// Initialize spans with NaN to avoid zero defaults.
 	for i := 0; i < n; i++ {
-		spanA[i] = math.NaN()
-		spanB[i] = math.NaN()
+		for _, v := range []float64{high[i], low[i], close[i]} {
+			if v <= 0 || math.IsNaN(v) || math.IsInf(v, 0) {
+				return nil, fmt.Errorf("invalid price at %d", i)
+			}
+		}
+		if low[i] > high[i] || close[i] < low[i] || close[i] > high[i] {
+			return nil, fmt.Errorf("invalid HLC envelope at %d", i)
+		}
 	}
-
+	nanSlice := func() []float64 {
+		a := make([]float64, n)
+		for i := range a {
+			a[i] = math.NaN()
+		}
+		return a
+	}
+	r := &T900x329IchimokuResult{Tenkan: nanSlice(), Kijun: nanSlice(), SpanA: nanSlice(), SpanB: nanSlice(), Chikou: nanSlice(), ProjectedA: nanSlice(), ProjectedB: nanSlice(), ChikouPlotIndex: make([]int, n), Regime: make([]string, n), Expected: n}
+	// Positive finite price midpoint without an overflowing sum.
+	midpoint := func(a, b float64) float64 {
+		if a > b {
+			a, b = b, a
+		}
+		return a + (b-a)/2
+	}
+	window := func(i, k int) float64 {
+		h, l := high[i], low[i]
+		for j := i - k + 1; j < i; j++ {
+			if high[j] > h {
+				h = high[j]
+			}
+			if low[j] < l {
+				l = low[j]
+			}
+		}
+		return midpoint(l, h)
+	}
 	for i := 0; i < n; i++ {
-		// Tenkan‑Sen (9‑period)
+		r.ChikouPlotIndex[i] = -1
+		r.Regime[i] = "UNKNOWN"
 		if i >= 8 {
-			maxH := high[i]
-			minL := low[i]
-			for j := i - 8; j <= i; j++ {
-				if high[j] > maxH {
-					maxH = high[j]
-				}
-				if low[j] < minL {
-					minL = low[j]
-				}
-			}
-			tenkan[i] = (maxH + minL) / 2.0
-		} else {
-			tenkan[i] = math.NaN()
+			r.Tenkan[i] = window(i, 9)
 		}
-
-		// Kijun‑Sen (26‑period)
 		if i >= 25 {
-			maxH := high[i]
-			minL := low[i]
-			for j := i - 25; j <= i; j++ {
-				if high[j] > maxH {
-					maxH = high[j]
-				}
-				if low[j] < minL {
-					minL = low[j]
-				}
-			}
-			kijun[i] = (maxH + minL) / 2.0
-		} else {
-			kijun[i] = math.NaN()
+			r.Kijun[i] = window(i, 26)
+			r.ProjectedA[i] = midpoint(r.Tenkan[i], r.Kijun[i])
 		}
-
-		// Spans projected 26 periods ahead
-		if i+26 < n {
-			if !math.IsNaN(tenkan[i]) && !math.IsNaN(kijun[i]) {
-				spanA[i+26] = (tenkan[i] + kijun[i]) / 2.0
-			} else {
-				spanA[i+26] = math.NaN()
-			}
+		if i >= 51 {
+			r.ProjectedB[i] = window(i, 52)
 		}
-
-		if i >= 51 && i+26 < n {
-			maxH := high[i]
-			minL := low[i]
-			for j := i - 51; j <= i; j++ {
-				if high[j] > maxH {
-					maxH = high[j]
-				}
-				if low[j] < minL {
-					minL = low[j]
-				}
-			}
-			spanB[i+26] = (maxH + minL) / 2.0
-		}
-
-		// Chikou Span
 		if i >= 26 {
-			chikou[i] = close[i-26]
-		} else {
-			chikou[i] = math.NaN()
+			r.SpanA[i] = r.ProjectedA[i-26]
+			r.SpanB[i] = r.ProjectedB[i-26]
+			r.Chikou[i] = close[i]
+			r.ChikouPlotIndex[i] = i - 26
+		}
+		if !math.IsNaN(r.SpanA[i]) && !math.IsNaN(r.SpanB[i]) {
+			r.CloudDefined++
+			// Explicit descriptive regime hypothesis, not a replicated named trading
+			// strategy. No price execution, cost, returns or portfolio result.
+			hi, lo := math.Max(r.SpanA[i], r.SpanB[i]), math.Min(r.SpanA[i], r.SpanB[i])
+			r.Regime[i] = "NEUTRAL"
+			if close[i] > hi && r.Tenkan[i] > r.Kijun[i] && close[i] > close[i-26] {
+				r.Regime[i] = "UP"
+			}
+			if close[i] < lo && r.Tenkan[i] < r.Kijun[i] && close[i] < close[i-26] {
+				r.Regime[i] = "DOWN"
+			}
 		}
 	}
-
-	return &T900x329IchimokuResult{Tenkan: tenkan, Kijun: kijun, SpanA: spanA, SpanB: spanB, Chikou: chikou}, nil
+	return r, nil
 }
 
-// CandlesInfo provides convenience for real data extraction from a series of candles.
-// This type is not used directly but may serve as a model for unit tests.
-type T900x329CandlesInfo struct {
-	High  []float64
-	Low   []float64
-	Close []float64
-}
+type T900x329CandlesInfo struct{ High, Low, Close []float64 }
 
-// FromCandles constructs a new IchimokuResult from a slice of CandlesInfo.
+// Single-series convenience. Reject multiple ambiguous series instead of
+// ignoring them; reject inconsistent lengths before accessing any elements.
 func T900x329FromCandles(cxs []T900x329CandlesInfo) (*T900x329IchimokuResult, error) {
 	if len(cxs) == 0 {
-		return &T900x329IchimokuResult{Tenkan: []float64{}, Kijun: []float64{}, SpanA: []float64{}, SpanB: []float64{}, Chikou: []float64{}}, nil
+		return T900x329NewIchimoku(nil, nil, nil)
 	}
-	n := len(cxs[0].High)
-	high := make([]float64, n)
-	low := make([]float64, n)
-	close := make([]float64, n)
-	for i := 0; i < n; i++ {
-		high[i] = cxs[0].High[i]
-		low[i] = cxs[0].Low[i]
-		close[i] = cxs[0].Close[i]
+	if len(cxs) != 1 {
+		return nil, fmt.Errorf("expected exactly one HLC series")
 	}
-	return T900x329NewIchimoku(high, low, close)
+	return T900x329NewIchimoku(cxs[0].High, cxs[0].Low, cxs[0].Close)
 }
