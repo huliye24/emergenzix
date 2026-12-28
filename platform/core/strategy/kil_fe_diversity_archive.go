@@ -11,6 +11,10 @@ import (
 )
 
 const KILFE07MaxCandidates = 128
+
+// Minimum matched Pearson support policy: fewer than three paired samples
+// cannot establish redundancy (even a pair with two points is degenerate).
+const KILFE07MinMatchedSupport = 3
 const KILFE07MaxPairs = KILFE07MaxCandidates * (KILFE07MaxCandidates - 1) / 2
 
 type KILFE07Plan struct {
@@ -35,6 +39,7 @@ type KILFE07Comparison struct {
 }
 type KILFE07Rejection struct{ FactorSHA, OtherSHA, Reason string }
 type KILFE07Snapshot struct {
+	MinimumMatchedSupport                                                   int
 	Plan                                                                    KILFE07Plan
 	Status                                                                  string
 	CandidateCount, EligibleCount, RequiredPairs, KnownPairs, SelectedCount int
@@ -105,7 +110,7 @@ func KILFE07BuildArchive(p KILFE07Plan, candidates []KILFE07Candidate, compariso
 		}
 		return cs[i].FactorSHA < cs[j].FactorSHA
 	})
-	s := KILFE07Snapshot{Plan: p, Status: "SYNTHETIC_SELECTION", CandidateCount: len(cs)}
+	s := KILFE07Snapshot{Plan: p, MinimumMatchedSupport: KILFE07MinMatchedSupport, Status: "SYNTHETIC_SELECTION", CandidateCount: len(cs)}
 	by := map[string]KILFE07Candidate{}
 	eligible := map[string]bool{}
 	evidence := map[string]bool{}
@@ -152,6 +157,10 @@ func KILFE07BuildArchive(p KILFE07Plan, candidates []KILFE07Candidate, compariso
 		if !ao || !bo || v.A == v.B || a.Regime != b.Regime || v.Regime != a.Regime || v.MeasureSHA != p.MeasureSHA || !kilFE07SHA(v.EvidenceSHA) || evidence[v.EvidenceSHA] || v.AvailableAt <= 0 || v.Expected < 0 || v.Expected > 1000000 || v.Observed < 0 || v.Observed > v.Expected || !kilFE07Finite(v.Similarity) || math.Abs(v.Similarity) > 1 || (!v.Known && (v.Similarity != 0 || v.Observed != 0 || v.Expected != 0)) {
 			return bad()
 		}
+		// Matched support cannot exceed either declared candidate census.
+		if a.CoverageKnown && (v.Expected > a.Expected || v.Observed > a.Observed) || b.CoverageKnown && (v.Expected > b.Expected || v.Observed > b.Observed) {
+			return bad()
+		}
 		if _, ok := pairs[key]; ok {
 			return bad()
 		}
@@ -168,7 +177,7 @@ func KILFE07BuildArchive(p KILFE07Plan, candidates []KILFE07Candidate, compariso
 			}
 			s.RequiredPairs++
 			v, ok := pairs[kilFE07Pair(a.FactorSHA, b.FactorSHA)]
-			if !ok || !v.Known || v.AvailableAt > p.Cutoff || !kilFE07Coverage(v.Expected, v.Observed, p.MinCoverageBP) {
+			if !ok || !v.Known || v.AvailableAt > p.Cutoff || v.Observed < KILFE07MinMatchedSupport || !kilFE07Coverage(v.Expected, v.Observed, p.MinCoverageBP) {
 				reject(b.FactorSHA, a.FactorSHA, "UNKNOWN_MISSING_PAIR_EVIDENCE")
 				continue
 			}

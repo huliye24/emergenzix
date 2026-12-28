@@ -73,6 +73,9 @@ func TestKILFE07CutoffCoverageAndCap(t *testing.T) {
 	p, c, x := KILFE07Fixture()
 	c[1].AvailableAt = p.Cutoff + 1
 	c[2].Observed = 1
+	// Keep supplied comparison census consistent with the intentionally ineligible factor.
+	x[1].Observed = 1
+	x[2].Observed = 1
 	p.MaxSelected = 1
 	a, e := KILFE07BuildArchive(p, c, x)
 	if e != nil {
@@ -111,5 +114,32 @@ func TestKILFE07InvalidEvidence(t *testing.T) {
 	p, _, _ := KILFE07Fixture()
 	if a, e := KILFE07BuildArchive(p, make([]KILFE07Candidate, KILFE07MaxCandidates+1), nil); e == nil || a != nil {
 		t.Fatal(a, e)
+	}
+}
+
+func TestKILFE07PairMinimumAndCensus(t *testing.T) {
+	p, c, x := KILFE07Fixture()
+	x[0].Expected = 1
+	x[0].Observed = 1
+	a, e := KILFE07BuildArchive(p, c, x)
+	if e != nil || a == nil || a.KILFE07Snapshot().Status != "UNKNOWN_INCOMPLETE_COMPARISONS" || a.KILFE07Snapshot().SelectedCount != 0 {
+		t.Errorf("single matched observation accepted as Pearson evidence: %+v %v", a, e)
+	}
+	p, c, x = KILFE07Fixture()
+	c[0].Observed = 8 // eligible at 80%, but pair cannot contain ten matched observations
+	if a, e := KILFE07BuildArchive(p, c, x); e == nil || a != nil {
+		t.Errorf("pair exceeds candidate observed census: %+v %v", a, e)
+	}
+	p, c, x = KILFE07Fixture()
+	x[0].Expected = 11
+	x[0].Observed = 10
+	if a, e := KILFE07BuildArchive(p, c, x); e == nil || a != nil {
+		t.Errorf("pair exceeds candidate expected census: %+v %v", a, e)
+	}
+	p, c, x = KILFE07Fixture()
+	x[0].Expected = 3
+	x[0].Observed = 3
+	if a, e := KILFE07BuildArchive(p, c, x); e != nil || a.KILFE07Snapshot().SelectedCount != 3 {
+		t.Fatalf("minimum three matched samples should pass: %+v %v", a, e)
 	}
 }
