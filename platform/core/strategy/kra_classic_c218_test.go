@@ -108,3 +108,25 @@ func TestC218VisibleRoleIdentity(t *testing.T) {
 		t.Fatal("timely price identity accepted")
 	}
 }
+
+func TestC218LateOnlyOffGridEnvelope(t *testing.T) {
+	p, v := c218fixture()
+	q, e := C218Audit(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := v[2]
+	late.End = 31
+	late.PriceAvailableAt = 33
+	late.RSIAvailableAt = 33
+	late.Identity.PriceSource = "bad"
+	late.Identity.RSISource = "bad"
+	r, e := C218Audit(p, append(v, late))
+	if e != nil || !reflect.DeepEqual(q, r) {
+		t.Fatal(r, e)
+	}
+	late.PriceAvailableAt = 32
+	if _, e = C218Audit(p, append(v, late)); e == nil {
+		t.Fatal("visible off-grid accepted")
+	}
+}

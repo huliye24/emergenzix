@@ -64,7 +64,7 @@ func C218Audit(p C218Plan, rows []C218Observation) (C218Report, error) {
 		if (!hasP || v.PriceAvailableAt > p.Cutoff) && (!hasR || v.RSIAvailableAt > p.Cutoff) {
 			continue
 		}
-		if v.End < p.FirstEnd || v.End > last || (v.End-p.FirstEnd)%p.Step != 0 {
+		if v.End > math.MaxInt64-p.Lag {
 			return bad()
 		}
 		d := v.End + p.Lag
@@ -72,6 +72,9 @@ func C218Audit(p C218Plan, rows []C218Observation) (C218Report, error) {
 		rv := hasR && v.RSIAvailableAt <= d
 		if !pv && !rv {
 			continue
+		}
+		if v.End < p.FirstEnd || v.End > last || (v.End-p.FirstEnd)%p.Step != 0 {
+			return bad()
 		}
 		if v.Identity.Scope != id.Scope || v.Identity.Dataset != id.Dataset || v.Identity.Version != id.Version || v.Identity.Instrument != id.Instrument || v.Identity.TimeUnit != id.TimeUnit {
 			return bad()
