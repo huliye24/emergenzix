@@ -117,9 +117,9 @@ func TestT900x163AnalyzeDrawdownEpisodes(t *testing.T) {
 			TroughTime:         2,
 			TroughValue:        3,
 			Depth:              0.4,
-			UnderwaterDuration: 1,
+			UnderwaterDuration: 4,
 		}
-		idx := 3
+		idx := 4
 		tt := times[idx]
 		vv := vals[idx]
 		want.RecoveryIndex = &idx
@@ -150,9 +150,9 @@ func TestT900x163AnalyzeDrawdownEpisodes(t *testing.T) {
 			TroughTime:         5,
 			TroughValue:        5,
 			Depth:              0.5,
-			UnderwaterDuration: 0,
+			UnderwaterDuration: 6,
 		}
-		idx1 := 5
+		idx1 := 6
 		tt1 := times[idx1]
 		vv1 := vals[idx1]
 		want1.RecoveryIndex = &idx1
@@ -169,7 +169,7 @@ func TestT900x163AnalyzeDrawdownEpisodes(t *testing.T) {
 			TroughTime:         9,
 			TroughValue:        7,
 			Depth:              0.3,
-			UnderwaterDuration: 0,
+			UnderwaterDuration: 3,
 		}
 		T900x163checkEpisode(t, ep2, want2)
 	})
@@ -188,8 +188,8 @@ func TestT900x163AnalyzeDrawdownEpisodes(t *testing.T) {
 			t.Fatalf("expected MaxDepth 0.6 got %f", res.MaxDepth)
 		}
 		ep1 := res.Episodes[0]
-		want1 := T900x163episodeExpected{PeakIndex: 0, PeakTime: 0, PeakValue: 10, TroughIndex: 2, TroughTime: 2, TroughValue: 4, Depth: 0.6, UnderwaterDuration: 2}
-		idx1 := 4
+		want1 := T900x163episodeExpected{PeakIndex: 0, PeakTime: 0, PeakValue: 10, TroughIndex: 2, TroughTime: 2, TroughValue: 4, Depth: 0.6, UnderwaterDuration: 5}
+		idx1 := 5
 		tt1 := times[idx1]
 		vv1 := vals[idx1]
 		want1.RecoveryIndex = &idx1
@@ -199,7 +199,7 @@ func TestT900x163AnalyzeDrawdownEpisodes(t *testing.T) {
 
 		ep2 := res.Episodes[1]
 		want2 := T900x163episodeExpected{PeakIndex: 5, PeakTime: 5, PeakValue: 10, TroughIndex: 7, TroughTime: 7, TroughValue: 8, Depth: 0.2, UnderwaterDuration: 0}
-		want2.UnderwaterDuration = 1
+		want2.UnderwaterDuration = 3
 		T900x163checkEpisode(t, ep2, want2)
 	})
 
@@ -214,7 +214,7 @@ func TestT900x163AnalyzeDrawdownEpisodes(t *testing.T) {
 			t.Fatalf("expected 1 episode, got %d", len(res.Episodes))
 		}
 		ep := res.Episodes[0]
-		want := T900x163episodeExpected{PeakIndex: 0, PeakTime: 0, PeakValue: 10, TroughIndex: 3, TroughTime: 6, TroughValue: 7, Depth: 0.3, UnderwaterDuration: 0}
+		want := T900x163episodeExpected{PeakIndex: 0, PeakTime: 0, PeakValue: 10, TroughIndex: 3, TroughTime: 6, TroughValue: 7, Depth: 0.3, UnderwaterDuration: 6}
 		T900x163checkEpisode(t, ep, want)
 	})
 
@@ -229,7 +229,7 @@ func TestT900x163AnalyzeDrawdownEpisodes(t *testing.T) {
 			t.Fatalf("expected 1 episode, got %d", len(res.Episodes))
 		}
 		ep := res.Episodes[0]
-		want := T900x163episodeExpected{PeakIndex: 0, PeakTime: 0, PeakValue: 10, TroughIndex: 2, TroughTime: 7, TroughValue: 5, Depth: 0.5, UnderwaterDuration: 5}
+		want := T900x163episodeExpected{PeakIndex: 0, PeakTime: 0, PeakValue: 10, TroughIndex: 2, TroughTime: 7, TroughValue: 5, Depth: 0.5, UnderwaterDuration: 12}
 		T900x163checkEpisode(t, ep, want)
 	})
 
@@ -264,4 +264,36 @@ func TestT900x163AnalyzeDrawdownEpisodes(t *testing.T) {
 			t.Fatalf("expected error for length mismatch")
 		}
 	})
+}
+
+func TestT900x163RecoveryAndSmallDepth(t *testing.T) {
+	r, e := T900x163AnalyzeDrawdownEpisodes([]int64{10, 20, 30}, []float64{100, 80, 100})
+	if e != nil || len(r.Episodes) != 1 || r.Episodes[0].RecoveryIndex == nil || *r.Episodes[0].RecoveryIndex != 2 || r.Episodes[0].UnderwaterDuration != 20 {
+		t.Fatal(r, e)
+	}
+	r, e = T900x163AnalyzeDrawdownEpisodes([]int64{10, 20, 30}, []float64{1, math.Nextafter(1, 0), math.Nextafter(math.Nextafter(1, 0), 0)})
+	if e != nil || len(r.Episodes) != 1 || r.Episodes[0].TroughIndex != 2 {
+		t.Fatal(r, e)
+	}
+}
+
+func TestT900x163TieAndCensor(t *testing.T) {
+	ts := []int64{0, 3, 5, 6, 10, 100}
+	vs := []float64{10, 10, 5, 5, 10, 9}
+	r, e := T900x163AnalyzeDrawdownEpisodes(ts, vs)
+	if e != nil || len(r.Episodes) != 2 || r.Episodes[0].PeakIndex != 1 || r.Episodes[0].TroughIndex != 2 || r.Episodes[0].UnderwaterDuration != 7 || r.Episodes[0].Censored || !r.Episodes[1].Censored || r.Episodes[1].RecoveryIndex != nil || r.Episodes[1].UnderwaterDuration != 90 {
+		t.Fatal(r, e)
+	}
+	if ts[0] != 0 || vs[2] != 5 {
+		t.Fatal("mutated inputs")
+	}
+	for _, times := range [][]int64{nil, {-1, math.MaxInt64}} {
+		values := make([]float64, len(times))
+		for i := range values {
+			values[i] = 1
+		}
+		if _, e := T900x163AnalyzeDrawdownEpisodes(times, values); e == nil {
+			t.Fatal(times)
+		}
+	}
 }
