@@ -12,10 +12,10 @@ func c180Fixture() (C180Plan, []C180Observation) {
 	profits := []int64{100, -20, -10, -50, -40, -20}
 	for i, g := range profits {
 		start := int64(i+1) * 10
-		price := []int64{110, 90, 100}[i%3]
+		prices := []int64{100, 110, 99, 99, 110, 99, 99}
 		s := C180Outcome{start + 10, "FILLED", true, g + 5, 2, 1, 2}
 		b := C180Outcome{start + 10, "FILLED", true, 10, 1, 0, 1}
-		rows = append(rows, C180Observation{id, start, start - 10, start, start, 100, price, s, b})
+		rows = append(rows, C180Observation{id, start, start - 10, start, start, prices[i], prices[i+1], s, b})
 	}
 	return p, rows
 }
@@ -59,6 +59,7 @@ func TestC180ReferenceThresholdAndCutoff(t *testing.T) {
 	for v := int64(90); v <= 110; v++ {
 		p, r := c180Fixture()
 		r[0].CurrentPrice = v
+		r[1].PastPrice = v
 		q, e := EvaluateC180(p, r)
 		want := "RANGE"
 		if v >= 105 {
@@ -97,5 +98,37 @@ func TestC180InvalidBindings(t *testing.T) {
 		if e == nil || len(q.Rows) > 0 {
 			t.Fatal(q, e)
 		}
+	}
+}
+
+func TestC180SharedEndpointIdentity(t *testing.T) {
+	p, r := c180Fixture()
+	// Each preceding end is the same market datum as the next start.
+	r[1].PastPrice = r[0].CurrentPrice
+	r[2].PastPrice = r[1].CurrentPrice
+	r[3].PastPrice = r[2].CurrentPrice
+	r[4].PastPrice = r[3].CurrentPrice
+	r[5].PastPrice = r[4].CurrentPrice
+	r[1].PastPrice++ // contradictory timely known endpoint
+	if q, e := EvaluateC180(p, r); e == nil || len(q.Rows) != 0 {
+		t.Errorf("contradictory endpoint accepted")
+	}
+	r[1].RegimeAvailableAt = r[1].Start + 1 // visible after decision, not used
+	q, e := EvaluateC180(p, r)
+	if e != nil || q.RegimeLate != 1 || q.Rows[1].Regime != "UNKNOWN" {
+		t.Fatal(q, e)
+	}
+	r[1].PastPrice = -1
+	r[1].CurrentPrice = -2
+	other, e := EvaluateC180(p, r)
+	if e != nil || !reflect.DeepEqual(q, other) {
+		t.Fatal(other, e)
+	}
+	r[1].RegimeAvailableAt = p.Cutoff + 1
+	q, e = EvaluateC180(p, r)
+	r[1].RegimeAvailableAt = 0
+	other, e2 := EvaluateC180(p, r)
+	if e != nil || e2 != nil || !reflect.DeepEqual(q, other) || q.RegimeMissing != 1 {
+		t.Fatal(q, other, e, e2)
 	}
 }

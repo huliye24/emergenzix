@@ -168,6 +168,8 @@ func EvaluateC180(p C180Plan, rows []C180Observation) (C180Report, error) {
 		}
 		return a.Status, a.GrossBP - a.FeeBP - a.FundingBP - a.SlippageBP, true
 	}
+	// Each known timely endpoint belongs to one pinned market/version.
+	endpoints := map[int64]int64{}
 	for i := 0; i < p.Expected; i++ {
 		start := p.FirstStart + int64(i)*p.Step
 		phase := "LATE"
@@ -185,6 +187,14 @@ func EvaluateC180(p C180Plan, rows []C180Observation) (C180Report, error) {
 			a, b := v.regime.PastPrice, v.regime.CurrentPrice
 			if a <= 0 || a > C180MaxPrice || b <= 0 || b > C180MaxPrice {
 				return z, fmt.Errorf("invalid available regime prices")
+			}
+			// Check only endpoints known at this window's start. Late or
+			// missing payloads cannot introduce a conflict.
+			for _, e := range [2]struct{ at, price int64 }{{v.regime.RegimeFrom, a}, {v.regime.RegimeTo, b}} {
+				if old, exists := endpoints[e.at]; exists && old != e.price {
+					return z, fmt.Errorf("contradictory known market endpoint")
+				}
+				endpoints[e.at] = e.price
 			}
 			d := b - a
 			row.Regime = "RANGE"
