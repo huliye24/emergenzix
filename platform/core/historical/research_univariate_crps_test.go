@@ -6,7 +6,7 @@ import (
 )
 
 // helper to compare floats with tolerance.
-func approxEqual(a, b, tol float64) bool {
+func crpsArchiveApproxEqual(a, b, tol float64) bool {
 	return math.Abs(a-b) <= tol
 }
 
@@ -17,7 +17,7 @@ func TestCRPSConstantPrediction(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if !approxEqual(score, 0, 1e-12) {
+	if !crpsArchiveApproxEqual(score, 0, 1e-12) {
 		t.Fatalf("expected 0, got %f", score)
 	}
 
@@ -26,7 +26,7 @@ func TestCRPSConstantPrediction(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if !approxEqual(score2, 2, 1e-12) {
+	if !crpsArchiveApproxEqual(score2, 2, 1e-12) {
 		t.Fatalf("expected 2, got %f", score2)
 	}
 }
@@ -38,7 +38,7 @@ func TestCRPSTwoSamples(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if !approxEqual(score, 0.5, 1e-12) {
+	if !crpsArchiveApproxEqual(score, 0.5, 1e-12) {
 		t.Fatalf("expected 0.5, got %f", score)
 	}
 }
@@ -68,5 +68,58 @@ func TestCRPSDynamics(t *testing.T) {
 	}
 	if score < 0 {
 		t.Fatalf("CRPS must be non‑negative, got %f", score)
+	}
+}
+
+// Brute-force independent pairwise definition on integer grids.
+func TestCRPSSprintReference(t *testing.T) {
+	for n := 1; n <= 8; n++ {
+		for k := 0; k < 256; k++ {
+			x := make([]float64, n)
+			for i := range x {
+				x[i] = float64((k*(i+3)+i*i)%13 - 6)
+			}
+			y := float64(k%7 - 3)
+			var a, b float64
+			for _, u := range x {
+				a += math.Abs(u - y)
+				for _, v := range x {
+					b += math.Abs(u - v)
+				}
+			}
+			want := a/float64(n) - b/(2*float64(n*n))
+			before := append([]float64(nil), x...)
+			got, e := CRPS(x, y)
+			if e != nil || math.Abs(got-want) > 1e-12 {
+				t.Fatalf("x=%v y=%g got=%g want=%g err=%v", x, y, got, want, e)
+			}
+			for i := range x {
+				if x[i] != before[i] {
+					t.Fatal("mutated")
+				}
+			}
+		}
+	}
+}
+func TestCRPSSprintExtreme(t *testing.T) {
+	m := math.MaxFloat64
+	if g, e := CRPS([]float64{m, m, m}, m); e != nil || g != 0 {
+		t.Fatalf("constant max: %g %v", g, e)
+	}
+	if g, e := CRPS([]float64{-m, m}, 0); e != nil || g != m/2 {
+		t.Fatalf("symmetric max: %g %v", g, e)
+	}
+	if _, e := CRPS([]float64{m}, -m); e == nil {
+		t.Fatal("accepted overflow")
+	}
+}
+
+func TestCRPSSprintSummary(t *testing.T) {
+	r, e := CRPSSummary([]float64{1, 1, 3}, 2)
+	if e != nil || math.Abs(r.Score-5.0/9.0) > 1e-12 || r.SampleCount != 3 || r.ValidSamples != 3 || r.CDFDenominatorRoot != 3 || r.Unit != "input_value" {
+		t.Fatalf("%+v %v", r, e)
+	}
+	if _, e := CRPS([]float64{0, math.SmallestNonzeroFloat64}, 0); e == nil {
+		t.Fatal("underflow concealed")
 	}
 }
