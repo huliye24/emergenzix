@@ -52,6 +52,7 @@ type KILDIV03Report struct {
 	DimensionKnown, ActualVerified                                                                                                       bool
 	ParticipationRatio, EntropyEffectiveRank, MaxRelativeResidual, OrthogonalityMaxError, TraceRelativeError, RelativeNegativeCorrection float64
 	RawEigenvalues                                                                                                                       []float64
+	PSDPolicyCertificate                                                                                                                 bool
 }
 
 func KILDIV03id(s string) bool {
@@ -108,6 +109,60 @@ func KILDIV03MatrixDigest(m KILDIV03Matrix) string {
 		}
 	}
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// Exact bounded Schur-complement congruence PSD certificate for the input
+// matrix plus the explicitly allowed diagonal shift. This is not an
+// eigensolver. A zero pivot with nonzero remaining row violates PSD.
+// A bit-growth budget returns UNKNOWN, never treats it as accepted.
+const KILDIV03MaxCertificateBits = 65536
+
+func KILDIV03certificateBits(v *big.Rat) bool {
+	return v.Num().BitLen() <= KILDIV03MaxCertificateBits && v.Denom().BitLen() <= KILDIV03MaxCertificateBits
+}
+func KILDIV03PSDCertificate(matrix [][]*big.Rat, shift *big.Rat) int {
+	n := len(matrix)
+	a := make([][]*big.Rat, n)
+	for i := range a {
+		a[i] = make([]*big.Rat, n)
+		for j := range a[i] {
+			a[i][j] = new(big.Rat).Set(matrix[i][j])
+		}
+		a[i][i].Add(a[i][i], shift)
+	}
+	for i := 0; i < n; i++ {
+		pivot := a[i][i]
+		if !KILDIV03certificateBits(pivot) {
+			return 0
+		}
+		if pivot.Sign() < 0 {
+			return -1
+		}
+		if pivot.Sign() == 0 {
+			for j := i + 1; j < n; j++ {
+				if a[i][j].Sign() != 0 {
+					return -1
+				}
+			}
+			continue
+		}
+		for j := i + 1; j < n; j++ {
+			for k := j; k < n; k++ {
+				if !KILDIV03certificateBits(a[j][i]) || !KILDIV03certificateBits(a[i][k]) || !KILDIV03certificateBits(a[j][k]) {
+					return 0
+				}
+				term := new(big.Rat).Quo(new(big.Rat).Mul(a[j][i], a[i][k]), pivot)
+				a[j][k].Sub(a[j][k], term)
+				if !KILDIV03certificateBits(a[j][k]) {
+					return 0
+				}
+				if j != k {
+					a[k][j].Set(a[j][k])
+				}
+			}
+		}
+	}
+	return 1
 }
 
 // Audit only precomputed eigensolver evidence. Matrix payload and support
@@ -168,6 +223,20 @@ func KILDIV03Audit(p KILDIV03Plan, m KILDIV03Matrix, s KILDIV03Spectrum) (KILDIV
 			matrix[i][j] = KILDIV03rat(x)
 		}
 	}
+	// Residual/trace tolerances cannot waive the actual negative-spectrum
+	// policy. REJECT certifies exact PSD. CLAMP permits only A+tol*scale*I PSD.
+	shift := new(big.Rat)
+	if p.RoundoffPolicy == "CLAMP_DECLARED_NEGATIVE_ROUNDOFF" {
+		shift.Set(negativeLimit)
+	}
+	switch KILDIV03PSDCertificate(matrix, shift) {
+	case -1:
+		return bad()
+	case 0:
+		return KILDIV03Report{Identity: id, Status: "UNKNOWN_PSD_CERTIFICATE_BUDGET", RoundoffPolicy: p.RoundoffPolicy, Expected: n, SupportCount: p.SupportCount}, nil
+	}
+	r.PSDPolicyCertificate = true
+
 	for _, e := range s.Eigenpairs {
 		if e.Index < 0 || e.Index >= n || seen[e.Index] || !KILDIV03sha(e.ProofSHA) || proof[e.ProofSHA] || !e.ResidualKnown || !KILDIV03finite(e.RelativeResidual) || e.RelativeResidual < 0 || e.RelativeResidual > p.ResidualTolerance || !KILDIV03finite(e.Eigenvalue) || len(e.Vector) != n {
 			return bad()

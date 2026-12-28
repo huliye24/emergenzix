@@ -126,3 +126,38 @@ func TestKILDIV03ReviewerVectorBounds(t *testing.T) {
 		t.Fatal("missing vector", q)
 	}
 }
+func TestKILDIV03ReviewerActualNegativeBeyondPolicy(t *testing.T) {
+	for _, policy := range []string{"REJECT_NEGATIVE", "CLAMP_DECLARED_NEGATIVE_ROUNDOFF"} {
+		p, m, s := KILDIV03fixture([][]float64{{1, 0}, {0, -1e-9}}, []float64{1, 0})
+		p.RoundoffPolicy = policy
+		p.NegativeTolerance = 1e-12
+		p.TraceTolerance = 1e-8
+		p.ResidualTolerance = 1e-8
+		s.Eigenpairs[1].RelativeResidual = 1e-8
+		if q, e := KILDIV03Audit(p, m, s); e == nil || q.DimensionKnown {
+			t.Fatal("actual negative matrix exceeds declared policy", q, e)
+		}
+	}
+}
+
+func TestKILDIV03ReviewerPSDZeroPivotAndShift(t *testing.T) {
+	p, m, s := KILDIV03fixture([][]float64{{0, 1e-10}, {1e-10, 1}}, []float64{0, 1})
+	p.TraceTolerance = 1e-8
+	p.ResidualTolerance = 1e-8
+	s.Eigenpairs[0].RelativeResidual = 1e-8
+	s.Eigenpairs[1].RelativeResidual = 1e-8
+	if q, e := KILDIV03Audit(p, m, s); e == nil {
+		t.Fatal("zero pivot/nonzero off-diagonal not PSD", q)
+	}
+	p, m, s = KILDIV03fixture([][]float64{{1, 0}, {0, -1e-13}}, []float64{1, 0})
+	p.TraceTolerance = 1e-8
+	p.ResidualTolerance = 1e-8
+	s.Eigenpairs[1].RelativeResidual = 1e-8
+	if q, e := KILDIV03Audit(p, m, s); e == nil {
+		t.Fatal("REJECT policy cannot waive actual negativity", q)
+	}
+	p.RoundoffPolicy = "CLAMP_DECLARED_NEGATIVE_ROUNDOFF"
+	if q, e := KILDIV03Audit(p, m, s); e != nil || !q.DimensionKnown || !q.PSDPolicyCertificate {
+		t.Fatal(q, e)
+	}
+}
