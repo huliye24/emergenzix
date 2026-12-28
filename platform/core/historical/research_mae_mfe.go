@@ -163,12 +163,17 @@ func ComputeFrozenExcursions(p MAEMFEPlan, rows []MAEMFEBar) (*ExcursionResult, 
 			r.ExplicitUnknown++
 			continue
 		}
-		if !maeMfeUTC(b.AvailableAt) || b.AvailableAt.Before(b.CloseAt) || !maeMfePositive(b.Open) || !maeMfePositive(b.High) || !maeMfePositive(b.Low) || !maeMfePositive(b.Close) || b.High < b.Low || b.High < b.Open || b.High < b.Close || b.Low > b.Open || b.Low > b.Close {
+		if !maeMfeUTC(b.AvailableAt) || b.AvailableAt.Before(b.CloseAt) {
 			return fail()
 		}
+		// Late routing metadata is known, but its price payload is not part
+		// of this historical as-of snapshot. Ignore even malformed OHLC.
 		if b.AvailableAt.After(p.Cutoff) {
 			r.Late++
 			continue
+		}
+		if !maeMfePositive(b.Open) || !maeMfePositive(b.High) || !maeMfePositive(b.Low) || !maeMfePositive(b.Close) || b.High < b.Low || b.High < b.Open || b.High < b.Close || b.Low > b.Open || b.Low > b.Close {
+			return fail()
 		}
 		r.Observed++
 		if b.AvailableAt.After(r.SummaryKnownAt) {

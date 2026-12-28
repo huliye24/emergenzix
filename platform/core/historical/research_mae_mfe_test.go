@@ -107,3 +107,24 @@ func TestMAEMFELegacyFailsClosed(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestMAEMFEReviewerLatePayloadInvariant(t *testing.T) {
+	p, r := maeMfeFixture()
+	r[1].AvailableAt = p.Cutoff.Add(time.Second)
+	expected, e := ComputeFrozenExcursions(p, r)
+	if e != nil || expected == nil || expected.Late != 1 || !expected.Partial {
+		t.Fatal(expected, e)
+	}
+	r[1].Open = math.NaN()
+	r[1].High = math.Inf(1)
+	r[1].Low = -1
+	r[1].Close = math.Inf(-1)
+	got, e := ComputeFrozenExcursions(p, r)
+	if e != nil || !reflect.DeepEqual(expected, got) {
+		t.Fatalf("future OHLC altered historical result: before=%+v after=%+v err=%v", expected, got, e)
+	}
+	r[1].AvailableAt = p.Cutoff
+	if q, e := ComputeFrozenExcursions(p, r); e == nil || q != nil {
+		t.Fatal("visible malformed OHLC not rejected", q, e)
+	}
+}
