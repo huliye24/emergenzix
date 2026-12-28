@@ -23,6 +23,9 @@ const (
 // No real TRAIN/DEVELOPMENT/SEALED_TEST data may be supplied until separate
 // E0/source/holdout gates have been satisfied.
 type C052Protocol struct {
+	// ExpectedEvents is the immutable caller-frozen event cohort through Cutoff.
+	// Nil retains legacy ordinal evaluation without a bound denominator.
+	ExpectedEvents                                   []time.Time
 	Scope, FixtureID, Version, PriceUnit, VolumeUnit string
 	FrozenAt, Cutoff                                 time.Time
 	RangeLow, RangeHigh                              float64
@@ -69,6 +72,7 @@ type C052Row struct {
 // A future empirical protocol must independently freeze those assumptions,
 // baseline, train/dev/sealed splits and validate source/registry duplication.
 type C052Report struct {
+	CohortBound                                     bool // false means denominator is only the supplied ordinal rows
 	Protocol                                        C052Protocol
 	Rows                                            []C052Row
 	Status                                          string
@@ -121,11 +125,51 @@ func EvaluateC052(p C052Protocol, ticks []C052Tick) (C052Report, error) {
 	if !c052Finite(upBoundary) || !(upBoundary > p.RangeHigh) || !(downBoundary > 0 && downBoundary < p.RangeLow) {
 		return zero, fmt.Errorf("C052 breakout boundary not representable")
 	}
-	if len(ticks) > C052MaxTicks {
+	if len(ticks) > C052MaxTicks || len(p.ExpectedEvents) > C052MaxTicks {
 		return zero, fmt.Errorf("C052 tick budget exceeded")
 	}
+	cohortBound := p.ExpectedEvents != nil
+	var omitted []bool
+	if cohortBound {
+		if len(p.ExpectedEvents) == 0 || len(ticks) > len(p.ExpectedEvents) {
+			return zero, fmt.Errorf("C052 invalid expected cohort")
+		}
+		validUTC := func(t time.Time) bool {
+			return !t.IsZero() && t.Location() == time.UTC && t.Unix() >= 0 && time.Unix(0, t.UnixNano()).UTC().Equal(t)
+		}
+		if !validUTC(p.FrozenAt) || !validUTC(p.Cutoff) {
+			return zero, fmt.Errorf("C052 invalid frozen UTC")
+		}
+		p.ExpectedEvents = append([]time.Time(nil), p.ExpectedEvents...)
+		aligned := make([]C052Tick, len(p.ExpectedEvents))
+		omitted = make([]bool, len(p.ExpectedEvents))
+		j := 0
+		for i, at := range p.ExpectedEvents {
+			if !validUTC(at) || !at.After(p.FrozenAt) || at.After(p.Cutoff) || (i > 0 && !at.After(p.ExpectedEvents[i-1])) {
+				return zero, fmt.Errorf("C052 invalid expected event")
+			}
+			if j < len(ticks) && ticks[j].EventAt.Before(at) {
+				return zero, fmt.Errorf("C052 unexpected/out-of-order event")
+			}
+			if j < len(ticks) && ticks[j].EventAt.Equal(at) {
+				if !validUTC(ticks[j].EventAt) || !validUTC(ticks[j].AvailableAt) {
+					return zero, fmt.Errorf("C052 invalid UTC observation")
+				}
+				aligned[i] = ticks[j]
+				j++
+			} else {
+				aligned[i] = C052Tick{EventAt: at}
+				omitted[i] = true
+			}
+		}
+		if j != len(ticks) {
+			return zero, fmt.Errorf("C052 unexpected/out-of-order event")
+		}
+		ticks = aligned
+	}
 	r := C052Report{
-		Protocol: p, Rows: make([]C052Row, 0, len(ticks)), Expected: len(ticks),
+		CohortBound: cohortBound,
+		Protocol:    p, Rows: make([]C052Row, 0, len(ticks)), Expected: len(ticks),
 		Status: "UNKNOWN", CostBasis: "NOT_EVALUATED_NO_TRADES",
 	}
 	state := C052Unknown
@@ -133,6 +177,15 @@ func EvaluateC052(p C052Protocol, ticks []C052Tick) (C052Report, error) {
 	extreme := 0.0
 	var lastEvent, lastAvailable time.Time
 	for i, t := range ticks {
+		if cohortBound && omitted[i] {
+			if state == C052UpBreakout || state == C052DownBreakout {
+				r.Interrupted++
+			}
+			state, armed, extreme = C052Unknown, false, 0
+			r.Unknown++
+			r.Rows = append(r.Rows, C052Row{EventAt: t.EventAt, State: C052Unknown, Reason: "EXPECTED_EVENT_MISSING"})
+			continue
+		}
 		if t.EventAt.IsZero() || t.AvailableAt.IsZero() ||
 			!t.EventAt.After(p.FrozenAt) || t.AvailableAt.Before(t.EventAt) ||
 			(i > 0 && (!t.EventAt.After(lastEvent) || t.AvailableAt.Before(lastAvailable))) {
@@ -142,6 +195,14 @@ func EvaluateC052(p C052Protocol, ticks []C052Tick) (C052Report, error) {
 		row := C052Row{EventAt: t.EventAt, AvailableAt: t.AvailableAt}
 		// No payload inspection or state transition for future/unavailable rows.
 		if t.AvailableAt.After(p.Cutoff) {
+			// Frozen expected events whose actual arrival is late are missing as of
+			// cutoff, not a license to bridge a known episode across the gap.
+			if cohortBound {
+				if state == C052UpBreakout || state == C052DownBreakout {
+					r.Interrupted++
+				}
+				state, armed, extreme = C052Unknown, false, 0
+			}
 			row.State, row.Reason = C052Unknown, "AFTER_CUTOFF"
 			r.Unknown++
 			r.Rows = append(r.Rows, row)
@@ -225,7 +286,11 @@ func EvaluateC052(p C052Protocol, ticks []C052Tick) (C052Report, error) {
 		r.OpenAtCutoff = 1
 	}
 	if r.Valid > 0 {
-		r.Status = "OFFLINE_DIAGNOSTIC"
+		if cohortBound {
+			r.Status = "OFFLINE_DIAGNOSTIC"
+		} else {
+			r.Status = "ORDINAL_UNBOUND_DIAGNOSTIC"
+		}
 	}
 	return r, nil
 }
