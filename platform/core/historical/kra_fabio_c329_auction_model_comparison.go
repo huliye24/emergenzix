@@ -1,6 +1,9 @@
 package historical
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"github.com/huliye24/emergenzix/platform/core/ledger"
 	"math/big"
@@ -21,18 +24,48 @@ type KRAFABIOC329Plan struct {
 	DatasetSHA, WorldSHA, Partition, MoneyUnit, DataMode, MissingPolicy string
 	Start, End, Cutoff, RiskBudget, InitialEquity                       int64
 	FundingConvention, MarkVersion                                      string
-	Scenarios                                                           []string  // includes BASE and at least one preregistered stress
-	ModelVersions                                                       [5]string // IVB, LVN, FAILURE, PRICE, NO_TRADE
+	Scenarios                                                           []string                     // includes BASE and at least one preregistered stress
+	ScenarioPolicies                                                    []KRAFABIOC329ScenarioPolicy // exactly one frozen policy per scenario
+	ModelVersions                                                       [5]string                    // IVB, LVN, FAILURE, PRICE, NO_TRADE
 	Opportunities                                                       []KRAFABIOC329Opportunity
 	FundingTimes                                                        []int64 // frozen expected settlement ticks
 	EquityTimes                                                         []int64 // optional common expected equity mark grid
 }
+
+// Scenario policy hashes are opaque caller-declared identities for the common
+// fee, settlement, spread, slippage and latency policies. They are not evidence
+// that any cost or fill was actually evaluated correctly.
+type KRAFABIOC329ScenarioPolicy struct {
+	Scenario, FeePolicySHA, FundingPolicySHA, SpreadPolicySHA, SlippagePolicySHA, LatencyPolicySHA string
+}
+
+func KRAFABIOC329ScenarioPolicySHA(p KRAFABIOC329ScenarioPolicy) string {
+	if !KRAFABIOC329ID(p.Scenario) {
+		return ""
+	}
+	for _, h := range []string{p.FeePolicySHA, p.FundingPolicySHA, p.SpreadPolicySHA, p.SlippagePolicySHA, p.LatencyPolicySHA} {
+		if !KRAFABIOC329SHA(h) {
+			return ""
+		}
+	}
+	raw, e := json.Marshal(struct {
+		Domain string
+		Policy KRAFABIOC329ScenarioPolicy
+	}{"KRAFABIOC329/scenario-policy/v1", p})
+	if e != nil {
+		return ""
+	}
+	digest := sha256.Sum256(raw)
+	return hex.EncodeToString(digest[:])
+}
+
 type KRAFABIOC329Opportunity struct {
 	ID, Regime              string
 	DecisionAt, AvailableAt int64
 	DataKnown               bool
 }
 type KRAFABIOC329Row struct {
+	ScenarioPolicySHA                                                                                      string // exact shared scenario policy identity, every arm including no-trade
 	DatasetSHA, WorldSHA, MoneyUnit, DataMode, MissingPolicy, Scenario, Model, ModelVersion, OpportunityID string
 	DecisionAt, ReceiptAt                                                                                  int64
 	Intent, Fill                                                                                           string // CANDIDATE/REJECT/ABSTAIN; FULL/PARTIAL/NONE
@@ -45,6 +78,7 @@ type KRAFABIOC329Row struct {
 type KRAFABIOC329Funding struct{ At, AvailableAt, Cost int64 }
 type KRAFABIOC329EquityPoint struct{ At, AvailableAt, Equity int64 }
 type KRAFABIOC329EquityPath struct {
+	ScenarioPolicySHA                                                string // marks must be from the same scenario policy
 	WorldSHA, Scenario, Model                                        string
 	DatasetSHA, MoneyUnit, ModelVersion, MarkVersion, MarkReceiptSHA string
 	MarkVerified                                                     bool // caller attestation, not independent verification
@@ -56,15 +90,15 @@ type KRAFABIOC329ModelResult struct {
 	// is an invalid fraction sentinel when DrawdownStatus=UNKNOWN. A true
 	// zero drawdown requires a complete caller-attested synthetic mark path.
 	// NetProfit requires NetKnown==Expected>0; integer micros are canonical.
-	NetProfit, MaxDrawdown                                                                         float64
-	Status, DrawdownStatus                                                                         string
-	Expected, Observed, DataKnown, Candidate, Rejected, Abstained, Full, Partial, Unfilled         int
-	GrossKnown, NetKnown, TurnoverKnown, HoldKnown, DelayKnown, Win, Loss, Flat                    int
-	GrossMicros, NetMicros, FeeMicros, FundingMicros, SpreadMicros, SlippageMicros, TurnoverMicros int64
-	GainsMicros, LossMicros, WorstNetMicros, TailDecileMeanMicros                                  int64
-	TailCount                                                                                      int
-	ProfitLossRatio, AverageWinLossRatio, TailDecileMeanExact, DrawdownFraction                    string
-	TotalHoldMillis, TotalDelayMillis                                                              int64
+	NetProfit, MaxDrawdown                                                                          float64
+	Status, DrawdownStatus, ProfitLossRatioStatus, AverageWinLossRatioStatus                        string
+	Expected, Observed, Missing, DataKnown, Candidate, Rejected, Abstained, Full, Partial, Unfilled int
+	GrossKnown, NetKnown, TurnoverKnown, HoldKnown, DelayKnown, Win, Loss, Flat                     int
+	GrossMicros, NetMicros, FeeMicros, FundingMicros, SpreadMicros, SlippageMicros, TurnoverMicros  int64
+	GainsMicros, LossMicros, WorstNetMicros, TailDecileMeanMicros                                   int64
+	TailCount                                                                                       int
+	ProfitLossRatio, AverageWinLossRatio, TailDecileMeanExact, DrawdownFraction                     string
+	TotalHoldMillis, TotalDelayMillis                                                               int64
 }
 type KRAFABIOC329Difference struct {
 	Scenario, Model, Reference string
@@ -73,20 +107,20 @@ type KRAFABIOC329Difference struct {
 	Status                     string
 }
 type KRAFABIOC329Group struct {
-	Scenario, Model string
-	Result          KRAFABIOC329ModelResult
+	Scenario, Model, ScenarioPolicySHA string
+	Result                             KRAFABIOC329ModelResult
 }
 type KRAFABIOC329Report struct {
-	Status, DatasetSHA, WorldSHA, MoneyUnit, DataMode, Empirical, ExecutableLiquidity string
-	ExpectedRows, ObservedRows, MissingRows                                           int
-	Groups                                                                            []KRAFABIOC329Group
-	Paired, Stress                                                                    []KRAFABIOC329Difference
+	Status, DatasetSHA, WorldSHA, MoneyUnit, DataMode, Empirical, ExecutableLiquidity, PolicyBasis string
+	ExpectedRows, ObservedRows, MissingRows                                                        int
+	Groups                                                                                         []KRAFABIOC329Group
+	Paired, Stress                                                                                 []KRAFABIOC329Difference
 }
 
 func KRAFABIOC329Models() [5]string { return [5]string{"IVB", "LVN", "FAILURE", "PRICE", "NO_TRADE"} }
 func KRAFABIOC329ID(s string) bool  { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
 func KRAFABIOC329SHA(s string) bool {
-	if len(s) != 64 {
+	if len(s) != 64 || s == strings.Repeat("0", 64) {
 		return false
 	}
 	for _, c := range s {
@@ -113,7 +147,7 @@ func KRAFABIOC329Net(r KRAFABIOC329Row) (int64, bool) {
 func KRAFABIOC329CompareModels(_ *ledger.Book) map[string]KRAFABIOC329ModelResult {
 	out := map[string]KRAFABIOC329ModelResult{}
 	for _, m := range KRAFABIOC329Models() {
-		out[m] = KRAFABIOC329ModelResult{Status: "UNKNOWN", DrawdownStatus: "UNKNOWN", MaxDrawdown: -1}
+		out[m] = KRAFABIOC329ModelResult{Status: "UNKNOWN", DrawdownStatus: "UNKNOWN", ProfitLossRatioStatus: "UNKNOWN", AverageWinLossRatioStatus: "UNKNOWN", MaxDrawdown: -1}
 	}
 	return out
 }
@@ -127,7 +161,7 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 	fail := func() (KRAFABIOC329Report, error) { return bad, errors.New("invalid frozen comparison") }
 	n := len(p.Opportunities)
 	models := KRAFABIOC329Models()
-	if !KRAFABIOC329SHA(p.DatasetSHA) || !KRAFABIOC329SHA(p.WorldSHA) || p.Partition != "SYNTHETIC" || !KRAFABIOC329ID(p.MoneyUnit) || (p.DataMode != "PRICE_ONLY" && p.DataMode != "L2_AND_TRADES") || p.MissingPolicy != "NO_IMPUTATION" || p.FundingConvention != "FILL_OPEN_EXIT_CLOSED" || p.MarkVersion != "" && !KRAFABIOC329ID(p.MarkVersion) || p.Start <= 0 || p.End <= p.Start || p.Cutoff < p.End || p.Cutoff-p.Start > 315360000000 || p.RiskBudget <= 0 || p.RiskBudget > KRAFABIOC329MaxMoney || p.InitialEquity <= 0 || p.InitialEquity > KRAFABIOC329MaxMoney || n > KRAFABIOC329MaxOpportunities || len(p.Scenarios) < 2 || len(p.Scenarios) > KRAFABIOC329MaxScenarios || len(rows) > n*len(p.Scenarios)*len(models) || len(paths) > len(p.Scenarios)*len(models) || len(p.FundingTimes) > 4096 || len(p.EquityTimes) > KRAFABIOC329MaxEquityPoints {
+	if !KRAFABIOC329SHA(p.DatasetSHA) || !KRAFABIOC329SHA(p.WorldSHA) || p.Partition != "SYNTHETIC" || !KRAFABIOC329ID(p.MoneyUnit) || (p.DataMode != "PRICE_ONLY" && p.DataMode != "L2_AND_TRADES") || p.MissingPolicy != "NO_IMPUTATION" || p.FundingConvention != "FILL_OPEN_EXIT_CLOSED" || p.MarkVersion != "" && !KRAFABIOC329ID(p.MarkVersion) || p.Start <= 0 || p.End <= p.Start || p.Cutoff < p.End || p.Cutoff-p.Start > 315360000000 || p.RiskBudget <= 0 || p.RiskBudget > KRAFABIOC329MaxMoney || p.InitialEquity <= 0 || p.InitialEquity > KRAFABIOC329MaxMoney || n > KRAFABIOC329MaxOpportunities || len(p.Scenarios) < 2 || len(p.Scenarios) > KRAFABIOC329MaxScenarios || len(p.ScenarioPolicies) != len(p.Scenarios) || len(rows) > n*len(p.Scenarios)*len(models) || len(paths) > len(p.Scenarios)*len(models) || len(p.FundingTimes) > 4096 || len(p.EquityTimes) > KRAFABIOC329MaxEquityPoints {
 		return fail()
 	}
 	for i, t := range p.FundingTimes {
@@ -154,6 +188,14 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 	}
 	if !scenarios["BASE"] {
 		return fail()
+	}
+	policyByScenario := map[string]string{}
+	for _, policy := range p.ScenarioPolicies {
+		h := KRAFABIOC329ScenarioPolicySHA(policy)
+		if !scenarios[policy.Scenario] || h == "" || policyByScenario[policy.Scenario] != "" {
+			return fail()
+		}
+		policyByScenario[policy.Scenario] = h
 	}
 	versions := map[string]string{}
 	for i, m := range models {
@@ -182,7 +224,7 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 		o, ok := opportunities[r.OpportunityID]
 		v, modelOK := versions[r.Model]
 		key := KRAFABIOC329Key(r.Scenario, r.Model, r.OpportunityID)
-		if !ok || !modelOK || !scenarios[r.Scenario] || r.WorldSHA != p.WorldSHA || r.DatasetSHA != p.DatasetSHA || r.MoneyUnit != p.MoneyUnit || r.DataMode != p.DataMode || r.MissingPolicy != p.MissingPolicy || r.RiskBudget != p.RiskBudget || r.RiskUsed < 0 || r.RiskUsed > p.RiskBudget || r.ModelVersion != v || r.DecisionAt != o.DecisionAt || r.ReceiptAt < r.DecisionAt || r.ReceiptAt > p.Cutoff || r.RequestedQty < 0 || r.RequestedQty > KRAFABIOC329MaxMoney || r.FilledQty < 0 || r.FilledQty > r.RequestedQty || r.FundingExpected < 0 || r.FundingExpected > 100000 || r.FundingObserved < 0 || r.FundingObserved > r.FundingExpected || int64(len(r.FundingCharges)) != r.FundingObserved {
+		if !ok || !modelOK || !scenarios[r.Scenario] || r.ScenarioPolicySHA != policyByScenario[r.Scenario] || r.WorldSHA != p.WorldSHA || r.DatasetSHA != p.DatasetSHA || r.MoneyUnit != p.MoneyUnit || r.DataMode != p.DataMode || r.MissingPolicy != p.MissingPolicy || r.RiskBudget != p.RiskBudget || r.RiskUsed < 0 || r.RiskUsed > p.RiskBudget || r.ModelVersion != v || r.DecisionAt != o.DecisionAt || r.ReceiptAt < r.DecisionAt || r.ReceiptAt > p.Cutoff || r.RequestedQty < 0 || r.RequestedQty > KRAFABIOC329MaxMoney || r.FilledQty < 0 || r.FilledQty > r.RequestedQty || r.FundingExpected < 0 || r.FundingExpected > 100000 || r.FundingObserved < 0 || r.FundingObserved > r.FundingExpected || int64(len(r.FundingCharges)) != r.FundingObserved {
 			return fail()
 		}
 		if _, dup := by[key]; dup {
@@ -251,7 +293,7 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 	for _, x := range paths {
 		key := [2]string{x.Scenario, x.Model}
 		_, ok := versions[x.Model]
-		if x.WorldSHA != p.WorldSHA || x.DatasetSHA != p.DatasetSHA || x.MoneyUnit != p.MoneyUnit || x.ModelVersion != versions[x.Model] || x.MarkVersion != p.MarkVersion || !scenarios[x.Scenario] || !ok || len(x.Points) > KRAFABIOC329MaxEquityPoints-totalPoints {
+		if x.WorldSHA != p.WorldSHA || x.DatasetSHA != p.DatasetSHA || x.MoneyUnit != p.MoneyUnit || x.ModelVersion != versions[x.Model] || x.MarkVersion != p.MarkVersion || x.ScenarioPolicySHA != policyByScenario[x.Scenario] || !scenarios[x.Scenario] || !ok || len(x.Points) > KRAFABIOC329MaxEquityPoints-totalPoints {
 			return fail()
 		}
 		if _, dup := eq[key]; dup {
@@ -278,13 +320,29 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 		}
 		eq[key] = x
 	}
-	out := KRAFABIOC329Report{Status: "UNKNOWN", DatasetSHA: p.DatasetSHA, WorldSHA: p.WorldSHA, MoneyUnit: p.MoneyUnit, DataMode: p.DataMode, Empirical: "HOLD", ExecutableLiquidity: "HOLD", ExpectedRows: n * len(p.Scenarios) * len(models), ObservedRows: len(rows)}
+	out := KRAFABIOC329Report{Status: "UNKNOWN", PolicyBasis: "CALLER_DECLARED_SYNTHETIC_POLICY_BINDING_ONLY", DatasetSHA: p.DatasetSHA, WorldSHA: p.WorldSHA, MoneyUnit: p.MoneyUnit, DataMode: p.DataMode, Empirical: "HOLD", ExecutableLiquidity: "HOLD", ExpectedRows: n * len(p.Scenarios) * len(models), ObservedRows: len(rows)}
 	out.MissingRows = out.ExpectedRows - out.ObservedRows
-	if n == 0 || out.MissingRows != 0 {
-		return out, nil
-	}
 	ss := append([]string(nil), p.Scenarios...)
 	sort.Strings(ss)
+	if n == 0 || out.MissingRows != 0 {
+		// Census every expected arm, including entirely absent groups. With
+		// any missing comparison row there are NO comparable economic
+		// aggregates, even for a locally complete arm. Never compare a
+		// selected subset. All ratios and drawdown remain UNKNOWN.
+		observed := map[[2]string]int{}
+		for _, row := range by {
+			observed[[2]string{row.Scenario, row.Model}]++
+		}
+		for _, scenario := range ss {
+			for _, model := range models {
+				k := [2]string{scenario, model}
+				c := observed[k]
+				out.Groups = append(out.Groups, KRAFABIOC329Group{Scenario: scenario, Model: model, ScenarioPolicySHA: policyByScenario[scenario],
+					Result: KRAFABIOC329ModelResult{Expected: n, Observed: c, Missing: n - c, Status: "UNKNOWN", DrawdownStatus: "UNKNOWN", ProfitLossRatioStatus: "UNKNOWN", AverageWinLossRatioStatus: "UNKNOWN", MaxDrawdown: -1}})
+			}
+		}
+		return out, nil
+	}
 	ids := make([]string, 0, n)
 	for id := range opportunities {
 		ids = append(ids, id)
@@ -293,7 +351,7 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 	out.Status = "SYNTHETIC_COMPARISON_ONLY"
 	for _, s := range ss {
 		for _, m := range models {
-			r := KRAFABIOC329ModelResult{Expected: n, Observed: n, Status: "NET_KNOWN_DRAWDOWN_UNKNOWN", DrawdownStatus: "UNKNOWN", MaxDrawdown: -1}
+			r := KRAFABIOC329ModelResult{Expected: n, Observed: n, Status: "NET_KNOWN_DRAWDOWN_UNKNOWN", DrawdownStatus: "UNKNOWN", ProfitLossRatioStatus: "UNKNOWN", AverageWinLossRatioStatus: "UNKNOWN", MaxDrawdown: -1}
 			netValues := make([]int64, 0, n)
 			for _, id := range ids {
 				row := by[KRAFABIOC329Key(s, m, id)]
@@ -356,9 +414,11 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 				r.NetProfit = float64(r.NetMicros) / 1e6
 				if r.LossMicros > 0 {
 					r.ProfitLossRatio = big.NewRat(r.GainsMicros, r.LossMicros).RatString()
+					r.ProfitLossRatioStatus = "DEFINED_SYNTHETIC"
 					if r.Win > 0 {
 						a := new(big.Rat).Quo(big.NewRat(r.GainsMicros, int64(r.Win)), big.NewRat(r.LossMicros, int64(r.Loss)))
 						r.AverageWinLossRatio = a.RatString()
+						r.AverageWinLossRatioStatus = "DEFINED_SYNTHETIC"
 					}
 				}
 				sort.Slice(netValues, func(i, j int) bool { return netValues[i] < netValues[j] })
@@ -405,7 +465,7 @@ func KRAFABIOC329Audit(p KRAFABIOC329Plan, rows []KRAFABIOC329Row, paths []KRAFA
 					r.Status = "OK"
 				}
 			}
-			out.Groups = append(out.Groups, KRAFABIOC329Group{s, m, r})
+			out.Groups = append(out.Groups, KRAFABIOC329Group{Scenario: s, Model: m, ScenarioPolicySHA: policyByScenario[s], Result: r})
 		}
 	}
 	difference := func(s, m, refS, refM string) KRAFABIOC329Difference {
