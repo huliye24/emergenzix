@@ -59,6 +59,22 @@ func C028AuditTrendConsensus(p C182Plan, frames []C182Frame) (C028Report, error)
 	if e != nil {
 		return zero, e
 	}
+	// In the same frozen instrument/source/venue/unit, candle closes at
+	// identical end instants must agree across timeframes and decisions.
+	// EvaluateC182 has already validated all remaining rows and chronology.
+	// Open prices can differ because interval starts differ.
+	closes := make(map[int64]int64)
+	for _, f := range visible {
+		for _, b := range f.Bars {
+			if !b.Known {
+				continue
+			}
+			if old, ok := closes[b.End]; ok && old != b.Close {
+				return zero, fmt.Errorf("C028 conflicting same-end close")
+			}
+			closes[b.End] = b.Close
+		}
+	}
 	r := C028Report{Consensus: base, Scope: "SYNTHETIC_C182_CONSENSUS_VS_SINGLE_30M_ABLATION", EconomicStatus: "NOT_EVALUATED_NO_EXECUTION_OR_FILL_PATH"}
 	for _, v := range base.Rows {
 		switch v.Single30M {

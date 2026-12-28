@@ -34,7 +34,7 @@ func c028Fixture() (C182Plan, []C182Frame) {
 			switch j {
 			case 1:
 				if k == 0 {
-					b.Close = 90
+					b.Open = 120
 				}
 			case 2:
 				b.Close = 100
@@ -135,5 +135,42 @@ func TestC028VisibleRejectionAndNoMutation(t *testing.T) {
 	f[0].Bars = make([]C182Bar, C028MaxBarsPerFrame+1)
 	if r, e := C028AuditTrendConsensus(p, f); e == nil || len(r.Consensus.Rows) != 0 {
 		t.Fatal(r, e)
+	}
+}
+
+func TestC028SameEndCloseIdentity(t *testing.T) {
+	p, f := c028Fixture()
+	// Repair old fixture's impossible disagreement solely for this regression.
+	f[1].Bars[0].Open = 120
+	f[1].Bars[0].Close = 110
+	f[0].Bars[1].Close = 111
+	if r, e := C028AuditTrendConsensus(p, f); e == nil || len(r.Consensus.Rows) != 0 {
+		t.Errorf("same instrument/venue/source and end has conflicting close: %+v", r)
+	}
+	p, f = c028Fixture()
+	// Same end distributed across different decisions and different periods.
+	d := p.Decisions[0]
+	p.Decisions = []int64{d, d + C182M30}
+	a := f[0].Bars[0]
+	b := f[0].Bars[1]
+	b.Close = 111
+	if r, e := C028AuditTrendConsensus(p, []C182Frame{{DecisionAt: d, Bars: []C182Bar{a}}, {DecisionAt: d + C182M30, Bars: []C182Bar{b}}}); e == nil || len(r.Consensus.Rows) != 0 {
+		t.Errorf("same end cross-decision conflict accepted: %+v", r)
+	}
+}
+
+func TestC028SameEndInvisibleNotConflict(t *testing.T) {
+	p, f := c028Fixture()
+	base, e := C028AuditTrendConsensus(p, f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := f[0].Bars[0]
+	late.AvailableAt = f[0].DecisionAt + 1
+	late.Close = 999
+	f[0].Bars = append(f[0].Bars, late)
+	got, e := C028AuditTrendConsensus(p, f)
+	if e != nil || !reflect.DeepEqual(base, got) {
+		t.Fatal(got, e)
 	}
 }
