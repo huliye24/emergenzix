@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -120,9 +121,17 @@ func kraaoac315HashOK(s string) bool {
 	_, err := hex.DecodeString(s)
 	return err == nil
 }
+
+// Explicit nanosecond precision, no parser-normalized malformed time or
+// out-of-range zone offset. Equivalent supported offsets still normalize.
+var kraaoac315TimestampRE = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
+
 func kraaoac315ParseTime(s string) (time.Time, error) {
 	if kraaoac315Missing(s) {
 		return time.Time{}, nil
+	}
+	if !kraaoac315TimestampRE.MatchString(s) {
+		return time.Time{}, fmt.Errorf("invalid strict RFC3339 nanosecond timestamp")
 	}
 	t, e := time.Parse(time.RFC3339Nano, s)
 	if e != nil || t.IsZero() || t.UTC().Year() < 1 || t.UTC().Year() > 9999 {
@@ -330,7 +339,19 @@ type KRAAOAC315ManifestRow struct {
 	Metadata KRAAOAC315SourceMetadata
 	Review   KRAAOAC315UseReview
 }
+
+// CurrentVersion is a conservative as-of-cutoff metadata summary, NOT an
+// authorization. Historical row counts are not current usable candidates.
+// Unresolved negative or incomplete evidence dominates positive assertions.
+type KRAAOAC315CurrentVersion struct {
+	Source, FileID, DataVersion string
+	Status                      string // manual-review evidence only, HOLD or DENY
+	AvailableRows               int
+	UncertainRows               int
+}
 type KRAAOAC315ManifestReport struct {
+	CurrentVersions                                                                 []KRAAOAC315CurrentVersion
+	CurrentReviewOnly, CurrentHold, CurrentDenied, CurrentUnboundRows, FutureRows   int
 	Cutoff                                                                          time.Time
 	Expected, UniqueRows, ExactDuplicates, RepeatedContentRows                      int
 	ProvenanceReviewOnly, ObservationReviewOnly, ObservationHold, ObservationDenied int
@@ -495,6 +516,7 @@ func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Tim
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].key < rows[j].key })
 	seenContent := make(map[string]bool)
+	current := map[kraaoac315VersionKey]KRAAOAC315CurrentVersion{}
 	for i, e := range rows {
 		if i > 0 && e.key == rows[i-1].key {
 			r.ExactDuplicates++
@@ -509,6 +531,41 @@ func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Tim
 		review := kraaoac315Review(e.sm, r.Cutoff)
 		r.Rows = append(r.Rows, KRAAOAC315ManifestRow{e.sm, review})
 		r.UniqueRows++
+		// Keep historical row-level reports untouched. Current summary is a
+		// conservative per-version view of only evidence available by cutoff;
+		// no asserted rejection or incomplete proof can be overwritten by an old
+		// or later positive assertion. A human must resolve conflicting history.
+		collect, _ := kraaoac315ParseTime(e.sm.CollectTime)
+		provenanceAt, _ := kraaoac315ParseTime(e.sm.ProvenanceEvidence.ReviewedAt)
+		licenseAt, _ := kraaoac315ParseTime(e.sm.License.Evidence.ReviewedAt)
+		if collect.After(r.Cutoff) || provenanceAt.After(r.Cutoff) || licenseAt.After(r.Cutoff) {
+			r.FutureRows++
+		} else if kraaoac315Missing(e.sm.Source) || kraaoac315Missing(e.sm.FileID) || kraaoac315Missing(e.sm.DataVersion) {
+			r.CurrentUnboundRows++
+		} else {
+			key := kraaoac315VersionKey{e.sm.Source, e.sm.FileID, e.sm.DataVersion}
+			v, exists := current[key]
+			if !exists {
+				v = KRAAOAC315CurrentVersion{Source: key.Source, FileID: key.FileID, DataVersion: key.DataVersion, Status: KRAAOAC315ReviewOnly}
+			}
+			status := KRAAOAC315Hold
+			if collect.IsZero() {
+				v.UncertainRows++
+			} else {
+				v.AvailableRows++
+				if e.sm.License.Observation == KRAAOAC315Deny || e.sm.License.Evidence.Status == KRAAOAC315Rejected && !licenseAt.IsZero() {
+					status = KRAAOAC315Deny
+				} else if review.Observation == KRAAOAC315ReviewOnly {
+					status = KRAAOAC315ReviewOnly
+				}
+			}
+			if status == KRAAOAC315Deny || v.Status == KRAAOAC315Deny {
+				v.Status = KRAAOAC315Deny
+			} else if status == KRAAOAC315Hold || v.Status == KRAAOAC315Hold {
+				v.Status = KRAAOAC315Hold
+			}
+			current[key] = v
+		}
 		if review.Provenance == KRAAOAC315ReviewOnly {
 			r.ProvenanceReviewOnly++
 		}
@@ -521,6 +578,27 @@ func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Tim
 			r.ObservationHold++
 		}
 	}
+	for _, v := range current {
+		r.CurrentVersions = append(r.CurrentVersions, v)
+		switch v.Status {
+		case KRAAOAC315ReviewOnly:
+			r.CurrentReviewOnly++
+		case KRAAOAC315Deny:
+			r.CurrentDenied++
+		default:
+			r.CurrentHold++
+		}
+	}
+	sort.Slice(r.CurrentVersions, func(i, j int) bool {
+		a, b := r.CurrentVersions[i], r.CurrentVersions[j]
+		if a.Source != b.Source {
+			return a.Source < b.Source
+		}
+		if a.FileID != b.FileID {
+			return a.FileID < b.FileID
+		}
+		return a.DataVersion < b.DataVersion
+	})
 	return r, nil
 }
 
