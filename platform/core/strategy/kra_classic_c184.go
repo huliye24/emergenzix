@@ -69,7 +69,7 @@ func c184Abs(v int64) int64 {
 func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 	fail := func() (C184Report, error) { return C184Report{}, fmt.Errorf("invalid C184 frozen level lifecycle") }
 	n := len(c.ExpectedTimes)
-	if !c184ID(c.DatasetVersion) || !c184ID(c.Instrument) || !c184ID(c.Venue) || !c184ID(c.Source) || !c184ID(c.LevelID) || !c184ID(c.PriceUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.Side != 1 && c.Side != -1) || c.LevelTicks <= 0 || c.LevelTicks > c184MaxPrice || c.GeneratedAt <= 0 || c.LevelAvailableAt < c.GeneratedAt || c.Cutoff < c.LevelAvailableAt || c.TouchToleranceTicks < 0 || c.MinDepartureTicks <= c.TouchToleranceTicks || c.MinDepartureTicks > c184MaxPrice || n == 0 || n > c184MaxEvents || len(marks) > n {
+	if !c184ID(c.DatasetVersion) || !c184ID(c.Instrument) || !c184ID(c.Venue) || !c184ID(c.Source) || !c184ID(c.LevelID) || !c184ID(c.PriceUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.Side != 1 && c.Side != -1) || c.LevelTicks <= 0 || c.LevelTicks > c184MaxPrice || c.GeneratedAt <= 0 || c.LevelAvailableAt < c.GeneratedAt || c.Cutoff < c.LevelAvailableAt || c.TouchToleranceTicks < 0 || c.MinDepartureTicks <= c.TouchToleranceTicks || c.MinDepartureTicks > c184MaxPrice || n == 0 || n > c184MaxEvents || len(marks) > c184MaxEvents {
 		return fail()
 	}
 	prev := c.LevelAvailableAt
@@ -81,7 +81,16 @@ func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 	}
 	prev = c.LevelAvailableAt
 	j := 0
+	// An as-of report must be identical to physically omitting unseen
+	// receipts. The frozen schedule, not future data, defines the denominator.
+	visible := make([]C184Mark, 0, len(marks))
 	for _, m := range marks {
+		if m.AvailableAt > c.Cutoff || (!m.Known && m.AvailableAt == 0 && m.At > c.Cutoff) {
+			continue
+		}
+		if len(visible) >= n {
+			return fail()
+		}
 		if m.DatasetVersion != c.DatasetVersion || m.Partition != c.Partition || m.LevelID != c.LevelID || m.PriceUnit != c.PriceUnit || m.Instrument != c.Instrument || m.Venue != c.Venue || m.Source != c.Source || m.At <= prev || m.At > c.Cutoff {
 			return fail()
 		}
@@ -100,7 +109,9 @@ func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 			return fail()
 		}
 		prev = m.At
+		visible = append(visible, m)
 	}
+	marks = visible
 	r := C184Report{DatasetVersion: c.DatasetVersion, Instrument: c.Instrument, Venue: c.Venue, Source: c.Source, Partition: c.Partition, LevelID: c.LevelID, PriceUnit: c.PriceUnit, Cutoff: c.Cutoff, LevelTicks: c.LevelTicks, GeneratedAt: c.GeneratedAt, LevelAvailableAt: c.LevelAvailableAt, MinDepartureTicks: c.MinDepartureTicks, TouchToleranceTicks: c.TouchToleranceTicks, Side: c.Side, Expected: n, Status: C184NoDeparture, Scope: "SYNTHETIC_FROZEN_LEVEL_DIAGNOSTIC_NOT_TRADABLE_VALIDITY"}
 	knownAt := c.LevelAvailableAt
 	armed := false

@@ -87,7 +87,6 @@ func TestC184InvalidAndReference(t *testing.T) {
 		"duplicate expected":          func(c *C184Config, m []C184Mark) { c.ExpectedTimes[1] = c.ExpectedTimes[0] },
 		"before generation available": func(c *C184Config, m []C184Mark) { c.LevelAvailableAt = 4 },
 		"opposite side":               func(c *C184Config, m []C184Mark) { c.Side = 0 },
-		"future availability":         func(c *C184Config, m []C184Mark) { m[0].AvailableAt = 101 },
 		"false availability":          func(c *C184Config, m []C184Mark) { m[0].AvailableAt = 2 },
 		"unexpected event": func(c *C184Config, m []C184Mark) {
 			c.ExpectedTimes[1] = 5
@@ -151,5 +150,42 @@ func TestC184FrozenMarkIdentity(t *testing.T) {
 				t.Fatal("mixed identity accepted")
 			}
 		})
+	}
+}
+
+func TestC184CutoffReceiptOmission(t *testing.T) {
+	c, m := c184Fixture()
+	c.Cutoff = 5
+	want, e := C184LevelLifecycle(c, m[:3])
+	if e != nil || want.Status != C184Unknown {
+		t.Fatal(want, e)
+	}
+	got, e := C184LevelLifecycle(c, m)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Errorf("future event changed report: %+v %v", got, e)
+	}
+	c, m = c184Fixture()
+	m[2].PriceTicks = 98
+	c.Cutoff = 5
+	want, e = C184LevelLifecycle(c, m[:3])
+	if e != nil || want.Status != C184Invalidated {
+		t.Fatal(want, e)
+	}
+	got, e = C184LevelLifecycle(c, m)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Errorf("future suffix invalidated confirmed evidence: %+v %v", got, e)
+	}
+	c, m = c184Fixture()
+	m[1].AvailableAt = c.Cutoff + 1
+	m[1].PriceTicks = -1
+	m[1].Source = "other"
+	omitted := append(append([]C184Mark(nil), m[:1]...), m[2:]...)
+	want, e = C184LevelLifecycle(c, omitted)
+	if e != nil || want.Status != C184Unknown {
+		t.Fatal(want, e)
+	}
+	got, e = C184LevelLifecycle(c, m)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Errorf("future receipt changed report: %+v %v", got, e)
 	}
 }
