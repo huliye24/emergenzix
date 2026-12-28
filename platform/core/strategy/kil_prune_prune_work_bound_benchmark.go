@@ -137,7 +137,7 @@ func KILPRN07Audit(p KILPRN07Plan, pairs []KILPRN07Pair) (KILPRN07Result, error)
 		seen[x.PairID] = true
 		for _, r := range []KILPRN07Receipt{x, y} {
 			w := r.Work
-			if !KILPRN07ValidSetting(r.Setting) || w.Attempted > c.Bound || w.Semantic > w.Attempted || w.Expensive > w.Semantic || w.Peak > w.Attempted || uint64(len(r.Admitted)) > w.Semantic || (!r.Measured && (r.NsPerOp != 0 || r.BPerOp != 0 || r.AllocsPerOp != 0)) || (r.Measured && r.NsPerOp == 0) || (!r.AdmittedKnown && len(r.Admitted) != 0) {
+			if !KILPRN07ValidSetting(r.Setting) || ((r.Measured || r.AdmittedKnown) && w.Attempted == 0) || w.Attempted > c.Bound || w.Semantic > w.Attempted || w.Expensive > w.Semantic || w.Peak > w.Attempted || uint64(len(r.Admitted)) > w.Semantic || (!r.Measured && (r.NsPerOp != 0 || r.BPerOp != 0 || r.AllocsPerOp != 0)) || (r.Measured && r.NsPerOp == 0) || (!r.AdmittedKnown && len(r.Admitted) != 0) {
 				return bad()
 			}
 		}

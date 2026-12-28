@@ -101,3 +101,40 @@ func TestKILPRN07ReviewerRetainedWork(t *testing.T) {
 		t.Fatal(old, g.PairWork)
 	}
 }
+
+func TestKILPRN07ReviewerZeroAttempt(t *testing.T) {
+	p, r := KILPRN07Fixture()
+	for i := range r {
+		r[i].Reference.Admitted = nil
+		r[i].Early.Admitted = nil
+		r[i].Reference.Work = KILPRN07Work{}
+		r[i].Early.Work = KILPRN07Work{}
+	}
+	if g, e := KILPRN07Audit(p, r); e == nil || !reflect.DeepEqual(g, KILPRN07Result{}) {
+		t.Errorf("measured empty execution with zero attempted accepted: %+v %v", g, e)
+	}
+	for i := range r {
+		r[i].Reference.Work.Attempted = 1
+		r[i].Early.Work.Attempted = 1
+	}
+	if g, e := KILPRN07Audit(p, r); e != nil || g.Status != "COMPARABLE_RECEIPTS" {
+		t.Errorf("actual root evaluated, empty admitted set invalid: %+v %v", g, e)
+	}
+	for i := range r {
+		r[i].Reference.Work.Attempted = 0
+		r[i].Early.Work.Attempted = 0
+		r[i].Reference.Measured = false
+		r[i].Early.Measured = false
+		r[i].Reference.AdmittedKnown = false
+		r[i].Early.AdmittedKnown = false
+		r[i].Reference.NsPerOp = 0
+		r[i].Reference.BPerOp = 0
+		r[i].Reference.AllocsPerOp = 0
+		r[i].Early.NsPerOp = 0
+		r[i].Early.BPerOp = 0
+		r[i].Early.AllocsPerOp = 0
+	}
+	if g, e := KILPRN07Audit(p, r); e != nil || g.Status != "HOLD" || g.Missing != 2 {
+		t.Errorf("explicitly unexecuted should HOLD: %+v %v", g, e)
+	}
+}
