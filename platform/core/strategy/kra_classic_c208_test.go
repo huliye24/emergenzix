@@ -7,8 +7,8 @@ import (
 )
 
 func c208Fixture() (C208Config, []C208Quote) {
-	c := C208Config{DatasetVersion: "frozen", Partition: "SYNTHETIC", Underlying: "X", OptionType: "CALL", PremiumUnit: "ticks", StrikeTicks: 100, AsOf: 100, Cutoff: 120, MaxAgeMillis: 10, ExpectedExpiries: []int64{100 + c208YearMS, 100 + 2*c208YearMS, 100 + 3*c208YearMS}}
-	q := []C208Quote{{Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, ExpiryAt: c.ExpectedExpiries[0], ObservedAt: 95, AvailableAt: 98, IVKnown: true, LiquidityKnown: true, IVBP: 3000, BidTicks: 10, AskTicks: 11, BidSize: 5, AskSize: 3}, {Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, ExpiryAt: c.ExpectedExpiries[1], ObservedAt: 95, AvailableAt: 99, IVKnown: true, LiquidityKnown: true, IVBP: 2000, BidTicks: 8, AskTicks: 12, BidSize: 1, AskSize: 2}, {Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, ExpiryAt: c.ExpectedExpiries[2], ObservedAt: 100, AvailableAt: 100, IVKnown: true, LiquidityKnown: true, IVBP: 1000, BidTicks: 0, AskTicks: 9, BidSize: 0, AskSize: 2}}
+	c := C208Config{DatasetVersion: "frozen", Source: "synthetic", Venue: "sim", StrikeUnit: "strike-ticks", SizeUnit: "contracts", Partition: "SYNTHETIC", Underlying: "X", OptionType: "CALL", PremiumUnit: "ticks", StrikeTicks: 100, AsOf: 100, Cutoff: 120, MaxAgeMillis: 10, ExpectedExpiries: []int64{100 + c208YearMS, 100 + 2*c208YearMS, 100 + 3*c208YearMS}}
+	q := []C208Quote{{DatasetVersion: c.DatasetVersion, Partition: c.Partition, Source: c.Source, Venue: c.Venue, StrikeUnit: c.StrikeUnit, SizeUnit: c.SizeUnit, Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, ExpiryAt: c.ExpectedExpiries[0], ObservedAt: 95, AvailableAt: 98, IVKnown: true, LiquidityKnown: true, IVBP: 3000, BidTicks: 10, AskTicks: 11, BidSize: 5, AskSize: 3}, {DatasetVersion: c.DatasetVersion, Partition: c.Partition, Source: c.Source, Venue: c.Venue, StrikeUnit: c.StrikeUnit, SizeUnit: c.SizeUnit, Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, ExpiryAt: c.ExpectedExpiries[1], ObservedAt: 95, AvailableAt: 99, IVKnown: true, LiquidityKnown: true, IVBP: 2000, BidTicks: 8, AskTicks: 12, BidSize: 1, AskSize: 2}, {DatasetVersion: c.DatasetVersion, Partition: c.Partition, Source: c.Source, Venue: c.Venue, StrikeUnit: c.StrikeUnit, SizeUnit: c.SizeUnit, Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, ExpiryAt: c.ExpectedExpiries[2], ObservedAt: 100, AvailableAt: 100, IVKnown: true, LiquidityKnown: true, IVBP: 1000, BidTicks: 0, AskTicks: 9, BidSize: 0, AskSize: 2}}
 	return c, q
 }
 func TestC208SignedTermAndLiquidity(t *testing.T) {
@@ -83,5 +83,33 @@ func TestC208InvalidAndExtreme(t *testing.T) {
 	r, e := C208TermStructure(c, q)
 	if e != nil || r.Near.SignedFarMinusNearBP != -c208MaxIVBP || r.Far.SignedFarMinusNearBP != c208MaxIVBP || math.IsInf(r.Far.SignedVarianceDifference, 0) {
 		t.Fatal(r, e)
+	}
+}
+
+func TestC208ExactVarianceAndIdentity(t *testing.T) {
+	c, q := c208Fixture()
+	c.ExpectedExpiries = []int64{c.AsOf + 100079961004, c.AsOf + 100099979999, c.AsOf + 100199979999}
+	for i := range q {
+		q[i].ExpiryAt = c.ExpectedExpiries[i]
+	}
+	q[0].IVBP = 10000
+	q[1].IVBP = 9999
+	r, e := C208TermStructure(c, q)
+	want := -1.0 / (1e8 * float64(c208YearMS))
+	if e != nil || !r.Near.Known || r.Near.SignedVarianceDifference != want {
+		t.Errorf("exact variance: got %v want %v err %v", r.Near.SignedVarianceDifference, want, e)
+	}
+	for _, field := range []string{"DatasetVersion", "Source", "StrikeUnit", "SizeUnit", "Partition", "Venue"} {
+		t.Run(field, func(t *testing.T) {
+			c, q := c208Fixture()
+			v := reflect.ValueOf(&q[0]).Elem().FieldByName(field)
+			if !v.IsValid() {
+				t.Fatal("unbound row identity", field)
+			}
+			v.SetString("mismatched")
+			if _, e := C208TermStructure(c, q); e == nil {
+				t.Fatal("mixed identity accepted")
+			}
+		})
 	}
 }

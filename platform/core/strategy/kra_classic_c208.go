@@ -2,6 +2,7 @@ package strategy
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 )
 
@@ -16,16 +17,16 @@ const c208MaxSize int64 = 1000000000
 // IV is annualized basis points of decimal volatility (10000 = 100%).
 // No IV estimation, pricing, actual option chain or derivative execution.
 type C208Config struct {
-	DatasetVersion, Partition, Underlying, OptionType, PremiumUnit string
-	StrikeTicks, AsOf, Cutoff, MaxAgeMillis                        int64
-	ExpectedExpiries                                               []int64 // unique strictly ascending absolute UTC expiry timestamps
+	DatasetVersion, Partition, Underlying, OptionType, PremiumUnit, Source, Venue, StrikeUnit, SizeUnit string
+	StrikeTicks, AsOf, Cutoff, MaxAgeMillis                                                             int64
+	ExpectedExpiries                                                                                    []int64 // unique strictly ascending absolute UTC expiry timestamps
 }
 type C208Quote struct {
-	Underlying, OptionType, PremiumUnit        string
-	StrikeTicks                                int64
-	ExpiryAt, ObservedAt, AvailableAt          int64 // UTC Unix milliseconds
-	IVKnown, LiquidityKnown                    bool
-	IVBP, BidTicks, AskTicks, BidSize, AskSize int64
+	DatasetVersion, Partition, Underlying, OptionType, PremiumUnit, Source, Venue, StrikeUnit, SizeUnit string
+	StrikeTicks                                                                                         int64
+	ExpiryAt, ObservedAt, AvailableAt                                                                   int64 // UTC Unix milliseconds
+	IVKnown, LiquidityKnown                                                                             bool
+	IVBP, BidTicks, AskTicks, BidSize, AskSize                                                          int64
 }
 type C208Expiry struct {
 	ExpiryAt, TimeToExpiryMillis, ObservedAt, AvailableAt int64
@@ -41,12 +42,12 @@ type C208Spread struct {
 	SignedVarianceDifference float64
 }
 type C208Report struct {
-	DatasetVersion, Partition, Underlying, OptionType, PremiumUnit, Scope                          string
-	AsOf, Cutoff, StrikeTicks                                                                      int64
-	Expected, IVValid, IVUnknown, LiquidityValid, LiquidityUnknown, TwoSided, Missing, Late, Stale int
-	Expiries                                                                                       []C208Expiry
-	Adjacent                                                                                       []C208Spread
-	Near, Far                                                                                      C208Spread // first and last preregistered adjacent pair, never bridged gaps
+	DatasetVersion, Partition, Underlying, OptionType, PremiumUnit, Source, Venue, StrikeUnit, SizeUnit, Scope string
+	AsOf, Cutoff, StrikeTicks                                                                                  int64
+	Expected, IVValid, IVUnknown, LiquidityValid, LiquidityUnknown, TwoSided, Missing, Late, Stale             int
+	Expiries                                                                                                   []C208Expiry
+	Adjacent                                                                                                   []C208Spread
+	Near, Far                                                                                                  C208Spread // first and last preregistered adjacent pair, never bridged gaps
 }
 
 func c208ID(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
@@ -67,7 +68,12 @@ func c208Spread(a, b C208Expiry) C208Spread {
 	if a.IVKnown && b.IVKnown {
 		r.Known = true
 		r.SignedFarMinusNearBP = b.IVBP - a.IVBP
-		r.SignedVarianceDifference = b.TotalVariance - a.TotalVariance
+		// Compute the signed difference before rounding; each exact numerator can exceed int64.
+		numerator := func(v C208Expiry) *big.Int {
+			return new(big.Int).Mul(big.NewInt(v.TimeToExpiryMillis), new(big.Int).Mul(big.NewInt(v.IVBP), big.NewInt(v.IVBP)))
+		}
+		delta := new(big.Int).Sub(numerator(b), numerator(a))
+		r.SignedVarianceDifference, _ = new(big.Rat).SetFrac(delta, big.NewInt(100000000*c208YearMS)).Float64()
 	}
 	return r
 }
@@ -82,7 +88,7 @@ func c208Spread(a, b C208Expiry) C208Spread {
 func C208TermStructure(c C208Config, quotes []C208Quote) (C208Report, error) {
 	fail := func() (C208Report, error) { return C208Report{}, fmt.Errorf("invalid C208 frozen option strip") }
 	n := len(c.ExpectedExpiries)
-	if !c208ID(c.DatasetVersion) || !c208ID(c.Underlying) || !c208ID(c.PremiumUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.OptionType != "CALL" && c.OptionType != "PUT") || c.StrikeTicks <= 0 || c.StrikeTicks > c208MaxPrice || c.AsOf <= 0 || c.Cutoff < c.AsOf || c.MaxAgeMillis < 0 || n < 3 || n > c208MaxExpiries || len(quotes) > n {
+	if !c208ID(c.DatasetVersion) || !c208ID(c.Source) || !c208ID(c.Venue) || !c208ID(c.StrikeUnit) || !c208ID(c.SizeUnit) || !c208ID(c.Underlying) || !c208ID(c.PremiumUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.OptionType != "CALL" && c.OptionType != "PUT") || c.StrikeTicks <= 0 || c.StrikeTicks > c208MaxPrice || c.AsOf <= 0 || c.Cutoff < c.AsOf || c.MaxAgeMillis < 0 || n < 3 || n > c208MaxExpiries || len(quotes) > n {
 		return fail()
 	}
 	expected := make(map[int64]bool, n)
@@ -96,7 +102,7 @@ func C208TermStructure(c C208Config, quotes []C208Quote) (C208Report, error) {
 	}
 	by := make(map[int64]C208Quote, len(quotes))
 	for _, q := range quotes {
-		if !expected[q.ExpiryAt] || q.Underlying != c.Underlying || q.OptionType != c.OptionType || q.PremiumUnit != c.PremiumUnit || q.StrikeTicks != c.StrikeTicks || !c208ValidQuote(q) {
+		if !expected[q.ExpiryAt] || q.DatasetVersion != c.DatasetVersion || q.Partition != c.Partition || q.Source != c.Source || q.Venue != c.Venue || q.StrikeUnit != c.StrikeUnit || q.SizeUnit != c.SizeUnit || q.Underlying != c.Underlying || q.OptionType != c.OptionType || q.PremiumUnit != c.PremiumUnit || q.StrikeTicks != c.StrikeTicks || !c208ValidQuote(q) {
 			return fail()
 		}
 		if _, ok := by[q.ExpiryAt]; ok {
@@ -111,7 +117,7 @@ func C208TermStructure(c C208Config, quotes []C208Quote) (C208Report, error) {
 		}
 		by[q.ExpiryAt] = q
 	}
-	r := C208Report{DatasetVersion: c.DatasetVersion, Partition: c.Partition, Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, AsOf: c.AsOf, Cutoff: c.Cutoff, Expected: n, Scope: "SYNTHETIC_OPTION_TERM_RISK_DIAGNOSTIC_NOT_EXECUTABLE_LIQUIDITY"}
+	r := C208Report{DatasetVersion: c.DatasetVersion, Partition: c.Partition, Source: c.Source, Venue: c.Venue, StrikeUnit: c.StrikeUnit, SizeUnit: c.SizeUnit, Underlying: c.Underlying, OptionType: c.OptionType, PremiumUnit: c.PremiumUnit, StrikeTicks: c.StrikeTicks, AsOf: c.AsOf, Cutoff: c.Cutoff, Expected: n, Scope: "SYNTHETIC_OPTION_TERM_RISK_DIAGNOSTIC_NOT_EXECUTABLE_LIQUIDITY"}
 	for _, expiry := range c.ExpectedExpiries {
 		v := C208Expiry{ExpiryAt: expiry, TimeToExpiryMillis: expiry - c.AsOf}
 		q, ok := by[expiry]
