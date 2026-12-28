@@ -69,7 +69,12 @@ type RHEOCurrentEstimate struct {
 func rheoCurrentFinite(x float64) bool   { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 func rheoCurrentPositive(x float64) bool { return rheoCurrentFinite(x) && x > 0 }
 func rheoCurrentSlot(c RHEOCurrentConfig, t time.Time) bool {
-	return !t.IsZero() && t.Location() == time.UTC && t.Nanosecond() == 0 && time.Unix(t.Unix(), 0).UTC().Equal(t) && t.Unix()%int64(c.Step/time.Second) == 0
+	unix := t.Unix()
+	// The Unix conversion can wrap in both directions at extreme times.
+	// Check its sign against chronological ordering before trusting the grid.
+	return !t.IsZero() && t.Location() == time.UTC && t.Nanosecond() == 0 &&
+		(unix < 0) == t.Before(time.Unix(0, 0).UTC()) &&
+		time.Unix(unix, 0).UTC().Equal(t) && unix%int64(c.Step/time.Second) == 0
 }
 func rheoCurrentConfigID(c RHEOCurrentConfig) (string, error) {
 	validID := func(s string) bool { return utf8.ValidString(s) && strings.TrimSpace(s) != "" }

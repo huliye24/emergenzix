@@ -286,3 +286,19 @@ func TestRHEOCurrentRejectsSaturatedClock(t *testing.T) {
 		t.Error("saturation allowed unrepresentable positive cutoff")
 	}
 }
+
+func TestRHEOCurrentRejectsWrappedUnixGrid(t *testing.T) {
+	c, _ := currentFixture()
+	c.Step = 7 * time.Second
+	c.DecisionLag = 0
+	d := time.Unix(1<<63-1, 0).UTC()
+	if !d.Before(time.Unix(0, 0).UTC()) || d.Unix() <= 0 || d.Unix()%7 != 0 || !time.Unix(d.Unix(), 0).UTC().Equal(d) {
+		t.Fatal("fixture must demonstrate wrapped Unix representation")
+	}
+	in := currentPair(d, 1, 1)
+	in.Spot.AvailableAt = d
+	in.Perp.AvailableAt = d
+	if _, err := RHEONewCurrent(c, in); err == nil {
+		t.Fatal("accepted wrapped Unix time grid")
+	}
+}
