@@ -207,14 +207,18 @@ func KILPV04SupervisedLoss(p KILPV04Plan, t KILPV04Target, x KILPV04Prediction) 
 	r.GradLogits = make([]float64, n)
 	if p.PolicyMode == "VISIT_POLICY" {
 		max := math.Inf(-1)
+		maxIndex := -1
 		for j, l := range x.Logits {
 			if p.Legal[j] && l > max {
 				max = l
+				maxIndex = j
 			}
 		}
 		exp := make([]float64, n)
 		delta := make([]float64, n)
-		sum := 0.
+		// Sum the tail separately from one exact maximum term. Adding
+		// exp(-40) to 1 rounds to 1 in binary64; Log1p(tail) preserves it.
+		tail, tailComp := 0., 0.
 		for j, l := range x.Logits {
 			if !p.Legal[j] {
 				continue
@@ -225,20 +229,41 @@ func KILPV04SupervisedLoss(p KILPV04Plan, t KILPV04Target, x KILPV04Prediction) 
 			}
 			delta[j] = d
 			exp[j] = math.Exp(-d)
-			sum += exp[j]
+			if j != maxIndex {
+				y := exp[j] - tailComp
+				next := tail + y
+				tailComp = (next - tail) - y
+				tail = next
+			}
 		}
+		sum := 1 + tail
 		if sum < 1 || !kILPV04finite(sum) {
 			return bad()
 		}
-		logNorm := math.Log(sum)
+		logNorm := math.Log1p(tail)
+		// The visit-count ratios are exactly normalized as rationals.
+		// CE = logNorm + Σ pi*delta; only one logNorm is needed.
+		weighted, weightedComp := 0., 0.
 		for j := range x.Logits {
-			if p.Legal[j] {
-				if t.Pi[j] > 0 {
-					r.PolicyLoss += t.Pi[j] * (delta[j] + logNorm)
-				}
+			if !p.Legal[j] {
+				continue
+			}
+			if t.Pi[j] > 0 {
+				y := t.Pi[j]*delta[j] - weightedComp
+				next := weighted + y
+				weightedComp = (next - weighted) - y
+				weighted = next
+			}
+			if j == maxIndex {
+				// p-pi = (1-pi) - (1-p), with both complements
+				// calculated directly rather than subtracting saturated 1.
+				targetComplement, _ := big.NewRat(int64(r.VisitCount-t.Visits[j]), int64(r.VisitCount)).Float64()
+				r.GradLogits[j] = targetComplement - tail/sum
+			} else {
 				r.GradLogits[j] = exp[j]/sum - t.Pi[j]
 			}
 		}
+		r.PolicyLoss = logNorm + weighted
 		if !kILPV04finite(r.PolicyLoss) {
 			return bad()
 		}

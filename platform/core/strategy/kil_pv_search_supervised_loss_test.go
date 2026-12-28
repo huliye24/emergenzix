@@ -127,3 +127,34 @@ func TestKILPV04OneLegal(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+func TestKILPV04ReviewerSaturatedMaximum(t *testing.T) {
+	p, y, x := KILPV04fixture()
+	y.Visits = []uint64{1, 0, 0}
+	y.Pi = []float64{1, 0, 0}
+	y.TargetSHA = KILPV04TargetDigest(y)
+	x.Logits = []float64{40, 0, 1000}
+	q, e := KILPV04SupervisedLoss(p, y, x)
+	want := math.Log1p(math.Exp(-40))
+	if e != nil || q.PolicyLoss <= 0 || math.Abs(q.PolicyLoss-want) > want*1e-14 || math.Abs(q.GradLogits[0]+math.Exp(-40)) > want*1e-14 || math.Abs(q.GradLogits[1]-math.Exp(-40)) > want*1e-14 || q.GradLogits[2] != 0 {
+		t.Fatal(q, e, want)
+	}
+}
+func TestKILPV04ReviewerSaturatedTailOrderAndComplement(t *testing.T) {
+	p, y, x := KILPV04fixture()
+	y.Visits = []uint64{0, 1, 0}
+	y.Pi = []float64{0, 1, 0}
+	y.TargetSHA = KILPV04TargetDigest(y)
+	x.Logits = []float64{-40, 0, math.MaxFloat64}
+	q, e := KILPV04SupervisedLoss(p, y, x)
+	want := math.Exp(-40)
+	if e != nil || math.Abs(q.GradLogits[0]-want) > want*1e-14 || math.Abs(q.GradLogits[1]+want) > want*1e-14 || q.GradLogits[2] != 0 {
+		t.Fatal(q, e)
+	}
+	y.Visits = []uint64{1, 999999999999, 0}
+	y.Pi = []float64{1e-12, .999999999999, 0}
+	y.TargetSHA = KILPV04TargetDigest(y)
+	q, e = KILPV04SupervisedLoss(p, y, x)
+	if e != nil || math.Abs(q.GradLogits[1]-(1e-12-want)) > 1e-26 {
+		t.Fatal(q, e)
+	}
+}
