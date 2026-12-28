@@ -53,6 +53,20 @@ func c293Market(m C293Market, role string) bool {
 	if m.Role != role || m.ReturnUnit != "DECIMAL_RETURN_BP" {
 		return false
 	}
+	// Canonical synthetic instrument labels only; no arbitrary role relabeling
+	// (e.g. ETH, SPX, or an ETF proxy). Actual source/contract authenticity
+	// is not established by matching these names.
+	if role == "BTC" {
+		if m.Instrument != "BTCUSDT" && m.Instrument != "BTCUSD" {
+			return false
+		}
+	} else if role == "NASDAQ" {
+		if m.Instrument != "NDX" && m.Instrument != "IXIC" {
+			return false
+		}
+	} else {
+		return false
+	}
 	for _, s := range []string{m.Instrument, m.Venue, m.Source, m.DatasetVersion, m.CalendarVersion} {
 		if !c293ID(s) {
 			return false

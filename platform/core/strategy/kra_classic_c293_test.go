@@ -131,3 +131,34 @@ func TestC293ReviewerIdentityAndReturnDomain(t *testing.T) {
 		t.Errorf("valid domain endpoint rejected: %+v %v", q, e)
 	}
 }
+
+func TestC293ReviewerBenchmarkIdentity(t *testing.T) {
+	for _, pair := range [][2]string{{"ETHUSDT", "SPX"}, {"ETHUSDT", "NDX"}, {"BTCUSDT", "SPX"}, {"btcUSDT", "NDX"}, {"BTCUSDT", "QQQ"}} {
+		p, r := c293Fixture()
+		p.BTC.Instrument = pair[0]
+		p.Nasdaq.Instrument = pair[1]
+		for i := range r {
+			if r[i].Market.Role == "BTC" {
+				r[i].Market = p.BTC
+			} else {
+				r[i].Market = p.Nasdaq
+			}
+		}
+		if q, e := C293CalendarStudy(p, r); e == nil {
+			t.Errorf("unsupported canonical instrument pair %v accepted: %+v", pair, q)
+		}
+	}
+	p, r := c293Fixture()
+	p.BTC.Instrument = "BTCUSD"
+	p.Nasdaq.Instrument = "IXIC"
+	for i := range r {
+		if r[i].Market.Role == "BTC" {
+			r[i].Market = p.BTC
+		} else {
+			r[i].Market = p.Nasdaq
+		}
+	}
+	if q, e := C293CalendarStudy(p, r); e != nil || !q.BreakdownKnown {
+		t.Errorf("supported synthetic benchmark pair rejected: %+v %v", q, e)
+	}
+}
