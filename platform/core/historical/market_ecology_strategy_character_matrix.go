@@ -76,6 +76,10 @@ func me14Float(x *big.Rat) (float64, error) {
 	return v, nil
 }
 func me14CellOK(c ME14Cell) bool {
+	// Equal strategy and version identify the same policy, not a comparator.
+	if c.Strategy == c.Baseline && c.StrategyVersion == c.BaselineVersion {
+		return false
+	}
 	for _, v := range []string{c.Strategy, c.Family, c.StrategyVersion, c.Baseline, c.BaselineVersion, c.Asset, c.ProfileVersion, c.MarketState} {
 		if !me14ID(v) {
 			return false

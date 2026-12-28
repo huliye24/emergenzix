@@ -116,3 +116,32 @@ func TestME14AssertionCannotVerify(t *testing.T) {
 		t.Fatal(s, e)
 	}
 }
+
+func TestME14RejectSelfBaseline(t *testing.T) {
+	p, rows := me14Fixture()
+	p.Expected = p.Expected[:1]
+	p.MinSamples = 1
+	rows = rows[:1]
+	c := &p.Expected[0].Cell
+	c.Baseline, c.BaselineVersion = c.Strategy, c.StrategyVersion
+	rows[0].Baseline.ID, rows[0].Baseline.Version = c.Baseline, c.BaselineVersion
+	// Same identity, same world, unequal net/cost must not claim an advantage.
+	if r, e := BuildME14Matrix(p, rows); e == nil || r.Status != "INVALID" || len(r.Cells) != 0 {
+		t.Fatalf("self-baseline was admitted: %+v %v", r, e)
+	}
+	// Even equal outcomes or missing evidence cannot constitute a distinct comparison.
+	rows[0].Baseline = rows[0].Candidate
+	if r, e := BuildME14Matrix(p, rows); e == nil || r.Status != "INVALID" {
+		t.Fatalf("identical comparator was admitted: %+v %v", r, e)
+	}
+	if r, e := BuildME14Matrix(p, nil); e == nil || r.Status != "INVALID" {
+		t.Fatalf("missing self-baseline was admitted: %+v %v", r, e)
+	}
+	// A deliberately frozen different version of the same strategy is a distinct identity.
+	c.BaselineVersion = "prior"
+	rows[0].Baseline.Version = c.BaselineVersion
+	rows[0].Baseline.Net = 5
+	if r, e := BuildME14Matrix(p, rows); e != nil || len(r.Cells) != 1 || r.Cells[0].MeanDifference != 5 {
+		t.Fatalf("distinct prior version rejected: %+v %v", r, e)
+	}
+}
