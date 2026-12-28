@@ -12,13 +12,13 @@ func c049Fixture(v ...float64) ([]C049Snapshot, C049Config) {
 	s := make([]C049Snapshot, len(v))
 	for i, w := range v {
 		d := t0.Add(time.Duration(i) * time.Second)
-		s[i] = C049Snapshot{Time: d, AvailableAt: d, Market: "synthetic", QuoteUnit: "USD", Bid: 100, Ask: 100 + w}
+		s[i] = C049Snapshot{Time: d, AvailableAt: d, Market: "synthetic", QuoteUnit: "USD", Dataset: "fixture", Version: "v1", Source: "fixture-source", Scope: "SYNTHETIC_ENGINEERING", Bid: 100, Ask: 100 + w}
 	}
 	cutoff := t0.Add(time.Second)
 	if len(v) > 1 {
 		cutoff = s[len(s)-1].Time
 	}
-	return s, C049Config{Dataset: "fixture", Version: "v1", Market: "synthetic", QuoteUnit: "USD", Start: t0, Cutoff: cutoff, Threshold: 10, ExpectedSamples: len(v), RecoveryWindow: 10 * time.Second, MaxGap: 2 * time.Second, DecisionLag: time.Second}
+	return s, C049Config{Dataset: "fixture", Version: "v1", Source: "fixture-source", Scope: "SYNTHETIC_ENGINEERING", FrozenAt: t0.Add(-10 * time.Second), Market: "synthetic", QuoteUnit: "USD", Start: t0, Cutoff: cutoff, Threshold: 10, ExpectedSamples: len(v), RecoveryWindow: 10 * time.Second, MaxGap: 2 * time.Second, DecisionLag: time.Second}
 }
 func TestC049FirstRecoveryRed(t *testing.T) {
 	s, _ := c049Fixture(5, 20, 8, 9, 20)
@@ -179,5 +179,40 @@ func TestC049BoundaryAndLateCannotClaimComplete(t *testing.T) {
 	a, e = AnalyzeC049(s, c)
 	if e != nil || a.Status != "UNKNOWN" || a.LateSamples != 1 || a.MissingSamples != 0 {
 		t.Fatal(a, e)
+	}
+}
+
+func TestC049FutureReceiptCannotPoisonVisibleClock(t *testing.T) {
+	s, c := c049Fixture(5, 20, 8, 20, 8)
+	s[1].AvailableAt = c.Cutoff.Add(time.Second)
+	s[1].Ask = math.NaN()
+	got, e := AnalyzeC049(s, c)
+	if e != nil || got.ValidSamples != 4 || got.MissingSamples != 1 || got.Recovered != 1 {
+		t.Fatal(got, e)
+	}
+	missing := append(append([]C049Snapshot(nil), s[:1]...), s[2:]...)
+	want, e := AnalyzeC049(missing, c)
+	if e != nil || !reflect.DeepEqual(want.Events, got.Events) || want.ValidSamples != got.ValidSamples {
+		t.Fatal(want, got, e)
+	}
+}
+
+func TestC049FrozenSourceBinding(t *testing.T) {
+	for _, change := range []func(*C049Snapshot){
+		func(q *C049Snapshot) { q.Dataset = "other" },
+		func(q *C049Snapshot) { q.Version = "other" },
+		func(q *C049Snapshot) { q.Source = "other" },
+		func(q *C049Snapshot) { q.Scope = "other" },
+	} {
+		s, c := c049Fixture(5, 20, 8)
+		change(&s[1])
+		if _, e := AnalyzeC049(s, c); e == nil {
+			t.Fatal("unbound quote accepted")
+		}
+	}
+	s, c := c049Fixture(5, 20, 8)
+	c.FrozenAt = c.Start.Add(time.Second)
+	if _, e := AnalyzeC049(s, c); e == nil {
+		t.Fatal("posthoc freeze accepted")
 	}
 }
