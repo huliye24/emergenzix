@@ -40,6 +40,7 @@ type KILPV04Prediction struct {
 }
 type KILPV04LossResult struct {
 	Status, Reduction, PolicyMode, ValueLossKind              string
+	RawValueDisplayUnderflow                                  bool
 	PolicyKnown, ValueKnown, ActualVerified                   bool
 	PolicyLoss, RawValueLoss, ValueLoss, TotalLoss, GradValue float64
 	GradLogits                                                []float64
@@ -214,11 +215,10 @@ func KILPV04SupervisedLoss(p KILPV04Plan, t KILPV04Target, x KILPV04Prediction) 
 				maxIndex = j
 			}
 		}
-		exp := make([]float64, n)
 		delta := make([]float64, n)
-		// Sum the tail separately from one exact maximum term. Adding
-		// exp(-40) to 1 rounds to 1 in binary64; Log1p(tail) preserves it.
-		tail, tailComp := 0., 0.
+		// Scale the entire nonmaximum tail before exponentiation. Individual
+		// exp(-746) rounds to zero but thousands together are representable.
+		minTailDelta := math.Inf(1)
 		for j, l := range x.Logits {
 			if !p.Legal[j] {
 				continue
@@ -228,13 +228,30 @@ func KILPV04SupervisedLoss(p KILPV04Plan, t KILPV04Target, x KILPV04Prediction) 
 				return bad()
 			}
 			delta[j] = d
-			exp[j] = math.Exp(-d)
-			if j != maxIndex {
-				y := exp[j] - tailComp
-				next := tail + y
-				tailComp = (next - tail) - y
-				tail = next
+			if j != maxIndex && d < minTailDelta {
+				minTailDelta = d
 			}
+		}
+		tail := 0.
+		if !math.IsInf(minTailDelta, 1) {
+			scaled, comp := 0., 0.
+			for j, d := range delta {
+				if !p.Legal[j] || j == maxIndex {
+					continue
+				}
+				v := math.Exp(-(d - minTailDelta))
+				y := v - comp
+				next := scaled + y
+				comp = (next - scaled) - y
+				scaled = next
+			}
+			if scaled < 1 || !kILPV04finite(scaled) {
+				return bad()
+			}
+			// This is the first conversion of the total tail into its true
+			// magnitude. Zero here means the aggregate is below binary64's
+			// representable range, not individual-term underflow.
+			tail = math.Exp(math.Log(scaled) - minTailDelta)
 		}
 		sum := 1 + tail
 		if sum < 1 || !kILPV04finite(sum) {
@@ -260,7 +277,7 @@ func KILPV04SupervisedLoss(p KILPV04Plan, t KILPV04Target, x KILPV04Prediction) 
 				targetComplement, _ := big.NewRat(int64(r.VisitCount-t.Visits[j]), int64(r.VisitCount)).Float64()
 				r.GradLogits[j] = targetComplement - tail/sum
 			} else {
-				r.GradLogits[j] = exp[j]/sum - t.Pi[j]
+				r.GradLogits[j] = math.Exp(-delta[j]-logNorm) - t.Pi[j]
 			}
 		}
 		r.PolicyLoss = logNorm + weighted
@@ -269,23 +286,40 @@ func KILPV04SupervisedLoss(p KILPV04Plan, t KILPV04Target, x KILPV04Prediction) 
 		}
 		r.PolicyKnown = true
 	}
-	d := x.Value - t.Z
-	grad := 0.
+	// Exact binary64 rationals preserve a weighted quadratic even when the
+	// unweighted square would underflow. The raw display explicitly flags
+	// such rounding; an unrepresentable nonzero weighted loss or derivative
+	// fails closed instead of reporting a measured zero.
+	d := new(big.Rat).Sub(new(big.Rat).SetFloat64(x.Value), new(big.Rat).SetFloat64(t.Z))
+	raw, gradient := new(big.Rat), new(big.Rat)
 	if p.ValueLoss == "MSE" {
-		r.RawValueLoss = d * d
-		grad = 2 * d
+		raw.Mul(d, d)
+		gradient.Mul(big.NewRat(2, 1), d)
 	} else {
-		ad := math.Abs(d)
-		if ad <= p.HuberDelta {
-			r.RawValueLoss = .5 * d * d
-			grad = d
+		ad := new(big.Rat).Abs(d)
+		h := new(big.Rat).SetFloat64(p.HuberDelta)
+		if ad.Cmp(h) <= 0 {
+			raw.Quo(new(big.Rat).Mul(d, d), big.NewRat(2, 1))
+			gradient.Set(d)
 		} else {
-			r.RawValueLoss = p.HuberDelta * (ad - .5*p.HuberDelta)
-			grad = math.Copysign(p.HuberDelta, d)
+			raw.Mul(h, new(big.Rat).Sub(ad, new(big.Rat).Quo(h, big.NewRat(2, 1))))
+			gradient.Set(h)
+			if d.Sign() < 0 {
+				gradient.Neg(gradient)
+			}
 		}
 	}
-	r.ValueLoss = p.ValueCoefficient * r.RawValueLoss
-	r.GradValue = p.ValueCoefficient * grad
+	coeff := new(big.Rat).SetFloat64(p.ValueCoefficient)
+	r.RawValueLoss, _ = raw.Float64()
+	r.RawValueDisplayUnderflow = r.RawValueLoss == 0 && raw.Sign() != 0
+	weightedLoss := new(big.Rat).Mul(raw, coeff)
+	weightedGrad := new(big.Rat).Mul(gradient, coeff)
+	r.ValueLoss, _ = weightedLoss.Float64()
+	r.GradValue, _ = weightedGrad.Float64()
+	if r.ValueLoss == 0 && weightedLoss.Sign() != 0 || r.GradValue == 0 && weightedGrad.Sign() != 0 {
+		return bad()
+	}
+
 	r.TotalLoss = r.PolicyLoss + r.ValueLoss
 	if !kILPV04finite(r.ValueLoss) || !kILPV04finite(r.GradValue) || !kILPV04finite(r.TotalLoss) {
 		return bad()

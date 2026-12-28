@@ -158,3 +158,65 @@ func TestKILPV04ReviewerSaturatedTailOrderAndComplement(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+func TestKILPV04ReviewerAggregateSubnormalAndWeightedSquare(t *testing.T) {
+	p, y, x := KILPV04fixture()
+	n := KILPV04MaxActions
+	p.Actions = make([]string, n)
+	p.Legal = make([]bool, n)
+	x.Logits = make([]float64, n)
+	y.Visits = make([]uint64, n)
+	y.Pi = make([]float64, n)
+	for j := 0; j < n; j++ {
+		p.Actions[j] = fmt.Sprint("action-", j)
+		p.Legal[j] = true
+		x.Logits[j] = -746
+	}
+	x.Logits[0] = 0
+	y.Visits[0] = 1
+	y.Pi[0] = 1
+	p.Identity.ActionSchemaSHA = KILPV04ActionSchemaDigest(p.Actions)
+	y.Identity = p.Identity
+	x.Identity = p.Identity
+	x.ActionOrder = append([]string(nil), p.Actions...)
+	x.PlanSHA = KILPV04PlanDigest(p)
+	y.PlanSHA = x.PlanSHA
+	y.TargetSHA = KILPV04TargetDigest(y)
+	q, e := KILPV04SupervisedLoss(p, y, x)
+	want := math.Exp(math.Log(float64(n-1)) - 746)
+	if e != nil || q.PolicyLoss <= 0 || math.Abs(q.PolicyLoss-want) > 2*math.SmallestNonzeroFloat64 || math.Abs(q.GradLogits[0]+want) > 2*math.SmallestNonzeroFloat64 {
+		t.Error("aggregate positive subnormal lost", q.PolicyLoss, q.GradLogits[0], want, e)
+	}
+	p, y, x = KILPV04fixture()
+	p.ValueCoefficient = 1e6
+	x.PlanSHA = KILPV04PlanDigest(p)
+	y.PlanSHA = x.PlanSHA
+	x.Value = 1e-163
+	y.Z = 0
+	y.TargetSHA = KILPV04TargetDigest(y)
+	q, e = KILPV04SupervisedLoss(p, y, x)
+	want = (x.Value * 1e3) * (x.Value * 1e3)
+	if e != nil || q.ValueLoss <= 0 || math.Abs(q.ValueLoss-want) > 2*math.SmallestNonzeroFloat64 {
+		t.Error("weighted positive subnormal lost", q.ValueLoss, want, e)
+	}
+}
+func TestKILPV04ReviewerWeightedDisplayAndFailClosed(t *testing.T) {
+	p, y, x := KILPV04fixture()
+	p.ValueCoefficient = 1e6
+	x.PlanSHA = KILPV04PlanDigest(p)
+	y.PlanSHA = x.PlanSHA
+	x.Value = 1e-163
+	y.Z = 0
+	y.TargetSHA = KILPV04TargetDigest(y)
+	q, e := KILPV04SupervisedLoss(p, y, x)
+	if e != nil || !q.RawValueDisplayUnderflow || q.RawValueLoss != 0 || q.ValueLoss <= 0 {
+		t.Fatal(q, e)
+	}
+	p.ValueCoefficient = 1
+	x.PlanSHA = KILPV04PlanDigest(p)
+	y.PlanSHA = x.PlanSHA
+	y.TargetSHA = KILPV04TargetDigest(y)
+	q, e = KILPV04SupervisedLoss(p, y, x)
+	if e == nil || q.Status != "INVALID" || len(q.GradLogits) != 0 {
+		t.Fatal("unrepresentable weighted loss reported as success", q, e)
+	}
+}
