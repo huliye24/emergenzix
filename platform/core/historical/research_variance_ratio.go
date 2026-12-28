@@ -1,96 +1,112 @@
 package historical
 
 import (
-    "errors"
-    "math"
+	"errors"
+	"math"
+	"math/big"
 )
 
-// OverlapVarianceRatio computes the overlapping-horizon variance ratio for a
-// series of chronological, evenly spaced log‑returns (or any additive series).
-// values must contain at least three observations. q defines an integer horizon
-// such that 2 <= q < len(values)-1 and (len(values)-q+1) >= 2. The function
-// operates on the first‑step differences of values. For a series v[0], …, v[n‑1]
-// the first‑step differences are d[i] = v[i+1]-v[i]. The algorithm then:
-//
-//   1. Compute the sample variance of the one‑step differences: σ²₁ =
-//      Σ(d[i]-μ₁)² / (n‑2).
-//   2. Compute the series of overlapping q‑step summed differences: s[j] =
-//      Σ_{k=0..q-1} d[j+k] = v[j+q]-v[j] for j = 0 … n‑q.
-//   3. Compute the sample variance of s: σ²_q = Σ(s[j]-μ_q)² / (n‑q).
-//   4. Return σ²_q / (q * σ²₁).
-//
-// The function returns an error if q is out of bounds, if there are
-// insufficient samples to compute variances, or if σ²₁ is zero (variance of
-// one‑step increments is undefined for a constant series).
+const T900x174MaxWork = 10_000_000
+const T900x174MaxSamples = 100000
+
+// T900x174VarianceRatioReport describes caller-frozen chronological, equally
+// spaced additive one-step increments. The []float64 input cannot prove
+// spacing; caller must establish it. No second differencing, resampling,
+// scaling correction, p-value, or predictive interpretation.
+type T900x174VarianceRatioReport struct {
+	N, Q, OverlapCount, OneDF, OverlapDF                      int
+	OneMean, OverlapMean, OneVariance, OverlapVariance, Ratio float64
+}
+type t900x174Moments struct {
+	n       int
+	sum, sq big.Rat
+}
+
+func (m *t900x174Moments) add(x *big.Rat) {
+	m.n++
+	m.sum.Add(&m.sum, x)
+	m.sq.Add(&m.sq, new(big.Rat).Mul(x, x))
+}
+func (m *t900x174Moments) mean() *big.Rat { return new(big.Rat).Quo(&m.sum, big.NewRat(int64(m.n), 1)) }
+func (m *t900x174Moments) variance() *big.Rat {
+	n := int64(m.n)
+	numer := new(big.Rat).Sub(new(big.Rat).Mul(&m.sq, big.NewRat(n, 1)), new(big.Rat).Mul(&m.sum, &m.sum))
+	return numer.Quo(numer, big.NewRat(n*(n-1), 1))
+}
+
+// The legacy signature is retained; input is already one-step increments.
 func OverlapVarianceRatio(values []float64, q int) (float64, error) {
-    n := len(values)
-    if n < 3 {
-        return 0, errors.New("insufficient values")
-    }
-    if q < 2 || q >= n {
-        return 0, errors.New("invalid q")
-    }
-    if n-q+1 < 2 {
-        return 0, errors.New("insufficient overlapping sums")
-    }
-    const maxVarianceRatioWork = int64(10_000_000)
-    if int64(q) > 0 && int64(n) > maxVarianceRatioWork/int64(q) {
-        return 0, errors.New("n*q work exceeds bounded maximum")
-    }
+	r, e := T900x174OverlapVarianceRatio(values, q)
+	return r.Ratio, e
+}
 
-    // One‑step differences d[0 .. n-2]
-    d := make([]float64, n-1)
-    for i := 0; i < n-1; i++ {
-        d[i] = values[i+1] - values[i]
-    }
-
-    // Mean of d
-    mean1 := 0.0
-    for _, v := range d {
-        mean1 += v
-    }
-    mean1 /= float64(len(d))
-
-    // Sample variance of d (unbiased)
-    sumSq1 := 0.0
-    for _, v := range d {
-        diff := v - mean1
-        sumSq1 += diff * diff
-    }
-    var1 := sumSq1 / float64(len(d)-1)
-    if math.IsNaN(var1) || math.IsInf(var1, 0) {
-        return 0, errors.New("undefined variance of one‑step increments")
-    }
-    if var1 == 0 {
-        return 0, errors.New("zero variance of one‑step increments")
-    }
-
-    // Summed q‑step series s[0 .. n-q]
-    nSums := n - q
-    s := make([]float64, nSums)
-    for i := 0; i < nSums; i++ {
-        // sum of d[i:i+q] which equals values[i+q]-values[i]
-        s[i] = values[i+q] - values[i]
-    }
-
-    // Mean of s
-    meanQ := 0.0
-    for _, v := range s {
-        meanQ += v
-    }
-    meanQ /= float64(len(s))
-
-    sumSqQ := 0.0
-    for _, v := range s {
-        diff := v - meanQ
-        sumSqQ += diff * diff
-    }
-    varQ := sumSqQ / float64(len(s)-1)
-
-    if math.IsNaN(varQ) || math.IsInf(varQ, 0) {
-        return 0, errors.New("undefined variance of q‑step sums")
-    }
-
-    ratio := varQ / (float64(q) * var1)
-    return ratio, nil
+// T900x174OverlapVarianceRatio uses sample variances with denominator n-1
+// and m-1, m=n-q+1 overlapping rolling sums. Correlation between overlapping
+// sums is not corrected and no Lo-MacKinlay statistical inference is made.
+// Exact binary64 rationals preserve cancellation and avoid false zero variance;
+// actual nonfinite rolling sums or unrepresentable output statistics reject.
+func T900x174OverlapVarianceRatio(values []float64, q int) (T900x174VarianceRatioReport, error) {
+	bad := func() (T900x174VarianceRatioReport, error) {
+		return T900x174VarianceRatioReport{}, errors.New("invalid or unrepresentable overlapping variance ratio")
+	}
+	n := len(values)
+	if n < 3 || n > T900x174MaxSamples || q < 2 || q >= n || n > T900x174MaxWork/q {
+		return bad()
+	}
+	max := new(big.Rat).SetFloat64(math.MaxFloat64)
+	representable := func(x *big.Rat) (float64, bool) {
+		// Check exact finite range, and reject loss of a nonzero result.
+		if new(big.Rat).Abs(x).Cmp(max) > 0 {
+			return 0, false
+		}
+		y, _ := x.Float64()
+		return y, !math.IsInf(y, 0) && !math.IsNaN(y) && (y != 0 || x.Sign() == 0)
+	}
+	var one, over t900x174Moments
+	for _, v := range values {
+		if math.IsInf(v, 0) || math.IsNaN(v) {
+			return bad()
+		}
+		one.add(new(big.Rat).SetFloat64(v))
+	}
+	var running big.Rat
+	for i, v := range values {
+		running.Add(&running, new(big.Rat).SetFloat64(v))
+		if i >= q {
+			running.Sub(&running, new(big.Rat).SetFloat64(values[i-q]))
+		}
+		if i >= q-1 {
+			if _, ok := representable(&running); !ok {
+				return bad()
+			}
+			over.add(&running)
+		}
+	}
+	v1, vq := one.variance(), over.variance()
+	if v1.Sign() <= 0 || vq.Sign() < 0 {
+		return bad()
+	}
+	denominator := new(big.Rat).Mul(v1, big.NewRat(int64(q), 1))
+	ratio := new(big.Rat).Quo(vq, denominator)
+	r := T900x174VarianceRatioReport{N: n, Q: q, OverlapCount: n - q + 1, OneDF: n - 1, OverlapDF: n - q}
+	var ok bool
+	if r.OneMean, ok = representable(one.mean()); !ok {
+		return bad()
+	}
+	if r.OverlapMean, ok = representable(over.mean()); !ok {
+		return bad()
+	}
+	if r.OneVariance, ok = representable(v1); !ok {
+		return bad()
+	}
+	if r.OverlapVariance, ok = representable(vq); !ok {
+		return bad()
+	}
+	if _, ok = representable(denominator); !ok {
+		return bad()
+	}
+	if r.Ratio, ok = representable(ratio); !ok {
+		return bad()
+	}
+	return r, nil
 }
