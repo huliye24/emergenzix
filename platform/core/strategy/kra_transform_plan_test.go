@@ -108,3 +108,27 @@ func TestOneControlledSeat(t *testing.T) {
 		t.Fatalf("variant equal to original should be controlled single seat")
 	}
 }
+
+func TestNoDuplicateVariants(t *testing.T) {
+	orig := TrainWorld{
+		MarketPath:        "/foo",
+		OpponentState:     "state1",
+		SeatBudget:        5,
+		Candidate:         []string{"c1", "c2"},
+		RandomStream:      "seed123",
+		Cost:              10,
+		Engine:            "engineA",
+		ObservationPeriod: 30,
+		PublicAlias:       "alias1",
+		MatchingPriority:  "priority1",
+	}
+
+	plan := KRATransformPlan(orig)
+	for i := 0; i < len(plan); i++ {
+		for j := i + 1; j < len(plan); j++ {
+			if deepEqualWorld(plan[i], plan[j]) {
+				t.Fatalf("duplicate variant found at indices %d and %d", i, j)
+			}
+		}
+	}
+}

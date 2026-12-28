@@ -35,41 +35,40 @@ type RecurrenceResult struct {
 // Module or Fingerprint or non‑positive Version) are skipped.
 // The function is deterministic and safe for concurrent use.
 func ComputeRecurrence(records []ErrorRecord) (map[string]RecurrenceResult, error) {
-	// Map: module -> fingerprint -> slice of versions
-	modMap := map[string]map[string][]int{}
+	// Map: module -> fingerprint -> baseline version
+	modBaseline := map[string]map[string]int{}
+	// Tracking totals and recurrence per module
+	modTotal := map[string]int{}
+	modRecurrence := map[string]int{}
 
 	for _, r := range records {
 		if r.Module == "" || r.Fingerprint == "" || r.Version <= 0 {
 			continue
 		}
-		if _, ok := modMap[r.Module]; !ok {
-			modMap[r.Module] = map[string][]int{}
+		if _, ok := modBaseline[r.Module]; !ok {
+			modBaseline[r.Module] = map[string]int{}
 		}
-		modMap[r.Module][r.Fingerprint] = append(modMap[r.Module][r.Fingerprint], r.Version)
+		// Increment total count for module
+		modTotal[r.Module]++
+		baseline, exists := modBaseline[r.Module][r.Fingerprint]
+		if !exists {
+			// First seen record for this fingerprint becomes baseline
+			modBaseline[r.Module][r.Fingerprint] = r.Version
+			continue
+		}
+		if r.Version > baseline {
+			modRecurrence[r.Module]++
+		}
 	}
 
 	results := make(map[string]RecurrenceResult)
-
-	for mod, fpMap := range modMap {
-		total := 0
-		recurrence := 0
-		for _, vers := range fpMap {
-			if len(vers) == 0 {
-				continue
-			}
-			baseline := vers[0]
-			for _, v := range vers[1:] {
-				if v > baseline {
-					recurrence++
-				}
-			}
-			total += len(vers)
-		}
+	for mod, total := range modTotal {
+		rec := modRecurrence[mod]
 		rate := 0.0
 		if total > 0 {
-			rate = float64(recurrence) / float64(total)
+			rate = float64(rec) / float64(total)
 		}
-		results[mod] = RecurrenceResult{Module: mod, Total: total, RecurrenceCount: recurrence, Rate: rate}
+		results[mod] = RecurrenceResult{Module: mod, Total: total, RecurrenceCount: rec, Rate: rate}
 	}
 
 	return results, nil

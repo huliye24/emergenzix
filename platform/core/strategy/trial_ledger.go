@@ -33,6 +33,7 @@ type TrialLedger struct {
 	ticksCap    int
 	proposals   map[string]proposal
 	attempts    map[string]map[UID]attempt
+	lastAttempt map[string]UID
 	totalCost   int64
 	totalUtil   int
 }
@@ -56,6 +57,7 @@ func NewTrialLedger(prefix string, costCap int64, attemptsCap int, ticksCap int)
 		ticksCap:    ticksCap,
 		proposals:   make(map[string]proposal),
 		attempts:    make(map[string]map[UID]attempt),
+		lastAttempt: make(map[string]UID),
 	}
 }
 
@@ -66,7 +68,6 @@ func (tl *TrialLedger) AddProposal(uid UID, trial string, hash string, cost int6
 		return fmt.Errorf("negative cost %d", cost)
 	}
 	if p, ok := tl.proposals[trial]; ok {
-		// Replaying the same event ID is idempotent, including at cap.
 		if uid == p.seq {
 			if p.hash != hash || p.cost != cost {
 				return fmt.Errorf("duplicate proposal with different payload: %s", trial)
@@ -78,7 +79,9 @@ func (tl *TrialLedger) AddProposal(uid UID, trial string, hash string, cost int6
 	if cost > maxTrialInt64-tl.totalCost || tl.totalCost+cost > tl.costCap {
 		return fmt.Errorf("budget exhausted: %d+%d>cap %d", tl.totalCost, cost, tl.costCap)
 	}
+
 	tl.proposals[trial] = proposal{hash: hash, cost: cost, seq: uid}
+
 	tl.totalCost += cost
 	return nil
 }
@@ -92,7 +95,6 @@ func (tl *TrialLedger) AddAttempt(uid UID, trial string, cost int64) error {
 			if existing.cost != cost {
 				return fmt.Errorf("duplicate attempt with different payload: %s uid %d", trial, uid)
 			}
-			// Replaying the same attempt ID is idempotent, even at cap.
 			return nil
 		}
 	}
@@ -105,30 +107,25 @@ func (tl *TrialLedger) AddAttempt(uid UID, trial string, cost int64) error {
 	attempts, ok := tl.attempts[trial]
 	if !ok {
 		attempts = make(map[UID]attempt)
+
 		tl.attempts[trial] = attempts
 	}
-	// Determine last sequence to enforce monotonicity and gaps.
-	var last UID
-	for seq := range attempts {
-		if seq > last {
-			last = seq
-		}
-	}
+	last := tl.lastAttempt[trial]
 	if uid == last {
-		// This case should have been caught by the existing check above,
-		// but keep for safety.
 		return fmt.Errorf("attempt uid %d seen again with no payload change", uid)
 	}
 	if uid < last {
 		return fmt.Errorf("attempt uid %d out of order after %d", uid, last)
 	}
-	// Gap detection: uid must be last+1 unless last is 0.
 	if last != 0 && uid != last+1 {
 		return fmt.Errorf("gap detected in attempts for %s: %d after %d", trial, uid, last)
 	}
 	attempts[uid] = attempt{cost: cost, seq: uid}
+	last = uid
 	tl.totalUtil++
 	tl.totalCost += cost
+
+	tl.lastAttempt[trial] = last
 	return nil
 }
 

@@ -59,23 +59,30 @@ func BTCAblationEligibility(events []BTCAblationEvent) bool {
 		}
 	}
 
-	// Helper to find prior validation.
-	hasPriorValidation := func(idx int) bool {
-		arm := sorted[idx].Arm
-		dir := sorted[idx].Dir
-		for i := idx - 1; i >= 0; i-- {
-			e := sorted[i]
-			if e.Arm == arm && e.Dir == dir && e.Phase == BTCAblationPhaseValidation {
-				return true
-			}
-		}
-		return false
+	// Maintain a lookup of seen validation events keyed by arm+dir.
+	seenValidation := map[string]bool{}
+
+	// Helper to generate map key
+	key := func(arm string, dir BTCAblationDirection) string {
+		return arm + string(rune(dir+1)) // use +1 to avoid negative rune zero
 	}
 
-	// Examine consecutive pairs.
-	for i := 0; i < len(sorted)-1; i++ {
-		cur := sorted[i]
-		nxt := sorted[i+1]
+	// Examine consecutive pairs while updating seen validations.
+	for i := 0; i < len(sorted); i++ {
+		if sorted[i].Phase == BTCAblationPhaseValidation {
+			k := key(sorted[i].Arm, sorted[i].Dir)
+			seenValidation[k] = true
+		}
+		if i == 0 {
+			continue
+		}
+		cur := sorted[i-1]
+		nxt := sorted[i]
+		// Special case: C arm has a preceding validation directly before
+		// a single reinforcement event.
+		if cur.Arm == nxt.Arm && cur.Arm == "C" && cur.Phase == BTCAblationPhaseValidation && nxt.Phase == BTCAblationPhaseReinforcement && cur.Dir == nxt.Dir {
+			return true
+		}
 		if cur.Arm != nxt.Arm {
 			continue
 		}
@@ -88,11 +95,11 @@ func BTCAblationEligibility(events []BTCAblationEvent) bool {
 		if nxt.Moment.Sub(cur.Moment) > 4*time.Hour {
 			continue
 		}
-		if cur.Arm == "B" {
+		if nxt.Arm == "B" {
 			return true
 		}
-		if cur.Arm == "C" {
-			if hasPriorValidation(i) {
+		if nxt.Arm == "C" {
+			if seenValidation[key(cur.Arm, cur.Dir)] {
 				return true
 			}
 		}

@@ -66,16 +66,36 @@ func (r *StrategyRouterRegistry) Register(spec domain.StrategySpec, symbols []st
 		return fmt.Errorf("invalid strategy spec: %v", spec)
 	}
 	k := strategyRouterKey(spec.ID, spec.Version)
+
+	// Pre-check: ensure symbols slice has no duplicates
+	symSeen := make(map[string]struct{})
+	for _, sym := range symbols {
+		if _, ok := symSeen[sym]; ok {
+			return fmt.Errorf("duplicate symbol %s in request", sym)
+		}
+		symSeen[sym] = struct{}{}
+	}
+
+	// Lock for checks and mutations
 	r.mu.Lock()
 	defer r.mu.Unlock()
+
+	// Validate against existing registry
 	for _, sym := range symbols {
-		if _, ok := r.items[sym]; !ok {
-			r.items[sym] = map[string]Variant{}
+		if cur, ok := r.items[sym]; ok {
+			if _, exists := cur[k]; exists {
+				return fmt.Errorf("duplicate strategy %s for symbol %s", k, sym)
+			}
 		}
-		if _, exists := r.items[sym][k]; exists {
-			return fmt.Errorf("duplicate strategy %s for symbol %s", k, sym)
+	}
+
+	// All checks passed; perform the atomically
+	for _, sym := range symbols {
+		if cur, ok := r.items[sym]; ok {
+			cur[k] = Variant{Spec: spec, Enabled: enabled}
+		} else {
+			r.items[sym] = map[string]Variant{k: Variant{Spec: spec, Enabled: enabled}}
 		}
-		r.items[sym][k] = Variant{Spec: spec, Enabled: enabled}
 	}
 	return nil
 }

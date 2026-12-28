@@ -1,6 +1,9 @@
 package strategy
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 // KRAEvent represents a single KRA event with a sequence number, a millisecond timestamp and a state.
 // In the simulator the sequence number uniquely identifies the chronological order of the event.
@@ -40,7 +43,15 @@ func NewKRAEventBatch(events []KRAEvent) *KRAEventBatch {
 	// Make a copy to keep the batch immutable and sorted.
 	evts := make([]KRAEvent, len(events))
 	copy(evts, events)
-	// Ensure events are sorted by Seq.
+	// Ensure events are sorted by Seq. Use stable sort to preserve original order for equal Seq.
+	sort.SliceStable(evts, func(i, j int) bool { return evts[i].Seq < evts[j].Seq })
+	return &KRAEventBatch{events: evts}
+}
+
+// oldNewKRAEventBatch is the legacy nested comparison implementation used for baseline benchmarks.
+func oldNewKRAEventBatch(events []KRAEvent) *KRAEventBatch {
+	evts := make([]KRAEvent, len(events))
+	copy(evts, events)
 	for i := 0; i < len(evts); i++ {
 		for j := i + 1; j < len(evts); j++ {
 			if evts[j].Seq < evts[i].Seq {

@@ -4,6 +4,15 @@ import (
 	"fmt"
 )
 
+// precomputed labels for 0-63 states to avoid per-loop formatting
+var precomputedLabels [64]string
+
+func init() {
+	for i := 0; i < 64; i++ {
+		precomputedLabels[i] = fmt.Sprintf("%06b", i)
+	}
+}
+
 // StateSupportRuleTable represents the reachability of all 64 states
 // indexed by the state value (0-63). true means the state is reachable.
 // The table can be provided explicitly; for convenience a helper
@@ -94,8 +103,12 @@ func NewStateSupport(rules StateSupportRuleTable, min int) StateSupportClassifie
 // value. If a contradiction is detected (e.g., an unreachable state
 // has positive observations or a negative observation count) the
 // function returns an error.
+//
+// The result slice is pre‑allocated to capacity 64 and populated with
+// immutable canonical label values to avoid repeated allocations and
+// string formatting.
 func (c StateSupportClassifier) Classify(counts map[uint8]int) ([]StateSupportResult, error) {
-	var results []StateSupportResult
+	results := make([]StateSupportResult, 0, 64)
 	for state := 0; state < 64; state++ {
 		val := uint8(state)
 		count, ok := counts[val]
@@ -121,7 +134,7 @@ func (c StateSupportClassifier) Classify(counts map[uint8]int) ([]StateSupportRe
 		} else {
 			class = StateSupportSupported
 		}
-		results = append(results, StateSupportResult{State: val, Label: fmt.Sprintf("%06b", val), Count: count, Class: class})
+		results = append(results, StateSupportResult{State: val, Label: precomputedLabels[val], Count: count, Class: class})
 	}
 	return results, nil
 }

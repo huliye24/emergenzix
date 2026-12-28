@@ -44,6 +44,9 @@ type StrategyEvidence struct {
 	State         PromotionState   `json:"state"`
 	OwnerApproved bool             `json:"owner_approved"`
 	Records       []EvidenceRecord `json:"records"`
+	// evidenceIndex maps a composite key of Kind and RunID to a dummy struct
+	// for fast duplicate detection. It is maintained under the same mutex.
+	evidenceIndex map[string]struct{}
 }
 
 // EvidenceRegistry stores versioned strategy evidence. It is deliberately
@@ -70,12 +73,16 @@ func (r *EvidenceRegistry) Register(id string, version int) error {
 		return errors.New("strategy version must be > 0")
 	}
 	k := evidenceKey(id, version)
+
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if _, exists := r.items[k]; exists {
 		return fmt.Errorf("strategy evidence already exists for %s", k)
 	}
-	r.items[k] = &StrategyEvidence{ID: id, Version: version, State: StateResearch}
+
+	// Create a new strategy evidence with an empty index map
+	reg := &StrategyEvidence{ID: id, Version: version, State: StateResearch, evidenceIndex: map[string]struct{}{}}
+	r.items[k] = reg
 	return nil
 }
 
@@ -107,18 +114,22 @@ func (r *EvidenceRegistry) AddEvidence(id string, version int, record EvidenceRe
 		return errors.New("evidence hash must be a 64-character SHA-256 hex string")
 	}
 	k := evidenceKey(id, version)
+
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	item, ok := r.items[k]
 	if !ok {
 		return fmt.Errorf("strategy %s is not registered", k)
 	}
-	for _, existing := range item.Records {
-		if existing.Kind == record.Kind && existing.RunID == record.RunID {
-			return fmt.Errorf("duplicate evidence %s for %s", record.RunID, k)
-		}
+
+	// Composite key for duplicate detection
+	dupKey := string(record.Kind) + "\x00" + record.RunID
+	if _, exists := item.evidenceIndex[dupKey]; exists {
+		return fmt.Errorf("duplicate evidence %s for %s", record.RunID, k)
 	}
+
 	item.Records = append(item.Records, record)
+	item.evidenceIndex[dupKey] = struct{}{}
 	return nil
 }
 
@@ -133,12 +144,14 @@ func hasKind(records []EvidenceRecord, kind EvidenceKind) bool {
 
 func (r *EvidenceRegistry) Promote(id string, version int, state PromotionState, ownerApproved bool) error {
 	k := evidenceKey(id, version)
+
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	item, ok := r.items[k]
 	if !ok {
 		return fmt.Errorf("strategy %s is not registered", k)
 	}
+
 	switch state {
 	case StateResearch, StateRetired:
 		// Allowed without further evidence; retired is terminal by policy.
@@ -166,6 +179,7 @@ func (r *EvidenceRegistry) Promote(id string, version int, state PromotionState,
 }
 
 func (r *EvidenceRegistry) Get(id string, version int) (StrategyEvidence, bool) {
+
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	item, ok := r.items[evidenceKey(id, version)]

@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sync"
@@ -119,10 +120,14 @@ func updateManifest(instrument, hash string) error {
 func VerifyCacheHash(instrument, expected string) (bool, error) {
 	cacheDir := getCacheDir()
 	path := filepath.Join(cacheDir, fmt.Sprintf("%s.json", instrument))
-	raw, err := os.ReadFile(path)
+	f, err := os.Open(path)
 	if err != nil {
 		return false, err
 	}
-	h := sha256.Sum256(raw)
-	return hex.EncodeToString(h[:]) == expected, nil
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return false, err
+	}
+	return hex.EncodeToString(h.Sum(nil)) == expected, nil
 }
