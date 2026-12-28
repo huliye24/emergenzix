@@ -120,6 +120,8 @@ func Run(instrument string, h4, d1 []domain.Bar, cfg Config) (Result, error) {
 		}
 	}
 
+	// h4 and d1 are private sorted copies; the closed-day cursor is monotonic.
+	dailyEnd := 0
 	for i, bar := range h4 {
 		// 1) independent stops are checked on the current bar first.
 		for _, t := range tranches.List() {
@@ -138,7 +140,11 @@ func Run(instrument string, h4, d1 []domain.Bar, cfg Config) (Result, error) {
 			}
 		}
 		// 2) compute State64 only from history closed at this bar.
-		state, err := state64.Compute(h4[:i+1], d1, bar.CloseTime)
+		// Include every daily close at the cutoff, including equal-time duplicates.
+		for dailyEnd < len(d1) && d1[dailyEnd].CloseTime <= bar.CloseTime {
+			dailyEnd++
+		}
+		state, err := state64.Compute(h4[:i+1], d1[:dailyEnd], bar.CloseTime)
 		if err != nil {
 			continue
 		}
