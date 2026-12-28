@@ -121,6 +121,28 @@ func ResearchEventWindow(p ResearchEventPlan, marks []ResearchEventMark) (Resear
 		if (!m.Known && m.AvailableAt == 0 && m.EventAt > p.Cutoff) || m.AvailableAt > p.Cutoff {
 			continue
 		}
+		// Infer the own-decision deadline from the bounded envelope before
+		// identity or economic payload. No overflow is possible after these
+		// guards: timestamp <=2e12, offset magnitude <=1e12, lag <=1e12.
+		if m.EventAt <= 0 || m.EventAt > 2*ResearchEventLimit || m.Offset == 0 || m.Offset < -ResearchEventLimit || m.Offset > ResearchEventLimit {
+			return bad()
+		}
+		center := m.EventAt - m.Offset
+		if center <= 0 || center > ResearchEventLimit {
+			return bad()
+		}
+		due := m.EventAt + p.PostLag
+		if m.Offset < 0 {
+			due = center
+		}
+		if m.AvailableAt > due {
+			if m.PlanSHA == h && revText(m.EventID) {
+				if v, ok := ev[m.EventID]; ok && offset[m.Offset] && m.EventAt == v.EventAt+m.Offset {
+					late[key{m.EventID, m.Offset}] = true
+				}
+			}
+			continue
+		}
 		if !revText(m.EventID) {
 			return bad()
 		}
@@ -129,12 +151,6 @@ func ResearchEventWindow(p ResearchEventPlan, marks []ResearchEventMark) (Resear
 			return bad()
 		}
 		k := key{m.EventID, m.Offset}
-		if m.AvailableAt > deadline(v, m.Offset) {
-			if m.PlanSHA == h {
-				late[k] = true
-			}
-			continue
-		}
 		if m.PlanSHA != h || m.AvailableAt < m.EventAt || m.Value < -ResearchEventLimit || m.Value > ResearchEventLimit || !m.Known && m.Value != 0 {
 			return bad()
 		}

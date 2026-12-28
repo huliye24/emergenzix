@@ -86,3 +86,37 @@ func TestResearchEventFutureInvisible(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+func TestResearchEventForeignLate(t *testing.T) {
+	p, r := eventFixture()
+	base, e := ResearchEventWindow(p, r)
+	if e != nil {
+		t.Fatal(e)
+	}
+	x := ResearchEventMark{EventID: "foreign-late", Offset: -2, EventAt: 8, AvailableAt: 11, Known: true, Value: ResearchEventLimit + 1}
+	q, e := ResearchEventWindow(p, append(r, x))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("foreign late poisoned report", q, e)
+	}
+	x.Offset = 1
+	x.EventAt = 11
+	x.AvailableAt = 13
+	q, e = ResearchEventWindow(p, append(r, x))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("post late", q, e)
+	}
+	x.AvailableAt = 12
+	if _, e = ResearchEventWindow(p, append(r, x)); e == nil {
+		t.Fatal("timely foreign accepted")
+	}
+	x = r[0]
+	x.AvailableAt = 11
+	x.Value = ResearchEventLimit + 1
+	q, e = ResearchEventWindow(p, append(r, x))
+	if e != nil || !reflect.DeepEqual(base, q) {
+		t.Fatal("late duplicate overrides timely", q, e)
+	}
+	q, e = ResearchEventWindow(p, append(r[1:], x, x))
+	if e != nil || q.Entries[0].Late != 1 {
+		t.Fatal("late-only count", q, e)
+	}
+}
