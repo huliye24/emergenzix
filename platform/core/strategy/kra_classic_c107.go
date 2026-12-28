@@ -1,6 +1,12 @@
 package strategy
 
-import "fmt"
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"unicode/utf8"
+)
 
 const C107Limit int64 = 1000000000000
 const C107Max = 4096
@@ -11,12 +17,15 @@ type C107Plan struct {
 	Count                                    int
 }
 type C107Row struct {
+	PlanSHA                                                  string
 	EventAt, AvailableAt                                     int64
 	Known                                                    bool
 	GrossRealized, Fee, FundingDebit, Slip, WithdrawalMarker int64
 }
 type C107Checkpoint struct{ EventAt, NetSettlement, RetainedMargin, IsolatedMargin, ProtectedPool, WithdrawalMarker int64 }
 type C107Report struct {
+	PlanSHA, TotalsScope                                                                                                                                   string
+	Cutoff                                                                                                                                                 int64
 	Status                                                                                                                                                 string
 	Expected, Received, Known, Missing, NotDue, PairedPrefix, WithdrawalMarkers                                                                            int
 	Complete, RetainedExhausted, IsolatedExhausted, ActualVerified, TradingPermitted                                                                       bool
@@ -32,17 +41,18 @@ type C107Report struct {
 // nonpositive margin; later counterfactual settlements are not presumed possible.
 func C107Compare(p C107Plan, rows []C107Row) (C107Report, error) {
 	bad := func() (C107Report, error) { return C107Report{}, fmt.Errorf("invalid synthetic isolation ledger") }
-	if p.Scope != "SYNTHETIC_ONLY" || p.Unit != "SYNTHETIC_CASH_ATOM" || len(p.FixtureID) < 1 || len(p.FixtureID) > 128 || p.FrozenAt <= 0 || p.StartAt <= p.FrozenAt || p.StartAt > C107Limit || p.Step <= 0 || p.Step > C107Limit || p.Cutoff < p.FrozenAt || p.Initial <= 0 || p.Initial > C107Limit || p.Count < 1 || p.Count > C107Max || len(rows) > C107Max {
+	h := C107PlanSHA(p)
+	if h == "" || len(rows) > C107Max {
 		return bad()
 	}
-	out := C107Report{Status: "UNKNOWN_INCOMPLETE_PAIRED_PATH", Expected: p.Count, RetainedMargin: p.Initial, IsolatedMargin: p.Initial}
+	out := C107Report{PlanSHA: h, Cutoff: p.Cutoff, TotalsScope: "CONTIGUOUS_PREFIX_ONLY", Status: "UNKNOWN_INCOMPLETE_PAIRED_PATH", Expected: p.Count, RetainedMargin: p.Initial, IsolatedMargin: p.Initial}
 	by := map[int64]C107Row{}
 	bound := func(a int64) bool { return a >= -C107Limit && a <= C107Limit }
 	for _, r := range rows {
 		if r.AvailableAt > p.Cutoff {
 			continue
 		}
-		if r.EventAt < p.StartAt || r.EventAt > p.StartAt+int64(p.Count-1)*p.Step || (r.EventAt-p.StartAt)%p.Step != 0 || r.AvailableAt < r.EventAt {
+		if r.PlanSHA != h || r.EventAt < p.StartAt || r.EventAt > p.StartAt+int64(p.Count-1)*p.Step || (r.EventAt-p.StartAt)%p.Step != 0 || r.AvailableAt < r.EventAt {
 			return bad()
 		}
 		if _, ok := by[r.EventAt]; ok {
@@ -112,9 +122,22 @@ func C107Compare(p C107Plan, rows []C107Row) (C107Report, error) {
 	}
 	if out.PairedPrefix == p.Count {
 		out.Complete = true
+		out.TotalsScope = "FULL_PATH"
 		if !out.RetainedExhausted && !out.IsolatedExhausted {
 			out.Status = "SYNTHETIC_COMPLETE"
 		}
 	}
 	return out, nil
+}
+
+// PlanSHA binds the frozen synthetic ledger convention and all plan fields except
+// report-only Cutoff; caller supplied hash is structural, not authenticated evidence.
+func C107PlanSHA(p C107Plan) string {
+	if p.Scope != "SYNTHETIC_ONLY" || p.Unit != "SYNTHETIC_CASH_ATOM" || len(p.FixtureID) < 1 || len(p.FixtureID) > 128 || !utf8.ValidString(p.FixtureID) || p.FrozenAt <= 0 || p.StartAt <= p.FrozenAt || p.StartAt > C107Limit || p.Step <= 0 || p.Step > C107Limit || p.Cutoff < p.FrozenAt || p.Initial <= 0 || p.Initial > C107Limit || p.Count < 1 || p.Count > C107Max {
+		return ""
+	}
+	p.Cutoff = 0
+	b, _ := json.Marshal(p)
+	d := sha256.Sum256(append([]byte("C107-frozen-ledger-v1\x00"), b...))
+	return hex.EncodeToString(d[:])
 }
