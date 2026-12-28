@@ -78,6 +78,8 @@ type C301Account struct {
 	Known                                             bool
 }
 type C301Report struct {
+	// Exact full-supply role shares remain empty until all expected accounts and supply are observed.
+	RoleShareStatus, ObservedCustodySupplyShareLowerBound, ObservedDirectSupplyShareLowerBound, ObservedUnclassifiedSupplyShareLowerBound                                    string
 	PlanSHA, Status, AccountHHI, TopNAccountShare, CustodySupplyShare, DirectSupplyShare, UnclassifiedSupplyShare, DirectGroupHHI, EconomicStatus, BeneficialOwnershipStatus string
 	Expected, Known, Missing, NotDue                                                                                                                                         int
 	KnownLots, CustodyLots, DirectLots, UnclassifiedLots, UnobservedLots                                                                                                     int64
@@ -161,7 +163,7 @@ func C301Audit(p C301Plan, obs []C301Account) (C301Report, error) {
 	seen := map[string]bool{}
 	groups := map[string]int64{}
 	vals := []int64{}
-	r := C301Report{PlanSHA: sha, Status: "UNKNOWN_INCOMPLETE_SYNTHETIC_CENSUS", EconomicStatus: "UNKNOWN_NO_EXECUTION", BeneficialOwnershipStatus: "UNKNOWN_NOT_AUTHENTICATED", Expected: len(p.Expected)}
+	r := C301Report{PlanSHA: sha, Status: "UNKNOWN_INCOMPLETE_SYNTHETIC_CENSUS", RoleShareStatus: "UNKNOWN_INCOMPLETE_SYNTHETIC_ROLE_CENSUS", EconomicStatus: "UNKNOWN_NO_EXECUTION", BeneficialOwnershipStatus: "UNKNOWN_NOT_AUTHENTICATED", Expected: len(p.Expected)}
 	for _, x := range obs {
 		if x.AvailableAt > p.Cutoff || (!x.Known && x.AvailableAt == 0 && x.At > p.Cutoff) {
 			continue
@@ -198,13 +200,17 @@ func C301Audit(p C301Plan, obs []C301Account) (C301Report, error) {
 		return r, nil
 	}
 	r.Missing = r.Expected - r.Known
-	r.CustodySupplyShare = big.NewRat(r.CustodyLots, p.SupplyLots).RatString()
-	r.DirectSupplyShare = big.NewRat(r.DirectLots, p.SupplyLots).RatString()
-	r.UnclassifiedSupplyShare = big.NewRat(r.UnclassifiedLots, p.SupplyLots).RatString()
+	r.ObservedCustodySupplyShareLowerBound = big.NewRat(r.CustodyLots, p.SupplyLots).RatString()
+	r.ObservedDirectSupplyShareLowerBound = big.NewRat(r.DirectLots, p.SupplyLots).RatString()
+	r.ObservedUnclassifiedSupplyShareLowerBound = big.NewRat(r.UnclassifiedLots, p.SupplyLots).RatString()
 	if r.Known != r.Expected || r.UnobservedLots != 0 {
 		return r, nil
 	}
 	r.Status = "SYNTHETIC_ACCOUNT_CONCENTRATION_ONLY"
+	r.RoleShareStatus = "COMPLETE_CALLER_DECLARED_SYNTHETIC_ROLE_CENSUS"
+	r.CustodySupplyShare = r.ObservedCustodySupplyShareLowerBound
+	r.DirectSupplyShare = r.ObservedDirectSupplyShareLowerBound
+	r.UnclassifiedSupplyShare = r.ObservedUnclassifiedSupplyShareLowerBound
 	r.AccountHHI, r.TopNAccountShare = c301RatMetrics(vals, p.SupplyLots, p.TopN)
 	// Only the declared direct subset has the declared grouping metric. Custody
 	// balances are not one beneficial owner and are never assigned to a person.

@@ -74,3 +74,26 @@ func TestC301DeterministicNoMutation(t *testing.T) {
 		t.Fatal(r, q, e, e2)
 	}
 }
+
+func TestC301PartialSharesUnknown(t *testing.T) {
+	p, v := c301Fixture()
+	r, e := C301Audit(p, v[:2])
+	if e != nil || r.UnobservedLots != 10 || r.CustodySupplyShare != "" || r.DirectSupplyShare != "" || r.UnclassifiedSupplyShare != "" {
+		t.Fatal("partial classification was presented as exact supply share", r, e)
+	}
+}
+
+func TestC301LowerBoundAndUnclassified(t *testing.T) {
+	p, v := c301Fixture()
+	r, e := C301Audit(p, v[:2])
+	if e != nil || r.RoleShareStatus != "UNKNOWN_INCOMPLETE_SYNTHETIC_ROLE_CENSUS" || r.ObservedCustodySupplyShareLowerBound != "3/5" || r.ObservedDirectSupplyShareLowerBound != "3/10" || r.ObservedUnclassifiedSupplyShareLowerBound != "0" || r.UnclassifiedSupplyShare != "" {
+		t.Fatal(r, e)
+	}
+	v[2].Role = "UNCLASSIFIED"
+	v[2].OwnerGroup = ""
+	v[2].ReceiptSHA = C301ReceiptSHA(v[2])
+	r, e = C301Audit(p, v)
+	if e != nil || r.RoleShareStatus != "COMPLETE_CALLER_DECLARED_SYNTHETIC_ROLE_CENSUS" || r.UnclassifiedSupplyShare != "1/10" || r.DirectSupplyShare != "3/10" {
+		t.Fatal(r, e)
+	}
+}
