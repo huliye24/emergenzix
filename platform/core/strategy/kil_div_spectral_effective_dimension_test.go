@@ -161,3 +161,19 @@ func TestKILDIV03ReviewerPSDZeroPivotAndShift(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestKILDIV03PublicShapeGuards(t *testing.T) {
+	if KILDIV03MatrixDigest(KILDIV03Matrix{}) != "" {
+		t.Fatal("empty matrix fingerprint")
+	}
+	p, m, s := KILDIV03fixture([][]float64{{1, 0}, {0, 1}}, []float64{1, 1})
+	m.Values[1] = nil
+	if q, e := KILDIV03Audit(p, m, s); e == nil || q.DimensionKnown {
+		t.Fatal(q, e)
+	}
+	p, m, s = KILDIV03fixture([][]float64{{1, 0}, {0, 1}}, []float64{1, 1})
+	m.Identity.Dataset = string(make([]byte, 1024))
+	if KILDIV03MatrixDigest(m) != "" {
+		t.Fatal("oversized identity fingerprint")
+	}
+}
