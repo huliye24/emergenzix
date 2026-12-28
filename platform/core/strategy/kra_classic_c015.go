@@ -16,7 +16,10 @@ func c015Finite(x float64) bool  { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 func c015Rat(x float64) *big.Rat { return new(big.Rat).SetFloat64(x) }
 func c015Float(x *big.Rat) (float64, bool) {
 	v, _ := x.Float64()
-	return v, c015Finite(v) && (v != 0 || x.Sign() == 0)
+	if !c015Finite(v) || (v == 0 && x.Sign() != 0) {
+		return 0, false
+	}
+	return v, true
 }
 func c015Token(s string) bool {
 	return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s && !strings.ContainsAny(s, "\x00\r\n\t")
@@ -96,10 +99,10 @@ type C015Group struct {
 	MeanKnown         bool
 }
 type C015Report struct {
-	Expected, KnownRankInputs, MissingRankInputs, KnownRSI, MissingRSI, KnownOutcomes, MissingOutcomes int
-	Ranks                                                                                              []C015Rank
-	RankLow, RankHigh, RankMid, RSILow, RSIHigh, RSIMid                                                C015Group
-	Status, Execution, Costs, Empirical                                                                string
+	Expected, KnownRankInputs, MissingRankInputs, KnownRSI, MissingRSI, RawKnownOutcomes, KnownOutcomes, MissingOutcomes int
+	Ranks                                                                                                                []C015Rank
+	RankLow, RankHigh, RankMid, RSILow, RSIHigh, RSIMid                                                                  C015Group
+	Status, Execution, Costs, Empirical                                                                                  string
 }
 
 func C015Audit(p C015Plan, in []C015Feature, outcomes []C015Outcome) (C015Report, error) {
@@ -162,7 +165,11 @@ func C015Audit(p C015Plan, in []C015Feature, outcomes []C015Outcome) (C015Report
 	r.MissingRSI = n - r.KnownRSI
 	for _, a := range p.Universe {
 		if f := feat[a]; f.PriceKnown && future[a].Known {
-			r.KnownOutcomes++
+			r.RawKnownOutcomes++
+			q := new(big.Rat).Quo(new(big.Rat).Sub(c015Rat(future[a].EndClose), c015Rat(f.EndClose)), c015Rat(f.EndClose))
+			if _, ok := c015Float(q); ok {
+				r.KnownOutcomes++
+			}
 		}
 	}
 	r.MissingOutcomes = n - r.KnownOutcomes

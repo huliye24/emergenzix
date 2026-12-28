@@ -112,3 +112,27 @@ func TestC015TieAndPIT(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+func TestC015UnavailableOutcomeNumericRange(t *testing.T) {
+	p, a, o := c015Fixture()
+	tiny := math.SmallestNonzeroFloat64
+	a[0].StartClose, a[0].EndClose = tiny, tiny
+	o[0].EndClose = math.MaxFloat64
+	r, e := C015Audit(p, a, o)
+	if e != nil || r.KnownOutcomes != 3 || r.MissingOutcomes != 1 || r.Status != "UNKNOWN" {
+		t.Fatal("usable denominator must reject overflowing outcome", r, e)
+	}
+	for _, x := range r.Ranks {
+		if x.Asset == "A" && (x.OutcomeKnown || x.ForwardReturn != 0) {
+			t.Fatal("unrepresentable outcome payload", x)
+		}
+	}
+}
+func TestC015RawUsableDenominator(t *testing.T) {
+	p, a, o := c015Fixture()
+	a[0].StartClose, a[0].EndClose = math.SmallestNonzeroFloat64, math.SmallestNonzeroFloat64
+	o[0].EndClose = math.MaxFloat64
+	r, e := C015Audit(p, a, o)
+	if e != nil || r.RawKnownOutcomes != 4 || r.KnownOutcomes != 3 || r.MissingOutcomes != 1 {
+		t.Fatal(r, e)
+	}
+}
