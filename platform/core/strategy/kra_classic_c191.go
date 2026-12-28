@@ -31,7 +31,9 @@ type C191Mark struct {
 type C191Trade struct {
 	ID                  string
 	EntryAt, EntryPrice int64
-	Marks               []C191Mark // fixed exit is the last mark unless synthetic liquidation occurs
+	ExitAt              int64
+	ExpectedMarkTimes   []int64    // preregistered complete event-time schedule including ExitAt
+	Marks               []C191Mark // observed subset, with explicit or omitted missing marks
 	Stress, Reference   C191Position
 }
 type C191Config struct {
@@ -39,9 +41,10 @@ type C191Config struct {
 	Cutoff                          int64
 }
 type C191Outcome struct {
-	Known, Flat, Liquidated bool
-	Inspected               int
-	Net, Cost, WorstMarkNet int64
+	Known, Flat, Liquidated  bool
+	Inspected                int
+	Net, Cost, WorstMarkNet  int64
+	ExitEventAt, ExitKnownAt int64 // retrospective mark event vs latest consumed availability
 }
 type C191Metrics struct {
 	Expected, Valid, Unknown, Flat, Liquidated, Losses, MaxConsecutiveLosses int
@@ -84,22 +87,29 @@ func c191Run(t C191Trade, p C191Position) C191Outcome {
 		return C191Outcome{Known: true, Flat: true}
 	}
 	cost := c191Cost(p)
-	var worst int64
-	for i, m := range t.Marks {
-		if !m.Known {
+	var worst, knownAt int64
+	j := 0
+	for i, at := range t.ExpectedMarkTimes {
+		// A shorter observed slice is not a shorter experiment. Missing any
+		// preregistered event before terminal evidence makes the path unknown.
+		if j >= len(t.Marks) || t.Marks[j].At != at || !t.Marks[j].Known {
 			return C191Outcome{Inspected: i + 1}
-		} // path may have crossed threshold during gap
+		}
+		m := t.Marks[j]
+		j++
+		if m.AvailableAt > knownAt {
+			knownAt = m.AvailableAt
+		}
 		// A mark is a PnL snapshot relative to entry, never a sum of snapshots.
-		// Integer bounds make price difference*quantity and margin+net safe.
 		net := int64(p.Side)*(m.Price-t.EntryPrice)*p.Quantity - cost
 		if i == 0 || net < worst {
 			worst = net
 		}
 		if p.Margin+net <= p.Maintenance {
-			return C191Outcome{Known: true, Liquidated: true, Inspected: i + 1, Net: net, Cost: cost, WorstMarkNet: worst}
+			return C191Outcome{Known: true, Liquidated: true, Inspected: i + 1, Net: net, Cost: cost, WorstMarkNet: worst, ExitEventAt: at, ExitKnownAt: knownAt}
 		}
-		if i == len(t.Marks)-1 {
-			return C191Outcome{Known: true, Inspected: i + 1, Net: net, Cost: cost, WorstMarkNet: worst}
+		if at == t.ExitAt {
+			return C191Outcome{Known: true, Inspected: i + 1, Net: net, Cost: cost, WorstMarkNet: worst, ExitEventAt: at, ExitKnownAt: knownAt}
 		}
 	}
 	return C191Outcome{}
@@ -161,7 +171,10 @@ func (a c191Accum) finish(n int) C191Metrics {
 // isolated margin; the aggregate is additive observed-only diagnostics, not
 // a funded portfolio or production trading model. A missing pre-exit mark
 // is UNKNOWN; it may conceal liquidation and breaks known loss streaks.
-// Synthetic liquidation marks are not executable fills.
+// ExpectedMarkTimes is a caller-frozen complete schedule; omitted and explicit
+// missing marks are treated alike. ExitEventAt is the retrospective event,
+// ExitKnownAt is the latest availability of all marks consumed through it.
+// Future unobserved planned marks are not an early exit. No executable fills.
 func C191OfflineRisk(c C191Config, trades []C191Trade) (C191Report, error) {
 	fail := func() (C191Report, error) { return C191Report{}, fmt.Errorf("invalid C191 offline stress") }
 	if !c191ID(c.DatasetVersion) || !c191ID(c.Unit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || c.Cutoff <= 0 || len(trades) == 0 || len(trades) > c191MaxTrades {
@@ -171,16 +184,34 @@ func C191OfflineRisk(c C191Config, trades []C191Trade) (C191Report, error) {
 	ids := map[string]bool{}
 	var last int64
 	for _, t := range trades {
-		if !c191ID(t.ID) || ids[t.ID] || t.EntryAt <= 0 || t.EntryAt < last || t.EntryPrice <= 0 || t.EntryPrice > c191MaxPrice || len(t.Marks) == 0 || len(t.Marks) > c191MaxMarks-total || !c191ValidPosition(t.Stress) || !c191ValidPosition(t.Reference) {
+		if !c191ID(t.ID) || ids[t.ID] || t.EntryAt <= 0 || t.EntryAt < last || t.EntryAt > c.Cutoff || t.EntryPrice <= 0 || t.EntryPrice > c191MaxPrice || len(t.ExpectedMarkTimes) == 0 || len(t.ExpectedMarkTimes) > c191MaxMarks-total || len(t.Marks) > len(t.ExpectedMarkTimes) || !c191ValidPosition(t.Stress) || !c191ValidPosition(t.Reference) {
 			return fail()
 		}
 		ids[t.ID] = true
-		total += len(t.Marks)
+		total += len(t.ExpectedMarkTimes)
 		prev := t.EntryAt
+		for _, at := range t.ExpectedMarkTimes {
+			if at <= prev {
+				return fail()
+			}
+			prev = at
+		}
+		if t.ExitAt != prev {
+			return fail()
+		}
+		prev = t.EntryAt
+		j := 0
 		for _, m := range t.Marks {
 			if m.At <= prev || m.At > c.Cutoff {
 				return fail()
 			}
+			for j < len(t.ExpectedMarkTimes) && t.ExpectedMarkTimes[j] < m.At {
+				j++
+			}
+			if j == len(t.ExpectedMarkTimes) || t.ExpectedMarkTimes[j] != m.At {
+				return fail()
+			}
+			j++
 			if m.Known {
 				if m.Price <= 0 || m.Price > c191MaxPrice || m.AvailableAt < m.At || m.AvailableAt > c.Cutoff {
 					return fail()
@@ -190,7 +221,7 @@ func C191OfflineRisk(c C191Config, trades []C191Trade) (C191Report, error) {
 			}
 			prev = m.At
 		}
-		last = prev
+		last = t.ExitAt
 	}
 	r := C191Report{DatasetVersion: c.DatasetVersion, Partition: c.Partition, Unit: c.Unit, Cutoff: c.Cutoff, Scope: "SYNTHETIC_ISOLATED_MARGIN_MARK_DIAGNOSTIC_NOT_EXECUTABLE_RETURNS"}
 	var s, b, ps, pb c191Accum
