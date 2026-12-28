@@ -3,152 +3,125 @@ package historical
 import (
 	"math"
 	"sort"
+	"strings"
 )
 
-// Sample contains metadata for a single observation.
-// Availability: feature availability timestamp (ms since epoch)
-// Decision: decision timestamp (ms since epoch)
-// Label: label completion timestamp (ms since epoch)
-// ID: unique sample identifier
-// All timestamps are expected to be non-negative.
-// The audit enforces several safety contracts ensuring proper
-// rolling‑origin splits.
-//
-// The function returns a slice of violations.  If the slice is
-// empty, the supplied data satisfies all preconditions.
-//
-// The ordering of returned violations is deterministic: sorted by
-// Code then ID.
-//
-// The allowed inputs are the sample slice and the split parameters:
-//   fitCutoff: timestamp of the cutoff used for train fitting
-//   testStart, testEnd: inclusive start, exclusive end window for
-//        test decisions
-//   embargo: duration in ms that must elapse between fitCutoff and
-//        the first test decision
-//   trainIDs, testIDs: sets of sample IDs belonging to train and
-//        test partitions.  These sets are expected to be disjoint
-//        and non‑empty.
-//
-// Any violation results in an entry in the slice with a specific
-// code and the offending sample ID (or the special key when the
-// violation is not per‑sample).
-//
-// The function is deliberately minimal and performs no I/O or
-// external calls.
-// --------------------------------------------------------------------
-// Violation codes:
-//   1 – Missing or unknown metadata (sample ID not in train or test)
-//   2 – Time ordering violation (availability > decision or decision > label)
-//   3 – Duplicate sample ID
-//   4 – ID disjointness violation (train and test ID sets intersect)
-//   5 – Embargo violation (fitCutoff + embargo >= first test decision)
-//   6 – Integer overflow when adding embargo
-//   7 – Test time window violation (decision not in start..end)
-//   8 – Training label after cutoff
-// --------------------------------------------------------------------
+const T900x155MaxSamples = 100000
 
 type T900x155Violation struct {
 	Code int
 	ID   string
 }
-
 type T900x155Sample struct {
-	ID           string
-	Availability int64
-	Decision     int64
-	Label        int64
+	ID                            string
+	Availability, Decision, Label int64
 }
 
-// Audit verifies that samples adhere to a constrained rolling‑origin
-// specification.  It performs the following checks:
-//   - Every sample ID must belong to one of the provided train or
-//     test ID sets.
-//   - Sample IDs must be unique.
-//   - Training samples must have feature and label timestamps <=
-//     fitCutoff.
-//   - Test samples must satisfy Availability <= Decision and
-//     Decision within [testStart, testEnd).
-//   - No overlapping IDs between train and test sets.
-//   - Embargo window: fitCutoff + embargo < first test decision.
-//   - Arithmetic overflow when adding embargo must be detected.
-//
-// The function never modifies the input slice.
-func T900x155Audit(samples []T900x155Sample, fitCutoff int64, testStart int64, testEnd int64, embargo int64, trainIDs map[string]struct{}, testIDs map[string]struct{}) []T900x155Violation {
-	var violations []T900x155Violation
-	// Detect duplicate IDs
-	seen := make(map[string]struct{})
+// Timestamps are positive UTC epoch milliseconds. Zero represents missing;
+// the conservative contract does not admit the exact Unix epoch. All samples,
+// including test outcomes, need metadata; test labels may follow fit cutoff.
+// Violation codes: 1 missing/unknown metadata, 2 invalid/time ordering,
+// 3 duplicate sample, 4 overlapping partition IDs, 5 embargo, 6 arithmetic
+// overflow, 7 test interval, 8 train information after fit cutoff,
+// 9 invalid fold or ID, 10 size budget.
+type T900x155Report struct {
+	ExpectedTrain, ExpectedTest, InputRows, UniqueRows, ObservedTrain, ObservedTest int
+	Violations                                                                      []T900x155Violation
+}
+
+func T900x155ID(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
+func T900x155Audit(samples []T900x155Sample, fitCutoff, testStart, testEnd, embargo int64, trainIDs, testIDs map[string]struct{}) []T900x155Violation {
+	return T900x155AuditReport(samples, fitCutoff, testStart, testEnd, embargo, trainIDs, testIDs).Violations
+}
+func T900x155AuditReport(samples []T900x155Sample, fitCutoff, testStart, testEnd, embargo int64, trainIDs, testIDs map[string]struct{}) T900x155Report {
+	r := T900x155Report{ExpectedTrain: len(trainIDs), ExpectedTest: len(testIDs), InputRows: len(samples)}
+	if len(samples) > T900x155MaxSamples || len(trainIDs) > T900x155MaxSamples || len(testIDs) > T900x155MaxSamples-len(trainIDs) {
+		r.Violations = []T900x155Violation{{10, ""}}
+		return r
+	}
+	found := map[T900x155Violation]struct{}{}
+	add := func(c int, id string) { found[T900x155Violation{c, id}] = struct{}{} }
+	if fitCutoff <= 0 || testStart <= 0 || testEnd <= testStart || embargo < 0 || len(trainIDs) == 0 || len(testIDs) == 0 {
+		add(9, "")
+	}
+	overflow := embargo >= 0 && fitCutoff > math.MaxInt64-embargo
+	if overflow {
+		add(6, "")
+	}
+	seen := map[string]struct{}{}
+	for id := range trainIDs {
+		if !T900x155ID(id) {
+			add(9, id)
+		}
+		if _, ok := testIDs[id]; ok {
+			add(4, id)
+		}
+	}
+	for id := range testIDs {
+		if !T900x155ID(id) {
+			add(9, id)
+		}
+	}
+	first := int64(math.MaxInt64)
+	hasTest := false
 	for _, s := range samples {
+		if !T900x155ID(s.ID) {
+			add(9, s.ID)
+		}
 		if _, ok := seen[s.ID]; ok {
-			violations = append(violations, T900x155Violation{Code: 3, ID: s.ID})
+			add(3, s.ID)
 		}
 		seen[s.ID] = struct{}{}
-	}
-
-	// Check disjointness of train and test sets
-	for id := range trainIDs {
-		if _, ok := testIDs[id]; ok {
-			violations = append(violations, T900x155Violation{Code: 4, ID: id})
+		_, train := trainIDs[s.ID]
+		_, test := testIDs[s.ID]
+		if !train && !test {
+			add(1, s.ID)
 		}
-	}
-
-	if len(trainIDs) == 0 || len(testIDs) == 0 {
-		// not a violation per sample; can return generic code if needed
-	}
-
-	// Track first test decision
-	var firstTestDecision int64 = math.MaxInt64
-	for _, s := range samples {
-		// Unknown ID
-		if _, ok := trainIDs[s.ID]; !ok {
-			if _, ok2 := testIDs[s.ID]; !ok2 {
-				violations = append(violations, T900x155Violation{Code: 1, ID: s.ID})
-				continue
-			}
+		if s.Availability <= 0 || s.Decision <= 0 || s.Label <= 0 {
+			add(1, s.ID)
 		}
-
-		// Time ordering
-		if s.Availability > s.Decision {
-			violations = append(violations, T900x155Violation{Code: 2, ID: s.ID})
+		if s.Availability > s.Decision || s.Decision > s.Label {
+			add(2, s.ID)
 		}
-		if s.Label != 0 && s.Decision > s.Label {
-			violations = append(violations, T900x155Violation{Code: 2, ID: s.ID})
+		if train && (s.Availability > fitCutoff || s.Decision > fitCutoff || s.Label > fitCutoff) {
+			add(8, s.ID)
 		}
-
-		// Train tests
-		if _, ok := trainIDs[s.ID]; ok {
-			if s.Availability > fitCutoff || s.Label > fitCutoff {
-				violations = append(violations, T900x155Violation{Code: 8, ID: s.ID})
-			}
-		}
-
-		// Test tests
-		if _, ok := testIDs[s.ID]; ok {
+		if test {
 			if s.Decision < testStart || s.Decision >= testEnd {
-				violations = append(violations, T900x155Violation{Code: 7, ID: s.ID})
+				add(7, s.ID)
 			}
-			if s.Decision < firstTestDecision {
-				firstTestDecision = s.Decision
+			if !hasTest || s.Decision < first {
+				first = s.Decision
 			}
+			hasTest = true
 		}
 	}
-
-	// Embargo check (only if we found at least one test decision)
-	if firstTestDecision != math.MaxInt64 {
-		// detect overflow
-		if embargo < 0 || fitCutoff > math.MaxInt64-embargo {
-			violations = append(violations, T900x155Violation{Code: 6, ID: ""})
-		} else if fitCutoff+embargo >= firstTestDecision {
-			violations = append(violations, T900x155Violation{Code: 5, ID: ""})
+	r.UniqueRows = len(seen)
+	for id := range trainIDs {
+		if _, ok := seen[id]; ok {
+			r.ObservedTrain++
+		} else {
+			add(1, id)
 		}
 	}
-
-	// Sort deterministically
-	sort.Slice(violations, func(i, j int) bool {
-		if violations[i].Code == violations[j].Code {
-			return violations[i].ID < violations[j].ID
+	for id := range testIDs {
+		if _, ok := seen[id]; ok {
+			r.ObservedTest++
+		} else {
+			add(1, id)
 		}
-		return violations[i].Code < violations[j].Code
+	}
+	if hasTest && !overflow && fitCutoff > 0 && embargo >= 0 && fitCutoff+embargo >= first {
+		add(5, "")
+	}
+	for v := range found {
+		r.Violations = append(r.Violations, v)
+	}
+	sort.Slice(r.Violations, func(i, j int) bool {
+		if r.Violations[i].Code == r.Violations[j].Code {
+			return r.Violations[i].ID < r.Violations[j].ID
+		}
+		return r.Violations[i].Code < r.Violations[j].Code
 	})
-	return violations
+	return r
 }
