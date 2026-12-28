@@ -44,6 +44,8 @@ type KRASP05Execution struct {
 }
 type KRASP05Report struct {
 	PlanSHA, Factor, Combination, Execution, Overall, FirstLossOfEdge string
+	FirstNotPassed                                                    string
+	FactorSupport, CombinationSupport, ExecutionSupport               int
 	ICKnown, CombinationKnown, NetKnown                               bool
 	ICPPM, LossImprovement, NetAtoms                                  int64
 	Support, Fills, NoFills, ExecutionUnknown                         int
@@ -95,7 +97,7 @@ func KRASP05Audit(p KRASP05Plan, f *KRASP05Factor, c *KRASP05Combination, x *KRA
 	if h == "" {
 		return bad()
 	}
-	r := KRASP05Report{PlanSHA: h, Factor: "UNKNOWN", Combination: "UNKNOWN", Execution: "UNKNOWN", Overall: "UNKNOWN", Support: p.Expected}
+	r := KRASP05Report{PlanSHA: h, Factor: "UNKNOWN", Combination: "UNKNOWN", Execution: "UNKNOWN", Overall: "UNKNOWN", Support: p.Expected, ExecutionUnknown: p.Expected}
 	dataValid := false
 	if f != nil && f.Identity.AvailableAt <= p.Cutoff {
 		if !kRASP05Match(p, h, f.Identity) || f.ICPPM < -1000000 || f.ICPPM > 1000000 || (!f.ICKnown && f.ICPPM != 0) {
@@ -108,6 +110,7 @@ func KRASP05Audit(p KRASP05Plan, f *KRASP05Factor, c *KRASP05Combination, x *KRA
 		default:
 			return bad()
 		}
+		r.FactorSupport = f.Identity.Count
 		r.ICKnown = f.ICKnown
 		r.ICPPM = f.ICPPM
 		if f.DataStatus == "INVALID" {
@@ -123,6 +126,7 @@ func KRASP05Audit(p KRASP05Plan, f *KRASP05Factor, c *KRASP05Combination, x *KRA
 		if !kRASP05Match(p, h, c.Identity) || c.BaselineSHA != p.BaselineSHA || c.Metric != "PAIRED_MEAN_LOSS_ATOMS" || c.CandidateLoss < 0 || c.BaselineLoss < 0 || !kRASP05Bound(c.CandidateLoss) || !kRASP05Bound(c.BaselineLoss) || (!c.Known && (c.CandidateLoss != 0 || c.BaselineLoss != 0)) {
 			return bad()
 		}
+		r.CombinationSupport = c.Identity.Count
 		r.CombinationKnown = c.Known
 		if c.Known {
 			r.LossImprovement = c.BaselineLoss - c.CandidateLoss
@@ -136,6 +140,7 @@ func KRASP05Audit(p KRASP05Plan, f *KRASP05Factor, c *KRASP05Combination, x *KRA
 		if !kRASP05Match(p, h, x.Identity) || x.CostSHA != p.CostSHA || x.RiskSHA != p.RiskSHA || x.CashUnit != p.CashUnit || x.Fills < 0 || x.Fills > p.Expected || x.NoFills < 0 || x.NoFills > p.Expected-x.Fills || x.Unknown != p.Expected-x.Fills-x.NoFills || !kRASP05Bound(x.GrossAtoms) || x.CostAtoms < 0 || !kRASP05Bound(x.CostAtoms) || x.DrawdownAtoms < 0 || !kRASP05Bound(x.DrawdownAtoms) || (!x.CashKnown && x.GrossAtoms != 0) || (!x.CostKnown && x.CostAtoms != 0) || (!x.RiskKnown && (x.DrawdownAtoms != 0 || x.RiskWithinFrozen)) || (x.Fills == 0 && x.GrossAtoms != 0) {
 			return bad()
 		}
+		r.ExecutionSupport = x.Identity.Count
 		r.Fills = x.Fills
 		r.NoFills = x.NoFills
 		r.ExecutionUnknown = x.Unknown
@@ -160,11 +165,22 @@ func KRASP05Audit(p KRASP05Plan, f *KRASP05Factor, c *KRASP05Combination, x *KRA
 		}
 	}
 	for _, q := range []struct{ n, s string }{{"FACTOR", r.Factor}, {"COMBINATION", r.Combination}, {"EXECUTION", r.Execution}} {
-		if q.s != "PASS" && r.FirstLossOfEdge == "" {
-			r.FirstLossOfEdge = q.n
+		if q.s != "PASS" && r.FirstNotPassed == "" {
+			r.FirstNotPassed = q.n
 		}
 		if q.s == "HOLD" {
 			r.Overall = "HOLD"
+		}
+	}
+	// FirstLossOfEdge is only a directly observed nonpositive/weak diagnostic in matched valid data; absence, invalid data, or risk refusal are not observed loss of edge.
+	if dataValid {
+		switch {
+		case r.ICKnown && r.ICPPM <= p.MinICPPM:
+			r.FirstLossOfEdge = "FACTOR"
+		case r.CombinationKnown && r.LossImprovement <= 0:
+			r.FirstLossOfEdge = "COMBINATION"
+		case r.NetKnown && r.NetAtoms <= 0:
+			r.FirstLossOfEdge = "EXECUTION"
 		}
 	}
 	if r.Factor == "PASS" && r.Combination == "PASS" && r.Execution == "PASS" {

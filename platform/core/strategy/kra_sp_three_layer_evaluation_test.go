@@ -65,3 +65,34 @@ func TestKRASP05MismatchedAndLate(t *testing.T) {
 		t.Fatal(r, q, e, e2)
 	}
 }
+
+func TestKRASP05ReviewerMissingExecution(t *testing.T) {
+	p, f, c, x := kRASP05Fixture()
+	r, e := KRASP05Audit(p, &f, &c, nil)
+	if e != nil || r.ExecutionUnknown != p.Expected || r.NetKnown || r.FirstLossOfEdge != "" {
+		t.Errorf("absence converted to census or edge loss: %+v %v", r, e)
+	}
+	x.Identity.AvailableAt = p.Cutoff + 1
+	x.Fills = -1
+	q, e := KRASP05Audit(p, &f, &c, &x)
+	if e != nil || !reflect.DeepEqual(r, q) {
+		t.Errorf("late receipt changes omitted result")
+	}
+}
+
+func TestKRASP05ReviewerSupportAndNonpass(t *testing.T) {
+	p, f, c, x := kRASP05Fixture()
+	r, e := KRASP05Audit(p, &f, &c, nil)
+	if e != nil || r.Support != 4 || r.FactorSupport != 4 || r.CombinationSupport != 4 || r.ExecutionSupport != 0 || r.FirstNotPassed != "EXECUTION" || r.FirstLossOfEdge != "" {
+		t.Fatal(r, e)
+	}
+	r, e = KRASP05Audit(p, &f, &c, &x)
+	if e != nil || r.ExecutionSupport != 4 || r.FirstLossOfEdge != "EXECUTION" {
+		t.Fatal(r, e)
+	}
+	f.DataStatus = "INVALID"
+	r, e = KRASP05Audit(p, &f, &c, &x)
+	if e != nil || r.FirstNotPassed != "FACTOR" || r.FirstLossOfEdge != "" {
+		t.Fatal(r, e)
+	}
+}
