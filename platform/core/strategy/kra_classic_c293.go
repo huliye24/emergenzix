@@ -28,7 +28,7 @@ type C293Plan struct {
 type C293Return struct {
 	SlotID                            string
 	Market                            C293Market
-	Start, End, AvailableAt, ReturnBP int64 // signed decimal return BP, as supplied, no price-level correlation
+	Start, End, AvailableAt, ReturnBP int64 // signed nonleveraged decimal return BP (>= -10000), as supplied, no price-level correlation
 	Known                             bool
 }
 type C293Phase struct {
@@ -113,7 +113,7 @@ type c293Key struct{ slot, role string }
 // No lag optimization, predictive or economic return claim.
 func C293CalendarStudy(p C293Plan, rows []C293Return) (C293Report, error) {
 	fail := func() (C293Report, error) { return C293Report{}, errors.New("invalid frozen C293 calendar study") }
-	if (p.Partition != "SYNTHETIC" && p.Partition != "OFFLINE_DEVELOPMENT") || !c293ID(p.MatchRuleID) || !c293Market(p.BTC, "BTC") || !c293Market(p.Nasdaq, "NASDAQ") || p.BTC == p.Nasdaq || !c293Time(p.FrozenAt) || !c293Time(p.Cutoff) || p.Cutoff < p.FrozenAt || p.LagMillis < -c293MaxLagMS || p.LagMillis > c293MaxLagMS || p.MinAbsCorrelationBP <= 0 || p.MinAbsCorrelationBP > 10000 || p.MinMatched < 3 || p.MinMatched > c293MaxSlots || len(p.Slots) == 0 || len(p.Slots) > c293MaxSlots || len(rows) > 2*len(p.Slots) {
+	if (p.Partition != "SYNTHETIC" && p.Partition != "OFFLINE_DEVELOPMENT") || !c293ID(p.MatchRuleID) || !c293Market(p.BTC, "BTC") || !c293Market(p.Nasdaq, "NASDAQ") || p.BTC.Instrument == p.Nasdaq.Instrument || !c293Time(p.FrozenAt) || !c293Time(p.Cutoff) || p.Cutoff < p.FrozenAt || p.LagMillis < -c293MaxLagMS || p.LagMillis > c293MaxLagMS || p.MinAbsCorrelationBP <= 0 || p.MinAbsCorrelationBP > 10000 || p.MinMatched < 3 || p.MinMatched > c293MaxSlots || len(p.Slots) == 0 || len(p.Slots) > c293MaxSlots || len(rows) > 2*len(p.Slots) {
 		return fail()
 	}
 	slots := map[string]C293Slot{}
@@ -170,7 +170,7 @@ func C293CalendarStudy(p C293Plan, rows []C293Return) (C293Report, error) {
 			return fail()
 		}
 		if r.Known {
-			if !c293Time(r.AvailableAt) || r.AvailableAt < r.End || r.ReturnBP < -c293MaxReturnBP || r.ReturnBP > c293MaxReturnBP {
+			if !c293Time(r.AvailableAt) || r.AvailableAt < r.End || r.ReturnBP < -10000 || r.ReturnBP > c293MaxReturnBP {
 				return fail()
 			}
 		} else if r.AvailableAt != 0 || r.ReturnBP != 0 {

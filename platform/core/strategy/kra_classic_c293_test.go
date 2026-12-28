@@ -97,3 +97,37 @@ func TestC293Invalid(t *testing.T) {
 		})
 	}
 }
+
+func TestC293ReviewerIdentityAndReturnDomain(t *testing.T) {
+	p, r := c293Fixture()
+	p.Nasdaq = p.BTC
+	p.Nasdaq.Role = "NASDAQ"
+	for i := range r {
+		if r[i].Market.Role == "NASDAQ" {
+			r[i].Market = p.Nasdaq
+		}
+	}
+	if q, e := C293CalendarStudy(p, r); e == nil {
+		t.Errorf("duplicate market identity across roles accepted: %+v", q)
+	}
+	p, r = c293Fixture()
+	p.Nasdaq.Instrument = p.BTC.Instrument
+	for i := range r {
+		if r[i].Market.Role == "NASDAQ" {
+			r[i].Market = p.Nasdaq
+		}
+	}
+	if q, e := C293CalendarStudy(p, r); e == nil {
+		t.Errorf("same canonical instrument across roles accepted: %+v", q)
+	}
+	p, r = c293Fixture()
+	r[0].ReturnBP = -10001
+	if q, e := C293CalendarStudy(p, r); e == nil {
+		t.Errorf("nonleveraged return below -100%% accepted: %+v", q)
+	}
+	p, r = c293Fixture()
+	r[0].ReturnBP = -10000
+	if q, e := C293CalendarStudy(p, r); e != nil || q.Baseline.Matched != 3 {
+		t.Errorf("valid domain endpoint rejected: %+v %v", q, e)
+	}
+}
