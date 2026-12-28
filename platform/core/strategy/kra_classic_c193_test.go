@@ -2,6 +2,7 @@ package strategy
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -118,5 +119,44 @@ func TestC193SharedWorldConsistency(t *testing.T) {
 	omitted, e2 := C193Evaluate(p, append(append([]C193Quote(nil), q[:2]...), q[3]))
 	if e != nil || e2 != nil || got.Rows[1].ReviewStatus != "UNKNOWN_LATE" || omitted.Rows[1].ReviewStatus != "UNKNOWN_MISSING" || got.Rows[0] != omitted.Rows[0] {
 		t.Fatal(got, omitted, e, e2)
+	}
+}
+
+func TestC193ReceiptIDBoundsAndLateFilter(t *testing.T) {
+	p, q := c193Fixture()
+	p.Cases[0].ID = strings.Repeat("a", 128)
+	h := C193PlanSHA(p)
+	for i := range q {
+		q[i].PlanSHA = h
+		if q[i].ID == "a" {
+			q[i].ID = p.Cases[0].ID
+		}
+	}
+	want, e := C193Evaluate(p, q)
+	if e != nil || want.ReviewKnown != 2 {
+		t.Fatal(want, e)
+	}
+	for _, id := range []string{"", strings.Repeat("a", 129), strings.Repeat("a", 1<<20)} {
+		bad := q[0]
+		bad.ID = id
+		if _, e := C193Evaluate(p, append(append([]C193Quote(nil), q...), bad)); e == nil {
+			t.Fatal("timely invalid ID accepted", len(id))
+		}
+		bad.AvailableAt = bad.EventAt + 1
+		got, e := C193Evaluate(p, append(append([]C193Quote(nil), q...), bad))
+		if e != nil || !reflect.DeepEqual(got, want) {
+			t.Fatal("late invalid ID affected valid history", len(id), e)
+		}
+		bad.AvailableAt = p.Cutoff + 1
+		got, e = C193Evaluate(p, append(append([]C193Quote(nil), q...), bad))
+		if e != nil || !reflect.DeepEqual(got, want) {
+			t.Fatal("post-cutoff invalid ID affected valid history", len(id), e)
+		}
+	}
+	late := q[0]
+	late.AvailableAt = late.EventAt + 1
+	got, e := C193Evaluate(p, append([]C193Quote{late}, q[1:]...))
+	if e != nil || got.Rows[0].ReviewStatus != "UNKNOWN_LATE" || got.Unknown != 1 {
+		t.Fatal("matching bounded late receipt lost", got, e)
 	}
 }

@@ -99,6 +99,10 @@ func C193Evaluate(p C193Plan, quotes []C193Quote) (C193Report, error) {
 			}
 			continue
 		}
+		// Bound timely receipt IDs before hashing them for the case lookup.
+		if len(q.ID) < 1 || len(q.ID) > 128 {
+			return z, fmt.Errorf("foreign quote")
+		}
 		c, ok := cases[q.ID]
 		if !ok || q.PlanSHA != h || (q.Arm != "REVIEW" && q.Arm != "BASELINE") {
 			return z, fmt.Errorf("foreign quote")
