@@ -15,8 +15,8 @@ type KILSN08Context struct {
 	WindowStart, WindowEnd                                       int64
 }
 type KILSN08Run struct {
-	ID, Algorithm, PolicySHA, Family, Version string
-	Budget                                    uint64
+	ID, Algorithm, PolicySHA, Family, Version, OriginSHA string
+	Budget                                               uint64
 }
 type KILSN08Plan struct {
 	FrozenAt, Cutoff int64
@@ -30,9 +30,9 @@ type KILSN08Proposal struct {
 	Work                                                            uint64
 }
 type KILSN08Eval struct {
-	ID, ProposalID, ExpressionSHA, ContextSHA, ResultSHA, CheckerSHA, ReceiptSHA string
-	AvailableAt                                                                  int64
-	Work                                                                         uint64
+	ID, ProposalID, ExpressionSHA, ContextSHA, ResultSHA, CheckerSHA, ReceiptSHA, PlanSHA, ProposalSHA string
+	AvailableAt                                                                                        int64
+	Work                                                                                               uint64
 }
 type KILSN08Pin struct {
 	EvalID, ReceiptSHA, CheckerSHA string
@@ -89,8 +89,62 @@ func KILSN08ContextSHA(c KILSN08Context) string {
 	}
 	return kILSN08Hash(c)
 }
+
+// Canonical frozen context/run manifest; receipt verification never trusts
+// a mutable user-provided run name as its entire context.
+func KILSN08PlanSHA(p KILSN08Plan) string {
+	if p.FrozenAt <= 0 || p.Cutoff < p.FrozenAt || len(p.Contexts) < 1 || len(p.Contexts) > KILSN08Max || len(p.Runs) < 1 || len(p.Runs) > KILSN08Max {
+		return ""
+	}
+	contexts := map[string]bool{}
+	for _, c := range p.Contexts {
+		h := KILSN08ContextSHA(c)
+		if h == "" || contexts[h] || c.WindowEnd > p.FrozenAt {
+			return ""
+		}
+		contexts[h] = true
+	}
+	runs := map[string]bool{}
+	for _, r := range p.Runs {
+		if !kILSN08SHA(r.ID) || !kILSN08SHA(r.OriginSHA) || !kILSN08SHA(r.PolicySHA) || !kILSN08Token(r.Algorithm) || !kILSN08Token(r.Family) || !kILSN08Token(r.Version) || r.Budget == 0 || r.Budget > 1000000000000 || runs[r.ID] {
+			return ""
+		}
+		runs[r.ID] = true
+	}
+	p.Contexts = append([]KILSN08Context(nil), p.Contexts...)
+	p.Runs = append([]KILSN08Run(nil), p.Runs...)
+	sort.Slice(p.Runs, func(i, j int) bool { return p.Runs[i].ID < p.Runs[j].ID })
+	sort.Slice(p.Contexts, func(i, j int) bool { return KILSN08ContextSHA(p.Contexts[i]) < KILSN08ContextSHA(p.Contexts[j]) })
+	return kILSN08Hash(p)
+}
+func KILSN08ProposalSHA(plan string, v KILSN08Proposal) string {
+	if !kILSN08SHA(plan) || v.At <= 0 || v.Work > 1000000000000 || len(v.Parents) > 16 {
+		return ""
+	}
+	for _, h := range []string{v.ID, v.AttemptID, v.RunID, v.ExpressionSHA, v.ContextSHA} {
+		if !kILSN08SHA(h) {
+			return ""
+		}
+	}
+	for _, h := range v.Parents {
+		if !kILSN08SHA(h) {
+			return ""
+		}
+	}
+	if v.Status != "EVALUATED" || !kILSN08SHA(v.EvalID) {
+		return ""
+	}
+	// Nil/empty parent roster is semantically identical.
+	if len(v.Parents) == 0 {
+		v.Parents = nil
+	}
+	return kILSN08Hash(struct {
+		Plan     string
+		Proposal KILSN08Proposal
+	}{plan, v})
+}
 func KILSN08EvalSHA(e KILSN08Eval) string {
-	for _, v := range []string{e.ID, e.ProposalID, e.ExpressionSHA, e.ContextSHA, e.ResultSHA, e.CheckerSHA} {
+	for _, v := range []string{e.ID, e.ProposalID, e.ExpressionSHA, e.ContextSHA, e.ResultSHA, e.CheckerSHA, e.PlanSHA, e.ProposalSHA} {
 		if !kILSN08SHA(v) {
 			return ""
 		}
@@ -112,6 +166,10 @@ func KILSN08Audit(p KILSN08Plan, props []KILSN08Proposal, evals []KILSN08Eval, p
 	if p.FrozenAt <= 0 || p.Cutoff < p.FrozenAt || len(p.Contexts) < 1 || len(p.Contexts) > KILSN08Max || len(p.Runs) < 1 || len(p.Runs) > KILSN08Max || len(props) > KILSN08Max || len(evals) > KILSN08Max || len(pins) > KILSN08Max {
 		return bad()
 	}
+	planSHA := KILSN08PlanSHA(p)
+	if planSHA == "" {
+		return bad()
+	}
 	ctx := map[string]bool{}
 	for _, c := range p.Contexts {
 		h := KILSN08ContextSHA(c)
@@ -121,11 +179,13 @@ func KILSN08Audit(p KILSN08Plan, props []KILSN08Proposal, evals []KILSN08Eval, p
 		ctx[h] = true
 	}
 	run := map[string]*KILSN08RunCount{}
+	runSpec := map[string]KILSN08Run{}
 	for _, r := range p.Runs {
 		if !kILSN08SHA(r.ID) || !kILSN08SHA(r.PolicySHA) || !kILSN08Token(r.Algorithm) || !kILSN08Token(r.Family) || !kILSN08Token(r.Version) || r.Budget == 0 || r.Budget > 1000000000000 || run[r.ID] != nil {
 			return bad()
 		}
 		run[r.ID] = &KILSN08RunCount{RunID: r.ID, Budget: r.Budget}
+		runSpec[r.ID] = r
 	}
 	pinmap := map[string]KILSN08Pin{}
 	for _, v := range pins {
@@ -182,7 +242,7 @@ func KILSN08Audit(p KILSN08Plan, props []KILSN08Proposal, evals []KILSN08Eval, p
 		}
 		v, ok := pm[e.ProposalID]
 		pin, pok := pinmap[e.ID]
-		if !ok || !pok || v.Status != "EVALUATED" || origin[v.ID] || v.EvalID != e.ID || e.ExpressionSHA != v.ExpressionSHA || e.ContextSHA != v.ContextSHA || e.AvailableAt < v.At || e.AvailableAt > p.Cutoff || pin.CheckedAt < e.AvailableAt || pin.ReceiptSHA != e.ReceiptSHA || pin.CheckerSHA != e.CheckerSHA {
+		if !ok || !pok || e.PlanSHA != planSHA || e.ProposalSHA != KILSN08ProposalSHA(planSHA, v) || e.CheckerSHA == v.RunID || e.CheckerSHA == runSpec[v.RunID].OriginSHA || e.CheckerSHA == runSpec[v.RunID].PolicySHA || v.Status != "EVALUATED" || origin[v.ID] || v.EvalID != e.ID || e.ExpressionSHA != v.ExpressionSHA || e.ContextSHA != v.ContextSHA || e.AvailableAt < v.At || e.AvailableAt > p.Cutoff || pin.CheckedAt < e.AvailableAt || pin.ReceiptSHA != e.ReceiptSHA || pin.CheckerSHA != e.CheckerSHA {
 			return bad()
 		}
 		k := key{e.ExpressionSHA, e.ContextSHA}
@@ -201,7 +261,7 @@ func KILSN08Audit(p KILSN08Plan, props []KILSN08Proposal, evals []KILSN08Eval, p
 	sort.Slice(out.ContextManifest, func(i, j int) bool {
 		return KILSN08ContextSHA(out.ContextManifest[i]) < KILSN08ContextSHA(out.ContextManifest[j])
 	})
-	out.PlanSHA = kILSN08Hash(KILSN08Plan{p.FrozenAt, p.Cutoff, out.ContextManifest, out.RunManifest})
+	out.PlanSHA = planSHA
 	seen := map[key]bool{}
 	for _, v := range ordered {
 		r := run[v.RunID]
