@@ -225,7 +225,8 @@ func RHEOReplaySpot(bars []RHEODailyBar, start, end time.Time, mode RHEOBaseline
 			r.ExposedDays++
 		}
 		px, next := m[t.Unix()].Open, m[t.Add(rheoDay).Unix()].Open
-		market := next/px - 1
+		ratio := next / px
+		market := ratio - 1
 		if !rheoFinite(market) || market <= -1 {
 			return RHEOReplayResult{}, errors.New("non-finite or exhausted market ratio")
 		}
@@ -235,7 +236,12 @@ func RHEOReplaySpot(bars []RHEODailyBar, start, end time.Time, mode RHEOBaseline
 			return RHEOReplayResult{}, errors.New("equity overflow or underflow")
 		}
 		r.MaxDrawdown = math.Max(r.MaxDrawdown, 1-before/peak)
-		factor := (1 - cost) * (1 + d.Weight*market)
+		// Retain the original price ratio on exposed days. Subtracting
+		// and adding one can lose significant digits on a large decline.
+		factor := 1 - cost
+		if d.Weight > 0 {
+			factor *= ratio
+		}
 		nextEquity := r.Equity * factor
 		if !rheoPrice(nextEquity) || !rheoPrice(factor) {
 			return RHEOReplayResult{}, errors.New("invalid equity")

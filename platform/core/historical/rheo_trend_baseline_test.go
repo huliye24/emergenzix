@@ -226,3 +226,13 @@ func TestRHEOBaselineReplayRejectsInvalidInputs(t *testing.T) {
 		t.Fatal("invalid quote even in cash comparison")
 	}
 }
+
+func TestRHEOReplayCrashRatio(t *testing.T) {
+	b := rheoFixture(2)
+	b[0].Open = 1
+	b[1].Open = 1e-16
+	got, err := RHEOReplaySpot(b, b[0].Day, b[1].Day, RHEOHold, 0)
+	if err != nil || got.Equity != b[1].Open {
+		t.Fatalf("ratio lost precision: %.18g, %v", got.Equity, err)
+	}
+}
