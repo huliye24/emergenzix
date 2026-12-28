@@ -263,3 +263,23 @@ func TestC029ReviewRowBinding(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+func TestC029FutureReceiptCannotPoisonVisibleClock(t *testing.T) {
+	c := c029Fixture(5)
+	c.Cutoff = 1400
+	b := c029Bars(c, []float64{10, 12, 15, 11, 9}, []float64{9, 8, 7, 6, 5})
+	b[1].AvailableAt = 1401
+	b[1].High = math.NaN()
+	got, e := T900x344ConfirmSwings(c, b)
+	if e != nil || got.ValidBars != 4 || got.UnknownCandidates != 1 || got.Rows[2].DecisionAt != 1200 {
+		t.Fatal(got, e)
+	}
+	b[1].Known = false
+	b[1].AvailableAt = 0
+	b[1].High = 0
+	b[1].Low = 0
+	want, e := T900x344ConfirmSwings(c, b)
+	if e != nil || !reflect.DeepEqual(want.Rows[2:], got.Rows[2:]) || want.ValidBars != got.ValidBars || want.UnknownCandidates != got.UnknownCandidates {
+		t.Fatal(want, got, e)
+	}
+}

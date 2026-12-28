@@ -149,15 +149,16 @@ func T900x344ConfirmSwings(c T900x344C029Config, bars []T900x344C029Bar) (T900x3
 			r.Rows = append(r.Rows, row)
 			continue
 		}
-		if b.AvailableAt < b.CloseAt || b.AvailableAt < lastAvailable {
-			return zero, fmt.Errorf("C029 invalid availability at row %d", i)
-		}
-		lastAvailable = b.AvailableAt
+		// An unseen receipt is not part of the visible chronology.
 		if b.AvailableAt > c.Cutoff {
 			row.Status = "AFTER_CUTOFF"
 			r.Rows = append(r.Rows, row)
 			continue
 		}
+		if b.AvailableAt < b.CloseAt || b.AvailableAt < lastAvailable {
+			return zero, fmt.Errorf("C029 invalid availability at row %d", i)
+		}
+		lastAvailable = b.AvailableAt
 		if b.SourceID != c.SourceID || b.DatasetVersion != c.DatasetVersion || b.Market != c.Market || b.PriceUnit != c.PriceUnit || b.TimeUnit != c.TimeUnit || b.Scope != c.Scope {
 			return zero, fmt.Errorf("C029 row identity/unit mismatch at row %d", i)
 		}
