@@ -141,3 +141,32 @@ func TestKILQB01BoundsInvalidAndOverflow(t *testing.T) {
 		}
 	}
 }
+
+// Nonzero exact means, biases or variances must not silently round to
+// signed zero. A smallest representable nonzero value remains supported.
+func TestKILQB01SubnormalUnderflow(t *testing.T) {
+	for _, tiny := range []float64{math.SmallestNonzeroFloat64, -math.SmallestNonzeroFloat64} {
+		d := KILQB01Distribution{[]float64{0, tiny}, []float64{.5, .5}}
+		got, e := KILQB01Analyze(d, 2, 1, 0)
+		if e == nil || got.Status != KILQB01StatusInvalid || got.OrderedSamples != 0 {
+			t.Errorf("nonzero tiny attribution concealed: tiny=%g result=%+v err=%v", tiny, got, e)
+		}
+		// Constant smallest subnormal, zero true variance and bias, is representable.
+		good, e := KILQB01Analyze(KILQB01Distribution{[]float64{tiny}, []float64{1}}, 2, 1, 0)
+		if e != nil || good.PopulationMean != tiny || good.ExpectedBlend != tiny || good.PopulationVariance != 0 || good.Bias != 0 {
+			t.Errorf("representable constant lost: %+v %v", good, e)
+		}
+	}
+	// Symmetric small values have representable zero mean but positive exact
+	// population variance below float64 range; this must also fail closed.
+	got, e := KILQB01Analyze(KILQB01Distribution{[]float64{-1e-200, 1e-200}, []float64{.5, .5}}, 1, 1, 1)
+	if e == nil || got.Status != KILQB01StatusInvalid || got.OrderedSamples != 0 {
+		t.Errorf("underflowing positive variance concealed: %+v %v", got, e)
+	}
+	// sqrt(minsub) is exactly a binary power. Its square is representable minsub.
+	r := math.Sqrt(math.SmallestNonzeroFloat64)
+	good, e := KILQB01Analyze(KILQB01Distribution{[]float64{-r, r}, []float64{.5, .5}}, 1, 1, 1)
+	if e != nil || good.PopulationMean != 0 || good.PopulationVariance != math.SmallestNonzeroFloat64 || good.AllSampleMeanVariance != math.SmallestNonzeroFloat64 || good.BlendVariance != math.SmallestNonzeroFloat64 || good.Bias != 0 {
+		t.Errorf("representable subnormal variance lost: %+v %v", good, e)
+	}
+}

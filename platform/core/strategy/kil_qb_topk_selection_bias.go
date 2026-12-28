@@ -49,7 +49,12 @@ func kilqb01AddMoment(m *kilqb01Moments, x, w *big.Rat) {
 func kilqb01Variance(m *kilqb01Moments) *big.Rat {
 	return new(big.Rat).Sub(&m.second, new(big.Rat).Mul(&m.first, &m.first))
 }
-func kilqb01Round(x *big.Rat) (float64, bool) { v, _ := x.Float64(); return v, kilqb01Finite(v) }
+func kilqb01Round(x *big.Rat) (float64, bool) {
+	v, _ := x.Float64()
+	// A nonzero exact moment or bias rounded to signed zero is not a
+	// representable zero result. Reject rather than hide the underflow.
+	return v, kilqb01Finite(v) && !(v == 0 && x.Sign() != 0)
+}
 
 // KILQB01Analyze enumerates the bounded *ordered* iid sample space from the
 // known distribution. Top-K max is the largest observed value (for any k>=1);
