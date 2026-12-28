@@ -67,3 +67,31 @@ func TestMMPartialAndDeterministic(t *testing.T) {
 		t.Fatal("wrong group")
 	}
 }
+
+func TestMMLegacyRoundedZeroUnderflow(t *testing.T) {
+	for _, v := range []float64{math.SmallestNonzeroFloat64, -math.SmallestNonzeroFloat64} {
+		s := []Sample{{"A", v, 1}, {"B", 0, 1}}
+		if x, e := MicroAverage(s); e == nil {
+			t.Fatal("micro silently rounded nonzero to", x)
+		}
+		if x, e := MacroAverage(s, []string{"A", "B"}); e == nil {
+			t.Fatal("macro silently rounded nonzero to", x)
+		}
+	}
+}
+
+func TestMMExactSubnormalAndTrueZero(t *testing.T) {
+	p := MMPlan{Scope: "SYNTHETIC_ENGINEERING", Dataset: "d", Version: "v", Unit: "atom", Metric: "loss", Groups: []MMGroup{{"A", []string{"a"}}, {"B", []string{"b"}}}}
+	h := MMPlanSHA(p)
+	r, e := MMCompare(p, []MMObservation{{"A", "a", h, true, math.SmallestNonzeroFloat64}, {"B", "b", h, true, 0}})
+	if e != nil || r.CompleteMicroMean == "0" || r.CompleteMacroMean == "0" || r.CompleteMicroMean != r.CompleteMacroMean {
+		t.Fatal(r, e)
+	}
+	s := []Sample{{"A", math.SmallestNonzeroFloat64, 1}, {"B", -math.SmallestNonzeroFloat64, 1}}
+	if v, e := MicroAverage(s); e != nil || v != 0 {
+		t.Fatal(v, e)
+	}
+	if v, e := MacroAverage(s, []string{"A", "B"}); e != nil || v != 0 {
+		t.Fatal(v, e)
+	}
+}

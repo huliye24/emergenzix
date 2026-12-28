@@ -47,14 +47,22 @@ func mmWeighted(samples []Sample) (*big.Rat, error) {
 	return sum.Quo(sum, weight), nil
 }
 
+// Legacy float APIs cannot distinguish nonzero exact values rounded to zero.
+func mmLegacyFloat(r *big.Rat) (float64, error) {
+	v, _ := r.Float64()
+	if !mmFinite(v) || v == 0 && r.Sign() != 0 {
+		return 0, fmt.Errorf("legacy mean not representable as nonzero float64")
+	}
+	return v, nil
+}
+
 // Legacy weighted mean, not observation-count micro average unless all weights=1.
 func MicroAverage(samples []Sample) (float64, error) {
 	r, e := mmWeighted(samples)
 	if e != nil {
 		return 0, e
 	}
-	v, _ := r.Float64()
-	return v, nil
+	return mmLegacyFloat(r)
 }
 
 // Legacy weighted per-group means followed by equal group weights. Missing or
@@ -90,8 +98,7 @@ func MacroAverage(samples []Sample, groups []string) (float64, error) {
 		}
 		sum.Add(sum, v)
 	}
-	v, _ := sum.Quo(sum, big.NewRat(int64(len(groups)), 1)).Float64()
-	return v, nil
+	return mmLegacyFloat(sum.Quo(sum, big.NewRat(int64(len(groups)), 1)))
 }
 
 type MMGroup struct {
