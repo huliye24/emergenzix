@@ -2,44 +2,24 @@ package historical
 
 import (
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
-	"fmt"
+	"errors"
+	"sort"
+	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
-// KILDA03DataSourceUsePolicyReceipt captures provenance and permission data for a data source.
-// The struct is deliberately minimal and contains only the fields required by the
-// specification to enforce compliance checks on dataset ingestion, training, archival
-// and external sharing.
-//
-// All exported symbols, helpers and tests in this file are prefixed with
-// the task identifier KILDA03 to satisfy the project convention.
-//
-// The struct is immutable once constructed – all fields are exported and
-// validated via KILDA03ValidatePolicyReceipt.
-//
-// Typical usage:
-//
-//	r := KILDA03DataSourceUsePolicyReceipt{
-//	    SourceType: "public dataset",
-//	    OriginVersion: "v1.0",
-//	    PermissionScope: "restricted",
-//	    LicenseRef: "license-abc",
-//	    AllowedOperations: []string{"ingest", "train"},
-//	    Expiration: time.Now().Add(24 * time.Hour),
-//	    Classification: "public",
-//	    IsPII: false,
-//	    CredentialFlag: false,
-//	    RetentionConstraint: "30 days",
-//	}
-//
-//	if err := KILDA03ValidatePolicyReceipt(r); err != nil {
-//	    // handle error
-//	}
-//
-// hash := KILDA03ReceiptHash(r)
-//
-// The hash provides a deterministic fingerprint for the receipt.
+const KILDA03MaxSources = 1024
+const KILDA03MaxField = 256
+const KILDA03MaxOperations = 4
+const KILDA03Ingest = "ingest"
+const KILDA03Train = "train"
+const KILDA03Archive = "archive"
+const KILDA03ExternalShare = "external_share"
+
 type KILDA03DataSourceUsePolicyReceipt struct {
 	SourceType          string    `json:"source_type"`
 	OriginVersion       string    `json:"origin_version"`
@@ -51,53 +31,215 @@ type KILDA03DataSourceUsePolicyReceipt struct {
 	IsPII               bool      `json:"is_pii"`
 	CredentialFlag      bool      `json:"credential_flag"`
 	RetentionConstraint string    `json:"retention_constraint"`
+	SourceID            string    `json:"source_id"`
+	AvailableAt         time.Time `json:"available_at"`
+	DocumentSHA         string    `json:"document_sha"`
+	DeniedOperations    []string  `json:"denied_operations"`
+}
+type KILDA03SourceKey struct{ SourceID, OriginVersion string }
+type KILDA03Query struct {
+	Partition, Operation string // SYNTHETIC_METADATA only; no actual permission granted
+	Cutoff               time.Time
+	Expected             []KILDA03SourceKey
+}
+type KILDA03Row struct {
+	SourceKeySHA, ReceiptSHA, Status, Reason string
+}
+type KILDA03Report struct {
+	Status, Scope, ReportSHA                 string
+	ExpectedN, ObservedN, StructuralN, HoldN int
+	Rows                                     []KILDA03Row
 }
 
-// KILDA03ValidatePolicyReceipt validates the fields of a receipt.
-// It returns an error describing the first discovered issue. Empty result
-// denotes a fully valid receipt.
-func KILDA03ValidatePolicyReceipt(r KILDA03DataSourceUsePolicyReceipt) error {
-	if r.SourceType == "" {
-		return fmt.Errorf("source type missing")
+func KILDA03Field(s string) bool {
+	return len(s) > 0 && len(s) <= KILDA03MaxField && utf8.ValidString(s) && strings.TrimSpace(s) == s && strings.IndexFunc(s, unicode.IsControl) < 0
+}
+func KILDA03SHA(s string) bool {
+	if len(s) != 64 || strings.Trim(s, "0") == "" {
+		return false
 	}
-	if r.OriginVersion == "" {
-		return fmt.Errorf("origin version missing")
+	for _, c := range s {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
 	}
-	if r.PermissionScope == "" {
-		return fmt.Errorf("permission scope missing")
+	return true
+}
+func KILDA03UTC(t time.Time) bool {
+	return !t.IsZero() && t.Location() == time.UTC && t.Year() >= 1970 && t.Year() <= 9999
+}
+func KILDA03Operation(s string) bool {
+	switch s {
+	case KILDA03Ingest, KILDA03Train, KILDA03Archive, KILDA03ExternalShare:
+		return true
 	}
-	if r.LicenseRef == "" {
-		return fmt.Errorf("license reference missing")
+	return false
+}
+func KILDA03Hash(v any) string {
+	b, e := json.Marshal(v)
+	if e != nil {
+		return ""
 	}
-	if len(r.AllowedOperations) == 0 {
-		return fmt.Errorf("no allowed operations specified")
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
+}
+func KILDA03List(xs []string) bool {
+	if len(xs) > KILDA03MaxOperations {
+		return false
 	}
-	if r.Expiration.IsZero() {
-		return fmt.Errorf("expiration not set")
+	seen := map[string]bool{}
+	for _, x := range xs {
+		if !KILDA03Operation(x) || seen[x] {
+			return false
+		}
+		seen[x] = true
 	}
-	if r.Expiration.Before(time.Now()) {
-		return fmt.Errorf("policy expired at %s", r.Expiration)
+	return true
+}
+func KILDA03Has(xs []string, op string) bool {
+	for _, x := range xs {
+		if x == op {
+			return true
+		}
+	}
+	return false
+}
+func KILDA03KeyValid(k KILDA03SourceKey) bool {
+	return KILDA03Field(k.SourceID) && KILDA03Field(k.OriginVersion) && !strings.EqualFold(k.SourceID, "unknown") && !strings.EqualFold(k.OriginVersion, "unknown")
+}
+func KILDA03Known(s string) bool { return s != "" && !strings.EqualFold(s, "unknown") }
+func KILDA03Shape(r KILDA03DataSourceUsePolicyReceipt) bool {
+	if !KILDA03KeyValid(KILDA03SourceKey{r.SourceID, r.OriginVersion}) || !KILDA03List(r.AllowedOperations) || !KILDA03List(r.DeniedOperations) {
+		return false
+	}
+	for _, v := range []string{r.SourceType, r.PermissionScope, r.LicenseRef, r.Classification, r.RetentionConstraint} {
+		if v != "" && !KILDA03Field(v) {
+			return false
+		}
+	}
+	if r.DocumentSHA != "" && !KILDA03SHA(r.DocumentSHA) {
+		return false
+	}
+	if !r.AvailableAt.IsZero() && !KILDA03UTC(r.AvailableAt) || !r.Expiration.IsZero() && !KILDA03UTC(r.Expiration) {
+		return false
+	}
+	if !r.AvailableAt.IsZero() && !r.Expiration.IsZero() && !r.Expiration.After(r.AvailableAt) {
+		return false
+	}
+	return true
+}
+
+// ValidatePolicyReceipt has no cutoff, request, or source census. It must not
+// approximate an access decision using system time or a nonempty license ID.
+func KILDA03ValidatePolicyReceipt(_ KILDA03DataSourceUsePolicyReceipt) error {
+	return errors.New("HOLD: explicit frozen permission query required")
+}
+
+// ReceiptHash fingerprints exact metadata with canonical operation sets. It
+// authenticates neither the document nor a real permission.
+func KILDA03ReceiptHash(r KILDA03DataSourceUsePolicyReceipt) string {
+	if !KILDA03Shape(r) {
+		return ""
+	}
+	r.AllowedOperations = append([]string{}, r.AllowedOperations...)
+	sort.Strings(r.AllowedOperations)
+	r.DeniedOperations = append([]string{}, r.DeniedOperations...)
+	sort.Strings(r.DeniedOperations)
+	return KILDA03Hash(r)
+}
+func KILDA03Reason(r KILDA03DataSourceUsePolicyReceipt, q KILDA03Query) string {
+	if r.CredentialFlag || r.IsPII {
+		return "SENSITIVE_METADATA_HOLD"
+	}
+	switch strings.ToLower(r.PermissionScope) {
+	case "allowed", "restricted":
+	case "denied":
+		return "EXPLICIT_DENIAL"
+	default:
+		return "UNKNOWN_SCOPE"
+	}
+	if !KILDA03Known(r.SourceType) || !KILDA03Known(r.LicenseRef) || !KILDA03Known(r.RetentionConstraint) || r.DocumentSHA == "" {
+		return "MISSING_DOCUMENT_OR_RETENTION"
+	}
+	if r.AvailableAt.IsZero() || r.Expiration.IsZero() || r.AvailableAt.After(q.Cutoff) || !r.Expiration.After(q.Cutoff) {
+		return "NOT_AVAILABLE_OR_EXPIRED"
 	}
 	switch r.Classification {
 	case "public", "private", "restricted":
-		// allowed
 	default:
-		return fmt.Errorf("unknown classification: %s", r.Classification)
+		return "UNKNOWN_CLASSIFICATION"
 	}
-	if r.RetentionConstraint == "" {
-		return fmt.Errorf("retention constraint missing")
+	if KILDA03Has(r.DeniedOperations, q.Operation) {
+		return "EXPLICIT_DENIAL"
 	}
-	return nil
+	if !KILDA03Has(r.AllowedOperations, q.Operation) {
+		return "OPERATION_NOT_GRANTED"
+	}
+	if q.Operation == KILDA03ExternalShare && r.Classification != "public" {
+		return "NONPUBLIC_SHARE_HOLD"
+	}
+	return ""
 }
 
-// KILDA03ReceiptHash returns a deterministic SHA‑256 hash of the receipt.
-func KILDA03ReceiptHash(r KILDA03DataSourceUsePolicyReceipt) string {
-	data, err := json.Marshal(r)
-	if err != nil {
-		// In production we would propagate the error, but the hash is only used
-		// for deterministic fingerprinting; in case of marshal failure return empty.
-		return ""
+// AuditPolicy consumes only bounded frozen synthetic metadata. Missing,
+// incompatible, stale or sensitive evidence holds the complete request.
+// Report rows expose hashed identities only, never document/source contents.
+func KILDA03AuditPolicy(q KILDA03Query, receipts []KILDA03DataSourceUsePolicyReceipt) (KILDA03Report, error) {
+	bad := KILDA03Report{Status: "INVALID", Scope: "SYNTHETIC_METADATA_ONLY"}
+	fail := func() (KILDA03Report, error) { return bad, errors.New("invalid bounded policy metadata") }
+	if q.Partition != "SYNTHETIC_METADATA" || !KILDA03Operation(q.Operation) || !KILDA03UTC(q.Cutoff) || len(q.Expected) == 0 || len(q.Expected) > KILDA03MaxSources || len(receipts) > KILDA03MaxSources {
+		return fail()
 	}
-	h := sha256.Sum256(data)
-	return fmt.Sprintf("%x", h)
+	expected := map[KILDA03SourceKey]bool{}
+	for _, k := range q.Expected {
+		if !KILDA03KeyValid(k) || expected[k] {
+			return fail()
+		}
+		expected[k] = true
+	}
+	by := map[KILDA03SourceKey]KILDA03DataSourceUsePolicyReceipt{}
+	for _, r := range receipts {
+		k := KILDA03SourceKey{r.SourceID, r.OriginVersion}
+		if !expected[k] || !KILDA03Shape(r) {
+			return fail()
+		}
+		if _, dup := by[k]; dup {
+			return fail()
+		}
+		by[k] = r
+	}
+	out := KILDA03Report{Status: "STRUCTURAL_METADATA_ONLY", Scope: bad.Scope, ExpectedN: len(expected), ObservedN: len(by)}
+	keys := append([]KILDA03SourceKey(nil), q.Expected...)
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].SourceID != keys[j].SourceID {
+			return keys[i].SourceID < keys[j].SourceID
+		}
+		return keys[i].OriginVersion < keys[j].OriginVersion
+	})
+	for _, k := range keys {
+		r, ok := by[k]
+		row := KILDA03Row{SourceKeySHA: KILDA03Hash(k), Status: "HOLD"}
+		if !ok {
+			row.Reason = "MISSING_RECEIPT"
+		} else {
+			row.ReceiptSHA = KILDA03ReceiptHash(r)
+			row.Reason = KILDA03Reason(r, q)
+			if row.Reason == "" {
+				row.Status = "STRUCTURAL_METADATA_ONLY"
+			}
+		}
+		if row.Status == "HOLD" {
+			out.HoldN++
+			out.Status = "HOLD"
+		} else {
+			out.StructuralN++
+		}
+		out.Rows = append(out.Rows, row)
+	}
+	q.Expected = keys
+	out.ReportSHA = KILDA03Hash(struct {
+		Query  KILDA03Query
+		Report KILDA03Report
+	}{q, out})
+	return out, nil
 }
