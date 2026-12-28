@@ -2,21 +2,102 @@ package strategy
 
 import (
 	"github.com/huliye24/emergenzix/platform/core/domain"
+	"reflect"
 	"testing"
 )
 
-func TestT900x348KRAClassicC036_OnBar_NoDecision(t *testing.T) {
-	strat := &T900x348KRAClassicC036{}
-	if strat.ID() != "C036" {
-		t.Fatalf("expected ID C036, got %s", strat.ID())
+func c036Fixture() (C036Plan, []C036Event) {
+	id := C036Identity{"SYNTHETIC_OFFLINE", "d1", "BTC", "BTCUSDT", "sim-spot", "sim-future", "spot-src", "fut-src", "QUOTE_ATOMS_PER_BASE_UNIT", "USD", "receipt", "LINEAR_DATED_CASH_UNIT_MULTIPLIER_ONE", "FUTURE_MINUS_SPOT_OVER_SPOT"}
+	p := C036Plan{Identity: id, FrozenAt: 1, Cutoff: 100, OpenAt: 10, MaxQuoteAgeMS: 1, Quantity: 2, SpotSide: 1, Contracts: []C036Contract{{"F1", 30}, {"F2", 50}}, RollAt: []int64{20}}
+	q := func(ins string, at, price int64) C036Quote { return C036Quote{ins, at, at, price, true} }
+	l := func(role, ins, status string, at, price int64) C036Leg {
+		return C036Leg{role, ins, status, at, at, 2, price, 1, 1}
 	}
-	if strat.Version() != 1 {
-		t.Fatalf("expected version 1, got %d", strat.Version())
+	r := []C036Event{
+		{Identity: id, At: 10, SpotQuote: q(id.SpotInstrument, 10, 100), NewQuote: q("F1", 10, 110), Spot: l("SPOT_OPEN", id.SpotInstrument, C036Filled, 10, 100), OpenFuture: l("FUTURE_OPEN", "F1", C036Filled, 10, 110)},
+		{Identity: id, At: 20, SpotQuote: q(id.SpotInstrument, 20, 105), OldQuote: q("F1", 20, 106), NewQuote: q("F2", 20, 115), CloseFuture: l("FUTURE_CLOSE", "F1", C036Filled, 20, 106), OpenFuture: l("FUTURE_OPEN", "F2", C036Filled, 20, 115), Carry: C036Carry{true, 20, 1}},
+		{Identity: id, At: 50, SpotQuote: q(id.SpotInstrument, 50, 108), OldQuote: q("F2", 50, 109), Spot: l("SPOT_CLOSE", id.SpotInstrument, C036Filled, 50, 108), CloseFuture: l("FUTURE_SETTLEMENT", "F2", C036Settled, 50, 109), Carry: C036Carry{true, 50, 1}},
 	}
-	ctx := Context{Instrument: "BTCUSDT", NowMs: 0, EquityUSDT: 1000}
-	bar := domain.Bar{Instrument: "BTCUSDT", Open: 100, Close: 101, High: 102, Low: 99, OpenTime: 1000, CloseTime: 2000}
-	decisions := strat.OnBar(ctx, bar)
-	if len(decisions) != 0 {
-		t.Fatalf("expected no decisions, got %d", len(decisions))
+	return p, r
+}
+func TestC036RollSettlementReference(t *testing.T) {
+	p, r := c036Fixture()
+	before := append([]C036Event(nil), r...)
+	q, e := C036BasisStudy(p, r)
+	// gross 16 spot +8 first futures +12 final futures =36; 6 legs*2 units*2 costs=24, carry4 ->8.
+	if e != nil || !q.Complete || q.Net != 8 || q.Gross != 36 || q.Fees != 12 || q.Slippage != 12 || q.Carry != 4 || q.SpotOpenQty != 0 || len(q.Futures) != 0 || q.Events[0].NewBasis.FutureMinusSpotTicks != 10 || q.Events[0].NewBasis.RelativeDenominator != 100 || q.Events[1].OldBasis.FutureMinusSpotTicks != 1 || q.Events[2].OldBasis.FutureMinusSpotTicks != 1 || !q.MarkDrawdownKnown || !reflect.DeepEqual(before, r) {
+		t.Fatal(q, e)
+	}
+	r[0], r[2] = r[2], r[0]
+	again, e := C036BasisStudy(p, r)
+	if e != nil || !reflect.DeepEqual(q, again) {
+		t.Fatal(q, again, e)
+	}
+	p, r = c036Fixture()
+	p.SpotSide = -1
+	q, e = C036BasisStudy(p, r)
+	if e != nil || q.Net != -64 || !q.Complete {
+		t.Fatal(q, e)
+	}
+}
+func TestC036PartialUnknownNoRiskFree(t *testing.T) {
+	p, r := c036Fixture()
+	r[1].OpenFuture = C036Leg{Role: "FUTURE_OPEN", Instrument: "F2", Status: C036NoFill, At: 20, AvailableAt: 20}
+	q, e := C036BasisStudy(p, r)
+	if e != nil || q.Complete || q.NoFillLegs != 1 || q.SpotOpenQty != 2 || len(q.Futures) != 0 || q.Unexamined != 1 || !q.ExposureAtPrefixKnown {
+		t.Fatal(q, e)
+	}
+	p, r = c036Fixture()
+	r[0].OpenFuture = C036Leg{}
+	q, e = C036BasisStudy(p, r)
+	if e != nil || q.Complete || q.UnknownLegs != 1 || q.ExposureAtPrefixKnown || q.SpotOpenQty != 2 {
+		t.Fatal(q, e)
+	}
+	p, r = c036Fixture()
+	r[1].CloseFuture.Quantity = 1
+	q, e = C036BasisStudy(p, r)
+	if e != nil || q.Complete || q.PartialLegs != 1 || len(q.Futures) != 2 || q.Futures[0].Quantity != 1 || q.Futures[1].Quantity != 2 {
+		t.Fatal(q, e)
+	}
+	p, r = c036Fixture()
+	r[0].Spot = C036Leg{Role: "SPOT_OPEN", Instrument: p.Identity.SpotInstrument, Status: C036NoFill, At: 10, AvailableAt: 10}
+	r[0].OpenFuture = C036Leg{Role: "FUTURE_OPEN", Instrument: "F1", Status: C036NoFill, At: 10, AvailableAt: 10}
+	q, e = C036BasisStudy(p, r[:1])
+	if e != nil || !q.FlatNoEntry || !q.Complete || q.Net != 0 {
+		t.Fatal(q, e)
+	}
+	p, r = c036Fixture()
+	r[1].Carry = C036Carry{}
+	q, e = C036BasisStudy(p, r)
+	if e != nil || q.Complete || q.MissingCarry != 1 {
+		t.Fatal(q, e)
+	}
+	p, r = c036Fixture()
+	r[1].NewQuote.AvailableAt = 21
+	r[1].NewQuote.Price = -1
+	q, e = C036BasisStudy(p, r)
+	if e != nil || !q.Complete || q.MarkDrawdownKnown || q.Events[1].NewBasis.Known {
+		t.Fatal(q, e)
+	}
+	p, r = c036Fixture()
+	r[1].NewQuote.ObservedAt = 19
+	q, e = C036BasisStudy(p, r)
+	if e != nil || !q.Complete || q.MarkDrawdownKnown || q.Events[1].NewBasis.Known {
+		t.Fatal(q, e)
+	}
+}
+func TestC036InvalidAndLegacy(t *testing.T) {
+	if s := (&T900x348KRAClassicC036{}); s.ID() != "C036" || s.Version() != 1 || len(s.OnBar(Context{}, domain.Bar{})) != 0 {
+		t.Fatal("legacy registry boundary")
+	}
+	for name, f := range map[string]func(*C036Plan, []C036Event){"roll at expiry": func(p *C036Plan, r []C036Event) { p.RollAt[0] = p.Contracts[0].ExpiryAt }, "wrong settlement": func(p *C036Plan, r []C036Event) { r[2].CloseFuture.Status = C036Filled }, "bad cost": func(p *C036Plan, r []C036Event) { r[0].Spot.FeePerUnit = -1 }, "wrong contract": func(p *C036Plan, r []C036Event) { r[1].OpenFuture.Instrument = "F1" }, "wrong venue": func(p *C036Plan, r []C036Event) { r[0].Identity.SpotVenue = "other" }, "early fill receipt": func(p *C036Plan, r []C036Event) { r[0].Spot.AvailableAt-- }, "duplicate": func(p *C036Plan, r []C036Event) { r[1] = r[0] }, "overqty": func(p *C036Plan, r []C036Event) { r[1].CloseFuture.Quantity = 3 }, "perpetual": func(p *C036Plan, r []C036Event) { p.Identity.SettlementModel = "PERPETUAL" }} {
+		t.Run(name, func(t *testing.T) {
+			p, r := c036Fixture()
+			f(&p, r)
+			q, e := C036BasisStudy(p, r)
+			if e == nil || q.ExpectedEvents != 0 {
+				t.Fatal(q, e)
+			}
+		})
 	}
 }
