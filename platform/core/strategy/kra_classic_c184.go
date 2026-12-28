@@ -21,14 +21,15 @@ const (
 // favorable departure and a symmetric touch tolerance. Prices are caller
 // synthetic marks, not executable quotes or predictive signals.
 type C184Config struct {
-	DatasetVersion, Partition, LevelID, PriceUnit                                             string
+	DatasetVersion, Partition, LevelID, PriceUnit, Instrument, Venue, Source                  string
 	LevelTicks, GeneratedAt, LevelAvailableAt, Cutoff, MinDepartureTicks, TouchToleranceTicks int64
 	Side                                                                                      int
 	ExpectedTimes                                                                             []int64 // UTC Unix milliseconds; all marks after level is known
 }
 type C184Mark struct {
-	At, AvailableAt, PriceTicks int64
-	Known                       bool
+	DatasetVersion, Partition, LevelID, PriceUnit, Instrument, Venue, Source string
+	At, AvailableAt, PriceTicks                                              int64
+	Known                                                                    bool
 }
 type C184Touch struct {
 	Ordinal                                   int
@@ -36,7 +37,7 @@ type C184Touch struct {
 	DecayBP                                   int64 // 10000 - floor(current leg peak*10000/first leg peak); negative strengthens
 }
 type C184Report struct {
-	DatasetVersion, Partition, LevelID, PriceUnit, Scope, Status                              string
+	DatasetVersion, Partition, LevelID, PriceUnit, Instrument, Venue, Source, Scope, Status   string
 	Cutoff, LevelTicks, GeneratedAt, LevelAvailableAt, MinDepartureTicks, TouchToleranceTicks int64
 	Side                                                                                      int
 	Expected, Inspected, Valid, Missing, Unexamined, Dwelling, DepartureCount                 int
@@ -68,7 +69,7 @@ func c184Abs(v int64) int64 {
 func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 	fail := func() (C184Report, error) { return C184Report{}, fmt.Errorf("invalid C184 frozen level lifecycle") }
 	n := len(c.ExpectedTimes)
-	if !c184ID(c.DatasetVersion) || !c184ID(c.LevelID) || !c184ID(c.PriceUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.Side != 1 && c.Side != -1) || c.LevelTicks <= 0 || c.LevelTicks > c184MaxPrice || c.GeneratedAt <= 0 || c.LevelAvailableAt < c.GeneratedAt || c.Cutoff < c.LevelAvailableAt || c.TouchToleranceTicks < 0 || c.MinDepartureTicks <= c.TouchToleranceTicks || c.MinDepartureTicks > c184MaxPrice || n == 0 || n > c184MaxEvents || len(marks) > n {
+	if !c184ID(c.DatasetVersion) || !c184ID(c.Instrument) || !c184ID(c.Venue) || !c184ID(c.Source) || !c184ID(c.LevelID) || !c184ID(c.PriceUnit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || (c.Side != 1 && c.Side != -1) || c.LevelTicks <= 0 || c.LevelTicks > c184MaxPrice || c.GeneratedAt <= 0 || c.LevelAvailableAt < c.GeneratedAt || c.Cutoff < c.LevelAvailableAt || c.TouchToleranceTicks < 0 || c.MinDepartureTicks <= c.TouchToleranceTicks || c.MinDepartureTicks > c184MaxPrice || n == 0 || n > c184MaxEvents || len(marks) > n {
 		return fail()
 	}
 	prev := c.LevelAvailableAt
@@ -81,7 +82,7 @@ func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 	prev = c.LevelAvailableAt
 	j := 0
 	for _, m := range marks {
-		if m.At <= prev || m.At > c.Cutoff {
+		if m.DatasetVersion != c.DatasetVersion || m.Partition != c.Partition || m.LevelID != c.LevelID || m.PriceUnit != c.PriceUnit || m.Instrument != c.Instrument || m.Venue != c.Venue || m.Source != c.Source || m.At <= prev || m.At > c.Cutoff {
 			return fail()
 		}
 		for j < n && c.ExpectedTimes[j] < m.At {
@@ -100,7 +101,7 @@ func C184LevelLifecycle(c C184Config, marks []C184Mark) (C184Report, error) {
 		}
 		prev = m.At
 	}
-	r := C184Report{DatasetVersion: c.DatasetVersion, Partition: c.Partition, LevelID: c.LevelID, PriceUnit: c.PriceUnit, Cutoff: c.Cutoff, LevelTicks: c.LevelTicks, GeneratedAt: c.GeneratedAt, LevelAvailableAt: c.LevelAvailableAt, MinDepartureTicks: c.MinDepartureTicks, TouchToleranceTicks: c.TouchToleranceTicks, Side: c.Side, Expected: n, Status: C184NoDeparture, Scope: "SYNTHETIC_FROZEN_LEVEL_DIAGNOSTIC_NOT_TRADABLE_VALIDITY"}
+	r := C184Report{DatasetVersion: c.DatasetVersion, Instrument: c.Instrument, Venue: c.Venue, Source: c.Source, Partition: c.Partition, LevelID: c.LevelID, PriceUnit: c.PriceUnit, Cutoff: c.Cutoff, LevelTicks: c.LevelTicks, GeneratedAt: c.GeneratedAt, LevelAvailableAt: c.LevelAvailableAt, MinDepartureTicks: c.MinDepartureTicks, TouchToleranceTicks: c.TouchToleranceTicks, Side: c.Side, Expected: n, Status: C184NoDeparture, Scope: "SYNTHETIC_FROZEN_LEVEL_DIAGNOSTIC_NOT_TRADABLE_VALIDITY"}
 	knownAt := c.LevelAvailableAt
 	armed := false
 	var peak, firstPeak int64

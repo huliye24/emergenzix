@@ -6,12 +6,12 @@ import (
 )
 
 func c184Fixture() (C184Config, []C184Mark) {
-	c := C184Config{DatasetVersion: "frozen", Partition: "SYNTHETIC", LevelID: "L", PriceUnit: "tick", LevelTicks: 100, GeneratedAt: 1, LevelAvailableAt: 2, Cutoff: 100, MinDepartureTicks: 5, TouchToleranceTicks: 1, Side: 1, ExpectedTimes: []int64{3, 4, 5, 6, 7, 8, 9}}
+	c := C184Config{DatasetVersion: "frozen", Instrument: "X", Venue: "sim", Source: "synthetic", Partition: "SYNTHETIC", LevelID: "L", PriceUnit: "tick", LevelTicks: 100, GeneratedAt: 1, LevelAvailableAt: 2, Cutoff: 100, MinDepartureTicks: 5, TouchToleranceTicks: 1, Side: 1, ExpectedTimes: []int64{3, 4, 5, 6, 7, 8, 9}}
 	p := []int64{110, 101, 100, 106, 101, 108, 99}
 	m := make([]C184Mark, len(p))
 	for i, v := range p {
 		at := c.ExpectedTimes[i]
-		m[i] = C184Mark{At: at, AvailableAt: at, PriceTicks: v, Known: true}
+		m[i] = c184Mark(c, at, at, v, true)
 	}
 	return c, m
 }
@@ -76,7 +76,7 @@ func TestC184EventAvailabilityAndInvalidation(t *testing.T) {
 		t.Fatal(r, e)
 	}
 	c, m = c184Fixture()
-	m[1] = C184Mark{At: 4}
+	m[1] = c184Mark(c, 4, 0, 0, false)
 	r, e = C184LevelLifecycle(c, m)
 	if e != nil || r.Status != C184Unknown || r.Valid != 1 {
 		t.Fatal(r, e)
@@ -121,7 +121,7 @@ func TestC184InvalidAndReference(t *testing.T) {
 		at := int64(3 + i*2)
 		peak := int64(10 + i)
 		c.ExpectedTimes = append(c.ExpectedTimes, at, at+1)
-		m = append(m, C184Mark{at, at, 100 + peak, true}, C184Mark{at + 1, at + 1, 100, true})
+		m = append(m, c184Mark(c, at, at, 100+peak, true), c184Mark(c, at+1, at+1, 100, true))
 	}
 	r, e := C184LevelLifecycle(c, m)
 	if e != nil || len(r.Touches) != 20 {
@@ -131,5 +131,25 @@ func TestC184InvalidAndReference(t *testing.T) {
 		if v.DecayBP != 10000-int64(10+i)*1000 || v.PriorDeparturePeakTicks != int64(10+i) {
 			t.Fatal(i, v)
 		}
+	}
+}
+
+func c184Mark(c C184Config, at, available, price int64, known bool) C184Mark {
+	return C184Mark{DatasetVersion: c.DatasetVersion, Partition: c.Partition, LevelID: c.LevelID, PriceUnit: c.PriceUnit, Instrument: c.Instrument, Venue: c.Venue, Source: c.Source, At: at, AvailableAt: available, PriceTicks: price, Known: known}
+}
+
+func TestC184FrozenMarkIdentity(t *testing.T) {
+	for _, field := range []string{"Instrument", "Venue", "Source", "DatasetVersion", "PriceUnit", "LevelID", "Partition"} {
+		t.Run(field, func(t *testing.T) {
+			c, m := c184Fixture()
+			v := reflect.ValueOf(&m[0]).Elem().FieldByName(field)
+			if !v.IsValid() {
+				t.Fatal("unbound mark identity", field)
+			}
+			v.SetString("mismatched")
+			if _, e := C184LevelLifecycle(c, m); e == nil {
+				t.Fatal("mixed identity accepted")
+			}
+		})
 	}
 }
