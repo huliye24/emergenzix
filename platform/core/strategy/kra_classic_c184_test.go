@@ -189,3 +189,25 @@ func TestC184CutoffReceiptOmission(t *testing.T) {
 		t.Errorf("future receipt changed report: %+v %v", got, e)
 	}
 }
+
+func TestC184FrozenNotDueIsNotMissing(t *testing.T) {
+	c, m := c184Fixture()
+	c.Cutoff = 8
+	r, e := C184LevelLifecycle(c, m)
+	if e != nil || r.NotDue != 1 || r.Missing != 0 || r.Inspected != 6 || r.Unexamined != 0 || r.Status != C184Unknown {
+		t.Fatalf("not due counted missing: %+v %v", r, e)
+	}
+}
+func TestC184DueMissingAndPendingCensus(t *testing.T) {
+	c, m := c184Fixture()
+	c.Cutoff = 5
+	r, e := C184LevelLifecycle(c, []C184Mark{m[0]})
+	if e != nil || r.Expected != 7 || r.Valid != 1 || r.Inspected != 2 || r.Missing != 1 || r.Unexamined != 1 || r.NotDue != 4 || r.Expected != r.Inspected+r.Unexamined+r.NotDue {
+		t.Fatal(r, e)
+	}
+	m[1].PriceTicks = 98
+	r, e = C184LevelLifecycle(c, m)
+	if e != nil || !r.TerminalInvalidation || r.Inspected != 2 || r.Unexamined != 1 || r.NotDue != 4 || r.Missing != 0 {
+		t.Fatal(r, e)
+	}
+}
