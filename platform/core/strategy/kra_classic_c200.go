@@ -29,15 +29,15 @@ type C200SignalReceipt struct {
 	At, AvailableAt                     int64
 }
 type C200CostReceipt struct {
-	Identity                                           C200Identity
-	SlotID, ReceiptID, Status                          string
-	AvailableAt, FeeTicks, SlippageTicks, FundingTicks int64
+	Identity                                                                 C200Identity
+	SlotID, ReceiptID, Status                                                string
+	AttemptAt, OutcomeAt, AvailableAt, FeeTicks, SlippageTicks, FundingTicks int64
 }
 type C200Row struct {
-	ID, Gate, CostStatus                     string
-	ExitAt, AttemptAt                        int64
-	CostKnown, PairedKnown                   bool
-	BaselineCost, CandidateCost, AvoidedCost int64
+	ID, Gate, CostStatus                             string
+	ExitAt, AttemptAt, OutcomeAt, OutcomeAvailableAt int64
+	CostKnown, PairedKnown                           bool
+	BaselineCost, CandidateCost, AvoidedCost         int64
 }
 type C200Report struct {
 	Plan                                                                                C200Plan
@@ -146,7 +146,7 @@ func C200Audit(p C200Plan, exits []C200ExitReceipt, signals []C200SignalReceipt,
 		if s.AttemptAt > p.Cutoff {
 			continue
 		}
-		if v.Identity != id || !c200id(v.ReceiptID) || v.AvailableAt < s.AttemptAt || proof[v.ReceiptID] != "" || v.FeeTicks < 0 || v.FeeTicks > C200MaxCost || v.SlippageTicks < 0 || v.SlippageTicks > C200MaxCost || v.FundingTicks < -C200MaxCost || v.FundingTicks > C200MaxCost {
+		if v.Identity != id || !c200id(v.ReceiptID) || v.AttemptAt != s.AttemptAt || v.OutcomeAt <= v.AttemptAt || v.AvailableAt < v.OutcomeAt || proof[v.ReceiptID] != "" || v.FeeTicks < 0 || v.FeeTicks > C200MaxCost || v.SlippageTicks < 0 || v.SlippageTicks > C200MaxCost || v.FundingTicks < -C200MaxCost || v.FundingTicks > C200MaxCost {
 			return bad()
 		}
 		if _, ok := co[v.SlotID]; ok {
@@ -203,6 +203,8 @@ func C200Audit(p C200Plan, exits []C200ExitReceipt, signals []C200SignalReceipt,
 		}
 		if c, ok := co[s.ID]; ok {
 			r.CostStatus = c.Status
+			r.OutcomeAt = c.OutcomeAt
+			r.OutcomeAvailableAt = c.AvailableAt
 			switch c.Status {
 			case "CLOSED":
 				r.CostKnown = true

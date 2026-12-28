@@ -10,7 +10,7 @@ func c200fixture() (C200Plan, []C200ExitReceipt, []C200SignalReceipt, []C200Cost
 	p := C200Plan{id, 0, 100, []C200Slot{{"a", 10, 20}, {"b", 30, 40}, {"c", 50, 60}}}
 	ex := []C200ExitReceipt{{id, "a", "ex1", "old", "orig-old", 10, 11}, {id, "b", "ex2", "new", "orig-new", 30, 31}, {id, "c", "ex3", "new", "orig-new", 50, 51}}
 	si := []C200SignalReceipt{{id, "a", "sig1", "old", "orig-old", 5, 6}, {id, "b", "sig2", "new", "orig-new", 25, 26}, {id, "c", "sig3", "next", "orig-next", 55, 56}}
-	co := []C200CostReceipt{{id, "a", "cost1", "CLOSED", 21, 3, 2, -1}, {id, "b", "cost2", "CLOSED", 41, 3, 2, 1}, {id, "c", "cost3", "CLOSED", 61, 3, 2, 0}}
+	co := []C200CostReceipt{{id, "a", "cost1", "CLOSED", 20, 21, 21, 3, 2, -1}, {id, "b", "cost2", "CLOSED", 40, 41, 41, 3, 2, 1}, {id, "c", "cost3", "CLOSED", 60, 61, 61, 3, 2, 0}}
 	return p, ex, si, co
 }
 func TestC200StrictNewSignalAndCosts(t *testing.T) {
@@ -89,5 +89,42 @@ func TestC200IdentityConflictAndImmutability(t *testing.T) {
 		if q, e := C200Audit(p, a, b, c); e == nil {
 			t.Fatal(q)
 		}
+	}
+}
+
+func TestC200CloseMustFollowAttempt(t *testing.T) {
+	p, a, b, c := c200fixture()
+	c[0].AvailableAt = p.Slots[0].AttemptAt
+	if q, e := C200Audit(p, a, b, c); e == nil && q.Rows[0].CostKnown {
+		t.Fatal("closure known at attempt", q)
+	}
+}
+
+func TestC200OutcomeClockAndReceiptBinding(t *testing.T) {
+	p, a, b, c := c200fixture()
+	q, e := C200Audit(p, a, b, c)
+	if e != nil || q.Rows[0].OutcomeAt != 21 || q.Rows[0].OutcomeAvailableAt != 21 {
+		t.Fatal(q, e)
+	}
+	for _, mut := range []func(*C200CostReceipt){
+		func(v *C200CostReceipt) { v.OutcomeAt = 20 },
+		func(v *C200CostReceipt) { v.AttemptAt = 19 },
+		func(v *C200CostReceipt) { v.OutcomeAt = 22 },
+		func(v *C200CostReceipt) { v.Identity.Dataset = "foreign" },
+	} {
+		p, a, b, c = c200fixture()
+		mut(&c[0])
+		if q, e = C200Audit(p, a, b, c); e == nil {
+			t.Fatal(q)
+		}
+	}
+	p, a, b, c = c200fixture()
+	c[0].OutcomeAt = 101
+	c[0].AvailableAt = 102
+	c[0].Identity.CostSource = "late malformed"
+	q, e = C200Audit(p, a, b, c)
+	want, e2 := C200Audit(p, a, b, c[1:])
+	if e != nil || e2 != nil || !reflect.DeepEqual(q, want) || q.Rows[0].CostKnown || q.PairedComplete {
+		t.Fatal(q, e, e2)
 	}
 }
