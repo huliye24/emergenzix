@@ -113,3 +113,46 @@ func TestT900x360RecoverCount_no_recovery(t *testing.T) {
 		t.Fatalf("expected 0, got %d", got)
 	}
 }
+
+func TestC047ReviewerUnits(t *testing.T) {
+	for _, mutate := range []func(*C047Identity){func(i *C047Identity) { i.PriceUnit = "SECONDS" }, func(i *C047Identity) { i.LiquidationUnit = "SECONDS" }} {
+		p, m, v := c047fixture()
+		mutate(&p.Identity)
+		for j := range m {
+			m[j].Identity = p.Identity
+		}
+		v[0].Identity = p.Identity
+		if r, e := C047Audit(p, m, v); e == nil || r.Status != "INVALID" {
+			t.Error("invalid dimension accepted", r, e)
+		}
+	}
+}
+func TestC047ReviewerIncompleteImpulseKnownTime(t *testing.T) {
+	p, m, v := c047fixture()
+	r, e := C047Audit(p, m[:1], v)
+	if e != nil || r.Impulse != "UNKNOWN" || r.ImpulseKnownAt != 0 {
+		t.Error("receipt time misreported as impulse time", r, e)
+	}
+}
+
+func TestC047ReviewerMoveKnown(t *testing.T) {
+	p, m, v := c047fixture()
+	r, e := C047Audit(p, m[:1], v)
+	if e != nil || r.ReceiptKnownAt != 22 || r.ImpulseKnownAt != 0 || r.InitialMoveKnown || r.FollowupMoveKnown {
+		t.Fatal(r, e)
+	}
+	m[1].PriceTicks = m[0].PriceTicks
+	r, e = C047Audit(p, m[:2], v)
+	if e != nil || !r.InitialMoveKnown || r.InitialMoveTicks != 0 || r.FollowupMoveKnown || r.ImpulseKnownAt != 22 {
+		t.Fatal(r, e)
+	}
+	m[2].PriceTicks = m[1].PriceTicks
+	r, e = C047Audit(p, m, v)
+	if e != nil || !r.InitialMoveKnown || !r.FollowupMoveKnown || r.FollowupMoveTicks != 0 || r.OutcomeKnownAt != 31 {
+		t.Fatal(r, e)
+	}
+	r, e = C047Audit(p, m, nil)
+	if e != nil || !r.InitialMoveKnown || !r.FollowupMoveKnown || r.ImpulseKnownAt != 0 || r.ReceiptKnownAt != 0 || r.Outcome != "UNKNOWN" {
+		t.Fatal(r, e)
+	}
+}

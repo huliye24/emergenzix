@@ -44,15 +44,15 @@ type C047Report struct {
 	Status, LiquidationStatus, Impulse, Outcome, ExecutionStatus                   string
 	ExpectedMarks, ObservedMarks, ExpectedReceipts, ObservedReceipts               int
 	LongLiquidatedAtoms, ShortLiquidatedAtoms, InitialMoveTicks, FollowupMoveTicks int64
-	ImpulseKnownAt, OutcomeKnownAt                                                 int64
-	ActualVerified, EconomicOutcomeKnown                                           bool
+	ReceiptKnownAt, ImpulseKnownAt, OutcomeKnownAt                                 int64
+	InitialMoveKnown, FollowupMoveKnown, ActualVerified, EconomicOutcomeKnown      bool
 }
 
 func c047id(s string) bool {
 	return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s && !strings.ContainsAny(s, "\x00\n\r\t")
 }
 func c047valid(i C047Identity) bool {
-	return i.Scope == "SYNTHETIC_OFFLINE" && c047id(i.Instrument) && c047id(i.Venue) && c047id(i.QuoteSource) && c047id(i.LiquidationSource) && i.QuoteSource != i.LiquidationSource && c047id(i.DatasetVersion) && c047id(i.PriceUnit) && c047id(i.LiquidationUnit)
+	return i.Scope == "SYNTHETIC_OFFLINE" && c047id(i.Instrument) && c047id(i.Venue) && c047id(i.QuoteSource) && c047id(i.LiquidationSource) && i.QuoteSource != i.LiquidationSource && c047id(i.DatasetVersion) && i.PriceUnit == "TICK" && i.LiquidationUnit == "ATOM"
 }
 func C047Audit(p C047Plan, marks []C047Mark, receipts []C047LiquidationReceipt) (C047Report, error) {
 	bad := func() (C047Report, error) {
@@ -93,7 +93,7 @@ func C047Audit(p C047Plan, marks []C047Mark, receipts []C047LiquidationReceipt) 
 			return bad()
 		}
 		r.ObservedReceipts = 1
-		r.ImpulseKnownAt = v.AvailableAt
+		r.ReceiptKnownAt = v.AvailableAt
 		r.LongLiquidatedAtoms = v.LongLiquidatedAtoms
 		r.ShortLiquidatedAtoms = v.ShortLiquidatedAtoms
 		r.LiquidationStatus = "NO_MATERIAL_NET_LIQUIDATION"
@@ -108,14 +108,17 @@ func C047Audit(p C047Plan, marks []C047Mark, receipts []C047LiquidationReceipt) 
 	shock, b := vals[p.ShockAt]
 	post, c := vals[p.PostAt]
 	if a && b {
+		r.InitialMoveKnown = true
 		r.InitialMoveTicks = shock - pre
 	}
 	if b && c {
+		r.FollowupMoveKnown = true
 		r.FollowupMoveTicks = post - shock
 	}
 	if !a || !b || r.ObservedReceipts != 1 {
 		return r, nil
 	}
+	r.ImpulseKnownAt = r.ReceiptKnownAt
 	if availability[p.PreAt] > r.ImpulseKnownAt {
 		r.ImpulseKnownAt = availability[p.PreAt]
 	}
