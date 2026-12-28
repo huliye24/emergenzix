@@ -36,6 +36,26 @@ type KILPRN03Report struct {
 }
 
 func KILPRN03CaseSHA(c KILPRN03Case) string {
+	// Only fixed fixture identities can be hashed. Bound every caller string
+	// before equality comparisons or allocation for canonical encoding.
+	if !KILPRN03CaseIDOK(c.ID) {
+		return ""
+	}
+	for _, v := range []string{c.Operation, c.Declaration, c.Expected, c.Reason, c.Economics, c.Left.Asset, c.Left.Quote, c.Left.Venue, c.Left.Kind, c.Left.Unit, c.Left.Mark, c.Right.Asset, c.Right.Quote, c.Right.Venue, c.Right.Kind, c.Right.Unit, c.Right.Mark} {
+		if !KILPRN03Token(v) {
+			return ""
+		}
+	}
+	found := false
+	for _, v := range KILPRN03Cases() {
+		if c == v {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return ""
+	}
 	b, _ := json.Marshal(c)
 	h := sha256.Sum256(append([]byte("KILPRN03/reference/v1\x00"), b...))
 	return hex.EncodeToString(h[:])
@@ -101,6 +121,24 @@ func KILPRN03Cases() []KILPRN03Case {
 		{"future_receipt", "ADD", "SAME_DESCRIPTOR", p, late, 110, "UNKNOWN", "UNAVAILABLE_AT_CUTOFF", "UNTESTED"},
 	}
 }
+func KILPRN03CaseIDOK(s string) bool {
+	if len(s) == 0 || len(s) > 64 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_') {
+			return false
+		}
+	}
+	return true
+}
+func KILPRN03SHAOK(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	b, e := hex.DecodeString(s)
+	return e == nil && hex.EncodeToString(b) == s
+}
 func KILPRN03Token(s string) bool {
 	if len(s) == 0 || len(s) > 128 {
 		return false
@@ -126,6 +164,9 @@ func KILPRN03Evaluate(supplied []KILPRN03Observation) (KILPRN03Report, error) {
 	}
 	by := map[string]KILPRN03Observation{}
 	for _, s := range supplied {
+		if !KILPRN03CaseIDOK(s.CaseID) || !KILPRN03SHAOK(s.CaseSHA) || !KILPRN03Token(s.Reason) {
+			return fail()
+		}
 		c, ok := byID[s.CaseID]
 		if !ok || s.CaseSHA != KILPRN03CaseSHA(c) || !KILPRN03Token(s.Reason) {
 			return fail()

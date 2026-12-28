@@ -2,6 +2,7 @@ package strategy
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -74,5 +75,32 @@ func TestKILPRN03RejectMalformed(t *testing.T) {
 		if e == nil || q.Expected != 0 || len(q.Rows) != 0 {
 			t.Fatal(q, e)
 		}
+	}
+}
+
+func TestKILPRN03BoundedFixtureHash(t *testing.T) {
+	cases := KILPRN03Cases()
+	for _, mut := range []func(*KILPRN03Case){
+		func(c *KILPRN03Case) { c.ID = strings.Repeat("x", 129) },
+		func(c *KILPRN03Case) { c.Operation = strings.Repeat("x", 129) },
+		func(c *KILPRN03Case) { c.Left.Asset = strings.Repeat("x", 129) },
+		func(c *KILPRN03Case) { c.Right.Mark = strings.Repeat("x", 129) },
+		func(c *KILPRN03Case) { c.Reason = "UNDECLARED" },
+	} {
+		c := cases[0]
+		mut(&c)
+		if KILPRN03CaseSHA(c) != "" {
+			t.Errorf("nonfixture or oversized case hashed")
+		}
+	}
+	o := KILPRN03Fixture()
+	o[0].CaseID = strings.Repeat("x", 129)
+	if q, e := KILPRN03Evaluate(o); e == nil || q.Expected != 0 {
+		t.Fatal(q, e)
+	}
+	o = KILPRN03Fixture()
+	o[0].CaseSHA = strings.Repeat("0", 129)
+	if q, e := KILPRN03Evaluate(o); e == nil || q.Expected != 0 {
+		t.Fatal(q, e)
 	}
 }
