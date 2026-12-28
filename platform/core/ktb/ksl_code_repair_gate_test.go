@@ -27,7 +27,11 @@ func TestEvaluateRepairGateStructuredEvidence(t *testing.T) {
 	// Synthetic fixture mimics independently authenticated index only;
 	// no actual receipt or issuer authentication is asserted.
 	receipt := func(id string, kind RepairReceiptKind, tree, check string, pass bool, at time.Time) RepairReceipt {
-		r := RepairReceipt{ID: id, Kind: kind, Issuer: good.VerifiedIssuer, EvidenceSHA256: repairTree(id),
+		outcome := RepairFailed
+		if pass {
+			outcome = RepairPassed
+		}
+		r := RepairReceipt{Executed: true, TerminalOutcome: outcome, ID: id, Kind: kind, Issuer: good.VerifiedIssuer, EvidenceSHA256: repairTree(id),
 			ContractSHA256: RepairContractSHA256(good), TaskID: task, Attempt: 1, Tree: tree,
 			CheckID: check, Passed: pass, At: at}
 		good.VerifiedReceipts[id] = r
@@ -82,6 +86,48 @@ func TestEvaluateRepairGateStructuredEvidence(t *testing.T) {
 		edit func(*RepairGateEvidence)
 		want EvaluationOutcome
 	}{
+		{"baseline skipped", func(e *RepairGateEvidence) {
+			e.BaselineCheckReceipt.TerminalOutcome = RepairSkipped
+			e.VerifiedReceipts[e.BaselineCheckReceipt.ID] = e.BaselineCheckReceipt
+		}, NeedsEvidence},
+		{"baseline cancelled", func(e *RepairGateEvidence) {
+			e.BaselineCheckReceipt.TerminalOutcome = RepairCancelled
+			e.VerifiedReceipts[e.BaselineCheckReceipt.ID] = e.BaselineCheckReceipt
+		}, NeedsEvidence},
+		{"baseline error", func(e *RepairGateEvidence) {
+			e.BaselineCheckReceipt.TerminalOutcome = RepairError
+			e.VerifiedReceipts[e.BaselineCheckReceipt.ID] = e.BaselineCheckReceipt
+		}, NeedsEvidence},
+		{"baseline not executed", func(e *RepairGateEvidence) {
+			e.BaselineCheckReceipt.Executed = false
+			e.VerifiedReceipts[e.BaselineCheckReceipt.ID] = e.BaselineCheckReceipt
+		}, NeedsEvidence},
+		{"candidate missing terminal outcome", func(e *RepairGateEvidence) {
+			e.CandidateCheckReceipt.TerminalOutcome = ""
+			e.VerifiedReceipts[e.CandidateCheckReceipt.ID] = e.CandidateCheckReceipt
+		}, NeedsEvidence},
+		{"candidate contradictory outcome", func(e *RepairGateEvidence) {
+			e.CandidateCheckReceipt.TerminalOutcome = RepairFailed
+			e.VerifiedReceipts[e.CandidateCheckReceipt.ID] = e.CandidateCheckReceipt
+		}, NeedsEvidence},
+		{"suite skipped", func(e *RepairGateEvidence) {
+			e.TestSuiteReceipt.TerminalOutcome = RepairSkipped
+			e.TestSuiteReceipt.Passed = false
+			e.VerifiedReceipts[e.TestSuiteReceipt.ID] = e.TestSuiteReceipt
+		}, NeedsEvidence},
+		{"vet cancelled", func(e *RepairGateEvidence) {
+			e.VetReceipt.TerminalOutcome = RepairCancelled
+			e.VetReceipt.Passed = false
+			e.VerifiedReceipts[e.VetReceipt.ID] = e.VetReceipt
+		}, NeedsEvidence},
+		{"invariant not executed", func(e *RepairGateEvidence) {
+			e.InvariantReceipt.Executed = false
+			e.VerifiedReceipts[e.InvariantReceipt.ID] = e.InvariantReceipt
+		}, NeedsEvidence},
+		{"zero evidence digest", func(e *RepairGateEvidence) {
+			e.VetReceipt.EvidenceSHA256 = "0000000000000000000000000000000000000000000000000000000000000000"
+			e.VerifiedReceipts[e.VetReceipt.ID] = e.VetReceipt
+		}, NeedsEvidence},
 		{"missing independent index", func(e *RepairGateEvidence) { e.VerifiedReceipts = nil }, NeedsEvidence},
 		{"unknown issuer", func(e *RepairGateEvidence) { e.VerifiedIssuer = "" }, NeedsEvidence},
 		{"duplicate full suite and vet", func(e *RepairGateEvidence) { e.VetReceipt = e.TestSuiteReceipt }, NeedsEvidence},
@@ -101,10 +147,12 @@ func TestEvaluateRepairGateStructuredEvidence(t *testing.T) {
 		}, NeedsEvidence},
 		{"verified failing suite", func(e *RepairGateEvidence) {
 			e.TestSuiteReceipt.Passed = false
+			e.TestSuiteReceipt.TerminalOutcome = RepairFailed
 			e.VerifiedReceipts[e.TestSuiteReceipt.ID] = e.TestSuiteReceipt
 		}, RegressionFailure},
 		{"verified failing vet", func(e *RepairGateEvidence) {
 			e.VetReceipt.Passed = false
+			e.VetReceipt.TerminalOutcome = RepairFailed
 			e.VerifiedReceipts[e.VetReceipt.ID] = e.VetReceipt
 		}, RegressionFailure},
 		{"candidate evidence from before baseline", func(e *RepairGateEvidence) {

@@ -34,7 +34,7 @@ type Evaluation struct {
 }
 
 func validRepairSHA(s string) bool {
-	if (len(s) != 40 && len(s) != 64) || s != strings.ToLower(s) {
+	if (len(s) != 40 && len(s) != 64) || s != strings.ToLower(s) || strings.Trim(s, "0") == "" {
 		return false
 	}
 	_, err := hex.DecodeString(s)
@@ -154,19 +154,33 @@ const (
 	RepairInvariantCheckID = "unchanged_contract"
 )
 
+// RepairTerminalOutcome distinguishes an actual completed check from skipped,
+// cancelled or errored work; zero/unknown never qualifies.
+type RepairTerminalOutcome string
+
+const (
+	RepairPassed    RepairTerminalOutcome = "PASSED"
+	RepairFailed    RepairTerminalOutcome = "FAILED"
+	RepairSkipped   RepairTerminalOutcome = "SKIPPED"
+	RepairError     RepairTerminalOutcome = "ERROR"
+	RepairCancelled RepairTerminalOutcome = "CANCELLED"
+)
+
 // RepairReceipt binds a caller-verified reference to a task/attempt/tree/check.
 type RepairReceipt struct {
-	ID             string
-	Kind           RepairReceiptKind
-	Issuer         string
-	EvidenceSHA256 string
-	ContractSHA256 string
-	TaskID         string
-	Attempt        int
-	Tree           string
-	CheckID        string
-	Passed         bool
-	At             time.Time
+	Executed        bool
+	TerminalOutcome RepairTerminalOutcome
+	ID              string
+	Kind            RepairReceiptKind
+	Issuer          string
+	EvidenceSHA256  string
+	ContractSHA256  string
+	TaskID          string
+	Attempt         int
+	Tree            string
+	CheckID         string
+	Passed          bool
+	At              time.Time
 }
 
 // RepairGateEvidence is the full structured input for an independent repair
@@ -267,7 +281,9 @@ func EvaluateRepairEvidence(e RepairGateEvidence) Evaluation {
 			len(r.EvidenceSHA256) != 64 || !validRepairSHA(r.EvidenceSHA256) ||
 			r.TaskID != e.TaskID || r.Attempt != e.Attempt || r.Tree != x.tree ||
 			r.ContractSHA256 != contract || r.CheckID != x.check || r.At.IsZero() ||
-			r.At.After(e.Cutoff) || seenID[r.ID] || seenDigest[r.EvidenceSHA256] {
+			r.At.After(e.Cutoff) || seenID[r.ID] || seenDigest[r.EvidenceSHA256] ||
+			!r.Executed || (r.TerminalOutcome != RepairPassed && r.TerminalOutcome != RepairFailed) ||
+			r.Passed != (r.TerminalOutcome == RepairPassed) {
 			return Evaluation{Outcome: NeedsEvidence, Message: "invalid, duplicate or misbound receipt"}
 		}
 		verified, ok := e.VerifiedReceipts[r.ID]
