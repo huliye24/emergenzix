@@ -1,74 +1,118 @@
 package historical
 
 import (
+	"fmt"
+	"math"
+	"reflect"
 	"testing"
 	"time"
 )
 
-func TestMarketEcologyMatrixBasic(t *testing.T) {
-	start := time.Now().Add(-time.Hour)
-	end := time.Now()
-	k := Key{StrategyID: "S1", StrategyVersion: "v1", AssetProfile: "A1", MarketStatus: "bull", Start: start, End: end}
-
-	m := NewMarketEcologyStrategyCharacterMatrix(1)
-
-	// Add first result with positive diff.
-	if err := m.AddResult(PairedResult{Key: k, CandidateNet: 10.0, BaselineNet: 5.0, Evidence: "e1", Cost: 1.0}); err != nil {
-		t.Fatalf("AddResult failed: %v", err)
+func me14Fixture() (ME14Plan, []ME14Pair) {
+	t := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	cell := ME14Cell{"strategy", "family", "v1", "baseline", "b1", "BTC", "profile1", "bull"}
+	b := cell
+	b.Asset = "ETH"
+	b.MarketState = "bear"
+	p := ME14Plan{Scope: ME14SyntheticScope, Source: "fixture", DatasetVersion: "d1", ExperimentVersion: "x1", StateVersion: "state1", Unit: ME14Unit, FrozenAt: t.Add(-time.Hour), Cutoff: t.Add(6 * time.Hour), MinSamples: 2}
+	var rows []ME14Pair
+	for i, z := range []ME14Cell{cell, cell, b, b} {
+		from := t.Add(time.Duration(i) * time.Hour)
+		end := from.Add(time.Hour)
+		id := fmt.Sprint(i)
+		sample := "sample-" + id
+		x := ME14Expected{PairID: id, SampleID: sample, Cell: z, Start: from, End: end}
+		p.Expected = append(p.Expected, x)
+		r := ME14Pair{PairID: id, Scope: p.Scope, Source: p.Source, DatasetVersion: p.DatasetVersion, ExperimentVersion: p.ExperimentVersion, StateVersion: p.StateVersion, Known: true, EvidenceID: "receipt-" + id}
+		r.Candidate = ME14Leg{ID: z.Strategy, Version: z.StrategyVersion, Asset: z.Asset, SampleID: sample, Unit: p.Unit, Start: from, End: end, AvailableAt: end, Net: []float64{10, 2, 3, 3}[i], Cost: 1}
+		r.Baseline = ME14Leg{ID: z.Baseline, Version: z.BaselineVersion, Asset: z.Asset, SampleID: sample, Unit: p.Unit, Start: from, End: end, AvailableAt: end, Net: []float64{5, 5, 3, 3}[i], Cost: 2}
+		rows = append(rows, r)
 	}
-	// Add second result with zero diff.
-	if err := m.AddResult(PairedResult{Key: k, CandidateNet: 8.0, BaselineNet: 8.0, Evidence: "e2", Cost: 2.0}); err != nil {
-		t.Fatalf("AddResult failed: %v", err)
+	return p, rows
+}
+func TestME14HandPairedNonzeroAndUnknown(t *testing.T) {
+	p, rows := me14Fixture()
+	r, e := BuildME14Matrix(p, rows)
+	if e != nil || r.Valid != 4 || len(r.Cells) != 2 || r.ActualVerified {
+		t.Fatal(r, e)
 	}
-
-	m.Finalize()
-	statsMap := m.GetStats()
-	us, ok := statsMap[k]
-	if !ok {
-		t.Fatalf("expected stats for key to exist")
+	a, b := r.Cells[0], r.Cells[1]
+	// Original 10-vs-5 difference is same sample, no inferred mismatch.
+	if a.Count != 2 || a.MeanDifference != 1 || a.NegativeCount != 1 || !a.SameSampleComparison || !a.MinimumMet || a.CandidateCost != 2 || a.BaselineCost != 4 || !a.MeanKnown || a.ActualKTBVerified || a.RealE0Verified || b.ZeroDifferenceCount != 2 || b.MeanDifference != 0 {
+		t.Fatalf("%+v %+v", a, b)
 	}
-	if us.Count != 2 {
-		t.Errorf("expected Count 2, got %d", us.Count)
-	}
-	expectedMean := (5.0 + 0.0) / 2.0
-	if us.MeanDifference != expectedMean {
-		t.Errorf("expected MeanDifference %v, got %v", expectedMean, us.MeanDifference)
-	}
-	if us.NegativeCount != 0 {
-		t.Errorf("expected NegativeCount 0, got %d", us.NegativeCount)
-	}
-	if us.Cost != 3.0 {
-		t.Errorf("expected Cost 3.0, got %v", us.Cost)
-	}
-	// Only zero diff is not the case for all results, so SameSampleComparison should be false.
-	if us.SameSampleComparison != false {
-		t.Errorf("expected SameSampleComparison false, got %v", us.SameSampleComparison)
+	rows[2].Known = false
+	rows[2].Candidate = ME14Leg{}
+	rows[2].Baseline = ME14Leg{}
+	rows[2].EvidenceID = ""
+	r, e = BuildME14Matrix(p, rows[:3])
+	if e != nil || r.Missing != 1 || r.Unknown != 1 || r.Valid != 2 || r.Cells[1].MinimumMet || r.Cells[1].MeanKnown || r.Cells[1].MissingCount != 1 || r.Cells[1].UnknownCount != 1 {
+		t.Fatal(r, e)
 	}
 }
-
-func TestDuplicateKeyRejected(t *testing.T) {
-	k := Key{StrategyID: "S2", StrategyVersion: "v1", AssetProfile: "A2", MarketStatus: "bear", Start: time.Now(), End: time.Now()}
-	m := NewMarketEcologyStrategyCharacterMatrix(1)
-	if err := m.AddResult(PairedResult{Key: k, CandidateNet: 1, BaselineNet: 1, Evidence: "e", Cost: 0}); err != nil {
-		t.Fatalf("first AddResult failed: %v", err)
-	}
-	if err := m.AddResult(PairedResult{Key: k, CandidateNet: 2, BaselineNet: 2, Evidence: "e", Cost: 0}); err == nil {
-		t.Fatalf("duplicate AddResult should have failed but succeeded")
+func TestME14RejectOverlapAndUnpaired(t *testing.T) {
+	for _, mut := range []func(*ME14Plan, []ME14Pair){
+		func(p *ME14Plan, r []ME14Pair) {
+			p.Expected[1].Start = p.Expected[0].Start
+			p.Expected[1].End = p.Expected[0].End
+		},
+		func(p *ME14Plan, r []ME14Pair) { p.Expected[1].PairID = p.Expected[0].PairID },
+		func(p *ME14Plan, r []ME14Pair) { p.Expected[1].Cell.StrategyVersion = "v2" },
+		func(p *ME14Plan, r []ME14Pair) { p.Expected[1].Cell.ProfileVersion = "p2" },
+		func(p *ME14Plan, r []ME14Pair) { r[1].EvidenceID = r[0].EvidenceID },
+		func(p *ME14Plan, r []ME14Pair) { r[1].PairID = r[0].PairID },
+		func(p *ME14Plan, r []ME14Pair) { r[0].Baseline.SampleID = "different" },
+		func(p *ME14Plan, r []ME14Pair) { r[0].Baseline.Start = r[0].Baseline.Start.Add(time.Second) },
+		func(p *ME14Plan, r []ME14Pair) { r[0].Baseline.Asset = "ETH" },
+		func(p *ME14Plan, r []ME14Pair) { r[0].Baseline.Unit = "USD" },
+		func(p *ME14Plan, r []ME14Pair) { r[0].Candidate.AvailableAt = p.Cutoff.Add(time.Second) },
+		func(p *ME14Plan, r []ME14Pair) { r[0].Baseline.Cost = math.NaN() },
+		func(p *ME14Plan, r []ME14Pair) { r[0].Candidate.Net = math.Inf(1) },
+		func(p *ME14Plan, r []ME14Pair) { r[0].Known = false },
+		func(p *ME14Plan, r []ME14Pair) { p.Scope = "REAL" },
+	} {
+		p, r := me14Fixture()
+		mut(&p, r)
+		if out, e := BuildME14Matrix(p, r); e == nil || len(out.Cells) != 0 {
+			t.Fatalf("invalid accepted %+v %+v %v", p, r, e)
+		}
 	}
 }
-
-func TestZeroDiffSameSampleComparison(t *testing.T) {
-	k := Key{StrategyID: "S3", StrategyVersion: "v1", AssetProfile: "A3", MarketStatus: "neutral", Start: time.Now(), End: time.Now()}
-	m := NewMarketEcologyStrategyCharacterMatrix(1)
-	if err := m.AddResult(PairedResult{Key: k, CandidateNet: 5, BaselineNet: 5, Evidence: "e", Cost: 0}); err != nil {
-		t.Fatalf("AddResult failed: %v", err)
+func TestME14ImmutablePermutationAndReference(t *testing.T) {
+	p, rows := me14Fixture()
+	for k := 0; k < 128; k++ {
+		rows[0].Candidate.Net = float64(k%37 - 18)
+		rows[1].Candidate.Net = float64((k*13)%23 - 11)
+		want := (rows[0].Candidate.Net - rows[0].Baseline.Net + rows[1].Candidate.Net - rows[1].Baseline.Net) / 2
+		before := append([]ME14Pair(nil), rows...)
+		expected := append([]ME14Expected(nil), p.Expected...)
+		r, e := BuildME14Matrix(p, rows)
+		if e != nil || r.Cells[0].MeanDifference != want || !reflect.DeepEqual(before, rows) || !reflect.DeepEqual(expected, p.Expected) {
+			t.Fatal(r, e)
+		}
+		a := []ME14Pair{rows[3], rows[1], rows[0], rows[2]}
+		q := p
+		q.Expected = []ME14Expected{p.Expected[3], p.Expected[0], p.Expected[2], p.Expected[1]}
+		s, e := BuildME14Matrix(q, a)
+		if e != nil || !reflect.DeepEqual(r, s) {
+			t.Fatal(r, s, e)
+		}
 	}
-	if err := m.AddResult(PairedResult{Key: k, CandidateNet: 5, BaselineNet: 5, Evidence: "other", Cost: 0}); err != nil {
-		t.Fatalf("second AddResult failed: %v", err)
+	p, rows = me14Fixture()
+	rows[0].Candidate.Net = math.MaxFloat64
+	rows[0].Baseline.Net = -math.MaxFloat64
+	rows[1].Candidate.Net = math.MaxFloat64
+	rows[1].Baseline.Net = -math.MaxFloat64
+	if _, e := BuildME14Matrix(p, rows); e == nil {
+		t.Fatal("unrepresentable mean accepted")
 	}
-	m.Finalize()
-	us := m.GetStats()[k]
-	if !us.SameSampleComparison {
-		t.Errorf("expected SameSampleComparison true, got false")
+}
+func TestME14AssertionCannotVerify(t *testing.T) {
+	p, r := me14Fixture()
+	r[0].AssertedKTB = "claimed-ktb"
+	r[0].AssertedE0 = "claimed-e0"
+	s, e := BuildME14Matrix(p, r)
+	if e != nil || s.ActualVerified || s.Cells[0].ActualKTBVerified || s.Cells[0].RealE0Verified {
+		t.Fatal(s, e)
 	}
 }
