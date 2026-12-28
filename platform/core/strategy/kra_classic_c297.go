@@ -1,90 +1,160 @@
 package strategy
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
-// EconomicLedger records the financial outcome of a trading strategy.
-// All amounts are expressed in the strategy's native currency and
-// in the same metric scale (e.g., USD, BTC).  Negative values are
-// considered invalid and will cause Validate to return an error.
-// The struct intentionally contains only the fields needed for the
-// KRA C297 assessment.
-//
-// The design follows the coding style of the repository: minimal
-// dependencies, clean exported names, and straightforward
-// functionality.
-//
-// See the tests in kra_classic_c297_test.go for usage examples.
-//
-// 2026-12-26
-//
-// NOTE: The file is generated for the offline diagnostic test and
-// does not connect to live market data.
+const c297MaxRows = 100000
+const c297MaxMinor int64 = 1000000000000
 
-// EconomicLedger represents the amounts involved in a closed
-// position or batch of trades.  The linear equation is:
-//
-//     netProfit = totalPay - assessmentFee - failureCost
-//
-// All fields are exported so caller code can construct instances
-// directly.
-//
-// The struct methods provide validation and a profit calculation.
-//
-// Author: Codex.
-
-type EconomicLedger struct {
-    TotalPay      float64
-    AssessmentFee float64
-    FailureCost   float64
+// C297Amounts is an offline, non-overlapping cash ledger in integer minor
+// units. TotalPay means receipts, AssessmentFee means enrollment/evaluation
+// cost, and FailureCost means additional failure cost not already in the fee.
+// No exchange conversion, account operations or trading is performed.
+type C297Amounts struct {
+	TotalPay, AssessmentFee, FailureCost int64
+}
+type C297Outcome struct {
+	// Known=false requires a zero payload. A known inactive outcome is distinct
+	// from a missing outcome and has no costs, receipts or failure.
+	Known, Active, Failed bool
+	Amounts               C297Amounts
+	Unit                  string
+	AvailableAt           int64 // caller UTC Unix milliseconds
+}
+type C297Row struct {
+	ID                   string
+	DecisionAt, ClosedAt int64
+	Assumption, Evidence C297Outcome
+}
+type C297Config struct {
+	DatasetVersion, Partition, Unit string
+	Cutoff                          int64
 }
 
-// NetProfit returns the net profit derived from the ledger.  It simply
-// applies the linear equation.  No validation is performed here as
-// validation is a separate concern; callers should invoke Validate
-// before using the result.
-func (l *EconomicLedger) NetProfit() float64 {
-    return l.TotalPay - l.AssessmentFee - l.FailureCost
+// C297Metrics is observed-only additive cash arithmetic, not realized
+// profitability: missing rows are explicitly counted, not treated as zero.
+// MaxDrawdown and LeftTail are on the observed sequence only.
+type C297Metrics struct {
+	Expected, Valid, Unknown, Active, Inactive, Failed, Losses       int
+	TotalPay, AssessmentFee, FailureCost, Net, MaxDrawdown, LeftTail int64
+	Known, Complete                                                  bool
+}
+type C297Report struct {
+	DatasetVersion, Partition, Unit                          string
+	Cutoff                                                   int64
+	Assumptions, Evidence, PairedAssumptions, PairedEvidence C297Metrics
+	PairedValid, PairedUnknown                               int
+	PairedNetDifference                                      int64 // Evidence minus Assumptions, matched known rows only.
+	DifferenceKnown, DifferenceComplete                      bool
+	// Synthetic or caller-provided offline fixture evidence is not authenticated.
+	Scope string
 }
 
-// Validate checks that all monetary amounts are non‑negative.  A
-// negative amount would indicate a data integrity issue.  The function
-// returns an error describing the first offending field.
-func (l *EconomicLedger) Validate() error {
-    if l.TotalPay < 0 {
-        return fmt.Errorf("totalPay negative: %f", l.TotalPay)
-    }
-    if l.AssessmentFee < 0 {
-        return fmt.Errorf("assessmentFee negative: %f", l.AssessmentFee)
-    }
-    if l.FailureCost < 0 {
-        return fmt.Errorf("failureCost negative: %f", l.FailureCost)
-    }
-    return nil
+func c297ID(s string) bool { return s != "" && len(s) <= 128 && strings.TrimSpace(s) == s }
+func c297ValidateOutcome(o C297Outcome, earliest, latest int64, unit string) bool {
+	if !o.Known {
+		return o == (C297Outcome{})
+	}
+	if o.Unit != unit || o.AvailableAt < earliest || o.AvailableAt > latest {
+		return false
+	}
+	if !o.Active {
+		return !o.Failed && o.Amounts == (C297Amounts{})
+	}
+	for _, v := range []int64{o.Amounts.TotalPay, o.Amounts.AssessmentFee, o.Amounts.FailureCost} {
+		if v < 0 || v > c297MaxMinor {
+			return false
+		}
+	}
+	return true
 }
 
-// NewEconomicLedger constructs a ledger instance and validates the
-// values.  The constructor is convenient in tests but is not used by
-// the strategy runtime.  It returns an error if validation fails.
-func NewEconomicLedger(total, fee, failure float64) (*EconomicLedger, error) {
-    l := &EconomicLedger{TotalPay: total, AssessmentFee: fee, FailureCost: failure}
-    if err := l.Validate(); err != nil {
-        return nil, err
-    }
-    return l, nil
+type c297Accumulator struct {
+	metrics C297Metrics
+	peak    int64
 }
 
-// ComputeNetProfit is a helper that validates an EconomicLedger
-// and returns its net profit.  It is primarily exported for tests
-// that build the ledger via a value rather than a pointer.
-func ComputeNetProfit(l EconomicLedger) (float64, error) {
-    if l.TotalPay < 0 {
-        return 0, fmt.Errorf("totalPay negative: %f", l.TotalPay)
-    }
-    if l.AssessmentFee < 0 {
-        return 0, fmt.Errorf("assessmentFee negative: %f", l.AssessmentFee)
-    }
-    if l.FailureCost < 0 {
-        return 0, fmt.Errorf("failureCost negative: %f", l.FailureCost)
-    }
-    return l.TotalPay - l.AssessmentFee - l.FailureCost, nil
+func (a *c297Accumulator) add(o C297Outcome) {
+	if !o.Known {
+		return
+	}
+	m := &a.metrics
+	m.Valid++
+	if o.Active {
+		m.Active++
+	} else {
+		m.Inactive++
+	}
+	if o.Failed {
+		m.Failed++
+	}
+	v := o.Amounts
+	// Per-item bounds and c297MaxRows bound all aggregates and drawdowns.
+	net := v.TotalPay - v.AssessmentFee - v.FailureCost
+	m.TotalPay += v.TotalPay
+	m.AssessmentFee += v.AssessmentFee
+	m.FailureCost += v.FailureCost
+	m.Net += net
+	if net < 0 {
+		m.Losses++
+	}
+	if m.Valid == 1 || net < m.LeftTail {
+		m.LeftTail = net
+	}
+	if m.Net > a.peak {
+		a.peak = m.Net
+	}
+	if dd := a.peak - m.Net; dd > m.MaxDrawdown {
+		m.MaxDrawdown = dd
+	}
+}
+func (a c297Accumulator) finish(n int) C297Metrics {
+	m := a.metrics
+	m.Expected = n
+	m.Unknown = n - m.Valid
+	m.Known = m.Valid > 0
+	m.Complete = m.Valid == n
+	return m
+}
+
+// C297AssessmentLedger compares frozen synthetic assumptions and caller-supplied
+// offline evidence on the same declared opportunities. The unit is a single
+// explicit label for integer minor units; no FX or floating point values enter.
+// Assumptions must be available by decision time; evidence is available only
+// at or after close and by cutoff.
+// No inference about a real assessment provider, real payouts, alpha or
+// execution performance is supported; source and registry gates are external.
+func C297AssessmentLedger(cfg C297Config, rows []C297Row) (C297Report, error) {
+	fail := func() (C297Report, error) { return C297Report{}, fmt.Errorf("invalid C297 frozen ledger input") }
+	if !c297ID(cfg.DatasetVersion) || !c297ID(cfg.Unit) || (cfg.Partition != "SYNTHETIC" && cfg.Partition != "OFFLINE_DEVELOPMENT") || cfg.Cutoff <= 0 || len(rows) == 0 || len(rows) > c297MaxRows {
+		return fail()
+	}
+	ids := make(map[string]bool, len(rows))
+	var last int64
+	var assumed, evidence, pa, pe c297Accumulator
+	for _, r := range rows {
+		if !c297ID(r.ID) || ids[r.ID] || r.DecisionAt <= 0 || r.ClosedAt <= last || r.ClosedAt < r.DecisionAt || r.ClosedAt > cfg.Cutoff || !c297ValidateOutcome(r.Assumption, 1, r.DecisionAt, cfg.Unit) || !c297ValidateOutcome(r.Evidence, r.ClosedAt, cfg.Cutoff, cfg.Unit) {
+			return fail()
+		}
+		ids[r.ID] = true
+		last = r.ClosedAt
+		assumed.add(r.Assumption)
+		evidence.add(r.Evidence)
+		if r.Assumption.Known && r.Evidence.Known {
+			pa.add(r.Assumption)
+			pe.add(r.Evidence)
+		}
+	}
+	n := len(rows)
+	out := C297Report{DatasetVersion: cfg.DatasetVersion, Partition: cfg.Partition, Unit: cfg.Unit, Cutoff: cfg.Cutoff, Assumptions: assumed.finish(n), Evidence: evidence.finish(n), PairedAssumptions: pa.finish(n), PairedEvidence: pe.finish(n), Scope: "OBSERVED_FIXTURE_CASH_ARITHMETIC_NOT_VERIFIED_PAYOUTS"}
+	out.PairedValid = out.PairedEvidence.Valid
+	out.PairedUnknown = n - out.PairedValid
+	out.DifferenceKnown = out.PairedValid > 0
+	out.DifferenceComplete = out.PairedValid == n
+	if out.DifferenceKnown {
+		out.PairedNetDifference = out.PairedEvidence.Net - out.PairedAssumptions.Net
+	}
+	return out, nil
 }
