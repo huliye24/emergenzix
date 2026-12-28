@@ -6,11 +6,9 @@ import (
 	"testing"
 
 	"github.com/huliye24/emergenzix/platform/core/domain"
-	"github.com/huliye24/emergenzix/platform/core/risk"
 )
 
-// parseNotional extracts the float value from evidence strings like "notional=123.4567".
-func KRAC091parseNotional(evidence string) (float64, error) {
+func KRAC091parseC091Notional(evidence string) (float64, error) {
 	var n float64
 	if _, err := fmt.Sscanf(evidence, "notional=%f", &n); err != nil {
 		return 0, err
@@ -18,16 +16,11 @@ func KRAC091parseNotional(evidence string) (float64, error) {
 	return n, nil
 }
 
-func TestKRAC091ClassicC091_ApprovedDecision(t *testing.T) {
-	eng, err := risk.New(risk.DefaultConfig())
+func TestKRAC091ClassicC091ApprovedDecision(t *testing.T) {
+	strat, err := KRAC091NewClassicC091(1.0, 10.0)
 	if err != nil {
-		t.Fatalf("failed to create risk engine: %v", err)
+		t.Fatal(err)
 	}
-	strat, err := KRAC091NewClassicC091(eng)
-	if err != nil {
-		t.Fatalf("failed to create strategy: %v", err)
-	}
-
 	ctx := Context{Instrument: "BTCUSDT", EquityUSDT: 100}
 	bar := domain.Bar{Instrument: "BTCUSDT", Close: 40000, Low: 39900}
 	decisions := strat.OnBar(ctx, bar)
@@ -35,72 +28,39 @@ func TestKRAC091ClassicC091_ApprovedDecision(t *testing.T) {
 		t.Fatalf("expected 1 decision, got %d", len(decisions))
 	}
 	dec := decisions[0]
-	if dec.Kind != domain.DecisionEnter {
-		t.Fatalf("expected enter decision, got %s", dec.Kind)
+	if dec.Kind != domain.DecisionEnter || dec.RiskUSDT != 1.0 || dec.Stop != 39900 {
+		t.Fatalf("unexpected decision: %+v", dec)
 	}
-	if dec.RiskUSDT != 1.0 {
-		t.Fatalf("expected risk 1.0, got %f", dec.RiskUSDT)
+	notional, err := KRAC091parseC091Notional(dec.Evidence[0])
+	if err != nil || math.Abs(notional-400) > 1e-6 {
+		t.Fatalf("notional wrong: %v err=%v", notional, err)
 	}
-	if dec.Stop != 39900 {
-		t.Fatalf("expected stop 39900, got %f", dec.Stop)
-	}
-	if len(dec.Evidence) == 0 {
-		t.Fatalf("expected evidence, got none")
-	}
-	notional, err := KRAC091parseNotional(dec.Evidence[0])
-	if err != nil {
-		t.Fatalf("failed to parse notional: %v", err)
-	}
-	expectedNotional := 40000 * (1.0 / (40000 - 39900)) // 400
-	if math.Abs(notional-expectedNotional) > 1e-6 {
-		t.Fatalf("expected notional %.4f, got %.4f", expectedNotional, notional)
+	if len(dec.Evidence) < 2 || dec.Evidence[1] != "margin=40.0000" {
+		t.Fatalf("margin evidence wrong: %v", dec.Evidence)
 	}
 }
 
-func TestKRAC091ClassicC091_RejectRiskExceedsTranche(t *testing.T) {
-	eng, err := risk.New(risk.DefaultConfig())
+func TestKRAC091ClassicC091RejectMarginExceedsLeverage(t *testing.T) {
+	strat, err := KRAC091NewClassicC091(1.0, 1.0)
 	if err != nil {
-		t.Fatalf("failed to create risk engine: %v", err)
+		t.Fatal(err)
 	}
-	_, err = KRAC091NewClassicC091(eng)
-	if err != nil {
-		t.Fatalf("failed to create strategy: %v", err)
-	}
-
-	// Prepare a custom Request with risk exceeding tranche
-	req := risk.Request{
-		Instrument: "BTCUSDT",
-		Side:       domain.Long,
-		Entry:      40000,
-		Stop:       39900,
-		RiskUSDT:   eng.Config().TrancheRiskUSDT + 1, // exceed by 1
-		EquityUSDT: 100,
-		Existing:   []domain.Tranche{},
-	}
-	rd := eng.ApproveTranche(req)
-	if rd.Approved {
-		t.Fatalf("expected approval to fail for excessive risk, but got approved")
+	ctx := Context{Instrument: "BTCUSDT", EquityUSDT: 100}
+	bar := domain.Bar{Instrument: "BTCUSDT", Close: 40000, Low: 39900}
+	if decisions := strat.OnBar(ctx, bar); decisions != nil {
+		t.Fatalf("margin exceeding equity must be rejected: %+v", decisions)
 	}
 }
 
-func TestKRAC091ClassicC091_RejectMarginExceedsLeverage(t *testing.T) {
-	eng, err := risk.New(risk.DefaultConfig())
-	if err != nil {
-		t.Fatalf("failed to create risk engine: %v", err)
+func TestKRAC091ClassicC091InvalidInputs(t *testing.T) {
+	if _, err := KRAC091NewClassicC091(0, 10); err == nil {
+		t.Fatal("zero risk budget must reject")
 	}
-	// Craft request where notional exceeds leverage cap
-	// RiskUSDT small but distance very small -> large qty; notional large
-	req := risk.Request{
-		Instrument: "BTCUSDT",
-		Side:       domain.Long,
-		Entry:      40000,
-		Stop:       39999.9, // very close stop -> 0.1 distance
-		RiskUSDT:   1.0,
-		EquityUSDT: 100,
-		Existing:   []domain.Tranche{},
+	if _, err := KRAC091NewClassicC091(1, 0); err == nil {
+		t.Fatal("zero leverage must reject")
 	}
-	rd := eng.ApproveTranche(req)
-	if rd.Approved {
-		t.Fatalf("expected approval to fail due to margin exceed, but got approved")
+	strat, _ := KRAC091NewClassicC091(1, 10)
+	if decisions := strat.OnBar(Context{EquityUSDT: 100}, domain.Bar{Close: 100, Low: 100}); decisions != nil {
+		t.Fatalf("empty stop distance must reject: %+v", decisions)
 	}
 }
