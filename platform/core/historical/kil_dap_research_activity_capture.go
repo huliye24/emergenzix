@@ -65,7 +65,7 @@ func KILDAPDA03NewStore(sources []string, reviewers map[string]ed25519.PublicKey
 		s.sources[v] = true
 	}
 	for id, k := range reviewers {
-		if len(k) != ed25519.PublicKeySize || id != KILDAPDA03Digest(k) || s.sources[id] {
+		if !KILDAPDA03ReviewerPinOK(k) || id != KILDAPDA03Digest(k) || s.sources[id] {
 			return nil, errors.New("INVALID independent reviewer pin")
 		}
 		s.reviewers[id] = append(ed25519.PublicKey(nil), k...)
@@ -193,4 +193,42 @@ func (s *KILDAPDA03Store) KILDAPDA03Capture(m KILDAPDA03Metadata, receipt *KILDA
 	}
 	s.records[k] = r
 	return r, nil
+}
+
+// KILDAPDA03ReviewerPinOK rejects noncanonical compressed y and every
+// small-order Edwards25519 point (orders 1,2,4,8); the sign bit does not
+// change the order. The five canonical y values below are 0, 1, -1 and the
+// two order-eight y roots. For order eight, doubling gives y'=0, hence
+// d*y^4+2*y^2-1=0 modulo p=2^255-19, d=-121665/121666.
+// This is a pin filter, not a replacement for crypto/ed25519 verification,
+// a prime-subgroup membership test or proof of reviewer identity.
+func KILDAPDA03ReviewerPinOK(k ed25519.PublicKey) bool {
+	if len(k) != ed25519.PublicKeySize {
+		return false
+	}
+	var y [32]byte
+	copy(y[:], k)
+	y[31] &= 127
+	// Reject canonical-field overflow (little-endian y>=2^255-19).
+	if y[31] == 127 && y[0] >= 237 {
+		high := true
+		for i := 1; i < 31; i++ {
+			if y[i] != 255 {
+				high = false
+				break
+			}
+		}
+		if high {
+			return false
+		}
+	}
+	switch hex.EncodeToString(y[:]) {
+	case "0000000000000000000000000000000000000000000000000000000000000000",
+		"0100000000000000000000000000000000000000000000000000000000000000",
+		"ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+		"26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+		"c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a":
+		return false
+	}
+	return true
 }

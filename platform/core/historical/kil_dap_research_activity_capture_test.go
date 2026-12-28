@@ -3,6 +3,7 @@ package historical
 import (
 	"bytes"
 	"crypto/ed25519"
+	"encoding/hex"
 	"encoding/json"
 	"reflect"
 	"strings"
@@ -115,6 +116,50 @@ func TestKILDAPDA03StrictInvalidAndDecode(t *testing.T) {
 	for _, data := range []string{string(b[:len(b)-1]) + "," + "\"rawLog\":\"SECRET\"}", string(b[:len(b)-1]) + "," + "\"Event\":\"run\"}", string(b) + " {}", strings.Replace(string(b), "\"Event\":\"run\"", "\"Event\":null", 1), strings.Repeat(" ", 5000)} {
 		if _, e = KILDAPDA03Decode([]byte(data)); e == nil {
 			t.Fatal("accepted unknown/duplicate/null or oversized envelope")
+		}
+	}
+}
+
+func TestKILDAPDA03RejectDegenerateReviewerPin(t *testing.T) {
+	// Deliberately invalid synthetic public point, never a real key.
+	identity := make(ed25519.PublicKey, ed25519.PublicKeySize)
+	identity[0] = 1
+	_, m, _, _ := KILDAPDA03Fixture(t)
+	id := KILDAPDA03Digest(identity)
+	s, e := KILDAPDA03NewStore([]string{m.SourceID}, map[string]ed25519.PublicKey{id: identity})
+	if e == nil {
+		r, err := s.KILDAPDA03Capture(m, &KILDAPDA03Receipt{ReviewerID: id, Signature: append([]byte{1}, make([]byte, ed25519.SignatureSize-1)...)})
+		t.Fatalf("degenerate synthetic pin admitted; receipt status=%s err=%v", r.EvidenceStatus, err)
+	}
+}
+
+func TestKILDAPDA03CanonicalNonTorsionPins(t *testing.T) {
+	for _, encoded := range []string{
+		"0000000000000000000000000000000000000000000000000000000000000000",
+		"0100000000000000000000000000000000000000000000000000000000000000",
+		"ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+		"26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+		"c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+		"edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+		"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+	} {
+		k, err := hex.DecodeString(encoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, sign := range []byte{0, 128} {
+			k[31] = (k[31] & 127) | sign
+			_, m, _, _ := KILDAPDA03Fixture(t)
+			if _, err := KILDAPDA03NewStore([]string{m.SourceID}, map[string]ed25519.PublicKey{KILDAPDA03Digest(k): k}); err == nil {
+				t.Fatal("invalid synthetic pin admitted")
+			}
+		}
+	}
+	for i := 0; i < 32; i++ {
+		k := ed25519.NewKeyFromSeed(bytes.Repeat([]byte{byte(i)}, ed25519.SeedSize)).Public().(ed25519.PublicKey)
+		_, m, _, _ := KILDAPDA03Fixture(t)
+		if _, err := KILDAPDA03NewStore([]string{m.SourceID}, map[string]ed25519.PublicKey{KILDAPDA03Digest(k): k}); err != nil {
+			t.Fatal(err)
 		}
 	}
 }
