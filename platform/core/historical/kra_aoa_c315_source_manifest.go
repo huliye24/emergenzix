@@ -1,105 +1,529 @@
 package historical
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
+	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
-const KRAAOAC315Unknown = "UNKNOWN"
+const (
+	KRAAOAC315Unknown          = "UNKNOWN"
+	KRAAOAC315Hold             = "HOLD"
+	KRAAOAC315Deny             = "DENY"
+	KRAAOAC315ReviewOnly       = "EVIDENCE_REPORTED_MANUAL_REVIEW_ONLY"
+	KRAAOAC315VerifiedClaim    = "INDEPENDENTLY_VERIFIED"
+	KRAAOAC315Unavailable      = "UNAVAILABLE"
+	KRAAOAC315Rejected         = "REJECTED"
+	KRAAOAC315ObservationClaim = "ALLOW_NONCOMMERCIAL_OBSERVATION"
+	KRAAOAC315MaxRows          = 10000
+	KRAAOAC315MaxFieldBytes    = 512
+	KRAAOAC315MaxManifestBytes = 8 * 1024 * 1024
+)
 
-// KRAAOAC315SourceMetadata represents metadata for a single external data file.
-// Missing or empty fields are represented by KRAAOAC315Unknown.
-// Size is zero if not provided or invalid.
-
-type KRAAOAC315SourceMetadata struct {
-	Source             string
-	PublishTime        string
-	CollectTime        string
-	SHA256             string
-	Size               int64
-	TimeCoverage       string
-	SchemaVersion      string
-	UsageRights        string
-	VerificationStatus string
+// KRAAOAC315Evidence is caller-supplied metadata about an independent review,
+// not proof that the review or referenced content exists. Bind the evidence to
+// the exact source, logical file, version and content digest. No lookup occurs.
+type KRAAOAC315Evidence struct {
+	Status, Reference, SHA256, ReviewedAt   string
+	Source, FileID, DataVersion, FileSHA256 string
 }
 
-// NewKRAAOAC315SourceMetadata builds a KRAAOAC315SourceMetadata from a map.
+// KRAAOAC315License is an explicit assertion about noncommercial observation
+// only. EffectiveFrom/EffectiveUntil are a half-open RFC3339 interval.
+// No caller field can authorize training/fine-tuning, imitation, automated
+// trading, redistribution, storage of raw AOA files, or commercial derivatives.
+type KRAAOAC315License struct {
+	ID, Version, Observation, EffectiveFrom, EffectiveUntil string
+	Evidence                                                KRAAOAC315Evidence
+	// Explicit rights scope in the reviewed assertion, bound separately from
+	// a generic file provenance review.
+	EvidenceLicenseID, EvidenceLicenseVersion, EvidenceObservation string
+	EvidenceEffectiveFrom, EvidenceEffectiveUntil                  string
+}
+
+// KRAAOAC315SourceMetadata describes one observation of a file manifest. Time
+// coverage uses RFC3339 start/end (half-open), size uses bytes and may be zero
+// when explicitly supplied. Empty/UNKNOWN means missing; missing information
+// must never be inferred from file length, claimed record count or public URL.
+// UsageRights and VerificationStatus are retained as untrusted legacy claims
+// and NEVER interpreted as authorization or independent evidence.
+type KRAAOAC315SourceMetadata struct {
+	Source, FileID, DataVersion                                  string
+	PublishTime, CollectTime, SHA256                             string
+	Size                                                         int64
+	SizeKnown                                                    bool
+	TimeCoverage, SchemaVersion, UsageRights, VerificationStatus string
+	ProvenanceEvidence                                           KRAAOAC315Evidence
+	License                                                      KRAAOAC315License
+	invalidLegacyInput                                           bool
+}
+
+// NewKRAAOAC315SourceMetadata accepts the legacy unstructured map. A caller
+// must explicitly supply typed evidence in a SourceMetadata and use
+// AuditManifest with an explicit cutoff for even manual observation review.
 func NewKRAAOAC315SourceMetadata(input map[string]string) *KRAAOAC315SourceMetadata {
 	sm := &KRAAOAC315SourceMetadata{}
-	sm.Source = kraaoac315ValOrUnknown(input, "source")
-	sm.PublishTime = kraaoac315ValOrUnknown(input, "publish")
-	sm.CollectTime = kraaoac315ValOrUnknown(input, "collect")
-	sm.SHA256 = kraaoac315ValOrUnknown(input, "sha256")
-	sm.TimeCoverage = kraaoac315ValOrUnknown(input, "time_coverage")
-	sm.SchemaVersion = kraaoac315ValOrUnknown(input, "schema_version")
-	sm.UsageRights = kraaoac315ValOrUnknown(input, "usage_rights")
-	sm.VerificationStatus = kraaoac315ValOrUnknown(input, "verif_status")
-
-	if szStr, ok := input["size"]; ok {
-		if sz, err := strconv.ParseInt(strings.TrimSpace(szStr), 10, 64); err == nil {
-			sm.Size = sz
+	if len(input) > 64 {
+		sm.invalidLegacyInput = true
+		return sm
+	}
+	value := func(key string) string {
+		raw := input[key]
+		if len(raw) > KRAAOAC315MaxFieldBytes || !utf8.ValidString(raw) {
+			sm.invalidLegacyInput = true
+			return KRAAOAC315Unknown
+		}
+		if strings.IndexFunc(raw, unicode.IsControl) >= 0 {
+			sm.invalidLegacyInput = true
+			return KRAAOAC315Unknown
+		}
+		if strings.TrimSpace(raw) == "" {
+			return KRAAOAC315Unknown
+		}
+		return strings.TrimSpace(raw)
+	}
+	sm.Source, sm.FileID, sm.DataVersion = value("source"), value("file_id"), value("data_version")
+	sm.PublishTime, sm.CollectTime, sm.SHA256 = value("publish"), value("collect"), value("sha256")
+	sm.TimeCoverage, sm.SchemaVersion = value("time_coverage"), value("schema_version")
+	sm.UsageRights, sm.VerificationStatus = value("usage_rights"), value("verif_status")
+	if raw := value("size"); raw != KRAAOAC315Unknown {
+		size, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || size < 0 {
+			sm.invalidLegacyInput = true
+		} else {
+			sm.Size, sm.SizeKnown = size, true
 		}
 	}
 	return sm
 }
 
-func kraaoac315ValOrUnknown(m map[string]string, key string) string {
-	if v, ok := m[key]; ok && strings.TrimSpace(v) != "" {
-		return strings.TrimSpace(v)
+func kraaoac315Missing(s string) bool { return s == "" || s == KRAAOAC315Unknown }
+
+func kraaoac315FieldOK(s string) bool {
+	return len(s) <= KRAAOAC315MaxFieldBytes && utf8.ValidString(s) &&
+		strings.TrimSpace(s) == s && strings.IndexFunc(s, unicode.IsControl) < 0
+}
+func kraaoac315HashOK(s string) bool {
+	if kraaoac315Missing(s) {
+		return true
 	}
-	return KRAAOAC315Unknown
+	if len(s) != 64 {
+		return false
+	}
+	_, err := hex.DecodeString(s)
+	return err == nil
+}
+func kraaoac315ParseTime(s string) (time.Time, error) {
+	if kraaoac315Missing(s) {
+		return time.Time{}, nil
+	}
+	t, e := time.Parse(time.RFC3339Nano, s)
+	if e != nil || t.IsZero() || t.UTC().Year() < 1 || t.UTC().Year() > 9999 {
+		return time.Time{}, fmt.Errorf("invalid nonzero RFC3339 time")
+	}
+	return t.UTC(), nil
+}
+func kraaoac315Coverage(s string) (time.Time, time.Time, error) {
+	if kraaoac315Missing(s) {
+		return time.Time{}, time.Time{}, nil
+	}
+	parts := strings.Split(s, "/")
+	if len(parts) != 2 {
+		return time.Time{}, time.Time{}, fmt.Errorf("coverage must be start/end RFC3339")
+	}
+	start, e1 := kraaoac315ParseTime(parts[0])
+	end, e2 := kraaoac315ParseTime(parts[1])
+	if e1 != nil || e2 != nil || start.IsZero() || !end.After(start) {
+		return time.Time{}, time.Time{}, fmt.Errorf("invalid coverage interval")
+	}
+	return start, end, nil
+}
+func kraaoac315EvidenceFields(e *KRAAOAC315Evidence) []*string {
+	return []*string{&e.Status, &e.Reference, &e.SHA256, &e.ReviewedAt, &e.Source, &e.FileID, &e.DataVersion, &e.FileSHA256}
+}
+func kraaoac315MetadataFields(sm *KRAAOAC315SourceMetadata) []*string {
+	fields := []*string{&sm.Source, &sm.FileID, &sm.DataVersion, &sm.PublishTime, &sm.CollectTime, &sm.SHA256,
+		&sm.TimeCoverage, &sm.SchemaVersion, &sm.UsageRights, &sm.VerificationStatus,
+		&sm.License.ID, &sm.License.Version, &sm.License.Observation, &sm.License.EffectiveFrom, &sm.License.EffectiveUntil,
+		&sm.License.EvidenceLicenseID, &sm.License.EvidenceLicenseVersion, &sm.License.EvidenceObservation,
+		&sm.License.EvidenceEffectiveFrom, &sm.License.EvidenceEffectiveUntil}
+	fields = append(fields, kraaoac315EvidenceFields(&sm.ProvenanceEvidence)...)
+	return append(fields, kraaoac315EvidenceFields(&sm.License.Evidence)...)
+}
+func kraaoac315BothKnownDifferent(a, b string) bool {
+	return !kraaoac315Missing(a) && !kraaoac315Missing(b) && a != b
 }
 
-// Validate ensures basic integrity of the metadata.
-func (sm *KRAAOAC315SourceMetadata) Validate() error {
-	if sm.SHA256 != KRAAOAC315Unknown {
-		if len(sm.SHA256) != 64 {
-			return fmt.Errorf("invalid SHA-256 length: %s", sm.SHA256)
-		}
-		if _, err := hex.DecodeString(sm.SHA256); err != nil {
-			return fmt.Errorf("SHA-256 is not hex: %s", sm.SHA256)
-		}
+func kraaoac315ValidateEvidence(sm KRAAOAC315SourceMetadata, e KRAAOAC315Evidence, collect time.Time) error {
+	switch e.Status {
+	case "", KRAAOAC315Unknown, KRAAOAC315VerifiedClaim, KRAAOAC315Unavailable, KRAAOAC315Rejected:
+	default:
+		return fmt.Errorf("invalid typed evidence status")
+	}
+	if !kraaoac315HashOK(e.SHA256) || !kraaoac315HashOK(e.FileSHA256) {
+		return fmt.Errorf("invalid evidence hash")
+	}
+	at, err := kraaoac315ParseTime(e.ReviewedAt)
+	if err != nil || (!at.IsZero() && !collect.IsZero() && at.Before(collect)) {
+		return fmt.Errorf("evidence review precedes collection or has invalid time")
+	}
+	if kraaoac315BothKnownDifferent(e.Source, sm.Source) || kraaoac315BothKnownDifferent(e.FileID, sm.FileID) ||
+		kraaoac315BothKnownDifferent(e.DataVersion, sm.DataVersion) ||
+		(!kraaoac315Missing(e.FileSHA256) && !kraaoac315Missing(sm.SHA256) && !strings.EqualFold(e.FileSHA256, sm.SHA256)) {
+		return fmt.Errorf("evidence binding conflicts with manifest")
 	}
 	return nil
 }
 
-// GenerateProvenanceReport creates a readable report of the provenance, including usage guidance.
+// Validate checks syntax, units, chronological consistency and explicit
+// metadata contradictions. A nil error does NOT mean completeness,
+// authenticity, verified license or authorization. Missing fields remain UNKNOWN.
+func (sm *KRAAOAC315SourceMetadata) Validate() error {
+	if sm == nil || sm.invalidLegacyInput || sm.Size < 0 {
+		return fmt.Errorf("invalid source metadata or byte length")
+	}
+	for _, field := range kraaoac315MetadataFields(sm) {
+		if !kraaoac315FieldOK(*field) {
+			return fmt.Errorf("invalid or oversized metadata field")
+		}
+	}
+	if !kraaoac315HashOK(sm.SHA256) {
+		return fmt.Errorf("invalid file SHA-256")
+	}
+	pub, e1 := kraaoac315ParseTime(sm.PublishTime)
+	collect, e2 := kraaoac315ParseTime(sm.CollectTime)
+	_, end, e3 := kraaoac315Coverage(sm.TimeCoverage)
+	if e1 != nil || e2 != nil || e3 != nil ||
+		(!pub.IsZero() && !collect.IsZero() && collect.Before(pub)) ||
+		(!end.IsZero() && ((!pub.IsZero() && end.After(pub)) || (!collect.IsZero() && end.After(collect)))) {
+		return fmt.Errorf("invalid publication, collection or coverage chronology")
+	}
+	from, e1 := kraaoac315ParseTime(sm.License.EffectiveFrom)
+	until, e2 := kraaoac315ParseTime(sm.License.EffectiveUntil)
+	evFrom, e3 := kraaoac315ParseTime(sm.License.EvidenceEffectiveFrom)
+	evUntil, e4 := kraaoac315ParseTime(sm.License.EvidenceEffectiveUntil)
+	if e1 != nil || e2 != nil || e3 != nil || e4 != nil ||
+		(!from.IsZero() && !until.IsZero() && !until.After(from)) ||
+		(!evFrom.IsZero() && !evUntil.IsZero() && !evUntil.After(evFrom)) {
+		return fmt.Errorf("invalid license interval")
+	}
+	switch sm.License.Observation {
+	case "", KRAAOAC315Unknown, KRAAOAC315ObservationClaim, KRAAOAC315Deny:
+	default:
+		return fmt.Errorf("invalid typed observation-right claim")
+	}
+	switch sm.License.EvidenceObservation {
+	case "", KRAAOAC315Unknown, KRAAOAC315ObservationClaim, KRAAOAC315Deny:
+	default:
+		return fmt.Errorf("invalid typed reviewed observation-right claim")
+	}
+	if kraaoac315BothKnownDifferent(sm.License.ID, sm.License.EvidenceLicenseID) ||
+		kraaoac315BothKnownDifferent(sm.License.Version, sm.License.EvidenceLicenseVersion) ||
+		kraaoac315BothKnownDifferent(sm.License.Observation, sm.License.EvidenceObservation) ||
+		(!from.IsZero() && !evFrom.IsZero() && !from.Equal(evFrom)) ||
+		(!until.IsZero() && !evUntil.IsZero() && !until.Equal(evUntil)) {
+		return fmt.Errorf("license evidence scope/version conflicts with claim")
+	}
+	if err := kraaoac315ValidateEvidence(*sm, sm.ProvenanceEvidence, collect); err != nil {
+		return err
+	}
+	return kraaoac315ValidateEvidence(*sm, sm.License.Evidence, collect)
+}
+
+// KRAAOAC315UseReview deliberately has no ALLOW decision. Even fully bound,
+// independently reviewed claims merely support a separate manual admission
+// decision. The actual AOA restrictions always dominate all caller claims.
+type KRAAOAC315UseReview struct {
+	Provenance, Observation, Training, AutomatedTrading, CommercialDerivative string
+	DecisionImitation, RawStorage, Redistribution, ActualDataAdmission        string
+	Reasons                                                                   []string
+}
+
+func kraaoac315DeniedDefaults() KRAAOAC315UseReview {
+	return KRAAOAC315UseReview{
+		Provenance: KRAAOAC315Unknown, Observation: KRAAOAC315Hold,
+		Training: KRAAOAC315Deny, AutomatedTrading: KRAAOAC315Deny, CommercialDerivative: KRAAOAC315Deny,
+		DecisionImitation: KRAAOAC315Deny, RawStorage: KRAAOAC315Deny, Redistribution: KRAAOAC315Deny,
+		ActualDataAdmission: KRAAOAC315Hold,
+	}
+}
+func kraaoac315EvidenceReady(sm KRAAOAC315SourceMetadata, e KRAAOAC315Evidence, cutoff time.Time) bool {
+	for _, x := range []string{sm.Source, sm.FileID, sm.DataVersion, sm.SHA256, sm.CollectTime,
+		e.Reference, e.SHA256, e.ReviewedAt, e.Source, e.FileID, e.DataVersion, e.FileSHA256} {
+		if kraaoac315Missing(x) {
+			return false
+		}
+	}
+	at, _ := kraaoac315ParseTime(e.ReviewedAt)
+	return e.Status == KRAAOAC315VerifiedClaim && !at.After(cutoff) &&
+		e.Source == sm.Source && e.FileID == sm.FileID &&
+		e.DataVersion == sm.DataVersion && strings.EqualFold(e.FileSHA256, sm.SHA256)
+}
+func kraaoac315Review(sm KRAAOAC315SourceMetadata, cutoff time.Time) KRAAOAC315UseReview {
+	r := kraaoac315DeniedDefaults()
+	missing := false
+	for _, x := range []string{sm.Source, sm.FileID, sm.DataVersion, sm.SHA256, sm.PublishTime, sm.CollectTime, sm.TimeCoverage, sm.SchemaVersion} {
+		if kraaoac315Missing(x) {
+			missing = true
+		}
+	}
+	collect, _ := kraaoac315ParseTime(sm.CollectTime)
+	complete := !missing && sm.SizeKnown && !collect.After(cutoff)
+	provenanceReady := complete && kraaoac315EvidenceReady(sm, sm.ProvenanceEvidence, cutoff)
+	if missing || !sm.SizeKnown {
+		r.Reasons = append(r.Reasons, "MISSING_MANIFEST_FIELDS")
+	}
+	if collect.After(cutoff) {
+		r.Reasons = append(r.Reasons, "COLLECTED_AFTER_CUTOFF")
+	}
+	if sm.ProvenanceEvidence.Status == KRAAOAC315Unavailable {
+		r.Reasons = append(r.Reasons, "SOURCE_UNAVAILABLE")
+	}
+	if sm.ProvenanceEvidence.Status == KRAAOAC315Rejected {
+		r.Reasons = append(r.Reasons, "PROVENANCE_REJECTED")
+	}
+	if provenanceReady {
+		r.Provenance = KRAAOAC315ReviewOnly
+	} else {
+		r.Reasons = append(r.Reasons, "PROVENANCE_NOT_REVIEWED_OR_INCOMPLETE")
+	}
+	if sm.License.Observation == KRAAOAC315Deny || sm.License.Evidence.Status == KRAAOAC315Rejected {
+		r.Observation = KRAAOAC315Deny
+		r.Reasons = append(r.Reasons, "OBSERVATION_DENIED_OR_RIGHTS_REJECTED")
+		return r
+	}
+	from, _ := kraaoac315ParseTime(sm.License.EffectiveFrom)
+	until, _ := kraaoac315ParseTime(sm.License.EffectiveUntil)
+	licenseCurrent := !from.IsZero() && !until.IsZero() && !collect.IsZero() &&
+		!collect.Before(from) && collect.Before(until) && !cutoff.Before(from) && cutoff.Before(until)
+	licenseReady := sm.License.Observation == KRAAOAC315ObservationClaim &&
+		!kraaoac315Missing(sm.License.ID) && !kraaoac315Missing(sm.License.Version) &&
+		licenseCurrent && sm.License.ID == sm.License.EvidenceLicenseID &&
+		sm.License.Version == sm.License.EvidenceLicenseVersion && sm.License.Observation == sm.License.EvidenceObservation &&
+		sm.License.EffectiveFrom == sm.License.EvidenceEffectiveFrom &&
+		sm.License.EffectiveUntil == sm.License.EvidenceEffectiveUntil &&
+		kraaoac315EvidenceReady(sm, sm.License.Evidence, cutoff)
+	if !licenseCurrent {
+		r.Reasons = append(r.Reasons, "LICENSE_INTERVAL_UNKNOWN_OR_INACTIVE")
+	}
+	if !licenseReady {
+		r.Reasons = append(r.Reasons, "OBSERVATION_RIGHT_NOT_REVIEWED_OR_INCOMPLETE")
+	}
+	if provenanceReady && licenseReady {
+		r.Observation = KRAAOAC315ReviewOnly
+		r.Reasons = append(r.Reasons, "ACTUAL_ADMISSION_REQUIRES_SEPARATE_MANUAL_VERIFICATION")
+	}
+	return r
+}
+
+// KRAAOAC315ManifestReport preserves normalized historical metadata rows and
+// their individually evaluated rights; duplicates are counted explicitly, not
+// used to combine fragments into a seemingly complete claim.
+type KRAAOAC315ManifestRow struct {
+	Metadata KRAAOAC315SourceMetadata
+	Review   KRAAOAC315UseReview
+}
+type KRAAOAC315ManifestReport struct {
+	Cutoff                                                                          time.Time
+	Expected, UniqueRows, ExactDuplicates, RepeatedContentRows                      int
+	ProvenanceReviewOnly, ObservationReviewOnly, ObservationHold, ObservationDenied int
+	Rows                                                                            []KRAAOAC315ManifestRow
+	ActualDataAdmission                                                             string
+}
+
+func kraaoac315Normalize(sm KRAAOAC315SourceMetadata) KRAAOAC315SourceMetadata {
+	for _, p := range kraaoac315MetadataFields(&sm) {
+		if *p == "" {
+			*p = KRAAOAC315Unknown
+		}
+	}
+	if sm.Size != 0 {
+		sm.SizeKnown = true
+	}
+	hashes := []*string{&sm.SHA256, &sm.ProvenanceEvidence.SHA256, &sm.ProvenanceEvidence.FileSHA256, &sm.License.Evidence.SHA256, &sm.License.Evidence.FileSHA256}
+	for _, p := range hashes {
+		if !kraaoac315Missing(*p) {
+			*p = strings.ToLower(*p)
+		}
+	}
+	times := []*string{&sm.PublishTime, &sm.CollectTime, &sm.License.EffectiveFrom, &sm.License.EffectiveUntil, &sm.License.EvidenceEffectiveFrom, &sm.License.EvidenceEffectiveUntil, &sm.ProvenanceEvidence.ReviewedAt, &sm.License.Evidence.ReviewedAt}
+	for _, p := range times {
+		if !kraaoac315Missing(*p) {
+			t, _ := kraaoac315ParseTime(*p)
+			*p = t.Format(time.RFC3339Nano)
+		}
+	}
+	if !kraaoac315Missing(sm.TimeCoverage) {
+		a, b, _ := kraaoac315Coverage(sm.TimeCoverage)
+		sm.TimeCoverage = a.Format(time.RFC3339Nano) + "/" + b.Format(time.RFC3339Nano)
+	}
+	return sm
+}
+
+type kraaoac315VersionKey struct{ Source, FileID, DataVersion string }
+type kraaoac315HashKey struct{ Source, FileID, SHA256 string }
+type kraaoac315LicenseKey struct {
+	File        kraaoac315VersionKey
+	ID, Version string
+}
+type kraaoac315VersionFacts struct {
+	Hash, Schema, Published, Coverage string
+	SizeKnown                         bool
+	Size                              int64
+}
+type kraaoac315LicenseFacts struct{ Observation, From, Until, Hash string }
+
+func kraaoac315MergeFact(old *string, next string) bool {
+	if kraaoac315BothKnownDifferent(*old, next) {
+		return false
+	}
+	if kraaoac315Missing(*old) {
+		*old = next
+	}
+	return true
+}
+
+// KRAAOAC315AuditManifest performs in-memory validation and collision-free
+// consistency indexing. Same logical file+version cannot have conflicting
+// content/hash/schema/coverage/size. A changed version may have new content;
+// identical content under conflicting versions of the same logical file is
+// rejected without an explicit alias policy. Separate sources retain separate
+// rights even when the content hash is equal. No bytes of the files are read.
+func KRAAOAC315AuditManifest(records []KRAAOAC315SourceMetadata, cutoff time.Time) (KRAAOAC315ManifestReport, error) {
+	zero := KRAAOAC315ManifestReport{ActualDataAdmission: KRAAOAC315Hold}
+	if cutoff.IsZero() || cutoff.UTC().Year() < 1 || cutoff.UTC().Year() > 9999 || len(records) > KRAAOAC315MaxRows {
+		return zero, fmt.Errorf("invalid manifest cutoff or row budget")
+	}
+	r := KRAAOAC315ManifestReport{Cutoff: cutoff.UTC(), Expected: len(records), ActualDataAdmission: KRAAOAC315Hold}
+	type row struct {
+		key string
+		sm  KRAAOAC315SourceMetadata
+	}
+	rows := make([]row, 0, len(records))
+	versions := make(map[kraaoac315VersionKey]kraaoac315VersionFacts)
+	versionForHash := make(map[kraaoac315HashKey]string)
+	sizeForHash := make(map[string]int64)
+	licenses := make(map[kraaoac315LicenseKey]kraaoac315LicenseFacts)
+	totalBytes := 0
+	for i, raw := range records {
+		if err := raw.Validate(); err != nil {
+			return zero, fmt.Errorf("manifest row %d: %w", i, err)
+		}
+		sm := kraaoac315Normalize(raw)
+		for _, field := range kraaoac315MetadataFields(&sm) {
+			totalBytes += len(*field)
+		}
+		if totalBytes > KRAAOAC315MaxManifestBytes {
+			return zero, fmt.Errorf("manifest text byte budget exceeded")
+		}
+		vkey := kraaoac315VersionKey{sm.Source, sm.FileID, sm.DataVersion}
+		if !kraaoac315Missing(sm.Source) && !kraaoac315Missing(sm.FileID) && !kraaoac315Missing(sm.DataVersion) {
+			v := versions[vkey]
+			if !kraaoac315MergeFact(&v.Hash, sm.SHA256) || !kraaoac315MergeFact(&v.Schema, sm.SchemaVersion) ||
+				!kraaoac315MergeFact(&v.Published, sm.PublishTime) || !kraaoac315MergeFact(&v.Coverage, sm.TimeCoverage) ||
+				(v.SizeKnown && sm.SizeKnown && v.Size != sm.Size) {
+				return zero, fmt.Errorf("conflicting file version metadata at row %d", i)
+			}
+			if sm.SizeKnown {
+				v.SizeKnown, v.Size = true, sm.Size
+			}
+			versions[vkey] = v
+			if !kraaoac315Missing(sm.SHA256) {
+				hkey := kraaoac315HashKey{sm.Source, sm.FileID, sm.SHA256}
+				if old, ok := versionForHash[hkey]; ok && old != sm.DataVersion {
+					return zero, fmt.Errorf("content/version conflict at row %d", i)
+				}
+				versionForHash[hkey] = sm.DataVersion
+			}
+			if !kraaoac315Missing(sm.License.ID) && !kraaoac315Missing(sm.License.Version) {
+				lkey := kraaoac315LicenseKey{vkey, sm.License.ID, sm.License.Version}
+				l := licenses[lkey]
+				if !kraaoac315MergeFact(&l.Observation, sm.License.Observation) || !kraaoac315MergeFact(&l.From, sm.License.EffectiveFrom) ||
+					!kraaoac315MergeFact(&l.Until, sm.License.EffectiveUntil) || !kraaoac315MergeFact(&l.Hash, sm.License.Evidence.SHA256) {
+					return zero, fmt.Errorf("conflicting license version metadata at row %d", i)
+				}
+				licenses[lkey] = l
+			}
+		}
+		if !kraaoac315Missing(sm.SHA256) && sm.SizeKnown {
+			if old, ok := sizeForHash[sm.SHA256]; ok && old != sm.Size {
+				return zero, fmt.Errorf("same content claims different sizes at row %d", i)
+			}
+			sizeForHash[sm.SHA256] = sm.Size
+		}
+		// Canonical typed JSON keys give deterministic output and collision-free
+		// exact duplicate matching without interpolating external values.
+		encoded, err := json.Marshal(sm)
+		if err != nil {
+			return zero, fmt.Errorf("cannot encode metadata")
+		}
+		rows = append(rows, row{string(encoded), sm})
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].key < rows[j].key })
+	seenContent := make(map[string]bool)
+	for i, e := range rows {
+		if i > 0 && e.key == rows[i-1].key {
+			r.ExactDuplicates++
+			continue
+		}
+		if !kraaoac315Missing(e.sm.SHA256) {
+			if seenContent[e.sm.SHA256] {
+				r.RepeatedContentRows++
+			}
+			seenContent[e.sm.SHA256] = true
+		}
+		review := kraaoac315Review(e.sm, r.Cutoff)
+		r.Rows = append(r.Rows, KRAAOAC315ManifestRow{e.sm, review})
+		r.UniqueRows++
+		if review.Provenance == KRAAOAC315ReviewOnly {
+			r.ProvenanceReviewOnly++
+		}
+		switch review.Observation {
+		case KRAAOAC315ReviewOnly:
+			r.ObservationReviewOnly++
+		case KRAAOAC315Deny:
+			r.ObservationDenied++
+		default:
+			r.ObservationHold++
+		}
+	}
+	return r, nil
+}
+
+// GenerateProvenanceReport is a conservative legacy text view. It has no
+// explicit review cutoff, so cannot promote any observation-right claim. It
+// does not parse or echo untrusted usage-right text as advice.
 func (sm *KRAAOAC315SourceMetadata) GenerateProvenanceReport() string {
 	var sb strings.Builder
-	sb.WriteString("--- Provenance Report ---\n")
-	sb.WriteString(fmt.Sprintf("Source: %s\n", sm.Source))
-	sb.WriteString(fmt.Sprintf("Publish Time: %s\n", sm.PublishTime))
-	sb.WriteString(fmt.Sprintf("Collect Time: %s\n", sm.CollectTime))
-	sb.WriteString(fmt.Sprintf("SHA-256: %s\n", sm.SHA256))
-	sb.WriteString(fmt.Sprintf("Size: %d bytes\n", sm.Size))
-	sb.WriteString(fmt.Sprintf("Time Coverage: %s\n", sm.TimeCoverage))
-	sb.WriteString(fmt.Sprintf("Schema Version: %s\n", sm.SchemaVersion))
-	sb.WriteString(fmt.Sprintf("Usage Rights: %s\n", sm.UsageRights))
-	sb.WriteString(fmt.Sprintf("Verification Status: %s\n", sm.VerificationStatus))
-
-	sb.WriteString("--- Usability Guidance ---\n")
-	ru := strings.ToLower(sm.UsageRights)
-	switch {
-	case strings.Contains(ru, "commercial"):
-		sb.WriteString("WARNING: Commercial use not allowed.\n")
-	case strings.Contains(ru, "automation"):
-		sb.WriteString("NOTE: Automated trading prohibited.\n")
-	case strings.Contains(ru, "training"):
-		sb.WriteString("NOTE: Training data usage permitted under research terms.\n")
-	case strings.Contains(ru, "research"):
-		sb.WriteString("INFO: Non-commercial research usage allowed.\n")
-	default:
-		sb.WriteString("INFO: Usage rights unknown; treat data with caution.\n")
+	sb.WriteString("--- Provenance Report ---\nActual data admission: HOLD\n")
+	sb.WriteString("Training/fine-tuning: DENY\nAutomated trading: DENY\nCommercial derivatives: DENY\nDecision imitation/raw storage/redistribution: DENY\n")
+	if sm.Validate() != nil {
+		sb.WriteString("Metadata: INVALID; Observation: HOLD\n")
+		return sb.String()
 	}
-
-	sb.WriteString("--- End ---\n")
+	n := kraaoac315Normalize(*sm)
+	fmt.Fprintf(&sb, "Source: %q\nFile ID: %q\nData version: %q\nPublish: %q\nCollect: %q\nSHA-256: %q\nCoverage: %q\nSchema: %q\n", n.Source, n.FileID, n.DataVersion, n.PublishTime, n.CollectTime, n.SHA256, n.TimeCoverage, n.SchemaVersion)
+	if n.SizeKnown {
+		fmt.Fprintf(&sb, "Size: %d bytes\n", n.Size)
+	} else {
+		sb.WriteString("Size: UNKNOWN\n")
+	}
+	if n.License.Observation == KRAAOAC315Deny || n.License.Evidence.Status == KRAAOAC315Rejected {
+		sb.WriteString("Observation: DENY\n")
+	} else {
+		sb.WriteString("Observation: HOLD; Usage rights unknown without explicit bound evidence and review cutoff.\n")
+	}
+	sb.WriteString("Public visibility, byte length and record counts do not prove authenticity. Legacy free-text claims are not permission.\n")
 	return sb.String()
 }
 
-func KRAAOAC315ComputeSHA256(data []byte) string {
-	h := sha256.Sum256(data)
-	return hex.EncodeToString(h[:])
-}
+// KRAAOAC315ComputeSHA256 is retained only for source compatibility. The task
+// is a metadata-only audit; do not hash data bytes here. Supply an independently
+// obtained digest in SourceMetadata instead. Deprecated: always UNKNOWN.
+func KRAAOAC315ComputeSHA256(_ []byte) string { return KRAAOAC315Unknown }
