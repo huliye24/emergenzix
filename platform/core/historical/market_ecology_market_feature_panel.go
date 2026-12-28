@@ -113,7 +113,7 @@ func ME268Panel(p ME268Plan, rows []ME268Observation) (ME268Report, error) {
 		if x.AvailableAt > p.Cutoff || (!x.Known && x.AvailableAt == 0 && x.ObservedAt > p.Cutoff) {
 			continue
 		}
-		if !me268Token(x.Field) || !me268Token(x.Version) || !me268Token(x.ReceiptID) {
+		if !me268Token(x.Field) || !me268Token(x.Version) {
 			return bad()
 		}
 		f, ok := roster[x.Field]
@@ -121,10 +121,13 @@ func ME268Panel(p ME268Plan, rows []ME268Observation) (ME268Report, error) {
 			return bad()
 		}
 		if !x.Known {
-			if x.ObservedAt != 0 || x.AvailableAt != 0 || x.Value != 0 {
+			if x.ObservedAt != 0 || x.AvailableAt != 0 || x.Value != 0 || x.ReceiptID != "" || x.Version != f.Version {
 				return bad()
 			}
-		} else if !x.Applicable || x.ObservedAt <= 0 || x.AvailableAt < x.ObservedAt || math.IsNaN(x.Value) || math.IsInf(x.Value, 0) || math.Abs(x.Value) > 1e12 {
+			// No-receipt sentinel cannot create a hash, conflict or duplicate.
+			continue
+		}
+		if !me268Token(x.ReceiptID) || !x.Applicable || x.ObservedAt <= 0 || x.AvailableAt < x.ObservedAt || math.IsNaN(x.Value) || math.IsInf(x.Value, 0) || math.Abs(x.Value) > 1e12 {
 			return bad()
 		}
 		h := me268Hash("ME268-receipt-v1", x)

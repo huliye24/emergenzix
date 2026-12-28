@@ -87,3 +87,32 @@ func TestME268RejectInvalid(t *testing.T) {
 		t.Fatal("posthoc max age")
 	}
 }
+
+func TestME268NoReceiptSentinelOmission(t *testing.T) {
+	p, v := me268Fixture()
+	base, e := ME268Panel(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	missing := v[0]
+	missing.Known = false
+	missing.ReceiptID = ""
+	missing.ObservedAt = 0
+	missing.AvailableAt = 0
+	missing.Value = 0
+	for _, rows := range [][]ME268Observation{append([]ME268Observation{missing}, v...), append(append([]ME268Observation(nil), v...), missing)} {
+		got, e := ME268Panel(p, rows)
+		if e != nil || !reflect.DeepEqual(got, base) {
+			t.Errorf("zero sentinel alters receipt %v", e)
+		}
+	}
+	q, e := ME268Panel(p, v[1:])
+	got, e2 := ME268Panel(p, append([]ME268Observation{missing}, v[1:]...))
+	if e != nil || e2 != nil || !reflect.DeepEqual(q, got) {
+		t.Errorf("zero sentinel manufactures receipt or changes coverage %v %v", e, e2)
+	}
+	missing.ReceiptID = "fabricated"
+	if _, e := ME268Panel(p, []ME268Observation{missing}); e == nil {
+		t.Error("no receipt marker invents receipt hash")
+	}
+}
