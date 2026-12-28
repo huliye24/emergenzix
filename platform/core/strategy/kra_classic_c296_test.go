@@ -87,3 +87,37 @@ func TestC296InvalidAndBounded(t *testing.T) {
 		t.Fatal("work bound")
 	}
 }
+
+// The chronological transition is retrospective; its causal knowledge time
+// is capped by the latest evidence availability in the consumed prefix.
+func TestC296TerminalEventAndKnowledgeTimes(t *testing.T) {
+	check := func(c C296Config, p []C296Period, want string, event, known int64) {
+		t.Helper()
+		r, e := C296SimulateAssessment(c, p)
+		if e != nil || r.Status != want || !r.Terminal || r.TerminalAt != event {
+			t.Fatalf("wrong terminal %+v %v", r, e)
+		}
+		f := reflect.ValueOf(r).FieldByName("TerminalKnownAt")
+		if !f.IsValid() || f.Int() != known {
+			t.Errorf("retrospective event %d not available until %d: %+v", event, known, r)
+		}
+	}
+	c, p := c296Fixture()
+	c.Cutoff = 60
+	p[0].Gross = 50
+	p[0].AvailableAt = 40
+	check(c, p, C296Target, 10, 40)
+	c, p = c296Fixture()
+	c.DrawdownMode = "TRAILING_PEAK"
+	c.Cutoff = 60
+	p[0].AvailableAt = 45
+	p[1].AvailableAt = 22
+	check(c, p, C296Failed, 20, 45)
+	c, p = c296Fixture()
+	c.Cutoff = 60
+	p[0].AvailableAt = 50
+	p[2].AvailableAt = 40
+	check(c, p, C296Ended, 30, 50)
+	c, p = c296Fixture()
+	check(c, p, C296Ended, 30, 30)
+}

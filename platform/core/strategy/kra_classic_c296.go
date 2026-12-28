@@ -31,7 +31,7 @@ type C296Result struct {
 	ExpectedSoFar, Inspected, Valid, Unknown, Unexamined, ActivePeriods, FlatPeriods, Losses int
 	Equity, Net, TotalCost, Peak, MaxObservedDrawdown, LeftTail                              int64
 	EquityKnown, Terminal                                                                    bool
-	TerminalAt                                                                               int64
+	TerminalAt, TerminalKnownAt                                                              int64 // retrospective event time vs time available to the evaluator
 }
 
 func c296ID(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimSpace(s) == s }
@@ -43,7 +43,8 @@ func c296ID(s string) bool { return len(s) > 0 && len(s) <= 128 && strings.TrimS
 // A missing expected period makes subsequent state UNKNOWN, because it
 // could contain an earlier terminal event; no gap is silently skipped.
 // Confirmed terminal state is absorbing even if subsequent declared rows
-// exist. No actual certification/attempt/fees paid/trading is performed.
+// exist. TerminalAt is retrospective event time; TerminalKnownAt is the
+// latest availability of the consumed causal prefix, or deadline if later. No actual certification/attempt/fees paid/trading is performed.
 func C296SimulateAssessment(c C296Config, rows []C296Period) (C296Result, error) {
 	fail := func() (C296Result, error) { return C296Result{}, fmt.Errorf("invalid C296 synthetic assessment input") }
 	if !c296ID(c.DatasetVersion) || !c296ID(c.Unit) || (c.Partition != "SYNTHETIC" && c.Partition != "OFFLINE_DEVELOPMENT") || c.StartAt < 0 || c.EndAt <= c.StartAt || c.StepMillis <= 0 || c.Cutoff < c.StartAt || (c.DrawdownMode != "STATIC_INITIAL" && c.DrawdownMode != "TRAILING_PEAK") || c.InitialCash <= 0 || c.InitialCash > c296MaxMinor || c.ProfitTarget <= 0 || c.ProfitTarget > c296MaxMinor || c.MaxDrawdown <= 0 || c.MaxDrawdown > c.InitialCash {
@@ -92,6 +93,7 @@ func C296SimulateAssessment(c C296Config, rows []C296Period) (C296Result, error)
 		}
 	}
 	r := C296Result{DatasetVersion: c.DatasetVersion, Partition: c.Partition, Unit: c.Unit, Scope: "SYNTHETIC_RULE_STATE_MACHINE_NOT_PROVIDER_CERTIFICATION", Status: C296Active, ExpectedSoFar: len(rows), Equity: c.InitialCash, Peak: c.InitialCash, EquityKnown: true}
+	knownAt := c.StartAt
 	for i, o := range rows {
 		r.Inspected++
 		if !o.Known {
@@ -101,6 +103,9 @@ func C296SimulateAssessment(c C296Config, rows []C296Period) (C296Result, error)
 			r.Unknown = 1
 			r.Unexamined = len(rows) - i - 1
 			return r, nil
+		}
+		if o.AvailableAt > knownAt {
+			knownAt = o.AvailableAt
 		}
 		r.Valid++
 		if o.Active {
@@ -141,6 +146,7 @@ func C296SimulateAssessment(c C296Config, rows []C296Period) (C296Result, error)
 		if r.Status != C296Active {
 			r.Terminal = true
 			r.TerminalAt = o.EndAt
+			r.TerminalKnownAt = knownAt
 			r.Unexamined = len(rows) - i - 1
 			return r, nil
 		}
@@ -150,6 +156,10 @@ func C296SimulateAssessment(c C296Config, rows []C296Period) (C296Result, error)
 		r.Reason = "DEADLINE"
 		r.Terminal = true
 		r.TerminalAt = c.EndAt
+		r.TerminalKnownAt = knownAt
+		if r.TerminalKnownAt < c.EndAt {
+			r.TerminalKnownAt = c.EndAt
+		}
 	}
 	return r, nil
 }
