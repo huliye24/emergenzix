@@ -32,7 +32,7 @@ m 是潜在持续价格水平，v/a 是速度和加速度，b 是可能衰减的
 |---|---|---|
 | F（外部流动） | F(h,t)=Σ可见的同渠道有符号资金流 / 窗口起始前同渠道正存量，h=7/30/90/365 UTC日 | 如ETF净流量/同基金集合期初AUM；市场规模、滞后成交额只是单独代理，不是现金池 |
 | P（订单压力） | P(w,t)=已闭合窗口实际订单流失衡 / 窗口前可见的同场所固定bps深度，w=15m/1h/4h | L2序列必须连续，报价变化/成交不可重复计数；汇总L2不能推断单个订单的新增或撤销 |
-| B（短暂冲击） | B(h,t)=Pr(预先定义的突破后在h内重返边界 | I(t)) | 未来重返仅作标签；真实深度、样本外校准未验证则 UNKNOWN |
+| B（短暂冲击） | B(h,t)=Pr(预先定义的突破后在h内重返边界 \| I(t)) | 未来重返仅作标签；真实深度、样本外校准未验证则 UNKNOWN |
 
 实际成交压力代理 Q=(2×主动买入计价成交额−总计价成交额)/总计价成交额。可跨窗口先求和再计算，不能简单平均各条比率。Q 不等于完整订单流 OFI，也不等于外部资金净流入。成交额、成交笔数、个体订单数、撤单率、未平仓量(OI)、资金费、清算均为不同概念。USD与USDT的近似匹配必须明示；现货与永续必须分开。
 
@@ -44,87 +44,25 @@ m 是潜在持续价格水平，v/a 是速度和加速度，b 是可能衰减的
 
 - CASH：w(t)=0；HOLD：w(t)=1；趋势90：w=1 当 R90>0，否则0。
 - DUAL：w=1 当 R90>0 且 R30>0，否则0。
-- DUAL+FLOW7：在 DUAL 条件下再要求截至t−2的7日累计成交压力代理>0。此门槛在本轮实验失败，不作为默认规则。
+- DUAL+FLOW7：在 DUAL 条件下再要求截至t−2的7日累计成交压力代理>0。此门槛尚无权利及独立复验合格证据，不作为默认规则。
 - 迟达、缺失、无效或不连续的输入给出显式弃权。回放按开盘到下一开盘，单位起始权益，无杠杆、无短仓，现金收益0；每次调仓及最终清仓扣除明确单边比例成本。无资金费或真实冲击模型。交易成本、资金费、滑点、最小名义金额等均需在永续迁移时独立验证。
 - DUAL 只是冻结的候选研究基线，不是因果交易模型或训练后的AI。模型升级应由真实新证据触发，明确拒绝、回滚和校准逻辑。
 
 实现候选： [PR #1141](https://github.com/huliye24/emergenzix/pull/1141)，head `23283dccfbfbcb75d01df5904054e20e3b8e1119`，tree `136c248ee6761149414e21e1e98b1a28133c6349`。两文件 `platform/core/historical/rheo_trend_baseline.go` 和 `rheo_trend_baseline_test.go`。局部历史测试、vet、build通过（Go1.26.2 Windows/386）；全仓测试未通过：既有KTB子进程 go/sh及/tmp路径问题。尚无独立Linux Go1.22/KTB验收；不能把候选测试当作合并或实盘资格。
 
-## 4. 实验账本：2026-12-28（均为研究者探索性计算，非独立验收）
+## 4. 实验账本：2026-12-28（探索性方法与状态，非独立验收）
 
-### E01 外部资金与价格的关系
+本节仅保留设计和复验流程。E01–E05 曾使用 Binance Vision 与其他公开来源进行探索；因 §8 的来源级许可与衍生输出分享权限尚未核实，正式研发分支不收录相应数值、样本统计、数据哈希、衍生分析报告或结论性绩效比较。此前计算不是商业使用、训练或公开再利用的授权。历史记录不作重写，不将其当作已验收数据。
 
-来源： [Farside BTC ETF daily total](https://farside.co.uk/bitcoin-etf-flow-all-data/)，[Binance public market data](https://github.com/binance/binance-public-data)，BTCUSDT现货日线。ETF共250交易日，2025-12-29至2026-12-24；日线366个连续UTC日（2025-12-27至2026-12-27）。ETF年内该区间净流出74.61亿美元，Sep28至Dec24净流出84.70亿美元；Q1/Q2/Q3/Q4至Dec24分别−4.958、−48.940、+63.596、−84.185亿美元。同期价格不同来源、不同截止：Yahoo BTC-USD 2026-12-27 49,496.69、Sep28 83,502.61、2025-12-28 87,835.84；近三月−40.72%，近一年−43.65%。这些是描述性对比，非因果系数。
+| 实验 | 假设与同窗对照 | 状态 |
+|---|---|---|
+| E01 外部资金与价格 | 分别检验同期、领先及滞后回归；对照价格-only 与训练均值 | HOLD：真实可用时刻、许可、独立复验未满足 |
+| E02 资金池归一化 (#1139) | 同渠道实际资金流/AUM 与滞后容量代理分开检验；不得混为资金池 | HOLD：真实 AUM、L2、权限及任务准入未证 |
+| E03 慢速资本与快速成交压力 | 同一时间切分下比较价格、慢流、快流、组合；保留全部候选及失败 | HOLD：来源权限及 PIT 未证 |
+| E04 泡沫/假突破 | 事前定义突破与未来重返标签；匹配初始突破幅度、波动及深度后再检验 Brier | HOLD：真实 L2、权限、独立校准未证 |
+| E05 固定规则回放 | CASH、HOLD、TREND90、DUAL、DUAL+FLOW7，同窗、相同执行与成本，研究基线不等于优胜策略 | HOLD：真实市场回放许可、成本、实际可用时刻及独立市场数据复验未证 |
 
-OLS 含截距：x=ETF美元十亿，y=100×ln(C_d/C_{d-1})；按UTC日匹配，非纽约交易日边界，无实际发布时间，不能宣称当天可交易。
-
-| 标签相对ETF日 | 斜率 pp/$1bn | Pearson r | R² | NW lag5斜率95%区间 |
-|---|---:|---:|---:|---|
-| 前一日 | 2.522 | .310 | .0959 | [1.551,3.493] |
-| 当日 | 5.464 | .590 | .3483 | [4.086,6.842] |
-| 后一日 | 1.385 | .155 | .0239 | [.052,2.718] |
-| 后二日 | −.153 | −.017 | .0003 | [−1.139,.834] |
-
-训练截止2026年6月（n=125，标签跨界剔除）、7月后测试124：后一日相对训练均值 OOS R² +2.82%，方向48.39%，低于总看涨52.42%；后二日 OOS R² +0.008%、方向47.58%。同日相关不证明资金先于价格。前一日也有相关，可能为双向反馈。真实可用时间门禁：HOLD。
-
-### E02 资金池归一化（FL01，#1139）
-
-同250 ETF日，396日现货成交额暖机；固定20m BTC×前日价格为市场规模代理（非真实市值/资金池），7/30日已闭合滞后单场所成交额为容量代理（非深度）。沿用 E01 划分、USD≈USDT；重复使用测试集，不是盲测。无真实AUM或L2。
-
-| 归一化 | 同日 R² | 后一日 OOS R² | 方向准确率 |
-|---|---:|---:|---:|
-| 未归一化 | .3483 | .02820 | .4839 |
-| 规模代理 | .3758 | .03719 | .4677 |
-| 30d成交额 | .3172 | .03281 | .4758 |
-| 7d成交额 | .3018 | .03758 | .4839 |
-
-结论：代理略改善拟合但不能建立方向优势。应使用真正同渠道AUM、真实L2及实际发布时刻；固定1与100单位资金池比例1与.01仅为量纲测试，不是实证。#1139真实任务尚未取得云端准入收据；不可说GPT-OSS已完成。
-
-### E03 慢速资本与快速成交压力
-
-Farside 511个2024-01-11至2025-12-31 ETF日；Binance 4h现货按完整六条/日聚合762 UTC日。每日00:00: 慢=ETF d−31..d−2累加 / 此前30日成交额；快=前一完整4h有符号成交压力；价格=前日收盘收益。真实发布时刻未知。OLS截距，2024-02-13至年末训练323；2025全年测试365；相对训练均值。
-| 特征 | 24h OOS R² | 方向准确率 |
-|---|---:|---:|
-| 价格 | .00411 | .49315 |
-| 慢 | −.00571 | .52329 |
-| 快 | −.00041 | .50137 |
-| 慢+快 | −.00555 | .51781 |
-| 全部 | −.00095 | .53973 |
-
-4h OOS R²：价格 .00307、慢 −.00469、快 −.00256、慢+快 −.00583、全部 −.00260。非重叠周一7日标签（train45/test51）：价格 .04815、慢 −.04285、快 .00047、慢+快 −.07367、全部 .02314。没有稳定增量价值；不能直接用作交易信号。源：#1139。
-
-### E04 泡沫/假突破事件研究
-
-6582条连续4h现货，2023-12-27至2026-12-27；突破前20条高/低，事件后阻断5条重叠事件，未来24h严格重回边界标签；2024训练109、2025测试117、2026确认116，共342事件。方向化成交压力训练中位数 .0940285，弱/强流组24h重入：
-- 2025：31/60=51.67% vs18/57=31.58%；2026：39/65=60% vs15/51=29.41%。
-- 两年合计70/125=56% vs33/108=30.56%；2024训练分组方向反转（33.3% vs41.8%）。
-- 弱流组最初突破幅度较小。训练2024线性概率模型，裁剪到[0,1]，Brier越低越好：
-
-| 特征 | 2025 | 2026 |
-|---|---:|---:|
-| 常数 | .24523 | .25680 |
-| 突破幅度+方向 | .23742 | .23854 |
-| 上述+流 | .25269 | .25610 |
-| 上述+相对成交额 | .24715 | .24116 |
-| 全部 | .25874 | .25484 |
-
-流/成交额未提高控制幅度后的预测能力。当前没有真正L2，B 不可宣称已校准，保留失败；下次固定穿透幅度、波动和真实深度控制，新留出期验证。不能归因于操纵。
-
-### E05 双趋势回放（实际 Go 候选复现）
-
-2918条连续BTCUSDT现货日线（2019-01-01至2026-12-27），2019暖机，2020-01-01至2026-12-27半开区间共2552日。源 API `https://data-api.binance.vision/api/v3/klines`，symbol BTCUSDT, interval 1d, 按UTC开盘时间分页；规范化输入JSON SHA256 `e9845fa0eb2907236fc8a2901e7018690cd43a31b1eb103b823479bccb816508`。当时实际接收时间未记录，假设日收盘后可得。原始文件未在本公开仓库分发，重建需按许可、原始清单以及实际冻结数据验证；一个哈希不是完整数据资产。
-
-| 规则，单边10bp | 累计净收益 | 最大日开盘回撤 | 日收益年化Sharpe |
-|---|---:|---:|---:|
-| CASH | 0% | 0% | undefined |
-| HOLD | +584.45% | 76.63% | .764 |
-| TREND90 | +208.70% | 57.67% | .593 |
-| DUAL | +774.65% | 29.48% | 1.076 |
-| DUAL+FLOW7 | +17.05% | 34.34% | .214 |
-
-DUAL 年复合36.37%、持仓39.38%、含最终退出132次单边变动。25bp压力测试：DUAL +617.28%、MDD31.16%、Sharpe .993；HOLD +582.40%、MDD76.63%；DUAL+FLOW7 −5.15%、MDD36.67%。分段各自从现金开始：2020–23 DUAL +376.29%/29.48% vs HOLD +486.49%/76.63%；2024–26 DUAL +83.27%/21.95% vs HOLD +16.47%/65.44%。独立年度DUAL +137.18%、+58.48%、−16.96%、+52.28%、+70.74%、+6.01%、+1.25%。回撤仅日开盘，忽略盘中极端值。候选Go回放与之前独立算术对照一致到8位小数；真正独立复验仍缺。历史反复探索及规则选择存在选择偏差，不是盲测，不保证未来盈利。现货不是永续。
-
-**本轮研究判定：** DUAL保留为最简基线；7日流硬门槛淘汰为默认候选；流量代理直回归、泡沫概率暂未得到稳定增量。下一轮不再堆砌指标，首先真实资金费/执行成本下的BTC和ETH永续同窗重放，风险匹配基线及前瞻冻结测试。如果数据不够，HOLD，不以模拟填补真实历史。
+后续只使用明确许可且来源可复现的 BTC 现货与 USD-M 永续数据，分别计入真实资金费、执行成本和风险匹配对照；在前瞻冻结测试中保留所有候选、拒绝与失败。无真实数据则 HOLD，不用模拟替代历史。DUAL 是研究对照而非已证实的盈利策略，详见 §3。
 
 ## 5. 架构收敛（基于研究分支 c13b193，以下为文件存在性与职责候选映射）
 
@@ -159,7 +97,7 @@ The next research iterations concentrate on Bitcoin only (BTCUSDT spot and USD-M
 
 - Evaluate completed historical BTC windows with an identical observation cutoff, cash, hold, fixed exposure control, one-timescale and two-timescale trend baselines. For the perpetual contract, separately book mark-to-market P&L, time-stamped signed funding cashflows, fees, assumed slippage and minimum-notional/quantity constraints. Do not use future funding rates as features. Check boundary ordering when funding and a decision share a timestamp; use exact exchange receipts when available, otherwise label mark-price samples and execution prices as approximations. Validate coverage, source file hashes, revisions, expected settlement cadence, gaps and repeated replay; missing observations are HOLD, not zeros. Compare fixed parameters, regime and forward holdout; never promote based on a retrospective uplift.
 - A data asset's rights are part of its identity. Before ingesting for a reusable corpus, publishing derived research, training or enabling a commercial use, record the exact source, terms version/date, permitted purpose, sharing and processor limits, source attribution and applicable license. Public download does not imply unrestricted ownership or commercial use.
-- In particular, [Binance Vision Dataset Terms, version 1.1, 2026-12-21](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) distinguish noncommercial research/personal trading from commercial use and constrain redistribution, including derived results and provider processing. Treat prior Binance-derived aggregate results in this draft as pending a source-specific rights review before merge, public reuse or training. Do not add downloaded data, derived analytics or trained model output to this public repository or its commercial asset corpus without the applicable permission and license checks. Personal offline research and commercial data production remain separate. A commercial rights receipt is not established by this document.
+- In particular, [Binance Vision Dataset Terms, version 1.1, 2026-12-21](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) distinguish noncommercial research/personal trading from commercial use and constrain redistribution, including derived results and provider processing. E01–E05 source-derived numerical outputs and analytical results are withheld from the final research-branch document pending source-specific rights review; prior public draft history is not a permission receipt. Do not add downloaded data, derived analytics or trained model output to this public repository or its commercial asset corpus without the applicable permission and license checks. Personal offline research and commercial data production remain separate. A commercial rights receipt is not established by this document.
 - New BTC funding-aware evaluation: private research review only; public numerical results and dataset artifacts withheld pending rights review. No claim of KTB independence, forward performance, completed data-asset admission, commercial license, deployment or execution authority. Keep the independent test contract and objective here; use a rights-cleared source and run the same test before any commercial use.
 
 
@@ -451,6 +389,11 @@ E16 prospective ACTION candidate remains frozen and unchanged. E17 is retrospect
 
 ## Evidence boundary for the BTC UTC batch (2026-12-28 review)
 
-The 2026-11-29 engineering replay covers 24 spot and 24 USD-M hourly BTCUSDT bars plus four daily Open Bitcoin Metrics indicators. Separate CPU and KTB decoders agreed on the normalized records. Preserve the private source manifests and checksums. Data credit goes to Diego R. Llanos, [Open Bitcoin Metrics v0.1.0](https://github.com/diegorllanos/open-bitcoin-metrics/tree/6c1338c5ce874daf3ab3d0723aafee60f2dd252f), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), normalized from daily series.
+A historical BTC UTC-day engineering replay of spot and USD-M bars and daily Open Bitcoin Metrics indicators was recorded as a decoder-consistency check, without publishing exchange-derived row counts or numerical results here. Separate CPU and KTB decoders agreed on the normalized records. Preserve the private source manifests and checksums. Data credit goes to Diego R. Llanos, [Open Bitcoin Metrics v0.1.0](https://github.com/diegorllanos/open-bitcoin-metrics/tree/6c1338c5ce874daf3ab3d0723aafee60f2dd252f), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), normalized from daily series.
 
-**HOLD for training, calibration, strategy validation and live use.** Acquisition timestamps document this later retrieval only. Original point-in-time availability is missing for all three sources. The scope of exchange data permission remains unverified. Exclude these rows from features and labels. No funding, depth, execution or forward-performance claim is supported. This replay contributes zero prospective observations to E16. Prior historical metrics remain exploratory. Reproducible arithmetic does not resolve source permission, as-of timing or independent approval.
+**HOLD for training, calibration, strategy validation and live use.** Acquisition timestamps document this later retrieval only. Original point-in-time availability is missing for all three sources. The scope of exchange data permission remains unverified. Exclude these rows from features and labels. No funding, depth, execution or forward-performance claim is supported. This replay contributes zero prospective observations to E16. Any historical numerical results that remain in this document originate from separately attributed sources; underlying market-data rights and permission for corpus use remain HOLD. Reproducible arithmetic does not resolve source permission, as-of timing or independent approval.
+
+
+## Code delivery status (2026-12-28 independent review)
+
+RHEO-CURRENT (#1146) and RHEO-BELIEF (#1144) have since been independently code-reviewed and exact candidate/latest cumulative trees passed isolated CPU KTB Go test, vet and build before authorized merge into `agent/ksl-20261224`. These receipts establish offline code acceptance only; the earlier candidate references above are historical snapshots. They do not clear real source rights, PIT availability, market calibration, prospective E16, execution or live gates. The documentation-only #1138 remains open for actual data and daily-loop acceptance; there is no new scheduler or runtime change.
