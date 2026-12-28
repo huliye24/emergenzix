@@ -66,3 +66,20 @@ func TestKILFE06InvalidAndReuse(t *testing.T) {
 		}
 	}
 }
+
+func TestKILFE06ReviewerRenamedCohortReuse(t *testing.T) {
+	p, e := KILFE06fixture()
+	p.PriorHoldouts = []KILFE06HoldoutUse{{"dataset", "renamed-cohort", "renamed-split", "renamed-holdout", KILFE06digest("prior"), 12, 16}}
+	if q := KILFE06Score(p, e); q.Status != "INVALID" || q.StructuralEligible || len(q.Reasons) != 1 || q.Reasons[0] != "HOLDOUT_REUSE" {
+		t.Fatal(q)
+	}
+	p.PriorHoldouts[0].Start, p.PriorHoldouts[0].End = 20, 25
+	if q := KILFE06Score(p, e); !q.StructuralEligible {
+		t.Fatal("touching half-open windows do not overlap", q)
+	}
+	p.PriorHoldouts[0].Start, p.PriorHoldouts[0].End = 12, 16
+	p.PriorHoldouts[0].Dataset = "different-dataset"
+	if q := KILFE06Score(p, e); !q.StructuralEligible {
+		t.Fatal("different declared datasets", q)
+	}
+}

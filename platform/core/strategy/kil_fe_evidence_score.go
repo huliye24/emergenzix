@@ -112,7 +112,9 @@ func KILFE06Score(p KILFE06Plan, e KILFE06Evidence) KILFE06Report {
 			return bad("INVALID_PRIOR_HOLDOUT_LEDGER")
 		}
 		priorProof[h.ProofID] = true
-		if h.HoldoutID == id.HoldoutID || h.Dataset == id.Dataset && h.Cohort == id.Cohort && (h.Split == id.Split || h.Start < last && first < h.End) {
+		// Cohort labels do not establish disjoint underlying observations.
+		// Conservatively reject overlap in the same dataset even after relabeling.
+		if h.HoldoutID == id.HoldoutID || h.Dataset == id.Dataset && (h.Split == id.Split || h.Start < last && first < h.End) {
 			return bad("HOLDOUT_REUSE")
 		}
 	}
