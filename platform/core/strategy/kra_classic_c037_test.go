@@ -304,3 +304,34 @@ func TestC037CrossLagMissingDoesNotHideIndependentLoss(t *testing.T) {
 		t.Fatalf("missing explicit conditional/non-realized scope: %+v", got)
 	}
 }
+
+// Exact offset reference: x=[2,0,0,0], y=[1,2,1,0]. In integer ULP
+// coordinates n*sum(x*y)-sum(x)*sum(y) = 4*2-2*4 = 0.
+func TestC037NearConstantZeroCovariance(t *testing.T) {
+	ulp := math.Ldexp(1, -39)
+	x0 := []float64{10000 + 2*ulp, 10000, 10000, 10000}
+	y0 := []float64{10000 + ulp, 10000 + 2*ulp, 10000 + ulp, 10000}
+	for _, swap := range []bool{false, true} {
+		x, y := x0, y0
+		if swap {
+			x, y = y, x
+		}
+		cfg, a, b := c037Fixture(x, y)
+		cfg.Lags = []int{0}
+		r, e := C037LeadLagDiagnostic(cfg, a, b)
+		if e != nil || len(r.Lags) != 1 || !r.Lags[0].CorrelationKnown || r.Lags[0].Correlation != 0 || r.BestKnown || r.Reason != "UNKNOWN_NO_ASSOCIATION" {
+			t.Fatalf("spurious association swap=%v: %+v %v", swap, r, e)
+		}
+	}
+}
+func TestC037SubnormalExactPerfectCorrelation(t *testing.T) {
+	s := math.SmallestNonzeroFloat64
+	x := []float64{s, 2 * s, 3 * s, 4 * s}
+	y := []float64{4 * s, 3 * s, 2 * s, s}
+	cfg, a, b := c037Fixture(x, y)
+	cfg.Lags = []int{0}
+	r, e := C037LeadLagDiagnostic(cfg, a, b)
+	if e != nil || !r.BestKnown || r.BestCorrelation != -1 {
+		t.Fatalf("exact subnormal perfect link falsely undefined: %+v %v", r, e)
+	}
+}

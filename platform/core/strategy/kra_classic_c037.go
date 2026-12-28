@@ -3,6 +3,7 @@ package strategy
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"sort"
 	"strings"
 )
@@ -170,35 +171,80 @@ func c037Pair(x, y []C037Observation, i, lag int) (C037Observation, C037Observat
 	return x[i], y[i]
 }
 
+// Every finite binary64 input is an integer multiple of 2^-1074.
+// With |return|<=1e6 BP and <=100000 rows, scaled values are <=1094
+// bits; sums of squares and centered moments stay below 2224 bits.
+// Scratch integers are reused per lag within the existing pair-work cap.
+// Exact centered covariance/variance avoids cancellation and underflow;
+// only the final descriptive correlation is rounded.
 type c037Corr struct {
-	n                             int
-	meanX, meanY, varX, varY, cov float64
+	n                     int
+	sx, sy, sxx, syy, sxy big.Int
+	x, y, product         big.Int
 }
 
+func c037Dyadic(z *big.Int, v float64) {
+	bits := math.Float64bits(v)
+	exponent := (bits >> 52) & 0x7ff
+	fraction := bits & ((uint64(1) << 52) - 1)
+	var shift uint
+	if exponent != 0 {
+		fraction |= uint64(1) << 52
+		shift = uint(exponent - 1)
+	}
+	z.SetUint64(fraction)
+	z.Lsh(z, shift)
+	if bits>>63 != 0 {
+		z.Neg(z)
+	}
+}
 func (s *c037Corr) add(x, y float64) {
 	s.n++
-	dx := x - s.meanX
-	dy := y - s.meanY
-	s.meanX += dx / float64(s.n)
-	s.meanY += dy / float64(s.n)
-	s.varX += dx * (x - s.meanX)
-	s.varY += dy * (y - s.meanY)
-	s.cov += dx * (y - s.meanY)
+	c037Dyadic(&s.x, x)
+	c037Dyadic(&s.y, y)
+	s.sx.Add(&s.sx, &s.x)
+	s.sy.Add(&s.sy, &s.y)
+	s.sxx.Add(&s.sxx, s.product.Mul(&s.x, &s.x))
+	s.syy.Add(&s.syy, s.product.Mul(&s.y, &s.y))
+	s.sxy.Add(&s.sxy, s.product.Mul(&s.x, &s.y))
 }
-func (s c037Corr) result() (float64, bool) {
-	if s.n < 4 || !(s.varX > 0 && s.varY > 0) {
+func (s *c037Corr) result() (float64, bool) {
+	if s.n < 4 {
 		return 0, false
 	}
-	// Bounded BP and rows keep every accumulator in range.
-	r := (s.cov / math.Sqrt(s.varX)) / math.Sqrt(s.varY)
-	if !c037Finite(r) || math.Abs(r) > 1+c037TieTolerance {
+	count := big.NewInt(int64(s.n))
+	centered := func(sumProd, sa, sb *big.Int) *big.Int {
+		return new(big.Int).Sub(new(big.Int).Mul(count, sumProd), new(big.Int).Mul(sa, sb))
+	}
+	vx, vy := centered(&s.sxx, &s.sx, &s.sx), centered(&s.syy, &s.sy, &s.sy)
+	if vx.Sign() <= 0 || vy.Sign() <= 0 {
 		return 0, false
 	}
-	if r > 1 {
-		r = 1
+	cov := centered(&s.sxy, &s.sx, &s.sy)
+	if cov.Sign() == 0 {
+		return 0, true
 	}
-	if r < -1 {
-		r = -1
+	vprod := new(big.Int).Mul(vx, vy)
+	csq := new(big.Int).Mul(cov, cov)
+	switch csq.Cmp(vprod) {
+	case 1:
+		return 0, false
+	case 0:
+		return float64(cov.Sign()), true
+	}
+	f := new(big.Float).SetPrec(256).SetInt(cov)
+	d := new(big.Float).SetPrec(256).SetInt(vprod)
+	d.Sqrt(d)
+	f.Quo(f, d)
+	r, _ := f.Float64()
+	if !c037Finite(r) || math.Abs(r) > 1 {
+		return 0, false
+	}
+	// Roundable-but-not-exact perfect correlation stays distinct from ±1.
+	if r == 1 {
+		r = math.Nextafter(1, 0)
+	} else if r == -1 {
+		r = math.Nextafter(-1, 0)
 	}
 	return r, true
 }
