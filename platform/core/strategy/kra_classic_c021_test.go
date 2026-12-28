@@ -1,6 +1,7 @@
 package strategy
 
 import (
+	"github.com/huliye24/emergenzix/platform/core/domain"
 	"math"
 	"math/rand"
 	"reflect"
@@ -89,5 +90,44 @@ func TestC021PrefixInvariant(t *testing.T) {
 				t.Fatal(i, p, y, e)
 			}
 		}
+	}
+}
+
+func TestC021NamedC001Comparator(t *testing.T) {
+	p, a := c021Fixture()
+	q := C021NamedTurtlePlan{p, 1, 1}
+	r, e := C021AuditNamedTurtle(q, a)
+	if e != nil || r.Status != "SYNTHETIC_C001_ENTRY_COMPARISON_ONLY" || r.Expected != 3 || r.Observed != 3 || r.Common != 3 || r.ExitLifecycle != "NOT_EVALUATED" || r.Execution != "NOT_EVALUATED" || r.Rows[2].C001Known {
+		t.Fatal(r, e)
+	}
+	c := KRAC001KRAClassicC001{EntryLookback: p.TurtlePeriod, ExitLookback: 1, ATRPeriod: 1}
+	for i := 3; i < len(a); i++ {
+		bars := []domain.Bar{}
+		for _, b := range a[i-3 : i+1] {
+			bars = append(bars, domain.Bar{Open: b.Open, High: b.High, Low: b.Low, Close: b.Close})
+		}
+		actual, err := c.Analyze(bars, p.Identity.Instrument)
+		x := r.Rows[i]
+		if err != nil || !x.C001Known || x.PreviousHigh != actual.PrevHigh || x.PreviousLow != actual.PrevLow || x.N != actual.N || x.Breakout != actual.Breakout || x.Entry != actual.Entry || x.Stop != actual.Stop {
+			t.Fatal(i, x, actual, err)
+		}
+	}
+	if r.Rows[3].C001Side != "short" || r.Rows[3].N != 14 || r.Rows[3].Entry != 7 || r.Rows[3].Stop != 35 || !r.Rows[3].StopUsable {
+		t.Fatal(r.Rows[3])
+	}
+	missing := append(append([]C021Bar(nil), a[:1]...), a[2:]...)
+	z, e := C021AuditNamedTurtle(q, missing)
+	if e != nil || z.Common != 0 || z.Missing != 2 || z.Observed != 1 || z.Status != "UNKNOWN" {
+		t.Fatal(z, e)
+	}
+	mut := append([]C021Bar(nil), a...)
+	mut[4].High = 100
+	z, e = C021AuditNamedTurtle(q, mut)
+	if e != nil || z.Rows[3] != r.Rows[3] {
+		t.Fatal(z, e)
+	}
+	q.ATRPeriod = math.MaxInt
+	if z, e = C021AuditNamedTurtle(q, a); e == nil || z.Status != "INVALID" {
+		t.Fatal(z, e)
 	}
 }

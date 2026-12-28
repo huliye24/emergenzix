@@ -2,6 +2,7 @@ package strategy
 
 import (
 	"errors"
+	"github.com/huliye24/emergenzix/platform/core/domain"
 	"math"
 	"strings"
 )
@@ -230,6 +231,121 @@ func C021Audit(p C021Plan, in []C021Bar) (C021Report, error) {
 	}
 	if out.KnownSAR == p.Count && p.Count > p.TurtlePeriod && out.Common == p.Count-p.TurtlePeriod {
 		out.Status = "SYNTHETIC_COMPARISON_ONLY"
+	}
+	return out, nil
+}
+
+// C021NamedTurtlePlan freezes the exact repository C001 entry-comparator
+// configuration in addition to the SAR/Donchian diagnostic. Analyze accepts
+// ExitLookback as configuration but does not implement lifecycle exits.
+type C021NamedTurtlePlan struct {
+	Core                    C021Plan
+	ATRPeriod, ExitLookback int
+}
+type C021NamedTurtleRow struct {
+	End, DecisionAt                           int64
+	C001Known, CommonKnown                    bool
+	Breakout, StopKnown, StopUsable           bool
+	C001Side, DonchianSide, StopStatus        string
+	PreviousHigh, PreviousLow, N, Entry, Stop float64
+}
+type C021NamedTurtleReport struct {
+	SAR                                                     C021Report
+	Rows                                                    []C021NamedTurtleRow
+	Expected, Observed, Missing, Common                     int
+	Comparator, Status, ExitLifecycle, Execution, Empirical string
+}
+
+// C021AuditNamedTurtle reuses the exact existing C001 Analyze on the
+// same frozen OHLC prefix suffix. It never calls C001 Evaluate or creates
+// trading decisions. This is the named C001 entry, ATR N and 2N-stop
+// comparator ONLY, not a claim to reproduce full historical Turtle lifecycle,
+// portfolio sizing, realised fills, exits or returns. The C002 alternative
+// is a distinct close-price breakout API and is not silently substituted.
+func C021AuditNamedTurtle(p C021NamedTurtlePlan, in []C021Bar) (C021NamedTurtleReport, error) {
+	bad := C021NamedTurtleReport{Comparator: "KRA_C001_ANALYZE_ENTRY_ATR_2N_STOP", Status: "INVALID", ExitLifecycle: "NOT_EVALUATED", Execution: "NOT_EVALUATED", Empirical: "HOLD"}
+	core := p.Core
+	if p.ATRPeriod < 1 || p.ATRPeriod > c021MaxPeriod || p.ExitLookback < 1 || p.ExitLookback > c021MaxPeriod || core.TurtlePeriod < 1 || core.TurtlePeriod > c021MaxPeriod || core.Count < 1 || core.Count > c021MaxRows || core.FirstEnd < core.Step {
+		return bad, errors.New("invalid C001 comparison configuration")
+	}
+	need := core.TurtlePeriod + p.ATRPeriod + 1
+	if core.Count > 1000000/need {
+		return bad, errors.New("C001 comparison work budget")
+	}
+	r, e := C021Audit(core, in)
+	if e != nil {
+		return bad, e
+	}
+	out := bad
+	out.Status = "UNKNOWN"
+	out.SAR = r
+	grid := make([]domain.Bar, core.Count)
+	known := make([]bool, core.Count)
+	for _, b := range in {
+		if !b.Known {
+			continue
+		}
+		i := int((b.End - core.FirstEnd) / core.Step)
+		grid[i] = domain.Bar{Instrument: core.Identity.Instrument, OpenTime: b.End - core.Step, CloseTime: b.End, Open: b.Open, High: b.High, Low: b.Low, Close: b.Close}
+		known[i] = true
+	}
+	model := KRAC001KRAClassicC001{EntryLookback: core.TurtlePeriod, ExitLookback: p.ExitLookback, ATRPeriod: p.ATRPeriod}
+	for i, s := range r.Rows {
+		row := C021NamedTurtleRow{End: s.End, DecisionAt: s.DecisionAt, C001Side: "UNKNOWN", DonchianSide: "UNKNOWN", StopStatus: "UNKNOWN"}
+		if i >= need-1 {
+			out.Expected++
+			all := s.DecisionAt != 0
+			for j := i - need + 1; j <= i && all; j++ {
+				all = known[j]
+			}
+			if all {
+				res, err := model.Analyze(grid[i-need+1:i+1], core.Identity.Instrument)
+				if err != nil {
+					return bad, err
+				}
+				if !c021Finite(res.PrevHigh) || !c021Finite(res.PrevLow) || !c021Finite(res.N) || res.N < 0 || !c021Finite(res.Entry) || !c021Finite(res.Stop) {
+					return bad, errors.New("nonfinite C001 result")
+				}
+				row.C001Known = true
+				row.Breakout = res.Breakout
+				row.PreviousHigh, row.PreviousLow, row.N = res.PrevHigh, res.PrevLow, res.N
+				row.C001Side, row.DonchianSide = "NONE", "NONE"
+				if res.Side != "" {
+					row.C001Side = res.Side
+				}
+				if res.Baseline != "" {
+					row.DonchianSide = res.Baseline
+				}
+				row.StopStatus = "NO_ENTRY"
+				if res.Breakout {
+					if (res.Side != "long" && res.Side != "short") || res.Entry <= 0 {
+						return bad, errors.New("invalid C001 entry result")
+					}
+					row.Entry, row.Stop, row.StopKnown = res.Entry, res.Stop, true
+					row.StopStatus = "HYPOTHETICAL_2N_STOP"
+					row.StopUsable = res.N > 0 && res.Stop > 0 && ((res.Side == "long" && res.Stop < res.Entry) || (res.Side == "short" && res.Stop > res.Entry))
+					if !row.StopUsable {
+						row.StopStatus = "HYPOTHETICAL_NONUSABLE_STOP"
+					}
+				}
+				// The existing Donchian reference must agree on the exact entry
+				// direction; a changed dependency must fail closed.
+				if !s.TurtleKnown || row.PreviousHigh != s.TurtleUpper || row.PreviousLow != s.TurtleLower || !((s.TurtleDirection == "UP" && row.DonchianSide == "long" && row.C001Side == "long") || (s.TurtleDirection == "DOWN" && row.DonchianSide == "short" && row.C001Side == "short") || (s.TurtleDirection == "NONE" && row.DonchianSide == "NONE" && row.C001Side == "NONE")) {
+					return bad, errors.New("C001 same-world reference mismatch")
+				}
+				out.Observed++
+				row.CommonKnown = s.SARKnown
+				if row.CommonKnown {
+					out.Common++
+				}
+			} else {
+				out.Missing++
+			}
+		}
+		out.Rows = append(out.Rows, row)
+	}
+	if out.Expected > 0 && out.Missing == 0 && out.Common == out.Expected {
+		out.Status = "SYNTHETIC_C001_ENTRY_COMPARISON_ONLY"
 	}
 	return out, nil
 }
