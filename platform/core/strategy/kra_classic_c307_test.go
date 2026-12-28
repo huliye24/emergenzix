@@ -1,7 +1,9 @@
 package strategy
 
 import (
+	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -100,5 +102,34 @@ func TestC307UnknownPlaceholderIsNotReceipt(t *testing.T) {
 	}
 	if _, e := C307Audit(p, append(v, v[1])); e == nil {
 		t.Fatal("duplicate actual receipt")
+	}
+}
+
+func TestC307OversizedTrialID(t *testing.T) {
+	p, v := c307fixture()
+	v[0].TrialID = strings.Repeat("X", 129)
+	if q, e := C307Audit(p, v); e == nil || len(q.Rows) != 0 {
+		t.Fatal(q, e)
+	}
+	v[0].AvailableAt = p.Cutoff + 1
+	q, e := C307Audit(p, v)
+	want, e2 := C307Audit(p, v[1:])
+	if e != nil || e2 != nil || !reflect.DeepEqual(q, want) {
+		t.Fatal(q, e, e2)
+	}
+}
+func BenchmarkC307OversizedTrialID(b *testing.B) {
+	p, v := c307fixture()
+	p.Trials = nil
+	p.Cutoff = 10000
+	for i := int64(0); i < 32; i++ {
+		p.Trials = append(p.Trials, C307Trial{fmt.Sprint(i), 10 + 30*i, 20 + 30*i, 21 + 30*i, 10, 100, 7})
+	}
+	v[0].TrialID = strings.Repeat("X", 8<<20)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if _, e := C307Audit(p, v[:1]); e == nil {
+			b.Fatal("oversized accepted")
+		}
 	}
 }

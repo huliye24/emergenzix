@@ -68,6 +68,9 @@ func C307Audit(p C307Plan, snapshots []C307Snapshot) (C307Report, error) {
 		if v.AvailableAt > p.Cutoff {
 			continue
 		}
+		if !c307token(v.TrialID) {
+			return bad()
+		}
 		t, ok := expected[v.TrialID]
 		if !ok {
 			return bad()
