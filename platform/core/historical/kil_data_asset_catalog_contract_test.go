@@ -1,6 +1,11 @@
 package historical
 
-import "testing"
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"testing"
+)
 
 func TestKILDA01CatalogAddAndRetrieval(t *testing.T) {
 	c := NewKILDA01Catalog()
@@ -93,13 +98,13 @@ func TestKILDA01SyntheticVsRealReceipt(t *testing.T) {
 	// synthetic: owner field set to "synthetic_user"
 	synthContent := []byte("synthetic data")
 	synthAsset := KILDA01Asset{
-		Name:                 "assetSynthetic",
-		Version:              "v1",
-		Kind:                 KILDA01AssetKindDerivedFeature,
-		ContentHash:          KILDA01ComputeHash(synthContent),
-		KILDA01Size:          KILDA01Size(synthContent),
-		Schema:               "schemaSyn",
-		Owner:                "synthetic_user",
+		Name:        "assetSynthetic",
+		Version:     "v1",
+		Kind:        KILDA01AssetKindDerivedFeature,
+		ContentHash: KILDA01ComputeHash(synthContent),
+		KILDA01Size: KILDA01Size(synthContent),
+		Schema:      "schemaSyn",
+		Owner:       "synthetic_user", EvidenceClass: "SYNTHETIC", Source: "synthetic-source",
 		RetentionCategory:    "short_term",
 		ProvenanceVisibility: nil,
 		Rights:               "public_domain",
@@ -110,13 +115,13 @@ func TestKILDA01SyntheticVsRealReceipt(t *testing.T) {
 	// real: owner field set to "real_user"
 	realContent := []byte("real data")
 	realAsset := KILDA01Asset{
-		Name:                 "assetReal",
-		Version:              "v1",
-		Kind:                 KILDA01AssetKindRawObservation,
-		ContentHash:          KILDA01ComputeHash(realContent),
-		KILDA01Size:          KILDA01Size(realContent),
-		Schema:               "schemaReal",
-		Owner:                "real_user",
+		Name:        "assetReal",
+		Version:     "v1",
+		Kind:        KILDA01AssetKindRawObservation,
+		ContentHash: KILDA01ComputeHash(realContent),
+		KILDA01Size: KILDA01Size(realContent),
+		Schema:      "schemaReal",
+		Owner:       "fixture-representing-real-metadata", EvidenceClass: "EMPIRICAL_METADATA_UNVERIFIED", Source: "unverified-source",
 		RetentionCategory:    "short_term",
 		ProvenanceVisibility: nil,
 		Rights:               "public_domain",
@@ -192,5 +197,100 @@ func TestKILDA01CatalogAllDeterministic(t *testing.T) {
 		if all[i].Name != exp.Name || all[i].Version != exp.Version {
 			t.Fatalf("at index %d expected (%s,%s) got (%s,%s)", i, exp.Name, exp.Version, all[i].Name, all[i].Version)
 		}
+	}
+}
+
+func TestKILDA01RejectAndFreezeRegression(t *testing.T) {
+	c := NewKILDA01Catalog()
+	vis := true
+	a := KILDA01Asset{Name: "fixture", Version: "v1", Kind: KILDA01AssetKindRawObservation, ContentHash: KILDA01ComputeHash([]byte("x")), KILDA01Size: 1, Schema: "s", Owner: "synthetic", RetentionCategory: "short", ProvenanceVisibility: &vis}
+	bad := a
+	bad.Name = "invalid"
+	bad.ContentHash = "fake"
+	bad.KILDA01Size = -1
+	bad.Schema = ""
+	if c.Add(bad) == nil {
+		t.Error("invalid metadata admitted")
+	}
+	if e := c.Add(a); e != nil {
+		t.Fatal(e)
+	}
+	vis = false
+	got, ok := c.Get("fixture", "v1")
+	if !ok || got.ProvenanceVisibility == nil || !*got.ProvenanceVisibility {
+		t.Error("input visibility alias")
+	}
+	*got.ProvenanceVisibility = false
+	got2, _ := c.Get("fixture", "v1")
+	if !*got2.ProvenanceVisibility {
+		t.Error("Get visibility alias")
+	}
+	all := c.All()
+	for _, x := range all {
+		if x.Name == "fixture" {
+			*x.ProvenanceVisibility = false
+		}
+	}
+	got2, _ = c.Get("fixture", "v1")
+	if !*got2.ProvenanceVisibility {
+		t.Error("All visibility alias")
+	}
+}
+
+func TestKILDA01TypedEvidenceAndBounds(t *testing.T) {
+	c := NewKILDA01Catalog()
+	content := []byte("sample")
+	v := true
+	a := KILDA01Asset{Name: "id", Version: "v1", Kind: KILDA01AssetKindRawRevision, ContentHash: KILDA01ComputeHash(content), KILDA01Size: KILDA01Size(content), Schema: "schema", Owner: "fixture", RetentionCategory: "short", Source: "synthetic", EvidenceClass: "SYNTHETIC", ReceiptSHA: KILDA01ComputeHash([]byte("receipt")), Rights: "synthetic-only", ProvenanceVisibility: &v}
+	for _, mut := range []func(*KILDA01Asset){func(x *KILDA01Asset) { x.Kind = "unknown" }, func(x *KILDA01Asset) { x.Owner = "" }, func(x *KILDA01Asset) { x.Version = " x" }, func(x *KILDA01Asset) { x.KILDA01Size = KILDA01MaxAssetSize + 1 }, func(x *KILDA01Asset) { x.ReceiptSHA = "invalid" }, func(x *KILDA01Asset) { x.EvidenceClass = "REAL_VERIFIED" }} {
+		b := a
+		mut(&b)
+		if c.Add(b) == nil {
+			t.Fatalf("invalid accepted %+v", b)
+		}
+	}
+	if len(c.All()) != 0 {
+		t.Fatal("invalid partial catalog")
+	}
+	if c.KILDA01AddSyntheticContent(a, []byte("wrong")) == nil {
+		t.Fatal("wrong bytes")
+	}
+	if e := c.KILDA01AddSyntheticContent(a, content); e != nil {
+		t.Fatal(e)
+	}
+	got, _ := c.Get(a.Name, a.Version)
+	if got.KILDA01MetadataStatus() != "STRUCTURAL_METADATA_ONLY" {
+		t.Fatal(got)
+	}
+	before, _ := json.Marshal(c.All())
+	content[0] = 'X'
+	v = false
+	after, _ := json.Marshal(c.All())
+	if !bytes.Equal(before, after) {
+		t.Fatal("mutation")
+	}
+	b := a
+	b.Name = "unknown"
+	b.Source = ""
+	b.Rights = ""
+	b.EvidenceClass = ""
+	if e := c.Add(b); e != nil {
+		t.Fatal(e)
+	}
+	got, _ = c.Get(b.Name, b.Version)
+	if got.Source != "UNKNOWN" || got.KILDA01MetadataStatus() != "UNKNOWN" {
+		t.Fatal(got)
+	}
+	for i := 2; i < KILDA01MaxAssets; i++ {
+		b := a
+		b.Name = fmt.Sprintf("id%d", i)
+		if e := c.Add(b); e != nil {
+			t.Fatal(e)
+		}
+	}
+	b = a
+	b.Name = "over"
+	if c.Add(b) == nil || len(c.All()) != KILDA01MaxAssets {
+		t.Fatal("budget")
 	}
 }
