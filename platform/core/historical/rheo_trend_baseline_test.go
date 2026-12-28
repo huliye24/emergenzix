@@ -12,7 +12,7 @@ func rheoFixture(n int) []RHEODailyBar {
 	b := make([]RHEODailyBar, n)
 	for i := range b {
 		day := t.Add(time.Duration(i) * rheoDay)
-		b[i] = RHEODailyBar{Day: day, AvailableAt: day.Add(rheoDay), Open: 100 + float64(i), Close: 100 + float64(i), QuoteVolume: 100, TakerBuyQuote: 60, FlowKnown: true}
+		b[i] = RHEODailyBar{Day: day, AvailableAt: day.Add(rheoDay), BaseAsset: "BTC", Open: 100 + float64(i), Close: 100 + float64(i), QuoteVolume: 100, TakerBuyQuote: 60, FlowKnown: true}
 	}
 	return b
 }
@@ -227,12 +227,66 @@ func TestRHEOBaselineReplayRejectsInvalidInputs(t *testing.T) {
 	}
 }
 
-func TestRHEOReplayCrashRatio(t *testing.T) {
+func TestRHEOBaselineReplayCrashRatio(t *testing.T) {
 	b := rheoFixture(2)
 	b[0].Open = 1
-	b[1].Open = 1e-16
+	b[1].Open = 1e-17
 	got, err := RHEOReplaySpot(b, b[0].Day, b[1].Day, RHEOHold, 0)
 	if err != nil || got.Equity != b[1].Open {
 		t.Fatalf("ratio lost precision: %.18g, %v", got.Equity, err)
+	}
+}
+
+func TestRHEOBaselineExactFlowSign(t *testing.T) {
+	b := rheoFixture(100)
+	for i := 84; i <= 90; i++ {
+		b[i].QuoteVolume = 0
+		b[i].TakerBuyQuote = 0
+	}
+	b[90].QuoteVolume = 1
+	b[90].TakerBuyQuote = .5
+	b[89].QuoteVolume = 1e-17
+	b[89].TakerBuyQuote = 1e-17
+	d := rheoGet(t, b, b[92].Day, RHEODualFlow)
+	if !d.Known || d.Weight != 1 || !(d.Flow7 > 0) || d.FlowSign != 1 {
+		t.Fatalf("positive signed flow lost: %+v", d)
+	}
+	b[89].TakerBuyQuote = 0
+	d = rheoGet(t, b, b[92].Day, RHEODualFlow)
+	if !d.Known || d.Weight != 0 || !(d.Flow7 < 0) || d.FlowSign != -1 {
+		t.Fatalf("negative signed flow lost: %+v", d)
+	}
+}
+func TestRHEOBaselineWrappedGrid(t *testing.T) {
+	s := int64(math.MaxInt64)
+	s -= s % 86400
+	wrapped := time.Unix(s, 0).UTC()
+	if !wrapped.Before(time.Unix(0, 0).UTC()) {
+		t.Fatal("expected wrapped timestamp fixture")
+	}
+	if _, err := RHEOTrendAt(nil, wrapped, RHEOCash); err == nil {
+		t.Fatal("wrapped daily grid accepted")
+	}
+}
+func TestRHEOBaselineCanonicalUTC(t *testing.T) {
+	b := rheoFixture(100)
+	if _, err := RHEOTrendAt(b, b[92].Day.In(time.FixedZone("other", 0)), RHEOCash); err == nil {
+		t.Fatal("noncanonical UTC decision accepted")
+	}
+	b[90].AvailableAt = b[92].Day.In(time.FixedZone("other", 0))
+	if d := rheoGet(t, b, b[92].Day, RHEODualTrend); d.Known {
+		t.Fatal("noncanonical availability accepted")
+	}
+}
+func TestRHEOBaselineBTCOnly(t *testing.T) {
+	b := rheoFixture(100)
+	b[90].BaseAsset = "ETH"
+	if _, err := RHEOTrendAt(b, b[92].Day, RHEODualTrend); err == nil {
+		t.Fatal("non-BTC observation accepted")
+	}
+	b[90].BaseAsset = "BTC"
+	b[99].BaseAsset = "ETH"
+	if d := rheoGet(t, b, b[92].Day, RHEODualTrend); !d.Known || d.Weight != 1 {
+		t.Fatal("future irrelevant asset changed prior decision")
 	}
 }

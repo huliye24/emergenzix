@@ -3,6 +3,7 @@ package historical
 import (
 	"errors"
 	"math"
+	"math/big"
 	"time"
 )
 
@@ -11,6 +12,7 @@ import (
 // Open is used only as a replay execution/mark assumption, never a predictor.
 type RHEODailyBar struct {
 	Day, AvailableAt           time.Time
+	BaseAsset                  string // caller-supplied provenance metadata; not source authentication.
 	Open, Close                float64
 	QuoteVolume, TakerBuyQuote float64
 	FlowKnown                  bool
@@ -33,14 +35,30 @@ type RHEODecision struct {
 	Known              bool
 	Reason             string
 	Weight             float64 // 0 or 1; unknown decisions abstain.
-	Return90, Return30 float64
-	Flow7              float64
+	Return90, Return30 float64 // log returns, not simple returns
+	Flow7              float64 // rounded diagnostic; FlowSign is the exact decision sign.
+	FlowSign           int
 	FlowKnown          bool
 }
 
 func rheoFinite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 func rheoPrice(x float64) bool  { return rheoFinite(x) && x > 0 }
-func rheoGrid(t time.Time) bool { return !t.IsZero() && t.Nanosecond() == 0 && t.Unix()%86400 == 0 }
+func rheoUTC(t time.Time) bool {
+	if t.IsZero() || t.Location() != time.UTC {
+		return false
+	}
+	s := t.Unix()
+	return time.Unix(s, int64(t.Nanosecond())).UTC().Equal(t) &&
+		(t.Before(time.Unix(0, 0).UTC()) == (s < 0))
+}
+func rheoGrid(t time.Time) bool {
+	return rheoUTC(t) && t.Hour() == 0 && t.Minute() == 0 && t.Second() == 0 && t.Nanosecond() == 0
+}
+func rheoShift(t time.Time, d time.Duration) (time.Time, bool) {
+	x := t.Add(d)
+	return x, rheoGrid(x) && x.Sub(t) == d &&
+		((d > 0 && x.After(t)) || (d < 0 && x.Before(t)) || (d == 0 && x.Equal(t)))
+}
 func rheoMode(m RHEOBaselineMode) bool {
 	switch m {
 	case RHEOCash, RHEOHold, RHEOTrend90, RHEODualTrend, RHEODualFlow:
@@ -56,8 +74,8 @@ func rheoIndex(bars []RHEODailyBar, cutoff time.Time, inclusive bool) (map[int64
 		if b.Day.After(cutoff) || (!inclusive && b.Day.Equal(cutoff)) {
 			continue
 		}
-		if !rheoGrid(b.Day) {
-			return nil, errors.New("invalid daily grid")
+		if !rheoGrid(b.Day) || b.BaseAsset != "BTC" {
+			return nil, errors.New("invalid daily grid or BTC metadata")
 		}
 		k := b.Day.Unix()
 		if _, ok := m[k]; ok {
@@ -75,7 +93,11 @@ func RHEOTrendAt(bars []RHEODailyBar, asOf time.Time, mode RHEOBaselineMode) (RH
 	if !rheoGrid(asOf) || !rheoMode(mode) {
 		return RHEODecision{}, errors.New("invalid decision time or mode")
 	}
-	m, err := rheoIndex(bars, asOf.Add(-2*rheoDay), true)
+	signal, ok := rheoShift(asOf, -2*rheoDay)
+	if !ok {
+		return RHEODecision{}, errors.New("unrepresentable signal day")
+	}
+	m, err := rheoIndex(bars, signal, true)
 	if err != nil {
 		return RHEODecision{}, err
 	}
@@ -83,7 +105,12 @@ func RHEOTrendAt(bars []RHEODailyBar, asOf time.Time, mode RHEOBaselineMode) (RH
 }
 
 func rheoDecide(m map[int64]RHEODailyBar, asOf time.Time, mode RHEOBaselineMode) RHEODecision {
-	d := RHEODecision{AsOf: asOf, SignalDay: asOf.Add(-2 * rheoDay), Reason: "unknown"}
+	signal, ok := rheoShift(asOf, -2*rheoDay)
+	d := RHEODecision{AsOf: asOf, SignalDay: signal, Reason: "unknown"}
+	if !ok {
+		d.Reason = "invalid_signal_day"
+		return d
+	}
 	if mode == RHEOCash {
 		d.Known = true
 		d.Reason = "cash"
@@ -98,13 +125,18 @@ func rheoDecide(m map[int64]RHEODailyBar, asOf time.Time, mode RHEOBaselineMode)
 	// Do not skip a gap by selecting an earlier available bar. Validate all
 	// 91 closes, so a rolling-period input with a gap is never called complete.
 	for i := 90; i >= 0; i-- {
-		t := d.SignalDay.Add(-time.Duration(i) * rheoDay)
+		t, ok := rheoShift(d.SignalDay, -time.Duration(i)*rheoDay)
+		if !ok {
+			d.Reason = "invalid_history_day"
+			return d
+		}
 		b, ok := m[t.Unix()]
 		if !ok {
 			d.Reason = "missing_history"
 			return d
 		}
-		if b.AvailableAt.IsZero() || b.AvailableAt.Before(b.Day.Add(rheoDay)) || b.AvailableAt.After(asOf) {
+		closed, valid := rheoShift(b.Day, rheoDay)
+		if !valid || !rheoUTC(b.AvailableAt) || b.AvailableAt.Before(closed) || b.AvailableAt.After(asOf) {
 			d.Reason = "time_unavailable"
 			return d
 		}
@@ -123,9 +155,11 @@ func rheoDecide(m map[int64]RHEODailyBar, asOf time.Time, mode RHEOBaselineMode)
 		d.Reason = "invalid_return"
 		return d
 	}
+	flowPositive := false
 	if mode == RHEODualFlow {
-		// Scale all seven notionals before summing to avoid overflow.
-		maxq := 0.0
+		// Seven exact binary64 rational observations preserve the sign
+		// even when the displayed ratio rounds to zero or sums overflow.
+		var quote, signed big.Rat
 		for i := 0; i < 7; i++ {
 			b := m[d.SignalDay.Add(-time.Duration(i)*rheoDay).Unix()]
 			if !b.FlowKnown || !rheoFinite(b.QuoteVolume) || !rheoFinite(b.TakerBuyQuote) ||
@@ -133,19 +167,19 @@ func rheoDecide(m map[int64]RHEODailyBar, asOf time.Time, mode RHEOBaselineMode)
 				d.Reason = "flow_unavailable"
 				return d
 			}
-			maxq = math.Max(maxq, b.QuoteVolume)
+			q := new(big.Rat).SetFloat64(b.QuoteVolume)
+			buy := new(big.Rat).SetFloat64(b.TakerBuyQuote)
+			quote.Add(&quote, q)
+			net := new(big.Rat).Sub(new(big.Rat).Mul(buy, big.NewRat(2, 1)), q)
+			signed.Add(&signed, net)
 		}
-		if maxq == 0 {
+		if quote.Sign() == 0 {
 			d.Reason = "zero_flow_denominator"
 			return d
 		}
-		q, buy := 0.0, 0.0
-		for i := 0; i < 7; i++ {
-			b := m[d.SignalDay.Add(-time.Duration(i)*rheoDay).Unix()]
-			q += b.QuoteVolume / maxq
-			buy += b.TakerBuyQuote / maxq
-		}
-		d.Flow7 = 2*buy/q - 1
+		d.FlowSign = signed.Sign()
+		flowPositive = d.FlowSign > 0
+		d.Flow7, _ = new(big.Rat).Quo(&signed, &quote).Float64()
 		if !rheoFinite(d.Flow7) || d.Flow7 < -1 || d.Flow7 > 1 {
 			d.Reason = "invalid_flow"
 			return d
@@ -160,7 +194,7 @@ func rheoDecide(m map[int64]RHEODailyBar, asOf time.Time, mode RHEOBaselineMode)
 		long = long && c > p30
 	}
 	if mode == RHEODualFlow {
-		long = long && d.Flow7 > 0
+		long = long && flowPositive
 	}
 	d.Reason = "flat"
 	if long {
@@ -201,11 +235,19 @@ func RHEOReplaySpot(bars []RHEODailyBar, start, end time.Time, mode RHEOBaseline
 		return RHEOReplayResult{}, err
 	}
 	// Require every execution/mark open, including the final boundary.
-	for t := start; !t.After(end); t = t.Add(rheoDay) {
+	for t := start; ; {
 		b, ok := m[t.Unix()]
 		if !ok || !rheoPrice(b.Open) {
 			return RHEOReplayResult{}, errors.New("missing or invalid execution open")
 		}
+		if t.Equal(end) {
+			break
+		}
+		next, valid := rheoShift(t, rheoDay)
+		if !valid || next.After(end) {
+			return RHEOReplayResult{}, errors.New("invalid execution progression")
+		}
+		t = next
 	}
 	r := RHEOReplayResult{Mode: mode, Start: start, End: end, Complete: true, Equity: 1}
 	peak, prev, mean, m2 := 1.0, 0.0, 0.0, 0.0
@@ -227,7 +269,7 @@ func RHEOReplaySpot(bars []RHEODailyBar, start, end time.Time, mode RHEOBaseline
 		px, next := m[t.Unix()].Open, m[t.Add(rheoDay).Unix()].Open
 		ratio := next / px
 		market := ratio - 1
-		if !rheoFinite(market) || market <= -1 {
+		if !rheoPrice(ratio) {
 			return RHEOReplayResult{}, errors.New("non-finite or exhausted market ratio")
 		}
 		// Account for cost before marking next open (important when price rises).
