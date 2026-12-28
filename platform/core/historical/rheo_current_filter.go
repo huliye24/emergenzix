@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"time"
 )
 
@@ -17,21 +18,23 @@ type RHEOCurrentVector [4]float64
 type RHEOCurrentCovariance [4][4]float64
 
 type RHEOCurrentConfig struct {
-	Version, SpotSource, PerpSource, Quote string
-	Step, DecisionLag                      time.Duration
-	RhoTransient, RhoBasis                 float64
-	ProcessVariance, InitialVariance       RHEOCurrentVector
+	Version, SpotSource, PerpSource, Quote, BaseAsset string
+	Step, DecisionLag                                 time.Duration
+	RhoTransient, RhoBasis                            float64
+	ProcessVariance, InitialVariance                  RHEOCurrentVector
 	// Observation covariance for [log spot, log perpetual - log spot].
 	// The cross covariance is not assumed zero.
 	SpotVariance, SpreadVariance, CrossCovariance float64
 	RobustZ                                       float64
 }
 
+// BaseAsset must be canonical BTC; caller must derive it from authenticated
+// instrument metadata, not infer it from price or caller-selected source name.
 type RHEOCurrentObservation struct {
-	Known                bool
-	Source, Quote        string
-	Price                float64
-	EventAt, AvailableAt time.Time
+	Known                    bool
+	Source, Quote, BaseAsset string
+	Price                    float64
+	EventAt, AvailableAt     time.Time
 }
 type RHEOCurrentInput struct {
 	Slot       time.Time
@@ -67,7 +70,7 @@ func rheoCurrentSlot(c RHEOCurrentConfig, t time.Time) bool {
 	return !t.IsZero() && t.Location() == time.UTC && t.Nanosecond() == 0 && t.Unix()%int64(c.Step/time.Second) == 0
 }
 func rheoCurrentConfigID(c RHEOCurrentConfig) (string, error) {
-	if c.Version == "" || c.SpotSource == "" || c.PerpSource == "" || c.SpotSource == c.PerpSource || c.Quote == "" ||
+	if c.Version == "" || c.SpotSource == "" || c.PerpSource == "" || c.SpotSource == c.PerpSource || c.Quote == "" || c.BaseAsset != "BTC" ||
 		c.Step < time.Second || c.Step > 24*time.Hour || c.Step%time.Second != 0 ||
 		c.DecisionLag < 0 || c.DecisionLag >= c.Step ||
 		!rheoCurrentFinite(c.RhoTransient) || math.Abs(c.RhoTransient) >= 1 ||
@@ -76,7 +79,11 @@ func rheoCurrentConfigID(c RHEOCurrentConfig) (string, error) {
 		!rheoCurrentFinite(c.CrossCovariance) || !rheoCurrentPositive(c.RobustZ) {
 		return "", errors.New("invalid current configuration")
 	}
-	if math.Abs(c.CrossCovariance)/math.Sqrt(c.SpotVariance)/math.Sqrt(c.SpreadVariance) >= 1 {
+	// Compare the determinant sign exactly for finite binary64 inputs. Rat
+	// products avoid overflow, underflow and rounding singular R to SPD.
+	cross := new(big.Rat).SetFloat64(c.CrossCovariance)
+	varianceProduct := new(big.Rat).Mul(new(big.Rat).SetFloat64(c.SpotVariance), new(big.Rat).SetFloat64(c.SpreadVariance))
+	if new(big.Rat).Mul(cross, cross).Cmp(varianceProduct) >= 0 {
 		return "", errors.New("observation covariance is not positive definite")
 	}
 	for i, q := range c.ProcessVariance {
@@ -103,7 +110,7 @@ func rheoCurrentObservation(c RHEOCurrentConfig, slot time.Time, o RHEOCurrentOb
 	if !o.Known {
 		return nil
 	}
-	if o.Source != source || o.Quote != c.Quote || !rheoCurrentPositive(o.Price) ||
+	if o.Source != source || o.Quote != c.Quote || o.BaseAsset != c.BaseAsset || !rheoCurrentPositive(o.Price) ||
 		o.EventAt.Location() != time.UTC || !o.EventAt.Equal(slot) ||
 		o.AvailableAt.IsZero() || o.AvailableAt.Location() != time.UTC ||
 		o.AvailableAt.Before(slot) || o.AvailableAt.After(slot.Add(c.DecisionLag)) {

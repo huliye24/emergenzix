@@ -8,10 +8,10 @@ import (
 )
 
 func currentFixture() (RHEOCurrentConfig, time.Time) {
-	return RHEOCurrentConfig{Version: "synthetic", SpotSource: "spot", PerpSource: "perp", Quote: "USD", Step: 24 * time.Hour, DecisionLag: time.Hour, RhoTransient: .5, RhoBasis: .25, ProcessVariance: RHEOCurrentVector{.1, .1, .1, .1}, InitialVariance: RHEOCurrentVector{1, 1, 1, 1}, SpotVariance: 1, SpreadVariance: 1, RobustZ: 1e6}, time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+	return RHEOCurrentConfig{Version: "synthetic", SpotSource: "spot", PerpSource: "perp", Quote: "USD", BaseAsset: "BTC", Step: 24 * time.Hour, DecisionLag: time.Hour, RhoTransient: .5, RhoBasis: .25, ProcessVariance: RHEOCurrentVector{.1, .1, .1, .1}, InitialVariance: RHEOCurrentVector{1, 1, 1, 1}, SpotVariance: 1, SpreadVariance: 1, RobustZ: 1e6}, time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
 }
 func currentObs(src string, t time.Time, p float64) RHEOCurrentObservation {
-	return RHEOCurrentObservation{Known: true, Source: src, Quote: "USD", Price: p, EventAt: t, AvailableAt: t.Add(time.Minute)}
+	return RHEOCurrentObservation{Known: true, Source: src, Quote: "USD", BaseAsset: "BTC", Price: p, EventAt: t, AvailableAt: t.Add(time.Minute)}
 }
 func currentPair(t time.Time, s, p float64) RHEOCurrentInput {
 	return RHEOCurrentInput{Slot: t, Spot: currentObs("spot", t, s), Perp: currentObs("perp", t, p)}
@@ -199,6 +199,45 @@ func TestRHEOCurrentRejectsSingularTransitionAtInitialization(t *testing.T) {
 		}
 		if _, err = RHEOUpdateCurrent(c, st, currentPair(d.Add(c.Step), 1, 1)); err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+func TestRHEOCurrentObservationCovarianceExactBoundary(t *testing.T) {
+	c, d := currentFixture()
+	c.SpotVariance, c.SpreadVariance = 2, 2
+	for _, cross := range []float64{2, -2} {
+		c.CrossCovariance = cross
+		if _, err := RHEONewCurrent(c, currentPair(d, 1, 1)); err == nil {
+			t.Errorf("singular R accepted: %g", cross)
+		}
+	}
+	c.CrossCovariance = math.Nextafter(2, 0)
+	if _, err := RHEONewCurrent(c, currentPair(d, 1, 1)); err != nil {
+		t.Fatal("valid near-boundary R rejected", err)
+	}
+}
+
+func TestRHEOCurrentBTCOnlyAndExactTemporalBoundaries(t *testing.T) {
+	c, d := currentFixture()
+	wrong := c
+	wrong.BaseAsset = "ETH"
+	if _, err := RHEONewCurrent(wrong, currentPair(d, 1, 1)); err == nil {
+		t.Fatal("ETH configuration accepted")
+	}
+	st, err := RHEONewCurrent(c, currentPair(d, 1, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := d.Add(c.Step)
+	wrongAsset := currentPair(n, 1, 1)
+	wrongAsset.Perp.BaseAsset = "ETH"
+	futureEvent := currentPair(n, 1, 1)
+	futureEvent.Spot.EventAt = n.Add(time.Minute)
+	skipped := currentPair(n.Add(c.Step), 1, 1)
+	for i, x := range []RHEOCurrentInput{wrongAsset, futureEvent, skipped} {
+		if _, err := RHEOUpdateCurrent(c, st, x); err == nil {
+			t.Fatalf("invalid asset/time case %d accepted", i)
 		}
 	}
 }
