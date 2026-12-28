@@ -58,3 +58,46 @@ func TestKILPRN07Invalid(t *testing.T) {
 		t.Fatal(g, e)
 	}
 }
+
+func TestKILPRN07ReviewerMedian(t *testing.T) {
+	defer func() {
+		if r := recover(); r != nil {
+			t.Errorf("median panic: %v", r)
+		}
+	}()
+	v := []uint64{4, 1, 3, 2}
+	before := append([]uint64(nil), v...)
+	if got := KILPRN07MedianOf(v); got != "5/2" || !reflect.DeepEqual(v, before) {
+		t.Errorf("median=%s caller=%v", got, v)
+	}
+	if got := KILPRN07MedianOf(nil); got != "" {
+		t.Errorf("empty median %s", got)
+	}
+	if got := KILPRN07MedianOf(make([]uint64, 129)); got != "" {
+		t.Errorf("oversized median %s", got)
+	}
+}
+func TestKILPRN07ReviewerCensus(t *testing.T) {
+	for _, w := range []KILPRN07Work{{0, 0, 0, 0}, {2, 3, 1, 1}, {2, 2, 3, 1}, {2, 2, 1, 3}, {2, 1, 1, 1}} {
+		p, r := KILPRN07Fixture()
+		r[0].Early.Work = w
+		g, e := KILPRN07Audit(p, r)
+		if e == nil || !reflect.DeepEqual(g, KILPRN07Result{}) {
+			t.Errorf("incoherent work accepted %v %+v %v", w, g, e)
+		}
+	}
+}
+
+func TestKILPRN07ReviewerRetainedWork(t *testing.T) {
+	p, r := KILPRN07Fixture()
+	r[1].Early.Setting.Cache = "hot"
+	g, e := KILPRN07Audit(p, r)
+	if e != nil || g.Status != "HOLD" || len(g.PairWork) != 2 {
+		t.Fatal(g, e)
+	}
+	old := g.PairWork[0]
+	r[0].Reference.Work.Attempted = 0
+	if old != g.PairWork[0] || old.PairID != "1" || old.Budget != 15 || old.Reference != (KILPRN07Work{15, 14, 10, 8}) || old.Early != (KILPRN07Work{12, 9, 5, 4}) || !old.ReferenceMeasured || !old.EarlyMeasured {
+		t.Fatal(old, g.PairWork)
+	}
+}

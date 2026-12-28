@@ -25,8 +25,17 @@ type KILPRN07Receipt struct {
 }
 type KILPRN07Pair struct{ Reference, Early KILPRN07Receipt }
 type KILPRN07Median struct{ NsPerOp, BPerOp, AllocsPerOp string }
+
+// The receipt's work census counts each attempted node (including the root), at most one semantic check and one expensive evaluation per node, and only semantically checked nodes may be admitted. Peak counts retained attempted nodes.
+type KILPRN07PairWork struct {
+	PairID                           string
+	Budget                           uint64
+	Reference, Early                 KILPRN07Work
+	ReferenceMeasured, EarlyMeasured bool
+}
 type KILPRN07Result struct {
 	Certificate                    KILPRN07Certificate
+	PairWork                       []KILPRN07PairWork
 	Status                         string
 	Incomparable, Missing, Unequal int
 	Reference, Early               KILPRN07Median
@@ -72,6 +81,10 @@ func KILPRN07Bound(p KILPRN07Plan) KILPRN07Certificate {
 }
 
 func KILPRN07MedianOf(v []uint64) string {
+	if len(v) == 0 || len(v) > 128 {
+		return ""
+	}
+	v = append([]uint64(nil), v...)
 	sort.Slice(v, func(i, j int) bool { return v[i] < v[j] })
 	n := len(v)
 	if n%2 != 0 {
@@ -124,7 +137,7 @@ func KILPRN07Audit(p KILPRN07Plan, pairs []KILPRN07Pair) (KILPRN07Result, error)
 		seen[x.PairID] = true
 		for _, r := range []KILPRN07Receipt{x, y} {
 			w := r.Work
-			if !KILPRN07ValidSetting(r.Setting) || w.Attempted > c.Bound || w.Semantic > p.Budget || w.Expensive > p.Budget || w.Peak > c.Bound || (!r.Measured && (r.NsPerOp != 0 || r.BPerOp != 0 || r.AllocsPerOp != 0)) || (r.Measured && r.NsPerOp == 0) || (!r.AdmittedKnown && len(r.Admitted) != 0) {
+			if !KILPRN07ValidSetting(r.Setting) || w.Attempted > c.Bound || w.Semantic > w.Attempted || w.Expensive > w.Semantic || w.Peak > w.Attempted || uint64(len(r.Admitted)) > w.Semantic || (!r.Measured && (r.NsPerOp != 0 || r.BPerOp != 0 || r.AllocsPerOp != 0)) || (r.Measured && r.NsPerOp == 0) || (!r.AdmittedKnown && len(r.Admitted) != 0) {
 				return bad()
 			}
 		}
@@ -133,6 +146,7 @@ func KILPRN07Audit(p KILPRN07Plan, pairs []KILPRN07Pair) (KILPRN07Result, error)
 		if !ok || !ok2 {
 			return bad()
 		}
+		out.PairWork = append(out.PairWork, KILPRN07PairWork{x.PairID, p.Budget, x.Work, y.Work, x.Measured, y.Measured})
 		if x.Setting != y.Setting || x.Setting != pairs[0].Reference.Setting {
 			out.Incomparable++
 			continue
