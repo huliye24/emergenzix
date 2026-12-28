@@ -158,3 +158,39 @@ func TestC295RejectInvalidAndLegacy(t *testing.T) {
 		}
 	}
 }
+
+func TestC295RawSimpleFloorAndEntryReceiptChronology(t *testing.T) {
+	p, r := c295Fixture()
+	r[0].Marks[0].PriceMoveBP = -10001
+	if got, e := AuditC295(p, r); e == nil || got.Status != "INVALID" {
+		t.Fatal(got, e)
+	}
+	p, r = c295Fixture()
+	r[0].Marks[0].PriceMoveBP = -10000
+	got, e := AuditC295(p, r)
+	if e != nil || got.Rules[0].Outcomes[0].GrossBP != -10000 || got.Rules[0].Outcomes[0].Status != "STOP" {
+		t.Fatal(got, e)
+	}
+	p, r = c295Fixture()
+	r[1].Marks[0].PriceMoveBP = -10000
+	got, e = AuditC295(p, r)
+	if e != nil || got.Rules[0].Outcomes[1].GrossBP != 10000 || got.Rules[0].Outcomes[1].Status != "TARGET" {
+		t.Fatal(got, e)
+	}
+	p, r = c295Fixture()
+	r[0].EntryAvailableAt = r[0].EntryAt - 1
+	if got, e := AuditC295(p, r); e == nil || got.Status != "INVALID" {
+		t.Fatal(got, e)
+	}
+	p, r = c295Fixture()
+	r[0].EntryAvailableAt = r[0].EntryAt + 1
+	got, e = AuditC295(p, r)
+	if e != nil || got.Status != "UNKNOWN_INCOMPLETE_COMPARISON" {
+		t.Fatal(got, e)
+	}
+	for _, arm := range got.Rules {
+		if arm.Outcomes[0].Status != "UNKNOWN_LATE_ENTRY" || arm.Outcomes[0].NetKnown || arm.Outcomes[0].GrossKnown || arm.FullKnown {
+			t.Fatal(arm)
+		}
+	}
+}

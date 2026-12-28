@@ -43,19 +43,22 @@ type C295Plan struct {
 	Opportunities                []C295Opportunity
 }
 type C295Mark struct {
-	Identity                                            C295Identity
-	OpportunityID                                       string
-	At, AvailableAt                                     int64
-	Known, CostKnown                                    bool
+	Identity         C295Identity
+	OpportunityID    string
+	At, AvailableAt  int64
+	Known, CostKnown bool
+	// PriceMoveBP is raw simple nonleveraged price move from entry, not signed position P&L; floor -10000.
+	// Costs are cumulative all-in hypothetical-close costs from entry through this mark, not per-bar fees or actual execution.
 	PriceMoveBP, FeeBP, SpreadBP, SlippageBP, FundingBP int64
 }
 type C295Path struct {
 	Identity                              C295Identity
 	OpportunityID, EntryStatus, Direction string
-	EntryAt, EntryAvailableAt             int64
-	FailureCostKnown                      bool
-	FailureCostBP                         int64
-	Marks                                 []C295Mark
+	// EntryAt is the synthetic event, EntryAvailableAt when its outcome became known, never before event.
+	EntryAt, EntryAvailableAt int64
+	FailureCostKnown          bool
+	FailureCostBP             int64
+	Marks                     []C295Mark
 }
 type C295Outcome struct {
 	OpportunityID, RuleID, Status                                         string
@@ -144,7 +147,7 @@ func AuditC295(p C295Plan, paths []C295Path) (C295Report, error) {
 	for _, path := range paths {
 		o, ok := expected[path.OpportunityID]
 		if !ok || by[path.OpportunityID].OpportunityID != "" || path.Identity != id || path.EntryAt != o.EntryAt ||
-			path.EntryAvailableAt < 0 || path.EntryAvailableAt > o.EntryAt || len(path.Marks) > C295MaxBars {
+			path.EntryAvailableAt < 0 || path.EntryAvailableAt > p.Cutoff || len(path.Marks) > C295MaxBars {
 			return fail()
 		}
 		switch path.EntryStatus {
@@ -153,15 +156,15 @@ func AuditC295(p C295Plan, paths []C295Path) (C295Report, error) {
 				return fail()
 			}
 		case "FLAT", "NO_FILL":
-			if path.EntryAvailableAt <= 0 || path.Direction != "" || path.FailureCostKnown || path.FailureCostBP != 0 || len(path.Marks) != 0 {
+			if path.EntryAvailableAt < o.EntryAt || path.Direction != "" || path.FailureCostKnown || path.FailureCostBP != 0 || len(path.Marks) != 0 {
 				return fail()
 			}
 		case "FAILED":
-			if path.EntryAvailableAt <= 0 || path.Direction != "" || !c295Cost(path.FailureCostBP) || (!path.FailureCostKnown && path.FailureCostBP != 0) || len(path.Marks) != 0 {
+			if path.EntryAvailableAt < o.EntryAt || path.Direction != "" || !c295Cost(path.FailureCostBP) || (!path.FailureCostKnown && path.FailureCostBP != 0) || len(path.Marks) != 0 {
 				return fail()
 			}
 		case "FILLED":
-			if path.EntryAvailableAt <= 0 || (path.Direction != "LONG" && path.Direction != "SHORT") || path.FailureCostKnown || path.FailureCostBP != 0 {
+			if path.EntryAvailableAt < o.EntryAt || (path.Direction != "LONG" && path.Direction != "SHORT") || path.FailureCostKnown || path.FailureCostBP != 0 {
 				return fail()
 			}
 		default:
@@ -177,7 +180,7 @@ func AuditC295(p C295Plan, paths []C295Path) (C295Report, error) {
 			if m.AvailableAt > p.Cutoff {
 				continue
 			}
-			if !m.Known && (m.PriceMoveBP != 0 || m.CostKnown) || !c295Signed(m.PriceMoveBP) || !c295Cost(m.FeeBP) || !c295Cost(m.SpreadBP) || !c295Cost(m.SlippageBP) || !c295Signed(m.FundingBP) ||
+			if !m.Known && (m.PriceMoveBP != 0 || m.CostKnown) || !c295Signed(m.PriceMoveBP) || m.PriceMoveBP < -10000 || !c295Cost(m.FeeBP) || !c295Cost(m.SpreadBP) || !c295Cost(m.SlippageBP) || !c295Signed(m.FundingBP) ||
 				!m.CostKnown && (m.FeeBP != 0 || m.SpreadBP != 0 || m.SlippageBP != 0 || m.FundingBP != 0) {
 				return fail()
 			}
@@ -206,6 +209,12 @@ func AuditC295(p C295Plan, paths []C295Path) (C295Report, error) {
 						a.NetBP = -a.FailureCostBP
 					}
 				case "FILLED":
+					// Entry receipt was not visible at the synthetic entry event;
+					// do not reconstruct a rule path from earlier marks.
+					if path.EntryAvailableAt != o.EntryAt {
+						a.Status = "UNKNOWN_LATE_ENTRY"
+						break
+					}
 					index := 0
 					for k := 1; k <= rule.MaxBars; k++ {
 						at := o.EntryAt + int64(k)*p.StepMillis
