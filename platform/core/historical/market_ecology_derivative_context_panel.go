@@ -43,6 +43,8 @@ type ME274Row struct {
 	Quadrant, PriceStrength, OIStrength, FundingBasisAgreement string
 }
 type ME274Report struct {
+	SettledDistinctEffectiveTimes                                                                                                     int // synthetic observed funding event keys, NOT actual event count
+	FundingCountStatus                                                                                                                string
 	Identity                                                                                                                          ME274Identity
 	PlanSHA                                                                                                                           string
 	Cutoff                                                                                                                            int64
@@ -124,16 +126,18 @@ func ME274Audit(p ME274Plan, rows []ME274Observation) (ME274Report, error) {
 		i   int
 	}
 	by := map[key]ME274Observation{}
+	settled := map[int64]int64{}
 	for _, x := range rows {
 		if x.AvailableAt > p.Cutoff || (!x.Known && x.AvailableAt == 0 && x.End > p.Cutoff) {
 			continue
 		}
+		// Positive declared slot time establishes own-close invisibility even if
+		// later routing metadata would be malformed. No historical effect.
+		if x.End > 0 && x.AvailableAt > x.End {
+			continue
+		}
 		if x.End < p.FirstEnd || x.End > last || (x.End-p.FirstEnd)%p.Step != 0 {
 			return bad()
-		}
-		// As-of own slot: late evidence has no routing or payload effect.
-		if x.AvailableAt > x.End {
-			continue
 		}
 		if x.End > p.Cutoff {
 			return bad()
@@ -166,13 +170,19 @@ func ME274Audit(p ME274Plan, rows []ME274Observation) (ME274Report, error) {
 				return bad()
 			}
 		}
+		if i == 4 {
+			if old, ok := settled[x.EffectiveAt]; ok && old != x.Value {
+				return bad()
+			}
+			settled[x.EffectiveAt] = x.Value
+		}
 		k := key{x.End, i}
 		if _, ok := by[k]; ok {
 			return bad()
 		}
 		by[k] = x
 	}
-	r := ME274Report{Identity: p.Identity, PlanSHA: sha, Cutoff: p.Cutoff, Expected: p.Count, ExpectedPairs: p.Count - 1, Status: "SYNTHETIC_CONTEXT_ONLY_NO_POSITION_OWNER_INFERENCE"}
+	r := ME274Report{SettledDistinctEffectiveTimes: len(settled), FundingCountStatus: "FIELD_COUNTS_ARE_SYNTHETIC_SNAPSHOT_SUPPORT_NOT_ACTUAL_EVENTS", Identity: p.Identity, PlanSHA: sha, Cutoff: p.Cutoff, Expected: p.Count, ExpectedPairs: p.Count - 1, Status: "SYNTHETIC_CONTEXT_ONLY_NO_POSITION_OWNER_INFERENCE"}
 	var prev ME274Row
 	for j := 0; j < p.Count; j++ {
 		end := p.FirstEnd + int64(j)*p.Step

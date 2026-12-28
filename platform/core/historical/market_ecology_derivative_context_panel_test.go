@@ -77,3 +77,50 @@ func TestME274Invalid(t *testing.T) {
 		t.Fatal("duplicate")
 	}
 }
+
+func TestME274SettledRevisionAndLateOffGrid(t *testing.T) {
+	p, v := me274Fixture()
+	v[11].EffectiveAt = v[4].EffectiveAt
+	r, e := ME274Audit(p, v)
+	if e != nil || r.KnownFields[4] != 5 {
+		t.Fatal(r, e)
+	}
+	v[11].Value = -2
+	if _, e := ME274Audit(p, v); e == nil {
+		t.Error("same settled effective time conflicting value accepted")
+	}
+	p, v = me274Fixture()
+	base, e := ME274Audit(p, v)
+	if e != nil {
+		t.Fatal(e)
+	}
+	late := v[0]
+	late.End = 23
+	late.AvailableAt = 24
+	late.Field = "bad"
+	late.Identity.Asset = "bad"
+	got, e := ME274Audit(p, append(v, late))
+	if e != nil || !reflect.DeepEqual(got, base) {
+		t.Error("late unroutable slot changed visible report", e)
+	}
+	late.AvailableAt = 23
+	if _, e := ME274Audit(p, append(v, late)); e == nil {
+		t.Error("visible offgrid accepted")
+	}
+}
+
+func TestME274SettledSnapshotSupport(t *testing.T) {
+	p, v := me274Fixture()
+	v[11].EffectiveAt = v[4].EffectiveAt
+	r, e := ME274Audit(p, v)
+	if e != nil || r.KnownFields[4] != 5 || r.SettledDistinctEffectiveTimes != 4 || r.FundingCountStatus != "FIELD_COUNTS_ARE_SYNTHETIC_SNAPSHOT_SUPPORT_NOT_ACTUAL_EVENTS" {
+		t.Fatal(r, e)
+	}
+	// Forecast revisions targeting same future effective time need not equal.
+	v[3].EffectiveAt = 70
+	v[10].EffectiveAt = 70
+	v[10].Value = 4
+	if _, e := ME274Audit(p, v); e != nil {
+		t.Fatal(e)
+	}
+}
