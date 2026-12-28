@@ -42,12 +42,13 @@ const c050MaxTime int64 = 253402300799999
 
 type C050Identity struct{ Scope, DatasetVersion, Source, Venue, Instrument, PriceUnit string }
 type C050Plan struct {
+	CostUnit                                       string // quote atoms per exactly one hypothetical base unit
 	Identity                                       C050Identity
 	FrozenAt, Start, StepMS, DecisionLagMS, Cutoff int64
 	ExpectedSlots, Horizon                         int
 	CandidateIndices                               []int // predeclared jump slots, disjoint pre/post windows
 	JumpThresholdBP, OutcomeThresholdBP            int64
-	FeeAtoms, SlippageAtoms, FundingCostAtoms      int64 // symmetric adverse hypothetical unit-notional charges
+	FeeAtoms, SlippageAtoms, FundingCostAtoms      int64 // symmetric adverse hypothetical quote atoms per one base unit
 }
 type C050Price struct {
 	Identity                    C050Identity
@@ -55,6 +56,7 @@ type C050Price struct {
 	Known                       bool
 }
 type C050Event struct {
+	TriggerKnownAt, OutcomeKnownAt                                                                                    int64
 	CandidateIndex                                                                                                    int
 	JumpAt, DecisionAt, EntryMarkAt, EndAt                                                                            int64
 	Status                                                                                                            string
@@ -65,6 +67,7 @@ type C050Event struct {
 	ContinuationGross, ReversalGross, ContinuationNet, ReversalNet, ContinuationDrawdown, ReversalDrawdown, CostAtoms int64
 }
 type C050Report struct {
+	CostUnit                                                                                                                             string
 	Identity                                                                                                                             C050Identity
 	Scope, Status, EconomicStatus                                                                                                        string
 	ExpectedCandidates, KnownTriggers, NoJump, Triggered, UnknownTrigger, UnknownPost, Continuation, Reversal, Neither, KnownNonReversal int
@@ -103,7 +106,7 @@ func C050JumpStudy(p C050Plan, rows []C050Price) (C050Report, error) {
 			return fail()
 		}
 	}
-	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "QUOTE_ATOMS_PER_BASE_UNIT" || !c050Time(p.FrozenAt) || !c050Time(p.Start) || !c050Time(p.Cutoff) || p.FrozenAt > p.Start || p.Cutoff < p.FrozenAt || p.StepMS <= 0 || p.DecisionLagMS < 0 || p.DecisionLagMS >= p.StepMS || p.ExpectedSlots < 4 || p.ExpectedSlots > c050MaxSlots || int64(p.ExpectedSlots-1) > (c050MaxTime-p.Start)/p.StepMS || p.Horizon < 2 || p.Horizon >= p.ExpectedSlots || len(rows) > p.ExpectedSlots || len(p.CandidateIndices) == 0 || len(p.CandidateIndices) > c050MaxCandidates || p.JumpThresholdBP <= 0 || p.JumpThresholdBP > c050MaxBP || p.OutcomeThresholdBP <= 0 || p.OutcomeThresholdBP > c050MaxBP || !c050Cost(p.FeeAtoms) || !c050Cost(p.SlippageAtoms) || !c050Cost(p.FundingCostAtoms) {
+	if id.Scope != "SYNTHETIC_OFFLINE" || id.PriceUnit != "QUOTE_ATOMS_PER_BASE_UNIT" || p.CostUnit != "QUOTE_ATOMS_PER_ONE_BASE_UNIT" || !c050Time(p.FrozenAt) || !c050Time(p.Start) || !c050Time(p.Cutoff) || p.FrozenAt >= p.Start || p.Cutoff < p.FrozenAt || p.StepMS <= 0 || p.DecisionLagMS < 0 || p.DecisionLagMS >= p.StepMS || p.ExpectedSlots < 4 || p.ExpectedSlots > c050MaxSlots || int64(p.ExpectedSlots-1) > (c050MaxTime-p.Start)/p.StepMS || p.Horizon < 2 || p.Horizon >= p.ExpectedSlots || len(rows) > p.ExpectedSlots || len(p.CandidateIndices) == 0 || len(p.CandidateIndices) > c050MaxCandidates || p.JumpThresholdBP <= 0 || p.JumpThresholdBP > c050MaxBP || p.OutcomeThresholdBP <= 0 || p.OutcomeThresholdBP > c050MaxBP || !c050Cost(p.FeeAtoms) || !c050Cost(p.SlippageAtoms) || !c050Cost(p.FundingCostAtoms) {
 		return fail()
 	}
 	last := p.Start + int64(p.ExpectedSlots-1)*p.StepMS
@@ -131,9 +134,13 @@ func C050JumpStudy(p C050Plan, rows []C050Price) (C050Report, error) {
 		} else if !c050Time(x.AvailableAt) || x.AvailableAt < x.EventAt || x.AvailableAt <= p.Cutoff && (x.Price <= 0 || x.Price > c050MaxPrice) {
 			return fail()
 		}
-		by[x.EventAt] = x
+		// Future unseen rows are absent as of cutoff. Physical transport
+		// cannot distinguish a missing mark from a not-yet-arrived mark.
+		if x.Known && x.AvailableAt <= p.Cutoff {
+			by[x.EventAt] = x
+		}
 	}
-	r := C050Report{Identity: id, Scope: "SYNTHETIC_JUMP_ENDPOINT_AND_MARK_COMPARISON", Status: "UNKNOWN_INCOMPLETE_CANDIDATES", EconomicStatus: "HYPOTHETICAL_UNIT_MARK_DIAGNOSTIC_NOT_EXECUTION", ExpectedCandidates: len(p.CandidateIndices)}
+	r := C050Report{Identity: id, CostUnit: p.CostUnit, Scope: "SYNTHETIC_JUMP_ENDPOINT_AND_MARK_COMPARISON", Status: "UNKNOWN_INCOMPLETE_CANDIDATES", EconomicStatus: "HYPOTHETICAL_UNIT_MARK_DIAGNOSTIC_NOT_EXECUTION", ExpectedCandidates: len(p.CandidateIndices)}
 	cost := p.FeeAtoms + p.SlippageAtoms + p.FundingCostAtoms
 	for _, i := range p.CandidateIndices {
 		t := p.Start + int64(i)*p.StepMS
@@ -149,6 +156,10 @@ func C050JumpStudy(p C050Plan, rows []C050Price) (C050Report, error) {
 			continue
 		}
 		z.JumpKnown = true
+		z.TriggerKnownAt = a.AvailableAt
+		if b.AvailableAt > z.TriggerKnownAt {
+			z.TriggerKnownAt = b.AvailableAt
+		}
 		r.KnownTriggers++
 		delta := b.Price - a.Price
 		z.JumpNumerator = delta
@@ -167,6 +178,7 @@ func C050JumpStudy(p C050Plan, rows []C050Price) (C050Report, error) {
 		}
 		z.ExpectedPost = p.Horizon
 		vals := make([]int64, 0, p.Horizon)
+		outcomeAt := z.TriggerKnownAt
 		for j := 1; j <= p.Horizon; j++ {
 			at := t + int64(j)*p.StepMS
 			x, ok := by[at]
@@ -180,6 +192,9 @@ func C050JumpStudy(p C050Plan, rows []C050Price) (C050Report, error) {
 			}
 			z.ObservedPost++
 			vals = append(vals, x.Price)
+			if x.AvailableAt > outcomeAt {
+				outcomeAt = x.AvailableAt
+			}
 		}
 		if z.ObservedPost != z.ExpectedPost {
 			z.Status = "UNKNOWN_POST_WINDOW"
@@ -188,6 +203,7 @@ func C050JumpStudy(p C050Plan, rows []C050Price) (C050Report, error) {
 			continue
 		}
 		z.OutcomeKnown = true
+		z.OutcomeKnownAt = outcomeAt
 		z.MarkDiagnosticKnown = true
 		z.EndpointBase = vals[0]
 		move := int64(z.JumpSign) * (vals[len(vals)-1] - vals[0])

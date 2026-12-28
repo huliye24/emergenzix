@@ -50,7 +50,7 @@ func TestC050LegacyReverseTime(t *testing.T) {
 
 func c050Fixture(prices []int64) (C050Plan, []C050Price) {
 	id := C050Identity{"SYNTHETIC_OFFLINE", "v1", "src", "venue", "asset", "QUOTE_ATOMS_PER_BASE_UNIT"}
-	p := C050Plan{Identity: id, FrozenAt: 90, Start: 100, StepMS: 10, DecisionLagMS: 2, Cutoff: 200, ExpectedSlots: len(prices), Horizon: 2, CandidateIndices: []int{1}, JumpThresholdBP: 1000, OutcomeThresholdBP: 500, FeeAtoms: 1, SlippageAtoms: 1, FundingCostAtoms: 1}
+	p := C050Plan{Identity: id, CostUnit: "QUOTE_ATOMS_PER_ONE_BASE_UNIT", FrozenAt: 90, Start: 100, StepMS: 10, DecisionLagMS: 2, Cutoff: 200, ExpectedSlots: len(prices), Horizon: 2, CandidateIndices: []int{1}, JumpThresholdBP: 1000, OutcomeThresholdBP: 500, FeeAtoms: 1, SlippageAtoms: 1, FundingCostAtoms: 1}
 	x := []C050Price{}
 	for i, v := range prices {
 		at := 100 + int64(i)*10
@@ -128,5 +128,38 @@ func TestC050ReferenceAndInvalid(t *testing.T) {
 		if r, e := C050JumpStudy(p, x); e == nil || r.Status != "INVALID" {
 			t.Fatal(r, e)
 		}
+	}
+}
+
+func TestC050FreezeAsOfAndOutcomeAvailability(t *testing.T) {
+	p, x := c050Fixture([]int64{100, 110, 110, 121})
+	p.FrozenAt = p.Start
+	if r, e := C050JumpStudy(p, x); e == nil || r.Status != "INVALID" {
+		t.Errorf("freeze at first mark admitted: %+v %v", r, e)
+	}
+	p, x = c050Fixture([]int64{100, 110, 110, 121})
+	p.Cutoff = 130
+	x[3].AvailableAt = 131
+	late, e := C050JumpStudy(p, x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	absent, e := C050JumpStudy(p, x[:3])
+	if e != nil || !reflect.DeepEqual(late, absent) {
+		t.Errorf("future unseen outcome changes as-of report: %+v vs %+v %v", late, absent, e)
+	}
+	p, x = c050Fixture([]int64{100, 110, 110, 121})
+	x[3].AvailableAt = 135
+	r, e := C050JumpStudy(p, x)
+	if e != nil || !r.Events[0].OutcomeKnown {
+		t.Fatal(r, e)
+	}
+	field := reflect.ValueOf(r.Events[0]).FieldByName("OutcomeKnownAt")
+	if !field.IsValid() || field.Int() != 135 {
+		t.Errorf("outcome arrival not disclosed: %+v", r.Events[0])
+	}
+	cost := reflect.ValueOf(r).FieldByName("CostUnit")
+	if !cost.IsValid() || cost.String() != "QUOTE_ATOMS_PER_ONE_BASE_UNIT" {
+		t.Errorf("ambiguous mark cost unit: %+v", r)
 	}
 }
