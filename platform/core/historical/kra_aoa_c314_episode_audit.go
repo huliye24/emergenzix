@@ -71,7 +71,12 @@ type KRAAOAC314Audit struct{}
 func NewKRAAOAC314Audit(_ []KRAAOAC314Event) *KRAAOAC314Audit      { return &KRAAOAC314Audit{} }
 func (a *KRAAOAC314Audit) Process() map[string][]KRAAOAC314Episode { return nil }
 
+// Counts and component amounts describe reconstruction of supplied rows.
+// ObservedNetBTC is conditional on those rows; NetBTC requires complete
+// event census plus receipt coverage and a closed episode.
 type KRAAOAC314EpisodeResult struct {
+	ObservedNetBTC                                       string
+	ObservedNetKnown                                     bool
 	Start, End, DurationMillis, PeakAbsQty, RemainingQty int64
 	Side, Adds, Reductions, FillFragments                int
 	OpenQty, ClosedQty                                   int64
@@ -80,6 +85,17 @@ type KRAAOAC314EpisodeResult struct {
 	NetKnown                                             bool
 }
 type KRAAOAC314Report struct {
+	Start, End, Cutoff                                     int64
+	InputRows, ReceiptKnown                                int
+	EventManifestSHA, Venue, SettlementRule, MonetaryScope string
+	MultiplierTicks                                        int64
+	PeriodCensusComplete, PositionPathComplete             bool
+	ObservedRealizedNetBTC                                 string
+	ObservedNetKnown                                       bool
+	// Legacy Expected is input row count (including retransmissions); the
+	// actual frozen unique census denominator is ExpectedEventCount.
+	// GrossBTC, FeesBTC, FundingBTC, SettlementBTC, TransferBTC and counts
+	// are observed-row components, not full period figures if census incomplete.
 	Status, Scope, Empirical, WalletStatus, DatasetSHA, SourceSHA, Instrument, ContractVersion                                                                   string
 	Expected, Unique, Duplicate, FillCount, KnownOrders, UnknownOrderFills, Maker, Taker, UnknownLiquidity                                                       int
 	Completed, OpenEpisodes, CensoredEpisodes, Adds, Reductions, Reversals, ReceiptUnknown                                                                       int
@@ -169,9 +185,9 @@ func KRAAOAC314Finish(w *KRAAOAC314Working, at int64, censored bool) KRAAOAC314E
 	r.GrossBTC = w.gross.RatString()
 	r.FeesBTC = w.fees.RatString()
 	r.FundingBTC = w.funding.RatString()
-	r.NetKnown = w.feesKnown && !censored
-	if r.NetKnown {
-		r.NetBTC = new(big.Rat).Sub(new(big.Rat).Add(&w.gross, &w.funding), &w.fees).RatString()
+	r.ObservedNetKnown = w.feesKnown && !censored
+	if r.ObservedNetKnown {
+		r.ObservedNetBTC = new(big.Rat).Sub(new(big.Rat).Add(&w.gross, &w.funding), &w.fees).RatString()
 	}
 	return r
 }
@@ -190,7 +206,7 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 	if p.WalletKnown && (!KRAAOAC314SHA(p.WalletReceiptSHA) || p.InitialSats < 0 || p.FinalSats < 0 || p.InitialSats > KRAAOAC314MaxSats || p.FinalSats > KRAAOAC314MaxSats) || !p.WalletKnown && (p.InitialSats != 0 || p.FinalSats != 0 || p.WalletReceiptSHA != "") {
 		return fail()
 	}
-	r := KRAAOAC314Report{Status: "UNKNOWN", Scope: bad.Scope, Empirical: "HOLD", WalletStatus: "UNKNOWN", DatasetSHA: p.DatasetSHA, SourceSHA: p.SourceSHA, Instrument: p.Instrument, ContractVersion: p.ContractVersion, Expected: len(in)}
+	r := KRAAOAC314Report{Status: "UNKNOWN", Scope: bad.Scope, Empirical: "HOLD", WalletStatus: "UNKNOWN", DatasetSHA: p.DatasetSHA, SourceSHA: p.SourceSHA, Instrument: p.Instrument, ContractVersion: p.ContractVersion, Expected: len(in), InputRows: len(in), Start: p.Start, End: p.End, Cutoff: p.Cutoff, EventManifestSHA: p.EventManifestSHA, Venue: p.Venue, SettlementRule: p.SettlementRule, MultiplierTicks: p.MultiplierTicks, MonetaryScope: "OBSERVED_ROWS_CONDITIONAL_NOT_COMPLETE_PERIOD"}
 	expected := map[string]KRAAOAC314EventType{}
 	if len(p.ExpectedEvents) > KRAAOAC314MaxEvents || (p.EventManifestSHA != "" && !KRAAOAC314SHA(p.EventManifestSHA)) || len(p.ExpectedEvents) > 0 && p.EventManifestSHA == "" {
 		return fail()
@@ -215,6 +231,8 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 	}
 	events := make([]KRAAOAC314Event, 0, len(in))
 	seen := map[string]KRAAOAC314Event{}
+	type orderIdentity struct{ side, venue, instrument, version string }
+	orderIdentities := map[string]orderIdentity{}
 	for _, e := range in {
 		if !KRAAOAC314ID(e.ExecutionID) || e.OrderID != "" && !KRAAOAC314ID(e.OrderID) || e.DatasetSHA != p.DatasetSHA || e.SourceSHA != p.SourceSHA || e.Venue != p.Venue || e.Instrument != p.Instrument || e.ContractVersion != p.ContractVersion || e.Currency != "BTC" || e.Timestamp < p.Start || e.Timestamp > p.End || e.ReceiptAt != 0 && (e.ReceiptAt < e.Timestamp || e.ReceiptAt > p.Cutoff) || e.Sequence < 0 || e.Price != 0 || e.Multiplier != 0 || e.FeeSats < -KRAAOAC314MaxSats || e.FeeSats > KRAAOAC314MaxSats || e.CashflowSats < -KRAAOAC314MaxSats || e.CashflowSats > KRAAOAC314MaxSats {
 			return fail()
@@ -230,6 +248,13 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 		case KRAAOAC314EventTrade:
 			if (e.Side != "BUY" && e.Side != "SELL") || e.Qty <= 0 || e.Qty > KRAAOAC314MaxQty || e.PriceTicks <= 0 || e.PriceTicks > KRAAOAC314MaxPriceTicks || e.CashflowSats != 0 || !e.FeeKnown && e.FeeSats != 0 || (e.Liquidity != "" && e.Liquidity != "MAKER" && e.Liquidity != "TAKER") {
 				return fail()
+			}
+			if e.OrderID != "" {
+				identity := orderIdentity{e.Side, e.Venue, e.Instrument, e.ContractVersion}
+				if prior, exists := orderIdentities[e.OrderID]; exists && prior != identity {
+					return fail()
+				}
+				orderIdentities[e.OrderID] = identity
 			}
 		case KRAAOAC314EventFunding, KRAAOAC314EventSettlement, KRAAOAC314EventTransfer:
 			if e.Side != "" || e.Qty != 0 || e.PriceTicks != 0 || e.OrderID != "" || e.Liquidity != "" || e.FeeKnown || e.FeeSats != 0 {
@@ -250,6 +275,11 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 	}
 	for id, e := range seen {
 		r.ObservedByType[KRAAOAC314TypeIndex(e.Type)]++
+		if e.ReceiptAt == 0 {
+			r.ReceiptUnknown++
+		} else {
+			r.ReceiptKnown++
+		}
 		if p.EventManifestSHA != "" && expected[id] != e.Type {
 			r.UnexpectedEventCount++
 		}
@@ -258,6 +288,10 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 	// can cancel. This checks only caller-frozen synthetic identities, not
 	// actual source authenticity or rights.
 	r.EventCensusComplete = p.EventManifestSHA != "" && len(expected) > 0 && r.MissingEventCount == 0 && r.UnexpectedEventCount == 0 && r.ExpectedByType == r.ObservedByType
+	r.PeriodCensusComplete = r.EventCensusComplete && r.ReceiptUnknown == 0
+	// Retain header/census for unsupported paths without publishing partial
+	// derived totals under an apparently complete result.
+	header := r
 	sort.Slice(events, func(i, j int) bool {
 		if events[i].Timestamp == events[j].Timestamp {
 			return events[i].Sequence < events[j].Sequence
@@ -277,6 +311,10 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 	var w *KRAAOAC314Working
 	finish := func(at int64) {
 		ep := KRAAOAC314Finish(w, at, false)
+		if r.PeriodCensusComplete && ep.ObservedNetKnown {
+			ep.NetKnown = true
+			ep.NetBTC = ep.ObservedNetBTC
+		}
 		r.Episodes = append(r.Episodes, ep)
 		r.Completed++
 		r.ClosedDurationMillis += ep.DurationMillis
@@ -306,9 +344,6 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 		}
 	}
 	for _, e := range events {
-		if e.ReceiptAt == 0 {
-			r.ReceiptUnknown++
-		}
 		switch e.Type {
 		case KRAAOAC314EventFunding:
 			v := KRAAOAC314Sats(e.CashflowSats)
@@ -324,7 +359,7 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 			// A cash-only settlement is interpretable at flat position. If an open
 			// position may expire, no rules/price supplied to reconstruct it.
 			if w != nil {
-				return KRAAOAC314Report{Status: "UNKNOWN", Scope: r.Scope, Empirical: "HOLD", WalletStatus: "UNKNOWN", Expected: r.Expected, Unique: r.Unique, Duplicate: r.Duplicate}, nil
+				return header, nil
 			}
 			settlement.Add(&settlement, KRAAOAC314Sats(e.CashflowSats))
 		case KRAAOAC314EventTrade:
@@ -460,14 +495,22 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 		sum.Quo(&sum, big.NewRat(int64(r.TailCount), 1))
 		r.TailDecileMeanBTC = sum.RatString()
 	}
-	if feesKnown {
+	r.PositionPathComplete = r.PeriodCensusComplete
+	if r.PositionPathComplete {
+		r.MonetaryScope = "COMPLETE_SYNTHETIC_CENSUS"
+	}
+	if feesKnown && len(events) > 0 {
 		net := new(big.Rat).Sub(new(big.Rat).Add(&totalGross, &totalFunding), &totalFee)
 		if !KRAAOAC314Bound(net) {
 			return fail()
 		}
-		r.RealizedNetBTC = net.RatString()
-		r.NetKnown = true
-		if p.WalletKnown && r.OpenEpisodes == 0 && r.EventCensusComplete && r.ReceiptUnknown == 0 {
+		r.ObservedRealizedNetBTC = net.RatString()
+		r.ObservedNetKnown = true
+		if r.PeriodCensusComplete {
+			r.RealizedNetBTC = r.ObservedRealizedNetBTC
+			r.NetKnown = true
+		}
+		if p.WalletKnown && r.OpenEpisodes == 0 && r.NetKnown {
 			computed := new(big.Rat).Add(KRAAOAC314Sats(p.InitialSats), net)
 			computed.Add(computed, &settlement)
 			computed.Add(computed, &transfer)
@@ -480,7 +523,7 @@ func KRAAOAC314Reconstruct(p KRAAOAC314Plan, in []KRAAOAC314Event) (KRAAOAC314Re
 			}
 		}
 	}
-	if len(events) > 0 && feesKnown && r.OpenEpisodes == 0 && r.ReceiptUnknown == 0 && (p.EventManifestSHA == "" || r.EventCensusComplete) {
+	if len(events) > 0 && feesKnown && r.OpenEpisodes == 0 && r.PositionPathComplete {
 		r.Status = "SYNTHETIC_AUDIT_ONLY"
 	}
 	return r, nil
