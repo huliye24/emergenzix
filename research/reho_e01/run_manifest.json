@@ -1,0 +1,32 @@
+{
+  "experiment": "REHO-E01-v1.0",
+  "prereg_sha256": "8ee86970c93756598e48b48b386178bd5a5e4e8afc1fcb6649454e362879c36b",
+  "dataset_sha256": "e4aecc0f5d8eeaa81f37dbf0bfea14aa03a8db3ff6b736e0a40364d8a37e8af3",
+  "models_sha256": "e3c1f3af98c762f190e070a1511d2b887b8597fd640225698b7c23285fb0975b",
+  "freeze_manifest_sha256": "374552400c1a870cfeeaf18f23e9b74c417fc4ec46af24d5a92008241137f238",
+  "results_sha256": "0c1909c06a85f2487a91a1634e90b433f8ca9d0dcd1b6358da0e0d39c13e0a0e",
+  "validation_results_sha256": "ef87e231e30d28517181ab753668aa2d1d82b246f369a0ae60039f77c3b7bba4",
+  "code_commit": "1abe0e5e5b2f9a49a8c08d48a97a1dd45fd5b31f",
+  "code_file": "research/historical/reho_e01.py",
+  "python_version": "3.12.14",
+  "numpy_version": "2.3.5",
+  "compute": {
+    "where": "local Windows CPU; single Python process; no GPU",
+    "develop_wall_seconds": 187.248,
+    "sealed_test_wall_seconds": 5.031,
+    "total_wall_seconds": 192.279,
+    "budget_seconds": 300,
+    "note": "develop includes one earlier implementation attempt stopped before validation/freeze due to non-vectorized EM cost; the reported develop time is the completed vectorized run."
+  },
+  "files": {
+    "dataset.json": "3349c28ba28c8b96c054c08f2f8f3176a5337326dadfc575858bf36f56e2ffd4",
+    "dataset.sha256": "206ef83ce9e05130d0d3cb6a2aeff4962738dd94e9b8fd79d6c7c850461a4c1b",
+    "freeze_manifest.json": "4455b6733461ab2d3672ee9537e7779a6cff3f6c531f3931f148cdcae1dfd77f",
+    "frozen_models.json": "a64171237be187257f6b33fc276ef7c6115ac85cd0945f18de073a0526cbad94",
+    "results.json": "0c1909c06a85f2487a91a1634e90b433f8ca9d0dcd1b6358da0e0d39c13e0a0e",
+    "sealed_rows.json": "4ecc94cbcbdcc67647ac90a4b4e263e0e726d6231ad533905e45d2fdbcb00252",
+    "transition_rows_sealed.json": "21fb920c57557f8d023ee7f75a6ececf4af129ee452be2c2c48ec96edcc44e08",
+    "validation_results.json": "ef87e231e30d28517181ab753668aa2d1d82b246f369a0ae60039f77c3b7bba4",
+    "validation_rows.json": "3f39e53485197e27c0f23da27e81e1ccdadd44a3c88dea73f8905e475974940e"
+  }
+}
