@@ -1,6 +1,6 @@
-// Package integration wires a deliberately bounded synthetic VI02 fixture.
+// This historical package adapter wires a deliberately bounded synthetic VI02 fixture.
 // It is not a market evaluator, optimizer, scheduler, or deployment entrypoint.
-package integration
+package historical
 
 import (
 	"crypto/sha256"
@@ -11,7 +11,6 @@ import (
 	"reflect"
 	"time"
 
-	h "github.com/huliye24/emergenzix/platform/core/historical"
 	s "github.com/huliye24/emergenzix/platform/core/strategy"
 )
 
@@ -55,7 +54,7 @@ type VI02Factor struct {
 type VI02RowReceipt struct {
 	Asset, Split string
 	Event        time.Time
-	PIT          []h.KHSEx679Result
+	PIT          []KHSEx679Result
 	Factors      [2]VI02Factor
 	TargetKnown  bool
 	Reason       string
@@ -98,7 +97,7 @@ func vi02Hash(domain string, v any) (string, error) {
 	return hex.EncodeToString(x.Sum(nil)), nil
 }
 func vi02Finite(x float64) bool          { return !math.IsNaN(x) && !math.IsInf(x, 0) }
-func vi02Time(t time.Time) bool          { return h.KHSEx679Time(t) && t.Nanosecond() == 0 }
+func vi02Time(t time.Time) bool          { return KHSEx679Time(t) && t.Nanosecond() == 0 }
 func vi02Unit(p int8) s.KILFEDSLVMV0Unit { return s.KILFEDSLVMV0Unit{Price: p} }
 func vi02Num(p int8, known bool, value float64) s.KILFEDSLVMV0Value {
 	return s.KILFEDSLVMV0Value{Kind: s.KILFEDSLVMV0Numeric, Unit: vi02Unit(p), Known: known, Number: value}
@@ -430,27 +429,27 @@ type vi02Normalized struct {
 func vi02Day(d VI02Day, freeze time.Time, split string, programs [2]vi02Program) (VI02DayReceipt, vi02Normalized, error) {
 	dr := VI02DayReceipt{Event: d.Event}
 	norm := vi02Normalized{date: d.Event.Unix(), available: d.Cutoff.Unix()}
-	var qs []h.KHSEx679Query
-	var records []h.KHSEx679Observation
+	var qs []KHSEx679Query
+	var records []KHSEx679Observation
 	for _, row := range d.Rows {
 		for j, id := range vi02Names {
-			q := h.KHSEx679Query{ID: row.Asset + "-" + id, Instrument: row.Asset, Feature: id, Source: "VI02-frozen-synthetic", SchemaSHA: vi02SchemaSHA(), Unit: "price", Kind: "BAR", Resolution: time.Hour, MaxAge: time.Hour, Cutoff: d.Cutoff}
-			q.ExpectedSHA = h.KHSEx679QuerySHA(q)
+			q := KHSEx679Query{ID: row.Asset + "-" + id, Instrument: row.Asset, Feature: id, Source: "VI02-frozen-synthetic", SchemaSHA: vi02SchemaSHA(), Unit: "price", Kind: "BAR", Resolution: time.Hour, MaxAge: time.Hour, Cutoff: d.Cutoff}
+			q.ExpectedSHA = KHSEx679QuerySHA(q)
 			qs = append(qs, q)
-			rec := h.KHSEx679Observation{ID: q.ID, Instrument: q.Instrument, Feature: q.Feature, Source: q.Source, SchemaSHA: q.SchemaSHA, Unit: q.Unit, Kind: q.Kind, EventAt: d.Event.Add(-time.Hour), CloseAt: d.Event, AvailableAt: row.Available[j], Known: row.Present[j]}
+			rec := KHSEx679Observation{ID: q.ID, Instrument: q.Instrument, Feature: q.Feature, Source: q.Source, SchemaSHA: q.SchemaSHA, Unit: q.Unit, Kind: q.Kind, EventAt: d.Event.Add(-time.Hour), CloseAt: d.Event, AvailableAt: row.Available[j], Known: row.Present[j]}
 			if rec.Known {
 				rec.Value = row.OHLC[j]
 				identity := rec
 				identity.Value = 0
 				rec.EvidenceSHA, _ = vi02Hash("VI02/synthetic-observation", struct {
-					Metadata  h.KHSEx679Observation
+					Metadata  KHSEx679Observation
 					ValueBits uint64
 				}{identity, math.Float64bits(rec.Value)})
 			}
 			records = append(records, rec)
 		}
 	}
-	results, e := h.KHSEx679Join(qs, records)
+	results, e := KHSEx679Join(qs, records)
 	if e != nil {
 		return dr, norm, e
 	}
@@ -465,11 +464,11 @@ func vi02Day(d VI02Day, freeze time.Time, split string, programs [2]vi02Program)
 		}
 	}
 	sourceSHA, _ := vi02Hash("VI02/PIT-visible-receipts", results)
-	spec := h.KHSEx678TensorSpec{UniverseID: "VI02-four-synthetic-assets", SchemaSHA: vi02SchemaSHA(), SourceSHA: sourceSHA, Cutoff: d.Cutoff}
+	spec := KHSEx678TensorSpec{UniverseID: "VI02-four-synthetic-assets", SchemaSHA: vi02SchemaSHA(), SourceSHA: sourceSHA, Cutoff: d.Cutoff}
 	for _, id := range vi02Names {
-		spec.Features = append(spec.Features, h.KHSEx678FeatureSpec{ID: id, Unit: "price", Resolution: time.Hour, Lookback: 1})
+		spec.Features = append(spec.Features, KHSEx678FeatureSpec{ID: id, Unit: "price", Resolution: time.Hour, Lookback: 1})
 	}
-	tensor, e := h.KHSEx678NewFrozenTensor(spec, vi02Assets(), []time.Time{d.Event}, data, mask, availability)
+	tensor, e := KHSEx678NewFrozenTensor(spec, vi02Assets(), []time.Time{d.Event}, data, mask, availability)
 	if e != nil {
 		return dr, norm, e
 	}
@@ -487,7 +486,7 @@ func vi02Day(d VI02Day, freeze time.Time, split string, programs [2]vi02Program)
 	allKnown := true
 	var firstErr error
 	for i, row := range d.Rows {
-		rr := VI02RowReceipt{Asset: row.Asset, Split: split, Event: d.Event, PIT: append([]h.KHSEx679Result(nil), results[i*4:i*4+4]...), TargetKnown: row.TargetPresent && !row.TargetAvailable.After(freeze)}
+		rr := VI02RowReceipt{Asset: row.Asset, Split: split, Event: d.Event, PIT: append([]KHSEx679Result(nil), results[i*4:i*4+4]...), TargetKnown: row.TargetPresent && !row.TargetAvailable.After(freeze)}
 		in := vi02Inputs{obs: map[string][]s.KILFEDSLVMV0Observation{}}
 		for j, id := range vi02Names {
 			k := i*4 + j
