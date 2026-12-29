@@ -125,3 +125,8 @@ A better forecast is not automatically profitable. Higher historical return with
 Offline historical research and authorized Paper research only. No live order, credential, wallet, balance, service, deployment or risk-limit access. No auto-promotion, auto-merge or automatic strategy change.
 
 T326 is separate from the 52-card sprint, JLM #1438–#1449, T324 #1455–#1463 and T325 #1464–#1469. Child issues are staged until the live task board and dependency gate are independently verified.
+
+
+## Position-management research expansion
+
+The recurring experiment battery is extended by [T327 — Jiangliu Position Management Laboratory](T327_JIANGLIU_POSITION_MANAGEMENT_LAB.md). T326 supplies experiment identity, SN8/SN50/SN10, scheduling and feedback discipline; T327 studies the position lifecycle (sizing, adds, reductions, stops, profit realization and runners). Reuse the existing T326/KTB/KIL infrastructure; do not create a duplicate scheduler or experiment registry.
