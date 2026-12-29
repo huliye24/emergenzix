@@ -461,6 +461,7 @@ func JLM09Audit(p JLM09Plan, expectedPlanSHA string, rows []JLM09Receipt) (JLM09
 	by := map[string]map[string]JLM09Phase{}
 	proxy := map[string]*JLM09Receipt{}
 	badSlot := map[string]bool{}
+	duplicatePrecursor := map[string]bool{}
 	var priorUsable time.Time
 	for _, x := range rows {
 		if (jlm02UTC(x.Clocks.AvailableAt) && x.Clocks.AvailableAt.After(p.DecisionAt)) || (jlm02UTC(x.IssuedAt) && x.IssuedAt.After(p.DecisionAt)) {
@@ -477,6 +478,10 @@ func JLM09Audit(p JLM09Plan, expectedPlanSHA string, rows []JLM09Receipt) (JLM09
 		if _, dup := by[s.ID][x.Kind]; dup {
 			badSlot[s.ID] = true
 			by[s.ID][x.Kind] = jlm09UnknownPhase(x.Kind, "DUPLICATE_RECEIPT")
+			if x.Kind == JLM09Precursor {
+				duplicatePrecursor[s.ID] = true
+				delete(proxy, s.ID)
+			}
 			continue
 		}
 		phase, valid := jlm09Phase(s, p, d, x)
@@ -508,7 +513,15 @@ func JLM09Audit(p JLM09Plan, expectedPlanSHA string, rows []JLM09Receipt) (JLM09
 		if !valid {
 			badSlot[s.ID] = true
 		}
-		if v.RequiredCoverage.Expected != v.RequiredCoverage.Observed {
+		if duplicatePrecursor[s.ID] {
+			// None of the conflicting receipts may be selected as the source
+			// of coverage or precursor clocks, even when one looks complete.
+			v.Warning = jlm09UnknownPhase(JLM09Precursor, "DUPLICATE_RECEIPT")
+			v.RequiredCoverage.Observed = 0
+			for i, x := range v.ProxyCoverage {
+				v.ProxyCoverage[i] = JLM09ProxyState{ID: x.ID, Status: "UNKNOWN"}
+			}
+		} else if v.RequiredCoverage.Expected != v.RequiredCoverage.Observed {
 			v.Warning.Status = JLM09Unknown
 			v.Warning.Reason = "REQUIRED_PROXY_COVERAGE_INCOMPLETE"
 		}

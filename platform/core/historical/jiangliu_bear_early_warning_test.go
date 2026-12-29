@@ -256,3 +256,30 @@ func TestJLM09ProxyPITAndNegativeCompleteness(t *testing.T) {
 		t.Fatalf("negative incomplete window %+v", got)
 	}
 }
+
+func TestJLM09DuplicatePrecursorQuarantinesCoverage(t *testing.T) {
+	p := jlm09Fixture(2)
+	w := jlm09Row(p, 0, JLM09Precursor, JLM09Present, 1, 1, 1)
+	v := w
+	v.Proxies = append([]JLM09ProxyState{}, w.Proxies[1:]...)
+	common := []JLM09Receipt{jlm09Row(p, 0, JLM09Acceleration, JLM09Present, 4, 4, 4), jlm09Absent(p, 0, JLM09Cascade), jlm09Absent(p, 0, JLM09Pressure), jlm09Absent(p, 0, JLM09Withdrawal),
+		jlm09Row(p, 1, JLM09Precursor, JLM09Present, 1, 1, 1), jlm09Row(p, 1, JLM09Acceleration, JLM09Present, 4, 4, 4), jlm09Absent(p, 1, JLM09Cascade), jlm09Absent(p, 1, JLM09Pressure), jlm09Absent(p, 1, JLM09Withdrawal)}
+	a := jlm09Run(t, p, jlm09Sort(append([]JLM09Receipt{w, v}, common...)))
+	b := jlm09Run(t, p, jlm09Sort(append([]JLM09Receipt{v, w}, common...)))
+	if !reflect.DeepEqual(a, b) {
+		t.Fatal("duplicate coverage selected first receipt")
+	}
+	s := a.Slots[0]
+	if s.Warning.Reason != "DUPLICATE_RECEIPT" || s.Warning.Clocks != nil || s.Warning.UsableAt != nil || s.Warning.IssuedAt != nil || s.Warning.EvidenceSHA256 != "" ||
+		s.RequiredCoverage.Expected != 2 || s.RequiredCoverage.Observed != 0 || s.AccelerationResult.Outcome != JLM09Unknown || s.CascadeResult.Outcome != JLM09Unknown {
+		t.Fatalf("duplicate retained arbitrary receipt %+v", s)
+	}
+	for _, x := range s.ProxyCoverage {
+		if x.Status != "UNKNOWN" || x.Clocks != nil || x.EvidenceSHA256 != "" || x.SourceID != "" || x.SourceVersion != "" {
+			t.Fatalf("duplicate proxy %+v", x)
+		}
+	}
+	if a.Slots[1].AccelerationResult.Outcome != "TP" || a.Slots[1].CascadeResult.Outcome != "FP" {
+		t.Fatal("unrelated slot suppressed")
+	}
+}
