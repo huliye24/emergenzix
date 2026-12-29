@@ -35,4 +35,14 @@
 | T6.2 | P2 | blocked | WORKER-CORE | [T6.2-strategy-evidence-registry-promotion-audit.md](T6.2-strategy-evidence-registry-promotion-audit.md) |
 | T7.1 | P0 | blocked | ARCH | [T7.1-v1-unified-final-acceptance.md](T7.1-v1-unified-final-acceptance.md) |
 
+| T324.1 | P1 | staged | WORKER-HIST | [T324.1-trend-driver-contract.md](T324.1-trend-driver-contract.md) |
+| T324.2 | P1 | staged | WORKER-HIST | [T324.2-decision-materiality-noise-ablation.md](T324.2-decision-materiality-noise-ablation.md) |
+| T324.3 | P1 | staged | WORKER-HIST | [T324.3-pullback-vs-invalidation.md](T324.3-pullback-vs-invalidation.md) |
+| T324.4 | P1 | staged | WORKER-HIST | [T324.4-trend-episode-persistence.md](T324.4-trend-episode-persistence.md) |
+| T324.5 | P1 | staged | WORKER-HIST | [T324.5-terminal-wealth-objective.md](T324.5-terminal-wealth-objective.md) |
+| T324.6 | P1 | staged | WORKER-HIST | [T324.6-capital-survival-envelope.md](T324.6-capital-survival-envelope.md) |
+| T324.7 | P1 | staged | VERIFIER | [T324.7-trend-persistence-benchmark.md](T324.7-trend-persistence-benchmark.md) |
+
 机器可读来源：`../board.json`。
+
+T324 cards are staged in GitHub but are not intake-eligible until the runtime board has the exact T900 dependency graph. Do not count them in the existing 52-card sprint.
