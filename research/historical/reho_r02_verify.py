@@ -3,6 +3,8 @@ import hashlib
 import json
 import math
 import random
+import struct
+import sys
 import time
 from pathlib import Path
 
@@ -117,5 +119,51 @@ def verify():
     return result
 
 
+def verify_fit(result, forecasts):
+    """Rebuild the held-out targets in float32. Never load the model or optimizer."""
+    if ([step for step, _ in result["steps"]] != list(range(1, 9))
+            or not all(math.isfinite(loss) for _, loss in result["steps"])
+            or not 0 < result["changed"] <= result["tensors"]):
+        raise ValueError("invalid training receipt")
+    if set(forecasts) != {"before", "after", "reload"}:
+        raise ValueError("missing forecast arm")
+    scores = {}
+    for arm, paths in forecasts.items():
+        if len(paths) != 16:
+            raise ValueError("path count")
+        terms = []
+        for i, rows in enumerate(paths):
+            if len(rows) != 12:
+                raise ValueError("horizon")
+            price = 0.
+            for t, (_, x) in enumerate(generate(460000 + i, False)):
+                price += x
+                if t < 128:
+                    continue
+                y = struct.unpack("<f", struct.pack("<f", price))[0]
+                low, mid, high = rows[t - 128]
+                if not low <= mid <= high:
+                    raise ValueError("crossed quantiles")
+                for value, q in zip((low, mid, high), (.1, .5, .9)):
+                    terms.append(abs(y - value) * (q if y >= value else 1 - q))
+                if t == 139:
+                    break
+        scores[arm] = math.fsum(terms) / len(terms)
+        if not abs(scores[arm] - result[arm]) < 1e-10:
+            raise ValueError("different scores")
+    error = max(abs(x - y) for p, r in zip(forecasts["after"], forecasts["reload"])
+                for a, b in zip(p, r) for x, y in zip(a, b))
+    if not error <= 1e-5 or error != result["reload_error"]:
+        raise ValueError("reload mismatch")
+    return dict(scores=scores, predictions_per_arm=576, reload_error=error)
+
+
 if __name__ == "__main__":
-    print(json.dumps(verify(), allow_nan=False))
+    if sys.argv[1:] == ["--fit"]:
+        output = verify_fit(json.loads(Path("fit.json").read_bytes()),
+                            json.loads(Path("pred.json").read_bytes()))
+    elif not sys.argv[1:]:
+        output = verify()
+    else:
+        raise SystemExit("expected no arguments or --fit")
+    print(json.dumps(output, allow_nan=False))

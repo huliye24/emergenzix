@@ -86,6 +86,7 @@ def main(root):
                      min_past=128, finetune_mode="full", output_dir="run",
                      num_steps=8, batch_size=4, learning_rate=1e-5,
                      seed=711, data_seed=711, callbacks=[Log()], logging_steps=1,
+                     bf16=False, fp16=False, tf32=False,
                      logging_nan_inf_filter=False, disable_tqdm=True, report_to="none")
     if [i for i, _ in losses] != list(range(1, 9)):
         raise ValueError("missing step evidence")
@@ -102,7 +103,9 @@ def main(root):
         changed += int(not torch.equal(param, original[name]))
     delta = (p - replay).abs().max().item()
     if not changed or delta > 1e-5 or fingerprint(root) != SOURCE:
-        raise ValueError("round-trip failed")
+        raise ValueError(f"round-trip failed: changed={changed}, max_diff={delta}, "
+                         f"source_intact={fingerprint(root) == SOURCE}, "
+                         f"attention={[m.model.config._attn_implementation for m in (tuned, rebuilt)]}")
     peak = torch.cuda.max_memory_reserved()
     secs = time.monotonic() - started
     if peak > cap or secs > 150:
