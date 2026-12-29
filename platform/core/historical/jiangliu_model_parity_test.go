@@ -248,7 +248,7 @@ func TestJLM1504FrozenRosterAndDeterminism(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := jlm1504CompareFixture(t, p, q, w)
-	if r.ExpectedPairs != 2 || r.MatchedPairs != 1 || r.FailedPairs != 1 || r.Metrics[0].Matches != 1 || r.Metrics[0].Failures != 1 || *r.Metrics[0].MaxAbsoluteError != "2" || *r.Metrics[0].MaxRelativeError != "1/2" {
+	if r.ExpectedPairs != 2 || r.InspectableExpectedPairs != 2 || r.UninspectableExpectedPairs != 0 || r.FieldCoverageIncomplete || r.MatchedPairs != 1 || r.FailedPairs != 1 || r.Metrics[0].Matches != 1 || r.Metrics[0].Failures != 1 || *r.Metrics[0].MaxAbsoluteError != "2" || *r.Metrics[0].MaxRelativeError != "1/2" {
 		t.Fatalf("wrong aggregate: %+v", r)
 	}
 	x, _ := json.Marshal(r)
@@ -264,8 +264,8 @@ func TestJLM1504FrozenRosterAndDeterminism(t *testing.T) {
 		t.Fatal("input ordering or mutation")
 	}
 	r, err = JLM1504Compare(p, sha, []JLM1504Pair{q})
-	if err != nil || r.ExpectedPairs != 2 || r.FailedPairs != 1 || r.Status != "FAIL" {
-		t.Fatal("missing registered pair lost")
+	if err != nil || r.ExpectedPairs != 2 || r.FailedPairs != 1 || r.Status != "FAIL" || r.InspectableExpectedPairs != 1 || r.UninspectableExpectedPairs != 1 || !r.FieldCoverageIncomplete || r.Metrics[0].Matches != 1 || r.Metrics[0].Failures != 0 {
+		t.Fatal("missing registered pair or field coverage gap lost")
 	}
 	if _, err = JLM1504Compare(p, sha, []JLM1504Pair{q, q}); err == nil {
 		t.Fatal("duplicate pair accepted")
@@ -277,5 +277,41 @@ func TestJLM1504FrozenRosterAndDeterminism(t *testing.T) {
 	p.Tolerances[0].Absolute = math.NaN()
 	if _, err = JLM1504PlanSHA(p); err == nil {
 		t.Fatal("nonfinite tolerance accepted")
+	}
+}
+
+func TestJLM1504IncompleteExpectedCoverage(t *testing.T) {
+	a, b := jlm1504Fixture()
+	q := jlm1504Pair(t, a, b)
+	a, b = jlm1504Fixture()
+	a.RunID = "different-vector"
+	b.RunID = a.RunID
+	w := jlm1504Pair(t, a, b)
+	p := jlm1504Plan(q, w)
+	corrupt := w
+	copyOfExpected := *w.Expected
+	copyOfExpected.PayloadSHA256 = strings.Repeat("b", 64)
+	copyOfExpected.RunID = "mismatched"
+	corrupt.Expected = &copyOfExpected
+	r := jlm1504CompareFixture(t, p, q, corrupt)
+	if r.Status != "FAIL" || r.InspectableExpectedPairs != 1 || r.UninspectableExpectedPairs != 1 || !r.FieldCoverageIncomplete || r.Metrics[0].Matches != 1 || r.Metrics[0].Failures != 0 {
+		t.Fatal("invalid expected roster hidden or invented fields")
+	}
+	for _, c := range r.Channels {
+		if c.Matches != 1 || c.Failures != 0 {
+			t.Fatal("unexpected fabricated failure field")
+		}
+	}
+	// A digest-verified expected envelope supplies a real field denominator
+	// even when the actual output is absent; each known expected slot fails.
+	w.Actual = nil
+	r = jlm1504CompareFixture(t, p, q, w)
+	if r.Status != "FAIL" || r.InspectableExpectedPairs != 2 || r.UninspectableExpectedPairs != 0 || r.FieldCoverageIncomplete || r.Metrics[0].Matches != 1 || r.Metrics[0].Failures != 1 {
+		t.Fatal("missing actual vanished from verified denominator")
+	}
+	for _, c := range r.Channels {
+		if c.Matches != 1 || c.Failures != 1 {
+			t.Fatal("missing actual channel not counted")
+		}
 	}
 }

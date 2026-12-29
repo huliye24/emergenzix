@@ -66,9 +66,15 @@ type JLM1504Report struct {
 	ExpectedPairs  int
 	MatchedPairs   int
 	FailedPairs    int
-	Pairs          []JLM1504PairReport
-	Channels       []JLM1504FieldReport
-	Metrics        []JLM1504FieldReport
+	// Counts cover the frozen expected pair roster. Per-field statistics
+	// inspect only digest-verified expected envelopes (plus unexpected actual
+	// fields when comparable); unknown expected rosters cannot mint field IDs.
+	InspectableExpectedPairs   int
+	UninspectableExpectedPairs int
+	FieldCoverageIncomplete    bool
+	Pairs                      []JLM1504PairReport
+	Channels                   []JLM1504FieldReport
+	Metrics                    []JLM1504FieldReport
 }
 
 func jlm1504FiniteNonnegative(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) && v >= 0 }
@@ -311,13 +317,16 @@ func JLM1504Compare(p JLM1504Plan, expectedPlanSHA string, pairs []JLM1504Pair) 
 		}
 		pair, present := byExpected[h]
 		if !present || pair.Expected == nil {
+			out.UninspectableExpectedPairs++
 			add("MISSING_EXPECTED_PAIR")
 		} else {
 			a, b := pair.Expected, pair.Actual
 			ed, eerr := JLM1501Digest(*a)
 			if eerr != nil || ed != h {
+				out.UninspectableExpectedPairs++
 				add("INVALID_EXPECTED_ENVELOPE")
 			} else {
+				out.InspectableExpectedPairs++
 				q.ExpectedPayloadSHA256 = a.PayloadSHA256
 				if b == nil {
 					failExpected(a, "MISSING_ACTUAL_ENVELOPE")
@@ -399,6 +408,7 @@ func JLM1504Compare(p JLM1504Plan, expectedPlanSHA string, pairs []JLM1504Pair) 
 		}
 		out.Pairs = append(out.Pairs, q)
 	}
+	out.FieldCoverageIncomplete = out.UninspectableExpectedPairs != 0
 	out.Channels = jlm1504Fields(channels)
 	out.Metrics = jlm1504Fields(metrics)
 	return out, nil
