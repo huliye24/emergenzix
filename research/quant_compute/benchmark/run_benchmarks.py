@@ -17,16 +17,21 @@ from cpu_reference import (ABS_TOL, REL_TOL, PRECISION, SEED, WORKLOADS,
                            build_fixture, compute, digest, work_count)
 from gpu_backend import unexecuted_gpu_arms
 
-PYTHON_VERSION = (3, 12, 16)
+PYTHON_VERSION = (3, 12, 3)
 WARMUPS = 1
 REPEATS = 5
 LIMIT_BYTES = 1 << 30
 LIMIT_SECONDS = 600
 
 
+def require_cpu_runtime(version, implementation, system):
+    """Exact isolated runtime gate, evaluated before resource or hardware work."""
+    if version != PYTHON_VERSION or system != "Linux" or implementation != "CPython":
+        raise RuntimeError("requires isolated CPython 3.12.3 on Linux")
+
+
 def constrain_process():
-    if sys.version_info[:3] != PYTHON_VERSION or platform.system() != "Linux" or platform.python_implementation() != "CPython":
-        raise RuntimeError("requires isolated CPython 3.12.16 on Linux")
+    require_cpu_runtime(sys.version_info[:3], platform.python_implementation(), platform.system())
     affinity = os.sched_getaffinity(0)
     if not affinity:
         raise RuntimeError("CPU affinity unavailable")

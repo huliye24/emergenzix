@@ -5,7 +5,7 @@ import unittest
 from cpu_reference import (WORKLOADS, build_fixture, compare_numeric, compute,
                            digest)
 from gpu_backend import run_gpu, unexecuted_gpu_arms
-from run_benchmarks import attempt, summarize
+from run_benchmarks import attempt, require_cpu_runtime, summarize
 
 
 class CPUReferenceTests(unittest.TestCase):
@@ -67,6 +67,18 @@ class CPUReferenceTests(unittest.TestCase):
         self.assertIsNone(rows[-1]["result_sha256"])
         self.assertEqual(rows[-1]["input_sha256"], rows[1]["input_sha256"])
         self.assertEqual(rows[-1]["failed_stage"], "compute")
+
+    def test_exact_runtime_gate(self):
+        require_cpu_runtime((3, 12, 3), "CPython", "Linux")
+        for version, implementation, system in (
+            ((3, 12, 16), "CPython", "Linux"),
+            ((3, 12, 2), "CPython", "Linux"),
+            ((3, 13, 0), "CPython", "Linux"),
+            ((3, 12, 3), "PyPy", "Linux"),
+            ((3, 12, 3), "CPython", "Windows"),
+        ):
+            with self.assertRaises(RuntimeError):
+                require_cpu_runtime(version, implementation, system)
 
     def test_gpu_is_inert_not_a_fallback(self):
         for arm in unexecuted_gpu_arms().values():

@@ -1,10 +1,10 @@
 # T332.2 — bounded CPU reference preparation (#1510)
 
-**Status: CPU synthetic smoke observed; single A10, dual A10, CUDA numerical parity and total CPU/GPU throughput comparison NOT RUN / HOLD. #1510 is not complete.** This is isolated scientific-compute scaffolding, not a market experiment, Chronos/Reho implementation, scheduler, registry, job submission or performance forecast. The [T332.1 topology inventory](../TOPOLOGY_AUDIT.md) observed two distinct hosts, one A10 each, not shared VRAM. It contains no resource approval, usable CUDA-runtime proof or measured link throughput. No GPU discovery/import, driver check, GPU package installation, model/data download, network probe, remote service access or production environment change was performed here.
+**Status: historical CPU synthetic smoke observed on prior head; current exact CPython 3.12.3 candidate smoke is pending independent KTB; single A10, dual A10, CUDA numerical parity and total CPU/GPU throughput comparison NOT RUN / HOLD. #1510 is not complete.** This is isolated scientific-compute scaffolding, not a market experiment, Chronos/Reho implementation, scheduler, registry, job submission or performance forecast. The [T332.1 topology inventory](../TOPOLOGY_AUDIT.md) observed two distinct hosts, one A10 each, not shared VRAM. It contains no resource approval, usable CUDA-runtime proof or measured link throughput. No GPU discovery/import, driver check, GPU package installation, model/data download, network probe, remote service access or production environment change was performed here.
 
 ## Frozen CPU fixtures and methodology
 
-CPython 3.12.16 (Linux stdlib only, no third-party dependencies). All computations are small binary64 synthetic inputs from the explicit uint32 LCG in `cpu_reference.py`, seed **1510**. Inputs are concrete payloads, including the *caller-supplied shock arrays* in the path recurrence; a future device implementation must consume those same arrays rather than generate its own random numbers. The path recurrence is an elementary synthetic operation, not a fluid-wave equation or market simulator. The finite grid evaluates all 12 pairs without ranking/optimization. No event/available/decision market clocks apply, because there are no market observations or labels; index steps are not timestamps.
+Execution baseline: exact CPython 3.12.3 (Linux stdlib only, no third-party dependencies). The existing KTB interpreter and the two previously inventoried A10 system Python versions are 3.12.3; that observation is not a CUDA/runtime execution receipt. All computations are small binary64 synthetic inputs from the explicit uint32 LCG in `cpu_reference.py`, seed **1510**. Inputs are concrete payloads, including the *caller-supplied shock arrays* in the path recurrence; a future device implementation must consume those same arrays rather than generate its own random numbers. The path recurrence is an elementary synthetic operation, not a fluid-wave equation or market simulator. The finite grid evaluates all 12 pairs without ranking/optimization. No event/available/decision market clocks apply, because there are no market observations or labels; index steps are not timestamps.
 
 | Workload | Fixed shape and work unit |
 |---|---|
@@ -18,10 +18,11 @@ Frozen elementwise numerical criterion for a future approved comparison: abs(err
 
 ## Reproduce without installation or system changes
 
-Use a fresh isolated scratch directory and existing exact CPython 3.12.16. This example was executed using a new stdlib-only venv created with `--without-pip`; no packages were installed or downloaded. Run from this benchmark source directory. Both output files are exclusive-create; use a fresh existing output directory to avoid replacing evidence.
+Use a fresh isolated scratch directory and existing exact CPython 3.12.3. Commands below are the current reproduction procedure, not an observed current-head run. Do not install/download another interpreter or relax the version gate. The historical smoke used an isolated stdlib-only venv with `--without-pip` on 3.12.16. Run from this benchmark source directory. Both output files are exclusive-create; use a fresh existing output directory to avoid replacing evidence.
 
 ```sh
-python3 -m venv --without-pip "$SCRATCH/cpu-venv"
+python3.12 --version  # must report Python 3.12.3; stop otherwise
+python3.12 -m venv --without-pip "$SCRATCH/cpu-venv"
 P="$SCRATCH/cpu-venv/bin/python"
 mkdir -p "$SCRATCH/receipts"
 CPU=$("$P" -B -S -E -c 'import os; print(min(os.sched_getaffinity(0)))')
@@ -34,7 +35,9 @@ sha256sum "$SCRATCH/receipts/"*
 
 The CLI additionally enforces a single-CPU process affinity, address-space ≤1 GiB, CPU-time and wall alarm ≤600 s; the shell also constrains the tests. These limits are process-local, not host changes. No sustained/high-memory run is requested. The runner writes `cpu_benchmark.json` (all attempt receipts and summaries, environment, code/input/result hashes, GPU NOT_RUN arms) and `cpu_attempts.csv` (one row per attempted workload; errors retain phase, input hash when available and denominator). These generated evidence files are outside the six tracked allowed paths and are not committed to the repository.
 
-## Observed CPU-only smoke receipt
+## Historical CPU-only smoke receipt (old head only)
+
+The results, code hashes and generated artifact hashes below refer exclusively to prior head `7d11a13141db463f9be9b356e5bf997a044e845c` / tree `003c2d545bbbbf740e60114f152779629e62e540`. The current version-gate correction and added test have not been executed on the 3.12.3 runtime. Do not interpret the historical timing, code hashes, 8 tests or 18 attempts as a current-head receipt. The fixture and reference algorithm are unchanged.
 
 2026-12-29 ~09:55 UTC, isolated assistant cloud CPU, **not** either project A10 host and **not** independent KTB. CPython 3.12.16, Linux x86_64, AMD EPYC 7763 64-Core Processor (reported CPU model; visible logical CPUs 9, process affinity 1). Observed address-space limit 1,073,741,824 bytes and CPU limit 600 s; UTC environment. Test command exit **0**: 8 tests, 0 failures, 0.071 s. Benchmark command exit **0**: 18/18 attempts (3 warmups + 15 timed), 0 failures, all repeat input/output hashes equal within workload. Actual measured aggregate benchmark wall **67.575593 ms**, process CPU **64.969102 ms**, process high-water RSS **14,336 KiB**. This tiny measurement is not a general CPU throughput estimate or a GPU speedup claim.
 
@@ -57,7 +60,7 @@ Frozen payload/result SHA-256, independent of elapsed time:
 | independent_paths | `3053c8cf669bb82a72b2d0133e5bb31a1dff55a613a2112c2382bb35045941da` | `cc188d30053692ab7d105d5b4abe2a8f0e04d0cfe613b0d82bdf959ddfcedeec` |
 | finite_grid | `7c6b63cc70a7f66b05b1df10f071bbf7e9d7ad5c1ddcc741391e7264aaa3e064` | `4f1c7e7d4a580587e0eca1d5bc327eccb5b35d5bd5f412d7efe14bc1a42d80cd` |
 
-Exact executable/reference/declaration SHA-256 recorded by the actual run:
+Historical executable/reference/declaration SHA-256 recorded by the actual old-head run:
 
 - `cpu_reference.py`: `ff10e1d2af050241d761315055fdab4c290cb999f895737a7788e0cf0fa7bc13`
 - `gpu_backend.py`: `f0344aaf48c4c4e43ae7b2fa22618dbcd409dbb43758580585771314ed400f33`
