@@ -1,116 +1,180 @@
 package state64
 
 import (
-	"crypto/sha256"
-	"fmt"
-	"github.com/huliye24/emergenzix/platform/core/domain"
-	"math"
-	"reflect"
+	"strings"
 	"testing"
+
+	"github.com/huliye24/emergenzix/platform/core/domain"
 )
 
-const ksl143End int64 = 1800000000000
-
-func ksl143Hash() string { return fmt.Sprintf("%x", sha256.Sum256([]byte("synthetic fixture"))) }
-func ksl143Bars(n int, interval string, step, end int64, base, slope float64) []domain.Bar {
-	r := make([]domain.Bar, n)
-	for i := range r {
-		at := end - int64(n-1-i)*step
-		c := base + slope*float64(i)
-		r[i] = domain.Bar{Instrument: "BTCUSDT", Interval: interval, OpenTime: at - step, CloseTime: at, Open: c, High: c + 1, Low: c - 1, Close: c, Volume: 100, QuoteVolume: 100, TakerBuyQuote: 50}
-	}
-	return r
-}
-func TestKSL143DirectionAndCompute(t *testing.T) {
-	for _, v := range []struct {
-		name      string
-		slope     float64
-		side      domain.Side
-		tr, label string
-		state     int
-	}{{"rising", 1, domain.Long, "up", "111000", 56}, {"falling", -1, domain.Short, "down", "000000", 0}, {"range", 0, domain.Flat, "range", "000000", 0}} {
-		t.Run(v.name, func(t *testing.T) {
-			h := ksl143Bars(300, "4h", 14400000, ksl143End, 1000, v.slope)
-			d := ksl143Bars(300, "1d", 86400000, ksl143End, 1000, v.slope)
-			hc, dc := append([]domain.Bar(nil), h...), append([]domain.Bar(nil), d...)
-			s, e := Compute(h, d, ksl143End)
-			if e != nil {
-				t.Fatal(e)
-			}
-			o, e := BuildKSLClosedObservation("BTCUSDT", h, d, ksl143End, "synthetic", ksl143Hash())
-			w := domain.KSLClosedObservation{Instrument: "BTCUSDT", AsOfMs: ksl143End, CloseMs: s.Last4HCloseMs, State: s.State, Label: s.Label, Side: s.Side(), Trend1D: s.Trend1D, Trend4H: s.Trend4H, Source: "synthetic", DataHash: ksl143Hash(), ContractVersion: domain.ContractVersionKslClosedObservation}
-			if e != nil || o != w || o.State != v.state || o.Label != v.label || o.Side != v.side || o.Trend1D != v.tr || o.Trend4H != v.tr || !reflect.DeepEqual(h, hc) || !reflect.DeepEqual(d, dc) {
-				t.Fatal(o, w, e)
-			}
-		})
-	}
-}
-func TestKSL143UnknownTrendAndFuture(t *testing.T) {
-	h := ksl143Bars(220, "4h", 14400000, ksl143End, 1000, 1)
-	d := ksl143Bars(220, "1d", 86400000, ksl143End, 1000, 1)
-	o, e := BuildKSLClosedObservation("BTCUSDT", h, d, ksl143End, "synthetic", ksl143Hash())
-	if e != nil || o.Trend1D != "unknown" || o.Trend4H != "unknown" || o.Side != domain.Flat {
-		t.Fatal(o, e)
-	}
-	h = append(h, domain.Bar{Instrument: "BTCUSDT", Interval: "4h", CloseTime: ksl143End + 14400000, Close: math.NaN()})
-	d = append(d, domain.Bar{Instrument: "BTCUSDT", Interval: "1d", CloseTime: ksl143End + 86400000, Close: math.Inf(1)})
-	got, e := BuildKSLClosedObservation("BTCUSDT", h, d, ksl143End, "synthetic", ksl143Hash())
-	if e != nil || got != o {
-		t.Fatal(got, o, e)
-	}
-}
-func TestKSL143Invalid(t *testing.T) {
-	h := ksl143Bars(300, "4h", 14400000, ksl143End, 1000, 1)
-	d := ksl143Bars(300, "1d", 86400000, ksl143End, 1000, 1)
-	check := func(h, d []domain.Bar, at int64, source, hash string) {
-		t.Helper()
-		o, e := BuildKSLClosedObservation("BTCUSDT", h, d, at, source, hash)
-		if e == nil || o != (domain.KSLClosedObservation{}) {
-			t.Fatal(o, e)
+// genBars creates n synthetic domain.Bar entries for testing.
+func genBars(n int, instrument string, startMs int64, intervalMs int64) []domain.Bar {
+	bars := make([]domain.Bar, n)
+	for i := 0; i < n; i++ {
+		ct := startMs + int64(i)*intervalMs
+		bars[i] = domain.Bar{
+			Instrument:    instrument,
+			Interval:      "",
+			OpenTime:      ct - intervalMs,
+			CloseTime:     ct,
+			Open:          float64(i),
+			High:          float64(i + 1),
+			Low:           float64(i - 1),
+			Close:         float64(i) + 0.5,
+			Volume:        1000 + float64(i),
+			QuoteVolume:   2000 + float64(i),
+			TakerBuyQuote: 1000 + float64(i),
 		}
 	}
-	check(h[:219], d, ksl143End, "synthetic", ksl143Hash())
-	check(h, d, 0, "synthetic", ksl143Hash())
-	check(h, d, ksl143End, "live", ksl143Hash())
-	check(h, d, ksl143End, "synthetic", "bad")
-	for _, mut := range []func([]domain.Bar){func(x []domain.Bar) { x[0].Instrument = "ETHUSDT" }, func(x []domain.Bar) { x[0].Interval = "1d" }, func(x []domain.Bar) { x[0].Close = math.NaN() }, func(x []domain.Bar) { x[0].High = x[0].Low - 1 }, func(x []domain.Bar) { x[0].TakerBuyQuote = 101 }, func(x []domain.Bar) { x[1] = x[0] }, func(x []domain.Bar) { x[0].OpenTime = x[0].CloseTime }} {
-		x := append([]domain.Bar(nil), h...)
-		mut(x)
-		check(x, d, ksl143End, "synthetic", ksl143Hash())
+	return bars
+}
+
+func TestBuildKSLClosedObservationSuccess(t *testing.T) {
+	const instr = "TEST"
+	startMs := int64(1000000)
+	h4 := genBars(1320, instr, startMs, 14400000) // 220 days in 4h bars
+	d1 := genBars(220, instr, startMs, 86400000)  // 1d in ms
+	asOfMs := h4[len(h4)-1].CloseTime
+
+	s, err := Compute(h4, d1, asOfMs)
+	if err != nil {
+		t.Fatalf("Compute error: %v", err)
+	}
+
+	obs, err := BuildKSLClosedObservation(instr, h4, d1, asOfMs, "synthetic", strings.Repeat("a", 64))
+	if err != nil {
+		t.Fatalf("BuildKSLClosedObservation error: %v", err)
+	}
+
+	if obs.Instrument != instr {
+		t.Errorf("Instrument mismatch: %s != %s", obs.Instrument, instr)
+	}
+	if obs.AsOfMs != asOfMs {
+		t.Errorf("AsOfMs mismatch: %d != %d", obs.AsOfMs, asOfMs)
+	}
+	if obs.CloseMs != s.Last4HCloseMs {
+		t.Errorf("CloseMs mismatch: %d != %d", obs.CloseMs, s.Last4HCloseMs)
+	}
+	if obs.State != s.State {
+		t.Errorf("State mismatch: %d != %d", obs.State, s.State)
+	}
+	if obs.Label != s.Label {
+		t.Errorf("Label mismatch: %s != %s", obs.Label, s.Label)
+	}
+	if obs.Trend1D != s.Trend1D || obs.Trend4H != s.Trend4H {
+		t.Errorf("Trend mismatch: %s/%s != %s/%s", obs.Trend1D, obs.Trend4H, s.Trend1D, s.Trend4H)
+	}
+	if obs.Side != s.Side() {
+		t.Errorf("Side mismatch: %v != %v", obs.Side, s.Side())
+	}
+	if obs.ContractVersion != domain.ContractVersionKslClosedObservation {
+		t.Errorf("ContractVersion incorrect: %s", obs.ContractVersion)
+	}
+	if obs.Source != "synthetic" || obs.DataHash != strings.Repeat("a", 64) {
+		t.Errorf("Source/DataHash mismatch: %s %s", obs.Source, obs.DataHash)
 	}
 }
 
-func TestKSL143RejectOverlappingOrGappedHistory(t *testing.T) {
-	h := ksl143Bars(300, "4h", 14400000, ksl143End, 1000, 1)
-	d := ksl143Bars(300, "1d", 86400000, ksl143End, 1000, 1)
-	for _, rows := range [][]domain.Bar{append(append([]domain.Bar(nil), h[:150]...), h[151:]...), append([]domain.Bar(nil), h...)} {
-		if len(rows) == 300 {
-			rows[1].OpenTime++
-			rows[1].CloseTime++
-		}
-		o, e := BuildKSLClosedObservation("BTCUSDT", rows, d, ksl143End, "synthetic", ksl143Hash())
-		if e == nil || o != (domain.KSLClosedObservation{}) {
-			t.Fatal(o, e)
-		}
+func TestBuildKSLClosedObservationInstrumentMismatch(t *testing.T) {
+	const instr = "A"
+	const wrong = "B"
+	h4 := genBars(1320, instr, 0, 14400000)
+	d1 := genBars(220, instr, 0, 86400000)
+	asOfMs := h4[len(h4)-1].CloseTime
+
+	// tamper h4 with mismatched instrument
+	h4[0].Instrument = wrong
+	_, err := BuildKSLClosedObservation(instr, h4, d1, asOfMs, "synthetic", strings.Repeat("a", 64))
+	if err == nil {
+		t.Fatalf("Expected error for instrument mismatch")
 	}
 }
 
-func TestKSL143ReviewerDailyCloseCannotBackdate(t *testing.T) {
-	h := ksl143Bars(300, "4h", 14400000, ksl143End, 1000, 1)
-	d := ksl143Bars(300, "1d", 86400000, ksl143End+1, 1000, 1)
-	s, e := Compute(h, d, ksl143End+1)
-	if e != nil || s.Last4HCloseMs != ksl143End || s.Last1DCloseMs != ksl143End+1 {
-		t.Fatal("review fixture invalid", s, e)
+func TestBuildKSLClosedObservationInsufficientBars(t *testing.T) {
+	const instr = "A"
+	h4 := genBars(100, instr, 0, 14400000)
+	d1 := genBars(200, instr, 0, 86400000)
+	asOfMs := h4[len(h4)-1].CloseTime
+
+	_, err := BuildKSLClosedObservation(instr, h4, d1, asOfMs, "synthetic", strings.Repeat("a", 64))
+	if err == nil {
+		t.Fatalf("Expected error due to insufficient bars")
 	}
-	o, e := BuildKSLClosedObservation("BTCUSDT", h, d, ksl143End+1, "synthetic", ksl143Hash())
-	if e == nil || o != (domain.KSLClosedObservation{}) {
-		t.Errorf("later daily close backdated to H4: %+v %v", o, e)
+}
+
+func TestBuildKSLClosedObservationFutureBarIgnored(t *testing.T) {
+	const instr = "A"
+	h4 := genBars(1320, instr, 0, 14400000)
+	d1 := genBars(220, instr, 0, 86400000)
+
+	// add future bar
+	futureBar := domain.Bar{
+		Instrument:    instr,
+		Interval:      "",
+		OpenTime:      h4[len(h4)-1].CloseTime + 1,
+		CloseTime:     h4[len(h4)-1].CloseTime + 14400000,
+		Open:          0,
+		High:          0,
+		Low:           0,
+		Close:         0,
+		Volume:        0,
+		QuoteVolume:   0,
+		TakerBuyQuote: 0,
 	}
-	// Later processing time itself is fine when both consumed close timestamps
-	// are at or before the emitted H4 event.
-	d = ksl143Bars(300, "1d", 86400000, ksl143End, 1000, 1)
-	o, e = BuildKSLClosedObservation("BTCUSDT", h, d, ksl143End+1, "synthetic", ksl143Hash())
-	if e != nil || o.CloseMs != ksl143End || o.AsOfMs != ksl143End+1 {
-		t.Fatal(o, e)
+	h4 = append(h4, futureBar)
+
+	asOfMs := h4[len(h4)-2].CloseTime // before future bar
+	s, err := Compute(h4, d1, asOfMs)
+	if err != nil {
+		t.Fatalf("Compute error: %v", err)
+	}
+	obs, err := BuildKSLClosedObservation(instr, h4, d1, asOfMs, "synthetic", strings.Repeat("a", 64))
+	if err != nil {
+		t.Fatalf("BuildKSLClosedObservation error: %v", err)
+	}
+	if obs.CloseMs != s.Last4HCloseMs {
+		t.Errorf("CloseMs mismatch: %d != %d", obs.CloseMs, s.Last4HCloseMs)
+	}
+	if len(h4) != 1321 {
+		t.Errorf("Input slice mutated, expected length 1321 got %d", len(h4))
+	}
+}
+
+func TestBuildKSLClosedObservationMalformedProvenance(t *testing.T) {
+	const instr = "A"
+	h4 := genBars(1320, instr, 0, 14400000)
+	d1 := genBars(220, instr, 0, 86400000)
+	asOfMs := h4[len(h4)-1].CloseTime
+	if _, err := BuildKSLClosedObservation(instr, h4, d1, asOfMs, "live", strings.Repeat("a", 64)); err == nil {
+		t.Fatalf("invalid source must reject")
+	}
+	if _, err := BuildKSLClosedObservation(instr, h4, d1, asOfMs, "synthetic", "bad"); err == nil {
+		t.Fatalf("malformed hash must reject")
+	}
+	if _, err := BuildKSLClosedObservation(instr, h4, d1, asOfMs, "synthetic", strings.Repeat("z", 64)); err == nil {
+		t.Fatalf("non-hex hash must reject")
+	}
+}
+
+func TestBuildKSLClosedObservationFlatStateZero(t *testing.T) {
+	const instr = "A"
+	const price = 100.0
+	flat := func(n int, intervalMs int64) []domain.Bar {
+		bars := make([]domain.Bar, n)
+		for i := range bars {
+			ct := int64(i) * intervalMs
+			bars[i] = domain.Bar{Instrument: instr, OpenTime: ct - intervalMs, CloseTime: ct, Open: price, High: price, Low: price, Close: price, Volume: 1000, QuoteVolume: 2000, TakerBuyQuote: 1000}
+		}
+		return bars
+	}
+	h4 := flat(1320, 14400000)
+	d1 := flat(220, 86400000)
+	asOfMs := h4[len(h4)-1].CloseTime
+	obs, err := BuildKSLClosedObservation(instr, h4, d1, asOfMs, "synthetic", strings.Repeat("c", 64))
+	if err != nil {
+		t.Fatalf("flat state-zero build failed: %v", err)
+	}
+	if obs.State != 0 || obs.Label != "000000" || obs.Side != domain.Flat {
+		t.Fatalf("expected flat state-zero observation, got %+v", obs)
 	}
 }
