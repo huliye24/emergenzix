@@ -5,102 +5,71 @@ import (
 	"testing"
 )
 
-// helper to run allocation
-func alloc(pools []Pool, total, reserve int) (map[string]int, int, []string, error) {
-	return AllocateSturdyBudget(pools, total, reserve)
+func TestSN10RedMultiSegment(t *testing.T) {
+	a, c, _, e := AllocateSturdyBudget([]Pool{{ID: "A", MaxCapacity: 10, Segments: []Segment{{3, 20}, {4, 10}}}}, 9, 1)
+	if e != nil || a["A"] != 7 || c != 2 {
+		t.Fatalf("allocation %v cash %v error %v", a, c, e)
+	}
 }
-
-func TestAllocateConservation(t *testing.T) {
-	pools := []Pool{
+func TestSN10AllocationOrderAndReserve(t *testing.T) {
+	p := []Pool{
 		{ID: "A", MinCapacity: 10, MaxCapacity: 30, Segments: []Segment{{10, 200}, {10, 100}}},
 		{ID: "B", MinCapacity: 5, MaxCapacity: 20, Segments: []Segment{{5, 300}, {5, 50}}},
 	}
-	allocs, cash, _, err := alloc(pools, 70, 5)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	a, c, why, e := AllocateSturdyBudget(p, 70, 5)
+	if e != nil || a["A"] != 30 || a["B"] != 15 || c != 25 {
+		t.Fatalf("allocation %v cash %d error %v", a, c, e)
 	}
-	sum := cash
-	for _, v := range allocs {
-		sum += v
+	q := []Pool{p[1], p[0]}
+	b, d, w2, e := AllocateSturdyBudget(q, 70, 5)
+	if e != nil || !reflect.DeepEqual(a, b) || c != d || !reflect.DeepEqual(why, w2) {
+		t.Fatal("input order changes result")
 	}
-	if sum != 70 {
-		t.Fatalf("budget not conserved: %d != 70", sum)
+	a, c, _, e = AllocateSturdyBudget(p, 35, 5)
+	if e != nil || a["A"] != 20 || a["B"] != 10 || c != 5 {
+		t.Fatalf("scarce budget %v %d %v", a, c, e)
 	}
-	if allocs["A"] != 20 || allocs["B"] != 10 {
-		t.Fatalf("unexpected allocations: %v", allocs)
-	}
-}
-
-func TestAllocateUpperLimit(t *testing.T) {
-	pools := []Pool{
-		{ID: "X", MinCapacity: 8, MaxCapacity: 15, Segments: []Segment{{10, 200}}},
-	}
-	allocs, cash, _, err := alloc(pools, 25, 2)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if allocs["X"] != 15 {
-		t.Fatalf("expected pool to hit max 15, got %d", allocs["X"])
-	}
-	// min 8, reserve 2, remaining 15, allocated 7 to reach max, 8 left for cash
-	if cash != 10 {
-		t.Fatalf("unexpected cash: %d", cash)
+	if p[0].Segments[0].MarginalBP != 200 || p[1].ID != "B" {
+		t.Fatal("mutated input")
 	}
 }
-
-func TestAllocateInsufficientMin(t *testing.T) {
-	pools := []Pool{
-		{ID: "Y", MinCapacity: 12, MaxCapacity: 30, Segments: []Segment{{5, 100}}},
+func TestSN10AllocationBoundsAndTie(t *testing.T) {
+	p := []Pool{{ID: "B", MaxCapacity: 10, Segments: []Segment{{8, 10}}}, {ID: "A", MaxCapacity: 5, Segments: []Segment{{3, 10}, {3, 10}}}}
+	a, c, _, e := AllocateSturdyBudget(p, 7, 1)
+	if e != nil || a["A"] != 5 || a["B"] != 1 || c != 1 {
+		t.Fatalf("tie or clipping %v %d %v", a, c, e)
 	}
-	_, _, _, err := alloc(pools, 10, 5)
-	if err == nil {
-		t.Fatalf("expected error due to insufficient budget, got nil")
+	a, c, _, e = AllocateSturdyBudget([]Pool{{ID: "N", MinCapacity: 7, MaxCapacity: 20, Segments: []Segment{{5, -5}, {10, -10}}}}, 25, 3)
+	if e != nil || a["N"] != 7 || c != 18 {
+		t.Fatal("negative benefit should remain cash")
 	}
-}
-
-func TestDuplicatePoolID(t *testing.T) {
-	pools := []Pool{
-		{ID: "Z", MinCapacity: 5, MaxCapacity: 10, Segments: []Segment{{2, 50}}},
-		{ID: "Z", MinCapacity: 3, MaxCapacity: 8, Segments: []Segment{{1, 60}}},
-	}
-	_, _, _, err := alloc(pools, 30, 2)
-	if err == nil {
-		t.Fatalf("expected duplicate ID error")
+	max := int(^uint(0) >> 1)
+	a, c, _, e = AllocateSturdyBudget([]Pool{{ID: "A", MinCapacity: max - 2, MaxCapacity: max, Segments: []Segment{{2, 1}}}}, max, 1)
+	if e != nil || a["A"] != max-1 || c != 1 {
+		t.Fatal("max budget")
 	}
 }
-
-func TestAllocateAllNegativeSegments(t *testing.T) {
-	pools := []Pool{
-		{ID: "N", MinCapacity: 7, MaxCapacity: 20, Segments: []Segment{{5, -10}, {10, -5}}},
-	}
-	allocs, cash, _, err := alloc(pools, 25, 3)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if allocs["N"] != 7 {
-		t.Fatalf("only min should be allocated, got %d", allocs["N"])
-	}
-	// 25 total, min 7, reserve 3 => remaining 15 allocated 0 -> cash 3+15=18
-	if cash != 18 {
-		t.Fatalf("unexpected cash: %d", cash)
-	}
-}
-
-func TestAllocationOrderIndependence(t *testing.T) {
-	pools1 := []Pool{
-		{ID: "P1", MinCapacity: 4, MaxCapacity: 20, Segments: []Segment{{3, 200}, {2, 100}}},
-		{ID: "P2", MinCapacity: 4, MaxCapacity: 20, Segments: []Segment{{2, 200}, {3, 100}}},
-	}
-	pools2 := []Pool{
-		{ID: "P2", MinCapacity: 4, MaxCapacity: 20, Segments: []Segment{{2, 200}, {3, 100}}},
-		{ID: "P1", MinCapacity: 4, MaxCapacity: 20, Segments: []Segment{{3, 200}, {2, 100}}},
-	}
-	a1, c1, _, err1 := alloc(pools1, 60, 5)
-	a2, c2, _, err2 := alloc(pools2, 60, 5)
-	if err1 != nil || err2 != nil {
-		t.Fatalf("unexpected errors: %v %v", err1, err2)
-	}
-	if !reflect.DeepEqual(a1, a2) || c1 != c2 {
-		t.Fatalf("allocations differ for order %#v vs %#v, cash %d vs %d", a1, a2, c1, c2)
+func TestSN10AllocationReject(t *testing.T) {
+	max := int(^uint(0) >> 1)
+	for _, tc := range []struct {
+		p    []Pool
+		b, c int
+	}{
+		{nil, 5, 0},
+		{[]Pool{{ID: "A", MaxCapacity: 10}}, -1, 0},
+		{[]Pool{{ID: "A", MaxCapacity: 10}}, 1, 2},
+		{[]Pool{{ID: "A", MaxCapacity: 10}}, 1, -1},
+		{[]Pool{{ID: "A", MinCapacity: -1, MaxCapacity: 10}}, 5, 0},
+		{[]Pool{{ID: "A", MinCapacity: 3, MaxCapacity: 2}}, 5, 0},
+		{[]Pool{{ID: "A", MinCapacity: 3, MaxCapacity: 4}, {ID: "B", MinCapacity: 3, MaxCapacity: 4}}, 5, 0},
+		{[]Pool{{ID: "A", MaxCapacity: 10}, {ID: "A", MaxCapacity: 10}}, 5, 0},
+		{[]Pool{{ID: "A", MaxCapacity: 10, Segments: []Segment{{-1, 5}}}}, 5, 0},
+		{[]Pool{{ID: "A", MaxCapacity: 10, Segments: []Segment{{1, -10}, {1, -5}}}}, 5, 0},
+		{[]Pool{{ID: "A", MaxCapacity: max, Segments: []Segment{{max, 10}, {1, 5}}}}, max, 0},
+	} {
+		a, c, r, e := AllocateSturdyBudget(tc.p, tc.b, tc.c)
+		if e == nil || a != nil || c != 0 || r != nil {
+			t.Fatalf("invalid accepted %#v %d %v %v", a, c, r, e)
+		}
 	}
 }

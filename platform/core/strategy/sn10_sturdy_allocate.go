@@ -2,160 +2,127 @@ package strategy
 
 import (
 	"errors"
+	"fmt"
 	"sort"
+	"strings"
+	"unicode/utf8"
 )
 
-// Segment defines an incremental allocation step with an associated
-// marginal benefit expressed in basis points (bp).
-// IncrementalCapacity is the budget amount that can be allocated to this
-// segment. MarginalBP is assumed to be non‑negative for profitable
-// segments; negative values are disregarded during allocation.
-//
-// Segments are specified in non‑increasing MarginalBP order.
-
+// Segment is marginal additional capacity above the pool minimum;
+// capacities are nonnegative and marginal benefits non-increasing.
 type Segment struct {
 	IncrementalCapacity int
 	MarginalBP          int
 }
-
-// Pool models a single allocation target.
-// ID must be unique across one AllocateSturdyBudget call.
-// MinCapacity and MaxCapacity are measured in the same units as the total budget.
-// Whenever the pool's MinCapacity exceeds MaxCapacity the allocation fails.
-// Segments may be empty which limits the pool to its minimum.
-//
-// Example:
-//  pool := Pool{ID: "A", MinCapacity: 10, MaxCapacity: 30, Segments: []Segment{{5, 200}, {10, 100}}}
-//  means pool A starts with 10, can take up to 30, taking up to 5 at 200 bp then up to 10 at 100 bp.
-
 type Pool struct {
-	ID          string
-	MinCapacity int
-	MaxCapacity int
-	Segments    []Segment
+	ID                       string
+	MinCapacity, MaxCapacity int
+	Segments                 []Segment
 }
 
-// AllocateSturdyBudget distributes totalBudget among pools respecting
-// minimums, maximums, and marginal benefits. One global cashReserve is kept
-// aside. Allocation proceeds in two phases:
-//  1. Assign each pool its MinCapacity.
-//  2. Allocate remaining budget to pool segments in order of decreasing
-//     MarginalBP, breaking ties lexicographically by pool ID. Only
-//     segments with positive MarginalBP are considered.
-//
-// The function returns a map describing per‑pool allocations, the final
-// cash amount, and a slice of explanatory strings. Errors are returned when
-// validation fails (duplicate IDs, min>max, insufficient global budget,
-// oversized allocations).
+const sn10MaxPools = 1024
+const sn10MaxSegments = 32768
+
+func sn10ValidPoolID(id string) bool {
+	if len(id) == 0 || len(id) > 128 || strings.TrimSpace(id) != id || !utf8.ValidString(id) {
+		return false
+	}
+	for _, r := range id {
+		if r < 32 || r == 127 {
+			return false
+		}
+	}
+	return true
+}
+
+// AllocateSturdyBudget first satisfies all mandatory minima and cash floor,
+// then fills every positive marginal segment by benefit descending, ties
+// by pool ID then original segment index. Segments are incremental capacity;
+// declared maximum clips the final grant. Unspent capacity remains cash.
+// Budget units are synthetic integer amounts, not real allocation advice.
 func AllocateSturdyBudget(pools []Pool, totalBudget, cashReserve int) (map[string]int, int, []string, error) {
-	if len(pools) == 0 {
-		return nil, 0, nil, errors.New("no pools supplied")
+	invalid := func() (map[string]int, int, []string, error) {
+		return nil, 0, nil, errors.New("invalid allocation budget, segment or pool declaration")
 	}
-
-	// Validation: unique IDs and min<=max
-	idSeen := make(map[string]struct{})
+	if len(pools) == 0 || len(pools) > sn10MaxPools || totalBudget < 0 || cashReserve < 0 || cashReserve > totalBudget {
+		return invalid()
+	}
+	type item struct {
+		pool           string
+		index, cap, bp int
+	}
+	maxInt := int(^uint(0) >> 1)
+	remaining := totalBudget - cashReserve
+	alloc := make(map[string]int, len(pools))
+	maxByID := make(map[string]int, len(pools))
+	items := make([]item, 0)
+	count := 0
 	for _, p := range pools {
-		if p.ID == "" {
-			return nil, 0, nil, errors.New("pool ID cannot be empty")
+		if !sn10ValidPoolID(p.ID) || p.MinCapacity < 0 || p.MaxCapacity < p.MinCapacity || len(p.Segments) > sn10MaxSegments-count {
+			return invalid()
 		}
-		if _, ok := idSeen[p.ID]; ok {
-			return nil, 0, nil, errors.New("duplicate pool ID: " + p.ID)
+		if _, ok := alloc[p.ID]; ok {
+			return invalid()
 		}
-		idSeen[p.ID] = struct{}{}
-		if p.MinCapacity > p.MaxCapacity {
-			return nil, 0, nil, errors.New("min > max for pool: " + p.ID)
+		if p.MinCapacity > remaining {
+			return invalid()
 		}
-	}
-
-	// Allocate minimums
-	allocations := make(map[string]int, len(pools))
-	totalMin := 0
-	for _, p := range pools {
-		allocations[p.ID] = p.MinCapacity
-		totalMin += p.MinCapacity
-	}
-
-	// Check global budget sufficiency
-	required := totalMin + cashReserve
-	if totalBudget < required {
-		return nil, 0, nil, errors.New("insufficient total budget for minimums and cash reserve")
-	}
-	remaining := totalBudget - required
-
-	// Prepare sortable list of potential incremental allocations
-	type allocItem struct {
-		poolID string
-		incCap int
-		bp     int
-	}
-	items := make([]allocItem, 0)
-	for _, p := range pools {
-		for _, s := range p.Segments {
-			if s.MarginalBP <= 0 {
-				continue
+		remaining -= p.MinCapacity
+		alloc[p.ID] = p.MinCapacity
+		maxByID[p.ID] = p.MaxCapacity
+		count += len(p.Segments)
+		sumCap := 0
+		for j, s := range p.Segments {
+			if s.IncrementalCapacity < 0 || s.IncrementalCapacity > maxInt-sumCap || (j > 0 && s.MarginalBP > p.Segments[j-1].MarginalBP) {
+				return invalid()
 			}
-			items = append(items, allocItem{poolID: p.ID, incCap: s.IncrementalCapacity, bp: s.MarginalBP})
+			sumCap += s.IncrementalCapacity
+			if s.MarginalBP > 0 && s.IncrementalCapacity > 0 {
+				items = append(items, item{p.ID, j, s.IncrementalCapacity, s.MarginalBP})
+			}
 		}
 	}
-
 	sort.Slice(items, func(i, j int) bool {
-		if items[i].bp != items[j].bp {
-			return items[i].bp > items[j].bp
+		a, b := items[i], items[j]
+		if a.bp != b.bp {
+			return a.bp > b.bp
 		}
-		return items[i].poolID < items[j].poolID
+		if a.pool != b.pool {
+			return a.pool < b.pool
+		}
+		return a.index < b.index
 	})
-
-	reasons := []string{}
-	// Track whether we have already allocated a segment to a pool
-	allocatedSegment := make(map[string]bool)
-
-	// Perform allocation iteratively
+	reasons := make([]string, 0)
 	for _, it := range items {
-		if remaining <= 0 {
+		if remaining == 0 {
 			break
 		}
-		if allocatedSegment[it.poolID] {
-			// Only allow one segment per pool
-			continue
-		}
-		// find pool object
-		var pool *Pool
-		for idx, p := range pools {
-			if p.ID == it.poolID {
-				pool = &pools[idx]
-				break
-			}
-		}
-		if pool == nil {
-			continue
-		}
-		available := pool.MaxCapacity - allocations[it.poolID]
-		if available <= 0 {
-			reasons = append(reasons, "pool "+it.poolID+" is at max capacity")
-			continue
-		}
-		grant := it.incCap
+		available := maxByID[it.pool] - alloc[it.pool]
+		grant := it.cap
 		if grant > available {
 			grant = available
 		}
 		if grant > remaining {
 			grant = remaining
 		}
-		if grant <= 0 {
-			continue
-		}
-		allocations[it.poolID] += grant
-		remaining -= grant
-		allocatedSegment[it.poolID] = true
-	}
-
-	// Final sanity: no over‑max
-	for _, p := range pools {
-		if allocations[p.ID] > p.MaxCapacity {
-			return nil, 0, nil, errors.New("allocation exceeded max for pool " + p.ID)
+		if grant > 0 {
+			alloc[it.pool] += grant
+			remaining -= grant
+			reasons = append(reasons, fmt.Sprintf("pool %s segment %d grant %d", it.pool, it.index, grant))
 		}
 	}
-
+	// All arithmetic is bounded by the original budget or per-pool maximum,
+	// hence reserve+remaining cannot overflow. Verify conservation with subtraction.
 	cash := cashReserve + remaining
-	return allocations, cash, reasons, nil
+	left := totalBudget - cash
+	for _, v := range alloc {
+		if v > left {
+			return invalid()
+		}
+		left -= v
+	}
+	if left != 0 {
+		return invalid()
+	}
+	return alloc, cash, reasons, nil
 }
