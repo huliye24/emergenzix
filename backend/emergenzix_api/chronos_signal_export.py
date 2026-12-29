@@ -13,13 +13,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
-from .chronos_walk_forward import ForecastJob, _model_predictions, local_model_snapshot
+from .chronos_walk_forward import ForecastJob, MODEL_IDS, _model_predictions, local_model_snapshot
 from .model_signal_artifacts import TIMEFRAME_SECONDS, build_signal_record, next_bar_at
 from .schemas import Bar
 
 
-CHRONOS_VERSION = "2.3.2"
-CHRONOS_SOURCE_REVISION = "0aba28e9360b6355d5a919596c90b16c25939f02"
+CHRONOS_VERSION = "3.0.0"
+CHRONOS_SOURCE_REVISION = "chronos-forecasting==3.0.0"
 
 
 def _sha256(path: Path) -> str:
@@ -99,8 +99,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument(
-        "--model-id", choices=("amazon/chronos-bolt-small", "amazon/chronos-2"),
-        default="amazon/chronos-bolt-small",
+        "--model-id", choices=MODEL_IDS,
+        default=MODEL_IDS[0],
     )
     parser.add_argument("--exclude-final-bar", action="store_true")
     args = parser.parse_args()
