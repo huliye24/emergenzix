@@ -2,9 +2,15 @@
 
 ## Research purpose
 
-Jiangliu needs a fixed laboratory, not an endless stream of new indicators and code. The same experiments must run repeatedly on frozen, mature data, under stable baselines and costs, so that each cycle reveals whether the model is learning the market or merely fitting noise.
+T326 is the **empirical experiment layer** of the Quant Model First lifecycle. It is not itself the Jiangliu mathematical model, and its existing experiment modules are not proof that a market law or profitable strategy has been discovered.
+
+Jiangliu needs a fixed laboratory, not an endless stream of new indicators and code. The same experiments must run repeatedly on frozen, mature data, under stable baselines and costs, so that each cycle reveals whether a preregistered model hypothesis is supported, falsified or still inconclusive.
+
+The research order is: define the question and measurement contract → formalize the mathematical hypothesis → freeze data and protocol → run independent experiments → compare and diagnose → record evidence → revise the model only when justified.
 
 **Freeze → Run → Compare → Diagnose → Record → Repeat.**
+
+The target is better quantitative models, not a larger software surface. Every new experiment must identify the model question it tests, the immutable evidence it produces and the existing infrastructure it reuses. See [Quant Model First Doctrine](QUANT_MODEL_FIRST_DOCTRINE.md) and [T328 mathematical laboratory program](https://github.com/huliye24/emergenzix/issues/1488).
 
 ## Existing experiment modules
 
@@ -47,7 +53,7 @@ Outputs: allocation, weight drift, turnover, transaction cost, gross/net returns
 ### E04 · Jiangliu Bull/Bear asymmetry
 Question: Are upward and downward market episodes different in duration, speed, acceleration, liquidity deterioration and available reaction time?
 
-Test a preregistered symmetric null against matched asymmetric alternatives. Do not assume the hypothesis is true.
+This experiment depends on the T328 measurement and mathematical contract. Test a preregistered symmetric null against matched asymmetric alternatives. Do not assume the hypothesis is true, and do not implement an asymmetric rule merely because the narrative sounds plausible.
 
 ### E05 · Trend persistence versus noise-reactive exit
 Question: Does holding through ordinary pullbacks capture more of the major trend than reacting to short-term noise?
