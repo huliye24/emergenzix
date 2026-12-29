@@ -170,8 +170,9 @@ def _model_predictions(model_id: str, jobs: list[ForecastJob], cache: Path) -> l
             contexts,
             prediction_length=1,
             quantile_levels=[0.5],
-            batch_size=16,
+            batch_size=1,
             context_length=len(jobs[0].context),
+            cross_learning=False,
         )
         forecasts = [float(item.reshape(-1)[0].cpu()) for item in raw[0]]
         del pipeline, raw, contexts
