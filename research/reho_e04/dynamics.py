@@ -114,4 +114,4 @@ def trace(x,params):
     m1=local(np.lib.stride_tricks.sliding_window_view(x,96,axis=1)[:,clock-95].reshape(-1,96))
     probs=np.stack([bank(x,b)[:,clock] for b in [TRUE,params]])
     picks=np.where(probs.max(-1)>=.8,probs.argmax(-1),8)
-    return clock,roll,probs,np.concatenate([np.full((1,*roll.shape),8),m1.reshape(1,*roll.shape),picks])
+    return clock,roll,probs,np.concatenate([np.full((1,len(x),len(clock)),8),m1.reshape(1,len(x),len(clock)),picks])
