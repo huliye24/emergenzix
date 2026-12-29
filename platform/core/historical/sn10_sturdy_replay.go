@@ -114,6 +114,9 @@ func sn10Weights(w []float64) ([]float64, error) {
 	out := make([]float64, len(w))
 	for i, v := range w {
 		out[i] = v / s
+		if v > 0 && out[i] == 0 {
+			return nil, errors.New("normalized positive weight cannot be represented")
+		}
 	}
 	return out, nil
 }
@@ -137,8 +140,37 @@ func sn10Turnover(a, b []float64) float64 {
 	for i, v := range a {
 		s += math.Abs(v - b[i])
 	}
-	return s / 2
+	half := s / 2
+	if s > 0 && half == 0 {
+		return math.NaN()
+	}
+	return half
 }
+
+// Shared charge validation prevents positive unrepresentable fees from
+// becoming apparent zero-cost trades in either the replay or legacy helper.
+func sn10Charge(equity, turnover, sideCostBps float64) (float64, float64, error) {
+	if !sn10Finite(turnover) || turnover < 0 || turnover > 1+SN10WeightTolerance {
+		return 0, 0, errors.New("invalid or nonrepresentable turnover")
+	}
+	if turnover > 1 {
+		turnover = 1
+	}
+	fraction := turnover * (sideCostBps / 10000)
+	cost := equity * fraction
+	if !sn10Finite(cost) || !sn10Finite(fraction) || fraction < 0 || fraction >= 1 {
+		return 0, 0, errors.New("cost exhausts equity")
+	}
+	if turnover > 0 && sideCostBps > 0 && (fraction == 0 || cost == 0) {
+		return 0, 0, errors.New("cost cannot be represented")
+	}
+	afterCost := equity - cost
+	if !sn10Finite(afterCost) || afterCost <= 0 || (cost > 0 && afterCost == equity) {
+		return 0, 0, errors.New("nonrepresentable post-cost equity")
+	}
+	return cost, afterCost, nil
+}
+
 func sn10Step(arm *SN10ReplayArm, before []float64, target []float64, p SN10ReplayPeriod, returns []float64, sideCostBps float64) ([]float64, error) {
 	equity := arm.EquityPath[len(arm.EquityPath)-1]
 	applied := before
@@ -154,17 +186,9 @@ func sn10Step(arm *SN10ReplayArm, before []float64, target []float64, p SN10Repl
 	if turnover > 1 {
 		turnover = 1
 	}
-	fraction := turnover * (sideCostBps / 10000)
-	cost := equity * fraction
-	if !sn10Finite(cost) || !sn10Finite(fraction) || fraction < 0 || fraction >= 1 {
-		return nil, errors.New("cost exhausts equity")
-	}
-	if turnover > 0 && sideCostBps > 0 && (fraction == 0 || cost == 0) {
-		return nil, errors.New("cost cannot be represented")
-	}
-	afterCost := equity - cost
-	if !sn10Finite(afterCost) || afterCost <= 0 || (cost > 0 && afterCost == equity) {
-		return nil, errors.New("nonrepresentable post-cost equity")
+	cost, afterCost, err := sn10Charge(equity, turnover, sideCostBps)
+	if err != nil {
+		return nil, err
 	}
 	growth := 0.0
 	commonSet, sameGrowth := false, true
@@ -181,8 +205,8 @@ func sn10Step(arm *SN10ReplayArm, before []float64, target []float64, p SN10Repl
 			}
 		}
 		gain := w * factor
-		if !sn10Finite(gain) || gain < 0 {
-			return nil, errors.New("nonfinite holding growth")
+		if !sn10Finite(gain) || gain < 0 || (w > 0 && factor > 0 && gain == 0) {
+			return nil, errors.New("nonfinite or nonrepresentable positive holding growth")
 		}
 		drift[i] = gain
 		growth += gain
@@ -202,7 +226,11 @@ func sn10Step(arm *SN10ReplayArm, before []float64, target []float64, p SN10Repl
 		canon = sn10Copy(applied)
 	} else {
 		for i := range drift {
+			previous := drift[i]
 			drift[i] /= growth
+			if previous > 0 && drift[i] == 0 {
+				return nil, errors.New("nonrepresentable positive drift weight")
+			}
 		}
 		var err error
 		canon, err = sn10Weights(drift)
@@ -225,13 +253,17 @@ func sn10Step(arm *SN10ReplayArm, before []float64, target []float64, p SN10Repl
 }
 func sn10Finish(arm *SN10ReplayArm) error {
 	peak := arm.EquityPath[0]
-	for _, v := range arm.EquityPath {
-		if v > peak {
-			peak = v
-		}
-		dd := 1 - v/peak
-		if dd > arm.MaxDrawdown {
-			arm.MaxDrawdown = dd
+	// Include the known cost event before each end mark, in modeled order.
+	// No claim about unobserved intraperiod equity path.
+	for _, step := range arm.Steps {
+		for _, v := range []float64{step.EquityAfterCost, step.EquityAfter} {
+			if v > peak {
+				peak = v
+			}
+			dd := 1 - v/peak
+			if dd > arm.MaxDrawdown {
+				arm.MaxDrawdown = dd
+			}
 		}
 	}
 	arm.CumulativeReturn = arm.EquityPath[len(arm.EquityPath)-1]/arm.EquityPath[0] - 1
@@ -282,7 +314,7 @@ func sn10Replay(cfg SN10ReplayConfig) (SN10ReplayResult, error) {
 	for _, arm := range arms {
 		arm.EquityPath = []float64{cfg.InitialEquity}
 	}
-	var previousEnd int64
+	var previousEnd, latestMarkAvailable int64
 	failure := func(i int, why string) (SN10ReplayResult, error) {
 		return SN10ReplayResult{}, fmt.Errorf("period %d of %d: %s", i+1, len(cfg.Periods), why)
 	}
@@ -305,6 +337,9 @@ func sn10Replay(cfg SN10ReplayConfig) (SN10ReplayResult, error) {
 		returns[n] = p.CashReturn
 		targets := [][]float64{nil, nil, nil}
 		if p.Rebalance {
+			if latestMarkAvailable > p.StartUTC {
+				return failure(i, "prior drift/mark unavailable at rebalance decision")
+			}
 			if !sn10Time(p.TargetAvailableAtUTC) || p.TargetAvailableAtUTC > p.StartUTC {
 				return failure(i, "target unavailable at decision")
 			}
@@ -323,6 +358,9 @@ func sn10Replay(cfg SN10ReplayConfig) (SN10ReplayResult, error) {
 			if err != nil {
 				return failure(i, names[j]+": "+err.Error())
 			}
+		}
+		if p.ReturnAvailableAtUTC > latestMarkAvailable {
+			latestMarkAvailable = p.ReturnAvailableAtUTC
 		}
 	}
 	for j, arm := range arms {
@@ -403,8 +441,8 @@ func MinusHalfCost(prevWeights, newWeights []float64, cash, sideCostBps float64)
 	if e != nil {
 		return math.NaN()
 	}
-	cost := cash * (sn10Turnover(a, b) * (sideCostBps / 10000))
-	if !sn10Finite(cost) {
+	cost, _, err := sn10Charge(cash, sn10Turnover(a, b), sideCostBps)
+	if err != nil {
 		return math.NaN()
 	}
 	return cost

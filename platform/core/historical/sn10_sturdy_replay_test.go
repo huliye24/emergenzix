@@ -221,3 +221,74 @@ func TestSN10NoPhantomTrade(t *testing.T) {
 		}
 	}
 }
+
+func TestSN10NonrepresentablePositiveFrictionOrDrift(t *testing.T) {
+	s := math.SmallestNonzeroFloat64
+	for _, tc := range []struct {
+		name string
+		edit func(*SN10ReplayConfig)
+	}{
+		{"positive holding growth underflow", func(p *SN10ReplayConfig) {
+			p.SideCostBps = 0
+			p.Periods[0].TargetWeights = map[string]float64{"A": 2 * s, "B": 0}
+			p.Periods[0].TargetCashWeight = 1
+			p.Periods[0].Returns = map[string]float64{"A": -.75, "B": 0}
+		}},
+		{"positive normalized drift underflow", func(p *SN10ReplayConfig) {
+			p.SideCostBps = 0
+			p.Periods[0].TargetWeights = map[string]float64{"A": 2 * s, "B": .5}
+			p.Periods[0].TargetCashWeight = .5
+			p.Periods[0].Returns = map[string]float64{"A": -.5, "B": 15}
+		}},
+		{"positive half turnover underflow", func(p *SN10ReplayConfig) {
+			p.SideCostBps = 100
+			p.Periods[0].TargetWeights = map[string]float64{"A": s, "B": 0}
+			p.Periods[0].TargetCashWeight = 1
+			p.Periods[0].Returns = map[string]float64{"A": 0, "B": 0}
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := sn10Fixture()
+			p.Periods = p.Periods[:1]
+			tc.edit(&p)
+			r, e := ReplaySturdyAllocationV2(p)
+			if e == nil || !reflect.DeepEqual(r, SN10ReplayResult{}) {
+				t.Fatal("nonrepresentable positive result silently accepted")
+			}
+		})
+	}
+	if !math.IsNaN(MinusHalfCost([]float64{1, 0}, []float64{0, 1}, s, 1)) {
+		t.Fatal("helper silently rounded positive fee to zero")
+	}
+}
+
+func TestSN10ModeledCostDrawdown(t *testing.T) {
+	p := sn10Fixture()
+	p.Periods = p.Periods[:1]
+	p.SideCostBps = 1000
+	p.Periods[0].TargetWeights = map[string]float64{"A": 1, "B": 0}
+	p.Periods[0].TargetCashWeight = 0
+	p.Periods[0].Returns = map[string]float64{"A": .20, "B": 0}
+	r, e := ReplaySturdyAllocationV2(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	sn10Check(t, r.Candidate.Steps[0].EquityAfterCost, 900)
+	sn10Check(t, r.Candidate.Steps[0].EquityAfter, 1080)
+	sn10Check(t, r.Candidate.MaxDrawdown, .10)
+}
+func TestSN10RebalanceUsesAvailableMarksOnly(t *testing.T) {
+	p := sn10Fixture()
+	p.Periods[0].ReturnAvailableAtUTC = 22
+	r, e := ReplaySturdyAllocationV2(p)
+	if e == nil || !reflect.DeepEqual(r, SN10ReplayResult{}) {
+		t.Fatal("later rebalance used an unavailable prior mark")
+	}
+	p = sn10Fixture()
+	p.Periods[0].ReturnAvailableAtUTC = 20
+	// First return is late at the no-trade interval, but known at next decision.
+	// Retrospective no-trade drift can be computed; no rebalance used that mark.
+	if _, e := ReplaySturdyAllocationV2(p); e != nil {
+		t.Fatalf("no-trade interval rejected: %v", e)
+	}
+}
