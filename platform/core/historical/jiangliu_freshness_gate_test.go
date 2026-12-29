@@ -213,3 +213,50 @@ func TestJLM1502DeterminismAndNoMutation(t *testing.T) {
 		t.Fatal("order dependence")
 	}
 }
+
+func TestJLM1502MetricOnlyEvidence(t *testing.T) {
+	for _, c := range []struct {
+		name, want, reason string
+		edit               func(*JLM1501Envelope, *JLM1502Policy)
+	}{
+		{"stale", JLM1502Stale, "METRIC_EVIDENCE_EVENT_AGE_EXCEEDED", func(e *JLM1501Envelope, p *JLM1502Policy) {
+			r := e.EvidenceRefs[0]
+			r.ID = "metric-only"
+			r.EventAt = e.EventAt.Add(-10 * time.Second)
+			r.ObservedAt = r.EventAt
+			r.AvailableAt = r.EventAt
+			e.EvidenceRefs = append(e.EvidenceRefs, r)
+			e.Metrics[0].EvidenceIDs = []string{"metric-only"}
+		}},
+		{"delayed", JLM1502Delayed, "METRIC_EVIDENCE_DELIVERY_DELAY_EXCEEDED", func(e *JLM1501Envelope, p *JLM1502Policy) {
+			r := e.EvidenceRefs[0]
+			r.ID = "metric-only"
+			r.EventAt = e.EventAt.Add(-10 * time.Second)
+			p.MaxEventAge = 30 * time.Second
+			e.EvidenceRefs = append(e.EvidenceRefs, r)
+			e.Metrics[0].EvidenceIDs = []string{"metric-only"}
+		}},
+		{"missing", JLM1502Unknown, "METRIC_STATUS_MISSING", func(e *JLM1501Envelope, p *JLM1502Policy) {
+			e.Status = "PARTIAL"
+			e.Reason = "metric missing"
+			e.Metrics[0].Status = "MISSING"
+			e.Metrics[0].Value = nil
+			e.Metrics[0].Reason = "not observed"
+			e.Metrics[0].EvidenceIDs = nil
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			e, p := jlm1502Fixture()
+			c.edit(&e, &p)
+			r := JLM1502Evaluate(&e, p)
+			if r.Status != c.want || r.Reason != c.reason {
+				t.Fatalf("metric affected overall health incorrectly: %+v", r)
+			}
+			for _, h := range r.Channels {
+				if h.Status != JLM1502Fresh || h.CurrentStatus == nil {
+					t.Fatalf("independent channel suppressed: %+v", h)
+				}
+			}
+		})
+	}
+}

@@ -198,7 +198,17 @@ func JLM1502Evaluate(e *JLM1501Envelope, p JLM1502Policy) JLM1502Result {
 	if len(e.EvidenceRefs) > JLM1501MaxEntries {
 		return fail("INVALID_ENVELOPE")
 	}
+	// Stable order makes even competing invalid-clock diagnostics canonical.
+	evidenceIDs := map[string]bool{}
 	for _, r := range e.EvidenceRefs {
+		if !jlm01Identifier(r.ID) || evidenceIDs[r.ID] {
+			return fail("INVALID_ENVELOPE")
+		}
+		evidenceIDs[r.ID] = true
+	}
+	orderedEvidence := append([]JLM1501EvidenceRef(nil), e.EvidenceRefs...)
+	sort.Slice(orderedEvidence, func(i, j int) bool { return orderedEvidence[i].ID < orderedEvidence[j].ID })
+	for _, r := range orderedEvidence {
 		status := JLM07ClockStatus(JLM07Clocks{Unit: JLM07UTCInstant, EventTime: r.EventAt, ObservedAt: r.ObservedAt, AvailableAt: r.AvailableAt, DecisionAt: e.AsOf})
 		switch status {
 		case JLM07Visible:
@@ -279,7 +289,7 @@ func JLM1502Evaluate(e *JLM1501Envelope, p JLM1502Policy) JLM1502Result {
 				h.Timing, h.Status, h.Reason = jlm1502EvidenceTiming(evidence, p)
 				if jlm1502Rank(global) > jlm1502Rank(h.Status) {
 					h.Status = global
-					h.Reason = "ENVELOPE_" + reason
+					h.Reason = reason
 				}
 				if h.Status == JLM1502Fresh {
 					v := c.Status
@@ -290,6 +300,31 @@ func JLM1502Evaluate(e *JLM1501Envelope, p JLM1502Policy) JLM1502Result {
 		if jlm1502Rank(h.Status) > jlm1502Rank(out.Status) {
 			out.Status = h.Status
 			out.Reason = h.Reason
+		}
+	}
+	// Metrics are not emitted and cannot alter individual channel health.
+	// Their declared status and point-in-time evidence still count toward
+	// overall envelope health. Evaluate a canonical copied metric roster.
+	metrics := append([]JLM1501Metric(nil), e.Metrics...)
+	sort.Slice(metrics, func(i, j int) bool { return metrics[i].ID < metrics[j].ID })
+	for _, m := range metrics {
+		var status, reason string
+		switch m.Status {
+		case "KNOWN":
+			evidence := make([]JLM1501EvidenceRef, 0, len(m.EvidenceIDs))
+			for _, id := range m.EvidenceIDs {
+				evidence = append(evidence, refs[id])
+			}
+			_, status, reason = jlm1502EvidenceTiming(evidence, p)
+			reason = "METRIC_" + reason
+		case "STALE":
+			status, reason = JLM1502Stale, "METRIC_STATUS_STALE"
+		default:
+			status, reason = JLM1502Unknown, "METRIC_STATUS_"+m.Status
+		}
+		if jlm1502Rank(status) > jlm1502Rank(out.Status) {
+			out.Status = status
+			out.Reason = reason
 		}
 	}
 	if e.Status == "PARTIAL" && jlm1502Rank(out.Status) < jlm1502Rank(JLM1502Unknown) {
