@@ -12,14 +12,14 @@ const materialEpoch int64 = 1735689600
 
 func materialTestDigest(i int) string { return fmt.Sprintf("%064x", i) }
 func materialTestPlan() TrendMaterialityPlan {
-	p := TrendMaterialityPlan{PreregistrationID: "research-1458", EvaluatorSHA256: materialTestDigest(1), FeatureVersion: "v1", FrozenAtUTC: materialEpoch,
-		Features: []TrendMaterialityFeature{{"flow", false}, {"noise", false}, {"tail", true}},
+	p := TrendMaterialityPlan{PreregistrationID: "research-1458", EvaluatorSHA256: materialTestDigest(1), FeatureVersion: "v1", PreregisteredAtUTC: materialEpoch - 1, FrozenAtUTC: materialEpoch, EvidenceClass: "SYNTHETIC",
+		Features: []TrendMaterialityFeature{{"flow", false, 60}, {"noise", false, 60}, {"tail", true, 60}},
 		Groups:   []TrendMaterialityGroup{{"drop-noise", []string{"noise"}}, {"drop-flow-tail", []string{"flow", "tail"}}, {"drop-tail", []string{"tail"}}}}
 	for i := 0; i < 3; i++ {
 		t := materialEpoch + int64(100+i*100)
-		s := TrendMaterialitySample{ID: fmt.Sprintf("sample-%d", i), Condition: []string{"bull", "bear", "bear"}[i], RareRisk: i == 2, WorldSHA256: materialTestDigest(10 + i), Instrument: "SYNTH", Direction: TrendUp, DecisionAtUTC: t, PropositionID: "thesis", PropositionVersion: "v1"}
+		s := TrendMaterialitySample{ID: fmt.Sprintf("sample-%d", i), Condition: []string{"bull", "bear", "bear"}[i], RareRisk: i == 2, WorldID: fmt.Sprintf("world-%d", i), WorldSHA256: materialTestDigest(10 + i), Instrument: "SYNTH", Direction: TrendUp, DecisionAtUTC: t, PropositionID: "thesis", PropositionVersion: "v1"}
 		for j, f := range p.Features {
-			s.Inputs = append(s.Inputs, TrendMaterialityInput{f.ID, materialTestDigest(20 + i*3 + j), t - 2, t - 1})
+			s.Inputs = append(s.Inputs, TrendMaterialityInput{f.ID, materialTestDigest(20 + i*3 + j), t - 2, t - 1, t - 1})
 		}
 		p.Samples = append(p.Samples, s)
 	}
@@ -258,6 +258,7 @@ func TestTrendMaterialityFrozenIdentityAndValidation(t *testing.T) {
 	}{
 		{"duplicate-group", func(p *TrendMaterialityPlan) { p.Groups[1].Removed = p.Groups[0].Removed }},
 		{"duplicate-sample", func(p *TrendMaterialityPlan) {
+			p.Samples[1].WorldID = p.Samples[0].WorldID
 			p.Samples[1].WorldSHA256 = p.Samples[0].WorldSHA256
 			p.Samples[1].DecisionAtUTC = p.Samples[0].DecisionAtUTC
 			for i := range p.Samples[1].Inputs {
@@ -265,8 +266,8 @@ func TestTrendMaterialityFrozenIdentityAndValidation(t *testing.T) {
 				p.Samples[1].Inputs[i].EventAtUTC = p.Samples[0].DecisionAtUTC - 2
 			}
 		}},
-		{"late-plan-input", func(p *TrendMaterialityPlan) { p.Samples[0].Inputs[0].AvailableAtUTC = p.Samples[0].DecisionAtUTC + 1 }},
-		{"missed-preregistration", func(p *TrendMaterialityPlan) { p.FrozenAtUTC = p.Samples[0].DecisionAtUTC + 1 }},
+
+		{"missed-preregistration", func(p *TrendMaterialityPlan) { p.PreregisteredAtUTC = p.Samples[0].DecisionAtUTC + 1 }},
 		{"removed-feature-unknown", func(p *TrendMaterialityPlan) { p.Groups[0].Removed = []string{"other"} }},
 		{"feature-duplicate", func(p *TrendMaterialityPlan) { p.Features[1].ID = p.Features[0].ID }},
 		{"unknown-direction", func(p *TrendMaterialityPlan) { p.Samples[0].Direction = "FLAT" }},
@@ -278,5 +279,104 @@ func TestTrendMaterialityFrozenIdentityAndValidation(t *testing.T) {
 				t.Fatal("invalid plan passed")
 			}
 		})
+	}
+}
+
+func TestTrendMaterialityStaleInputUnknown(t *testing.T) {
+	p := materialTestPlan()
+	p.Samples[0].Inputs[0].EventAtUTC -= 365 * 24 * 3600
+	p.Samples[0].Inputs[0].ObservedAtUTC -= 365 * 24 * 3600
+	p.Samples[0].Inputs[0].AvailableAtUTC -= 365 * 24 * 3600
+	r := materialTestReport(t, p, materialTestReceipts(t, p))
+	g := materialTestGroup(t, r, "drop-noise")
+	if g.Class != TrendMaterialityUnknown || g.Counts.Unknown != 1 || g.Counts.Expected != 3 || g.Counts.Matched != 2 {
+		t.Fatalf("stale input must remain UNKNOWN with full denominator: %+v", g)
+	}
+}
+
+func TestTrendMaterialityInputFreshnessAndClockBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		mutate func(*TrendMaterialitySample)
+		reason string
+	}{
+		{"stale-even-with-fresh-arrival", func(s *TrendMaterialitySample) { s.Inputs[0].EventAtUTC = s.DecisionAtUTC - 61 }, "stale_frozen_input"},
+		{"invalid-observed-rollback", func(s *TrendMaterialitySample) { s.Inputs[0].ObservedAtUTC = s.Inputs[0].EventAtUTC - 1 }, "invalid_input_clock_or_digest"},
+		{"observed-after-available", func(s *TrendMaterialitySample) { s.Inputs[0].ObservedAtUTC = s.DecisionAtUTC }, "invalid_input_clock_or_digest"},
+		{"late-available", func(s *TrendMaterialitySample) { s.Inputs[0].AvailableAtUTC = s.DecisionAtUTC + 1 }, "input_unavailable_at_decision"},
+		{"missing-observed", func(s *TrendMaterialitySample) { s.Inputs[0].ObservedAtUTC = 0 }, "invalid_input_clock_or_digest"},
+		{"missing-input", func(s *TrendMaterialitySample) { s.Inputs = s.Inputs[1:] }, "missing_frozen_input"},
+		{"bad-content", func(s *TrendMaterialitySample) { s.Inputs[0].ContentSHA256 = "bad" }, "invalid_input_clock_or_digest"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := materialTestPlan()
+			tc.mutate(&p.Samples[0])
+			rs := materialTestReceipts(t, p)
+			g := materialTestGroup(t, materialTestReport(t, p, rs), "drop-flow-tail")
+			if g.Class != TrendMaterialityUnknown || g.Counts.Expected != 3 || g.Counts.Unknown != 1 || g.Counts.Matched != 2 || !strings.Contains(g.Cells[0].Reason, tc.reason) {
+				t.Fatalf("missing full denominator or reason: %+v", g)
+			}
+		})
+	}
+	p := materialTestPlan()
+	s := &p.Samples[0]
+	s.Inputs[0].EventAtUTC = s.DecisionAtUTC - p.Features[0].MaxAgeSeconds
+	s.Inputs[0].AvailableAtUTC = s.DecisionAtUTC
+	g := materialTestGroup(t, materialTestReport(t, p, materialTestReceipts(t, p)), "drop-noise")
+	if g.Counts.Matched != 3 || g.Class != TrendRedundant {
+		t.Fatalf("inclusive boundary rejected %+v", g)
+	}
+	for _, age := range []int64{0, -1} {
+		p := materialTestPlan()
+		p.Features[0].MaxAgeSeconds = age
+		if _, e := p.Digest(); e == nil {
+			t.Fatal("missing/invalid policy accepted")
+		}
+	}
+}
+
+func TestTrendMaterialityDesignVersusSyntheticBundleIdentity(t *testing.T) {
+	p := materialTestPlan()
+	a := materialTestReport(t, p, materialTestReceipts(t, p))
+	// Later content and freeze changes bind bundle identity but not registered
+	// design. A protocol/policy/roster change is a different design.
+	p.Samples[0].WorldSHA256 = materialTestDigest(999)
+	p.Samples[0].Inputs[0].ContentSHA256 = materialTestDigest(998)
+	p.FrozenAtUTC++
+	b := materialTestReport(t, p, materialTestReceipts(t, p))
+	if a.DesignSHA256 != b.DesignSHA256 || a.PlanSHA256 == b.PlanSHA256 {
+		t.Fatalf("wrong identity projection: %+v %+v", a, b)
+	}
+	p.Features[0].MaxAgeSeconds++
+	c := materialTestReport(t, p, materialTestReceipts(t, p))
+	if c.DesignSHA256 == b.DesignSHA256 || c.PlanSHA256 == b.PlanSHA256 {
+		t.Fatal("freshness policy not preregistered")
+	}
+	p = materialTestPlan()
+	p.EvidenceClass = "REAL"
+	if _, e := p.Digest(); e == nil {
+		t.Fatal("real evidence incorrectly admitted")
+	}
+	// A later synthetic freeze is not itself an earlier preregistration claim,
+	// and no replay receipt may predate its declared bundle freeze.
+	p = materialTestPlan()
+	p.FrozenAtUTC = materialEpoch + 250
+	r := materialTestReport(t, p, materialTestReceipts(t, p))
+	g := materialTestGroup(t, r, "drop-noise")
+	if g.Counts.Expected != 3 || g.Counts.Invalid != 2 || g.Counts.Matched != 1 || g.Class != TrendMaterialityUnknown {
+		t.Fatalf("pre-freeze receipt accepted %+v", g)
+	}
+}
+
+func TestTrendMaterialityUnboundDigestClaimCannotPoisonBoundOwner(t *testing.T) {
+	p := materialTestPlan()
+	rs := materialTestReceipts(t, p)
+	a := materialTestIndex(t, rs, "sample-0", "drop-noise")
+	b := materialTestIndex(t, rs, "sample-1", "drop-noise")
+	rs[b].ReceiptSHA256 = rs[a].ReceiptSHA256
+	rs[b].Inputs[0].ContentSHA256 = materialTestDigest(999)
+	g := materialTestGroup(t, materialTestReport(t, p, rs), "drop-noise")
+	if g.Counts.Expected != 3 || g.Counts.Invalid != 1 || g.Counts.Matched != 2 || g.Cells[0].Status != "COMPLETE" || g.Cells[1].Status != "INVALID" {
+		t.Fatalf("unbound claim poisoned unrelated receipt %+v", g)
 	}
 }

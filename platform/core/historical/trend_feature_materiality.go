@@ -30,36 +30,43 @@ type TrendMaterialityFeature struct {
 	ID string
 	// Protected is caller-preregistered tail-risk relevance, NOT an inferred risk score.
 	Protected bool
+	// MaxAgeSeconds is caller-frozen event-to-decision freshness. No default
+	// and no fitted threshold; zero or negative policy is invalid.
+	MaxAgeSeconds int64
 }
 type TrendMaterialityGroup struct {
 	ID      string
 	Removed []string // exact preregistered singleton or grouped ablation
 }
 type TrendMaterialityInput struct {
-	FeatureID, ContentSHA256   string
-	EventAtUTC, AvailableAtUTC int64
+	FeatureID, ContentSHA256                  string
+	EventAtUTC, ObservedAtUTC, AvailableAtUTC int64
 }
 type TrendMaterialitySample struct {
-	ID, Condition, WorldSHA256, PropositionID, PropositionVersion string
-	Instrument                                                    string
-	Direction                                                     TrendDirection
-	DecisionAtUTC                                                 int64
+	ID, Condition, WorldID, WorldSHA256, PropositionID, PropositionVersion string
+	Instrument                                                             string
+	Direction                                                              TrendDirection
+	DecisionAtUTC                                                          int64
 	// RareRisk is a frozen condition, not identified from the eventual outcome.
 	RareRisk bool
 	Inputs   []TrendMaterialityInput
 }
 type TrendMaterialityPlan struct {
 	PreregistrationID, EvaluatorSHA256, FeatureVersion string
-	FrozenAtUTC                                        int64
-	Features                                           []TrendMaterialityFeature
-	Groups                                             []TrendMaterialityGroup
-	Samples                                            []TrendMaterialitySample
+	// SYNTHETIC only: declaration and freeze are caller-asserted logical
+	// experiment clocks, never authenticated historical/real preregistration.
+	EvidenceClass                   string
+	PreregisteredAtUTC, FrozenAtUTC int64
+	Features                        []TrendMaterialityFeature
+	Groups                          []TrendMaterialityGroup
+	Samples                         []TrendMaterialitySample
 }
 
 // Receipt is a caller-supplied replay result, not a self-issued approval.
 // Exact nonremoved input identities, evidence dates, world and common
 // evaluator are bound to a preregistered sample. ReceiptSHA256 identifies
-// the independent receipt record, not merely the categorical outcome.
+// the caller-claimed receipt record, not a locally authenticated digest
+// of raw evidence. Only structurally bound claims can own a digest slot.
 type TrendMaterialityReceipt struct {
 	PlanSHA256, ReceiptSHA256, SampleID, ArmID, WorldSHA256, EvaluatorSHA256 string
 	PropositionID, PropositionVersion                                        string
@@ -97,9 +104,9 @@ type TrendMaterialityGroupReport struct {
 	Cells          []TrendMaterialityCell
 }
 type TrendMaterialityReport struct {
-	PlanSHA256              string
-	RejectedVisibleReceipts int
-	Groups                  []TrendMaterialityGroupReport
+	PlanSHA256, DesignSHA256 string
+	RejectedVisibleReceipts  int
+	Groups                   []TrendMaterialityGroupReport
 	// REDUNDANT means unchanged on this complete frozen decision cohort only.
 	// It is never permission to discard data or remove a feature, especially
 	// a risk feature. No claim about prediction or economic information follows.
@@ -120,7 +127,7 @@ func materialCanonical(p TrendMaterialityPlan) (TrendMaterialityPlan, error) {
 	bad := func() (TrendMaterialityPlan, error) {
 		return TrendMaterialityPlan{}, errors.New("invalid frozen materiality plan")
 	}
-	if !materialID(p.PreregistrationID) || !materialDigest(p.EvaluatorSHA256) || !materialID(p.FeatureVersion) || !materialTime(p.FrozenAtUTC) ||
+	if !materialID(p.PreregistrationID) || !materialDigest(p.EvaluatorSHA256) || !materialID(p.FeatureVersion) || !materialTime(p.FrozenAtUTC) || p.EvidenceClass != "SYNTHETIC" || !materialTime(p.PreregisteredAtUTC) || p.PreregisteredAtUTC > p.FrozenAtUTC ||
 		len(p.Features) == 0 || len(p.Features) > TrendMaterialityMaxFeatures || len(p.Groups) == 0 || len(p.Groups) > TrendMaterialityMaxGroups || len(p.Samples) == 0 || len(p.Samples) > TrendMaterialityMaxSamples ||
 		len(p.Samples)*(len(p.Groups)+1) > TrendMaterialityMaxReceipts {
 		return bad()
@@ -130,7 +137,7 @@ func materialCanonical(p TrendMaterialityPlan) (TrendMaterialityPlan, error) {
 	sort.Slice(out.Features, func(i, j int) bool { return out.Features[i].ID < out.Features[j].ID })
 	features := make(map[string]bool, len(out.Features))
 	for i, f := range out.Features {
-		if !materialID(f.ID) || i > 0 && f.ID == out.Features[i-1].ID {
+		if !materialID(f.ID) || f.MaxAgeSeconds <= 0 || i > 0 && f.ID == out.Features[i-1].ID {
 			return bad()
 		}
 		features[f.ID] = f.Protected
@@ -164,11 +171,19 @@ func materialCanonical(p TrendMaterialityPlan) (TrendMaterialityPlan, error) {
 		at                int64
 	}
 	opportunities := map[opportunity]bool{}
+	worldHashes, worldIDs := map[string]string{}, map[string]string{}
 	for i, s := range out.Samples {
-		if !materialID(s.ID) || !materialID(s.Condition) || !materialDigest(s.WorldSHA256) || !materialID(s.PropositionID) || !materialID(s.PropositionVersion) || !materialID(s.Instrument) ||
-			(s.Direction != TrendUp && s.Direction != TrendDown) || !materialTime(s.DecisionAtUTC) || s.DecisionAtUTC < p.FrozenAtUTC || i > 0 && s.ID == out.Samples[i-1].ID || len(s.Inputs) != len(features) {
+		if !materialID(s.ID) || !materialID(s.Condition) || !materialID(s.WorldID) || !materialDigest(s.WorldSHA256) || !materialID(s.PropositionID) || !materialID(s.PropositionVersion) || !materialID(s.Instrument) ||
+			(s.Direction != TrendUp && s.Direction != TrendDown) || !materialTime(s.DecisionAtUTC) || s.DecisionAtUTC < p.PreregisteredAtUTC || i > 0 && s.ID == out.Samples[i-1].ID || len(s.Inputs) > len(features) {
 			return bad()
 		}
+		if h, ok := worldHashes[s.WorldID]; ok && h != s.WorldSHA256 {
+			return bad()
+		}
+		if id, ok := worldIDs[s.WorldSHA256]; ok && id != s.WorldID {
+			return bad()
+		}
+		worldHashes[s.WorldID], worldIDs[s.WorldSHA256] = s.WorldSHA256, s.WorldID
 		k := opportunity{s.WorldSHA256, s.Instrument, s.DecisionAtUTC}
 		if opportunities[k] {
 			return bad()
@@ -176,8 +191,16 @@ func materialCanonical(p TrendMaterialityPlan) (TrendMaterialityPlan, error) {
 		opportunities[k] = true
 		s.Inputs = materialInputs(s.Inputs)
 		for j, v := range s.Inputs {
-			if v.FeatureID != out.Features[j].ID || !materialDigest(v.ContentSHA256) || !materialTime(v.EventAtUTC) || !materialTime(v.AvailableAtUTC) || v.EventAtUTC > v.AvailableAtUTC || v.AvailableAtUTC > s.DecisionAtUTC {
+			// Roster malformation is structural; individual missing/invalid
+			// observations are retained and diagnosed as UNKNOWN at evaluation.
+			if _, ok := features[v.FeatureID]; !ok || j > 0 && v.FeatureID == s.Inputs[j-1].FeatureID || len(v.ContentSHA256) > 64 {
 				return bad()
+			}
+			// Invalid digest text remains diagnosable without lossy JSON normalization.
+			for _, c := range v.ContentSHA256 {
+				if c > 127 {
+					return bad()
+				}
 			}
 		}
 		out.Samples[i] = s
@@ -185,10 +208,52 @@ func materialCanonical(p TrendMaterialityPlan) (TrendMaterialityPlan, error) {
 	return out, nil
 }
 
-func materialPlanDigest(p TrendMaterialityPlan) string {
-	b, _ := json.Marshal(p)
-	h := sha256.Sum256(append([]byte("T324.2/materiality.v1\x00"), b...))
+func materialHash(domain string, v any) string {
+	b, _ := json.Marshal(v)
+	h := sha256.Sum256(append([]byte(domain+"\x00"), b...))
 	return hex.EncodeToString(h[:])
+}
+
+// Design identity omits later frozen content and freeze clock. A synthetic
+// replay bundle binds that design together with exact world/feature contents.
+// Both clocks/identities are caller declarations, not proof of real preregistration.
+func materialDesignDigest(p TrendMaterialityPlan) string {
+	q := p
+	q.FrozenAtUTC = 0
+	q.Samples = append([]TrendMaterialitySample(nil), p.Samples...)
+	for i := range q.Samples {
+		q.Samples[i].WorldSHA256 = ""
+		q.Samples[i].Inputs = nil
+	}
+	return materialHash("T324.2/materiality-design.v2", q)
+}
+func materialPlanDigest(p TrendMaterialityPlan) string {
+	return materialHash("T324.2/materiality-synthetic-world.v2", struct {
+		DesignSHA256 string
+		Bundle       TrendMaterialityPlan
+	}{materialDesignDigest(p), p})
+}
+
+// materialSampleReason diagnoses individual observation defects without
+// silently changing the frozen denominator. A removed stale feature cannot
+// rescue a missing/unusable baseline; both arms require a valid common world.
+func materialSampleReason(s TrendMaterialitySample, fs []TrendMaterialityFeature) string {
+	if len(s.Inputs) != len(fs) {
+		return "missing_frozen_input"
+	}
+	for i, v := range s.Inputs {
+		if !materialDigest(v.ContentSHA256) || !materialTime(v.EventAtUTC) || !materialTime(v.ObservedAtUTC) || !materialTime(v.AvailableAtUTC) || v.EventAtUTC > v.ObservedAtUTC || v.ObservedAtUTC > v.AvailableAtUTC {
+			return "invalid_input_clock_or_digest"
+		}
+		if v.AvailableAtUTC > s.DecisionAtUTC {
+			return "input_unavailable_at_decision"
+		}
+		// UTC seconds are bounded positive timestamps; subtraction cannot overflow.
+		if s.DecisionAtUTC-v.EventAtUTC > fs[i].MaxAgeSeconds {
+			return "stale_frozen_input"
+		}
+	}
+	return ""
 }
 func (p TrendMaterialityPlan) Digest() (string, error) {
 	q, e := materialCanonical(p)
@@ -208,11 +273,11 @@ type materialValue struct {
 	bound          bool
 }
 
-func materialCheck(r TrendMaterialityReceipt, s TrendMaterialitySample, g TrendMaterialityGroup, planSHA, evaluator string) materialValue {
+func materialCheck(r TrendMaterialityReceipt, s TrendMaterialitySample, g TrendMaterialityGroup, planSHA, evaluator string, frozenAt int64, sampleReason string) materialValue {
 	v := materialValue{r: r, status: "INVALID", reason: "receipt_binding"}
 	if r.PlanSHA256 != planSHA || !materialDigest(r.ReceiptSHA256) || r.WorldSHA256 != s.WorldSHA256 || r.EvaluatorSHA256 != evaluator ||
 		r.PropositionID != s.PropositionID || r.PropositionVersion != s.PropositionVersion || r.DecisionAtUTC != s.DecisionAtUTC ||
-		!materialTime(r.AvailableAtUTC) || r.AvailableAtUTC < r.DecisionAtUTC {
+		!materialTime(r.AvailableAtUTC) || r.AvailableAtUTC < r.DecisionAtUTC || r.AvailableAtUTC < frozenAt {
 		return v
 	}
 	if len(r.Inputs) > TrendMaterialityMaxFeatures {
@@ -229,6 +294,13 @@ func materialCheck(r TrendMaterialityReceipt, s TrendMaterialitySample, g TrendM
 		return v
 	}
 	v.bound = true
+	// A declared failure remains a failure. A complete outcome cannot certify
+	// unusable common-world inputs even if the ablation omitted the bad feature.
+	if r.Status == "COMPLETE" && sampleReason != "" {
+		v.status = "UNKNOWN"
+		v.reason = sampleReason
+		return v
+	}
 	switch r.Status {
 	case "FAILED", "UNKNOWN", "INVALID":
 		// Failure rows cannot assert successful decision results.
@@ -319,8 +391,9 @@ func EvaluateTrendFeatureMateriality(plan TrendMaterialityPlan, reviewAtUTC int6
 	if !materialTime(reviewAtUTC) || reviewAtUTC < p.FrozenAtUTC || len(receipts) > TrendMaterialityMaxReceipts {
 		return TrendMaterialityReport{}, errors.New("invalid review or transport bound")
 	}
-	out := TrendMaterialityReport{PlanSHA256: materialPlanDigest(p)}
+	out := TrendMaterialityReport{PlanSHA256: materialPlanDigest(p), DesignSHA256: materialDesignDigest(p)}
 	samples := map[string]TrendMaterialitySample{}
+	sampleReasons := map[string]string{}
 	groups := map[string]TrendMaterialityGroup{TrendMaterialityBaseline: {ID: TrendMaterialityBaseline}}
 	protected := map[string]bool{}
 	for _, f := range p.Features {
@@ -328,6 +401,7 @@ func EvaluateTrendFeatureMateriality(plan TrendMaterialityPlan, reviewAtUTC int6
 	}
 	for _, s := range p.Samples {
 		samples[s.ID] = s
+		sampleReasons[s.ID] = materialSampleReason(s, p.Features)
 	}
 	for _, g := range p.Groups {
 		groups[g.ID] = g
@@ -347,7 +421,7 @@ func EvaluateTrendFeatureMateriality(plan TrendMaterialityPlan, reviewAtUTC int6
 		}
 		k := materialSlot{r.SampleID, r.ArmID}
 		counts[k]++
-		v := materialCheck(r, s, g, out.PlanSHA256, p.EvaluatorSHA256)
+		v := materialCheck(r, s, g, out.PlanSHA256, p.EvaluatorSHA256, p.FrozenAtUTC, sampleReasons[s.ID])
 		if counts[k] == 1 {
 			values[k] = v
 		}
@@ -380,6 +454,9 @@ func EvaluateTrendFeatureMateriality(plan TrendMaterialityPlan, reviewAtUTC int6
 		}
 		if s.DecisionAtUTC > reviewAtUTC {
 			return materialValue{status: "UNKNOWN", reason: "pending_decision"}
+		}
+		if reason := sampleReasons[s.ID]; reason != "" {
+			return materialValue{status: "UNKNOWN", reason: reason}
 		}
 		return materialValue{status: "MISSING", reason: "missing_receipt"}
 	}
