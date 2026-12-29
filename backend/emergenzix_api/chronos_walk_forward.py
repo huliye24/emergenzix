@@ -17,7 +17,7 @@ from typing import Any, Iterable
 
 SYMBOLS = ("btcusdt", "ethusdt", "bnbusdt")
 TIMEFRAMES = {"15m": (1, 672), "1h": (4, 168), "4h": (16, 42)}
-MODEL_IDS = ("amazon/chronos-3-base",)
+MODEL_IDS = ("amazon/chronos-3-large",)
 
 
 @dataclass(frozen=True)
