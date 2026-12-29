@@ -82,13 +82,13 @@ type KILRL14Action struct {
 // the other fields; EvidenceSHA points to external evaluation evidence.
 // Neither hash authenticates the source or proves that evaluation occurred.
 type KILRL14Receipt struct {
-	ID, PlanSHA, TraceSHA, DataSHA, SchemaSHA, EvaluatorSHA, CostSHA    string
-	BaselinePoolSHA, BaselineEvidenceSHA, CandidatePoolSHA, EvidenceSHA string
-	Outcome, Reason                                                     string
-	BaselineScore, CandidateScore                                       float64
-	DevelopmentCutoff, EvaluatedAt                                      int64
-	WorkUnits                                                           int
-	ReceiptSHA                                                          string
+	ID, PlanSHA, TraceSHA, ProgramSHA, DataSHA, SchemaSHA, EvaluatorSHA, CostSHA string
+	BaselinePoolSHA, BaselineEvidenceSHA, CandidatePoolSHA, EvidenceSHA          string
+	Outcome, Reason                                                              string
+	BaselineScore, CandidateScore                                                float64
+	DevelopmentCutoff, EvaluatedAt                                               int64
+	WorkUnits                                                                    int
+	ReceiptSHA                                                                   string
 }
 
 type KILRL14Trial struct {
@@ -112,15 +112,18 @@ type KILRL14ActionReceipt struct {
 }
 
 type KILRL14TrialResult struct {
-	Arm                                              string
-	Trial                                            int
-	Status, Reason, TraceSHA, ReceiptSHA, ArchiveSHA string
-	AttemptedActions, EvaluationWork                 int
-	ClaimedEvaluationWork                            int
-	BudgetExceeded                                   bool
-	Steps                                            []KILRL14ActionReceipt
-	RewardKnown                                      bool
-	Reward                                           float64
+	Arm                                                          string
+	Trial                                                        int
+	Status, Reason, TraceSHA, ProgramSHA, ReceiptSHA, ArchiveSHA string
+	CandidatePoolSHA, EvidenceSHA                                string
+	ClaimedScore                                                 float64
+	AttemptedActions, EvaluationWork                             int
+	EvaluationWorkKnown                                          bool
+	ClaimedEvaluationWork                                        int
+	BudgetExceeded                                               bool
+	Steps                                                        []KILRL14ActionReceipt
+	RewardKnown                                                  bool
+	Reward                                                       float64
 }
 
 type KILRL14ArmResult struct {
@@ -257,10 +260,31 @@ func KILRL14TraceSHA(p KILRL14Plan, arm string, ordinal int, actions []KILRL14Ac
 	}{planSHA, arm, ordinal, snapshot}), nil
 }
 
+// ProgramSHA identifies the frozen candidate formula independently of arm,
+// trial, and policy mask. Distinct trace receipts for identical deterministic
+// formulas cannot justify different candidate scores or evaluation evidence.
+func KILRL14ProgramSHA(p KILRL14Plan, actions []KILRL14Action) (string, error) {
+	ph, err := KILRL14PlanSHA(p)
+	if err != nil || len(actions) < 4 || len(actions) > p.MaxActions {
+		return "", errors.New("invalid program envelope")
+	}
+	tokens := make([]KILRL14Token, len(actions))
+	for i, a := range actions {
+		if !kilRL14ID(string(a.Token)) {
+			return "", errors.New("invalid program token")
+		}
+		tokens[i] = a.Token
+	}
+	return kilRL14Hash("KILRL14/program/v1", struct {
+		Plan   string
+		Tokens []KILRL14Token
+	}{ph, tokens}), nil
+}
+
 func KILRL14ReceiptSHA(r KILRL14Receipt) string {
 	// Check string lengths before JSON encoding; hostile oversized receipt
 	// bodies must never create an unbounded hashing workload.
-	for _, s := range []string{r.ID, r.PlanSHA, r.TraceSHA, r.DataSHA, r.SchemaSHA, r.EvaluatorSHA, r.CostSHA,
+	for _, s := range []string{r.ID, r.PlanSHA, r.TraceSHA, r.ProgramSHA, r.DataSHA, r.SchemaSHA, r.EvaluatorSHA, r.CostSHA,
 		r.BaselinePoolSHA, r.BaselineEvidenceSHA, r.CandidatePoolSHA, r.EvidenceSHA, r.Outcome, r.Reason, r.ReceiptSHA} {
 		if len(s) > 128 {
 			return ""
@@ -406,6 +430,8 @@ func kilRL14Fail(r KILRL14TrialResult, reason string) KILRL14TrialResult {
 	r.Reason = reason
 	r.RewardKnown = false
 	r.Reward = 0
+	r.EvaluationWork = 0
+	r.EvaluationWorkKnown = false
 	return kilRL14Archive(r)
 }
 
@@ -421,9 +447,7 @@ func kilRL14Trial(p KILRL14Plan, planSHA, arm string, ordinal int, t KILRL14Tria
 		r.ReceiptSHA = KILRL14ReceiptSHA(*t.Receipt)
 		r.ClaimedEvaluationWork = t.Receipt.WorkUnits
 		r.BudgetExceeded = t.Receipt.WorkUnits > p.MaxEvaluationWork
-		if t.Receipt.WorkUnits >= 0 && t.Receipt.WorkUnits <= p.MaxEvaluationWork {
-			r.EvaluationWork = t.Receipt.WorkUnits
-		}
+
 	}
 	if priorPending {
 		return kilRL14Fail(r, "PRIOR_EPISODE_PENDING")
@@ -480,6 +504,10 @@ func kilRL14Trial(p KILRL14Plan, planSHA, arm string, ordinal int, t KILRL14Tria
 		r.Reason = "INCOMPLETE_EXPRESSION"
 		return r
 	}
+	r.ProgramSHA, err = KILRL14ProgramSHA(p, t.Actions)
+	if err != nil || r.ProgramSHA == "" {
+		return kilRL14Fail(r, "INVALID_PROGRAM_IDENTITY")
+	}
 	if t.Receipt == nil {
 		r.Status = KILRL14Pending
 		r.Reason = "NO_EVALUATION_RECEIPT"
@@ -487,7 +515,7 @@ func kilRL14Trial(p KILRL14Plan, planSHA, arm string, ordinal int, t KILRL14Tria
 	}
 	x := *t.Receipt
 	if !kilRL14ID(x.ID) || r.ReceiptSHA == "" || x.ReceiptSHA != r.ReceiptSHA || receiptIDs[x.ID] != 1 || receiptDigests[x.ReceiptSHA] != 1 ||
-		x.PlanSHA != planSHA || x.TraceSHA != r.TraceSHA || x.DataSHA != p.DataSHA || x.SchemaSHA != p.SchemaSHA || x.EvaluatorSHA != p.EvaluatorSHA || x.CostSHA != p.CostSHA ||
+		x.PlanSHA != planSHA || x.TraceSHA != r.TraceSHA || x.ProgramSHA != r.ProgramSHA || x.DataSHA != p.DataSHA || x.SchemaSHA != p.SchemaSHA || x.EvaluatorSHA != p.EvaluatorSHA || x.CostSHA != p.CostSHA ||
 		x.BaselinePoolSHA != p.BaselinePoolSHA || x.BaselineEvidenceSHA != p.BaselineEvidenceSHA ||
 		math.Float64bits(x.BaselineScore) != math.Float64bits(p.BaselineScore) || !kilRL14SHA(x.EvidenceSHA) ||
 		x.DevelopmentCutoff != p.DevelopmentCutoff || x.EvaluatedAt < p.DevelopmentCutoff || x.EvaluatedAt > p.ReviewCutoff ||
@@ -501,6 +529,9 @@ func kilRL14Trial(p KILRL14Plan, planSHA, arm string, ordinal int, t KILRL14Tria
 			return kilRL14Fail(r, "INVALID_EVALUATED_SCORE")
 		}
 		r.Status = KILRL14Evaluated
+		r.CandidatePoolSHA = x.CandidatePoolSHA
+		r.EvidenceSHA = x.EvidenceSHA
+		r.ClaimedScore = x.CandidateScore
 		r.RewardKnown = true
 		r.Reward = x.CandidateScore - p.BaselineScore
 	case KILRL14Invalid, KILRL14Unknown:
@@ -508,11 +539,55 @@ func kilRL14Trial(p KILRL14Plan, planSHA, arm string, ordinal int, t KILRL14Tria
 			return kilRL14Fail(r, "INVALID_FAILURE_RECEIPT")
 		}
 		r.Status = x.Outcome
+		r.EvidenceSHA = x.EvidenceSHA
 		r.Reason = x.Reason // explicit missing, never numeric success
 	default:
 		return kilRL14Fail(r, "UNKNOWN_RECEIPT_OUTCOME")
 	}
+	// Only structurally linked, valid terminal receipt claims count as bound
+	// evaluation work. This is not an independent measurement of compute usage.
+	r.EvaluationWork = x.WorkUnits
+	r.EvaluationWorkKnown = true
 	return kilRL14Archive(r)
+}
+
+// Reject all sides of contradictory linked claims, regardless of arm order.
+// Candidate formula and pool each bind a single score and evidence digest in
+// the frozen deterministic plan; the same evidence digest may not be reused
+// to assert different candidate or score identities.
+func kilRL14ReconcileEvaluations(report *KILRL14Report) {
+	type signature struct {
+		Program, Pool, Evidence string
+		Score                   uint64
+	}
+	programs, pools, evidence := map[string]signature{}, map[string]signature{}, map[string]signature{}
+	badProgram, badPool, badEvidence := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	observe := func(m map[string]signature, bad map[string]bool, key string, s signature) {
+		if prev, ok := m[key]; ok && prev != s {
+			bad[key] = true
+		} else if !ok {
+			m[key] = s
+		}
+	}
+	for _, a := range report.Arms {
+		for _, r := range a.Trials {
+			if r.Status != KILRL14Evaluated {
+				continue
+			}
+			sig := signature{r.ProgramSHA, r.CandidatePoolSHA, r.EvidenceSHA, math.Float64bits(r.ClaimedScore)}
+			observe(programs, badProgram, r.ProgramSHA, sig)
+			observe(pools, badPool, r.CandidatePoolSHA, sig)
+			observe(evidence, badEvidence, r.EvidenceSHA, sig)
+		}
+	}
+	for i := range report.Arms {
+		for j, r := range report.Arms[i].Trials {
+			if r.Status == KILRL14Evaluated && (badProgram[r.ProgramSHA] || badPool[r.CandidatePoolSHA] || badEvidence[r.EvidenceSHA]) {
+				report.Arms[i].Trials[j] = kilRL14Fail(r, "CONFLICTING_EVALUATION")
+				report.Status = KILRL14Hold
+			}
+		}
+	}
 }
 
 // KILRL14Audit accepts exactly the three declared arms and records every trial
@@ -551,6 +626,16 @@ func KILRL14Audit(p KILRL14Plan, expectedSHA string, arms []KILRL14Arm) (KILRL14
 		for i, t := range byKind[kind].Trials {
 			r := kilRL14Trial(p, planSHA, kind, i+1, t, receiptIDs, receiptDigests, priorPending)
 			a.Trials = append(a.Trials, r)
+			if r.Status == KILRL14Pending {
+				priorPending = true
+			}
+		}
+		report.Arms = append(report.Arms, a)
+	}
+	kilRL14ReconcileEvaluations(&report)
+	for i := range report.Arms {
+		a := &report.Arms[i]
+		for _, r := range a.Trials {
 			a.AttemptedActions += r.AttemptedActions
 			a.EvaluationWork += r.EvaluationWork
 			if r.BudgetExceeded {
@@ -565,14 +650,12 @@ func KILRL14Audit(p KILRL14Plan, expectedSHA string, arms []KILRL14Arm) (KILRL14
 				a.Unknown++
 			case KILRL14Pending:
 				a.Pending++
-				priorPending = true
 				report.Status = KILRL14Hold
 			}
 		}
 		if a.AttemptedActions+a.EvaluationWork > p.MaxWorkPerArm {
 			report.Status = KILRL14Hold
 		}
-		report.Arms = append(report.Arms, a)
 	}
 	return report, nil
 }

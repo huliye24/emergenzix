@@ -43,10 +43,14 @@ func kilRL14TestReceipt(t *testing.T, p KILRL14Plan, kind string, ordinal int, t
 	if e != nil {
 		t.Fatal(e)
 	}
-	r := KILRL14Receipt{ID: kind + "-" + string(rune('0'+ordinal)), PlanSHA: ph, TraceSHA: th,
+	pr, e := KILRL14ProgramSHA(p, trace)
+	if e != nil {
+		t.Fatal(e)
+	}
+	r := KILRL14Receipt{ProgramSHA: pr, ID: kind + "-" + string(rune('0'+ordinal)), PlanSHA: ph, TraceSHA: th,
 		DataSHA: p.DataSHA, SchemaSHA: p.SchemaSHA, EvaluatorSHA: p.EvaluatorSHA, CostSHA: p.CostSHA,
 		BaselinePoolSHA: p.BaselinePoolSHA, BaselineEvidenceSHA: p.BaselineEvidenceSHA,
-		CandidatePoolSHA: kilRL14TestSHA("1"), EvidenceSHA: kilRL14TestSHA("2"),
+		CandidatePoolSHA: kilRL14Hash("fixture/pool", pr), EvidenceSHA: kilRL14Hash("fixture/evidence", pr),
 		Outcome: KILRL14Evaluated, BaselineScore: p.BaselineScore, CandidateScore: score,
 		DevelopmentCutoff: p.DevelopmentCutoff, EvaluatedAt: p.ReviewCutoff, WorkUnits: 12}
 	r.ReceiptSHA = KILRL14ReceiptSHA(r)
@@ -59,6 +63,13 @@ func kilRL14TestArms(t *testing.T, p KILRL14Plan) []KILRL14Arm {
 	for a := range out {
 		for i := 1; i <= p.TrialsPerArm; i++ {
 			trace := kilRL14TestTrace()
+			if out[a].Kind == KILRL14Proposal {
+				trace[3] = KILRL14Action{KILRL14TokenAdd, []KILRL14Token{KILRL14TokenAdd}}
+			}
+			if out[a].Kind == KILRL14Toy {
+				trace[3] = KILRL14Action{KILRL14TokenDiv, []KILRL14Token{KILRL14TokenDiv}}
+				trace[5] = KILRL14Action{KILRL14TokenMul, []KILRL14Token{KILRL14TokenMul}}
+			}
 			out[a].Trials = append(out[a].Trials, KILRL14Trial{Actions: trace, Receipt: kilRL14TestReceipt(t, p, out[a].Kind, i, trace, scores[a])})
 		}
 	}
@@ -316,5 +327,86 @@ func TestKILRL14RandomMaskAndReceiptReplay(t *testing.T) {
 	r := kilRL14TestAudit(t, p, a)
 	if r.Arms[1].Trials[0].RewardKnown || r.Arms[2].Trials[0].RewardKnown {
 		t.Fatal("duplicate receipt accepted")
+	}
+}
+
+func TestKILRL14CrossArmDeterministicEvaluationConsistency(t *testing.T) {
+	p := kilRL14TestPlan(1)
+	a := kilRL14TestArms(t, p)
+	same := kilRL14TestTrace()
+	// Identical frozen program, data, evaluator, cost, baseline and linked pool
+	// evidence cannot produce different deterministic evaluation scores.
+	for i := 0; i < 2; i++ {
+		a[i].Trials[0] = KILRL14Trial{Actions: same, Receipt: kilRL14TestReceipt(t, p, a[i].Kind, 1, same, float64(i))}
+	}
+	r := kilRL14TestAudit(t, p, a)
+	if r.Status != KILRL14Hold {
+		t.Fatal("contradictory frozen results not held")
+	}
+	for _, x := range r.Arms {
+		if len(x.Trials) != 1 || x.Trials[0].Reason != "CONFLICTING_EVALUATION" || x.Trials[0].RewardKnown || x.EvaluationWork != 0 || x.Trials[0].EvaluationWorkKnown || x.Trials[0].ClaimedEvaluationWork != 12 || x.Trials[0].ArchiveSHA == "" {
+			t.Fatalf("conflicting result not retained fail closed: %+v", x)
+		}
+	}
+	// Same deterministic formula and score, separately bound trace IDs, is
+	// legitimate repeated evidence rather than conflicting score claims.
+	for i := 0; i < 2; i++ {
+		a[i].Trials[0].Receipt = kilRL14TestReceipt(t, p, a[i].Kind, 1, same, 0.75)
+	}
+	r = kilRL14TestAudit(t, p, a)
+	if r.Status != KILRL14FixtureOnly {
+		t.Fatalf("identical candidate/evidence rejected: %+v", r)
+	}
+	for _, x := range r.Arms {
+		if x.Evaluated != 1 || x.Trials[0].Reward != 0.5 || !x.Trials[0].EvaluationWorkKnown {
+			t.Fatalf("same frozen score failed: %+v", x)
+		}
+	}
+	// Different legal formulas may not borrow one another's candidate/evidence digest.
+	a = kilRL14TestArms(t, p)
+	a[0].Trials[0].Receipt.EvidenceSHA = a[1].Trials[0].Receipt.EvidenceSHA
+	a[0].Trials[0].Receipt.ReceiptSHA = KILRL14ReceiptSHA(*a[0].Trials[0].Receipt)
+	r = kilRL14TestAudit(t, p, a)
+	if r.Status != KILRL14Hold || r.Arms[1].Trials[0].RewardKnown || r.Arms[2].Trials[0].RewardKnown || !r.Arms[0].Trials[0].RewardKnown {
+		t.Fatalf("cross-program evidence reuse not isolated: %+v", r)
+	}
+}
+func TestKILRL14ClaimedAndBoundWorkAreDistinct(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		mut  func(*KILRL14Trial)
+	}{
+		{"stale", func(x *KILRL14Trial) {
+			x.Receipt.EvaluatedAt = 999
+			x.Receipt.ReceiptSHA = KILRL14ReceiptSHA(*x.Receipt)
+		}},
+		{"misbound", func(x *KILRL14Trial) {
+			x.Receipt.TraceSHA = kilRL14TestSHA("3")
+			x.Receipt.ReceiptSHA = KILRL14ReceiptSHA(*x.Receipt)
+		}},
+		{"premature", func(x *KILRL14Trial) { x.Actions = x.Actions[:3] }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := kilRL14TestPlan(1)
+			a := kilRL14TestArms(t, p)
+			tc.mut(&a[0].Trials[0])
+			r := kilRL14TestAudit(t, p, a).Arms[2]
+			x := r.Trials[0]
+			if r.EvaluationWork != 0 || x.EvaluationWorkKnown || x.ClaimedEvaluationWork != 12 || x.ArchiveSHA == "" || x.RewardKnown {
+				t.Fatalf("unbound work counted: %+v", r)
+			}
+		})
+	}
+	p := kilRL14TestPlan(1)
+	a := kilRL14TestArms(t, p)
+	x := a[0].Trials[0].Receipt
+	x.Outcome = KILRL14Unknown
+	x.Reason = "INVALID_DATA"
+	x.CandidatePoolSHA = ""
+	x.CandidateScore = 0
+	x.ReceiptSHA = KILRL14ReceiptSHA(*x)
+	r := kilRL14TestAudit(t, p, a).Arms[2]
+	if r.EvaluationWork != 12 || !r.Trials[0].EvaluationWorkKnown || r.Trials[0].RewardKnown {
+		t.Fatalf("bound negative outcome work lost: %+v", r)
 	}
 }
