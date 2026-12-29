@@ -139,17 +139,23 @@ func jlm03Canonical(p JLM03Plan) (JLM03Plan, error) {
 		return JLM03Plan{}, bad
 	}
 	seen := map[string]JLM03MetricSpec{}
-	defs := map[string]bool{}
+	defs := map[string]string{}
 	groups := map[string]string{}
 	sources := map[string]string{}
 	for _, s := range p.Metrics {
 		axis := jlm03Axis(s.Metric)
 		if axis == "" || !jlm01Identifier(s.Unit) || !jlm01Identifier(s.SourceID) || !jlm01Identifier(s.SourceVersion) ||
-			!jlm01Identifier(s.DefinitionID) || !jlm01Identifier(s.IndependenceGroup) || defs[s.DefinitionID] ||
+			!jlm01Identifier(s.DefinitionID) || !jlm01Identifier(s.IndependenceGroup) ||
 			(jlm03Core(s.Metric) && !s.Required) || !jlm03Finite(s.Trigger) {
 			return JLM03Plan{}, bad
 		}
 		if _, exists := seen[s.Metric]; exists {
+			return JLM03Plan{}, bad
+		}
+		// The same velocity definition may be observed at two times. No
+		// unrelated metric may alias that definition or any other definition.
+		if previous, exists := defs[s.DefinitionID]; exists &&
+			!((previous == JLM03PriorVelocity && s.Metric == JLM03Velocity) || (previous == JLM03Velocity && s.Metric == JLM03PriorVelocity)) {
 			return JLM03Plan{}, bad
 		}
 		// Positive magnitudes denote downside, expansion or withdrawal.
@@ -171,9 +177,12 @@ func jlm03Canonical(p JLM03Plan) (JLM03Plan, error) {
 		groups[s.IndependenceGroup] = axis
 		sources[s.SourceID] = axis
 		seen[s.Metric] = s
-		defs[s.DefinitionID] = true
+		defs[s.DefinitionID] = s.Metric
 	}
-	if seen[JLM03PriorVelocity].Unit != seen[JLM03Velocity].Unit || p.ExhaustionVelocityMax >= seen[JLM03Velocity].Trigger {
+	priorSpec, currentSpec := seen[JLM03PriorVelocity], seen[JLM03Velocity]
+	if priorSpec.Unit != currentSpec.Unit || priorSpec.DefinitionID != currentSpec.DefinitionID ||
+		priorSpec.SourceID != currentSpec.SourceID || priorSpec.SourceVersion != currentSpec.SourceVersion ||
+		priorSpec.IndependenceGroup != currentSpec.IndependenceGroup || p.ExhaustionVelocityMax >= currentSpec.Trigger {
 		return JLM03Plan{}, bad
 	}
 	p.Metrics = append([]JLM03MetricSpec{}, p.Metrics...)
@@ -251,6 +260,12 @@ func JLM03Audit(p JLM03Plan, expectedPlanSHA string, rows []JLM03Observation) (J
 			r.EventAt.Before(p.WindowStart) || r.EventAt.After(p.WindowEnd) || r.EventAt.Before(maxEvent) || r.ObservedAt.Before(maxObserved) || r.AvailableAt.Before(maxAvailable) {
 			return bad("INVALID_VISIBLE_CLOCK_OR_ORDER")
 		}
+		// A current-window summary can incorporate an earlier source event,
+		// but it cannot be observed as a complete window before its close.
+		// The expressly earlier prior velocity is a separate observation.
+		if r.Metric != JLM03PriorVelocity && r.ObservedAt.Before(p.WindowEnd) {
+			return bad("UNMATURE_WINDOW_EVIDENCE")
+		}
 		maxEvent, maxObserved, maxAvailable = r.EventAt, r.ObservedAt, r.AvailableAt
 		if axis, exists := receiptAxes[r.EvidenceSHA256]; exists && axis != jlm03Axis(r.Metric) {
 			return bad("CROSS_AXIS_EVIDENCE_ALIAS")
@@ -297,7 +312,7 @@ func JLM03Audit(p JLM03Plan, expectedPlanSHA string, rows []JLM03Observation) (J
 	}
 	// The prior observation must precede the present downside measurement.
 	prior, velocity := out.Evidence[by[JLM03PriorVelocity]], out.Evidence[by[JLM03Velocity]]
-	if prior.Observed != nil && velocity.Observed != nil && prior.Status == "KNOWN" && velocity.Status == "KNOWN" && !prior.Observed.EventAt.Before(velocity.Observed.EventAt) {
+	if prior.Observed != nil && velocity.Observed != nil && prior.Status == "KNOWN" && velocity.Status == "KNOWN" && (!prior.Observed.EventAt.Before(velocity.Observed.EventAt) || prior.Observed.EvidenceSHA256 == velocity.Observed.EvidenceSHA256) {
 		return bad("INVALID_PRIOR_VELOCITY_ORDER")
 	}
 	if out.RequiredCoverage.Observed != out.RequiredCoverage.Expected {
@@ -324,7 +339,7 @@ func JLM03Audit(p JLM03Plan, expectedPlanSHA string, rows []JLM03Observation) (J
 	case axes.Downside:
 		out.Stage = "ORDERED_DOWNSIDE"
 		out.Reason = "DOWNSIDE_WITHOUT_CASCADE_CONFIRMATION"
-	case prior.Status == "KNOWN" && triggered(JLM03PriorVelocity) && *velocity.Observed.Value <= p.ExhaustionVelocityMax &&
+	case prior.Status == "KNOWN" && triggered(JLM03PriorVelocity) && *velocity.Observed.Value < *prior.Observed.Value && *velocity.Observed.Value <= p.ExhaustionVelocityMax &&
 		*accel.Observed.Value <= p.ExhaustionAccelerationMax && !axes.SellFlow && !triggered(JLM03Spread) && !triggered(JLM03Depth):
 		out.Stage = "EXHAUSTION_OBSERVE"
 		out.Reason = "PRIOR_DOWNSIDE_WEAKENING_WITHOUT_PRESSURE"

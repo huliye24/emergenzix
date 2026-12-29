@@ -13,7 +13,7 @@ func jlm03Fixture() (JLM03Plan, []JLM03Observation) {
 	start := end.Add(-10 * time.Second)
 	identity := JLM01Identity{Symbol: "BTCUSDT", Timeframe: "synthetic", BarCloseAt: end, DataID: "data", FeatureSetID: "features", FeatureVersion: "v1"}
 	metrics := []JLM03MetricSpec{
-		{Metric: JLM03PriorVelocity, Unit: "log/s", SourceID: "price-stream", SourceVersion: "v1", DefinitionID: "prior", IndependenceGroup: "price", Comparison: "GE", Trigger: 1},
+		{Metric: JLM03PriorVelocity, Unit: "log/s", SourceID: "price-stream", SourceVersion: "v1", DefinitionID: "speed", IndependenceGroup: "price", Comparison: "GE", Trigger: 1},
 		{Metric: JLM03Velocity, Unit: "log/s", SourceID: "price-stream", SourceVersion: "v1", DefinitionID: "speed", IndependenceGroup: "price", Required: true, Comparison: "GE", Trigger: 1},
 		{Metric: JLM03Acceleration, Unit: "log/s2", SourceID: "price-stream", SourceVersion: "v1", DefinitionID: "accel", IndependenceGroup: "price", Required: true, Comparison: "GE", Trigger: 2},
 		{Metric: JLM03Volume, Unit: "ratio_change", SourceID: "flow-stream", SourceVersion: "v1", DefinitionID: "volume", IndependenceGroup: "flow", Comparison: "GE", Trigger: 2},
@@ -239,5 +239,71 @@ func TestJLM03PITAndDeterminism(t *testing.T) {
 	r = jlm03Run(t, p, rows)
 	if !reflect.DeepEqual(baseline, r) {
 		t.Fatal("determinism or input mutation")
+	}
+}
+
+func TestJLM03MatureWindowAndComparableWeakening(t *testing.T) {
+	p, rows := jlm03Fixture()
+	// Earlier source event is allowed, but the complete current-window
+	// observation is not available/observed before that window completes.
+	rows[1].EventAt = p.WindowEnd.Add(-time.Second)
+	r := jlm03Run(t, p, rows)
+	if r.Status != "DESCRIPTIVE" || !jlm03Evidence(t, r, JLM03Velocity).Observed.EventAt.Before(p.WindowEnd) {
+		t.Fatal("asynchronous source wrongly excluded")
+	}
+	rows[1].ObservedAt = p.WindowEnd.Add(-time.Second)
+	rows[1].AvailableAt = p.WindowEnd
+	sha, err := JLM03PlanSHA(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err = JLM03Audit(p, sha, rows)
+	if err == nil || r.Stage != "UNKNOWN" || r.Reason != "UNMATURE_WINDOW_EVIDENCE" {
+		t.Fatal("unfinished current summary accepted")
+	}
+
+	for _, c := range []struct {
+		name       string
+		prior, now float64
+		want       string
+	}{
+		{"increased", .2, .8, "DOWNSIDE_NOT_CONFIRMED"},
+		{"equal", .2, .2, "DOWNSIDE_NOT_CONFIRMED"},
+		{"strict weakening", .8, .2, "EXHAUSTION_OBSERVE"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			p, rows := jlm03Fixture()
+			// The two trigger thresholds are allowed to differ. They never
+			// substitute for measuring actual comparable weakening.
+			p.Metrics[0].Trigger = .1
+			p.ExhaustionVelocityMax = .9
+			jlm03Set(rows, JLM03PriorVelocity, c.prior)
+			jlm03Set(rows, JLM03Velocity, c.now)
+			jlm03Set(rows, JLM03Acceleration, -2)
+			r := jlm03Run(t, p, rows)
+			if r.Stage != c.want {
+				t.Fatalf("wrong weakening stage: %s", r.Stage)
+			}
+		})
+	}
+	p, _ = jlm03Fixture()
+	p.Metrics[0].DefinitionID = "different-velocity"
+	if _, err := JLM03PlanSHA(p); err == nil {
+		t.Fatal("incomparable prior definition accepted")
+	}
+	p, _ = jlm03Fixture()
+	p.Metrics[0].SourceVersion = "v2"
+	if _, err := JLM03PlanSHA(p); err == nil {
+		t.Fatal("incomparable prior version accepted")
+	}
+	p, rows = jlm03Fixture()
+	rows[0].EvidenceSHA256 = rows[1].EvidenceSHA256
+	sha, err = JLM03PlanSHA(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err = JLM03Audit(p, sha, rows)
+	if err == nil || r.Stage != "UNKNOWN" {
+		t.Fatal("prior/current aliased receipt accepted")
 	}
 }
