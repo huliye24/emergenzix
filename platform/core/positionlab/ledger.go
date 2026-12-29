@@ -163,7 +163,7 @@ func (l *Ledger) Apply(e Event) (EventResult, error) {
 		if !found {
 			return EventResult{}, fmt.Errorf("unknown tranche ID %q", e.TrancheID)
 		}
-		l.Cash -= e.Fee
+		nextCash -= e.Fee
 
 	default:
 		return EventResult{}, fmt.Errorf("unsupported event kind %q", e.Kind)
