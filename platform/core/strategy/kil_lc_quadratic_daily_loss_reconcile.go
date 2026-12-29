@@ -421,6 +421,9 @@ func KILLC02Reconcile(p KILLC02Plan, days []KILLC02Day, weights KILLC02Weights, 
 	ar, rr := tol.KILLC02Absolute, tol.KILLC02Relative
 	if !KILLC02Finite(ar) || !KILLC02Finite(rr) || ar < 0 || rr < 0 || ar > KILLC02MaxTolerance || rr > KILLC02MaxTolerance ||
 		len(weights.KILLC02FactorIDs) <= 0 || len(weights.KILLC02FactorIDs) > KILLC02MaxFactors ||
+		!KILLC02IDs(weights.KILLC02FactorIDs, len(weights.KILLC02FactorIDs)) ||
+		!KILLC02IDs(weights.KILLC02FactorValueIDs, len(weights.KILLC02FactorIDs)) ||
+		!KILLC02ID(weights.KILLC02NormalizationID) || !KILLC02ID(weights.KILLC02TargetID) || !KILLC02ID(weights.KILLC02TargetNormalizationID) ||
 		!KILLC02SameIDs(weights.KILLC02FactorIDs, p.KILLC02LC01Plan.KILLC01FactorIDs) ||
 		!KILLC02SameIDs(weights.KILLC02FactorValueIDs, p.KILLC02FactorValueIDs) ||
 		weights.KILLC02NormalizationID != p.KILLC02NormalizationID ||

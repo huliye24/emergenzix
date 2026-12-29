@@ -327,3 +327,20 @@ func TestKILLC02OneAssetUnknown(t *testing.T) {
 		t.Fatalf("one-asset degeneracy must remain UNKNOWN %+v %v", m, err)
 	}
 }
+
+func TestKILLC02CoefficientScopeAndBounds(t *testing.T) {
+	p, d, w := KILLC02Fixture()
+	m, err := KILLC02BuildMatrix(p, d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.KILLC02FactorValueIDs[0] = "wrong-version"
+	if out, err := KILLC02Reconcile(p, d, w, m, KILLC02Tolerance{}); err == nil || !reflect.DeepEqual(out, KILLC02Result{}) {
+		t.Fatal("wrong coefficient normalization scope accepted")
+	}
+	p.KILLC02FactorValueIDs = make([]string, KILLC02MaxFactors+1)
+	w.KILLC02FactorValueIDs = make([]string, KILLC02MaxFactors+1)
+	if out, err := KILLC02Reconcile(p, d, w, m, KILLC02Tolerance{}); err == nil || !reflect.DeepEqual(out, KILLC02Result{}) {
+		t.Fatal("oversized coefficient identity roster accepted")
+	}
+}
