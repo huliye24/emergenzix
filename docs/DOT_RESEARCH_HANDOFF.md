@@ -8,6 +8,10 @@ Use open issues labeled research. New research issues must not receive gpt-oss o
 
 Priority: R01 #1546 and R02 #1547 establish measurement and state baselines; R03 #1548 and R04 #1549 reuse historical trend and transition experiments; R05 #1550 establishes calibrated probabilistic forecasts; R06 #1551 follows frozen baselines; R07 #1552 consolidates predictability limits. These are research programs, not claims of completed experiments. Existing JLM studies remain reusable, not duplicate work.
 
+## 2027 primary assignment
+
+Prioritize [Reho Research Program 2027](REHO_RESEARCH_PROGRAM_2027.md): verify Chronos and wave simulation readiness, lock the benchmark, then execute A/B/C/D as evidence and authorization permit. Existing R01–R07 tasks support this program; do not create parallel redundant pipelines.
+
 ## Research loop
 
 1. Inspect existing artifacts, literature, data provenance and current issue status.
