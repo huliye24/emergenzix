@@ -1,0 +1,119 @@
+{
+  "S01": {
+    "system": "S01",
+    "name": "Lorenz-63",
+    "threshold_source": "train",
+    "thresholds": {
+      "q95": 37.98321493817793,
+      "q99": 41.436505790457886,
+      "scale": 8.61516828927331
+    },
+    "sealed_trajectories": 32,
+    "sealed_observations": 131072,
+    "event_processes_q99": 272,
+    "event_trajectories_q99": 32,
+    "event_processes_q95": 842,
+    "event_trajectories_q95": 32,
+    "expansion": {
+      "triggered": false,
+      "batches": 0,
+      "initial_sealed": 32,
+      "final_sealed": 32,
+      "event_processes": 272,
+      "trajectories_with_event": 32,
+      "primary_eligible_events": 250,
+      "primary_event_trajectories": 32
+    },
+    "primary_evaluation": {
+      "L": 256,
+      "h": 16,
+      "n_origins_all": 7680,
+      "n_origins_eligible": 7600,
+      "n_events_eligible": 250,
+      "event_rate_eligible": 0.03289473684210526,
+      "n_event_trajectories_eligible": 32
+    },
+    "threshold_quantile": 0.99,
+    "observable": "z",
+    "observable_description": "z coordinate of Lorenz-63",
+    "sealed_local_observable_present": false
+  },
+  "S02": {
+    "system": "S02",
+    "name": "Forced Duffing oscillator",
+    "threshold_source": "train",
+    "thresholds": {
+      "q95": 1.3467984014754535,
+      "q99": 1.4202997984783299,
+      "scale": 0.3866674309764362
+    },
+    "sealed_trajectories": 64,
+    "sealed_observations": 262144,
+    "event_processes_q99": 98,
+    "event_trajectories_q99": 49,
+    "event_processes_q95": 219,
+    "event_trajectories_q95": 64,
+    "expansion": {
+      "triggered": true,
+      "batches": 1,
+      "initial_sealed": 32,
+      "final_sealed": 64,
+      "event_processes": 98,
+      "trajectories_with_event": 49,
+      "primary_eligible_events": 93,
+      "primary_event_trajectories": 49
+    },
+    "primary_evaluation": {
+      "L": 256,
+      "h": 16,
+      "n_origins_all": 15360,
+      "n_origins_eligible": 15211,
+      "n_events_eligible": 93,
+      "event_rate_eligible": 0.006113996449937546,
+      "n_event_trajectories_eligible": 49
+    },
+    "threshold_quantile": 0.99,
+    "observable": "abs_x",
+    "observable_description": "|x(t)| for x'' + delta x' + alpha x + beta x^3 = gamma cos(omega t)",
+    "sealed_local_observable_present": false
+  },
+  "S03": {
+    "system": "S03",
+    "name": "Lorenz-96",
+    "threshold_source": "reference",
+    "thresholds": {
+      "q95": 21.834264041964882,
+      "q99": 23.219380025098264,
+      "scale": 1.8838371830979734
+    },
+    "sealed_trajectories": 64,
+    "sealed_observations": 262144,
+    "event_processes_q99": 73,
+    "event_trajectories_q99": 42,
+    "event_processes_q95": 264,
+    "event_trajectories_q95": 63,
+    "expansion": {
+      "triggered": true,
+      "batches": 1,
+      "initial_sealed": 32,
+      "final_sealed": 64,
+      "event_processes": 73,
+      "trajectories_with_event": 42,
+      "primary_eligible_events": 67,
+      "primary_event_trajectories": 39
+    },
+    "primary_evaluation": {
+      "L": 256,
+      "h": 16,
+      "n_origins_all": 15360,
+      "n_origins_eligible": 15210,
+      "n_events_eligible": 67,
+      "event_rate_eligible": 0.00440499671268902,
+      "n_event_trajectories_eligible": 39
+    },
+    "threshold_quantile": 0.99,
+    "observable": "mean_energy",
+    "observable_description": "system average energy mean_i x_i^2; local observable x_1 also stored",
+    "sealed_local_observable_present": true
+  }
+}

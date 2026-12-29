@@ -1,0 +1,57 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-CHRONOS-RECEIPT-v1",
+  "utc": "2026-12-29T15:16:31Z",
+  "mode": "zero-shot",
+  "executed_models": [
+    "C3_base_available"
+  ],
+  "hold": {
+    "C0_chronos2": "HOLD_NO_WEIGHTS_NO_NETWORK",
+    "C3_mini": "HOLD_NOT_CACHED_NO_NETWORK",
+    "C1_finetune": "HOLD_EE02_NOT_EXECUTED",
+    "C2_frozen_head": "HOLD_EE02_NOT_EXECUTED",
+    "C3_large_available": "HOLD_NOT_RUN_EE01_BUDGET"
+  },
+  "model_id": "amazon/chronos-3-base",
+  "device": "cuda",
+  "context_length": 256,
+  "prediction_length": 16,
+  "aggregation": "max",
+  "cross_learning": false,
+  "quantile_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95,
+    0.99,
+    0.995,
+    0.999
+  ],
+  "rows": 38021,
+  "wall_seconds": 29.285,
+  "model_info": {
+    "schema": "REHO-EXTREME-EVENTS-CHRONOS-MODEL-v1",
+    "model_id": "amazon/chronos-3-base",
+    "device": "cuda",
+    "torch": "2.16.0+cu132",
+    "cuda_device": "NVIDIA A10G",
+    "cache_dir": "/home/ubuntu/emergenzix-chronos-v3/hf-cache",
+    "load_seconds": 0.629,
+    "snapshot": "b65dbfd2bd25406babf520e5da5a13a5e94beca2",
+    "config_sha256": "1ddbfda3e4cdd21e7c00868d15e23a2d4ae7ec2c6afef832cd487518b246322b",
+    "weights_file": "model.safetensors",
+    "weights_bytes": 946782092,
+    "weights_sha256": "ff8ec0605f8fa6114fa8b9a379a016babb547c7dada91c007ac9bea7643a8ccc"
+  },
+  "outputs": [
+    "chronos_predictions_sealed.csv",
+    "chronos3_base_quantiles_S01.npz",
+    "chronos3_base_quantiles_S02.npz",
+    "chronos3_base_quantiles_S03.npz"
+  ],
+  "note": "C3-base is an available official Chronos-3 checkpoint, not the unavailable requested chronos-3-mini. Exact requested C0/C3-mini/finetuning are HOLD; no fake results."
+}

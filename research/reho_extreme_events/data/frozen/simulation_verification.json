@@ -1,0 +1,120 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-SIMULATION-VERIFICATION-v1",
+  "checks": {
+    "S01": true,
+    "S02": true,
+    "S03": true
+  },
+  "systems": {
+    "S01": {
+      "finite": true,
+      "shape_count": true,
+      "split_count": true,
+      "thresholds_recomputed": true,
+      "sealed_shape": [
+        32,
+        4096
+      ],
+      "source_shape": [
+        64,
+        4096
+      ],
+      "event_processes_q99": 272,
+      "event_trajectories_q99": 32,
+      "primary_eligible_events": 250,
+      "primary_event_trajectories": 32,
+      "event_min_pass": true,
+      "expansion_triggered": false,
+      "step_halving_max_abs_diff": 0.00016242469662230974,
+      "step_halving_window": "same initial, no burn-in, dt vs dt/2, 100 dt steps = 1.0 time unit, physical-time aligned",
+      "step_halving_dt": 0.01,
+      "long_term_stats": {
+        "source_mean": 23.57118614147421,
+        "source_std": 8.61516828927331,
+        "sealed_mean": 23.584267348473354,
+        "sealed_std": 8.599514480096055,
+        "mean_diff_over_scale": 0.0015183925095727548,
+        "std_diff_over_scale": 0.0018170056174925775,
+        "source_q99": 41.436505790457886,
+        "sealed_q99": 41.51698308071422
+      },
+      "largest_lyapunov_estimate": 0.8685508436142148,
+      "chaotic_estimate_positive": true,
+      "actual_dynamics_note": "Duffing candidate parameters are estimate reported"
+    },
+    "S02": {
+      "finite": true,
+      "shape_count": true,
+      "split_count": true,
+      "thresholds_recomputed": true,
+      "sealed_shape": [
+        64,
+        4096
+      ],
+      "source_shape": [
+        64,
+        4096
+      ],
+      "event_processes_q99": 98,
+      "event_trajectories_q99": 49,
+      "primary_eligible_events": 93,
+      "primary_event_trajectories": 49,
+      "event_min_pass": true,
+      "expansion_triggered": true,
+      "step_halving_max_abs_diff": 1.2264633753034104e-12,
+      "step_halving_window": "same initial, no burn-in, dt vs dt/2, 100 dt steps = 1.0 time unit, physical-time aligned",
+      "step_halving_dt": 0.01,
+      "long_term_stats": {
+        "source_mean": 0.7892333263439245,
+        "source_std": 0.3866674309764362,
+        "sealed_mean": 0.799739752123745,
+        "sealed_std": 0.3816742034960689,
+        "mean_diff_over_scale": 0.027171737100437677,
+        "std_diff_over_scale": 0.0129134938201161,
+        "source_q99": 1.4202997984783299,
+        "sealed_q99": 1.419629769636496
+      },
+      "largest_lyapunov_estimate": 0.024299107391303938,
+      "chaotic_estimate_positive": true,
+      "actual_dynamics_note": "Duffing candidate parameters are numerically chaotic/positive-Lyapunov in this estimate"
+    },
+    "S03": {
+      "finite": true,
+      "shape_count": true,
+      "split_count": true,
+      "thresholds_recomputed": true,
+      "sealed_shape": [
+        64,
+        4096
+      ],
+      "source_shape": [
+        32,
+        4096
+      ],
+      "event_processes_q99": 73,
+      "event_trajectories_q99": 42,
+      "primary_eligible_events": 67,
+      "primary_event_trajectories": 39,
+      "event_min_pass": true,
+      "expansion_triggered": true,
+      "step_halving_max_abs_diff": 0.00018992971707376682,
+      "step_halving_window": "same initial, no burn-in, dt vs dt/2, 100 dt steps = 1.0 time unit, physical-time aligned",
+      "step_halving_dt": 0.01,
+      "long_term_stats": {
+        "source_mean": 18.640309970985754,
+        "source_std": 1.8838371830979734,
+        "sealed_mean": 18.698865324935362,
+        "sealed_std": 1.8814799642856526,
+        "mean_diff_over_scale": 0.031083022712866337,
+        "std_diff_over_scale": 0.0012512858507459598,
+        "source_q99": 23.219380025098264,
+        "sealed_q99": 23.221337602970795
+      },
+      "largest_lyapunov_estimate": 1.692561202548866,
+      "chaotic_estimate_positive": true,
+      "actual_dynamics_note": "Duffing candidate parameters are estimate reported"
+    }
+  },
+  "all_checks_pass": true,
+  "wall_seconds": 2.433
+}

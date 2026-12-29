@@ -1,0 +1,48 @@
+{
+  "utc": "2026-12-29T15:14:19Z",
+  "wall_seconds": 11.511,
+  "rows": 91212,
+  "systems": [
+    "S01",
+    "S02",
+    "S03"
+  ],
+  "selection": {
+    "S01": {
+      "selection_split": "VALID (only)",
+      "eligible_origins": 7589,
+      "events": 254,
+      "validation_brier": {
+        "B0": 0.03234939362479669,
+        "B1": 0.039178538375856505,
+        "B2": 0.01229843262853451,
+        "B3": 0.0059650019765449995
+      },
+      "strongest_traditional_baseline": "B3",
+      "selected_brier": 0.0059650019765449995
+    },
+    "S02": {
+      "selection_split": "VALID (only)",
+      "eligible_origins": 7599,
+      "events": 47,
+      "validation_brier": {
+        "B0": 0.006146926882622398,
+        "B1": 0.005710076212741808,
+        "B2": 0.0025670832580850485,
+        "B3": 0.0026820897486511384
+      },
+      "strongest_traditional_baseline": "B2",
+      "selected_brier": 0.0025670832580850485
+    },
+    "S03": {
+      "selection_split": "NONE (S03 never used for training/selection)",
+      "reference": "B0 (TRAIN/reference frequency) as pre-declared descriptive reference",
+      "strongest_traditional_baseline": "B0",
+      "validation_brier": null
+    }
+  },
+  "outputs": {
+    "predictions": "baselines_predictions.csv",
+    "selection": "baseline_selection.json"
+  }
+}

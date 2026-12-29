@@ -1,0 +1,75 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-FREEZE-v1",
+  "study": "REHO-EXTREME-EVENTS-v0.1",
+  "seed": 20270101,
+  "created_utc": "2026-12-29T15:13:37Z",
+  "preregistration_sha256": "5239e399f91441b88e28f3610f612efa07a22ad642fd76ae77efbcc0023a6b63",
+  "config_sha256": "d56698686b4e7808dfe25769d0138ec8824561358301e8a899bd3937fc7f09d6",
+  "code_sha256": {
+    "ee_common.py": "a4f0e91f7a1c241c15f1a0dfc4837edb9fbf2af7050166f3280075d81cd4ccf1",
+    "freeze_protocol.py": "be7960941e2ed8b5a7e9635e4bddba217e83787d86e704462bc9e9bca1384e74",
+    "preflight.py": "3dceedc7a312bb5f03465d898d74dfe6ecb652185c2a9015a7ed7ec1bf8b4e03",
+    "simulate.py": "49e2acc14e28ea50f4fba22ff4deb79c36bef07e4239e72547434e36aee020d6",
+    "verify_simulation.py": "f0e30a8ac2883fac6c0d42939de48ee4592db8aa9fb5170341c7b863e7e22011"
+  },
+  "data_files": {
+    "PREREGISTRATION.md": {
+      "sha256": "5239e399f91441b88e28f3610f612efa07a22ad642fd76ae77efbcc0023a6b63",
+      "bytes": 7985
+    },
+    "configs\\ee_v01.yaml": {
+      "sha256": "d56698686b4e7808dfe25769d0138ec8824561358301e8a899bd3937fc7f09d6",
+      "bytes": 5274
+    },
+    "docs\\MATH_MODEL.md": {
+      "sha256": "815e993ee17e2ba251e45d309dc193fdb59df4928bcf4118c8bbb082bead4cd5",
+      "bytes": 3388
+    },
+    "docs\\literature_review.md": {
+      "sha256": "d416188a1c481ad31e003282eba058f5cfdf7e1d1487f7db7bee033e7dd3504f",
+      "bytes": 5982
+    },
+    "data\\frozen\\S01.npz": {
+      "sha256": "2d82fb951cae725ecee3748e4de5f4c421c8cb0b490f3c55850ef180ddb3d8e4",
+      "bytes": 6885048
+    },
+    "data\\frozen\\S02.npz": {
+      "sha256": "971dec8854253301eed9269b9b1867f19a87532602d1c69f76e50c4ac2fb0576",
+      "bytes": 10858554
+    },
+    "data\\frozen\\S03.npz": {
+      "sha256": "ba4358b60bda999332b9353b644e9634f32981ee7ec93c98472d962a69183790",
+      "bytes": 11753791
+    },
+    "data\\frozen\\thresholds.json": {
+      "sha256": "ccba84f360ec17bae0fb2100e6b5d2ec37ad975f76c2d906ed3088812462c632",
+      "bytes": 345
+    },
+    "data\\frozen\\event_stats.json": {
+      "sha256": "b7eaab37d11454af5a489af1e487a931173262ea3ccfce0504e979020acab335",
+      "bytes": 3536
+    },
+    "data\\frozen\\simulation_manifest.json": {
+      "sha256": "40b38337a7f567d715121c78f3e30c7501c60889ad2e6f7d9d5bb80076d476cc",
+      "bytes": 5259
+    },
+    "data\\frozen\\simulation_verification.json": {
+      "sha256": "b8289caa71f0d524df29800c6ca6cbc5de0cd301ce119f4282ec93b2a3dc9411",
+      "bytes": 4099
+    }
+  },
+  "data_manifest_sha256": "dd39fb4b9a5cec323ac2acc79e379da08d52c4c1d14b46e9202bb338b91916bd",
+  "model_manifest_sha256": "f18218a8ecf3751b4750fdc3e846f3716906eefc74f8fb0aa6dd719fba38383c",
+  "hold": [
+    "C0 Chronos-2 zero-shot",
+    "C3_mini requested",
+    "C1 Chronos-2 fine-tune",
+    "C2 frozen encoder + head",
+    "C3_large available not run"
+  ],
+  "available_chronos": [
+    "C3_base_available"
+  ],
+  "sealed_evaluated": false,
+  "note": "Frozen after EE00 simulation/validation and before baseline/Chronos/sealed evaluation. Expansion was triggered only by event-count thresholds (S02 and S03 once)."
+}

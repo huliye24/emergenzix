@@ -1,0 +1,13 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-H1-v1",
+  "requested_exact_models": {
+    "C0_chronos2": "HOLD",
+    "C3_mini": "HOLD",
+    "C1_finetune": "HOLD",
+    "C2_frozen_head": "HOLD"
+  },
+  "available_chronos": "C3_base_available (amazon/chronos-3-base, zero-shot, max aggregation)",
+  "systems": {},
+  "H1_supported_available_chronos": null,
+  "note": "Chronos predictions not present or split != sealed; H1 not evaluated in this call."
+}

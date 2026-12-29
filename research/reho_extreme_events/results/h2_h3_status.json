@@ -1,0 +1,10 @@
+{
+  "H2": "HOLD",
+  "H3": "HOLD",
+  "reasons": {
+    "H2": "Chronos-2 weights unavailable; fine-tune EE02 not executed",
+    "H3": "fine-tuned cross-system transfer not executed; S03 zero-shot exploratory only"
+  },
+  "H1": false,
+  "H1_note": "Available Chronos-3-base only; exact C3-mini HOLD"
+}

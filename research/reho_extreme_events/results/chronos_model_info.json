@@ -1,0 +1,14 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-CHRONOS-MODEL-v1",
+  "model_id": "amazon/chronos-3-base",
+  "device": "cuda",
+  "torch": "2.16.0+cu132",
+  "cuda_device": "NVIDIA A10G",
+  "cache_dir": "/home/ubuntu/emergenzix-chronos-v3/hf-cache",
+  "load_seconds": 0.629,
+  "snapshot": "b65dbfd2bd25406babf520e5da5a13a5e94beca2",
+  "config_sha256": "1ddbfda3e4cdd21e7c00868d15e23a2d4ae7ec2c6afef832cd487518b246322b",
+  "weights_file": "model.safetensors",
+  "weights_bytes": 946782092,
+  "weights_sha256": "ff8ec0605f8fa6114fa8b9a379a016babb547c7dada91c007ac9bea7643a8ccc"
+}

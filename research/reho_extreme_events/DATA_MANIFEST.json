@@ -1,0 +1,206 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-DATA-MANIFEST-v1",
+  "study": "REHO-EXTREME-EVENTS-v0.1",
+  "seed": 20270101,
+  "created_utc": "2026-12-29T15:13:36Z",
+  "systems": {
+    "S01": {
+      "name": "Lorenz-63",
+      "params": {
+        "sigma": 10.0,
+        "rho": 28.0,
+        "beta": 2.6666666666666665
+      },
+      "observable": "z",
+      "dt": 0.01,
+      "burn_in_steps": 2000,
+      "n_obs": 4096,
+      "sealed_trajectories": 32,
+      "event_processes_q99": 272,
+      "event_trajectories_q99": 32,
+      "primary_evaluation": {
+        "L": 256,
+        "h": 16,
+        "n_origins_all": 7680,
+        "n_origins_eligible": 7600,
+        "n_events_eligible": 250,
+        "event_rate_eligible": 0.03289473684210526,
+        "n_event_trajectories_eligible": 32
+      },
+      "expansion": {
+        "triggered": false,
+        "batches": 0,
+        "initial_sealed": 32,
+        "final_sealed": 32,
+        "event_processes": 272,
+        "trajectories_with_event": 32,
+        "primary_eligible_events": 250,
+        "primary_event_trajectories": 32
+      },
+      "thresholds": {
+        "q95": 37.98321493817793,
+        "q99": 41.436505790457886,
+        "scale": 8.61516828927331
+      }
+    },
+    "S02": {
+      "name": "Forced Duffing oscillator",
+      "params": {
+        "delta": 0.2,
+        "alpha": -1.0,
+        "beta": 1.0,
+        "gamma": 0.3,
+        "omega": 1.2
+      },
+      "observable": "abs_x",
+      "dt": 0.01,
+      "burn_in_steps": 5000,
+      "n_obs": 4096,
+      "sealed_trajectories": 64,
+      "event_processes_q99": 98,
+      "event_trajectories_q99": 49,
+      "primary_evaluation": {
+        "L": 256,
+        "h": 16,
+        "n_origins_all": 15360,
+        "n_origins_eligible": 15211,
+        "n_events_eligible": 93,
+        "event_rate_eligible": 0.006113996449937546,
+        "n_event_trajectories_eligible": 49
+      },
+      "expansion": {
+        "triggered": true,
+        "batches": 1,
+        "initial_sealed": 32,
+        "final_sealed": 64,
+        "event_processes": 98,
+        "trajectories_with_event": 49,
+        "primary_eligible_events": 93,
+        "primary_event_trajectories": 49
+      },
+      "thresholds": {
+        "q95": 1.3467984014754535,
+        "q99": 1.4202997984783299,
+        "scale": 0.3866674309764362
+      }
+    },
+    "S03": {
+      "name": "Lorenz-96",
+      "params": {
+        "N": 40,
+        "F": 8.0
+      },
+      "observable": "mean_energy",
+      "dt": 0.01,
+      "burn_in_steps": 5000,
+      "n_obs": 4096,
+      "sealed_trajectories": 64,
+      "event_processes_q99": 73,
+      "event_trajectories_q99": 42,
+      "primary_evaluation": {
+        "L": 256,
+        "h": 16,
+        "n_origins_all": 15360,
+        "n_origins_eligible": 15210,
+        "n_events_eligible": 67,
+        "event_rate_eligible": 0.00440499671268902,
+        "n_event_trajectories_eligible": 39
+      },
+      "expansion": {
+        "triggered": true,
+        "batches": 1,
+        "initial_sealed": 32,
+        "final_sealed": 64,
+        "event_processes": 73,
+        "trajectories_with_event": 42,
+        "primary_eligible_events": 67,
+        "primary_event_trajectories": 39
+      },
+      "thresholds": {
+        "q95": 21.834264041964882,
+        "q99": 23.219380025098264,
+        "scale": 1.8838371830979734
+      }
+    }
+  },
+  "events": "E=1[max future h > u]; primary L=256,h=16,u99,noise=0; non-overlap future windows; current-extreme excluded; event process gap=16",
+  "split_contract": {
+    "S01": {
+      "train": 64,
+      "valid": 32,
+      "sealed": 32
+    },
+    "S02": {
+      "train": 64,
+      "valid": 32,
+      "sealed": 32
+    },
+    "S03": {
+      "reference": 32,
+      "sealed": 32
+    }
+  },
+  "noise_contract": {
+    "levels_std_multiplier": [
+      0.0,
+      0.1,
+      0.25,
+      0.5
+    ],
+    "primary": 0.0,
+    "sealed_variants": [
+      0.1,
+      0.25,
+      0.5
+    ],
+    "seed_tag": 910
+  },
+  "leakage_contract": "TRAIN/reference only for thresholds/scales/model fitting; VALID only for baseline selection; SEALED untouched until EE01 evaluation; S03 never trains/fine-tunes.",
+  "files": {
+    "PREREGISTRATION.md": {
+      "sha256": "5239e399f91441b88e28f3610f612efa07a22ad642fd76ae77efbcc0023a6b63",
+      "bytes": 7985
+    },
+    "configs\\ee_v01.yaml": {
+      "sha256": "d56698686b4e7808dfe25769d0138ec8824561358301e8a899bd3937fc7f09d6",
+      "bytes": 5274
+    },
+    "docs\\MATH_MODEL.md": {
+      "sha256": "815e993ee17e2ba251e45d309dc193fdb59df4928bcf4118c8bbb082bead4cd5",
+      "bytes": 3388
+    },
+    "docs\\literature_review.md": {
+      "sha256": "d416188a1c481ad31e003282eba058f5cfdf7e1d1487f7db7bee033e7dd3504f",
+      "bytes": 5982
+    },
+    "data\\frozen\\S01.npz": {
+      "sha256": "2d82fb951cae725ecee3748e4de5f4c421c8cb0b490f3c55850ef180ddb3d8e4",
+      "bytes": 6885048
+    },
+    "data\\frozen\\S02.npz": {
+      "sha256": "971dec8854253301eed9269b9b1867f19a87532602d1c69f76e50c4ac2fb0576",
+      "bytes": 10858554
+    },
+    "data\\frozen\\S03.npz": {
+      "sha256": "ba4358b60bda999332b9353b644e9634f32981ee7ec93c98472d962a69183790",
+      "bytes": 11753791
+    },
+    "data\\frozen\\thresholds.json": {
+      "sha256": "ccba84f360ec17bae0fb2100e6b5d2ec37ad975f76c2d906ed3088812462c632",
+      "bytes": 345
+    },
+    "data\\frozen\\event_stats.json": {
+      "sha256": "b7eaab37d11454af5a489af1e487a931173262ea3ccfce0504e979020acab335",
+      "bytes": 3536
+    },
+    "data\\frozen\\simulation_manifest.json": {
+      "sha256": "40b38337a7f567d715121c78f3e30c7501c60889ad2e6f7d9d5bb80076d476cc",
+      "bytes": 5259
+    },
+    "data\\frozen\\simulation_verification.json": {
+      "sha256": "b8289caa71f0d524df29800c6ca6cbc5de0cd301ce119f4282ec93b2a3dc9411",
+      "bytes": 4099
+    }
+  },
+  "simulation_verification_all_pass": true
+}

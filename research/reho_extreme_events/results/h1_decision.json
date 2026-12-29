@@ -1,0 +1,56 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-H1-v1",
+  "requested_exact_models": {
+    "C0_chronos2": "HOLD",
+    "C3_mini": "HOLD",
+    "C1_finetune": "HOLD",
+    "C2_frozen_head": "HOLD"
+  },
+  "available_chronos": "C3_base_available (amazon/chronos-3-base, zero-shot, max aggregation)",
+  "systems": {
+    "S01": {
+      "n": 7600,
+      "events": 250,
+      "selected_baseline": "B3",
+      "chronos_brier": 0.01545529365622152,
+      "baseline_brier": 0.005593684210526316,
+      "relative_brier_skill": {
+        "point": -1.7629900213418224,
+        "ci_low": -2.2331057115504365,
+        "ci_high": -1.419591426316613,
+        "n_boot": 1000,
+        "trajectory_clusters": 32
+      },
+      "h1_supported_for_system": false,
+      "paired_coverage": true
+    },
+    "S02": {
+      "n": 15211,
+      "events": 93,
+      "selected_baseline": "B2",
+      "chronos_brier": 0.0022089604613861765,
+      "baseline_brier": 0.0027646085413643995,
+      "relative_brier_skill": {
+        "point": 0.2009861691680941,
+        "ci_low": 0.08022585425682625,
+        "ci_high": 0.28984820109041004,
+        "n_boot": 1000,
+        "trajectory_clusters": 64
+      },
+      "h1_supported_for_system": true,
+      "paired_coverage": true
+    },
+    "S03": {
+      "n": 15210,
+      "events": 67,
+      "selected_baseline": "B0",
+      "chronos_brier": 0.0023125496963473566,
+      "baseline_brier": 0.004385697280965279,
+      "note": "S03 exploratory zero-shot; no validation-selected baseline; H3 HOLD; B0 is descriptive reference",
+      "paired_coverage": true
+    }
+  },
+  "H1_supported_available_chronos": false,
+  "H1_exact_requested_chronos3_mini": "HOLD",
+  "note": "H1 is reported for the available official Chronos-3-base checkpoint. Exact requested chronos-3-mini and Chronos-2 are HOLD; H2/H3 are HOLD."
+}

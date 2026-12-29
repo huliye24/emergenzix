@@ -1,0 +1,300 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-VERIFY-v1",
+  "checks": {
+    "threshold_S01": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_not_source_S01": {
+      "pass": true,
+      "detail": null
+    },
+    "threshold_S02": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_not_source_S02": {
+      "pass": true,
+      "detail": null
+    },
+    "threshold_S03": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_not_source_S03": {
+      "pass": true,
+      "detail": null
+    },
+    "baseline_rows_91212": {
+      "pass": true,
+      "detail": 91212
+    },
+    "chronos_rows_38021": {
+      "pass": true,
+      "detail": 38021
+    },
+    "context_meta_S01": {
+      "pass": true,
+      "detail": [
+        7600,
+        7600
+      ]
+    },
+    "labels_reconstructed_S01": {
+      "pass": true,
+      "detail": null
+    },
+    "current_not_extreme_S01": {
+      "pass": true,
+      "detail": null
+    },
+    "current_values_S01": {
+      "pass": true,
+      "detail": null
+    },
+    "chronos_quantile_probability_S01": {
+      "pass": true,
+      "detail": {
+        "max_abs_diff": 1.1102230246251565e-16,
+        "bad_bounds": 0
+      }
+    },
+    "metric_recompute_S01_B0": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S01_B1": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S01_B2": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S01_B3": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S01_chronos": {
+      "pass": true,
+      "detail": null
+    },
+    "context_meta_S02": {
+      "pass": true,
+      "detail": [
+        15211,
+        15211
+      ]
+    },
+    "labels_reconstructed_S02": {
+      "pass": true,
+      "detail": null
+    },
+    "current_not_extreme_S02": {
+      "pass": true,
+      "detail": null
+    },
+    "current_values_S02": {
+      "pass": true,
+      "detail": null
+    },
+    "chronos_quantile_probability_S02": {
+      "pass": true,
+      "detail": {
+        "max_abs_diff": 1.1102230246251565e-16,
+        "bad_bounds": 0
+      }
+    },
+    "metric_recompute_S02_B0": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S02_B1": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S02_B2": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S02_B3": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S02_chronos": {
+      "pass": true,
+      "detail": null
+    },
+    "context_meta_S03": {
+      "pass": true,
+      "detail": [
+        15210,
+        15210
+      ]
+    },
+    "labels_reconstructed_S03": {
+      "pass": true,
+      "detail": null
+    },
+    "current_not_extreme_S03": {
+      "pass": true,
+      "detail": null
+    },
+    "current_values_S03": {
+      "pass": true,
+      "detail": null
+    },
+    "chronos_quantile_probability_S03": {
+      "pass": true,
+      "detail": {
+        "max_abs_diff": 1.1102230246251565e-16,
+        "bad_bounds": 0
+      }
+    },
+    "metric_recompute_S03_B0": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S03_B1": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S03_B2": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S03_B3": {
+      "pass": true,
+      "detail": null
+    },
+    "metric_recompute_S03_chronos": {
+      "pass": true,
+      "detail": null
+    },
+    "H1_paired_coverage_S01": {
+      "pass": true,
+      "detail": [
+        7600,
+        7600,
+        7600
+      ]
+    },
+    "H1_relative_skill_S01": {
+      "pass": true,
+      "detail": {
+        "verify": {
+          "point": -1.7629900213418224,
+          "ci_low": -2.2331057115504365,
+          "ci_high": -1.419591426316613,
+          "n_boot": 1000,
+          "trajectory_clusters": 32
+        },
+        "evaluation": {
+          "point": -1.7629900213418224,
+          "ci_low": -2.2331057115504365,
+          "ci_high": -1.419591426316613,
+          "n_boot": 1000,
+          "trajectory_clusters": 32
+        }
+      }
+    },
+    "H1_system_decision_S01": {
+      "pass": true,
+      "detail": null
+    },
+    "H1_paired_coverage_S02": {
+      "pass": true,
+      "detail": [
+        15211,
+        15211,
+        15211
+      ]
+    },
+    "H1_relative_skill_S02": {
+      "pass": true,
+      "detail": {
+        "verify": {
+          "point": 0.2009861691680941,
+          "ci_low": 0.08022585425682625,
+          "ci_high": 0.28984820109041004,
+          "n_boot": 1000,
+          "trajectory_clusters": 64
+        },
+        "evaluation": {
+          "point": 0.2009861691680941,
+          "ci_low": 0.08022585425682625,
+          "ci_high": 0.28984820109041004,
+          "n_boot": 1000,
+          "trajectory_clusters": 64
+        }
+      }
+    },
+    "H1_system_decision_S02": {
+      "pass": true,
+      "detail": null
+    },
+    "H1_available_overall": {
+      "pass": true,
+      "detail": null
+    },
+    "H1_exact_mini_hold": {
+      "pass": true,
+      "detail": null
+    },
+    "finetune_hold": {
+      "pass": true,
+      "detail": null
+    },
+    "chronos_receipt_rows": {
+      "pass": true,
+      "detail": null
+    }
+  },
+  "details": {
+    "S01": {
+      "n": 7600,
+      "events": 250,
+      "event_rate": 0.03289473684210526,
+      "chronos_brier": 0.0154552936562215,
+      "chronos_log_loss": 0.0683064163672716,
+      "chronos_pr_auc": 0.8084532267435867,
+      "chronos_recall_fpr05": 0.92,
+      "bounds_status_counts": {
+        "interpolated": 7600
+      }
+    },
+    "S02": {
+      "n": 15211,
+      "events": 93,
+      "event_rate": 0.006113996449937546,
+      "chronos_brier": 0.0022089604613861,
+      "chronos_log_loss": 0.0298403342096071,
+      "chronos_pr_auc": 0.9950399465089532,
+      "chronos_recall_fpr05": 1.0,
+      "bounds_status_counts": {
+        "interpolated": 15185,
+        "above_qmax": 26
+      }
+    },
+    "S03": {
+      "n": 15210,
+      "events": 67,
+      "event_rate": 0.00440499671268902,
+      "chronos_brier": 0.0023125496963473,
+      "chronos_log_loss": 0.0242909768822221,
+      "chronos_pr_auc": 0.8057640235234482,
+      "chronos_recall_fpr05": 1.0,
+      "bounds_status_counts": {
+        "interpolated": 15205,
+        "below_qmin": 5
+      }
+    }
+  },
+  "checks_passed": 48,
+  "all_checks_pass": true,
+  "H1": false,
+  "H2": "HOLD",
+  "H3": "HOLD",
+  "wall_seconds": null,
+  "note": "Same-machine independent code path; not external KTB/human review. Exact C0/C3-mini/finetune are HOLD."
+}

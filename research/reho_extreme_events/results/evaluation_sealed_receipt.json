@@ -1,0 +1,9 @@
+{
+  "utc": "2026-12-29T15:18:05Z",
+  "split": "sealed",
+  "rows_metrics": 15,
+  "H1_available": false,
+  "H2": "HOLD",
+  "H3": "HOLD",
+  "note": "No Chronos-2/Chronos-3-mini/fine-tune results; C3-base is an available Chronos-3 checkpoint, not the requested mini."
+}

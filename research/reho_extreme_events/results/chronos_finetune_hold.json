@@ -1,0 +1,15 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-CHRONOS-HOLD-v1",
+  "mode": "finetune",
+  "status": "HOLD",
+  "utc": "2026-12-29T15:17:11Z",
+  "reason": "EE02 fine-tuning is not executed in this first EE00/EE01 block: Chronos-2 weights unavailable, no network, no fine-tune budget; Chronos-3 official fine-tuning unsupported.",
+  "model_status": {
+    "C0_chronos2": "HOLD_NO_WEIGHTS_NO_NETWORK",
+    "C3_mini": "HOLD_NOT_CACHED_NO_NETWORK",
+    "C3_base_available": "AVAILABLE_CACHED",
+    "C3_large_available": "AVAILABLE_CACHED_NOT_RUN_EE01",
+    "C1_finetune": "HOLD_EE02_NOT_EXECUTED; Chronos-2 weights and fine-tune budget unavailable",
+    "C2_frozen_head": "HOLD_EE02_NOT_EXECUTED; Chronos-2 weights unavailable"
+  }
+}

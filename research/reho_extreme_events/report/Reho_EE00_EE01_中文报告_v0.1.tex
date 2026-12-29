@@ -1,0 +1,74 @@
+\documentclass[11pt,fontset=windows]{ctexart}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{enumitem}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\title{\textbf{基于时序基础模型的非线性动力系统极端事件学习研究\\EE00--EE01 第一版真实科研结果中文报告}}
+\author{Reho Extreme Events Research Program\\工作版本 v0.1}
+\date{2026 年 12 月 29 日}
+\begin{document}
+\maketitle
+
+\section*{一、范围与结论摘要}
+本报告只覆盖已完成并经过真实运行的 EE00（数据、数值验证、极端统计、冻结）和 EE01（传统基线 + 可用 Chronos-3 零样本基线）首版。EE02--EE08 尚未执行；Chronos-2、请求的 \texttt{amazon/chronos-3-mini}、Chronos-2 微调、冻结编码器头、Chronos-3-large 均如实记为 HOLD，没有以替代模型或编造数字冒充。本研究只使用合成动力系统，不涉及真实行情、交易收益、实盘部署或生产系统。
+
+核心真实结果如下：
+\begin{itemize}[leftmargin=1.5em]
+\item S01（Lorenz-63）：验证集选出的最强传统基线是相空间 kNN（B3），SEALED Brier 为 0.00559；可用 Chronos-3-base 为 0.01546，相对 Brier 技能为 $-176.3\%$（95\% 轨迹聚类 bootstrap CI $[-223.3\%,-142.0\%]$），明显失败。
+\item S02（受迫 Duffing）：验证集选出 B2（逻辑回归），SEALED Brier 为 0.00276；Chronos-3-base 为 0.00221，相对技能 $+20.1\%$（CI $[8.0\%,29.0\%]$），S02 单系统达到 H1 的数值门槛。
+\item H1 预注册要求 S01/S02 两个主系统同时通过，因此\textbf{可用 Chronos-3-base 的总体 H1 不成立}。请求的 C3-mini 的精确 H1 为 HOLD。
+\item S03（Lorenz-96）零样本为探索性：Chronos-3-base Brier 0.00231，对比 B0 0.00439、B2 0.00314、B3 0.00332；未执行微调迁移，因此 H3 仍为 HOLD。
+\item 首版支持“边界结论”而非“基础模型普遍更优”：基础模型可以在 S02/S03 上有概率技能，但在 S01 上明显不如直接利用低维相空间局部几何的 kNN。所有正面和负面结果均保留。
+\end{itemize}
+
+\section*{二、EE00：数据与数值验证}
+\paragraph{系统与观测。}
+S01：Lorenz-63，$\sigma=10,\rho=28,\beta=8/3$，dt=0.01，2000 步 burn-in，观测 z；S02：受迫 Duffing，$\delta=0.2,\alpha=-1,\beta=1,\gamma=0.3,\omega=1.2$，dt=0.01，5000 步 burn-in，观测 $|x|$；S03：Lorenz-96，$N=40,F=8$，dt=0.01，5000 步 burn-in，观测平均能量并另存局部观测量。每条轨迹烧入后保留 4096 个观测点。主检验 $L=256,h=16$，上侧 99\% 阈值，清洁观测；未来窗口互不重叠，预测时刻已处于极端状态 $y(t)>u$ 的样本不作为前兆样本。未来最大 $M(t,16)$ 超过阈值定义事件，间隔小于 16 步的重复跨越合并为同一个极端过程。
+
+\paragraph{数据划分与事件统计。}
+S01 为 128 条（64 TRAIN / 32 VALID / 32 SEALED）；S02 初始 128 条，因主检验 eligible 事件数只有 46（低于 50）按预注册“仅事件量触发”规则扩到 160 条（64/32/64）；S03 初始 96 条（32 独立 REFERENCE / 32 SEALED），因事件过程数不足扩到 32 REFERENCE / 64 SEALED。扩样没有使用任何模型表现。最终 S01 有 272 个 q99 极端过程、250 个主检验事件正例；S02 有 98 个过程、93 个主检验事件；S03 有 73 个过程、67 个主检验事件。阈值来自 TRAIN（S01/S02）或 REFERENCE（S03）的清洁观测，SEALED 从未参与阈值或尺度。
+
+\paragraph{数值验证。}
+同初始状态、1.0 时间单位短窗的 dt 减半最大绝对误差分别为 S01 $1.6\times10^{-4}$、S02 $1.2\times10^{-12}$、S03 $1.9\times10^{-4}$，通过；长期分布差异小；最大 Lyapunov 估计为 S01 0.869、S02 0.024、S03 1.693。S02 在本参数下仅为弱正，相图接近周期轨道，因此报告为“实际动力学弱混沌/近边界”，不预设为强混沌。数据完整、阈值重算、事件计数、样本量均通过校验。
+
+\section*{三、EE01：基线与 Chronos-3 可用模型}
+\paragraph{传统基线。}
+B0 为 TRAIN/REFERENCE 事件频率；B1 为 AR(1)+残差循环区块自助（64 路径，块长 4）；B2 为十个因果历史特征的 L2 逻辑回归；B3 为延迟嵌入相空间 kNN（维度 3、延迟 4、$k=50$）。拟合只用 TRAIN/REFERENCE；强基线只在 VALID 上选择。S01 验证集选择 B3（验证 Brier 0.005965）；S02 验证集选择 B2（验证 Brier 0.002567）；S03 无 VALID，仅以 B0 为预先声明的描述性参考。
+
+\paragraph{模型可用性与 HOLD。}
+GPU 节点 \texttt{kairos-r1} 上存在官方 \texttt{chronos-forecasting} 3.0.0 环境以及缓存 \texttt{amazon/chronos-3-base}、\texttt{amazon/chronos-3-large}；没有 Chronos-2 权重，也没有 \texttt{amazon/chronos-3-mini} 缓存，节点无外网。因此只执行了 \texttt{chronos-3-base} 零样本；C0 Chronos-2、C3-mini、C1 微调、C2 冻结头、Chronos-3-large 均 HOLD/NOT\_RUN。Chronos-3 官方不支持微调，不伪造 C3 微调。C3-base 调用官方 \texttt{predict\_quantiles} 的 \texttt{aggregation="max"} 接口，context 256、horizon 16、\texttt{cross\_learning=False}，使用 11 个分位数。阈值跨越概率由分位数 CDF 线性插值；支持范围外保存上下界，Brier 仅用界内中点；没有把逐时刻边际概率相乘来冒充联合概率。
+
+\paragraph{真实推理成本与结果。}
+A10G 上 38,021 个 SEALED 原点实际推理耗时 29.3 秒（批大小 64），模型加载、CUDA 与分位数接口均真实运行。SEALED 主结果见下表（Chronos 行均为可用 C3-base，不是缺失的 C3-mini）。
+
+\begin{table}[h]
+\centering\small
+\caption{SEALED 指标（清洁、L=256、h=16、99\%，Recall@5\% 误报预算）。}
+\begin{tabular}{lrrrrr}
+\toprule
+系统 & B0 Brier & B2 Brier & B3 Brier & Chronos-3-base Brier & 最强传统基线 \\
+\midrule
+S01 & 0.03181 & 0.01201 & \textbf{0.00559} & 0.01546 & B3 \\
+S02 & 0.00608 & \textbf{0.00276} & 0.00304 & \textbf{0.00221} & B2 \\
+S03 & 0.00439 & 0.00314 & 0.00332 & \textbf{0.00231} & B0（描述参考） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在 S01 上 Chronos 的 PR-AUC 为 0.808、Recall@5\% 为 0.920，而 B3 分别为 0.989、1.000；在 S02 上 Chronos PR-AUC 0.995、Recall@5\% 1.000，B2 PR-AUC 0.860；S03 Chronos PR-AUC 0.806。尾部方面，Chronos 的 q95 单侧覆盖为 S01 94.5\%、S02 97.7\%、S03 99.2\%，q99 覆盖三者均为 100\%；但 S02 的 q05--q95 中心 90\% 区间覆盖率仅 70.3\%，说明上尾保守不等于整个未来最大分布校准良好。所有预测、分位数、界状态、失败样本和计算回执均保存。
+
+\section*{四、判定、可预测性边界与局限}
+可用 Chronos-3-base 的 H1 总体\textbf{不成立}：S02 通过而 S01 严重失败。S01 是低维混沌吸引子，极端 z 区域在相空间局部可重复，B3 直接利用延迟嵌入局部几何；基础模型的预训练序列先验无法自动替代这种机制性/局部基线。S02 是受迫弱混沌振子，Chronos 在该系统上 Brier 与 PR-AUC 最好，但事件数仅 93、CI 较宽，且仅一个 checkpoint 单次运行，不能外推为普遍优势或任何交易收益。S03 的零样本正结果只作探索，不是 H3。
+
+主要局限：（1）仅完成 EE00/EE01，EE03--EE08 未执行，Figure 6 噪声 $\times$ horizon 明确为 EE05 HOLD，不伪造热图数据；（2）Chronos-2/C3-mini 无权重、无外网，C3-base 不是请求的 mini，不能把精确模型 H1 写成已检验；（3）无多随机种子 Chronos 推理和微调；（4）S02/S03 主检验事件数分别为 93/67，轨迹聚类 bootstrap 本身存在抽样不确定性；（5）S02 只是弱正 Lyapunov，非强混沌；（6）S02/S03 扩样虽由预注册事件量规则触发，但改变了初始轨迹数，应作为设计折中记录；（7）独立核验是同一机器上的独立代码路径，不是外部 KTB/人工审查；（8）阈值、horizon、context、噪声的敏感性未在本版执行；（9）没有真实市场数据、没有交易获利宣称、没有实盘变更。
+
+\section*{五、复现与文件}
+代码、配置、冻结数据、预测、图件、哈希与回执位于仓库 \texttt{research/reho\_extreme\_events/}。实际执行的测试与流程包括：\texttt{python -m pytest -q}（6 passed）；\texttt{preflight.py}；\texttt{simulate.py}；\texttt{verify\_simulation.py}（PASS）；\texttt{freeze\_protocol.py}；\texttt{run\_baselines.py}；\texttt{run\_chronos.py --mode zero-shot}；\texttt{run\_chronos.py --mode finetune}（HOLD）；\texttt{evaluate.py --split sealed}；\texttt{verify\_results.py}（48/48 项通过）；\texttt{export\_workbook.py}；实际 MATLAB R2023b 的 \texttt{reproduce\_all} 生成 9 张图（矢量 PDF、600-DPI PNG、\texttt{.fig}、diary）；\texttt{build\_paper.py}。英文工作论文为 \texttt{paper/Reho\_Extreme\_Events\_WorkingPaper\_v0.1.pdf}，Excel 为 \texttt{REHO\_EXTREME\_EVENTS\_EE00\_EE01\_Results.xlsx}，MATLAB 图位于 \texttt{figures/}。哈希清单位于 \texttt{DATA\_MANIFEST.json}、\texttt{MODEL\_MANIFEST.json}、\texttt{results/freeze\_manifest.json}、\texttt{RUN\_MANIFEST.json}。
+
+后续 EE02--EE08 必须等待可核验的 Chronos-2 权重、所需接口和隔离 GPU 预算后再推进；任何假设未通过都继续以 NOT SUPPORTED/INSUFFICIENT/HOLD 记录，不写成事实。
+\end{document}

@@ -1,0 +1,68 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-BASELINE-SELECTION-v1",
+  "u99": {
+    "S01": {
+      "q95": 37.98321493817793,
+      "q99": 41.436505790457886,
+      "scale": 8.61516828927331
+    },
+    "S02": {
+      "q95": 1.3467984014754535,
+      "q99": 1.4202997984783299,
+      "scale": 0.3866674309764362
+    },
+    "S03": {
+      "q95": 21.834264041964882,
+      "q99": 23.219380025098264,
+      "scale": 1.8838371830979734
+    }
+  },
+  "selection": {
+    "S01": {
+      "selection_split": "VALID (only)",
+      "eligible_origins": 7589,
+      "events": 254,
+      "validation_brier": {
+        "B0": 0.03234939362479669,
+        "B1": 0.039178538375856505,
+        "B2": 0.01229843262853451,
+        "B3": 0.0059650019765449995
+      },
+      "strongest_traditional_baseline": "B3",
+      "selected_brier": 0.0059650019765449995
+    },
+    "S02": {
+      "selection_split": "VALID (only)",
+      "eligible_origins": 7599,
+      "events": 47,
+      "validation_brier": {
+        "B0": 0.006146926882622398,
+        "B1": 0.005710076212741808,
+        "B2": 0.0025670832580850485,
+        "B3": 0.0026820897486511384
+      },
+      "strongest_traditional_baseline": "B2",
+      "selected_brier": 0.0025670832580850485
+    },
+    "S03": {
+      "selection_split": "NONE (S03 never used for training/selection)",
+      "reference": "B0 (TRAIN/reference frequency) as pre-declared descriptive reference",
+      "strongest_traditional_baseline": "B0",
+      "validation_brier": null
+    }
+  },
+  "feature_names": [
+    "last",
+    "mean",
+    "std",
+    "q05",
+    "q50",
+    "q95",
+    "max",
+    "lag1_acf",
+    "slope",
+    "range"
+  ],
+  "ar_fit": {},
+  "note": "Selection uses VALID only for S01/S02; S03 sealed was never used to select or tune. SEALED probabilities are written for evaluate.py; no sealed model selection is performed here."
+}
