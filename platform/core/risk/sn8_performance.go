@@ -51,10 +51,28 @@ type VantaMetrics struct {
 
 func vantaFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
-// VantaPaperMetrics computes offline Vanta-style metrics from one simulated
-// account's initial equity and UTC-day end net equity series. Inputs are not
+// VantaPaperMetrics computes legacy offline Vanta-style metrics from one simulated
+// account's initial equity and UTC-day end net equity series. Use V2 to verify
+// coverage; the legacy function treats adjacent observations as daily. Inputs are not
 // mutated and no fees are deducted again.
 func VantaPaperMetrics(startEquity float64, points []VantaEquityPoint, minValidDays int) (VantaMetrics, error) {
+	return vantaMetricsWithLog(startEquity, points, minValidDays, false, true)
+}
+
+// vantaLogRatioV2 avoids overflow/underflow of the intermediate quotient;
+// use Log1p near unity, and exponent decomposition for extreme magnitudes
+// (including positive subnormals).
+func vantaLogRatioV2(a, b float64) float64 {
+	r := a / b
+	if r >= 0.5 && r <= 2 {
+		return math.Log1p((a - b) / b)
+	}
+	ma, ea := math.Frexp(a)
+	mb, eb := math.Frexp(b)
+	return math.Log(ma) - math.Log(mb) + float64(ea-eb)*math.Ln2
+}
+
+func vantaMetricsWithLog(startEquity float64, points []VantaEquityPoint, minValidDays int, stable, terminalObserved bool) (VantaMetrics, error) {
 	out := VantaMetrics{
 		MinValidDays:      minValidDays,
 		AnnualizationDays: VantaAnnualizationDays,
@@ -79,12 +97,17 @@ func VantaPaperMetrics(startEquity float64, points []VantaEquityPoint, minValidD
 		}
 		dates[i] = d
 	}
-	cumulative := points[len(points)-1].Equity/startEquity - 1
-	if !vantaFinite(cumulative) {
-		return out, errors.New("cumulative return overflow")
+	// V2 must not evaluate a partial endpoint as a full-window cumulative
+	// return. Coverage and observed drawdown remain meaningful if that
+	// unobserved terminal makes cumulative return UNKNOWN.
+	if terminalObserved {
+		cumulative := points[len(points)-1].Equity/startEquity - 1
+		if !vantaFinite(cumulative) {
+			return out, errors.New("cumulative return overflow")
+		}
+		out.CumulativeReturn = cumulative
+		out.CumulativeValid = true
 	}
-	out.CumulativeReturn = cumulative
-	out.CumulativeValid = true
 
 	peak := startEquity
 	var peakDate time.Time
@@ -113,7 +136,12 @@ func VantaPaperMetrics(startEquity float64, points []VantaEquityPoint, minValidD
 	prev := startEquity
 	returns := make([]float64, 0, len(points))
 	for _, p := range points {
-		r := math.Log(p.Equity / prev)
+		var r float64
+		if stable {
+			r = vantaLogRatioV2(p.Equity, prev)
+		} else {
+			r = math.Log(p.Equity / prev)
+		}
 		if !vantaFinite(r) {
 			return out, errors.New("log return overflow")
 		}
@@ -122,14 +150,22 @@ func VantaPaperMetrics(startEquity float64, points []VantaEquityPoint, minValidD
 	}
 	out.ValidDays = len(returns)
 	if len(returns) >= 2 {
-		mean := 0.0
-		for _, r := range returns {
-			mean += r
+		// Center V2 around the first observed log return. Equal nonzero
+		// returns then produce exactly zero deviations, even where repeated
+		// summation of the nonzero return would round the computed mean.
+		anchor := 0.0
+		if stable {
+			anchor = returns[0]
 		}
-		mean /= float64(len(returns))
+		offset := 0.0
+		for _, r := range returns {
+			offset += r - anchor
+		}
+		offset /= float64(len(returns))
+		mean := offset + anchor
 		variance := 0.0
 		for _, r := range returns {
-			d := r - mean
+			d := (r - anchor) - offset
 			variance += d * d
 		}
 		variance /= float64(len(returns) - 1)
@@ -147,6 +183,91 @@ func VantaPaperMetrics(startEquity float64, points []VantaEquityPoint, minValidD
 			out.AnnualizedSharpe = sharpe
 			out.SharpeValid = true
 		}
+	}
+	return out, nil
+}
+
+// VantaMetricsV2Input uses UTC calendar-day labels at midnight for each
+// observed day-END net equity. StartEquity is the opening equity of FirstDay,
+// not the previous arbitrary observed point. FirstDay and LastDay are the
+// inclusive frozen evaluation window, including unobserved days.
+type VantaMetricsV2Input struct {
+	StartEquity       float64
+	FirstDay, LastDay time.Time
+	Points            []VantaEquityPoint
+	MinValidDays      int
+	NetOfFees         bool
+}
+
+// Version from original #1132's pinned vali_objects/utils/metrics.py;
+// independently implemented statistics, no upstream code copied.
+const VantaMetricsUpstreamRevision = "afe9855430a86f01e4eebd644aa5e943bba1e67a"
+
+type VantaMetricsV2 struct {
+	VantaMetrics
+	ExpectedDays, ObservedDays, MissingDays, ObservedDailyReturns int
+	Coverage                                                      float64
+	CompleteDailyCoverage                                         bool
+	NetOfFees                                                     bool
+	UpstreamRevision                                              string
+	LastObservedDay                                               time.Time
+}
+
+// VantaPaperMetricsV2 retains the existing observed path calculations and
+// does not deduct fees again. Missing days invalidate full-window cumulative
+// return if the terminal day is missing, and always invalidate volatility and
+// annualized Sharpe. Observed max drawdown is only a lower bound on the true
+// within-gap path drawdown. ValidDays counts actual adjacent daily returns,
+// including the initial day only if observed.
+func VantaPaperMetricsV2(in VantaMetricsV2Input) (VantaMetricsV2, error) {
+	out := VantaMetricsV2{NetOfFees: in.NetOfFees, UpstreamRevision: VantaMetricsUpstreamRevision}
+	validDay := func(d time.Time) bool {
+		return !d.IsZero() && d.Location() == time.UTC && d.Year() >= 1970 && d.Year() <= 9999 && d.Hour() == 0 && d.Minute() == 0 && d.Second() == 0 && d.Nanosecond() == 0
+	}
+	if !in.NetOfFees || !vantaFinite(in.StartEquity) || in.StartEquity <= 0 || in.MinValidDays <= 0 ||
+		!validDay(in.FirstDay) || !validDay(in.LastDay) || in.LastDay.Before(in.FirstDay) || len(in.Points) > 1000000 {
+		return out, errors.New("invalid net-equity window")
+	}
+	span := (in.LastDay.Unix()-in.FirstDay.Unix())/86400 + 1
+	if span <= 0 || span > 1000000 {
+		return out, errors.New("invalid bounded daily window")
+	}
+	out.ExpectedDays = int(span)
+	out.ObservedDays = len(in.Points)
+	prev := in.FirstDay.AddDate(0, 0, -1)
+	for _, p := range in.Points {
+		if !validDay(p.Date) || p.Date.Before(in.FirstDay) || p.Date.After(in.LastDay) || !p.Date.After(prev) ||
+			!vantaFinite(p.Equity) || p.Equity <= 0 {
+			return VantaMetricsV2{}, errors.New("invalid daily net-equity evidence")
+		}
+		if p.Date.Unix()-prev.Unix() == 86400 {
+			out.ObservedDailyReturns++
+		}
+		prev = p.Date
+	}
+	out.MissingDays = out.ExpectedDays - out.ObservedDays
+	out.Coverage = float64(out.ObservedDays) / float64(out.ExpectedDays)
+	out.CompleteDailyCoverage = out.MissingDays == 0
+	if out.ObservedDays == 0 {
+		out.VantaMetrics = VantaMetrics{MinValidDays: in.MinValidDays, AnnualizationDays: VantaAnnualizationDays, RiskFreeRate: VantaRiskFreeRate, ReturnUnit: VantaReturnUnit, DrawdownUnit: VantaDrawdownUnit, VolatilityUnit: VantaVolatilityUnit, SharpeUnit: VantaSharpeUnit, Differences: VantaMetricDifferences}
+		return out, nil
+	}
+	out.LastObservedDay = prev
+	m, err := vantaMetricsWithLog(in.StartEquity, in.Points, in.MinValidDays, true, prev.Equal(in.LastDay))
+	if err != nil {
+		return VantaMetricsV2{}, err
+	}
+	out.VantaMetrics = m
+	out.ValidDays = out.ObservedDailyReturns
+	if !out.CompleteDailyCoverage {
+		out.VolatilityValid = false
+		out.SharpeValid = false
+		out.DailyLogVolatility = 0
+		out.AnnualizedSharpe = 0
+	}
+	if !prev.Equal(in.LastDay) {
+		out.CumulativeValid = false
+		out.CumulativeReturn = 0
 	}
 	return out, nil
 }

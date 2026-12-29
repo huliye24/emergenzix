@@ -87,3 +87,80 @@ func ExampleVantaPaperMetrics() {
 	res, _ := VantaPaperMetrics(100, pts, 2)
 	_ = res.CumulativeReturn
 }
+
+func TestVantaPaperMetricsV2Coverage(t *testing.T) {
+	in := VantaMetricsV2Input{StartEquity: 100, FirstDay: vantaDay(1), LastDay: vantaDay(3), Points: []VantaEquityPoint{{vantaDay(1), 120}, {vantaDay(2), 90}, {vantaDay(3), 108}}, MinValidDays: 2, NetOfFees: true}
+	r, e := VantaPaperMetricsV2(in)
+	if e != nil || !r.CompleteDailyCoverage || r.ValidDays != 3 || r.Coverage != 1 || !r.SharpeValid || math.Abs(r.CumulativeReturn-.08) > 1e-12 || math.Abs(r.MaxDrawdown-.25) > 1e-12 {
+		t.Fatal(r, e)
+	}
+	in.Points = []VantaEquityPoint{{vantaDay(1), 120}, {vantaDay(3), 90}}
+	r, e = VantaPaperMetricsV2(in)
+	if e != nil || r.MissingDays != 1 || r.ObservedDailyReturns != 1 || r.ValidDays != 1 || r.VolatilityValid || r.SharpeValid || !r.CumulativeValid || math.Abs(r.MaxDrawdown-.25) > 1e-12 {
+		t.Fatal(r, e)
+	}
+	in.Points = []VantaEquityPoint{{vantaDay(2), 90}}
+	r, e = VantaPaperMetricsV2(in)
+	if e != nil || r.ObservedDailyReturns != 0 || r.CumulativeValid || r.CompleteDailyCoverage {
+		t.Fatal(r, e)
+	}
+	in.Points = nil
+	r, e = VantaPaperMetricsV2(in)
+	if e != nil || r.Coverage != 0 || r.ExpectedDays != 3 || r.MaxDrawdownValid {
+		t.Fatal(r, e)
+	}
+	in.Points = []VantaEquityPoint{{vantaDay(1), 100}, {vantaDay(2), 100}, {vantaDay(3), 100}}
+	r, e = VantaPaperMetricsV2(in)
+	if e != nil || r.SharpeValid || r.DailyLogVolatility != 0 {
+		t.Fatal(r, e)
+	}
+	in.Points = []VantaEquityPoint{{vantaDay(1), 95}, {vantaDay(2), 90}, {vantaDay(3), 80}}
+	r, e = VantaPaperMetricsV2(in)
+	if e != nil || math.Abs(r.CumulativeReturn+.2) > 1e-12 || math.Abs(r.MaxDrawdown-.2) > 1e-12 {
+		t.Fatal(r, e)
+	}
+	for _, p := range [][]VantaEquityPoint{{{vantaDay(1), 100}, {vantaDay(1), 99}}, {{vantaDay(2), 100}, {vantaDay(1), 99}}, {{vantaDay(1).Add(time.Hour), 100}}, {{vantaDay(1), math.NaN()}}} {
+		in.Points = p
+		if _, e := VantaPaperMetricsV2(in); e == nil {
+			t.Fatal("invalid date or equity accepted", p)
+		}
+	}
+	in.Points = []VantaEquityPoint{{vantaDay(1), 100}}
+	in.StartEquity = 0
+	if _, e := VantaPaperMetricsV2(in); e == nil {
+		t.Fatal("invalid start")
+	}
+	in.StartEquity = 100
+	in.NetOfFees = false
+	if _, e := VantaPaperMetricsV2(in); e == nil {
+		t.Fatal("gross evidence accepted")
+	}
+}
+
+func TestVantaPaperMetricsV2ExtremeFiniteLogRatio(t *testing.T) {
+	in := VantaMetricsV2Input{StartEquity: 1, FirstDay: vantaDay(1), LastDay: vantaDay(3), Points: []VantaEquityPoint{{vantaDay(1), math.SmallestNonzeroFloat64}, {vantaDay(2), math.MaxFloat64}, {vantaDay(3), 1}}, MinValidDays: 2, NetOfFees: true}
+	r, e := VantaPaperMetricsV2(in)
+	if e != nil || !r.VolatilityValid || !r.CumulativeValid || !r.MaxDrawdownValid || !vantaFinite(r.DailyLogVolatility) || r.DailyLogVolatility <= 0 || r.CumulativeReturn != 0 {
+		t.Fatal("finite log differences must survive", r, e)
+	}
+}
+
+func TestVantaPaperMetricsV2ConstantNonzeroLogReturns(t *testing.T) {
+	points := make([]VantaEquityPoint, 32)
+	for i := range points {
+		points[i] = VantaEquityPoint{vantaDay(i + 1), math.Ldexp(1, i+1)}
+	}
+	in := VantaMetricsV2Input{StartEquity: 1, FirstDay: vantaDay(1), LastDay: vantaDay(32), Points: points, MinValidDays: 2, NetOfFees: true}
+	r, e := VantaPaperMetricsV2(in)
+	if e != nil || !r.VolatilityValid || r.DailyLogVolatility != 0 || r.SharpeValid {
+		t.Fatal("constant nonzero returns have exact zero variance", r, e)
+	}
+}
+
+func TestVantaPaperMetricsV2MissingTerminalExtremeCoverage(t *testing.T) {
+	in := VantaMetricsV2Input{StartEquity: math.SmallestNonzeroFloat64, FirstDay: vantaDay(1), LastDay: vantaDay(2), Points: []VantaEquityPoint{{vantaDay(1), math.MaxFloat64}}, MinValidDays: 2, NetOfFees: true}
+	r, e := VantaPaperMetricsV2(in)
+	if e != nil || r.CumulativeValid || !r.MaxDrawdownValid || r.MissingDays != 1 || r.ObservedDays != 1 || r.Coverage != .5 || r.SharpeValid {
+		t.Fatal("missing terminal must retain valid observed coverage", r, e)
+	}
+}
