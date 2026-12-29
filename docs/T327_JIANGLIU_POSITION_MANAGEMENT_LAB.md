@@ -167,3 +167,27 @@ Reuse T326's experiment manifest and recurring runner, SN8/SN50/SN10, the audite
 | T327.8 | #1486 | T900.1486 | Policy interactions and portfolio validation |
 
 All issues are staged. They are not intake-eligible until the live runtime board and dependency gate are independently verified. The existing 52-card sprint is unchanged.
+
+
+## 11. Initial executable implementation status
+
+The first implementation tranche lives in [`platform/core/positionlab`](../platform/core/positionlab/README.md).
+
+Implemented:
+- long/short position and per-tranche stop accounting;
+- ENTRY, ADD, REDUCE, STOP_UPDATE, TAKE_PROFIT and EXIT event application;
+- FIFO realized-PnL accounting and mark-to-market equity;
+- point-in-time cutoff, event identity and timestamp validation;
+- cost-aware candidate sizing for fixed notional, fixed risk, volatility scaling and portfolio risk budget;
+- deterministic replay of declared events and marks;
+- terminal return, maximum drawdown and worst-period-return metrics;
+- unit tests for the core contracts.
+
+Not yet implemented:
+- historical market-bar ingestion and stop-trigger/fill simulation;
+- exchange-specific contract, liquidation, funding and borrow models;
+- full policy/experiment runners for PM02–PM07;
+- T326 SN8/SN50/SN10 repairs or integration;
+- recurring scheduler, KTB execution integration and any Paper/live adapter.
+
+The replay only accounts for supplied events and marks. It does not infer executable fills from candle touches. The package tests are committed but have not been executed in this authoring session; run `cd platform/core && go test ./positionlab` before treating the tranche as verified.
