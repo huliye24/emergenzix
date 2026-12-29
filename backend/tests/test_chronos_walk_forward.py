@@ -58,7 +58,7 @@ def test_summary_rejects_non_finite_metrics() -> None:
 
 def test_offline_model_resolution_pins_cache_revision(tmp_path) -> None:
     revision = "a" * 40
-    repository = tmp_path / "hub" / "models--amazon--chronos-2"
+    repository = tmp_path / "hub" / "models--amazon--chronos-3-large"
     (repository / "refs").mkdir(parents=True)
     (repository / "refs" / "main").write_text(revision, encoding="utf-8")
     snapshot = repository / "snapshots" / revision
@@ -66,7 +66,7 @@ def test_offline_model_resolution_pins_cache_revision(tmp_path) -> None:
     (snapshot / "config.json").write_text("{}", encoding="utf-8")
     (snapshot / "model.safetensors").write_bytes(b"weights")
 
-    assert local_model_snapshot("amazon/chronos-2", tmp_path) == str(snapshot)
+    assert local_model_snapshot("amazon/chronos-3-large", tmp_path) == str(snapshot)
     with pytest.raises(ValueError, match="allowlisted"):
         local_model_snapshot("example/unreviewed", tmp_path)
 

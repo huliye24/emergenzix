@@ -17,7 +17,7 @@ from typing import Any, Iterable
 
 SYMBOLS = ("btcusdt", "ethusdt", "bnbusdt")
 TIMEFRAMES = {"15m": (1, 672), "1h": (4, 168), "4h": (16, 42)}
-MODEL_IDS = ("amazon/chronos-bolt-small", "amazon/chronos-2")
+MODEL_IDS = ("amazon/chronos-3-large",)
 
 
 @dataclass(frozen=True)
@@ -156,6 +156,29 @@ def _jobs(root: Path, *, context_length: int, origins: int) -> list[ForecastJob]
 
 def _model_predictions(model_id: str, jobs: list[ForecastJob], cache: Path) -> list[float]:
     import torch
+
+    if model_id.startswith("amazon/chronos-3-"):
+        from chronos import Chronos3Pipeline
+
+        pipeline = Chronos3Pipeline.from_pretrained(
+            local_model_snapshot(model_id, cache),
+            device_map="cuda",
+            local_files_only=True,
+        )
+        contexts = [torch.tensor(job.context, dtype=torch.float32) for job in jobs]
+        raw = pipeline.predict_quantiles(
+            contexts,
+            prediction_length=1,
+            quantile_levels=[0.5],
+            batch_size=1,
+            context_length=len(jobs[0].context),
+            cross_learning=False,
+        )
+        forecasts = [float(item.reshape(-1)[0].cpu()) for item in raw[0]]
+        del pipeline, raw, contexts
+        torch.cuda.empty_cache()
+        return forecasts
+
     from chronos import BaseChronosPipeline
 
     pipeline = BaseChronosPipeline.from_pretrained(
