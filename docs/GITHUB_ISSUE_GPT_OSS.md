@@ -32,6 +32,16 @@ strategy
 
 The template is `.github/ISSUE_TEMPLATE/gpt-oss-task.md`.
 
+## Quant-model-first task admission
+
+GPT-OSS issues are bounded implementation work, not a substitute for research design. Each task must produce a named data/model/evidence artifact or the smallest necessary infrastructure for one. It must identify its research purpose, exact allowed files, acceptance evidence, dependencies and prohibited actions.
+
+- Do not ask GPT-OSS to invent Jiangliu equations, state thresholds, Bull/Bear semantics or trading rules. Those must come from a reviewed mathematical and empirical contract.
+- The Jiangliu research sequence is MATLAB mathematical specification → independent Python experiments → Go implementation/parity after validation. The current Go-only intake must not be misused to pretend MATLAB/Python research has already happened.
+- Keep tasks staged when their research or queue dependencies are not satisfied. A GitHub issue, queue label or passing synthetic test is not proof of a completed model or market alpha.
+- Prefer reuse of existing RDAP/KIL/KTB/KRA/RHEO, data stores, schedulers and Go packages over new parallel infrastructure.
+- See [Quant Model First Doctrine](QUANT_MODEL_FIRST_DOCTRINE.md) for the research lifecycle and promotion gates.
+
 ## Mapping
 
 ```text

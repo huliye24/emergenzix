@@ -17,7 +17,13 @@ Move Jiangliu from strategy construction into repeatable research on the complet
 
 The primary economic objective is sustainable terminal net wealth after all modeled costs, subject to pre-registered capital-survival, tail-loss, leverage, margin, liquidity and operational constraints. Win rate, Sharpe, smoothness and trade count are diagnostics, not substitutes for financial outcomes.
 
+**Position management is downstream of market understanding.** T327 studies how a validated market-state/model output may be translated into sizing, adding, reducing, stops and exits. It does not define the market state, invent trend-confirmation rules or replace the Jiangliu mathematical model. State estimation and position policy must be evaluated separately before their interaction is tested.
+
+Every experiment must state which validated model version supplies its market context. If that input is not yet available, use a clearly marked baseline/proxy or keep the experiment staged; do not present a placeholder as the completed Jiangliu model.
+
 **Research loop: Freeze → Run → Compare → Diagnose → Record → Repeat.**
+
+See [Quant Model First Doctrine](QUANT_MODEL_FIRST_DOCTRINE.md) and [T328 mathematical laboratory program](https://github.com/huliye24/emergenzix/issues/1488).
 
 ## 2. Seven experiment families
 
