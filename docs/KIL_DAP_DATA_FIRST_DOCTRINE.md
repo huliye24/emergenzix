@@ -24,6 +24,18 @@ delete or replace older modules.
 6. **No retroactive alpha claims.** A successfully produced asset is not proof
    of profit, causal effect or market value.
 
+## 1.1 Relationship to Quant Model First
+
+Data First defines the research substrate; it does not mean that data collection or pipeline growth is the final objective. Emergenzix's primary research output is a better, independently validated quantitative model.
+
+- Data is the reusable evidence asset.
+- Mathematical/statistical models express falsifiable explanations of market behavior.
+- Experiments determine whether those explanations survive independent testing.
+- AI assists research and bounded implementation; it is not itself proof of a market model.
+- Software is accepted when it enables a named data/model/evidence asset or is necessary to operate a validated model.
+
+The canonical research sequence and MATLAB → Python → Go promotion gates are defined in [Quant Model First Doctrine](QUANT_MODEL_FIRST_DOCTRINE.md). This doctrine does not authorize duplicate data infrastructure, speculative model features or automatic trading promotion.
+
 ## 2. Existing module map (reuse points)
 
 | Layer | Existing artifact | Reuse rule |
