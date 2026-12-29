@@ -8,6 +8,8 @@ Emergenzix is a research-first initiative focused on temporal intelligence, dyna
 
 **Build Better Quantitative Models, Not More Trading Software.**
 
+**2027 core research program:** [Reho-A/B/C/D — Synthetic Dynamics Pretraining](docs/REHO_RESEARCH_PROGRAM_2027.md). Amazon Chronos is the primary technical reference; the central experiment tests whether synthetic wave data improve real financial forecasting.
+
 - [Research charter / 科学研究纲领](docs/RESEARCH_CHARTER.md)
 - [Documentation and operational context / 工程文档](docs/README.md)
 - [Contributor rules](AGENTS.md)
