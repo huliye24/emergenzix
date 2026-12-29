@@ -1,0 +1,465 @@
+{
+  "schema": "REHO-E03-VERIFY-v1",
+  "checks": {
+    "code_unchanged_since_freeze": {
+      "pass": true,
+      "detail": null
+    },
+    "prereg_unchanged_since_freeze": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_dataset_exp1.npz": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_dataset_exp2.npz": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_raw_trajectories_exp1.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_raw_trajectories_exp2.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_models_exp1.json": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_models_exp2.json": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_exp1_validation_metrics.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_exp1_validation_summary.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_scenario_paths_validation.npz": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_exp2_valid_diagnostics.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_dataset_manifest_exp1.json": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_dataset_manifest_exp2.json": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_world_manifest_exp1.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "frozen_world_manifest_exp2.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_dataset_exp1.npz": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_dataset_exp2.npz": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_dataset_manifest_exp1.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_dataset_manifest_exp2.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_decisions.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_develop_summary.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_example_paths.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_grid_summary.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_metrics_sealed.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_state_calibration.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_state_probabilities_sealed.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_trajectory_summary.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_transition_events_sealed.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_transition_summary.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_validation_metrics.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_validation_summary.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp1_validation_trajectory_summary.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_alert_summary.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_confusion_matrix.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_contrasts.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_diagnostics_sealed.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_example_paths.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_failures.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_metrics_sealed.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_monitor_trace_sealed.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_risk_coverage.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_summary.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_trajectory_diagnosis.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_valid_diagnostics.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_world_alerts.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_exp2_world_contrasts.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_failure_records.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_freeze_manifest.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_h1_decision.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_h2_decision.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_h3_decision.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_models_exp1.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_models_exp2.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_preregistration.json": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_raw_trajectories_exp1.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_raw_trajectories_exp2.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_scenario_paths_exp2_sealed.npz": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_scenario_paths_sealed.npz": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_scenario_paths_validation.npz": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_world_manifest_exp1.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "sealed_artifact_world_manifest_exp2.csv": {
+      "pass": true,
+      "detail": null
+    },
+    "exp1_metrics_17920": {
+      "pass": true,
+      "detail": 17920
+    },
+    "exp2_metrics_7168": {
+      "pass": true,
+      "detail": 7168
+    },
+    "exp2_diagnostics_1792": {
+      "pass": true,
+      "detail": 1792
+    },
+    "exp2_trajectories_128": {
+      "pass": true,
+      "detail": 128
+    },
+    "exp1_all_pass": {
+      "pass": true,
+      "detail": null
+    },
+    "exp2_all_pass": {
+      "pass": true,
+      "detail": null
+    },
+    "exp1_models5": {
+      "pass": true,
+      "detail": null
+    },
+    "exp2_arms4": {
+      "pass": true,
+      "detail": null
+    },
+    "exp1_origins_3584": {
+      "pass": true,
+      "detail": null
+    },
+    "exp2_origins_1792": {
+      "pass": true,
+      "detail": null
+    },
+    "paths_meta_match": {
+      "pass": true,
+      "detail": null
+    },
+    "meta_exact": {
+      "pass": true,
+      "detail": null
+    },
+    "brute_any_formula_h1": {
+      "pass": true,
+      "detail": null
+    },
+    "brute_endpoint_formula_h1": {
+      "pass": true,
+      "detail": null
+    },
+    "brute_any_formula_h4": {
+      "pass": true,
+      "detail": null
+    },
+    "brute_endpoint_formula_h4": {
+      "pass": true,
+      "detail": null
+    },
+    "deterministic_two_switch_return": {
+      "pass": true,
+      "detail": null
+    },
+    "exp1_state_rows_10752": {
+      "pass": true,
+      "detail": 10752
+    },
+    "exp1_transition_rows_32256": {
+      "pass": true,
+      "detail": 32256
+    },
+    "H1_base": {
+      "pass": true,
+      "detail": null
+    },
+    "H1_systematic": {
+      "pass": true,
+      "detail": null
+    },
+    "H1_no_practical": {
+      "pass": true,
+      "detail": null
+    },
+    "H1_negative_controls": {
+      "pass": true,
+      "detail": null
+    },
+    "H2_not_supported": {
+      "pass": true,
+      "detail": null
+    },
+    "H2_G1_G2_counts": {
+      "pass": true,
+      "detail": null
+    },
+    "H2_G3_G4_structural": {
+      "pass": true,
+      "detail": null
+    },
+    "H2_G5_G7_wrong_confident": {
+      "pass": true,
+      "detail": null
+    },
+    "H3_not_supported": {
+      "pass": true,
+      "detail": null
+    },
+    "H3_G0_wrong_adaptation": {
+      "pass": true,
+      "detail": null
+    },
+    "H3_G0_deg_guard": {
+      "pass": true,
+      "detail": null
+    },
+    "H3_structural": {
+      "pass": true,
+      "detail": null
+    }
+  },
+  "arithmetic": {
+    "exp1_sealed_es_recomputed_rows": 17920,
+    "max_abs_es_diff": {
+      "4": 3.535033865631476e-08,
+      "16": 9.353949970147823e-08,
+      "32": 2.1255044657664257e-07
+    },
+    "transition_event_rows_checked": 10752,
+    "exp2_path_reuse_checked_origins": 1792,
+    "m0_fallback_origins": 1488,
+    "m2_fallback_origins": 1692
+  },
+  "counts": {
+    "exp1_metrics": 17920,
+    "exp2_metrics": 64,
+    "exp2_diagnostics": 1792,
+    "exp1_origins": 3584,
+    "exp2_origins": 1792,
+    "H1": true,
+    "H1_practical": false,
+    "H2": false,
+    "H3": false
+  },
+  "limits": "Independent code path, same machine/researcher; not an external KTB or human review.",
+  "decision_snapshot": {
+    "H1": {
+      "H1_base_supported": true,
+      "H1_systematic_decline_supported": true,
+      "H1_practical_disappearance_supported": false,
+      "definition": "H1 base supported if p=0.025,sigma=1 cell passes grid support; systematic decline requires base supported and both direct contrasts (fast p=0.20,sigma=1 and noise p=0.025,sigma=3) have positive decline with bootstrap CI lower>0; practical disappearance additionally requires both stressed cells BELOW_PRACTICAL.",
+      "base": {
+        "gain": 0.24163053844418791,
+        "wins": 15,
+        "class": "SUPPORTED",
+        "ci_low": 0.15885113592602648,
+        "ci_high": 0.32487084133820165
+      },
+      "fast": {
+        "gain": -0.0001407617377395809,
+        "wins": 7,
+        "class": "BELOW_PRACTICAL",
+        "ci_low": -0.031669129383317035,
+        "ci_high": 0.031587573755811026
+      },
+      "noise": {
+        "gain": 0.0536525573906691,
+        "wins": 12,
+        "class": "SUPPORTED",
+        "ci_low": 0.007296670533876984,
+        "ci_high": 0.09700710749198824
+      },
+      "delta_fast": {
+        "point": 0.24177130018192727,
+        "ci_low": 0.1537415927311625,
+        "ci_high": 0.33146998034865055,
+        "support_decline": true
+      },
+      "delta_noise": {
+        "point": 0.1879779810535186,
+        "ci_low": 0.0948372865321585,
+        "ci_high": 0.2803794113179446,
+        "support_decline": true
+      },
+      "negative_controls": [
+        {
+          "group": "NEG_p025",
+          "gain": 0.010313929510630815,
+          "wins": 9,
+          "support_flag": 0
+        },
+        {
+          "group": "NEG_p020",
+          "gain": -0.00620463292455109,
+          "wins": 8,
+          "support_flag": 0
+        },
+        {
+          "group": "NEG_p050",
+          "gain": 0.01032188379583987,
+          "wins": 9,
+          "support_flag": 0
+        }
+      ],
+      "negative_control_false_advantage": false
+    },
+    "H2_supported": false,
+    "H3_supported": false
+  }
+}

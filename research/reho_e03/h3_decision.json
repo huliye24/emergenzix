@@ -1,0 +1,40 @@
+{
+  "H3_supported": false,
+  "primary_arm": "M2_selective",
+  "G0_wrong_adaptation_worlds": 2,
+  "G0_wrong_adaptation_world_ids": [
+    14,
+    15
+  ],
+  "G0_wrong_adaptation_guard": "<=1/16 trajectories",
+  "G0_wrong_adaptation_pass": false,
+  "G0_all_origin_es_degradation_M2": 0.01580562215616932,
+  "G0_degradation_guard": "<=5%",
+  "G0_degradation_pass": true,
+  "structural_pairs": {
+    "G1_fast": {
+      "improvement": 0.041502156016999026,
+      "worlds_better": 11,
+      "n": 16,
+      "pass": false
+    },
+    "G2_asymmetric": {
+      "improvement": 0.009348207132262032,
+      "worlds_better": 1,
+      "n": 16,
+      "pass": false
+    },
+    "G6_combined": {
+      "improvement": 0.011315456900609644,
+      "worlds_better": 4,
+      "n": 16,
+      "pass": false
+    }
+  },
+  "always_adaptive_comparison": {
+    "G0_all_origin_degradation": 0.06044180111655084,
+    "G1_post_gain": 0.10731576568823353,
+    "G2_post_gain": 0.04429806515153345,
+    "G6_post_gain": 0.07461696369601822
+  }
+}

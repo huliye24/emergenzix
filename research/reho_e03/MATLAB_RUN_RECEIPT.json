@@ -1,0 +1,28 @@
+{
+  "schema": "REHO-E03-MATLAB-RUN-RECEIPT-v1",
+  "engine": "MATLAB 23.2.0.3097123 (R2023b) Update 11",
+  "host": "moodify-cpu (logged-in session jiangliu-matlab)",
+  "working_dir": "/home/ubuntu/emx-reho-e03",
+  "command": "cd('/home/ubuntu/emx-reho-e03'); diary('matlab_run_final.log'); disp(version); addpath(pwd); plot_e03(fullfile(pwd,'matlab_data'), fullfile(pwd,'figures_matlab')); diary off;",
+  "success_marker": "REHO_E03_MATLAB_PLOTS_OK",
+  "log_file": "matlab_run_final.log",
+  "script": "plot_e03.m",
+  "script_sha256": "eca6a4c2e56feac6f81adca95cd4f1a7af2fb09a6c4783b5d459af933c0daf87",
+  "matlab_data_inputs_sha256": {
+    "confusion_by_group.csv": "e63983fb7efcc74b5a0af3f490746414ea56112b1a35183e22c4896bc776429e",
+    "confusion_matrix.csv": "a32346d3e68e26ac418f736dda1d63e9a3b6bdab8402795c80ed6cacdf7eefe0",
+    "example_paths.csv": "c6dcd3b0277e03fe59b2f750efd9c189495bd96823b2e9c3c943f75b463db740",
+    "exp2_contrasts.csv": "aebfa94f97e3dafca45560f66f5d815cba1f648a68822b4e9616d814010d6a96",
+    "grid_summary.csv": "b870b60f3a542a25ca2c821898910e41d3af89e35dc274d2333ced351951659c",
+    "risk_coverage.csv": "b6282f611dc8ecb1ceb1ed9668fbd9170e535c18d180d569ab5d21fdf8fc3927"
+  },
+  "figures": {
+    "fig01_boundary_heatmap.png": "6cef07bdca36685d7e3ba1079c96194c8ac584bd498d70e272bf789e96c4b29d",
+    "fig02_snr_curves.png": "7a304b7369728902706fd91541d5bb80835ac927f19f2bddde75c1136005df94",
+    "fig03_persistence_curves.png": "897414232f163fafa68bbce3ed088c2adc4c42307ab32661f6a71d6816b17da1",
+    "fig04_mechanism_confusion.png": "ae84c566afdc0f3485237b062e395161ef2802a727f1fc8fcdb88d75ab39edef",
+    "fig05_risk_coverage.png": "cbf6000c859fbf8f9146bc81f6ece22f20d0b2e219cf49dfa629a3c8a1c476a2",
+    "fig06_typical_failure_path.png": "2dc8b94ca829e3a75cd0683e6db7006eb91e7aa37819e40ea4f23d8beb32a605"
+  },
+  "note": "First MATLAB call failed because dataDir was passed as the run root while CSVs are in matlab_data/; corrected dataDir and reran successfully. Python figures were not substituted. Original E02 archive not touched."
+}
