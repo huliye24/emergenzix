@@ -24,7 +24,8 @@ Large raw data and all scenario paths remain in the local E03 workspace and clou
 The full 104-file E03 evidence package (raw trajectories, all scenario-path NPZ files, per-origin scoring, MATLAB figures, paper, report, Excel, verification and receipts) is attached to the GitHub Release:
 
 - Release: https://github.com/huliye24/emergenzix/releases/tag/reho-e03-20261231-v0.1
-- Package: `Reho_E03_完整科研证据包_v0.1.zip` (about 210 MB; SHA-256 `ba64d500c153df8ce0e1d9939c7e190551069b26e00f83b6f7129534921e60ec`)
+- Package: `Reho_E03_Evidence_Package_v0.1.zip` (about 210 MB; SHA-256 `ba64d500c153df8ce0e1d9939c7e190551069b26e00f83b6f7129534921e60ec`)
 
 The release is used because the full sealed path NPZ exceeds GitHub's 100 MB ordinary repository file limit. Small deliverables remain in this branch/PR #1570.
+
 
