@@ -3,6 +3,7 @@ package historical
 import (
 	"math"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -219,5 +220,50 @@ func TestT324WealthNearRuinRoundedNetUnknown(t *testing.T) {
 		if e != nil || r.TerminalWealth.Known || r.FailureAt != nil || r.Applied != 0 || r.Steps[0].NetReturn.Known || r.Steps[0].Status != "UNKNOWN_UNREPRESENTABLE" || !r.Steps[0].Funding.Known || r.Steps[1].Status != "UNKNOWN_PRIOR_GAP" {
 			t.Fatal("rounded rate contradicts exact survival", r, e)
 		}
+	}
+}
+
+func TestT324WealthDesignHashRejectsMalformedAndOversize(t *testing.T) {
+	p, _ := t324WFixture(.1, .2)
+	huge := strings.Repeat("x", 129)
+	for _, test := range []struct {
+		name   string
+		mutate func(*T324WealthPlan)
+	}{
+		{"schema", func(p *T324WealthPlan) { p.Schema = huge }},
+		{"id", func(p *T324WealthPlan) { p.ID = huge }},
+		{"basis", func(p *T324WealthPlan) { p.ReturnBasis = "unsupported" }},
+		{"currency", func(p *T324WealthPlan) { p.MoneyUnit = "bad\x00unit" }},
+		{"risk", func(p *T324WealthPlan) { p.ExternalRiskContractID = huge }},
+		{"period_id", func(p *T324WealthPlan) { p.Periods[0].ID = huge }},
+		{"group", func(p *T324WealthPlan) { p.Periods[0].ContributionGroup = huge }},
+		{"duplicate", func(p *T324WealthPlan) { p.Periods[1].ID = p.Periods[0].ID }},
+		{"gap", func(p *T324WealthPlan) { p.Periods[1].StartAt = p.Periods[1].StartAt.Add(time.Second) }},
+		{"top_k", func(p *T324WealthPlan) { p.TopK = 3 }},
+		{"oversize_roster", func(p *T324WealthPlan) { p.Periods = make([]T324WealthPeriod, T324WealthMaxPeriods+1) }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			other := p
+			other.Periods = append([]T324WealthPeriod(nil), p.Periods...)
+			test.mutate(&other)
+			if sha, err := T324WealthDesignSHA256(other); err == nil || sha != "" {
+				t.Fatal("malformed frozen design hashed", sha, err)
+			}
+			if r, e := T324AuditTerminalWealth(other, nil); e == nil || r.Status != "INVALID" {
+				t.Fatal("audit disagrees", r, e)
+			}
+		})
+	}
+	sha, e := T324WealthDesignSHA256(p)
+	if e != nil || len(sha) != 64 {
+		t.Fatal(sha, e)
+	}
+	p.Cutoff = time.Time{} // no evaluation boundary is required to hash a frozen design
+	got, e := T324WealthDesignSHA256(p)
+	if e != nil || got != sha {
+		t.Fatal("as-of leaked into canonical design", got, e)
+	}
+	if r, e := T324AuditTerminalWealth(p, nil); e == nil || r.Status != "INVALID" {
+		t.Fatal("audit needs actual as-of", r, e)
 	}
 }

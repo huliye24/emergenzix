@@ -56,23 +56,54 @@ type T324WealthReport struct {
 	Concentration *PayoffReport
 }
 
+// Validate the bounded frozen design before either public hashing or audit.
+// No serialization of caller identifiers occurs until they all pass checks.
+// Cutoff is an evaluation boundary, handled independently by the audit.
+func t324WValidateDesign(p T324WealthPlan) (map[string]int, []string, error) {
+	bad := func() (map[string]int, []string, error) { return nil, nil, fmt.Errorf("invalid wealth design") }
+	if p.Schema != T324WealthSchema || !jlm01Identifier(p.ID) || !jlm01Identifier(p.MoneyUnit) || !jlm01Identifier(p.ExternalRiskContractID) || (p.ReturnBasis != T324WealthGross && p.ReturnBasis != T324WealthNet) || !jlm04UTC(p.FrozenAt) || !maeMfePositive(p.InitialEquity) || len(p.Periods) > T324WealthMaxPeriods || p.TopK < 1 {
+		return bad()
+	}
+	index := map[string]int{}
+	groups := map[string]bool{}
+	var groupOrder []string
+	for i, v := range p.Periods {
+		if !jlm01Identifier(v.ID) || !jlm01Identifier(v.ContributionGroup) || !jlm04UTC(v.StartAt) || !jlm04UTC(v.EndAt) || !v.StartAt.After(p.FrozenAt) || !v.EndAt.After(v.StartAt) || (i > 0 && !v.StartAt.Equal(p.Periods[i-1].EndAt)) {
+			return bad()
+		}
+		if _, ok := index[v.ID]; ok {
+			return bad()
+		}
+		index[v.ID] = i
+		if !groups[v.ContributionGroup] {
+			groups[v.ContributionGroup] = true
+			groupOrder = append(groupOrder, v.ContributionGroup)
+		}
+	}
+	if (len(groups) > 0 && p.TopK > len(groups)) || (len(groups) == 0 && p.TopK != 1) {
+		return bad()
+	}
+	return index, groupOrder, nil
+}
+
 // T324WealthDesignSHA256 binds each receipt to the frozen logical design,
 // including the fixed cost convention. Cutoff is intentionally excluded: it
 // is an as-of evaluation boundary, not a change to the frozen roster.
 // This is content binding, not external authentication or risk approval.
 func T324WealthDesignSHA256(p T324WealthPlan) (string, error) {
-	if !jlm04UTC(p.FrozenAt) || !maeMfePositive(p.InitialEquity) || len(p.Periods) > T324WealthMaxPeriods {
-		return "", fmt.Errorf("invalid wealth design")
+	if _, _, e := t324WValidateDesign(p); e != nil {
+		return "", e
 	}
+	return t324WCanonicalSHA256(p)
+}
+
+func t324WCanonicalSHA256(p T324WealthPlan) (string, error) {
 	type period struct {
 		ID, Group      string
 		StartNS, EndNS int64
 	}
 	periods := make([]period, 0, len(p.Periods))
 	for _, v := range p.Periods {
-		if !jlm04UTC(v.StartAt) || !jlm04UTC(v.EndAt) {
-			return "", fmt.Errorf("invalid wealth period clock")
-		}
 		periods = append(periods, period{v.ID, v.ContributionGroup, v.StartAt.UnixNano(), v.EndAt.UnixNano()})
 	}
 	design := struct {
@@ -102,34 +133,23 @@ func T324AuditTerminalWealth(p T324WealthPlan, rows []T324WealthRow) (T324Wealth
 	bad := func() (T324WealthReport, error) {
 		return T324WealthReport{Status: "INVALID"}, fmt.Errorf("invalid frozen T324.5 return ledger")
 	}
-	if p.Schema != T324WealthSchema || !jlm01Identifier(p.ID) || !jlm01Identifier(p.MoneyUnit) || !jlm01Identifier(p.ExternalRiskContractID) || (p.ReturnBasis != T324WealthGross && p.ReturnBasis != T324WealthNet) || !jlm04UTC(p.FrozenAt) || !jlm04UTC(p.Cutoff) || p.Cutoff.Before(p.FrozenAt) || !maeMfePositive(p.InitialEquity) || len(p.Periods) > T324WealthMaxPeriods || len(rows) > 2*T324WealthMaxPeriods || p.TopK < 1 {
+	if !jlm04UTC(p.Cutoff) || p.Cutoff.Before(p.FrozenAt) || len(rows) > 2*T324WealthMaxPeriods {
 		return bad()
 	}
-	out := T324WealthReport{PlanID: p.ID, MoneyUnit: p.MoneyUnit, ReturnBasis: p.ReturnBasis, ExternalRiskContractID: p.ExternalRiskContractID, FrozenAt: p.FrozenAt, Cutoff: p.Cutoff, Expected: len(p.Periods), Status: "UNKNOWN_INCOMPLETE_LEDGER"}
-	index := map[string]int{}
-	groups := map[string]*big.Rat{}
-	var groupOrder []string
-	for i, v := range p.Periods {
-		if !jlm01Identifier(v.ID) || !jlm01Identifier(v.ContributionGroup) || !jlm04UTC(v.StartAt) || !jlm04UTC(v.EndAt) || !v.StartAt.After(p.FrozenAt) || !v.EndAt.After(v.StartAt) || (i > 0 && !v.StartAt.Equal(p.Periods[i-1].EndAt)) {
-			return bad()
-		}
-		if _, ok := index[v.ID]; ok {
-			return bad()
-		}
-		index[v.ID] = i
-		if _, ok := groups[v.ContributionGroup]; !ok {
-			groups[v.ContributionGroup] = new(big.Rat)
-			groupOrder = append(groupOrder, v.ContributionGroup)
-		}
-	}
-	out.ExpectedGroups = len(groups)
-	if (len(groups) > 0 && p.TopK > len(groups)) || (len(groups) == 0 && p.TopK != 1) {
+	index, groupOrder, designErr := t324WValidateDesign(p)
+	if designErr != nil {
 		return bad()
 	}
-	planSHA, hashErr := T324WealthDesignSHA256(p)
+	planSHA, hashErr := t324WCanonicalSHA256(p)
 	if hashErr != nil {
 		return bad()
 	}
+	out := T324WealthReport{PlanID: p.ID, MoneyUnit: p.MoneyUnit, ReturnBasis: p.ReturnBasis, ExternalRiskContractID: p.ExternalRiskContractID, FrozenAt: p.FrozenAt, Cutoff: p.Cutoff, Expected: len(p.Periods), Status: "UNKNOWN_INCOMPLETE_LEDGER"}
+	groups := map[string]*big.Rat{}
+	for _, id := range groupOrder {
+		groups[id] = new(big.Rat)
+	}
+	out.ExpectedGroups = len(groups)
 	out.PlanSHA256 = planSHA
 	observed := make([]*T324WealthRow, len(p.Periods))
 	prev := -1
