@@ -78,8 +78,11 @@ type TrendProposition struct {
 
 // TrendEvidenceObservation contains no price, score, threshold or inferred
 // causal weight. All identities and timestamps are caller-supplied provenance.
+// The categorical assessment binds the exact registered evidence role and
+// claim scope: changing the declaration alone cannot elevate old proxy data.
 type TrendEvidenceObservation struct {
 	ID                 string              `json:"id"`
+	Kind               TrendEvidenceKind   `json:"kind"`
 	PropositionID      string              `json:"proposition_id"`
 	PropositionVersion string              `json:"proposition_version"`
 	DriverID           string              `json:"driver_id"`
@@ -278,7 +281,8 @@ func EvaluateTrendProposition(p TrendProposition, observations []TrendEvidenceOb
 		v := TrendEvidenceView{Requirement: TrendEvidenceRequirement{ID: id, Kind: kind}, Status: TrendEvidenceUnknown, Reason: "missing"}
 		if o, ok := byID[id]; ok {
 			switch {
-			case o.PropositionID != p.ID || o.PropositionVersion != p.Version ||
+			case !trendContractKind(o.Kind) || o.Kind != kind ||
+				o.PropositionID != p.ID || o.PropositionVersion != p.Version ||
 				o.DriverID != owners[id] || o.DriverHypothesis != statements[id] ||
 				o.Instrument != p.Instrument || o.Direction != p.Direction || o.Horizon != p.Horizon ||
 				!trendContractStatus(o.Status) || !trendContractUTC(o.EventAt) || !trendContractUTC(o.ObservedAt) ||

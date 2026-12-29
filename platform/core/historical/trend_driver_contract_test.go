@@ -30,7 +30,7 @@ func trendContractFixture() (TrendProposition, []TrendEvidenceObservation) {
 	for _, d := range p.Drivers {
 		for _, ref := range d.Evidence {
 			o := TrendEvidenceObservation{
-				ID: ref.ID, PropositionID: p.ID, PropositionVersion: p.Version,
+				ID: ref.ID, Kind: ref.Kind, PropositionID: p.ID, PropositionVersion: p.Version,
 				DriverID: d.ID, DriverHypothesis: d.Hypothesis, Instrument: p.Instrument,
 				Direction: p.Direction, Horizon: p.Horizon,
 				EventAt: t.Add(-2 * time.Minute), ObservedAt: t.Add(-time.Minute), AvailableAt: t,
@@ -157,6 +157,7 @@ func TestTrendContractMissingProxyAndProxyOnly(t *testing.T) {
 	for i := range p.Drivers[1].Evidence {
 		if p.Drivers[1].Evidence[i].ID == "direct-a" {
 			p.Drivers[1].Evidence[i].Kind = TrendObservableProxy
+			trendContractObs(o, "direct-a").Kind = TrendObservableProxy
 		}
 	}
 	s, err = EvaluateTrendProposition(p, o)
@@ -383,5 +384,43 @@ func TestTrendContractCrossDriverDisagreement(t *testing.T) {
 	if err != nil || s.Status != TrendHypothesisUnknown || s.Drivers[0].Status != TrendHypothesisSupported ||
 		s.Drivers[1].Status != TrendHypothesisOpposed || s.Invalidations[0].Status != TrendInvalidationClear {
 		t.Fatalf("cross-driver disagreement obscured: %+v %v", s, err)
+	}
+}
+
+func TestTrendContractEvidenceRoleBinding(t *testing.T) {
+	p, obs := trendContractFixture()
+	// Start with a genuine proxy-only claim and matching observations.
+	for i := range p.Drivers[1].Evidence {
+		if p.Drivers[1].Evidence[i].ID == "direct-a" {
+			p.Drivers[1].Evidence[i].Kind = TrendObservableProxy
+		}
+	}
+	o := trendContractObs(obs, "direct-a")
+	o.Kind = TrendObservableProxy
+	before, err := EvaluateTrendProposition(p, obs)
+	if err != nil || before.Status != TrendHypothesisUnknown || trendContractFind(before, "direct-a").Status != TrendEvidenceSupports {
+		t.Fatalf("proxy-only fixture invalid: %+v %v", before, err)
+	}
+	// Altering a declaration role alone must never elevate old proxy evidence.
+	for i := range p.Drivers[1].Evidence {
+		if p.Drivers[1].Evidence[i].ID == "direct-a" {
+			p.Drivers[1].Evidence[i].Kind = TrendDriverEvidence
+		}
+	}
+	for _, kind := range []TrendEvidenceKind{TrendObservableProxy, TrendPriceConfirmation, TrendContextEvidence, "", "unrecognized"} {
+		o.Kind = kind
+		s, err := EvaluateTrendProposition(p, obs)
+		e := trendContractFind(s, "direct-a")
+		if err != nil || s.Status != TrendHypothesisUnknown || s.Drivers[0].Status != TrendHypothesisUnknown ||
+			e.Status != TrendEvidenceUnknown || e.Reason != "malformed" || e.Observation != nil ||
+			s.Invalidations[0].Status != TrendInvalidationUnknown {
+			t.Fatalf("old or unknown role %q silently elevated: %+v %v", kind, s, err)
+		}
+	}
+	// Only explicitly supplied, matching driver-role evidence is admitted.
+	o.Kind = TrendDriverEvidence
+	s, err := EvaluateTrendProposition(p, obs)
+	if err != nil || s.Status != TrendHypothesisSupported {
+		t.Fatalf("matching role not supported: %+v %v", s, err)
 	}
 }
