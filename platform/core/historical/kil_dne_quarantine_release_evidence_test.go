@@ -296,3 +296,239 @@ func TestKILDNEDN10CanonicalReferenceAndBoundaries(t *testing.T) {
 		t.Fatal("capacity exceeded")
 	}
 }
+
+func TestKILDNEDN10FrozenAuthorityKeyMetadata(t *testing.T) {
+	_, _, good, _ := kildnedn10Fixture(KILDNEDN10ReasonLabel)
+	if q, err := KILDNEDN10NewReviewQueue([]KILDNEDN10Authority{good}); q == nil || err != nil {
+		t.Fatal("valid synthetic authority key rejected", err)
+	}
+	// Only malformed public-key metadata; no crafted signatures or external
+	// credentials. Empty, wrong-length, zero, noncanonical and identity
+	// representations cannot establish a reviewer trust root.
+	identity := make(ed25519.PublicKey, ed25519.PublicKeySize)
+	identity[0] = 1
+	badKeys := []ed25519.PublicKey{
+		nil,
+		make(ed25519.PublicKey, ed25519.PublicKeySize-1),
+		make(ed25519.PublicKey, ed25519.PublicKeySize+1),
+		make(ed25519.PublicKey, ed25519.PublicKeySize),
+		ed25519.PublicKey([]byte(strings.Repeat("\xff", ed25519.PublicKeySize))),
+		identity,
+	}
+	for i, key := range badKeys {
+		bad := good
+		bad.KILDNEDN10PublicKey = key
+		if q, err := KILDNEDN10NewReviewQueue([]KILDNEDN10Authority{bad}); q != nil || err == nil {
+			t.Fatalf("invalid public-key metadata %d was enrolled", i)
+		}
+	}
+	alias := good
+	alias.KILDNEDN10ReviewerID = "another-reviewer"
+	alias.KILDNEDN10SourceID = "another-declared-source"
+	if q, err := KILDNEDN10NewReviewQueue([]KILDNEDN10Authority{good, alias}); q != nil || err == nil {
+		t.Fatal("same reviewer key admitted under multiple identities")
+	}
+	// Deterministic distinct valid fixture key, not a generated credential.
+	seed := make([]byte, ed25519.SeedSize)
+	seed[0] = 8
+	alias.KILDNEDN10PublicKey = ed25519.NewKeyFromSeed(seed).Public().(ed25519.PublicKey)
+	if q, err := KILDNEDN10NewReviewQueue([]KILDNEDN10Authority{good, alias}); q == nil || err != nil {
+		t.Fatal("distinct valid synthetic reviewer keys rejected", err)
+	}
+}
+
+func kildnedn10FreshReview(t *testing.T, old, next KILDNEDN10Record, private ed25519.PrivateKey) KILDNEDN10Receipt {
+	t.Helper()
+	r := kildnedn10Sign(t, old, next, private)
+	r.KILDNEDN10EvidenceID = "independent-renewed-quality"
+	r.KILDNEDN10EvidenceSHA256 = strings.Repeat("b", 64)
+	p, err := KILDNEDN10ReceiptPayload(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.KILDNEDN10Signature = ed25519.Sign(private, p)
+	return r
+}
+
+func kildnedn10RevokedView(t *testing.T, q *KILDNEDN10ReviewQueue, before KILDNEDN10Entry) {
+	t.Helper()
+	id, ver := before.KILDNEDN10Record.KILDNEDN10ID, before.KILDNEDN10Record.KILDNEDN10Version
+	got, ok := q.KILDNEDN10Get(id, ver)
+	want := kildnedn10CopyEntry(before)
+	want.KILDNEDN10TrainEligible, want.KILDNEDN10TrustedRetrieval = false, false
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatal("qualification was not revoked or historical release evidence was changed")
+	}
+	history, err := q.KILDNEDN10History(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range history {
+		if v.KILDNEDN10Record.KILDNEDN10Version == ver {
+			if !reflect.DeepEqual(v, want) {
+				t.Fatal("historical read exposed stale qualification or modified release evidence")
+			}
+			return
+		}
+	}
+	t.Fatal("historical release disappeared")
+}
+
+func TestKILDNEDN10RenewedQuarantineAndFreshRelease(t *testing.T) {
+	old, corrected, a, private := kildnedn10Fixture(KILDNEDN10ReasonLabel)
+	q := kildnedn10Queue(t, old, []KILDNEDN10Authority{a})
+	if err := q.KILDNEDN10Resolve("rec1", 1, corrected, kildnedn10Sign(t, old, corrected, private)); err != nil {
+		t.Fatal(err)
+	}
+	before, ok := q.KILDNEDN10Get("rec1", 2)
+	if !ok || !before.KILDNEDN10TrainEligible || !before.KILDNEDN10TrustedRetrieval {
+		t.Fatal("ordinary quality release unavailable")
+	}
+	renewed := kildnedn10CopyRecord(corrected)
+	renewed.KILDNEDN10Version = 3
+	renewed.KILDNEDN10Grade = KILDNEDN10GradeD
+	renewed.KILDNEDN10Reason = KILDNEDN10ReasonProcessing
+	renewed.KILDNEDN10Evidence = []string{"renewed-detection"}
+	for _, edit := range []func(*KILDNEDN10Record){
+		func(r *KILDNEDN10Record) { r.KILDNEDN10Version++ },
+		func(r *KILDNEDN10Record) { r.KILDNEDN10SourceID = "different-source" },
+		func(r *KILDNEDN10Record) { r.KILDNEDN10Tasks = []string{"task1"} },
+		func(r *KILDNEDN10Record) { r.KILDNEDN10Corpora = []string{"different-corpus"} },
+		func(r *KILDNEDN10Record) { r.KILDNEDN10ContentSHA256 = strings.Repeat("5", 64) },
+	} {
+		invalid := kildnedn10CopyRecord(renewed)
+		edit(&invalid)
+		if err := q.KILDNEDN10Add(invalid); err == nil {
+			t.Fatal("mismatched renewed detection accepted")
+		}
+		after, _ := q.KILDNEDN10Get("rec1", 2)
+		if !reflect.DeepEqual(before, after) {
+			t.Fatal("invalid detection changed state")
+		}
+	}
+	if err := q.KILDNEDN10Add(renewed); err != nil {
+		t.Fatal(err)
+	}
+	kildnedn10RevokedView(t, q, before)
+	open, ok := q.KILDNEDN10Get("rec1", 3)
+	if !ok || open.KILDNEDN10State != KILDNEDN10StateQuarantine ||
+		open.KILDNEDN10PriorHash != before.KILDNEDN10Hash || open.KILDNEDN10TrainEligible || open.KILDNEDN10TrustedRetrieval {
+		t.Fatal("renewed detection was not retained with lineage and no eligibility")
+	}
+	fresh := kildnedn10CopyRecord(renewed)
+	fresh.KILDNEDN10Version = 4
+	fresh.KILDNEDN10Grade = KILDNEDN10GradeA
+	fresh.KILDNEDN10Reason = KILDNEDN10ReasonCorrection
+	fresh.KILDNEDN10ContentSHA256 = strings.Repeat("3", 64)
+	fresh.KILDNEDN10Evidence = []string{"new-correction"}
+	// A new review cannot reuse the superseded quality evidence.
+	if err := q.KILDNEDN10Resolve("rec1", 3, fresh, kildnedn10Sign(t, renewed, fresh, private)); err == nil {
+		t.Fatal("old independent review evidence reused for renewed contamination")
+	}
+	if _, ok := q.KILDNEDN10Get("rec1", 4); ok {
+		t.Fatal("invalid partial release recorded")
+	}
+	if err := q.KILDNEDN10Resolve("rec1", 3, fresh, kildnedn10FreshReview(t, renewed, fresh, private)); err != nil {
+		t.Fatal(err)
+	}
+	kildnedn10RevokedView(t, q, before)
+	current, ok := q.KILDNEDN10Get("rec1", 4)
+	if !ok || current.KILDNEDN10PriorHash != open.KILDNEDN10Hash || !current.KILDNEDN10TrainEligible ||
+		!current.KILDNEDN10TrustedRetrieval || current.KILDNEDN10Receipt == nil {
+		t.Fatal("fresh independently reviewed version was not qualified")
+	}
+}
+
+func TestKILDNEDN10CrossRecordContaminationRevokesCurrentQualification(t *testing.T) {
+	old, corrected, a, private := kildnedn10Fixture(KILDNEDN10ReasonLabel)
+	q := kildnedn10Queue(t, old, []KILDNEDN10Authority{a})
+	if err := q.KILDNEDN10Resolve("rec1", 1, corrected, kildnedn10Sign(t, old, corrected, private)); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := q.KILDNEDN10Get("rec1", 2)
+	other := kildnedn10CopyRecord(corrected)
+	other.KILDNEDN10ID = "other"
+	other.KILDNEDN10Version = 1
+	other.KILDNEDN10Grade = KILDNEDN10GradeD
+	other.KILDNEDN10Reason = KILDNEDN10ReasonFalse
+	other.KILDNEDN10Evidence = []string{"other-detection"}
+	if err := q.KILDNEDN10Add(other); err != nil {
+		t.Fatal(err)
+	}
+	kildnedn10RevokedView(t, q, before)
+	otherCorrected := kildnedn10CopyRecord(other)
+	otherCorrected.KILDNEDN10Version = 2
+	otherCorrected.KILDNEDN10Grade = KILDNEDN10GradeA
+	otherCorrected.KILDNEDN10Reason = KILDNEDN10ReasonCorrection
+	otherCorrected.KILDNEDN10ContentSHA256 = strings.Repeat("4", 64)
+	otherCorrected.KILDNEDN10Evidence = []string{"other-correction"}
+	if err := q.KILDNEDN10Resolve("other", 1, otherCorrected, kildnedn10FreshReview(t, other, otherCorrected, private)); err != nil {
+		t.Fatal(err)
+	}
+	kildnedn10RevokedView(t, q, before)
+	current, ok := q.KILDNEDN10Get("other", 2)
+	if !ok || !current.KILDNEDN10TrainEligible || !current.KILDNEDN10TrustedRetrieval {
+		t.Fatal("different independently corrected digest was not qualified")
+	}
+}
+
+func TestKILDNEDN10RenewedAccusationNeedsFreshReceipt(t *testing.T) {
+	old, corrected, a, private := kildnedn10Fixture(KILDNEDN10ReasonLabel)
+	q := kildnedn10Queue(t, old, []KILDNEDN10Authority{a})
+	if err := q.KILDNEDN10Resolve("rec1", 1, corrected, kildnedn10Sign(t, old, corrected, private)); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := q.KILDNEDN10Get("rec1", 2)
+	renewed := kildnedn10CopyRecord(corrected)
+	renewed.KILDNEDN10Version = 3
+	renewed.KILDNEDN10Grade = KILDNEDN10GradeD
+	renewed.KILDNEDN10Reason = KILDNEDN10ReasonAccusation
+	renewed.KILDNEDN10Evidence = []string{"new-accusation"}
+	if err := q.KILDNEDN10Add(renewed); err != nil {
+		t.Fatal(err)
+	}
+	kildnedn10RevokedView(t, q, before)
+	cleared := kildnedn10CopyRecord(corrected)
+	cleared.KILDNEDN10Version = 4
+	cleared.KILDNEDN10Evidence = []string{"new-accusation-cleared"}
+	if err := q.KILDNEDN10Resolve("rec1", 3, cleared, KILDNEDN10Receipt{}); err == nil {
+		t.Fatal("renewed accusation cleared without independent review")
+	}
+	if err := q.KILDNEDN10Resolve("rec1", 3, cleared, kildnedn10FreshReview(t, renewed, cleared, private)); err != nil {
+		t.Fatal("fresh receipt could not clear same-lineage unchanged accusation", err)
+	}
+	kildnedn10RevokedView(t, q, before)
+	current, ok := q.KILDNEDN10Get("rec1", 4)
+	if !ok || !current.KILDNEDN10TrainEligible || !current.KILDNEDN10TrustedRetrieval {
+		t.Fatal("only the new independently reviewed version should qualify")
+	}
+}
+
+func TestKILDNEDN10ExhaustedHistoryFailsClosed(t *testing.T) {
+	old, corrected, a, private := kildnedn10Fixture(KILDNEDN10ReasonLabel)
+	old.KILDNEDN10Version = KILDNEDN10MaxVersion - 1
+	corrected.KILDNEDN10Version = KILDNEDN10MaxVersion
+	q := kildnedn10Queue(t, old, []KILDNEDN10Authority{a})
+	if err := q.KILDNEDN10Resolve("rec1", old.KILDNEDN10Version, corrected, kildnedn10Sign(t, old, corrected, private)); err != nil {
+		t.Fatal(err)
+	}
+	last, ok := q.KILDNEDN10Get("rec1", corrected.KILDNEDN10Version)
+	if !ok || last.KILDNEDN10Receipt == nil || last.KILDNEDN10TrainEligible || last.KILDNEDN10TrustedRetrieval {
+		t.Fatal("exhausted version history cannot accept any future contamination")
+	}
+
+	old, corrected, a, private = kildnedn10Fixture(KILDNEDN10ReasonLabel)
+	q = kildnedn10Queue(t, old, []KILDNEDN10Authority{a})
+	if err := q.KILDNEDN10Resolve("rec1", 1, corrected, kildnedn10Sign(t, old, corrected, private)); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := q.KILDNEDN10Get("rec1", 2)
+	for i := 0; i < KILDNEDN10MaxRecords-2; i++ {
+		r := kildnedn10CopyRecord(old)
+		r.KILDNEDN10ID = "capacity-" + hex.EncodeToString([]byte{byte(i >> 8), byte(i)})
+		if err := q.KILDNEDN10Add(r); err != nil {
+			t.Fatal(i, err)
+		}
+	}
+	kildnedn10RevokedView(t, q, before)
+}
