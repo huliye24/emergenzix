@@ -20,7 +20,7 @@ def batch(seed,experiment,split,g,n,p=.025,sigma=1):
         else:
             st=np.empty(640,int);y=np.empty(640);s=rng.choice([-1,1])
             for t in range(640):
-                c=g if t>=320 and (g!=4 or t<336) else 0
+                c=g if experiment==3 or (t>=320 and (g!=4 or t<336)) else 0
                 a,b,m,sd=TRUE[c]
                 if t and u[t]<(a if s<0 else b):s=-s
                 st[t]=s
@@ -31,17 +31,16 @@ def batch(seed,experiment,split,g,n,p=.025,sigma=1):
 def fit(train):
     params=[]
     for g,(x,z,_) in enumerate(train):
-        end=336 if g==4 else 640
-        y=x[:,320:end];s=z[:,320:end]
+        y=x[:,1:];s=z[:,1:]
         pars=[]
         for state in [-1,1]:
-            prev=z[:,319:end-1]==state
+            prev=z[:,:-1]==state
             pars.append((1+np.sum(prev & (s!=state)))/(2+np.sum(prev)))
         mu=float(np.mean(s*y))
         params.append(pars+[mu,float(np.sqrt(np.mean((y-mu*s)**2)))])
     return np.array(params)
 
-def bank(x,pars,hazard=1/320):
+def bank(x,pars,hazard=1/512):
     # States 0..6: stable and six permanent causes. 7..22: transient ages. 23: recovered.
     kinds=[0,1,2,3,5,6,7]+[4]*16+[0]
     a,b,m,sd=pars[kinds].T
@@ -110,7 +109,8 @@ def trace(x,params):
         z=np.logaddexp(z0,z1);q=np.exp(z1-z)
         loss.append(.5*np.log(2*np.pi*v)-z)
     clock=np.arange(95,640,16)
-    roll=np.lib.stride_tricks.sliding_window_view(np.array(loss).T,16,axis=1).mean(2)[:,clock-15]
+    roll=np.lib.stride_tricks.sliding_window_view(np.array(loss).T,16,axis=1).mean(2)
+    roll=np.pad(roll,((0,0),(15,0)),constant_values=np.nan)
     m1=local(np.lib.stride_tricks.sliding_window_view(x,96,axis=1)[:,clock-95].reshape(-1,96))
     probs=np.stack([bank(x,b)[:,clock] for b in [TRUE,params]])
     picks=np.where(probs.max(-1)>=.8,probs.argmax(-1),8)

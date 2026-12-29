@@ -44,7 +44,7 @@ def grid_score(tables,p,s,d,rule,ix):
         ece=calibration(tables['state_calibration'],dict(**key,arm=name),posts[j],y)
         for i,h in enumerate(H):
             rho,tau=memory(p,h)
-            tables['grid'].append(dict(**key,arm=name,h=h,rho=rho,tau=tau,es=es[j,:,i].mean(),
+            tables['grid'].append(dict(**key,arm=name,channel={'A4':'C1'}.get(name,name if name.startswith('C') else ''),h=h,rho=rho,tau=tau,es=es[j,:,i].mean(),
                 brier=brier[j].mean(),ece=ece,miss=d['miss'][j,:,i].mean(),
                 id_gap=(es[6,:,i]-es[5,:,i]).mean(),est_gap=(es[1,:,i]-es[6,:,i]).mean(),
                 **pairs(es[j,:,i],es[0,:,i],ix)))
@@ -88,7 +88,13 @@ def diag_score(tables,clock,roll,probs,picks,ix):
                 endpoint=z[:,-1]
                 structural=np.isin(z,[1,2,6]).any(1)
                 wrong=((z!=g)&(z!=8)).any(1)
-                alarms=(roll[sl][:,sel]>LOCK['m0_threshold']).any(1)
+                flags=roll[sl,320:320+horizon]>LOCK['m0_threshold']
+                alarms=flags.any(1)
+                if m==0:
+                    for w in range(n):
+                        tables['alerts'].append(dict(group=g,world=w,window=horizon,
+                            pre=int((roll[sl][w,95:320]>LOCK['m0_threshold']).any()),
+                            detected=int(alarms[w]),first=int(flags[w].argmax()+1) if alarms[w] else -1))
                 key=dict(method='M'+str(m),group=g,window=horizon)
                 bs=ece=''
                 if m>=2:
@@ -133,5 +139,9 @@ def decide(t):
     pol=[x for x in t['policy'] if x['primary'] and x['policy']=='D3']
     h4=all(x['gate'] and x['coverage']>=.9 and x['miss_low']>0 and x['util_gain']>0 for x in pol)
     res={k:'SUPPORTED' if ok else 'NOT SUPPORTED' for k,ok in zip(['H1','H2','H3','H4'],[h1,h2,h3,h4])}
-    if any(r['low']<=.05<=r['high'] for r in fast):res['H1']='INSUFFICIENT'
+    if (all(r['low']<=.05 for r in fast) and any(r['high']>=.05 for r in fast)
+            and ref['gate'] and a(.025,1,'A1')['gate']):res['H1']='INSUFFICIENT'
+    stable=find('policy',policy='D3',p=.025,sigma=1)
+    if stable['gain']<-.05:res['H4']='NOT SUPPORTED'
+    if any(x['paired']/x['origins']<.9 for x in pol):res['H4']='INSUFFICIENT'
     return res

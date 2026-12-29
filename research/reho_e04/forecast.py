@@ -97,7 +97,7 @@ def learn(d):
 def choose(d,rule):
     n=len(d['labels']);pos=np.arange(n)
     actions=np.array(rule['per'])[d['strata']]
-    weak=(d['confidence']<.65)|(d['evidence']<.60)
+    weak=(d['confidence']<.65)|(d['evidence']<.80)
     for name,j in [(f'D0_{h}',np.full(n,k)) for k,h in enumerate(H)]+[('D1',np.full(n,rule['fixed'])),('D2',actions),('D3',actions)]:
         active=~weak if name=='D3' else np.ones(n,bool)
         b=d['es'][0,pos,j]

@@ -47,7 +47,9 @@ def core(folder,stage,seed,n,cells):
     if valid:
         train=[batch(seed,2,0,g,24) for g in range(8)]
         np.savez(target/'mechanism_train.npz',x=[v[0] for v in train],s=[v[1] for v in train])
-        pars=fit(train)
+        pure=[batch(seed,3,0,g,24) for g in range(8)]
+        np.savez(target/'pure_train.npz',x=[v[0] for v in pure],s=[v[1] for v in pure])
+        pars=fit(pure)
         rules=[]
     else:
         lock=json.loads((folder/'valid/rules.json').read_bytes())
