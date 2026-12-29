@@ -1,80 +1,320 @@
 package strategy
 
 import (
+	"encoding/json"
+	"math"
+	"reflect"
+	"strings"
 	"testing"
 )
 
-func TestKILRL14GoldenEpisode(t *testing.T) {
-	ep := KILRL14NewEpisode(10)
-	if err := ep.AddToken(KILRL14Token("A")); err != nil {
-		t.Fatalf("unexpected error adding token A: %v", err)
+func kilRL14TestSHA(c string) string { return strings.Repeat(c, 64) }
+func kilRL14TestPlan(n int) KILRL14Plan {
+	p := KILRL14Plan{
+		Version: KILRL14Version, ExperimentID: "fixture-01", Purpose: "DEVELOPMENT", Synthetic: true,
+		DataSHA: kilRL14TestSHA("a"), SchemaSHA: kilRL14TestSHA("b"), EvaluatorSHA: kilRL14TestSHA("c"), CostSHA: kilRL14TestSHA("d"),
+		BaselinePoolSHA: kilRL14TestSHA("e"), BaselineEvidenceSHA: kilRL14TestSHA("f"),
+		BaselineScore: 0.25, DevelopmentCutoff: 1000, ReviewCutoff: 2000, Seed: 41,
+		TrialsPerArm: n, MaxActions: 8, MaxEvaluationWork: 12, MaxWorkPerArm: 20 * n,
+		Vocabulary: []KILRL14Operand{
+			{Token: "A", Kind: "FEATURE", Unit: "PRICE", FeatureID: "open"},
+			{Token: "B", Kind: "FEATURE", Unit: "PRICE", FeatureID: "close"},
+			{Token: "C", Kind: "CONSTANT", Unit: "DIMENSIONLESS", Literal: 2},
+			{Token: "D", Kind: "FEATURE", Unit: "VOLUME", FeatureID: "volume"},
+		},
 	}
-	if err := ep.AddToken(KILRL14Token("B")); err != nil {
-		t.Fatalf("unexpected error adding token B: %v", err)
+	return p
+}
+func kilRL14TestTrace() []KILRL14Action {
+	tokens := []KILRL14Token{KILRL14TokenBegin, "B", "A", KILRL14TokenSub, "C", KILRL14TokenDiv, KILRL14TokenSEP, KILRL14TokenEND}
+	out := make([]KILRL14Action, len(tokens))
+	for i, v := range tokens {
+		out[i] = KILRL14Action{v, []KILRL14Token{v}}
 	}
-	if err := ep.AddToken(KILRL14TokenSEP); err != nil {
-		t.Fatalf("unexpected error adding SEP: %v", err)
+	return out
+}
+func kilRL14TestReceipt(t *testing.T, p KILRL14Plan, kind string, ordinal int, trace []KILRL14Action, score float64) *KILRL14Receipt {
+	t.Helper()
+	ph, e := KILRL14PlanSHA(p)
+	if e != nil {
+		t.Fatal(e)
 	}
-	if err := ep.AddToken(KILRL14TokenEND); err != nil {
-		t.Fatalf("unexpected error adding END: %v", err)
+	th, e := KILRL14TraceSHA(p, kind, ordinal, trace)
+	if e != nil {
+		t.Fatal(e)
 	}
-	if !ep.Finished() {
-		t.Fatalf("episode not marked finished after END")
+	r := KILRL14Receipt{ID: kind + "-" + string(rune('0'+ordinal)), PlanSHA: ph, TraceSHA: th,
+		DataSHA: p.DataSHA, SchemaSHA: p.SchemaSHA, EvaluatorSHA: p.EvaluatorSHA, CostSHA: p.CostSHA,
+		BaselinePoolSHA: p.BaselinePoolSHA, BaselineEvidenceSHA: p.BaselineEvidenceSHA,
+		CandidatePoolSHA: kilRL14TestSHA("1"), EvidenceSHA: kilRL14TestSHA("2"),
+		Outcome: KILRL14Evaluated, BaselineScore: p.BaselineScore, CandidateScore: score,
+		DevelopmentCutoff: p.DevelopmentCutoff, EvaluatedAt: p.ReviewCutoff, WorkUnits: 12}
+	r.ReceiptSHA = KILRL14ReceiptSHA(r)
+	return &r
+}
+func kilRL14TestArms(t *testing.T, p KILRL14Plan) []KILRL14Arm {
+	t.Helper()
+	out := []KILRL14Arm{{Kind: KILRL14Toy}, {Kind: KILRL14Proposal}, {Kind: KILRL14Random}}
+	scores := []float64{-0.5, p.BaselineScore, 0.75}
+	for a := range out {
+		for i := 1; i <= p.TrialsPerArm; i++ {
+			trace := kilRL14TestTrace()
+			out[a].Trials = append(out[a].Trials, KILRL14Trial{Actions: trace, Receipt: kilRL14TestReceipt(t, p, out[a].Kind, i, trace, scores[a])})
+		}
 	}
-	if got := ep.Score(); got != 1.0 {
-		t.Fatalf("expected score 1.0 got %f", got)
+	return out
+}
+func kilRL14TestAudit(t *testing.T, p KILRL14Plan, a []KILRL14Arm) KILRL14Report {
+	t.Helper()
+	h, e := KILRL14PlanSHA(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	r, e := KILRL14Audit(p, h, a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return r
+}
+func TestKILRL14GoldenDevelopmentFixture(t *testing.T) {
+	p := kilRL14TestPlan(2)
+	a := kilRL14TestArms(t, p)
+	report := kilRL14TestAudit(t, p, a)
+	if report.Status != KILRL14FixtureOnly || len(report.Arms) != 3 {
+		t.Fatalf("%+v", report)
+	}
+	want := []float64{0.5, 0, -0.75}
+	for i, arm := range report.Arms {
+		if arm.Evaluated != 2 || arm.Invalid != 0 || arm.Pending != 0 || arm.AttemptedActions != 16 || arm.EvaluationWork != 24 {
+			t.Fatalf("arm budget or count: %+v", arm)
+		}
+		for _, r := range arm.Trials {
+			if r.Status != KILRL14Evaluated || !r.RewardKnown || r.Reward != want[i] || !kilRL14SHA(r.ArchiveSHA) || !kilRL14SHA(r.TraceSHA) || !kilRL14SHA(r.ReceiptSHA) {
+				t.Fatalf("expected actual delta and archive: %+v", r)
+			}
+		}
+		for _, trial := range arm.Trials {
+			if len(trial.Steps) != 8 {
+				t.Fatal("missing state witnesses")
+			}
+			for j, step := range trial.Steps {
+				if step.Index != j+1 || step.ImmediateReward != 0 || !kilRL14SHA(step.BeforeSHA) || !kilRL14SHA(step.AfterSHA) || j > 0 && step.BeforeSHA != trial.Steps[j-1].AfterSHA {
+					t.Fatalf("invalid zero-reward state transition: %+v", step)
+				}
+			}
+		}
+		if arm.Trials[0].ArchiveSHA == arm.Trials[1].ArchiveSHA {
+			t.Fatal("fresh BEGIN must have a distinct trial/archive identity")
+		}
+	}
+	c1, _ := json.Marshal(report)
+	a[0], a[2] = a[2], a[0]
+	p.Vocabulary[0], p.Vocabulary[1] = p.Vocabulary[1], p.Vocabulary[0]
+	c2, _ := json.Marshal(kilRL14TestAudit(t, p, a))
+	if string(c1) != string(c2) {
+		t.Fatal("canonical arm/plan order changed deterministic report")
 	}
 }
-
-func TestKILRL14IllegalToken(t *testing.T) {
-	ep := KILRL14NewEpisode(5)
-	if err := ep.AddToken(KILRL14Token("BAD")); err == nil {
-		t.Fatal("expected error for illegal token")
+func TestKILRL14IntermediatePendingAndNoGuessedReward(t *testing.T) {
+	p := kilRL14TestPlan(2)
+	a := kilRL14TestArms(t, p)
+	a[0].Trials[0].Actions = a[0].Trials[0].Actions[:4]
+	a[0].Trials[0].Receipt = nil
+	a[1].Trials[0].Receipt = nil
+	r := kilRL14TestAudit(t, p, a)
+	if r.Status != KILRL14Hold {
+		t.Fatal("pending is not terminal")
+	}
+	for _, i := range []int{1, 2} {
+		x := r.Arms[i]
+		if x.Trials[0].Status != KILRL14Pending || x.Trials[0].RewardKnown || x.Trials[0].Reward != 0 || x.Trials[0].ArchiveSHA != "" {
+			t.Fatalf("pending %+v", x)
+		}
+		if x.Trials[1].Reason != "PRIOR_EPISODE_PENDING" || x.Trials[1].RewardKnown {
+			t.Fatalf("fresh BEGIN before archive %+v", x.Trials[1])
+		}
+	}
+	// The old API cannot derive any reward from the purported golden sequence.
+	legacy := KILRL14NewEpisode(7)
+	for _, v := range []KILRL14Token{KILRL14TokenBegin, "A", "B", KILRL14TokenAdd, KILRL14TokenSEP, KILRL14TokenEND} {
+		if e := legacy.AddToken(v); e != nil {
+			t.Fatal(e)
+		}
+		if legacy.Score() != 0 {
+			t.Fatal("token-only score")
+		}
+	}
+	if !legacy.Finished() || legacy.AddToken("C") == nil {
+		t.Fatal("END must seal the episode")
 	}
 }
-
-func TestKILRL14Overbudget(t *testing.T) {
-	ep := KILRL14NewEpisode(2)
-	if err := ep.AddToken(KILRL14Token("A")); err != nil {
-		t.Fatalf("unexpected error: %v", err)
+func TestKILRL14IllegalAndBudgetFailuresRemainArchived(t *testing.T) {
+	for _, caseTest := range []struct {
+		name string
+		mut  func(*KILRL14Trial)
+		want string
+	}{
+		{"all_masked", func(x *KILRL14Trial) { x.Actions[2].Mask = nil }, "ALL_MASKED"},
+		{"unknown_action", func(x *KILRL14Trial) { x.Actions[2].Token = "Z" }, "ILLEGAL_OR_MASKED_ACTION"},
+		{"unknown_mask", func(x *KILRL14Trial) { x.Actions[2].Mask = []KILRL14Token{"Z"} }, "ILLEGAL_MASK"},
+		{"duplicate_mask", func(x *KILRL14Trial) { x.Actions[2].Mask = []KILRL14Token{"A", "A"} }, "ILLEGAL_MASK"},
+		{"type_mismatch", func(x *KILRL14Trial) { x.Actions[2] = KILRL14Action{"D", []KILRL14Token{"D"}} }, "ILLEGAL_MASK"},
+		{"early_end", func(x *KILRL14Trial) { x.Actions[2] = KILRL14Action{KILRL14TokenEND, []KILRL14Token{KILRL14TokenEND}} }, "ILLEGAL_MASK"},
+		{"repeated_begin", func(x *KILRL14Trial) { x.Actions[1] = x.Actions[0] }, "ILLEGAL_MASK"},
+		{"overbudget", func(x *KILRL14Trial) { x.Actions = append(x.Actions, x.Actions[len(x.Actions)-1]) }, "ACTION_BUDGET"},
+		{"premature_receipt", func(x *KILRL14Trial) { x.Actions = x.Actions[:4] }, "PREMATURE_RECEIPT"},
+	} {
+		t.Run(caseTest.name, func(t *testing.T) {
+			p := kilRL14TestPlan(1)
+			a := kilRL14TestArms(t, p)
+			caseTest.mut(&a[0].Trials[0])
+			r := kilRL14TestAudit(t, p, a)
+			x := r.Arms[2]
+			if len(x.Trials) != 1 || x.Invalid != 1 || x.Evaluated != 0 || x.Trials[0].Reason != caseTest.want || x.Trials[0].RewardKnown || x.Trials[0].ArchiveSHA == "" {
+				t.Fatalf("negative trial lost: %+v", x)
+			}
+		})
 	}
-	if err := ep.AddToken(KILRL14Token("B")); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if err := ep.AddToken(KILRL14Token("C")); err == nil {
-		t.Fatal("expected overbudget error")
+	// Explicit bounded marker budget: BEGIN itself consumes the first action.
+	e := KILRL14NewEpisode(2)
+	if e.AddToken(KILRL14TokenBegin) != nil || e.AddToken("A") != nil || e.AddToken(KILRL14TokenSEP) == nil {
+		t.Fatal("marker bypassed budget")
 	}
 }
-
-func TestKILRL14DuplicateBeginning(t *testing.T) {
-	ep := KILRL14NewEpisode(5)
-	if err := ep.AddToken(KILRL14TokenBegin); err == nil {
-		t.Fatal("expected error when adding BEGIN after start")
+func TestKILRL14StaleBadAndNegativeReceipts(t *testing.T) {
+	for _, caseTest := range []struct {
+		name string
+		mut  func(*KILRL14Receipt)
+		want string
+	}{
+		{"stale", func(x *KILRL14Receipt) { x.EvaluatedAt = 999 }, "MISBOUND_OR_STALE_RECEIPT"},
+		{"future", func(x *KILRL14Receipt) { x.EvaluatedAt = 2001 }, "MISBOUND_OR_STALE_RECEIPT"},
+		{"different_trace", func(x *KILRL14Receipt) { x.TraceSHA = kilRL14TestSHA("3") }, "MISBOUND_OR_STALE_RECEIPT"},
+		{"different_plan", func(x *KILRL14Receipt) { x.PlanSHA = kilRL14TestSHA("3") }, "MISBOUND_OR_STALE_RECEIPT"},
+		{"different_data", func(x *KILRL14Receipt) { x.DataSHA = kilRL14TestSHA("3") }, "MISBOUND_OR_STALE_RECEIPT"},
+		{"different_cost", func(x *KILRL14Receipt) { x.CostSHA = kilRL14TestSHA("3") }, "MISBOUND_OR_STALE_RECEIPT"},
+		{"different_baseline", func(x *KILRL14Receipt) { x.BaselineScore = 0.5 }, "MISBOUND_OR_STALE_RECEIPT"},
+		{"overwork", func(x *KILRL14Receipt) { x.WorkUnits = 13 }, "MISBOUND_OR_STALE_RECEIPT"},
+		{"zero_work", func(x *KILRL14Receipt) { x.WorkUnits = 0 }, "INVALID_EVALUATED_SCORE"},
+		{"false_success", func(x *KILRL14Receipt) { x.CandidatePoolSHA = x.BaselinePoolSHA }, "INVALID_EVALUATED_SCORE"},
+		{"unknown_numeric", func(x *KILRL14Receipt) { x.Outcome = KILRL14Unknown; x.Reason = "DATA_MISSING" }, "INVALID_FAILURE_RECEIPT"},
+	} {
+		t.Run(caseTest.name, func(t *testing.T) {
+			p := kilRL14TestPlan(1)
+			a := kilRL14TestArms(t, p)
+			x := a[0].Trials[0].Receipt
+			caseTest.mut(x)
+			x.ReceiptSHA = KILRL14ReceiptSHA(*x)
+			r := kilRL14TestAudit(t, p, a).Arms[2].Trials[0]
+			if r.Status != KILRL14Invalid || r.Reason != caseTest.want || r.RewardKnown || r.ArchiveSHA == "" {
+				t.Fatalf("bad receipt accepted %+v", r)
+			}
+		})
+	}
+	p := kilRL14TestPlan(1)
+	a := kilRL14TestArms(t, p)
+	x := a[0].Trials[0].Receipt
+	x.Outcome = KILRL14Invalid
+	x.Reason = "INVALID_DATA"
+	x.CandidatePoolSHA = ""
+	x.CandidateScore = 0
+	x.ReceiptSHA = KILRL14ReceiptSHA(*x)
+	y := a[1].Trials[0].Receipt
+	y.Outcome = KILRL14Unknown
+	y.Reason = "DATA_MISSING"
+	y.CandidatePoolSHA = ""
+	y.CandidateScore = 0
+	y.ReceiptSHA = KILRL14ReceiptSHA(*y)
+	r := kilRL14TestAudit(t, p, a)
+	if r.Arms[1].Trials[0].Status != KILRL14Unknown || r.Arms[2].Trials[0].Reason != "INVALID_DATA" || r.Arms[1].Trials[0].RewardKnown || r.Arms[2].Trials[0].RewardKnown {
+		t.Fatalf("negative outcomes lost: %+v", r)
+	}
+	a = kilRL14TestArms(t, p)
+	a[0].Trials[0].Receipt.CandidateScore = math.NaN()
+	if q := kilRL14TestAudit(t, p, a).Arms[2].Trials[0]; q.Status != KILRL14Invalid || q.RewardKnown {
+		t.Fatalf("NaN accepted %+v", q)
 	}
 }
-
-func TestKILRL14FinishWithoutEnd(t *testing.T) {
-	ep := KILRL14NewEpisode(5)
-	if err := ep.AddToken(KILRL14Token("A")); err != nil {
-		t.Fatalf("unexpected error")
+func TestKILRL14EqualBudgetReplayIdentityAndNoMutation(t *testing.T) {
+	p := kilRL14TestPlan(1)
+	a := kilRL14TestArms(t, p)
+	h, e := KILRL14PlanSHA(p)
+	if e != nil {
+		t.Fatal(e)
 	}
-	if ep.Finished() {
-		t.Fatal("episode finished prematurely")
+	before, _ := json.Marshal(a)
+	pbefore, _ := json.Marshal(p)
+	first, e := KILRL14Audit(p, h, a)
+	if e != nil {
+		t.Fatal(e)
 	}
-	if got := ep.Score(); got != 0.0 {
-		t.Fatalf("expected 0.0 score before END, got %f", got)
+	second, e := KILRL14Audit(p, h, a)
+	if e != nil || !reflect.DeepEqual(first, second) {
+		t.Fatal("non-deterministic report")
+	}
+	after, _ := json.Marshal(a)
+	pafter, _ := json.Marshal(p)
+	if string(before) != string(after) || string(pbefore) != string(pafter) {
+		t.Fatal("caller data mutation")
+	}
+	a[0].Trials = nil
+	if _, e := KILRL14Audit(p, h, a); e == nil {
+		t.Fatal("unequal trial budgets accepted")
+	}
+	p.MaxWorkPerArm++
+	if _, e := KILRL14PlanSHA(p); e == nil {
+		t.Fatal("unmatched work cap accepted")
+	}
+	p = kilRL14TestPlan(1)
+	p.Purpose = "SEALED_TEST"
+	if _, e := KILRL14PlanSHA(p); e == nil {
+		t.Fatal("heldout data admitted")
+	}
+	p = kilRL14TestPlan(1)
+	p.Synthetic = false
+	if _, e := KILRL14PlanSHA(p); e == nil {
+		t.Fatal("non-fixture admitted")
+	}
+	p = kilRL14TestPlan(1)
+	p.Vocabulary = append(p.Vocabulary, p.Vocabulary[0])
+	if _, e := KILRL14PlanSHA(p); e == nil {
+		t.Fatal("duplicate vocabulary admitted")
 	}
 }
-
-func TestKILRL14AddAfterFinish(t *testing.T) {
-	ep := KILRL14NewEpisode(5)
-	if err := ep.AddToken(KILRL14Token("A")); err != nil {
-		t.Fatalf("unexpected error")
+func TestKILRL14RandomMaskAndReceiptReplay(t *testing.T) {
+	p := kilRL14TestPlan(1)
+	a := kilRL14TestArms(t, p)
+	h, _ := KILRL14PlanSHA(p)
+	// Two genuinely eligible next operands; selection is deterministic under
+	// the frozen seed, not a claim about a real random sampler.
+	mask := []KILRL14Token{"A", "B"}
+	v, e := KILRL14RandomChoice(h, p.Seed, 1, 2, mask)
+	if e != nil {
+		t.Fatal(e)
 	}
-	if err := ep.AddToken(KILRL14TokenEND); err != nil {
-		t.Fatalf("unexpected error")
+	v2, e := KILRL14RandomChoice(h, p.Seed, 1, 2, []KILRL14Token{"B", "A"})
+	if e != nil || v != v2 {
+		t.Fatal("mask order affected random choice")
 	}
-	if err := ep.AddToken(KILRL14Token("B")); err == nil {
-		t.Fatal("expected error adding token after finished")
+	trace := kilRL14TestTrace()
+	trace[1] = KILRL14Action{Token: v, Mask: mask}
+	a[2].Trials[0] = KILRL14Trial{Actions: trace, Receipt: kilRL14TestReceipt(t, p, KILRL14Random, 1, trace, 0.5)}
+	if r := kilRL14TestAudit(t, p, a).Arms[0].Trials[0]; r.Status != KILRL14Evaluated {
+		t.Fatalf("valid actual two-option random sample failed: %+v", r)
+	}
+	wrong := KILRL14Token("A")
+	if v == wrong {
+		wrong = "B"
+	}
+	a[2].Trials[0].Actions[1] = KILRL14Action{wrong, mask}
+	if r := kilRL14TestAudit(t, p, a).Arms[0].Trials[0]; r.Reason != "RANDOM_TRACE_MISMATCH" {
+		t.Fatalf("unseeded random claim %+v", r)
+	}
+	a = kilRL14TestArms(t, p)
+	a[0].Trials[0].Receipt.ID = a[1].Trials[0].Receipt.ID
+	a[0].Trials[0].Receipt.ReceiptSHA = KILRL14ReceiptSHA(*a[0].Trials[0].Receipt)
+	r := kilRL14TestAudit(t, p, a)
+	if r.Arms[1].Trials[0].RewardKnown || r.Arms[2].Trials[0].RewardKnown {
+		t.Fatal("duplicate receipt accepted")
 	}
 }
