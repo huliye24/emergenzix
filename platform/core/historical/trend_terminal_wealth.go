@@ -1,7 +1,10 @@
 package historical
 
 import (
+	"crypto/sha256"
+	"encoding/json"
 	"fmt"
+	"math"
 	"math/big"
 	"time"
 )
@@ -27,7 +30,7 @@ type T324WealthPlan struct {
 	Periods                                                    []T324WealthPeriod
 }
 type T324WealthRow struct {
-	PlanID, PeriodID                             string
+	PlanID, PeriodID, PlanSHA256                 string
 	DecisionAt, EventAt, ObservedAt, AvailableAt time.Time
 	Return, Fee, Slippage, Funding, Borrow       *float64 // nil is unknown; funding can be a signed credit
 }
@@ -39,7 +42,7 @@ type T324WealthStep struct {
 	EquityBefore, EquityAfter                              JLM04Value
 }
 type T324WealthReport struct {
-	PlanID, MoneyUnit, ReturnBasis, ExternalRiskContractID                            string
+	PlanID, PlanSHA256, MoneyUnit, ReturnBasis, ExternalRiskContractID                string
 	Status                                                                            string
 	FrozenAt, Cutoff                                                                  time.Time
 	Expected, Observed, Missing, Applied, AfterFailure, ExpectedGroups, AppliedGroups int
@@ -51,6 +54,39 @@ type T324WealthReport struct {
 	// Concentration applies only to full nonfailed ledgers; on missing/failure it is UNKNOWN.
 	Contributions []PayoffContribution // one group per frozen cohort; only published if complete
 	Concentration *PayoffReport
+}
+
+// T324WealthDesignSHA256 binds each receipt to the frozen logical design,
+// including the fixed cost convention. Cutoff is intentionally excluded: it
+// is an as-of evaluation boundary, not a change to the frozen roster.
+// This is content binding, not external authentication or risk approval.
+func T324WealthDesignSHA256(p T324WealthPlan) (string, error) {
+	if !jlm04UTC(p.FrozenAt) || !maeMfePositive(p.InitialEquity) || len(p.Periods) > T324WealthMaxPeriods {
+		return "", fmt.Errorf("invalid wealth design")
+	}
+	type period struct {
+		ID, Group      string
+		StartNS, EndNS int64
+	}
+	periods := make([]period, 0, len(p.Periods))
+	for _, v := range p.Periods {
+		if !jlm04UTC(v.StartAt) || !jlm04UTC(v.EndAt) {
+			return "", fmt.Errorf("invalid wealth period clock")
+		}
+		periods = append(periods, period{v.ID, v.ContributionGroup, v.StartAt.UnixNano(), v.EndAt.UnixNano()})
+	}
+	design := struct {
+		Schema, ID, MoneyUnit, ReturnBasis, CostConvention, ExternalRiskContractID string
+		FrozenNS                                                                   int64
+		InitialEquityBits                                                          uint64
+		TopK                                                                       int
+		Periods                                                                    []period
+	}{p.Schema, p.ID, p.MoneyUnit, p.ReturnBasis, "OPENING_EQUITY_DECIMAL_FEE_SLIPPAGE_SIGNED_FUNDING_BORROW_V1", p.ExternalRiskContractID, p.FrozenAt.UnixNano(), math.Float64bits(p.InitialEquity), p.TopK, periods}
+	raw, e := json.Marshal(design)
+	if e != nil {
+		return "", e
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(raw)), nil
 }
 
 func t324WRat(v float64) *big.Rat { return new(big.Rat).SetFloat64(v) }
@@ -90,6 +126,11 @@ func T324AuditTerminalWealth(p T324WealthPlan, rows []T324WealthRow) (T324Wealth
 	if (len(groups) > 0 && p.TopK > len(groups)) || (len(groups) == 0 && p.TopK != 1) {
 		return bad()
 	}
+	planSHA, hashErr := T324WealthDesignSHA256(p)
+	if hashErr != nil {
+		return bad()
+	}
+	out.PlanSHA256 = planSHA
 	observed := make([]*T324WealthRow, len(p.Periods))
 	prev := -1
 	for _, x := range rows {
@@ -98,7 +139,7 @@ func T324AuditTerminalWealth(p T324WealthPlan, rows []T324WealthRow) (T324Wealth
 			continue
 		}
 		i, ok := index[x.PeriodID]
-		if !ok || x.PlanID != p.ID || i <= prev {
+		if !ok || x.PlanID != p.ID || x.PlanSHA256 != planSHA || i <= prev {
 			return bad()
 		}
 		v := p.Periods[i]
@@ -161,10 +202,21 @@ func T324AuditTerminalWealth(p T324WealthPlan, rows []T324WealthRow) (T324Wealth
 				}
 			}
 			before := out.EquityPath[len(out.EquityPath)-1]
-			after := new(big.Rat).Mul(t324WRat(before), new(big.Rat).Add(new(big.Rat).SetInt64(1), net))
+			factor := new(big.Rat).Add(new(big.Rat).SetInt64(1), net)
+			after := new(big.Rat).Mul(t324WRat(before), factor)
 			s.NetReturn = t324WFloat(net)
 			mark := t324WFloat(after)
-			if !s.NetReturn.Known || !mark.Known {
+			// Rounded public net return must preserve the exact survival
+			// boundary. Near -1 a representable mark can still contradict
+			// the rounded rate; withhold both and leave suffix UNKNOWN.
+			publishedSign := 0
+			if s.NetReturn.Value > -1 {
+				publishedSign = 1
+			} else if s.NetReturn.Value < -1 {
+				publishedSign = -1
+			}
+			if !s.NetReturn.Known || !mark.Known || publishedSign != factor.Sign() {
+				s.NetReturn = JLM04Value{}
 				s.Status = "UNKNOWN_UNREPRESENTABLE"
 				blocked = true
 				break

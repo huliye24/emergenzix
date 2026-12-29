@@ -19,7 +19,17 @@ func t324WFixture(rs ...float64) (T324WealthPlan, []T324WealthRow) {
 		p.Periods = append(p.Periods, T324WealthPeriod{ID: id, ContributionGroup: id, StartAt: a, EndAt: b})
 		rows = append(rows, T324WealthRow{PlanID: p.ID, PeriodID: id, DecisionAt: a, EventAt: b, ObservedAt: b, AvailableAt: b, Return: t324WPtr(r), Fee: t324WPtr(0), Slippage: t324WPtr(0), Funding: t324WPtr(0), Borrow: t324WPtr(0)})
 	}
+	t324WBindFixture(p, rows)
 	return p, rows
+}
+func t324WBindFixture(p T324WealthPlan, rows []T324WealthRow) {
+	sha, e := T324WealthDesignSHA256(p)
+	if e != nil {
+		panic(e)
+	}
+	for i := range rows {
+		rows[i].PlanSHA256 = sha
+	}
 }
 func TestT324WealthCompoundAndCostReference(t *testing.T) {
 	p, x := t324WFixture(.25, .25, -.2)
@@ -43,9 +53,11 @@ func TestT324WealthCompoundAndCostReference(t *testing.T) {
 	if r.Concentration.Rows != 3 || r.Concentration.PosCount != 1 || r.Concentration.NegCount != 1 || r.Concentration.TopKPosShare != 1 || r.Concentration.TotalPos != 25 || r.Concentration.TotalNegAbs != 25 {
 		t.Fatal(r.Concentration)
 	}
-	p.ReturnBasis = T324WealthNet
-	x[0].Return = t324WPtr(0)
-	got, e := T324AuditTerminalWealth(p, x)
+	netPlan, netRows := t324WFixture(0, .25, -.2)
+	netPlan.ReturnBasis = T324WealthNet
+	netRows[0].Fee, netRows[0].Slippage, netRows[0].Funding, netRows[0].Borrow = x[0].Fee, x[0].Slippage, x[0].Funding, x[0].Borrow
+	t324WBindFixture(netPlan, netRows)
+	got, e := T324AuditTerminalWealth(netPlan, netRows)
 	if e != nil || !reflect.DeepEqual(got.EquityPath, r.EquityPath) {
 		t.Fatal("double deduction", got, e)
 	}
@@ -53,6 +65,7 @@ func TestT324WealthCompoundAndCostReference(t *testing.T) {
 func TestT324WealthConcentrationAndLoss(t *testing.T) {
 	p, x := t324WFixture(.5, .5, .0625, -.125)
 	p.Periods[1].ContributionGroup = "a"
+	t324WBindFixture(p, x)
 	r, e := T324AuditTerminalWealth(p, x)
 	if e != nil || r.Concentration == nil || r.Concentration.Rows != 3 || r.ExpectedGroups != 3 || r.AppliedGroups != 3 {
 		t.Fatal(r, e)
@@ -102,6 +115,7 @@ func TestT324WealthMissingAndPIT(t *testing.T) {
 	future.AvailableAt = p.Cutoff.Add(time.Second)
 	future.Return = t324WPtr(math.NaN())
 	future.PeriodID = "future"
+	future.PlanSHA256 = "invalid future receipt"
 	for _, rows := range [][]T324WealthRow{x, {future, x[0], x[1], x[2]}} {
 		got, e := T324AuditTerminalWealth(p, rows)
 		if e != nil || !reflect.DeepEqual(want, got) {
@@ -133,14 +147,77 @@ func TestT324WealthInvalidAndExtreme(t *testing.T) {
 	}
 	p, x := t324WFixture(1)
 	p.InitialEquity = math.MaxFloat64
+	t324WBindFixture(p, x)
 	r, e := T324AuditTerminalWealth(p, x)
 	if e != nil || r.TerminalWealth.Known || r.FailureAt != nil || r.Steps[0].Status != "UNKNOWN_UNREPRESENTABLE" {
 		t.Fatal(r, e)
 	}
 	p, x = t324WFixture(-.75)
 	p.InitialEquity = math.SmallestNonzeroFloat64
+	t324WBindFixture(p, x)
 	r, e = T324AuditTerminalWealth(p, x)
 	if e != nil || r.TerminalWealth.Known || r.FailureAt != nil || r.Steps[0].Status != "UNKNOWN_UNREPRESENTABLE" {
 		t.Fatal(r, e)
+	}
+}
+
+func TestT324WealthFrozenDesignCrossBinding(t *testing.T) {
+	p, x := t324WFixture(.25, .25, -.2)
+	sha, e := T324WealthDesignSHA256(p)
+	if e != nil || len(sha) != 64 || sha != x[0].PlanSHA256 {
+		t.Fatal(sha, e)
+	}
+	cutoff := p
+	cutoff.Cutoff = p.Cutoff.Add(time.Hour)
+	otherSHA, e := T324WealthDesignSHA256(cutoff)
+	if e != nil || otherSHA != sha {
+		t.Fatal("as-of cutoff altered frozen design", otherSHA, e)
+	}
+	r, e := T324AuditTerminalWealth(p, x)
+	if e != nil || r.PlanSHA256 != sha {
+		t.Fatal(r, e)
+	}
+	for _, digest := range []string{"", "not-a-digest"} {
+		bad := append([]T324WealthRow(nil), x...)
+		bad[0].PlanSHA256 = digest
+		if r, e := T324AuditTerminalWealth(p, bad); e == nil || r.Status != "INVALID" {
+			t.Fatal(r, e)
+		}
+	}
+	x[0].Fee = t324WPtr(.125)
+	for _, mutate := range []struct {
+		name string
+		fn   func(*T324WealthPlan)
+	}{
+		{"basis", func(p *T324WealthPlan) { p.ReturnBasis = T324WealthNet }},
+		{"capital", func(p *T324WealthPlan) { p.InitialEquity = 200 }},
+		{"money", func(p *T324WealthPlan) { p.MoneyUnit = "OTHER" }},
+		{"risk", func(p *T324WealthPlan) { p.ExternalRiskContractID = "other.constraints" }},
+		{"group", func(p *T324WealthPlan) { p.Periods[1].ContributionGroup = "a" }},
+		{"k", func(p *T324WealthPlan) { p.TopK = 2 }},
+		{"freeze", func(p *T324WealthPlan) { p.FrozenAt = p.FrozenAt.Add(-time.Second) }},
+		{"roster", func(p *T324WealthPlan) {
+			p.Periods = append(p.Periods, T324WealthPeriod{ID: "d", ContributionGroup: "d", StartAt: p.Periods[2].EndAt, EndAt: p.Periods[2].EndAt.Add(time.Hour)})
+		}},
+	} {
+		t.Run(mutate.name, func(t *testing.T) {
+			other := p
+			other.Periods = append([]T324WealthPeriod(nil), p.Periods...)
+			mutate.fn(&other)
+			if r, e := T324AuditTerminalWealth(other, x); e == nil || r.Status != "INVALID" {
+				t.Fatal("same ID old receipt admitted under changed frozen design", r, e)
+			}
+		})
+	}
+}
+
+func TestT324WealthNearRuinRoundedNetUnknown(t *testing.T) {
+	for _, funding := range []float64{-math.SmallestNonzeroFloat64, math.SmallestNonzeroFloat64} {
+		p, x := t324WFixture(-1, .5)
+		x[0].Funding = t324WPtr(funding)
+		r, e := T324AuditTerminalWealth(p, x)
+		if e != nil || r.TerminalWealth.Known || r.FailureAt != nil || r.Applied != 0 || r.Steps[0].NetReturn.Known || r.Steps[0].Status != "UNKNOWN_UNREPRESENTABLE" || !r.Steps[0].Funding.Known || r.Steps[1].Status != "UNKNOWN_PRIOR_GAP" {
+			t.Fatal("rounded rate contradicts exact survival", r, e)
+		}
 	}
 }
