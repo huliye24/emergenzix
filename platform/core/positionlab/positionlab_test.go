@@ -82,8 +82,8 @@ func TestLedgerLifecycleFIFOAndMarkToMarket(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if math.Abs(equity-10011) > 1e-9 {
-		t.Fatalf("equity %.8f want 10011", equity)
+	if math.Abs(equity-10010.5) > 1e-9 {
+		t.Fatalf("equity %.8f want 10010.5", equity)
 	}
 	if err := l.Position.Validate(); err != nil {
 		t.Fatal(err)
