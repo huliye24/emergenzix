@@ -718,3 +718,28 @@ func TestSN50EconomicTransportBoundIsSeparate(t *testing.T) {
 		t.Fatal("economic transport failure contaminated predictive ledger")
 	}
 }
+
+func TestSN50EconomicEvidenceDedupOrderInvariant(t *testing.T) {
+	p := sn50TestPlan(t, SN50DirectionAccuracy, nil, 0)
+	x := sn50TestInputs(t, p)
+	baseline := sn50Compare(t, p, x)
+	a, b := x.economic[0], x.economic[1]
+	secondA := a
+	secondA.EvidenceSHA = b.EvidenceSHA
+	firstOrder := x
+	firstOrder.economic = append([]SN50EconomicReceipt{a, secondA, b}, x.economic[2:]...)
+	secondOrder := x
+	secondOrder.economic = append([]SN50EconomicReceipt{secondA, a, b}, x.economic[2:]...)
+	r1 := sn50Compare(t, p, firstOrder)
+	r2 := sn50Compare(t, p, secondOrder)
+	if !reflect.DeepEqual(r1, r2) {
+		t.Fatalf("identical visible economic receipts depend on arrival order: B first=%+v reversed=%+v", r1.Strata[0].Economic[1].Cells[0], r2.Strata[0].Economic[1].Cells[0])
+	}
+	s := r1.Strata[0]
+	if r1.Status != SN50FixtureOnly || !reflect.DeepEqual(s.Masks, baseline.Strata[0].Masks) ||
+		s.EconomicStatus != SN50Unavailable || s.EconomicMatched != 3 ||
+		s.Economic[0].Cells[0].Known || s.Economic[0].Cells[0].Reason != "DUPLICATE_ECONOMIC_RECEIPT" ||
+		s.Economic[1].Cells[0].Known || s.Economic[1].Cells[0].Reason != "DUPLICATE_ECONOMIC_EVIDENCE" {
+		t.Fatal("implicated economic identities were not deterministically quarantined")
+	}
+}

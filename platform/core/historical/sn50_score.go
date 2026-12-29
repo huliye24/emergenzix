@@ -1090,8 +1090,13 @@ func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Lab
 	// can make economic evidence unavailable, never invalidate valid
 	// prediction labels/forecast receipts or manufacture an economic score.
 	econBad := map[sn50MaskKey]string{}
-	econSlots := map[sn50MaskKey]bool{}
-	econOwners := map[string]sn50MaskKey{}
+	type econSlotAudit struct {
+		count                                             int
+		badAvailability, badBinding, badCost, badEvidence bool
+		candidate                                         SN50EconomicReceipt
+	}
+	econSlots := map[sn50MaskKey]*econSlotAudit{}
+	econOwners := map[string]map[sn50MaskKey]bool{}
 	var econEnvelope map[string]int
 	addEconEnvelope := func(reason string, n int) {
 		if econEnvelope == nil {
@@ -1102,6 +1107,9 @@ func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Lab
 	if len(economic) > SN50MaxEconomicRows {
 		addEconEnvelope("ECONOMIC_TRANSPORT_BOUND", len(economic))
 	} else {
+		// Phase 1: collect every visible slot and all structurally bound
+		// evidence ownership claims, including second arrivals for a slot.
+		// Never pick a winning row based on its input arrival order.
 		for _, r := range economic {
 			if r.AvailableAt == 0 || (SN50UnixSecond(r.AvailableAt) && r.AvailableAt > p.ReviewAt) {
 				continue
@@ -1117,32 +1125,64 @@ func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Lab
 				continue
 			}
 			id := sn50MaskKey{r.Key.SampleID, r.Mask}
-			if econSlots[id] {
-				econBad[id] = "DUPLICATE_ECONOMIC_RECEIPT"
-				delete(econMap, id)
-				continue
+			slot := econSlots[id]
+			if slot == nil {
+				slot = &econSlotAudit{}
+				econSlots[id] = slot
 			}
-			econSlots[id] = true
+			slot.count++
+			// An unlinked or invalid identity is diagnosed, but it cannot
+			// establish ownership of another legitimate evidence digest.
 			if !SN50UnixSecond(r.AvailableAt) || r.AvailableAt < r.Key.TargetAt {
-				econBad[id] = "INVALID_ECONOMIC_AVAILABILITY"
+				slot.badAvailability = true
 				continue
 			}
 			if r.PlanSHA != b.sha || r.ArmID != p.MaskArmIDs[r.Mask] || r.ArmSpecSHA != b.armSpec[r.Mask] {
-				econBad[id] = "ECONOMIC_BINDING"
+				slot.badBinding = true
+				continue
+			}
+			if r.CostModelSHA != p.Manifest.Spec.CostModelSHA256 {
+				slot.badCost = true
 				continue
 			}
 			if !SN50Digest(r.EvidenceSHA) || seen[r.EvidenceSHA] {
+				slot.badEvidence = true
+				continue
+			}
+			if econOwners[r.EvidenceSHA] == nil {
+				econOwners[r.EvidenceSHA] = map[sn50MaskKey]bool{}
+			}
+			econOwners[r.EvidenceSHA][id] = true
+			slot.candidate = r // only consumed when count is exactly one
+		}
+		shared := map[sn50MaskKey]bool{}
+		for _, owners := range econOwners {
+			if len(owners) > 1 {
+				for id := range owners {
+					shared[id] = true
+				}
+			}
+		}
+		// Phase 2: audit the entire visible multiset with fixed reason
+		// precedence. Every implicated distinct slot is quarantined before
+		// any score or matched-economics denominator is accumulated.
+		for id, slot := range econSlots {
+			switch {
+			case slot.count > 1:
+				econBad[id] = "DUPLICATE_ECONOMIC_RECEIPT"
+			case slot.badAvailability:
+				econBad[id] = "INVALID_ECONOMIC_AVAILABILITY"
+			case slot.badBinding:
+				econBad[id] = "ECONOMIC_BINDING"
+			case slot.badCost:
+				econBad[id] = "ECONOMIC_COST_MISMATCH"
+			case slot.badEvidence:
 				econBad[id] = "ECONOMIC_EVIDENCE_IDENTITY"
-				continue
-			}
-			if prev, ok := econOwners[r.EvidenceSHA]; ok {
+			case shared[id]:
 				econBad[id] = "DUPLICATE_ECONOMIC_EVIDENCE"
-				econBad[prev] = "DUPLICATE_ECONOMIC_EVIDENCE"
-				delete(econMap, prev)
-				continue
+			default:
+				econMap[id] = slot.candidate
 			}
-			econOwners[r.EvidenceSHA] = id
-			econMap[id] = r
 		}
 	}
 	getLabel := func(id string) *SN50Label {
