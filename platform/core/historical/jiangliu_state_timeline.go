@@ -41,7 +41,9 @@ type JLM1503Receipt struct {
 	InputSnapshotSHA256 string
 	PayloadSHA256       string
 	EventAt             time.Time
+	ObservedAt          time.Time
 	AsOf                time.Time
+	ComputedAt          time.Time
 	AvailableAt         time.Time
 	DecisionAt          time.Time
 	EnvelopeStatus      string
@@ -58,7 +60,10 @@ type JLM1503Diagnostic struct {
 type JLM1503Transition struct {
 	From           JLM01Status
 	To             JLM01Status
-	ObservedAt     time.Time // source event time at which change was observed
+	EventAt        time.Time // source event time
+	ObservedAt     time.Time // actual input observation time
+	AvailableAt    time.Time // model summary availability
+	DecisionAt     time.Time // frozen decision cutoff
 	SnapshotSHA256 string
 }
 
@@ -80,7 +85,7 @@ type JLM1503Report struct {
 	Window               JLM1503Window
 	Freshness            string
 	Reason               string
-	LatestEnvelopeStatus string
+	LatestEnvelopeStatus string // last accepted envelope, even after a later invalid row
 	Receipts             []JLM1503Receipt
 	Diagnostics          []JLM1503Diagnostic
 	Channels             []JLM1503Channel
@@ -213,7 +218,7 @@ func JLM1503Replay(p JLM1503Window, expectedWindowSHA string, rows []JLM1503Snap
 		refs := append([]JLM1501EvidenceRef{}, e.EvidenceRefs...)
 		sort.Slice(refs, func(i, j int) bool { return refs[i].ID < refs[j].ID })
 		out.Receipts = append(out.Receipts, JLM1503Receipt{Row: idx, SnapshotSHA256: sha, RunID: e.RunID,
-			InputSnapshotSHA256: e.InputSnapshotSHA256, PayloadSHA256: e.PayloadSHA256, EventAt: e.EventAt, AsOf: e.AsOf, AvailableAt: e.AvailableAt, DecisionAt: e.DecisionAt, EnvelopeStatus: e.Status, Freshness: assessed.Status, EvidenceRefs: refs})
+			InputSnapshotSHA256: e.InputSnapshotSHA256, PayloadSHA256: e.PayloadSHA256, EventAt: e.EventAt, ObservedAt: e.ObservedAt, AsOf: e.AsOf, ComputedAt: e.ComputedAt, AvailableAt: e.AvailableAt, DecisionAt: e.DecisionAt, EnvelopeStatus: e.Status, Freshness: assessed.Status, EvidenceRefs: refs})
 		present := map[string]bool{}
 		for _, c := range e.Channels {
 			present[c.ID] = true
@@ -248,7 +253,7 @@ func JLM1503Replay(p JLM1503Window, expectedWindowSHA string, rows []JLM1503Snap
 			} else {
 				run.slot++
 				if *c.CurrentState != v {
-					c.LastTransition = &JLM1503Transition{From: *c.CurrentState, To: v, ObservedAt: e.EventAt, SnapshotSHA256: sha}
+					c.LastTransition = &JLM1503Transition{From: *c.CurrentState, To: v, EventAt: e.EventAt, ObservedAt: e.ObservedAt, AvailableAt: e.AvailableAt, DecisionAt: e.DecisionAt, SnapshotSHA256: sha}
 					start := e.EventAt
 					c.StateStartAt = &start
 				}

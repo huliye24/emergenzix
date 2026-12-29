@@ -19,7 +19,7 @@ func jlm1503Row(t *testing.T, p JLM1503Window, offset time.Duration, bull, bear 
 	e := jlm1501Fixture()
 	at := p.StartAt.Add(offset)
 	e.EventAt = at
-	e.ObservedAt = at
+	e.ObservedAt = at.Add(time.Millisecond)
 	e.AsOf = at.Add(time.Second)
 	e.ComputedAt = e.AsOf
 	e.AvailableAt = at.Add(2 * time.Second)
@@ -91,7 +91,7 @@ func TestJLM1503ContinuousAndTransitions(t *testing.T) {
 	if bull.LatestAvailableAt == nil || !bull.LatestAvailableAt.Equal(c.Envelope.AvailableAt) || bull.LatestSnapshotSHA256 != c.SnapshotSHA256 {
 		t.Fatal("latest identity lost")
 	}
-	if r.Receipts[2].RunID != c.Envelope.RunID || r.Receipts[2].InputSnapshotSHA256 != c.Envelope.InputSnapshotSHA256 || len(r.Receipts[2].EvidenceRefs) != 2 {
+	if r.Receipts[2].RunID != c.Envelope.RunID || r.Receipts[2].InputSnapshotSHA256 != c.Envelope.InputSnapshotSHA256 || !r.Receipts[2].ObservedAt.Equal(c.Envelope.ObservedAt) || !r.Receipts[2].ComputedAt.Equal(c.Envelope.ComputedAt) || len(r.Receipts[2].EvidenceRefs) != 2 {
 		t.Fatal("provenance lost")
 	}
 	// The caller supplies a bull-active observation, an intervening observe
@@ -103,7 +103,7 @@ func TestJLM1503ContinuousAndTransitions(t *testing.T) {
 	bear := jlm1503Channel(t, r, "bear")
 	jlm1503CheckState(t, bull, JLM01Observe, b.Envelope.EventAt, 10*time.Second, 1)
 	jlm1503CheckState(t, bear, JLM01Confirmed, c.Envelope.EventAt, 0, 1)
-	if bull.LastTransition.From != JLM01Confirmed || bull.LastTransition.To != JLM01Observe || !bull.LastTransition.ObservedAt.Equal(b.Envelope.EventAt) || bear.LastTransition.From != JLM01Observe || bear.LastTransition.To != JLM01Confirmed {
+	if bull.LastTransition.From != JLM01Confirmed || bull.LastTransition.To != JLM01Observe || !bull.LastTransition.EventAt.Equal(b.Envelope.EventAt) || !bull.LastTransition.ObservedAt.Equal(b.Envelope.ObservedAt) || !bull.LastTransition.AvailableAt.Equal(b.Envelope.AvailableAt) || !bull.LastTransition.DecisionAt.Equal(b.Envelope.DecisionAt) || bear.LastTransition.From != JLM01Observe || bear.LastTransition.To != JLM01Confirmed {
 		t.Fatal("wrong observed transition")
 	}
 }
