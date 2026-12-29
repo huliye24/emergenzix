@@ -1,0 +1,42 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-PAPER-BUILD-v1",
+  "utc": "2026-12-29T15:26:18Z",
+  "english_paper": {
+    "engine": "pdflatex",
+    "tex": "E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\paper\\Reho_Extreme_Events_WorkingPaper_v0.1.tex",
+    "pdf": "paper\\Reho_Extreme_Events_WorkingPaper_v0.1.pdf",
+    "logs": [
+      {
+        "run": 1,
+        "returncode": 0,
+        "tail": "/fonts/type1/public/lm/lmmi8.\npfb><C:/Users/Administrator/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm\n/lmr10.pfb><C:/Users/Administrator/AppData/Local/Programs/MiKTeX/fonts/type1/pu\nblic/lm/lmr12.pfb><C:/Users/Administrator/AppData/Local/Programs/MiKTeX/fonts/t\nype1/public/lm/lmr7.pfb><C:/Users/Administrator/AppData/Local/Programs/MiKTeX/f\nonts/type1/public/lm/lmr8.pfb><C:/Users/Administrator/AppData/Local/Programs/Mi\nKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/Administrator/AppData/Local/Pro\ngrams/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/Administrator/AppData/L\nocal/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/Administrator/Ap\npData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/Users/Administ\nrator/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb><C:/Users/\nAdministrator/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols\n/msbm10.pfb>\nOutput written on E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\paper\n\\Reho_Extreme_Events_WorkingPaper_v0.1.pdf (12 pages, 677693 bytes).\nTranscript written on E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\p\naper\\Reho_Extreme_Events_WorkingPaper_v0.1.log.\n"
+      },
+      {
+        "run": 2,
+        "returncode": 0,
+        "tail": "/fonts/type1/public/lm/lmmi8.\npfb><C:/Users/Administrator/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm\n/lmr10.pfb><C:/Users/Administrator/AppData/Local/Programs/MiKTeX/fonts/type1/pu\nblic/lm/lmr12.pfb><C:/Users/Administrator/AppData/Local/Programs/MiKTeX/fonts/t\nype1/public/lm/lmr7.pfb><C:/Users/Administrator/AppData/Local/Programs/MiKTeX/f\nonts/type1/public/lm/lmr8.pfb><C:/Users/Administrator/AppData/Local/Programs/Mi\nKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/Administrator/AppData/Local/Pro\ngrams/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/Administrator/AppData/L\nocal/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/Administrator/Ap\npData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/Users/Administ\nrator/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb><C:/Users/\nAdministrator/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols\n/msbm10.pfb>\nOutput written on E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\paper\n\\Reho_Extreme_Events_WorkingPaper_v0.1.pdf (12 pages, 677693 bytes).\nTranscript written on E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\p\naper\\Reho_Extreme_Events_WorkingPaper_v0.1.log.\n"
+      }
+    ],
+    "pdf_bytes": 677693,
+    "pdf_sha256": "6fe72b32449f349e1a530e61323a2dc3d3706d79e500240f6dd97d31814843e3"
+  },
+  "chinese_report": {
+    "engine": "xelatex",
+    "tex": "E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\report\\Reho_EE00_EE01_\u4e2d\u6587\u62a5\u544a_v0.1.tex",
+    "pdf": "report\\Reho_EE00_EE01_\u4e2d\u6587\u62a5\u544a_v0.1.pdf",
+    "logs": [
+      {
+        "run": 1,
+        "returncode": 0,
+        "tail": "kingPaper_v0.1.pdf\\TU/SimSun(0)\n/m/n/10.95 \u951b\u5bcd \\TU/lmr/m/n/10.95 Excel \\TU/SimSun(0)/m/n/10.95 \u6d93\ufffd \\TU/lmtt/m/n/10\n.95 REHO_EXTREME_EVENTS_EE00_EE01_Results.xlsx\\TU/SimSun(0)/m/n/10.95 \u951b\u5bcd\n\nOverfull \\hbox (123.07907pt too wide) in paragraph at lines 71--72\n\\TU/lmr/m/n/10.95 MATLAB \\TU/SimSun(0)/m/n/10.95 \u9365\ufffd \u6d63\ufffd \u6d5c\ufffd \\TU/lmtt/m/n/10.95 figur\nes/\\TU/SimSun(0)/m/n/10.95 \u9286\u5008  \u935d\ufffd \u752f\ufffd \u5a13\ufffd \u9357\ufffd \u6d63\ufffd \u6d5c\ufffd \\TU/lmtt/m/n/10.95 DATA_MANIFEST.jso\nn\\TU/SimSun(0)/m/n/10.95 \u9286\u4e85 \\TU/lmtt/m/n/10.95 MODEL_MANIFEST.json\\TU/SimSun(0)\n/m/n/10.95 \u9286\u4e85 \\TU/lmtt/m/n/10.95 results/freeze_manifest.json\\TU/SimSun(0)/m/n/\n10.95 \u9286\u4e85\n[3] [4]\n(E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\report\\Reho_EE00_EE01_\n\u6d93\ufffd\u93c2\u56e8\u59e4\u935b\u596fv0.1.aux)\n\nPackage rerunfilecheck Warning: File `Reho_EE00_EE01_\u6d93\ufffd\u93c2\u56e8\u59e4\u935b\u596fv0.1.out' has changed\n.\n(rerunfilecheck)                Rerun to get outlines right\n(rerunfilecheck)                or use package `bookmark'.\n\n )\n(see the transcript file for additional information)\nOutput written on E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\repor\nt\\Reho_EE00_EE01_\u6d93\ufffd\u93c2\u56e8\u59e4\u935b\u596fv0.1.pdf (4 pages).\nTranscript written on E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\r\neport\\Reho_EE00_EE01_\u6d93\ufffd\u93c2\u56e8\u59e4\u935b\u596fv0.1.log.\n"
+      },
+      {
+        "run": 2,
+        "returncode": 0,
+        "tail": "U/lmr/m/n/10.95 MATLAB R2023b \\TU/SimSun(0)/m\n/n/10.95 \u9428\ufffd \\TU/lmtt/m/n/10.95 reproduce_all\n\nOverfull \\hbox (91.10147pt too wide) in paragraph at lines 71--72\n\\TU/lmtt/m/n/10.95 paper/Reho_Extreme_Events_WorkingPaper_v0.1.pdf\\TU/SimSun(0)\n/m/n/10.95 \u951b\u5bcd \\TU/lmr/m/n/10.95 Excel \\TU/SimSun(0)/m/n/10.95 \u6d93\ufffd \\TU/lmtt/m/n/10\n.95 REHO_EXTREME_EVENTS_EE00_EE01_Results.xlsx\\TU/SimSun(0)/m/n/10.95 \u951b\u5bcd\n\nOverfull \\hbox (123.07907pt too wide) in paragraph at lines 71--72\n\\TU/lmr/m/n/10.95 MATLAB \\TU/SimSun(0)/m/n/10.95 \u9365\ufffd \u6d63\ufffd \u6d5c\ufffd \\TU/lmtt/m/n/10.95 figur\nes/\\TU/SimSun(0)/m/n/10.95 \u9286\u5008  \u935d\ufffd \u752f\ufffd \u5a13\ufffd \u9357\ufffd \u6d63\ufffd \u6d5c\ufffd \\TU/lmtt/m/n/10.95 DATA_MANIFEST.jso\nn\\TU/SimSun(0)/m/n/10.95 \u9286\u4e85 \\TU/lmtt/m/n/10.95 MODEL_MANIFEST.json\\TU/SimSun(0)\n/m/n/10.95 \u9286\u4e85 \\TU/lmtt/m/n/10.95 results/freeze_manifest.json\\TU/SimSun(0)/m/n/\n10.95 \u9286\u4e85\n[3] [4]\n(E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\report\\Reho_EE00_EE01_\n\u6d93\ufffd\u93c2\u56e8\u59e4\u935b\u596fv0.1.aux) )\n(see the transcript file for additional information)\nOutput written on E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\repor\nt\\Reho_EE00_EE01_\u6d93\ufffd\u93c2\u56e8\u59e4\u935b\u596fv0.1.pdf (4 pages).\nTranscript written on E:\\emergenzix-reho-extreme\\research\\reho_extreme_events\\r\neport\\Reho_EE00_EE01_\u6d93\ufffd\u93c2\u56e8\u59e4\u935b\u596fv0.1.log.\n"
+      }
+    ],
+    "pdf_bytes": 136152,
+    "pdf_sha256": "41cc83f1fa3c2d6be5dc04eedd7be67d90af00e99d9d829603bd34385f397902"
+  }
+}

@@ -1,0 +1,150 @@
+study: REHO-EXTREME-EVENTS-v0.1
+seed: 20270101
+project_root: .
+paths:
+  data: data/frozen
+  results: results
+  figures: figures
+
+split_contract:
+  S01: {train: 64, valid: 32, sealed: 32}
+  S02: {train: 64, valid: 32, sealed: 32}
+  S03: {reference: 32, sealed: 32}
+
+systems:
+  S01:
+    name: Lorenz-63
+    solver: rk4
+    dt: 0.01
+    burn_in_steps: 2000
+    n_obs: 4096
+    params: {sigma: 10.0, rho: 28.0, beta: 2.6666666666666665}
+    observable: z
+    observable_description: "z coordinate of Lorenz-63"
+    init: {kind: normal, mean: [0.0, 0.0, 20.0], std: [8.0, 8.0, 8.0]}
+    counts: {train: 64, valid: 32, sealed: 32}
+  S02:
+    name: Forced Duffing oscillator
+    solver: rk4
+    dt: 0.01
+    burn_in_steps: 5000
+    n_obs: 4096
+    params: {delta: 0.2, alpha: -1.0, beta: 1.0, gamma: 0.3, omega: 1.2}
+    observable: abs_x
+    observable_description: "|x(t)| for x'' + delta x' + alpha x + beta x^3 = gamma cos(omega t)"
+    init: {kind: normal, mean: [0.0, 0.0], std: [0.4, 0.4]}
+    counts: {train: 64, valid: 32, sealed: 32}
+  S03:
+    name: Lorenz-96
+    solver: rk4
+    dt: 0.01
+    burn_in_steps: 5000
+    n_obs: 4096
+    params: {N: 40, F: 8.0}
+    observable: mean_energy
+    observable_description: "system average energy mean_i x_i^2; local observable x_1 also stored"
+    init: {kind: normal, mean: [8.0], std: [0.5], n: 40}
+    counts: {reference: 32, sealed: 32}
+
+thresholds:
+  quantiles: [0.95, 0.99]
+  primary_quantile: 0.99
+  source: "TRAIN for S01/S02; isolated REFERENCE for S03; clean observations; no sealed test used"
+  scale_source: "std of TRAIN/reference observations"
+
+noise:
+  levels_std_multiplier: [0.0, 0.1, 0.25, 0.5]
+  primary: 0.0
+  sealed_variants: [0.1, 0.25, 0.5]
+  seed_tag: 910
+
+evaluation:
+  primary: {context_length: 256, horizon: 16, noise: 0.0, quantile: 0.99}
+  context_lengths: [128, 256, 512]
+  horizons: [4, 16, 64]
+  origin_scheme: "all non-overlapping future windows: start=L + k*h, k=0..; context y[start-L:start], future y[start:start+h]; origin is start-1"
+  exclude_current_extreme: true
+  current_extreme_definition: "observed y[start-1] > threshold"
+  event_definition: "1[max(y[start:start+h]) > threshold]"
+  event_process_gap_steps: 16
+  event_process_definition: "contiguous exceedance runs above threshold separated by fewer than gap_steps are one process"
+  min_event_processes: 50
+  min_event_trajectories: 12
+  min_primary_eligible_events: 50
+  min_primary_event_trajectories: 12
+  expansion_batch_trajectories: 32
+  max_sealed_trajectories: 64
+  expansion_trigger: "only if sealed distinct q99 event processes <50 OR full sealed event trajectories <12 OR primary eligible event windows <50 OR primary event trajectories <12; never triggered by model performance"
+  bootstrap_resamples: 1000
+  bootstrap_seed: 20270201
+  fpr_budget: 0.05
+  tail_quantiles: [0.95, 0.99]
+  primary_metric: brier
+  paired_cluster: trajectory
+
+baselines:
+  B0: {type: constant_train_event_rate}
+  B1:
+    type: ar1_residual_block_bootstrap
+    n_paths: 64
+    block_length: 4
+    seed_tag: 801
+  B2:
+    type: logistic_regression
+    l2: 1.0
+    features: [last, mean, std, q05, q50, q95, max, lag1_acf, slope, range]
+    seed_tag: 802
+  B3:
+    type: phase_space_knn
+    embedding_dim: 3
+    delay: 4
+    k: 50
+    seed_tag: 803
+
+chronos:
+  package: chronos-forecasting
+  version_target: "3.0.0"
+  aggregation: max
+  cross_learning: false
+  batch_size: 64
+  context_length: 256
+  prediction_length: 16
+  quantile_levels: [0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.99, 0.995, 0.999]
+  quantile_probability_rule: "linear interpolation of the max-quantile CDF; values outside [q_min,q_max] are reported as probability bounds, with midpoint used for Brier only; bounds saved"
+  cache_dir: "/home/ubuntu/emergenzix-chronos-v3/hf-cache"
+  models:
+    C0_chronos2:
+      requested_id: "amazon/chronos-2"
+      status: "HOLD_NO_WEIGHTS_NO_NETWORK"
+      run: false
+    C3_mini:
+      requested_id: "amazon/chronos-3-mini"
+      status: "HOLD_NOT_CACHED_NO_NETWORK"
+      run: false
+    C3_base_available:
+      requested_id: "amazon/chronos-3-base"
+      status: "AVAILABLE_CACHED"
+      run: true
+    C3_large_available:
+      requested_id: "amazon/chronos-3-large"
+      status: "AVAILABLE_CACHED_NOT_RUN_EE01"
+      run: false
+    C1_finetune:
+      status: "HOLD_EE02_NOT_EXECUTED; Chronos-2 weights and fine-tune budget unavailable"
+      run: false
+    C2_frozen_head:
+      status: "HOLD_EE02_NOT_EXECUTED; Chronos-2 weights unavailable"
+      run: false
+
+hypotheses:
+  H1: "Available Chronos-3-base zero-shot vs validation-selected strongest traditional baseline on S01/S02 main test: relative Brier Skill (1-BS_model/BS_baseline) >=5% and paired trajectory-bootstrap 95% CI lower >0. Exact Chronos-3-mini H1 is HOLD."
+  H2: "HOLD: Chronos-2 weights unavailable; fine-tuning EE02 not executed."
+  H3: "HOLD: fine-tuned cross-system transfer not executed; S03 zero-shot exploratory only."
+
+gpu_policy:
+  host: kairos-r1
+  venv: /home/ubuntu/emergenzix-chronos-v3/.venv/bin/python
+  device: cuda
+  no_service_restart: true
+  no_preemption: true
+  budget_seconds: 1800

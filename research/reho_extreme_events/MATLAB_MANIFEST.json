@@ -1,0 +1,174 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-MATLAB-v1",
+  "created_utc": "2026-12-29T15:28:25Z",
+  "matlab_version": "23.2.0.3097123 (R2023b) Update 11",
+  "host": "moodify-cpu",
+  "licensed_session": "jiangliu-matlab",
+  "command": "cd('/home/ubuntu/reho-extreme-events-ee01'); addpath('matlab'); reproduce_all('results','figures');",
+  "script": "matlab/reproduce_all.m",
+  "script_sha256": "b02248161c164211bcf259cb0105f0f67bbe673fd77ce07dc6d3a3e41df49baf",
+  "diary": "figures/matlab_diary.txt",
+  "diary_sha256": "207282b8d86a9d61eb6c2b95176dc427bd11c1d8871efd37a9f3c2da6fe59f90",
+  "status": "REHO_EE_MATLAB_PLOTS_OK",
+  "figures": {
+    "figures/Figure1_phase_space_trajectories.fig": {
+      "sha256": "b60ae9b4f86129cbd5f070722a61d70e3dac12e5b8338b7446f60f6e5addd301",
+      "bytes": 186176
+    },
+    "figures/Figure1_phase_space_trajectories.pdf": {
+      "sha256": "ca60dbaa816fe76a630327c789277e5f2f8e922a074943ec6900104d1d570c7b",
+      "bytes": 126800
+    },
+    "figures/Figure1_phase_space_trajectories.png": {
+      "sha256": "42d727d66aa43b3019bab91d0ea0acaf19f230dfe11613447b3bc3cb80c237bc",
+      "bytes": 2549490
+    },
+    "figures/Figure2_event_alignment_probability.fig": {
+      "sha256": "f3ba931eea6a5b9ffe3bc91e432694c125734995df4157d5d2eb215c8f5e5dd1",
+      "bytes": 31158
+    },
+    "figures/Figure2_event_alignment_probability.pdf": {
+      "sha256": "f898da4bc661dc4ce9b20a45112cb82efac614e0c0e7a63e5a591851c2132fd7",
+      "bytes": 11100
+    },
+    "figures/Figure2_event_alignment_probability.png": {
+      "sha256": "54e7ee31d1a1c2c96c09d066aa04bf93426b495815e4cf0d81b7363810239c25",
+      "bytes": 797696
+    },
+    "figures/Figure3_precision_recall.fig": {
+      "sha256": "ac252d72fcc8c58ddb93f5e75b9e3f07008a3af5a8f19b034a784d5195246715",
+      "bytes": 43194
+    },
+    "figures/Figure3_precision_recall.pdf": {
+      "sha256": "4d39fd26f04563b746cdd2c7dceccd0246111825cb236d226a555efd56016b83",
+      "bytes": 12839
+    },
+    "figures/Figure3_precision_recall.png": {
+      "sha256": "449f8df326fe4c730959218c9c8b10efa4265eaa39f234e72958f4806d9f0607",
+      "bytes": 487396
+    },
+    "figures/Figure4_reliability_brier_skill.fig": {
+      "sha256": "59f21f55f10263f47d81ceb3e138d412668c9398ca9312488f1e661cfb16c192",
+      "bytes": 46416
+    },
+    "figures/Figure4_reliability_brier_skill.pdf": {
+      "sha256": "ecc0110598b133c7db2fc69b8f8413aa0d74c9fafb10efeba14dbc1d5b754e92",
+      "bytes": 13748
+    },
+    "figures/Figure4_reliability_brier_skill.png": {
+      "sha256": "57f25cd2c773fee41adc6a4cb63d610490b040003c9d6b7656828c86601ee0cd",
+      "bytes": 1050581
+    },
+    "figures/Figure5_tail_calibration.fig": {
+      "sha256": "d6199d5ded3c4944bbd787e4f13b75a2c3fa97e4cf241010042f8f23e268e5a3",
+      "bytes": 39630
+    },
+    "figures/Figure5_tail_calibration.pdf": {
+      "sha256": "83b914e0751416cadf257484d4238937f55014405e8ff51d6ae983b38400457d",
+      "bytes": 107305
+    },
+    "figures/Figure5_tail_calibration.png": {
+      "sha256": "e73bd6210b6df0f33d269261d8a3b2b50ecc881ed1ade6e01ea53d9ae40f82ba",
+      "bytes": 624219
+    },
+    "figures/Figure6_noise_horizon_HOLD.fig": {
+      "sha256": "cc12aa5e157448ddced2a03ec5d13c1ac066d9db53cb53b5960d04717b72fe1d",
+      "bytes": 28190
+    },
+    "figures/Figure6_noise_horizon_HOLD.pdf": {
+      "sha256": "d7e942f2262395b234b0b5bc92ee0109999dc24e8980866aee188b791044e572",
+      "bytes": 54508
+    },
+    "figures/Figure6_noise_horizon_HOLD.png": {
+      "sha256": "668d0afb2378738ef4cf6a5a1c3dd990b1f27fc5787d6bd7a0a5a7f83992338e",
+      "bytes": 206121
+    },
+    "figures/Figure7_cross_system_generalization.fig": {
+      "sha256": "86ed7eec269564a11f2e76f1f381ea327526f4e8ac330833bc8673d21db06c64",
+      "bytes": 27909
+    },
+    "figures/Figure7_cross_system_generalization.pdf": {
+      "sha256": "2f9cce3c854b93b59ce96e1d0bcceb77abb64b45ba51410da1d531714eb96613",
+      "bytes": 6926
+    },
+    "figures/Figure7_cross_system_generalization.png": {
+      "sha256": "efee646e26361d9e8a6c912ae9a01a0129319bd7cf8f15c8d9543bd766bfec96",
+      "bytes": 327611
+    },
+    "figures/Figure8_risk_coverage.fig": {
+      "sha256": "b66688961b598b21ab3607669a283daaacd256216a263222f6c4dc8c56f12bdd",
+      "bytes": 39594
+    },
+    "figures/Figure8_risk_coverage.pdf": {
+      "sha256": "2585ea80020a7c9c2f0a2c2585c63d26dd439cb768cda10cd7d599771674577f",
+      "bytes": 13845
+    },
+    "figures/Figure8_risk_coverage.png": {
+      "sha256": "f7efd7c5afc17094f65f6d5244a4fec9f38961f6798b5185991ef63bb17ffe0f",
+      "bytes": 585602
+    },
+    "figures/Figure9_correct_false_miss.fig": {
+      "sha256": "0d99fc0ad62d3fe44bf8ef0ca004759f42169db60e98a2b4aade47b3093a579a",
+      "bytes": 33492
+    },
+    "figures/Figure9_correct_false_miss.pdf": {
+      "sha256": "a489ed35a66ac64ef9504c43ec3d7745612010a698d6ccc7392d138ac08a23f0",
+      "bytes": 10560
+    },
+    "figures/Figure9_correct_false_miss.png": {
+      "sha256": "95addc4895ead22a76ab01fd6f10217b2b958c497b92dc7768f99a46c082e030",
+      "bytes": 542561
+    }
+  },
+  "inputs": {
+    "results/matlab_data/fig1_phase_space.csv": {
+      "sha256": "787eceb856033edc3704fe4addc686e9e39658732445d2abec1a1eeb6592aa8e",
+      "bytes": 477283
+    },
+    "results/matlab_data/fig1_typical_series.csv": {
+      "sha256": "74e169566071a7b85603235feb89a2079525f7bdf3fb6754395c90bb6c38495b",
+      "bytes": 239578
+    },
+    "results/matlab_data/fig2_event_windows.csv": {
+      "sha256": "0326d44a7a0f2b4c615af74af8f2f4a648844b18163e09d0b83b7593f62fcf02",
+      "bytes": 18058
+    },
+    "results/matlab_data/fig3_pr_curves.csv": {
+      "sha256": "b02f6339b29b2beef6e762570ffda335a859aa72fa44eb3469e7575d38488cc3",
+      "bytes": 39771
+    },
+    "results/matlab_data/fig4_brier_skill.csv": {
+      "sha256": "4adbd6b842bc2bdb0c797ef0fbe8b8c7dd5e8a541ea0208ddb706453dc273ed1",
+      "bytes": 492
+    },
+    "results/matlab_data/fig4_reliability.csv": {
+      "sha256": "906a3e819f3cb865122b4d0d91d976fb3d7f671bbe2c16f451749ab4c3c3d793",
+      "bytes": 2989
+    },
+    "results/matlab_data/fig5_tail_scatter.csv": {
+      "sha256": "dac7bb9142c951603792addf9d0029a20884c369750b4bdabb36b67adac2a021",
+      "bytes": 71642
+    },
+    "results/matlab_data/fig5_tail_summary.csv": {
+      "sha256": "1c0e558b3ba65b598db6ec6a61be57b59e42bb157115148c45a1f96742029cb9",
+      "bytes": 278
+    },
+    "results/matlab_data/fig6_noise_horizon.csv": {
+      "sha256": "fb2bf0bcbf08abd2fdabd3dd6987df5879597d858f7b39feb9c4ee9b1335adb1",
+      "bytes": 698
+    },
+    "results/matlab_data/fig7_cross_system.csv": {
+      "sha256": "d17aee841c8187d3bd56c64db37d2299a2461563b4775cb6a5ece7d7d241b586",
+      "bytes": 701
+    },
+    "results/matlab_data/fig8_risk_coverage.csv": {
+      "sha256": "bbbfed6e67c92b9e34de95827142bc9020a4b066b4ec164247ea391da467b160",
+      "bytes": 8700
+    },
+    "results/matlab_data/fig9_examples.csv": {
+      "sha256": "607f14beb916b6ff4885adb5d7e03e515e0f4e9f7781a708189bb4cc775da3a8",
+      "bytes": 3961
+    }
+  },
+  "note": "Nine figures, each PDF vector + 600-dpi PNG + .fig. Figure 6 is explicitly HOLD for EE05; no fabricated heatmap cells."
+}

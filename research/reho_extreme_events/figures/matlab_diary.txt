@@ -1,0 +1,27 @@
+REHO_EE_MATLAB_START 2026-12-29 15:21:18
+MATLAB 23.2.0.3097123 (R2023b) Update 11
+resultsDir=results figDir=figures
+SAVED Figure1_phase_space_trajectories
+[Warning: Column headers from the file were modified to make them valid MATLAB identifiers before creating variable names for
+the table. The original column headers are saved in the VariableDescriptions property.
+Set 'VariableNamingRule' to 'preserve' to use the original column headers as table variable names.] 
+{Error using .
+Unrecognized table variable name 'case'.
+
+Error in reproduce_all (line 42)
+cases = unique(E.case, 'stable');
+} 
+cd('/home/ubuntu/reho-extreme-events-ee01'); addpath('matlab'); reproduce_all('results','figures')
+REHO_EE_MATLAB_START 2026-12-29 15:21:58
+MATLAB 23.2.0.3097123 (R2023b) Update 11
+resultsDir=results figDir=figures
+SAVED Figure1_phase_space_trajectories
+SAVED Figure2_event_alignment_probability
+SAVED Figure3_precision_recall
+SAVED Figure4_reliability_brier_skill
+SAVED Figure5_tail_calibration
+SAVED Figure6_noise_horizon_HOLD
+SAVED Figure7_cross_system_generalization
+SAVED Figure8_risk_coverage
+SAVED Figure9_correct_false_miss
+REHO_EE_MATLAB_PLOTS_OK

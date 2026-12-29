@@ -1,0 +1,56 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-MODEL-MANIFEST-v1",
+  "created_utc": "2026-12-29T15:13:37Z",
+  "chronos_package": "chronos-forecasting 3.0.0 on kairos-r1 venv; torch 2.16.0+cu132; CUDA A10G",
+  "models": {
+    "C0_chronos2": {
+      "requested_id": "amazon/chronos-2",
+      "status": "HOLD_NO_WEIGHTS_NO_NETWORK",
+      "run": false
+    },
+    "C3_mini": {
+      "requested_id": "amazon/chronos-3-mini",
+      "status": "HOLD_NOT_CACHED_NO_NETWORK",
+      "run": false
+    },
+    "C3_base_available": {
+      "requested_id": "amazon/chronos-3-base",
+      "status": "AVAILABLE_CACHED",
+      "run": true
+    },
+    "C3_large_available": {
+      "requested_id": "amazon/chronos-3-large",
+      "status": "AVAILABLE_CACHED_NOT_RUN_EE01",
+      "run": false
+    },
+    "C1_finetune": {
+      "status": "HOLD_EE02_NOT_EXECUTED; Chronos-2 weights and fine-tune budget unavailable",
+      "run": false
+    },
+    "C2_frozen_head": {
+      "status": "HOLD_EE02_NOT_EXECUTED; Chronos-2 weights unavailable",
+      "run": false
+    }
+  },
+  "cache_dir": "/home/ubuntu/emergenzix-chronos-v3/hf-cache",
+  "hold_note": "C0 Chronos-2, C3-mini, C1/C2 fine-tuning and C3-large are HOLD/NOT_RUN for EE01; C3-base is the only available Chronos checkpoint executed. No substitute is presented as an exact requested model.",
+  "interface": {
+    "aggregation": "max",
+    "cross_learning": false,
+    "context_length": 256,
+    "prediction_length": 16,
+    "quantile_levels": [
+      0.01,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95,
+      0.99,
+      0.995,
+      0.999
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-CODE-v1",
+  "created_utc": "2026-12-29T15:28:25Z",
+  "files": {
+    "scripts/build_paper.py": {
+      "sha256": "ef3340ac0ebfd714fbed0ca97502ac0baebff0a4e865093650ec31dbcadfff3d",
+      "bytes": 2597
+    },
+    "scripts/ee_common.py": {
+      "sha256": "a4f0e91f7a1c241c15f1a0dfc4837edb9fbf2af7050166f3280075d81cd4ccf1",
+      "bytes": 11223
+    },
+    "scripts/evaluate.py": {
+      "sha256": "bfb62a39785c84795b113ec9e77001d17719e7d68c2148b13e26571c59c9e8a0",
+      "bytes": 10473
+    },
+    "scripts/export_workbook.py": {
+      "sha256": "7a523df549a5a851ac1c559d52fa9717e8cd8fb1133c0625785c1306e1ff26c7",
+      "bytes": 15766
+    },
+    "scripts/finalize_package.py": {
+      "sha256": "592b2aa9c87c9d3073f73c818ace68a7d14e0b579493f41e9bc370b8c582281d",
+      "bytes": 10542
+    },
+    "scripts/freeze_protocol.py": {
+      "sha256": "be7960941e2ed8b5a7e9635e4bddba217e83787d86e704462bc9e9bca1384e74",
+      "bytes": 5914
+    },
+    "scripts/preflight.py": {
+      "sha256": "3dceedc7a312bb5f03465d898d74dfe6ecb652185c2a9015a7ed7ec1bf8b4e03",
+      "bytes": 2549
+    },
+    "scripts/prepare_matlab_data.py": {
+      "sha256": "5ac371f94f13b4aa55ba82ed48ee25f05e4937a1b74c452e6e8cf161aad640c6",
+      "bytes": 10722
+    },
+    "scripts/run_baselines.py": {
+      "sha256": "30cea1528a43ae970342c6edb407a2be9e312f8538b76444078e3b35736d2291",
+      "bytes": 10851
+    },
+    "scripts/run_chronos.py": {
+      "sha256": "22e62aa2cd6df2b3bf6346138552ca6008b60f9057775bd82abd90c8ad4800f9",
+      "bytes": 9876
+    },
+    "scripts/simulate.py": {
+      "sha256": "49e2acc14e28ea50f4fba22ff4deb79c36bef07e4239e72547434e36aee020d6",
+      "bytes": 8952
+    },
+    "scripts/verify_results.py": {
+      "sha256": "bdc3f66258acefdd5df496d7c2006b6470b6c4cee6984b316d76a6ba76b630c6",
+      "bytes": 11375
+    },
+    "scripts/verify_simulation.py": {
+      "sha256": "f0e30a8ac2883fac6c0d42939de48ee4592db8aa9fb5170341c7b863e7e22011",
+      "bytes": 7308
+    },
+    "tests/test_ee.py": {
+      "sha256": "38f7427822d0702a6b24316fc6c9d60b164ea0e700fc32227733ac0769274b64",
+      "bytes": 2936
+    },
+    "matlab/reproduce_all.m": {
+      "sha256": "b02248161c164211bcf259cb0105f0f67bbe673fd77ce07dc6d3a3e41df49baf",
+      "bytes": 10999
+    },
+    "configs/ee_v01.yaml": {
+      "sha256": "d56698686b4e7808dfe25769d0138ec8824561358301e8a899bd3937fc7f09d6",
+      "bytes": 5274
+    },
+    "PREREGISTRATION.md": {
+      "sha256": "5239e399f91441b88e28f3610f612efa07a22ad642fd76ae77efbcc0023a6b63",
+      "bytes": 7985
+    }
+  }
+}

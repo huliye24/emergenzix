@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\graphicspath{{figures/}{../figures/}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\title{\textbf{Learning Extreme Events in Nonlinear Dynamical Systems\\with Time-Series Foundation Models}}
+\author{Reho Extreme Events Research Program\\Emergenzix Research Working Paper v0.1\\\texttt{research/reho\_extreme\_events}}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study whether time-series foundation models learn the probability of future extreme events in nonlinear dynamical systems better than strong traditional baselines. The first execution block (EE00/EE01) freezes a leak-resistant synthetic laboratory based on Lorenz-63, forced Duffing and Lorenz-96, with clean primary observations, 99\% upper thresholds, context length 256, horizon 16 and all non-overlapping future windows. S01 uses 128 trajectories (64/32/32 train/validation/sealed), S02 160 (64/32/64 after a pre-registered event-count expansion), and S03 96 (32 isolated reference, 64 sealed). Numerical checks include step-halving, long-time distribution stability, Lyapunov diagnostics and exact threshold/event reconstruction. Traditional baselines B0--B3 are fitted on TRAIN/reference only; the strongest baseline is selected on VALID only. The only Chronos checkpoint available and executed is the official \texttt{amazon/chronos-3-base} zero-shot model with the official \texttt{aggregation="max"} API on a single A10G GPU; Chronos-2, the requested \texttt{chronos-3-mini}, Chronos-2 fine-tuning and frozen-head training are HOLD because weights/interface/budget were unavailable. On SEALED, the available Chronos-3-base achieves Brier 0.01546 on S01 versus 0.00559 for the validation-selected phase-space kNN B3, and 0.00221 on S02 versus 0.00276 for the selected logistic B2. The S02 relative Brier skill is $+20.1\%$ (95\% trajectory-cluster bootstrap CI $[8.0\%,29.0\%]$), but S01 skill is $-176.3\%$ (CI $[-223.3\%,-142.0\%]$). Thus the available-checkpoint H1, which requires both primary systems to pass, is \textbf{not supported}. S03 zero-shot is exploratory (0.00231 versus B0 0.00439); H2 and H3 are HOLD. The first version therefore supports a boundary claim, not a uniform foundation-model advantage: a foundation model can improve rare-event probabilities in one system while losing badly to local phase-space recurrence in another. No real-market, trading-profit or production claim is made.
+\end{abstract}
+
+\section{Introduction}
+Extreme events in nonlinear systems are rare, consequential and difficult to predict. A forecast useful for risk management must answer a conditional probability question: given the observed history $H_t$, what is the probability that the future maximum over a horizon $h$ exceeds a threshold $u$? A good point forecast or a low average error is not enough. The probability must be calibrated in the tail, evaluated on genuinely held-out trajectories, and compared with baselines that already exploit local geometry.
+
+Time-series foundation models such as Chronos promise zero-shot probabilistic forecasting from pretraining on large collections of series \cite{ansari2024chronos}. The natural hypothesis is that this pretrained prior transfers to rare extreme events in physical systems. The hypothesis is plausible but not automatic. Extreme events are defined by a threshold crossing of a future maximum, not by a marginal one-step error. The relevant probability is a joint path functional. Moreover, a low-dimensional chaotic system can be highly predictable locally in phase space, so a phase-space nearest-neighbour method can be very strong. A foundation model should not be declared better merely because it is large or pretrained.
+
+This paper reports the first executed block of the Reho Extreme Events Research Program. The program asks whether time-series foundation models learn extreme events in nonlinear dynamical systems, using a pre-registered, trajectory-split design with explicit leakage rules, baseline selection on validation data and a single sealed evaluation. The present block implements EE00 (literature/numerical validation/extreme statistics/data freeze) and EE01 (original Chronos and traditional extreme-event baselines). EE02--EE08 are deliberately not claimed: fine-tuning, lead-time/first-crossing analysis, noise/horizon sensitivity, cross-parameter transfer, negative controls and nonlinear-wave extensions remain for subsequent blocks.
+
+The contribution of this version is threefold. First, it provides a reproducible, hashed synthetic laboratory and a pre-registered event/leakage contract for three dynamical systems. Second, it reports both positive and negative real outcomes. The available Chronos-3-base improves relative Brier skill on S02 and improves over the constant baseline on S03, but loses strongly to phase-space kNN on S01. Under the pre-registered two-system H1 rule, H1 is not supported. Third, it treats missing model weights and interfaces as scientific status: C0 (Chronos-2), C3-mini, C1/C2 fine-tuning and H2/H3 are HOLD, with no invented numbers.
+
+\section{Related Work}
+Chronos tokenizes scalar time series and produces probabilistic forecasts, including zero-shot forecasting without task-specific training \cite{ansari2024chronos}. The official Chronos-3 API additionally supports aggregate forecasting with \texttt{sum}, \texttt{max} and \texttt{min} aggregations \cite{chronos3api}. This is important because the event probability $P(\max_{j=1}^{h}y(t+j)>u\mid H_t)$ is not obtained by averaging or multiplying per-step marginal exceedance probabilities. We use the max aggregation directly. The same documentation states that Chronos-3 fine-tuning is not supported, so we do not construct a fake Chronos-3 fine-tune arm.
+
+Lorenz's deterministic nonperiodic flow introduced sensitive dependence in a three-dimensional system \cite{lorenz1963}. Lorenz-96 provides a higher-dimensional chaotic testbed with local interactions \cite{lorenz1996}. The forced Duffing oscillator is a canonical nonlinear oscillator whose dynamics depend on its parameters; either periodic or chaotic behaviour is possible and must be checked rather than assumed \cite{guckenheimer1983,kovaic2011}. Extreme-event predictability is reviewed by Farazmand and Sapsis, who emphasize mechanisms, precursors and the limits imposed by chaotic dynamics \cite{farazmand2019}. Probabilistic evaluation uses proper scores \cite{brier1950,gneiting2007}; extreme events require tail and rare-event diagnostics in addition to an average score.
+
+\section{Mathematical Formulation}
+Let $X(t)\in\mathbb{R}^{d}$ obey $\dot X=F(X,t;\theta)$ and let the observation be $y(t)=g(X(t))+\epsilon(t)$. Define the future $h$-step maximum and event
+\begin{equation}
+M(t,h)=\max_{j=1,\ldots,h} y(t+j),\qquad E(t,h)=\mathbf{1}\{M(t,h)>u\}.
+\end{equation}
+The target is $P(E(t,h)=1\mid H_t)$ with $H_t=y(t-L+1),\ldots,y(t)$. Thresholds $u$ are the TRAIN quantiles for S01/S02 and isolated REFERENCE quantiles for S03; S03 sealed data never enter threshold/scale estimation. Primary settings are $L=256$, $h=16$, upper 99\% threshold and clean observations. Origins with current observation $y(t)>u$ are excluded from pre-warning evaluation; labels must be mature. Future windows are non-overlapping: for $L=256$ and $h=16$, starts are $256+16k$ while $start+16\le4096$. Extreme processes are supra-threshold runs; exceedances separated by fewer than 16 steps are merged so that repeated crossings of the same process are not counted as independent events.
+
+For Chronos we compute future-maximum quantiles with the official API:
+\begin{quote}
+\texttt{predict\_quantiles(x, prediction\_length=16, quantile\_levels=[...], aggregation="max", cross\_learning=False)}.
+\end{quote}
+The threshold-crossing probability is obtained by linear interpolation of the quantile CDF within the available grid. Outside the grid we store explicit lower/upper bounds and use the midpoint for Brier only. This prevents a tail probability from being invented by extrapolation. Quantile levels are $0.01,0.05,\ldots,0.99,0.995,0.999$; no independent time-step marginals are multiplied to form a joint probability.
+
+Metrics are Brier score, relative Brier skill $1-BS_{\text{model}}/BS_{\text{baseline}}$, log loss, PR-AUC, recall at a 5\% false-positive budget, lead time, pinball loss for 95/99\% future-max quantiles, and interval coverage/width. Confidence intervals use a paired trajectory-cluster bootstrap (1000 resamples, fixed seed 20270201), not resampling of overlapping windows.
+
+\section{Dynamical Systems and Frozen Data}
+All systems use RK4 with $dt=0.01$. S01 (Lorenz-63, $\sigma=10,\rho=28,\beta=8/3$) uses 2000 burn-in steps and z as the observable; S02 (forced Duffing, $\delta=0.2,\alpha=-1,\beta=1,\gamma=0.3,\omega=1.2$) uses 5000 burn-in steps and $|x|$; S03 (Lorenz-96, $N=40,F=8$) uses 5000 burn-in steps, mean energy and a stored local observable. Each trajectory has 4096 observations after burn-in.
+
+\begin{table}[h]
+\centering\small
+\caption{Frozen data and event counts. Sealed counts include the pre-registered event-count-only expansion. Primary events are eligible event-positive windows; processes are distinct q99 extreme processes in the sealed series.}
+\label{tab:data}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+System & Train/Ref & Valid & Sealed & Processes & Event traj. & Primary events & $u_{99}$ & $\lambda$ & Total \\
+\midrule
+S01 & 64 & 32 & 32 & 272 & 32 & 250 & 41.44 & 0.869 & 128 \\
+S02 & 64 & 32 & 64 & 98 & 49 & 93 & 1.420 & 0.024 & 160 \\
+S03 & 32 & -- & 64 & 73 & 42 & 67 & 23.22 & 1.693 & 96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Numerical verification.}
+The same-state step-halving maximum absolute differences on a 1.0-time-unit window are $1.6\times10^{-4}$ (S01), $1.2\times10^{-12}$ (S02) and $1.9\times10^{-4}$ (S03). Long-time distribution differences between source and sealed are small (mean difference over scale 0.0015, 0.058, 0.031 respectively). The largest Lyapunov estimates are 0.869, 0.024 and 1.693. The S02 estimate is only weakly positive in this run and the single-trajectory phase portrait is near-periodic; we therefore do not describe S02 as strongly chaotic. The S02 sealed set was expanded from 32 to 64 trajectories because the primary eligible event count was 46 (<50); S03 was expanded from 32 to 64 because its initial sealed process count was below 50. Both triggers used event labels only, never model outcomes.
+
+\section{Experimental Design}
+\paragraph{Traditional baselines.}
+B0 is the TRAIN/reference event frequency, an empirical-distribution baseline. B1 is an AR(1) model with residual circular-block bootstrap (64 paths, block length 4). B2 is an L2 logistic regression on ten causal context features (last value, mean, standard deviation, 5/50/95\% quantiles, maximum, lag-1 autocorrelation, slope, range). B3 is a phase-space delay-embedding kNN (dimension 3, delay 4, $k=50$) whose local probability is the TRAIN event frequency among nearest contexts. All model fitting uses TRAIN/reference only. For S01/S02 the strongest traditional baseline is chosen by VALID Brier; S03 has no validation and B0 is a pre-declared descriptive reference only.
+
+\paragraph{Chronos availability and HOLDs.}
+The official \texttt{chronos-forecasting} 3.0.0 environment on \texttt{kairos-r1} contains cached \texttt{amazon/chronos-3-base} and \texttt{amazon/chronos-3-large}. It has no Chronos-2 weights and no network; \texttt{amazon/chronos-3-mini} was not cached. Only \texttt{chronos-3-base} was run in EE01. The exact requested C3-mini and C0 Chronos-2, plus C1/C2 fine-tuning, are HOLD. \texttt{chronos-3-large} is cached but not run in this block. A GPU smoke test with synthetic random contexts preceded the sealed run; the sealed inference used 38,021 contexts and took 29.3 s on one A10G, with no service restart or job preemption.
+
+\paragraph{Hypotheses.}
+H1 (available Chronos-3-base) requires, for S01 and S02 separately, relative Brier skill at least 5\% versus the VALID-selected strongest traditional baseline and a paired 95\% bootstrap CI lower bound above zero. The exact C3-mini H1 is HOLD. H2 (Chronos-2 fine-tuning) and H3 (fine-tuned cross-system transfer) are HOLD. No hypothesis is silently rewritten after seeing SEALED.
+
+\section{Results}
+\paragraph{VALID baseline selection.}
+For S01, VALID Brier scores are B0 0.03235, B1 0.03918, B2 0.01230 and B3 0.005965, selecting B3. For S02, they are B0 0.006147, B1 0.005710, B2 0.002567 and B3 0.002682, selecting B2. These choices are made on VALID before the SEALED comparison.
+
+\begin{table}[h]
+\centering\small
+\caption{SEALED metrics for EE01 (primary: clean, L=256, h=16, 99\%). Chronos is the available \texttt{chronos-3-base}; it is not the unavailable requested C3-mini. Recall is at a 5\% false-positive budget.}
+\label{tab:sealed}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+System & Model & Brier & Log loss & PR-AUC & Recall@5\% & BSS vs B0 & Selected? \\
+\midrule
+S01 & B0 & 0.031813 & 0.144666 & 0.032895 & 0.000 & 0.000 & \\
+S01 & B1 & 0.037935 & 0.518138 & 0.063249 & 0.156 & $-0.192$ & \\
+S01 & B2 & 0.012012 & 0.042740 & 0.802625 & 0.972 & 0.622 & \\
+S01 & B3 & 0.005594 & 0.019015 & 0.989144 & 1.000 & 0.824 & VALID-selected \\
+S01 & Chronos-3-base & 0.015455 & 0.068306 & 0.808453 & 0.920 & 0.514 & H1 arm \\
+S02 & B0 & 0.006077 & 0.037268 & 0.006114 & 0.000 & 0.000 & \\
+S02 & B1 & 0.005734 & 0.103469 & 0.182302 & 0.430 & 0.056 & \\
+S02 & B2 & 0.002765 & 0.009496 & 0.859520 & 1.000 & 0.545 & VALID-selected \\
+S02 & B3 & 0.003037 & 0.009290 & 0.751080 & 1.000 & 0.500 & \\
+S02 & Chronos-3-base & 0.002209 & 0.029840 & 0.995040 & 1.000 & 0.636 & H1 arm \\
+S03 & B0 & 0.004386 & 0.028305 & 0.004405 & 0.000 & 0.000 & reference \\
+S03 & B1 & 0.004052 & 0.055267 & 0.225476 & 0.612 & 0.076 & \\
+S03 & B2 & 0.003138 & 0.011415 & 0.488970 & 1.000 & 0.284 & \\
+S03 & B3 & 0.003316 & 0.016935 & 0.549753 & 0.940 & 0.244 & \\
+S03 & Chronos-3-base & 0.002313 & 0.024291 & 0.805764 & 1.000 & 0.473 & exploratory \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{H1 and boundary result.}
+Table~\ref{tab:h1} gives the pre-registered paired comparison. On S02, Chronos-3-base achieves a relative Brier skill of $+20.1\%$ (95\% CI $[8.0\%,29.0\%]$) and passes its system-level criterion. On S01, it is much worse than B3: relative skill $-176.3\%$ (CI $[-223.3\%,-142.0\%]$). Because H1 requires both primary systems, H1 for the available checkpoint is \textbf{not supported}. The exact requested C3-mini H1, H2 and H3 remain HOLD.
+
+\begin{table}[h]
+\centering\small
+\caption{H1 paired trajectory-cluster bootstrap (1000 resamples). Positive relative skill means lower Brier than the selected baseline.}
+\label{tab:h1}
+\begin{tabular}{lrrrrrrr}
+\toprule
+System & Baseline & Brier (Chronos) & Brier (baseline) & Relative skill & 95\% CI low & 95\% CI high & H1 system \\
+\midrule
+S01 & B3 & 0.015455 & 0.005594 & $-1.763$ & $-2.233$ & $-1.420$ & not supported \\
+S02 & B2 & 0.002209 & 0.002765 & 0.201 & 0.080 & 0.290 & supported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{S03 exploratory result.}
+S03 zero-shot is not part of H1/H2/H3. Chronos-3-base obtains Brier 0.002313 versus B0 0.004386, B2 0.003138 and B3 0.003316. This is a positive exploratory result on an unseen system but it is not evidence for H3, which requires a fine-tuned transfer design not executed here. The S03 reference set was never used to fit Chronos, and S03 sealed labels were used only for this evaluation.
+
+\paragraph{Tail calibration.}
+For Chronos-3-base, the empirical q95 one-sided coverage is 94.5\% (S01), 97.7\% (S02) and 99.2\% (S03); q99 coverage is 100\% in all three systems. The 90\% central interval (q05--q95) covers 91.4\%, 70.3\% and 89.8\% of future maxima, with mean widths 6.45, 0.052 and 0.763. The S02 under-coverage of the central interval despite a conservative upper tail is a tail-shape warning: a model can be conservative on the q95 upper bound while being too narrow in the lower/central part of the future-max distribution. Pinball losses for q95/q99 are 0.207/0.210 (S01), 0.00219/0.0100 (S02) and 0.0285/0.0467 (S03). No probability-grid extrapolation was used; the bounds statuses are stored for all 38,021 rows.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure1_phase_space_trajectories.pdf}
+\caption{Phase space, typical trajectories and extreme regions (S01, S02, S03). Red dots are observations above the frozen 99\% threshold.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure2_event_alignment_probability.pdf}
+\caption{Top Chronos-probability extreme windows on S02 and predicted probabilities from Chronos-3-base versus the VALID-selected B2 baseline. These are event-window-aligned future segments, not onset-aligned paths.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure3_precision_recall.pdf}
+\caption{Precision-recall curves on SEALED. B3 is nearly perfect on S01; Chronos-3-base has high PR-AUC on S02 and S03 but the S01 Brier disadvantage remains.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure4_reliability_brier_skill.pdf}
+\caption{Reliability diagrams for selected baselines and Chronos-3-base, plus the H1 relative Brier skill with trajectory-cluster bootstrap 95\% CI. S01 is strongly negative; S02 is positive.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure5_tail_calibration.pdf}
+\caption{Future-maximum tail coverage and q99 calibration for Chronos-3-base. Coverage is computed on SEALED with the official max-aggregation quantiles.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/Figure6_noise_horizon_HOLD.pdf}
+\caption{Noise $\times$ horizon sensitivity is not executed in the first block. The figure is an explicit HOLD matrix for EE05, not a fabricated performance heat map.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure7_cross_system_generalization.pdf}
+\caption{Cross-system Brier and PR-AUC. S03 is an unseen zero-shot exploratory test (H3 is HOLD); S01/S02 are the H1 primary systems.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure8_risk_coverage.pdf}
+\caption{Risk-coverage curves for selective abstention using confidence $|p-0.5|$. Coverage is the accepted fraction; risk is Brier on accepted examples.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure9_correct_false_miss.pdf}
+\caption{Representative S02 cases: correct warning, false alarm and miss for Chronos-3-base on SEALED.}
+\end{figure}
+
+\section{Predictability Limits}
+The S01 result is the central scientific result of this block. Phase-space kNN reaches Brier 0.00559, PR-AUC 0.989 and 100\% recall at 5\% FPR, while the foundation model reaches Brier 0.01546. The Lorenz-63 attractor is low-dimensional and the extreme z region is locally recurrent; a nearest-neighbour method with delayed coordinates can exploit that geometry directly. A pretrained univariate time-series model has no explicit access to the Lorenz vector field or the phase-space embedding. Pretrained sequence priors do not automatically overcome a strong mechanistic/local baseline.
+
+S02 is a different regime. Its dynamics are only weakly chaotic by the estimated Lyapunov exponent (0.024), and the extreme event is a threshold crossing of $|x|$ in a forced oscillator. Chronos-3-base gives the best Brier and PR-AUC among the evaluated models here, while B2 is competitive and much cheaper. The event count is only 93, so the CI is wide and this is a single network output, not a multi-seed estimate. The S03 result (67 events) is exploratory but suggests that the same available checkpoint can transfer zero-shot to another chaotic system when local baselines are weaker. It does not establish H3 because no fine-tuned transfer exists and the S03 design is separate.
+
+The risk-coverage curves show that selective abstention can reduce Brier risk on the accepted subset, but the curves are not uniformly ordered across systems and the available sample is small. Tail coverage is conservative at the upper quantiles yet S02's central 90\% interval is too narrow. Calibration must therefore be reported by tail and central coverage, not by one reliability plot.
+
+\section{Discussion}
+The program was designed to allow the foundation-model hypothesis to fail. It did fail in the pre-registered two-system sense: H1 is not supported for the available Chronos-3 checkpoint, and the exact requested C3-mini / Chronos-2 / fine-tuning arms are not available. Reporting a positive S02 skill result alongside a large S01 loss is more informative than averaging them into a single favorable number. It identifies a concrete boundary: local phase-space structure versus pretrained sequence priors on an observable.
+
+The result has no direct financial interpretation and no trading-profit claim. The systems are synthetic; a foundation model's Brier improvement on S02 or S03 does not imply profitability, tradability or production safety. The next blocks (EE02--EE08) should test same-checkpoint fine-tuning, first-crossing lead time, tail calibration/abstention, noise/horizon sensitivity, cross-parameter transfer, negative controls and conditional joint paths only after the required weights/interfaces exist. Until then, C0, C3-mini, C1, C2, C3-large, H2 and H3 remain HOLD.
+
+\section{Limitations}
+(i) First block only: EE03--EE08 are not executed; Figure 6 is explicitly HOLD. (ii) Chronos-2 and Chronos-3-mini weights were unavailable offline; C3-base is an available official Chronos-3 checkpoint, not the requested mini, and no fake substitute is reported. (iii) No multi-seed Chronos inference and no fine-tuned model; GPU smoke and one sealed pass only. (iv) Event counts are modest on S02 (93) and S03 (67); trajectory-cluster CIs with 32 or 64 clusters are themselves uncertain. (v) S02 is only weakly chaotic in this parameterisation; results should not be extrapolated to strongly chaotic Duffing regimes. (vi) Thresholds, horizons, context lengths and noise levels outside the primary clean L=256/h=16 setting are not tested in this block; noise variants exist for future EE05. (vii) The S02/S03 event-count expansion changes sealed trajectory counts relative to the initial 128 design; it was pre-registered and triggered only by event counts, but the expansion is a design compromise. (viii) Independent verification here is same-machine code-path verification, not external KTB/human review. (ix) The event-process merging rule is one of several possible definitions; process counts and window-level events are both reported. (x) The reported H1 for C3-base is exploratory with respect to the unavailable requested C3-mini; it should not be read as a test of that exact checkpoint.
+
+\section{Reproducibility}
+Code, config, frozen data, predictions, hashes and receipts are in \texttt{research/reho\_extreme\_events}. The execution sequence was: \texttt{python -m pytest -q} (6 passed); \texttt{preflight.py}; \texttt{simulate.py}; \texttt{verify\_simulation.py} (PASS); \texttt{freeze\_protocol.py}; \texttt{run\_baselines.py}; \texttt{run\_chronos.py --mode zero-shot}; \texttt{run\_chronos.py --mode finetune} (HOLD); \texttt{evaluate.py --split sealed}; \texttt{verify\_results.py} (48/48 checks); \texttt{export\_workbook.py}; MATLAB R2023b \texttt{reproduce\_all} (9 figures, PDF/600-dpi PNG/.fig); \texttt{build\_paper.py}. Chronos inference used \texttt{kairos-r1} with \texttt{chronos 3.0.0}, torch 2.16.0+cu132, cached \texttt{amazon/chronos-3-base}, batch size 64, context 256, horizon 16, max aggregation, \texttt{cross\_learning=False}; the run took 29.3 s on one A10G. The MATLAB host was \texttt{moodify-cpu}, MATLAB 23.2.0.3097123 (R2023b) Update 11, interactive licensed session. All data/model/run hashes are in \texttt{DATA\_MANIFEST.json}, \texttt{MODEL\_MANIFEST.json}, \texttt{results/freeze\_manifest.json} and \texttt{RUN\_MANIFEST.json}.
+
+\section{Conclusion}
+In the first pre-registered EE00/EE01 block, a frozen, validated synthetic laboratory and a real Chronos-3-base zero-shot pipeline were executed without touching prior E01/E02/E03 evidence. The available foundation model improves relative Brier skill on S02 but loses heavily to a phase-space kNN on S01; the overall H1 is not supported. S03 zero-shot is positive but exploratory. The correct first-version scientific statement is therefore a boundary result with explicit HOLDs, not a claim that foundation models uniformly learn extreme events. Future work must complete the unavailable Chronos-2/C3-mini arms and EE02--EE08 before a stronger conclusion is warranted.
+
+\section*{Data Availability}
+The frozen synthetic data, event tables, prediction files, MATLAB figure inputs, and hash manifests are in \texttt{research/reho\_extreme\_events/} of the repository \url{https://github.com/huliye24/emergenzix}. The frozen package is \texttt{REHO\_EXTREME\_EVENTS\_EE00\_EE01\_Results.xlsx} and the MATLAB/LaTeX sources. Raw trajectories are stored as compressed NPZ files; derived CSV/JSON files are provided for auditing. No real market data are used.
+
+\section*{Ethics Declaration}
+No human subjects, animals, private personal data, live trading or production deployment are involved. All systems are synthetic numerical experiments.
+
+\section*{Author Contributions}
+Reho Extreme Events Research Program: conceptualization, methodology, software, validation, formal analysis, data curation, visualization, writing (original draft) and writing (review and editing). AI-assisted coding and drafting tools were used under human direction; all experiments, checks and numbers were actually run and are traceable to the receipts.
+
+\section*{Conflict of Interest}
+The program reports no competing financial or non-financial interests. No trading-profit claim is made.
+
+\section*{Funding}
+No external funding. Compute was provided by the existing internal research infrastructure (local CPU, \texttt{kairos-r1} A10G, \texttt{moodify-cpu} MATLAB).
+
+\section*{AI Disclosure}
+Generative AI tools, including DeepSeek Harness and the academic-paper skill, assisted with code implementation, figure/analysis orchestration and manuscript drafting. They did not replace executed experiments or verification. Model outputs, HOLD statuses and failure cases are reported without fabrication; the program is responsible for the final content.
+
+\begin{thebibliography}{99}
+\bibitem{ansari2024chronos} A. F. Ansari et al. Chronos: Learning the Language of Time Series. arXiv:2403.07815, 2024. \url{https://arxiv.org/abs/2403.07815}.
+\bibitem{chronos3api} Amazon Science. Chronos-3 API pipeline documentation. \url{https://amazon-science.github.io/chronos-forecasting/3.0/chronos-3/api-pipeline/} (accessed 2026-12-29).
+\bibitem{farazmand2019} M. Farazmand and T. P. Sapsis. Extreme events: Mechanisms and prediction. \emph{Applied Mechanics Reviews}, 71(5), 2019. arXiv:1803.06277, \url{https://arxiv.org/abs/1803.06277}.
+\bibitem{lorenz1963} E. N. Lorenz. Deterministic Nonperiodic Flow. \emph{Journal of the Atmospheric Sciences}, 20(2):130--141, 1963. \url{https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2}.
+\bibitem{lorenz1996} E. N. Lorenz. Predictability: a problem partly solved. \emph{Proc. ECMWF Seminar on Predictability}, 1996.
+\bibitem{guckenheimer1983} J. Guckenheimer and P. Holmes. \emph{Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields}. Springer, 1983.
+\bibitem{kovaic2011} I. Kovacic and M. J. Brennan. \emph{The Duffing Equation: Nonlinear Oscillators and Their Behaviour}. Wiley, 2011.
+\bibitem{brier1950} G. W. Brier. Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1):1--3, 1950.
+\bibitem{gneiting2007} T. Gneiting and A. E. Raftery. Strictly proper scoring rules, prediction, and estimation. \emph{Journal of the American Statistical Association}, 102(477):359--378, 2007. \url{https://doi.org/10.1198/016214506000001437}.
+\end{thebibliography}
+\end{document}

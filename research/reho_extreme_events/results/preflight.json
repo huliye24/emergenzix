@@ -1,0 +1,50 @@
+{
+  "schema": "REHO-EXTREME-EVENTS-PREFLIGHT-v1",
+  "utc": "2026-12-29T15:13:36Z",
+  "study": "REHO-EXTREME-EVENTS-v0.1",
+  "seed": 20270101,
+  "git_sha": "775ab18b8e2a40f253e26a80e231bfac3d1e4df7",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9",
+  "checks": {
+    "config_loaded": true,
+    "yaml_available": true,
+    "numpy_available": true,
+    "torch_available": true,
+    "chronos_local_available": false,
+    "pandas_available": true
+  },
+  "model_status": {
+    "C0_chronos2": "HOLD_NO_WEIGHTS_NO_NETWORK",
+    "C3_mini": "HOLD_NOT_CACHED_NO_NETWORK",
+    "C3_base_available": "AVAILABLE_CACHED",
+    "C3_large_available": "AVAILABLE_CACHED_NOT_RUN_EE01",
+    "C1_finetune": "HOLD_EE02_NOT_EXECUTED; Chronos-2 weights and fine-tune budget unavailable",
+    "C2_frozen_head": "HOLD_EE02_NOT_EXECUTED; Chronos-2 weights unavailable"
+  },
+  "chronos_note": "Local Windows host lacks chronos; official Chronos-3.0.0 package and cached Chronos-3-base/large + A10G are on kairos-r1. Chronos-2 and chronos-3-mini are HOLD (no weights, no network).",
+  "files": {
+    "PREREGISTRATION.md": {
+      "exists": true,
+      "sha256": "5239e399f91441b88e28f3610f612efa07a22ad642fd76ae77efbcc0023a6b63"
+    },
+    "configs\\ee_v01.yaml": {
+      "exists": true,
+      "sha256": "d56698686b4e7808dfe25769d0138ec8824561358301e8a899bd3937fc7f09d6"
+    },
+    "data\\frozen\\thresholds.json": {
+      "exists": true,
+      "sha256": "ccba84f360ec17bae0fb2100e6b5d2ec37ad975f76c2d906ed3088812462c632"
+    },
+    "data\\frozen\\event_stats.json": {
+      "exists": true,
+      "sha256": "b7eaab37d11454af5a489af1e487a931173262ea3ccfce0504e979020acab335"
+    },
+    "data\\frozen\\simulation_verification.json": {
+      "exists": true,
+      "sha256": "b8289caa71f0d524df29800c6ca6cbc5de0cd301ce119f4282ec93b2a3dc9411"
+    }
+  },
+  "preflight_pass": true,
+  "note": "Preflight confirms environment/contract; it does not create results or choose models on sealed data."
+}
