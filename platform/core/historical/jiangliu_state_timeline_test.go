@@ -263,3 +263,34 @@ func TestJLM1503FutureAppendAndInsertionInvariance(t *testing.T) {
 		t.Fatal("visible malformed was incorrectly filtered")
 	}
 }
+
+func TestJLM1503VisibleContradictoryEventBoundary(t *testing.T) {
+	p := jlm1503Fixture()
+	a := jlm1503Row(t, p, 0, JLM01Confirmed, JLM01Observe, nil)
+	b := jlm1503Row(t, p, 10*time.Second, JLM01Confirmed, JLM01Observe, nil)
+	c := jlm1503Row(t, p, 20*time.Second, JLM01Confirmed, JLM01Observe, nil)
+	// This was visible before the cutoff. An impossible event time later
+	// than its observation and availability is not an invisible future row.
+	for _, event := range []time.Time{p.EndAt, p.EndAt.Add(time.Second)} {
+		bad := c
+		bad.Envelope.EventAt = event
+		r := jlm1503ReplayFixture(t, p, a, b, bad)
+		if r.Freshness != JLM1502Unknown || r.Reason != "INVALID_SNAPSHOT_BINDING" || len(r.Diagnostics) != 1 || jlm1503Channel(t, r, "bull").CurrentState != nil {
+			t.Fatalf("visible contradictory event hidden: %+v", r)
+		}
+	}
+	// A coherent event exactly at EndAt belongs to the next half-open window
+	// even if all observation/output clocks equal the cutoff.
+	boundary := jlm1503Row(t, p, 30*time.Second, JLM01Observe, JLM01Confirmed, func(e *JLM1501Envelope) {
+		e.ObservedAt = p.EndAt
+		e.AsOf = p.EndAt
+		e.ComputedAt = p.EndAt
+		e.AvailableAt = p.EndAt
+		e.DecisionAt = p.EndAt
+	})
+	want := jlm1503ReplayFixture(t, p, a, b, c)
+	got := jlm1503ReplayFixture(t, p, a, b, c, boundary)
+	if !reflect.DeepEqual(want, got) {
+		t.Fatal("coherent half-open boundary altered report")
+	}
+}

@@ -188,9 +188,16 @@ func JLM1503Replay(p JLM1503Window, expectedWindowSHA string, rows []JLM1503Snap
 		// even if its content is malformed. Do not inspect its identity, hash,
 		// assessment or any payload/evidence field, and keep no future
 		// diagnostics or position gaps in the visible projection.
-		if (jlm01UTC(e.EventAt) && (!e.EventAt.Before(p.EndAt) || e.EventAt.Before(p.StartAt))) ||
-			(jlm01UTC(e.AvailableAt) && e.AvailableAt.After(p.EndAt)) ||
+		if (jlm01UTC(e.AvailableAt) && e.AvailableAt.After(p.EndAt)) ||
 			(jlm01UTC(e.DecisionAt) && e.DecisionAt.After(p.EndAt)) {
+			continue
+		}
+		// An out-of-window event can be excluded only when its complete
+		// physical clock sequence is coherent. An already visible receipt
+		// claiming a later event than observation/availability is malformed,
+		// not proof of post-cutoff data, and must take the visible INVALID path.
+		if jlm1501Ordered(e.EventAt, e.ObservedAt, e.AsOf, e.ComputedAt, e.AvailableAt, e.DecisionAt) &&
+			(!e.EventAt.Before(p.EndAt) || e.EventAt.Before(p.StartAt)) {
 			continue
 		}
 		idx := visibleIndex
