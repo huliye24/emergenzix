@@ -53,10 +53,10 @@ type JLM04Metrics struct {
 	JumpFrequency                                                             JLM04Value
 }
 type JLM04EpisodeResult struct {
-	Spec                                                                 JLM04EpisodeSpec
-	Status                                                               string
-	ExpectedPoints, KnownPoints, MissingPoints, NotDuePoints, LatePoints int
-	Metrics                                                              JLM04Metrics
+	Spec                                                     JLM04EpisodeSpec
+	Status                                                   string
+	ExpectedPoints, KnownPoints, MissingPoints, NotDuePoints int
+	Metrics                                                  JLM04Metrics
 }
 type JLM04Distribution struct {
 	Expected, Known        int
@@ -113,11 +113,19 @@ func JLM04Audit(p JLM04Plan, rows []JLM04Point) (JLM04Report, error) {
 	bad := func() (JLM04Report, error) {
 		return JLM04Report{Status: "INVALID"}, fmt.Errorf("invalid JLM04 frozen episode evidence")
 	}
-	if p.Schema != JLM04Schema || !jlm01Identifier(p.ID) || !jlm01Identifier(p.JumpClassifierID) || !jlm04UTC(p.FrozenAt) || !jlm04UTC(p.Cutoff) || p.Cutoff.Before(p.FrozenAt) || len(p.Episodes) > JLM04MaxEpisodes || len(rows) > JLM04MaxPoints {
+	if p.Schema != JLM04Schema || !jlm01Identifier(p.ID) || !jlm01Identifier(p.JumpClassifierID) || !jlm04UTC(p.FrozenAt) || !jlm04UTC(p.Cutoff) || p.Cutoff.Before(p.FrozenAt) || len(p.Episodes) > JLM04MaxEpisodes || len(rows) > 2*JLM04MaxPoints {
 		return bad()
 	}
 	by := make(map[string]int, len(p.Episodes))
 	groups := map[string]jlm04Group{}
+	// Exact same source/cadence/window is one footprint regardless of alias,
+	// direction or match group. Partly overlapping windows are descriptive
+	// observations, not independent samples; this module performs no inference.
+	type footprint struct {
+		data, symbol     string
+		start, end, step int64
+	}
+	seenFootprints := map[footprint]bool{}
 	work := make([]jlm04Working, len(p.Episodes))
 	total := 0
 	for i, e := range p.Episodes {
@@ -131,6 +139,11 @@ func JLM04Audit(p JLM04Plan, rows []JLM04Point) (JLM04Report, error) {
 		if !jlm04UTC(end) || !end.After(e.StartAt) || end.Sub(e.StartAt) != time.Duration(e.ExpectedPoints-1)*e.Step {
 			return bad()
 		}
+		fp := footprint{e.DataID, e.Symbol, e.StartAt.UnixNano(), end.UnixNano(), int64(e.Step)}
+		if seenFootprints[fp] {
+			return bad()
+		}
+		seenFootprints[fp] = true
 		by[e.ID] = i
 		total += e.ExpectedPoints
 		g := groups[e.MatchGroup]
@@ -151,7 +164,14 @@ func JLM04Audit(p JLM04Plan, rows []JLM04Point) (JLM04Report, error) {
 		groups[e.MatchGroup] = g
 		work[i] = jlm04Working{spec: e, points: make([]JLM04Point, e.ExpectedPoints), occupied: make([]bool, e.ExpectedPoints), last: -1}
 	}
+	// The independent raw-input cap above bounds scanning, not eligibility.
+	// A trusted UTC availability strictly after cutoff excludes the entire
+	// row before identity, payload, order, or duplicate checks. No hindsight
+	// counter is returned; as-of missingness is identical to omission.
 	for _, x := range rows {
+		if jlm04UTC(x.AvailableAt) && x.AvailableAt.After(p.Cutoff) {
+			continue
+		}
 		i, ok := by[x.EpisodeID]
 		if !ok || x.PlanID != p.ID || x.DataID != work[i].spec.DataID || !jlm04UTC(x.EventAt) {
 			return bad()
@@ -178,10 +198,7 @@ func JLM04Audit(p JLM04Plan, rows []JLM04Point) (JLM04Report, error) {
 			if !jlm04UTC(x.AvailableAt) || x.AvailableAt.Before(x.EventAt) {
 				return bad()
 			}
-			// After-cutoff payload is not an eligible observation. Its identity and
-			// timestamp order are checked, but price/jump metadata never influences
-			// the historical decision or its validity.
-			if !x.AvailableAt.After(p.Cutoff) && (x.Price <= 0 || math.IsNaN(x.Price) || math.IsInf(x.Price, 0) || (!x.JumpKnown && x.Jump) || (idx == 0 && (x.JumpKnown || x.Jump))) {
+			if x.AvailableAt.After(p.Cutoff) || x.EventAt.After(p.Cutoff) || x.Price <= 0 || math.IsNaN(x.Price) || math.IsInf(x.Price, 0) || (!x.JumpKnown && x.Jump) || (idx == 0 && (x.JumpKnown || x.Jump)) {
 				return bad()
 			}
 		}
@@ -199,10 +216,6 @@ func JLM04Audit(p JLM04Plan, rows []JLM04Point) (JLM04Report, error) {
 			}
 			if !w.occupied[k] || !x.Known {
 				r.MissingPoints++
-				continue
-			}
-			if x.AvailableAt.After(p.Cutoff) {
-				r.LatePoints++
 				continue
 			}
 			r.KnownPoints++
