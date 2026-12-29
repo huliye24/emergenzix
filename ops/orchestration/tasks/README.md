@@ -51,7 +51,18 @@
 | T326.6 | P1 | staged | WORKER-HIST | [T326.6-trend-persistence-exit-experiment.md](T326.6-trend-persistence-exit-experiment.md) |
 | T326.7 | P1 | staged | VERIFIER | [T326.7-recurring-experiment-battery-runner.md](T326.7-recurring-experiment-battery-runner.md) |
 
+| T327.1 | P1 | staged | WORKER-CORE | [T327.1-position-management-experiment-contract.md](T327.1-position-management-experiment-contract.md) |
+| T327.2 | P1 | staged | WORKER-HIST | [T327.2-initial-position-sizing.md](T327.2-initial-position-sizing.md) |
+| T327.3 | P1 | staged | WORKER-HIST | [T327.3-pyramiding-add-on-positions.md](T327.3-pyramiding-add-on-positions.md) |
+| T327.4 | P1 | staged | WORKER-HIST | [T327.4-exposure-reduction.md](T327.4-exposure-reduction.md) |
+| T327.5 | P1 | staged | WORKER-HIST | [T327.5-stop-architecture.md](T327.5-stop-architecture.md) |
+| T327.6 | P1 | staged | WORKER-HIST | [T327.6-profit-realization.md](T327.6-profit-realization.md) |
+| T327.7 | P1 | staged | WORKER-HIST | [T327.7-runner-persistence.md](T327.7-runner-persistence.md) |
+| T327.8 | P1 | staged | VERIFIER | [T327.8-policy-interaction-walk-forward.md](T327.8-policy-interaction-walk-forward.md) |
+
 机器可读来源：`../board.json`。
+
+T327 cards are staged in GitHub but are not intake-eligible until the live runtime board has the exact T900.1479–T900.1486 dependency graph and the dependency gate is independently verified. Do not count them in the existing 52-card sprint.
 
 T326 cards are staged in GitHub but are not intake-eligible until the live runtime board has the exact T900 dependency graph and the dependency gate is verified. Do not count them in the existing 52-card sprint.
 
