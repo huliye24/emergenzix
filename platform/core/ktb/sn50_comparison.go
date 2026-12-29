@@ -1,17 +1,18 @@
 package ktb
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
-	"fmt"
+	"math"
 	"math/big"
-	"sort"
-
-	"github.com/huliye24/emergenzix/platform/core/historical"
 )
 
-// Legacy API cannot express a metric direction, preregistered roster or
-// independent external source identities. Keep its source signature, but
-// fail closed instead of silently treating MAPE as higher-is-better.
+// Legacy API cannot express a metric direction, preregistered cohort or
+// independent external sources. Retain its source signature but fail closed;
+// the historical package owns the typed V2 forecast/manifest/paired scoring.
 type SampleKey struct {
 	Currency                    string
 	Start                       int64
@@ -30,743 +31,271 @@ type Result struct {
 }
 
 func CompareSynthScores(samples []Sample, _ map[SampleKey]float64, _ map[SampleKey]int) (Result, error) {
-	return Result{TotalPairs: len(samples), DiscardReasons: map[string]int{"explicit_metric_and_cohort_required": len(samples)}}, errors.New("SN50 V2 requires explicit metric and frozen paired cohort")
+	return Result{DiscardReasons: map[string]int{"explicit_metric_and_cohort_required": len(samples)}}, errors.New("SN50 V2 requires explicit metric and frozen paired cohort")
 }
 
-const (
-	SN50MaxCohort    = 64 // JLM1471/KRAEX07 frozen fixture bound
-	SN50MaxExternal  = 64
-	SN50MinExternal  = 20
-	SN50MaxBootstrap = 256
-	SN50Hold         = "HOLD"
-	SN50FixtureOnly  = "FIXTURE_ONLY"
-	SN50Unavailable  = "UNAVAILABLE"
-)
-
-type SN50Permutation struct{ SampleID, DonorID string }
-type SN50ExternalSource struct{ SourceID, IndependenceID, SourceRefSHA, ModelVersion, FeatureVersion string }
-
-// Existing JLM1471 typed manifest provides the logical key, data/version,
-// arm specifications, and independently preregistered fixture roster.
-// This adapter fixes one seed/forecast per expected fixture, and only
-// adds scoring-specific metadata; it is not a new experiment registry.
-type SN50CohortPlan struct {
-	Manifest                  historical.JLM1471Manifest
-	Metric                    historical.SN50MetricSpec
-	WindowID                  string
-	PreregisteredAt, ReviewAt int64
-	Keys                      []historical.SN50Key
-	MaskArmIDs                [8]string
-	ControlArmID              string
-	Permutation               []SN50Permutation
-	BootstrapSeed             int64
-	BlockLength               float64
-	Replicates                int
-	ExternalSources           []SN50ExternalSource
-	MinExternalSources        int
+// Independent data-only SN50 receipt wire. KTB cache validators may not
+// import historical or strategy. This intentionally verifies only paired
+// ledger consistency, not a second evaluator/manifest registry/bootstrap,
+// source authentication, external ranking, or market/economic conclusions.
+type SN50LedgerKey struct {
+	SampleID, Asset, WindowID, DirectionStratum, StateStratum string
+	DataSHA, PathSHA                                          string
+	DecisionAt, TargetAt, HorizonSeconds                      int64
 }
-
-// Frozen mask semantics: 1 State64, 2 consensus divergence, 4 funding flow.
-func SN50MaskSpecSHA(mask int, featureSetSHA string) (string, error) {
-	if mask < 0 || mask > 7 || !historical.SN50Digest(featureSetSHA) {
-		return "", errors.New("invalid mask identity")
-	}
-	return historical.SN50Hash("SN50/mask/v2", struct {
-		Mask          int
-		FeatureSetSHA string
-	}{mask, featureSetSHA})
-}
-func SN50PermutationSHA(p []SN50Permutation) (string, error) {
-	if len(p) < 2 || len(p) > SN50MaxCohort {
-		return "", errors.New("permutation bound")
-	}
-	c := append([]SN50Permutation(nil), p...)
-	sort.Slice(c, func(i, j int) bool { return c[i].SampleID < c[j].SampleID })
-	seen, donors := map[string]bool{}, map[string]bool{}
-	for _, x := range c {
-		if !historical.SN50Identifier(x.SampleID) || !historical.SN50Identifier(x.DonorID) || x.SampleID == x.DonorID || seen[x.SampleID] || donors[x.DonorID] {
-			return "", errors.New("permutation not a derangement")
-		}
-		seen[x.SampleID] = true
-		donors[x.DonorID] = true
-	}
-	for d := range donors {
-		if !seen[d] {
-			return "", errors.New("permutation outside cohort")
-		}
-	}
-	return historical.SN50Hash("SN50/frozen-label-derangement/v2", c)
-}
-
-type SN50Stratum struct {
+type SN50LedgerStratum struct {
 	Asset, WindowID, Direction, MarketState string
 	HorizonSeconds                          int64
 }
-
-func sn50Stratum(k historical.SN50Key) SN50Stratum {
-	return SN50Stratum{k.Asset, k.WindowID, k.DirectionStratum, k.StateStratum, k.HorizonSeconds}
-}
-func sn50KeyLess(a, b historical.SN50Key) bool {
-	if a.Asset != b.Asset {
-		return a.Asset < b.Asset
-	}
-	if a.HorizonSeconds != b.HorizonSeconds {
-		return a.HorizonSeconds < b.HorizonSeconds
-	}
-	if a.WindowID != b.WindowID {
-		return a.WindowID < b.WindowID
-	}
-	if a.DirectionStratum != b.DirectionStratum {
-		return a.DirectionStratum < b.DirectionStratum
-	}
-	if a.StateStratum != b.StateStratum {
-		return a.StateStratum < b.StateStratum
-	}
-	if a.DecisionAt != b.DecisionAt {
-		return a.DecisionAt < b.DecisionAt
-	}
-	return a.SampleID < b.SampleID
-}
-
-type sn50BoundPlan struct {
-	sha, manifestKey string
-	keys             []historical.SN50Key
-	wanted           map[string]historical.SN50Key
-	donors           map[string]string
-	armSpec          [8]string
-	sources          []SN50ExternalSource
-}
-
-func sn50BindPlan(p SN50CohortPlan) (sn50BoundPlan, error) {
-	bad := func() (sn50BoundPlan, error) {
-		return sn50BoundPlan{}, errors.New("INVALID frozen SN50 manifest/cohort/metric design")
-	}
-	m := p.Manifest
-	mk, err := m.LogicalKey()
-	if err != nil || m.Spec.EvidenceClass != "SYNTHETIC" ||
-		(m.Spec.Split != "DEVELOPMENT" && m.Spec.Split != "VALIDATION") ||
-		!historical.SN50Identifier(p.WindowID) || !historical.SN50UnixSecond(p.PreregisteredAt) || !historical.SN50UnixSecond(p.ReviewAt) ||
-		p.PreregisteredAt > m.Spec.DecisionAt || len(p.Keys) < 2 || len(p.Keys) > SN50MaxCohort ||
-		p.Metric.HorizonSeconds != m.Spec.HorizonSeconds || !historical.SN50Finite(p.BlockLength) || p.BlockLength < 1 || p.BlockLength > float64(SN50MaxCohort) ||
-		p.Replicates < 2 || p.Replicates > SN50MaxBootstrap || len(p.ExternalSources) > SN50MaxExternal ||
-		p.MinExternalSources < SN50MinExternal || p.MinExternalSources > SN50MaxExternal {
-		return bad()
-	}
-	mh, err := historical.SN50MetricSHA(p.Metric)
-	if err != nil || mh != m.Spec.MetricSchemaSHA256 {
-		return bad()
-	}
-	ctrl, err := SN50PermutationSHA(p.Permutation)
-	if err != nil || len(p.Permutation) != len(p.Keys) {
-		return bad()
-	}
-	if len(m.Spec.Arms) != 9 || len(m.Spec.BaselineIDs) != 1 || m.Spec.BaselineIDs[0] != p.MaskArmIDs[0] ||
-		len(m.Spec.PairedMatrix.Seeds) != 1 || len(m.Spec.PairedMatrix.FixtureIDs) != len(p.Keys) {
-		return bad()
-	}
-	arms := map[string]historical.JLM1471Arm{}
-	for _, a := range m.Spec.Arms {
-		arms[a.ID] = a
-	}
-	seenArm := map[string]bool{}
-	out := sn50BoundPlan{manifestKey: mk, keys: append([]historical.SN50Key(nil), p.Keys...), wanted: map[string]historical.SN50Key{}, donors: map[string]string{}, sources: append([]SN50ExternalSource{}, p.ExternalSources...)}
-	for mask, id := range p.MaskArmIDs {
-		a, ok := arms[id]
-		digest, e := SN50MaskSpecSHA(mask, m.Spec.FeatureSetSHA256)
-		if !ok || seenArm[id] || e != nil || a.SpecSHA256 != digest ||
-			(mask == 0 && (a.Role != "BASELINE" || a.CompareTo != "")) ||
-			(mask > 0 && (a.Role != "CANDIDATE" || a.CompareTo != p.MaskArmIDs[0])) {
-			return bad()
-		}
-		seenArm[id] = true
-		out.armSpec[mask] = digest
-	}
-	c, ok := arms[p.ControlArmID]
-	if !ok || seenArm[p.ControlArmID] || c.Role != "NEGATIVE_CONTROL" ||
-		c.CompareTo != p.MaskArmIDs[0] || c.SpecSHA256 != ctrl {
-		return bad()
-	}
-	type event struct {
-		asset string
-		time  int64
-	}
-	events := map[event]bool{}
-	fixtures := map[string]bool{}
-	for _, id := range m.Spec.PairedMatrix.FixtureIDs {
-		fixtures[id] = true
-	}
-	for _, k := range out.keys {
-		ev := event{k.Asset, k.DecisionAt}
-		if !k.Valid() || k.HorizonSeconds != p.Metric.HorizonSeconds || k.WindowID != p.WindowID || k.DataSHA != m.Spec.DataSnapshotSHA256 ||
-			k.DecisionAt < m.Spec.DecisionAt || k.DecisionAt < p.PreregisteredAt || k.DecisionAt < p.Manifest.Request.Start.Unix() ||
-			k.TargetAt >= m.Request.End.Unix() || p.ReviewAt < k.DecisionAt || events[ev] || !fixtures[k.SampleID] {
-			return bad()
-		}
-		if _, ok := out.wanted[k.SampleID]; ok {
-			return bad()
-		}
-		events[ev] = true
-		out.wanted[k.SampleID] = k
-	}
-	for _, x := range p.Permutation {
-		a, aok := out.wanted[x.SampleID]
-		b, bok := out.wanted[x.DonorID]
-		if !aok || !bok || a.Asset != b.Asset || a.HorizonSeconds != b.HorizonSeconds || a.WindowID != b.WindowID {
-			return bad()
-		}
-		out.donors[x.SampleID] = x.DonorID
-	}
-	sort.Slice(out.keys, func(i, j int) bool { return sn50KeyLess(out.keys[i], out.keys[j]) })
-	sort.Slice(out.sources, func(i, j int) bool { return out.sources[i].SourceID < out.sources[j].SourceID })
-	ids, groups, refs := map[string]bool{}, map[string]bool{}, map[string]bool{}
-	for _, s := range out.sources {
-		if !historical.SN50Identifier(s.SourceID) || !historical.SN50Identifier(s.IndependenceID) || !historical.SN50Digest(s.SourceRefSHA) ||
-			!historical.SN50Identifier(s.ModelVersion) || !historical.SN50Identifier(s.FeatureVersion) || s.SourceID == m.Request.Source || s.IndependenceID == m.Request.Source ||
-			s.SourceRefSHA == m.Spec.SourceRefSHA256 || ids[s.SourceID] || groups[s.IndependenceID] || refs[s.SourceRefSHA] {
-			return bad()
-		}
-		ids[s.SourceID] = true
-		groups[s.IndependenceID] = true
-		refs[s.SourceRefSHA] = true
-	}
-	// The JLM logical key already commits to world, data, code, metric and
-	// the exact mask/control arm specifications. Freeze scoring parameters
-	// and the chronological key roster without duplicating that identity.
-	out.sha, err = historical.SN50Hash("SN50/cohort/v2", struct {
-		Manifest, Metric, Window, Control string
-		MaskArms                          [8]string
-		PreregisteredAt, ReviewAt, Seed   int64
-		Keys                              []historical.SN50Key
-		Block                             float64
-		Replicates, MinSources            int
-		Sources                           []SN50ExternalSource
-	}{mk, mh, p.WindowID, ctrl, p.MaskArmIDs, p.PreregisteredAt, p.ReviewAt, p.BootstrapSeed, out.keys, p.BlockLength, p.Replicates, p.MinExternalSources, out.sources})
-	if err != nil {
-		return bad()
-	}
-	return out, nil
-}
-func SN50CohortSHA(p SN50CohortPlan) (string, error) { b, e := sn50BindPlan(p); return b.sha, e }
-
-// Every explicit arm receipt carries its exact key, plan, mask spec and
-// evidence identity. FAILED/MISSING never receives a synthetic zero score.
-type SN50ArmReceipt struct {
-	Key                                                     historical.SN50Key
-	PlanSHA, ArmID, ArmSpecSHA, EvidenceSHA, Status, Reason string
-	Mask                                                    int
-	Prediction                                              *historical.SN50Prediction
-}
-type SN50ExternalReceipt struct {
-	Key                                            historical.SN50Key
-	PlanSHA, SourceID, EvidenceSHA, Status, Reason string
-	Prediction                                     *historical.SN50Prediction
-}
-
-// Economic return is furnished independently by an existing net-cost ledger;
-// it is not inferred from a prediction score, and never affects its ranking.
-// It is a synthetic normalized return fraction, not an execution result.
-type SN50EconomicReceipt struct {
-	Key                                                                   historical.SN50Key
-	PlanSHA, ArmID, ArmSpecSHA, CostModelSHA, EvidenceSHA, Status, Reason string
-	Mask                                                                  int
-	AvailableAt                                                           int64
-	NetReturn                                                             *float64
-}
-type SN50Cell struct {
-	Key                                           historical.SN50Key
-	EvidenceSHA, LabelEvidenceSHA, Status, Reason string
-	Known                                         bool
-	Score                                         float64
-}
-type SN50Pair struct {
-	Key                 historical.SN50Key
-	Baseline, Candidate float64
-	Difference          historical.SN50Difference
-}
-type SN50MaskResult struct {
-	Mask, Expected, Scored, Matched      int
-	DiscardReasons                       map[string]int
-	Cells                                []SN50Cell
-	Pairs                                []SN50Pair
-	MeanKnown                            bool
-	MeanDelta                            float64
-	UncertaintyKnown                     bool
-	UncertaintyMethod, UncertaintyReason string
-	P025, P975                           float64
-}
-type SN50EconomicResult struct {
-	Mask, Expected, Known, Matched int
-	DiscardReasons                 map[string]int
-	Cells                          []SN50Cell
-	MeanKnown                      bool
-	MeanNetReturn, MeanNetDelta    float64
-}
-type SN50ExternalCoverage struct {
-	SourceID         string
-	Expected, Scored int
-	DiscardReasons   map[string]int
-	Cells            []SN50Cell
-}
-type SN50ExternalRank struct {
-	SourceID    string
-	Rank        int
-	MeanScore   float64
-	OwnBaseline bool
-}
-type SN50ExternalResult struct {
+type SN50LedgerCell struct {
 	Status, Reason string
-	Coverage       []SN50ExternalCoverage
-	Ranking        []SN50ExternalRank
+	Known          bool
+	Score          float64
+	DeltaKnown     bool
+	Delta          float64
 }
-type SN50StratumResult struct {
-	Stratum                                            SN50Stratum
-	Expected, Matched, ControlMatched, EconomicMatched int
-	Status, ControlStatus, EconomicStatus              string
-	Masks, ControlMasks                                [8]SN50MaskResult
-	Economic                                           [8]SN50EconomicResult
-	External                                           SN50ExternalResult
+type SN50LedgerRow struct {
+	Key              SN50LedgerKey
+	Primary, Control [8]SN50LedgerCell
 }
-type SN50Comparison struct {
-	Status, Reason, PlanSHA, LogicalExperimentKey, MetricKind, MetricDirection, MetricClass string
-	Expected, Matched                                                                       int
-	Strata                                                                                  []SN50StratumResult
+type SN50LedgerSummary struct {
+	Mask, Expected, Scored, Matched int
+	MeanKnown                       bool
+	MeanDelta                       float64
+}
+type SN50LedgerGroup struct {
+	Stratum                           SN50LedgerStratum
+	Expected, Matched, ControlMatched int
+	Status, ControlStatus             string
+	Primary, Control                  [8]SN50LedgerSummary
+	Rows                              []SN50LedgerRow
+}
+type SN50PairLedger struct {
+	Schema, PlanSHA, LogicalExperimentKey, MetricKind, MetricDirection, Status string
+	Expected, Matched                                                          int
+	Strata                                                                     []SN50LedgerGroup
+}
+type SN50PairVerification struct {
+	Status, Scope, ReceiptSHA, PlanSHA, LogicalExperimentKey string
+	Expected, Matched, ControlMatched                        int
 }
 
-type sn50MaskKey struct {
-	id   string
-	mask int
-}
-type sn50ExtKey struct{ id, source string }
+const sn50LedgerMaxBytes = 1 << 20
+const sn50LedgerMaxRows = 64
+const sn50LedgerMaxMagnitude = 1e12
 
-func sn50Empty(k historical.SN50Key, status, reason string) SN50Cell {
-	return SN50Cell{Key: k, Status: status, Reason: reason}
-}
-func sn50Cell(k historical.SN50Key, ev, lab string, x historical.SN50Score) SN50Cell {
-	return SN50Cell{Key: k, EvidenceSHA: ev, LabelEvidenceSHA: lab, Status: x.Status, Reason: x.Reason, Known: x.Known, Score: x.Value}
-}
-func sn50FailureStatus(status string) bool {
-	return status == historical.SN50Failed || status == historical.SN50Missing
-}
-func sn50PredictCell(p SN50CohortPlan, k historical.SN50Key, ev, status, reason string, pred *historical.SN50Prediction, source, model, features string, label *historical.SN50Label, donor *historical.SN50Label, control bool) SN50Cell {
-	c := sn50Empty(k, status, reason)
-	c.EvidenceSHA = ev
-	if sn50FailureStatus(status) {
-		if pred != nil || !historical.SN50Identifier(reason) {
-			c.Status = historical.SN50Invalid
-			c.Reason = "INVALID_FAILURE_RECEIPT"
-		}
-		return c
+func sn50LedgerDigest(s string) bool {
+	if len(s) != 64 || s == "0000000000000000000000000000000000000000000000000000000000000000" {
+		return false
 	}
-	if status != historical.SN50Complete || reason != "" || pred == nil || pred.Key != k || pred.EvidenceSHA != ev || pred.SourceID != source ||
-		pred.ModelVersion != model || pred.FeatureVersion != features {
-		c.Status = historical.SN50Invalid
-		c.Reason = "PREDICTION_VERSION_OR_RECEIPT"
-		return c
-	}
-	// Own mask forecasts use the actual manifest's one frozen feature
-	// snapshot; a later decision does not grant access to later revisions.
-	// Independently declared external sources have their own provenance and
-	// must still pass their per-forecast decision-time gate.
-	if source == p.Manifest.Request.Source && pred.FeatureAvailableAt > p.Manifest.Request.DataCutoff {
-		c.Status = historical.SN50Invalid
-		c.Reason = "FROZEN_FEATURE_CUTOFF"
-		return c
-	}
-	if label == nil {
-		c.Status = historical.SN50Unknown
-		c.Reason = "ABSENT_LABEL"
-		return c
-	}
-	if control {
-		if donor == nil {
-			c.Status = historical.SN50Unknown
-			c.Reason = "ABSENT_PERMUTED_LABEL"
-			return c
-		}
-		return sn50Cell(k, ev, donor.EvidenceSHA, historical.SN50ScorePermutedLabel(p.Metric, *pred, *label, *donor, p.ReviewAt))
-	}
-	return sn50Cell(k, ev, label.EvidenceSHA, historical.SN50ScoreForecast(p.Metric, *pred, *label, p.ReviewAt))
-}
-func sn50EconomicCell(p SN50CohortPlan, k historical.SN50Key, r SN50EconomicReceipt) SN50Cell {
-	c := sn50Empty(k, r.Status, r.Reason)
-	c.EvidenceSHA = r.EvidenceSHA
-	if r.CostModelSHA != p.Manifest.Spec.CostModelSHA256 {
-		c.Status = historical.SN50Invalid
-		c.Reason = "ECONOMIC_COST_MISMATCH"
-		return c
-	}
-	if r.AvailableAt != 0 && (!historical.SN50UnixSecond(r.AvailableAt) || r.AvailableAt < k.TargetAt) {
-		c.Status = historical.SN50Invalid
-		c.Reason = "PREMATURE_ECONOMIC_RECEIPT"
-		return c
-	}
-	if p.ReviewAt < k.TargetAt {
-		c.Status = historical.SN50Pending
-		c.Reason = "ECONOMIC_HORIZON_PENDING"
-		return c
-	}
-	if r.AvailableAt == 0 || r.AvailableAt > p.ReviewAt {
-		c.Status = historical.SN50Unknown
-		c.Reason = "ECONOMIC_UNAVAILABLE"
-		return c
-	}
-	if sn50FailureStatus(r.Status) {
-		if r.NetReturn != nil || !historical.SN50Identifier(r.Reason) {
-			c.Status = historical.SN50Invalid
-			c.Reason = "INVALID_ECONOMIC_FAILURE"
-		}
-		return c
-	}
-	if r.Status != historical.SN50Complete || r.Reason != "" || r.NetReturn == nil ||
-		!historical.SN50Bounded(*r.NetReturn) || *r.NetReturn < -1 {
-		c.Status = historical.SN50Invalid
-		c.Reason = "INVALID_ECONOMIC_RETURN"
-		return c
-	}
-	c.Known = true
-	c.Score = *r.NetReturn
-	return c
-}
-func sn50Mean(xs []float64) (float64, bool) {
-	if len(xs) == 0 {
-		return 0, false
-	}
-	sum := new(big.Rat)
-	for _, v := range xs {
-		if !historical.SN50Bounded(v) {
-			return 0, false
-		}
-		sum.Add(sum, new(big.Rat).SetFloat64(v))
-	}
-	sum.Quo(sum, big.NewRat(int64(len(xs)), 1))
-	f, _ := sum.Float64()
-	return f, historical.SN50Bounded(f) && !(f == 0 && sum.Sign() != 0)
-}
-func sn50AllKnown(cells [8]SN50Cell) bool {
-	for _, c := range cells {
-		if !c.Known {
+	for _, c := range []byte(s) {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
 			return false
 		}
 	}
 	return true
 }
-func sn50ScoreReason(c SN50Cell) string {
-	if c.Reason != "" {
-		return c.Status + ":" + c.Reason
+func sn50LedgerID(s string) bool {
+	if len(s) == 0 || len(s) > 128 {
+		return false
 	}
-	return c.Status
-}
-
-type sn50Case struct {
-	key                        historical.SN50Key
-	primary, control, economic [8]SN50Cell
-	external                   map[string]SN50Cell
-}
-
-func sn50Summaries(p SN50CohortPlan, rows []sn50Case, control bool) (out [8]SN50MaskResult, matched int) {
-	for mask := 0; mask < 8; mask++ {
-		out[mask] = SN50MaskResult{Mask: mask, Expected: len(rows), DiscardReasons: map[string]int{}}
-	}
-	for _, r := range rows {
-		cells := r.primary
-		complete := sn50AllKnown(r.primary)
-		if control {
-			cells = r.control
-			complete = complete && sn50AllKnown(r.control)
-		}
-		var diffs [8]historical.SN50Difference
-		if complete {
-			for m := range cells {
-				d, err := historical.SN50PairedDifference(p.Metric, cells[0].Score, cells[m].Score)
-				if err != nil {
-					complete = false
-					break
-				}
-				diffs[m] = d
-			}
-		}
-		if complete {
-			matched++
-		}
-		for mask, c := range cells {
-			x := &out[mask]
-			x.Cells = append(x.Cells, c)
-			if c.Known {
-				x.Scored++
-			}
-			if complete {
-				x.Pairs = append(x.Pairs, SN50Pair{r.key, cells[0].Score, c.Score, diffs[mask]})
-				x.Matched++
-			} else if !c.Known {
-				x.DiscardReasons[sn50ScoreReason(c)]++
-			} else {
-				x.DiscardReasons["INCOMPLETE_MATCHED_COHORT"]++
-			}
-		}
-	}
-	for i := range out {
-		x := &out[i]
-		ds := make([]float64, len(x.Pairs))
-		for j, r := range x.Pairs {
-			ds[j] = r.Difference.Delta
-		}
-		x.MeanDelta, x.MeanKnown = sn50Mean(ds)
-		x.UncertaintyReason = "INSUFFICIENT_MATCHED_ROWS_OR_BLOCK"
-		if len(ds) >= 2 && float64(len(ds)) >= p.BlockLength && x.MeanKnown {
-			x.UncertaintyReason = "BOOTSTRAP_UNAVAILABLE"
-			b, e := historical.StationaryBootstrapPairedMean(ds, p.BootstrapSeed, p.BlockLength, p.Replicates)
-			if e == nil && historical.SN50Bounded(b.P025) && historical.SN50Bounded(b.P975) {
-				x.UncertaintyKnown = true
-				x.UncertaintyReason = ""
-				x.UncertaintyMethod = "DESCRIPTIVE_STATIONARY_BOOTSTRAP_COMPLETE_CASES"
-				x.P025 = b.P025
-				x.P975 = b.P975
-			}
-		}
-	}
-	return
-}
-func sn50EconomicSummary(rows []sn50Case) (out [8]SN50EconomicResult, matched int) {
-	var net, delta [8][]float64
-	for i := range out {
-		out[i] = SN50EconomicResult{Mask: i, Expected: len(rows), DiscardReasons: map[string]int{}}
-	}
-	for _, r := range rows {
-		complete := sn50AllKnown(r.economic)
-		if complete {
-			for _, c := range r.economic {
-				if !historical.SN50Bounded(c.Score - r.economic[0].Score) {
-					complete = false
-					break
-				}
-			}
-		}
-		if complete {
-			matched++
-		}
-		for i, c := range r.economic {
-			x := &out[i]
-			x.Cells = append(x.Cells, c)
-			if c.Known {
-				x.Known++
-			}
-			if complete {
-				x.Matched++
-				net[i] = append(net[i], c.Score)
-				delta[i] = append(delta[i], c.Score-r.economic[0].Score)
-			} else if !c.Known {
-				x.DiscardReasons[sn50ScoreReason(c)]++
-			} else {
-				x.DiscardReasons["INCOMPLETE_ECONOMIC_COHORT"]++
-			}
-		}
-	}
-	for i := range out {
-		x := &out[i]
-		a, aok := sn50Mean(net[i])
-		b, bok := sn50Mean(delta[i])
-		if aok && bok {
-			x.MeanKnown = true
-			x.MeanNetReturn = a
-			x.MeanNetDelta = b
-		}
-	}
-	return
-}
-func sn50ExternalSummary(p SN50CohortPlan, rows []sn50Case, sources []SN50ExternalSource, matched int) SN50ExternalResult {
-	out := SN50ExternalResult{Status: SN50Unavailable, Reason: "INSUFFICIENT_SOURCE_OR_COHORT_COVERAGE"}
-	eligible := len(sources) >= p.MinExternalSources && matched == len(rows)
-	ranks := make([]SN50ExternalRank, 0, len(sources)+1)
-	for _, s := range sources {
-		cov := SN50ExternalCoverage{SourceID: s.SourceID, Expected: len(rows), DiscardReasons: map[string]int{}}
-		values := make([]float64, 0, len(rows))
-		for _, r := range rows {
-			c := r.external[s.SourceID]
-			cov.Cells = append(cov.Cells, c)
-			if c.Known {
-				cov.Scored++
-				values = append(values, c.Score)
-			} else {
-				cov.DiscardReasons[sn50ScoreReason(c)]++
-			}
-		}
-		out.Coverage = append(out.Coverage, cov)
-		mean, ok := sn50Mean(values)
-		if !ok || cov.Scored != len(rows) {
-			eligible = false
-		}
-		ranks = append(ranks, SN50ExternalRank{SourceID: s.SourceID, MeanScore: mean})
-	}
-	if !eligible {
-		return out
-	}
-	own := make([]float64, len(rows))
-	for i, r := range rows {
-		own[i] = r.primary[0].Score
-	}
-	v, ok := sn50Mean(own)
-	if !ok {
-		return out
-	}
-	ranks = append(ranks, SN50ExternalRank{SourceID: p.Manifest.Request.Source, MeanScore: v, OwnBaseline: true})
-	sort.Slice(ranks, func(i, j int) bool {
-		if ranks[i].MeanScore == ranks[j].MeanScore {
-			return ranks[i].SourceID < ranks[j].SourceID
-		}
-		if p.Metric.Direction == historical.SN50Higher {
-			return ranks[i].MeanScore > ranks[j].MeanScore
-		}
-		return ranks[i].MeanScore < ranks[j].MeanScore
-	})
-	for i := range ranks {
-		if i > 0 && ranks[i].MeanScore == ranks[i-1].MeanScore {
-			ranks[i].Rank = ranks[i-1].Rank
-		} else {
-			ranks[i].Rank = i + 1
-		}
-	}
-	out.Status = SN50FixtureOnly
-	out.Reason = ""
-	out.Ranking = ranks
-	return out
-}
-
-// No inference from undeclared rows or missing groups. Every preregistered
-// fixture/mask is retained; summaries only use rows complete across all eight.
-// The negative control uses the independently frozen label derangement, and
-// a separate economic ledger panel never feeds predictive scores.
-func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []historical.SN50Label, receipts []SN50ArmReceipt, external []SN50ExternalReceipt, economic []SN50EconomicReceipt) (SN50Comparison, error) {
-	b, err := sn50BindPlan(p)
-	if err != nil || expectedSHA != b.sha || len(labels) > len(b.keys) || len(receipts) > len(b.keys)*8 || len(external) > len(b.keys)*len(b.sources) || len(economic) > len(b.keys)*8 {
-		return SN50Comparison{Status: "INVALID", Reason: "PLAN_OR_ENVELOPE"}, errors.New("invalid frozen comparison envelope")
-	}
-	invalid := func(reason string) (SN50Comparison, error) {
-		return SN50Comparison{Status: "INVALID", Reason: reason, PlanSHA: b.sha, LogicalExperimentKey: b.manifestKey, Expected: len(b.keys)}, fmt.Errorf("invalid SN50 receipt: %s", reason)
-	}
-	keyOK := func(k historical.SN50Key) bool { x, ok := b.wanted[k.SampleID]; return ok && x == k }
-	seen := map[string]bool{}
-	unique := func(d string) bool {
-		if !historical.SN50Digest(d) || seen[d] {
+	for i, c := range []byte(s) {
+		alnum := c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+		if !alnum && (i == 0 || !(c == '_' || c == '-' || c == '.' || c == ':')) {
 			return false
 		}
-		seen[d] = true
-		return true
 	}
-	labelMap := map[string]historical.SN50Label{}
-	for _, l := range labels {
-		if !keyOK(l.Key) || !unique(l.EvidenceSHA) {
-			return invalid("LABEL_IDENTITY_OR_EVIDENCE")
-		}
-		if _, ok := labelMap[l.Key.SampleID]; ok {
-			return invalid("DUPLICATE_LABEL")
-		}
-		labelMap[l.Key.SampleID] = l
+	return true
+}
+func sn50LedgerBound(v float64) bool {
+	return !math.IsNaN(v) && !math.IsInf(v, 0) && math.Abs(v) <= sn50LedgerMaxMagnitude
+}
+func sn50LedgerKeyOK(k SN50LedgerKey) bool {
+	return sn50LedgerID(k.SampleID) && sn50LedgerID(k.Asset) && sn50LedgerID(k.WindowID) && sn50LedgerID(k.DirectionStratum) && sn50LedgerID(k.StateStratum) &&
+		sn50LedgerDigest(k.DataSHA) && sn50LedgerDigest(k.PathSHA) && k.DecisionAt > 0 && k.TargetAt > k.DecisionAt && k.TargetAt <= 253402300799 &&
+		k.HorizonSeconds > 0 && k.HorizonSeconds <= 315360000 && k.TargetAt-k.DecisionAt == k.HorizonSeconds
+}
+func sn50LedgerDirection(metric string) (direction string, binary bool) {
+	switch metric {
+	case "PRICE_MAPE", "RETURN_ABS_ERROR":
+		return "LOWER_IS_BETTER", false
+	case "DIRECTION_ACCURACY", "STATE_ACCURACY":
+		return "HIGHER_IS_BETTER", true
+	default:
+		return "", false
 	}
-	armMap := map[sn50MaskKey]SN50ArmReceipt{}
-	econMap := map[sn50MaskKey]SN50EconomicReceipt{}
-	armOK := func(k historical.SN50Key, mask int, plan, arm, armSpec, ev string) bool {
-		return keyOK(k) && mask >= 0 && mask < 8 && plan == b.sha && p.MaskArmIDs[mask] == arm && b.armSpec[mask] == armSpec && unique(ev)
-	}
-	for _, r := range receipts {
-		if !armOK(r.Key, r.Mask, r.PlanSHA, r.ArmID, r.ArmSpecSHA, r.EvidenceSHA) {
-			return invalid("ARM_BINDING")
+}
+func sn50LedgerAllKnown(cells [8]SN50LedgerCell, binary bool) (complete, valid bool) {
+	complete = true
+	for _, c := range cells {
+		if !sn50LedgerBound(c.Score) || !sn50LedgerBound(c.Delta) {
+			return false, false
 		}
-		id := sn50MaskKey{r.Key.SampleID, r.Mask}
-		if _, ok := armMap[id]; ok {
-			return invalid("DUPLICATE_MASK_RECEIPT")
-		}
-		armMap[id] = r
-	}
-	for _, r := range economic {
-		if !armOK(r.Key, r.Mask, r.PlanSHA, r.ArmID, r.ArmSpecSHA, r.EvidenceSHA) {
-			return invalid("ECONOMIC_BINDING")
-		}
-		id := sn50MaskKey{r.Key.SampleID, r.Mask}
-		if _, ok := econMap[id]; ok {
-			return invalid("DUPLICATE_ECONOMIC_RECEIPT")
-		}
-		econMap[id] = r
-	}
-	sourceMap := map[string]SN50ExternalSource{}
-	for _, s := range b.sources {
-		sourceMap[s.SourceID] = s
-	}
-	extMap := map[sn50ExtKey]SN50ExternalReceipt{}
-	for _, r := range external {
-		if _, ok := sourceMap[r.SourceID]; !ok || !keyOK(r.Key) || r.PlanSHA != b.sha || !unique(r.EvidenceSHA) {
-			return invalid("EXTERNAL_BINDING")
-		}
-		id := sn50ExtKey{r.Key.SampleID, r.SourceID}
-		if _, ok := extMap[id]; ok {
-			return invalid("DUPLICATE_EXTERNAL_RECEIPT")
-		}
-		extMap[id] = r
-	}
-	getLabel := func(id string) *historical.SN50Label {
-		l, ok := labelMap[id]
-		if !ok {
-			return nil
-		}
-		return &l
-	}
-	all := make([]sn50Case, 0, len(b.keys))
-	for _, k := range b.keys {
-		r := sn50Case{key: k, external: map[string]SN50Cell{}}
-		l, d := getLabel(k.SampleID), getLabel(b.donors[k.SampleID])
-		for mask := 0; mask < 8; mask++ {
-			id := sn50MaskKey{k.SampleID, mask}
-			if a, ok := armMap[id]; ok {
-				r.primary[mask] = sn50PredictCell(p, k, a.EvidenceSHA, a.Status, a.Reason, a.Prediction, p.Manifest.Request.Source, p.Manifest.Request.StrategyVersion, p.Manifest.Spec.FeatureVersion, l, nil, false)
-				r.control[mask] = sn50PredictCell(p, k, a.EvidenceSHA, a.Status, a.Reason, a.Prediction, p.Manifest.Request.Source, p.Manifest.Request.StrategyVersion, p.Manifest.Spec.FeatureVersion, l, d, true)
-			} else {
-				r.primary[mask] = sn50Empty(k, historical.SN50Missing, "ABSENT_MASK_RECEIPT")
-				r.control[mask] = r.primary[mask]
+		if c.Known {
+			if c.Status != "COMPLETE" || c.Reason != "" || c.Score < 0 || binary && (c.Score != 0 && c.Score != 1) {
+				return false, false
 			}
-			if a, ok := econMap[id]; ok {
-				r.economic[mask] = sn50EconomicCell(p, k, a)
-			} else {
-				r.economic[mask] = sn50Empty(k, historical.SN50Missing, "ABSENT_ECONOMIC_RECEIPT")
+		} else {
+			complete = false
+			if c.Score != 0 || len(c.Reason) == 0 || len(c.Reason) > 128 {
+				return false, false
+			}
+			switch c.Status {
+			case "UNKNOWN", "PENDING", "INVALID", "FAILED", "MISSING":
+			default:
+				return false, false
 			}
 		}
-		for _, s := range b.sources {
-			if a, ok := extMap[sn50ExtKey{k.SampleID, s.SourceID}]; ok {
-				r.external[s.SourceID] = sn50PredictCell(p, k, a.EvidenceSHA, a.Status, a.Reason, a.Prediction, s.SourceID, s.ModelVersion, s.FeatureVersion, l, nil, false)
-			} else {
-				r.external[s.SourceID] = sn50Empty(k, historical.SN50Missing, "ABSENT_EXTERNAL_RECEIPT")
+	}
+	return complete, true
+}
+func sn50LedgerMean(sum *big.Rat, n int) (float64, bool) {
+	if n == 0 {
+		return 0, false
+	}
+	q := new(big.Rat).Quo(sum, big.NewRat(int64(n), 1))
+	f, _ := q.Float64()
+	return f, sn50LedgerBound(f) && !(f == 0 && q.Sign() != 0)
+}
+
+type sn50LedgerTotals struct {
+	scored, matched int
+	sum             big.Rat
+}
+
+func sn50LedgerCheckPanel(cells [8]SN50LedgerCell, complete bool, direction string, totals *[8]sn50LedgerTotals) bool {
+	for i, c := range cells {
+		if c.Known {
+			totals[i].scored++
+		}
+		if c.DeltaKnown != complete {
+			return false
+		}
+		if !complete {
+			if c.Delta != 0 {
+				return false
+			}
+			continue
+		}
+		want := c.Score - cells[0].Score
+		if direction == "LOWER_IS_BETTER" {
+			want = -want
+		}
+		if c.Delta != want {
+			return false
+		}
+		totals[i].matched++
+		totals[i].sum.Add(&totals[i].sum, new(big.Rat).SetFloat64(c.Delta))
+	}
+	return true
+}
+func sn50LedgerSummaryOK(xs [8]SN50LedgerSummary, t *[8]sn50LedgerTotals, expected, matched int) bool {
+	for i, x := range xs {
+		a := &t[i]
+		v, known := sn50LedgerMean(&a.sum, a.matched)
+		if x.Mask != i || x.Expected != expected || x.Scored != a.scored || x.Matched != a.matched || x.Matched != matched ||
+			x.MeanKnown != known || !sn50LedgerBound(x.MeanDelta) || x.MeanDelta != v {
+			return false
+		}
+	}
+	return true
+}
+func sn50LedgerGroupStatus(n, matched int) string {
+	if n == matched {
+		return "FIXTURE_ONLY"
+	}
+	return "HOLD"
+}
+
+// VerifySN50PairLedger validates the exact bytes against a caller-held
+// expected digest, logical experiment key and frozen plan SHA. Canonical
+// re-encoding rejects duplicate/unknown/missing fields, alias spellings or
+// alternate encodings. The completed result certifies only internal paired
+// ledger consistency for this wire, not independent source or KTB execution.
+func VerifySN50PairLedger(raw []byte, expectedDigest, expectedPlan, expectedLogicalKey string) (SN50PairVerification, error) {
+	fail := func() (SN50PairVerification, error) {
+		return SN50PairVerification{}, errors.New("INVALID SN50 pair ledger")
+	}
+	if len(raw) == 0 || len(raw) > sn50LedgerMaxBytes || !sn50LedgerDigest(expectedDigest) || !sn50LedgerDigest(expectedPlan) || !sn50LedgerDigest(expectedLogicalKey) {
+		return fail()
+	}
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != expectedDigest {
+		return fail()
+	}
+	var a SN50PairLedger
+	if json.Unmarshal(raw, &a) != nil {
+		return fail()
+	}
+	canonical, e := json.Marshal(a)
+	if e != nil || !bytes.Equal(raw, canonical) {
+		return fail()
+	}
+	direction, binary := sn50LedgerDirection(a.MetricKind)
+	if direction == "" || direction != a.MetricDirection || a.Schema != "sn50.pair-ledger.v2" || a.PlanSHA != expectedPlan ||
+		a.LogicalExperimentKey != expectedLogicalKey || a.Expected < 2 || a.Expected > sn50LedgerMaxRows ||
+		len(a.Strata) == 0 || len(a.Strata) > a.Expected {
+		return fail()
+	}
+	seenIDs := map[string]bool{}
+	seenTimes := map[int64]bool{}
+	seenStrata := map[SN50LedgerStratum]bool{}
+	var common SN50LedgerKey
+	expected, matched, controlMatched := 0, 0, 0
+	for _, s := range a.Strata {
+		if seenStrata[s.Stratum] || s.Expected < 1 || s.Expected > a.Expected-expected || len(s.Rows) != s.Expected {
+			return fail()
+		}
+		seenStrata[s.Stratum] = true
+		var primary, control [8]sn50LedgerTotals
+		n, cn := 0, 0
+		var previous int64
+		for _, r := range s.Rows {
+			k := r.Key
+			if !sn50LedgerKeyOK(k) || seenIDs[k.SampleID] || seenTimes[k.DecisionAt] || k.DecisionAt <= previous ||
+				s.Stratum != (SN50LedgerStratum{k.Asset, k.WindowID, k.DirectionStratum, k.StateStratum, k.HorizonSeconds}) {
+				return fail()
+			}
+			if expected == 0 && previous == 0 {
+				common = k
+			}
+			if k.Asset != common.Asset || k.WindowID != common.WindowID || k.HorizonSeconds != common.HorizonSeconds || k.DataSHA != common.DataSHA {
+				return fail()
+			}
+			previous = k.DecisionAt
+			seenIDs[k.SampleID] = true
+			seenTimes[k.DecisionAt] = true
+			p, pok := sn50LedgerAllKnown(r.Primary, binary)
+			c, cok := sn50LedgerAllKnown(r.Control, binary)
+			if !pok || !cok {
+				return fail()
+			}
+			c = p && c
+			if !sn50LedgerCheckPanel(r.Primary, p, direction, &primary) || !sn50LedgerCheckPanel(r.Control, c, direction, &control) {
+				return fail()
+			}
+			if p {
+				n++
+			}
+			if c {
+				cn++
 			}
 		}
-		all = append(all, r)
+		if s.Matched != n || s.ControlMatched != cn || s.Status != sn50LedgerGroupStatus(s.Expected, n) ||
+			s.ControlStatus != sn50LedgerGroupStatus(s.Expected, cn) ||
+			!sn50LedgerSummaryOK(s.Primary, &primary, s.Expected, n) || !sn50LedgerSummaryOK(s.Control, &control, s.Expected, cn) {
+			return fail()
+		}
+		expected += s.Expected
+		matched += n
+		controlMatched += cn
 	}
-	out := SN50Comparison{Status: SN50FixtureOnly, PlanSHA: b.sha, LogicalExperimentKey: b.manifestKey, MetricKind: p.Metric.Kind, MetricDirection: p.Metric.Direction, MetricClass: p.Metric.Class(), Expected: len(all)}
-	for i := 0; i < len(all); {
-		stratum := sn50Stratum(all[i].key)
-		j := i + 1
-		for j < len(all) && sn50Stratum(all[j].key) == stratum {
-			j++
-		}
-		rows := all[i:j]
-		x := SN50StratumResult{Stratum: stratum, Expected: len(rows), Status: SN50FixtureOnly, ControlStatus: SN50FixtureOnly, EconomicStatus: SN50FixtureOnly}
-		x.Masks, x.Matched = sn50Summaries(p, rows, false)
-		x.ControlMasks, x.ControlMatched = sn50Summaries(p, rows, true)
-		x.Economic, x.EconomicMatched = sn50EconomicSummary(rows)
-		x.External = sn50ExternalSummary(p, rows, b.sources, x.ControlMatched)
-		if x.Matched != len(rows) {
-			x.Status = SN50Hold
-			out.Status = SN50Hold
-		}
-		if x.ControlMatched != len(rows) {
-			x.ControlStatus = SN50Hold
-			out.Status = SN50Hold
-		}
-		if x.EconomicMatched != len(rows) {
-			x.EconomicStatus = SN50Unavailable
-		}
-		out.Matched += x.Matched
-		out.Strata = append(out.Strata, x)
-		i = j
+	status := "HOLD"
+	if matched == expected && controlMatched == expected {
+		status = "FIXTURE_ONLY"
 	}
-	if out.Status == SN50Hold {
-		out.Reason = "INCOMPLETE_PREREGISTERED_PAIRED_OR_CONTROL_COHORT; MATCHED SUBSET DESCRIPTIVE ONLY"
+	if expected != a.Expected || matched != a.Matched || a.Status != status {
+		return fail()
 	}
-	return out, nil
+	return SN50PairVerification{Status: "VERIFIED_PAIR_LEDGER", Scope: "INTERNAL_SYNTHETIC_PAIR_LEDGER_ONLY", ReceiptSHA: expectedDigest, PlanSHA: expectedPlan, LogicalExperimentKey: expectedLogicalKey, Expected: expected, Matched: matched, ControlMatched: controlMatched}, nil
 }
