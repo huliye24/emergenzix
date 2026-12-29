@@ -160,3 +160,29 @@ func TestT324EpisodeConfirmationUnavailableAtEnd(t *testing.T) {
 		t.Fatal(r, e)
 	}
 }
+
+func TestT324EpisodeUnconfirmedPricePathNotPooled(t *testing.T) {
+	p := t324EpFixture()
+	a := t324EpEpisode(&p, "absent", JLM04Up, false, true, []float64{100, 120, 90, 120}, time.Minute)
+	b := t324EpEpisode(&p, "late", JLM04Up, false, true, []float64{100, 120, 90, 120}, time.Minute)
+	c := t324EpEpisode(&p, "left", JLM04Up, true, true, []float64{100, 120, 90, 120}, time.Minute)
+	a[0].Confirmed = false
+	b[0].AvailableAt = b[3].EventAt.Add(time.Second)
+	rows := append(append(a, b...), c...)
+	r, err := T324AuditEpisodePersistence(p, rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, x := range r.Episodes[:2] {
+		if x.PathComplete || x.Elapsed.Known || x.ObservedCloseMFE.Known || x.ObservedCloseMAE.Known || x.MaxAdverseLog.Known || x.TimeUnderWater.Known || x.RecoveryFromWorstSeconds.Known || x.RecoveryCensored || x.MissingPrices != 0 || !x.ObservedSpan.Known || x.ObservedBars != 3 {
+			t.Fatal("unconfirmed prices treated as trend path or lost raw coverage", x)
+		}
+	}
+	left := r.Episodes[2]
+	if !left.LeftCensored || !left.PathComplete || left.Elapsed.Known || left.ObservedCloseMFE.Known || left.ObservedCloseMAE.Known || !left.MaxAdverseLog.Known || !left.TimeUnderWater.Known || !left.RecoveryFromWorstSeconds.Known {
+		t.Fatal("left-censored path semantics", left)
+	}
+	if r.Expected != 3 || r.MissingConfirmation != 2 || r.CompletePaths != 1 || r.MaxAdverseLog.Expected != 3 || r.MaxAdverseLog.Known != 1 || r.UnderWaterSeconds.Known != 1 || r.RecoverySeconds.Known != 1 || r.ObservedSpanSeconds.Known != 3 || r.ObservedBars.Known != 3 || r.ObservedCloseMFE.Known != 0 || r.ObservedCloseMAE.Known != 0 {
+		t.Fatal("denominator leakage", r)
+	}
+}

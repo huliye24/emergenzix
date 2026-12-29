@@ -65,6 +65,9 @@ type T324EpisodeReport struct {
 	Episodes                                                                                              []T324EpisodeResult
 	// Full-duration distribution denominator includes all expected episodes;
 	// censored and missing-duration cases are never treated as terminated.
+	// ObservedSpanSeconds and ObservedBars describe raw observation coverage
+	// including unconfirmed episodes; all excursion and recovery distributions
+	// use only eligible trend paths.
 	DurationSeconds, ObservedSpanSeconds, ObservedBars, ObservedCloseMFE, ObservedCloseMAE, MaxAdverseLog, UnderWaterSeconds, RecoverySeconds JLM04Distribution
 	CensoredRecoveries                                                                                                                        int
 }
@@ -169,9 +172,7 @@ func T324AuditEpisodePersistence(p T324EpisodePlan, rows []T324EpisodePoint) (T3
 			r.ConfirmationObservedAt = t324EpTime(w.points[0].ObservedAt)
 			r.ConfirmationAvailableAt = t324EpTime(w.points[0].AvailableAt)
 		}
-		if !e.LeftCensored && r.ConfirmedAt == nil {
-			out.MissingConfirmation++
-		}
+		eligibleConfirmation := r.ConfirmedAt != nil
 		if w.end >= 0 {
 			x := w.points[w.end]
 			out.ObservedEnds++
@@ -180,10 +181,14 @@ func T324AuditEpisodePersistence(p T324EpisodePlan, rows []T324EpisodePoint) (T3
 			r.TerminalAt = t324EpTime(x.EventAt)
 			r.TerminalObservedAt = t324EpTime(x.ObservedAt)
 			r.TerminalAvailableAt = t324EpTime(x.AvailableAt)
-			if r.ConfirmedAt != nil && !r.ConfirmationAvailableAt.After(x.EventAt) {
+			eligibleConfirmation = eligibleConfirmation && !r.ConfirmationAvailableAt.After(x.EventAt)
+			if eligibleConfirmation {
 				r.Elapsed = t324EpDuration(x.EventAt.Sub(*r.ConfirmedAt))
 				out.CompleteEnds++
 			}
+		}
+		if !e.LeftCensored && !eligibleConfirmation {
+			out.MissingConfirmation++
 		}
 		var first, last, lastObserved, lastAvailable time.Time
 		var prices []JLM04Point
@@ -232,14 +237,16 @@ func T324AuditEpisodePersistence(p T324EpisodePlan, rows []T324EpisodePoint) (T3
 			r.ObservedSpan = t324EpDuration(last.Sub(first))
 		}
 		r.LeftCensored = e.LeftCensored && r.ObservedPoints > 0
-		r.RightCensored = w.end < 0 && (r.ConfirmedAt != nil || r.LeftCensored)
+		r.RightCensored = w.end < 0 && (eligibleConfirmation || r.LeftCensored)
 		if r.LeftCensored {
 			out.LeftCensored++
 		}
 		if r.RightCensored {
 			out.RightCensored++
 		}
-		r.PathComplete = r.DuePoints >= 2 && r.MissingPrices == 0
+		// Complete raw prices alone cannot certify a trend path. A timely
+		// witnessed confirmation or explicitly declared left-censor is required.
+		r.PathComplete = (eligibleConfirmation || r.LeftCensored) && r.DuePoints >= 2 && r.MissingPrices == 0
 		if r.PathComplete {
 			out.CompletePaths++
 			t324EpMeasure(&r, prices)
