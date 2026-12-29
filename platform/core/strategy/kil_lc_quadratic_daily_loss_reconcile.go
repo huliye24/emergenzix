@@ -93,8 +93,8 @@ type KILLC02Result struct {
 	KILLC02TinyNegativeCancellation bool
 }
 
-func KILLC02Finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
-func KILLC02ID(s string) bool {
+func kilLC02Finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+func kilLC02ID(s string) bool {
 	if len(s) == 0 || len(s) > 128 || strings.TrimSpace(s) != s || !utf8.ValidString(s) {
 		return false
 	}
@@ -105,20 +105,20 @@ func KILLC02ID(s string) bool {
 	}
 	return true
 }
-func KILLC02IDs(ids []string, n int) bool {
+func kilLC02IDs(ids []string, n int) bool {
 	if len(ids) != n || n <= 0 || n > KILLC02MaxRows {
 		return false
 	}
 	seen := make(map[string]bool, n)
 	for _, id := range ids {
-		if !KILLC02ID(id) || seen[id] {
+		if !kilLC02ID(id) || seen[id] {
 			return false
 		}
 		seen[id] = true
 	}
 	return true
 }
-func KILLC02SameIDs(a, b []string) bool {
+func kilLC02SameIDs(a, b []string) bool {
 	if len(a) != len(b) {
 		return false
 	}
@@ -133,10 +133,10 @@ func KILLC02SameIDs(a, b []string) bool {
 // The binary64 values are lifted exactly into rational arithmetic for the
 // small independent audit. Thus large-product cancellation cannot hide a
 // finite residual, nor can a positive SSE silently underflow to zero.
-func KILLC02Rat(x float64) *big.Rat { return new(big.Rat).SetFloat64(x) }
-func KILLC02Float(r *big.Rat) (float64, error) {
+func kilLC02Rat(x float64) *big.Rat { return new(big.Rat).SetFloat64(x) }
+func kilLC02Float(r *big.Rat) (float64, error) {
 	f, _ := r.Float64()
-	if !KILLC02Finite(f) || (f == 0 && r.Sign() != 0) {
+	if !kilLC02Finite(f) || (f == 0 && r.Sign() != 0) {
 		return 0, KILLC02ErrInvalid
 	}
 	return f, nil
@@ -144,14 +144,14 @@ func KILLC02Float(r *big.Rat) (float64, error) {
 
 // Validate all identities, ordered support and work before the existing LC01
 // aggregator allocates its statistics. No missing/constant target accepted.
-func KILLC02Prepare(p KILLC02Plan, days []KILLC02Day) ([]KILLC01Day, []int, error) {
+func kilLC02Prepare(p KILLC02Plan, days []KILLC02Day) ([]KILLC01Day, []int, error) {
 	l := p.KILLC02LC01Plan
 	k, t := len(l.KILLC01FactorIDs), len(l.KILLC01EligibleDates)
 	if k <= 0 || k > KILLC02MaxFactors || t <= 0 || t > KILLC02MaxDates ||
 		len(days) != t || len(p.KILLC02Support) != t ||
-		!KILLC02ID(l.KILLC01CohortID) || !KILLC02IDs(l.KILLC01FactorIDs, k) ||
-		!KILLC02ID(p.KILLC02NormalizationID) || !KILLC02IDs(p.KILLC02FactorValueIDs, k) ||
-		!KILLC02ID(p.KILLC02TargetID) || !KILLC02ID(p.KILLC02TargetNormalizationID) ||
+		!kilLC02ID(l.KILLC01CohortID) || !kilLC02IDs(l.KILLC01FactorIDs, k) ||
+		!kilLC02ID(p.KILLC02NormalizationID) || !kilLC02IDs(p.KILLC02FactorValueIDs, k) ||
+		!kilLC02ID(p.KILLC02TargetID) || !kilLC02ID(p.KILLC02TargetNormalizationID) ||
 		l.KILLC01AsOfDate <= 0 || !KILLC01PurposeValid(l.KILLC01Purpose) {
 		return nil, nil, KILLC02ErrInvalid
 	}
@@ -164,7 +164,7 @@ func KILLC02Prepare(p KILLC02Plan, days []KILLC02Day) ([]KILLC01Day, []int, erro
 			return nil, nil, KILLC02ErrInvalid
 		}
 		for _, v := range l.KILLC01DeclaredWeights {
-			if !KILLC02Finite(v) || v < 0 {
+			if !kilLC02Finite(v) || v < 0 {
 				return nil, nil, KILLC02ErrInvalid
 			}
 		}
@@ -183,8 +183,8 @@ func KILLC02Prepare(p KILLC02Plan, days []KILLC02Day) ([]KILLC01Day, []int, erro
 		n := len(day.KILLC01Rows)
 		if date <= 0 || date > l.KILLC01AsOfDate || (i > 0 && date <= l.KILLC01EligibleDates[i-1]) ||
 			date != day.KILLC01Date || support.KILLC02Date != date || d.KILLC02AvailableAt < date || d.KILLC02AvailableAt > l.KILLC01AsOfDate ||
-			day.KILLC01CohortID != l.KILLC01CohortID || !KILLC02SameIDs(day.KILLC01FactorIDs, l.KILLC01FactorIDs) ||
-			d.KILLC02NormalizationID != p.KILLC02NormalizationID || !KILLC02SameIDs(d.KILLC02FactorValueIDs, p.KILLC02FactorValueIDs) ||
+			day.KILLC01CohortID != l.KILLC01CohortID || !kilLC02SameIDs(day.KILLC01FactorIDs, l.KILLC01FactorIDs) ||
+			d.KILLC02NormalizationID != p.KILLC02NormalizationID || !kilLC02SameIDs(d.KILLC02FactorValueIDs, p.KILLC02FactorValueIDs) ||
 			d.KILLC02TargetID != p.KILLC02TargetID || d.KILLC02TargetNormalizationID != p.KILLC02TargetNormalizationID ||
 			n > KILLC02MaxRows-rowsTotal {
 			return nil, nil, KILLC02ErrInvalid
@@ -192,7 +192,7 @@ func KILLC02Prepare(p KILLC02Plan, days []KILLC02Day) ([]KILLC01Day, []int, erro
 		if n < 2 || len(day.KILLC01Target) == 0 {
 			return nil, nil, KILLC02ErrUnknown
 		}
-		if len(day.KILLC01Target) != n || !KILLC02IDs(support.KILLC02RowIDs, n) || !KILLC02SameIDs(d.KILLC02RowIDs, support.KILLC02RowIDs) {
+		if len(day.KILLC01Target) != n || !kilLC02IDs(support.KILLC02RowIDs, n) || !kilLC02SameIDs(d.KILLC02RowIDs, support.KILLC02RowIDs) {
 			return nil, nil, KILLC02ErrInvalid
 		}
 		delta := n*k*(k+1) + n*k + n
@@ -203,14 +203,14 @@ func KILLC02Prepare(p KILLC02Plan, days []KILLC02Day) ([]KILLC01Day, []int, erro
 		rowsTotal += n
 		varied := false
 		for j, row := range day.KILLC01Rows {
-			if len(row) != k || !KILLC02Finite(day.KILLC01Target[j]) {
+			if len(row) != k || !kilLC02Finite(day.KILLC01Target[j]) {
 				return nil, nil, KILLC02ErrInvalid
 			}
 			if day.KILLC01Target[j] != day.KILLC01Target[0] {
 				varied = true
 			}
 			for _, v := range row {
-				if !KILLC02Finite(v) {
+				if !kilLC02Finite(v) {
 					return nil, nil, KILLC02ErrInvalid
 				}
 			}
@@ -232,7 +232,7 @@ func KILLC02Prepare(p KILLC02Plan, days []KILLC02Day) ([]KILLC01Day, []int, erro
 // The separate digest binds raw normalized values, target, exact row/date
 // identities, availability and frozen weighting/purpose, not merely C/r/q.
 func KILLC02BuildMatrix(p KILLC02Plan, days []KILLC02Day) (KILLC02Matrix, error) {
-	raw, _, err := KILLC02Prepare(p, days)
+	raw, _, err := kilLC02Prepare(p, days)
 	if err != nil {
 		return KILLC02Matrix{}, err
 	}
@@ -266,7 +266,7 @@ func KILLC02BuildMatrix(p KILLC02Plan, days []KILLC02Day) (KILLC02Matrix, error)
 	return KILLC02Matrix{KILLC02CohortDigest: sha256.Sum256(b), KILLC02LC01Stats: stats}, nil
 }
 
-func KILLC02SameStats(a, b KILLC01Result) bool {
+func kilLC02SameStats(a, b KILLC01Result) bool {
 	// DeepEqual checks all identities, support/dimensions, metadata, digest
 	// and finite values; additionally pin IEEE-754 signed-zero representations.
 	if !reflect.DeepEqual(a, b) {
@@ -297,17 +297,17 @@ func KILLC02SameStats(a, b KILLC01Result) bool {
 
 // Exact rational quadratic evaluation of supplied binary64 coefficients.
 // This handles cancellation without multiplying values into +/-Inf.
-func KILLC02QuadraticRat(weights []float64, C [][]float64, r []float64, q float64) (*big.Rat, error) {
+func kilLC02QuadraticRat(weights []float64, C [][]float64, r []float64, q float64) (*big.Rat, error) {
 	k := len(weights)
-	if k <= 0 || k > KILLC02MaxFactors || len(C) != k || len(r) != k || !KILLC02Finite(q) || q < 0 {
+	if k <= 0 || k > KILLC02MaxFactors || len(C) != k || len(r) != k || !kilLC02Finite(q) || q < 0 {
 		return nil, KILLC02ErrInvalid
 	}
 	for i, row := range C {
-		if len(row) != k || !KILLC02Finite(weights[i]) || !KILLC02Finite(r[i]) {
+		if len(row) != k || !kilLC02Finite(weights[i]) || !kilLC02Finite(r[i]) {
 			return nil, KILLC02ErrInvalid
 		}
 		for _, v := range row {
-			if !KILLC02Finite(v) {
+			if !kilLC02Finite(v) {
 				return nil, KILLC02ErrInvalid
 			}
 		}
@@ -321,16 +321,16 @@ func KILLC02QuadraticRat(weights []float64, C [][]float64, r []float64, q float6
 	}
 	w := make([]*big.Rat, k)
 	for i, v := range weights {
-		w[i] = KILLC02Rat(v)
+		w[i] = kilLC02Rat(v)
 	}
-	loss := KILLC02Rat(q)
+	loss := kilLC02Rat(q)
 	for i := range w {
 		for j := range w {
-			term := new(big.Rat).Mul(w[i], KILLC02Rat(C[i][j]))
+			term := new(big.Rat).Mul(w[i], kilLC02Rat(C[i][j]))
 			term.Mul(term, w[j])
 			loss.Add(loss, term)
 		}
-		term := new(big.Rat).Mul(w[i], KILLC02Rat(r[i]))
+		term := new(big.Rat).Mul(w[i], kilLC02Rat(r[i]))
 		term.Mul(term, big.NewRat(2, 1))
 		loss.Sub(loss, term)
 	}
@@ -341,14 +341,14 @@ func KILLC02QuadraticRat(weights []float64, C [][]float64, r []float64, q float6
 // cohort-verified prediction loss. No tolerance is admissible here because
 // no independent row evidence exists. Negative output is invalid.
 func KILLC02QuadraticLoss(weights []float64, C [][]float64, r []float64, q float64) (float64, error) {
-	loss, err := KILLC02QuadraticRat(weights, C, r, q)
+	loss, err := kilLC02QuadraticRat(weights, C, r, q)
 	if err != nil {
 		return 0, err
 	}
 	if loss.Sign() < 0 {
 		return 0, KILLC02ErrInvalid
 	}
-	return KILLC02Float(loss)
+	return kilLC02Float(loss)
 }
 
 // Explicitly distinguished legacy normal-equation residual, not observation
@@ -359,24 +359,24 @@ func KILLC02NormalEquationResidualSumSquared(weights []float64, C [][]float64, r
 		return 0, KILLC02ErrInvalid
 	}
 	for i, row := range C {
-		if len(row) != k || !KILLC02Finite(weights[i]) || !KILLC02Finite(r[i]) {
+		if len(row) != k || !kilLC02Finite(weights[i]) || !kilLC02Finite(r[i]) {
 			return 0, KILLC02ErrInvalid
 		}
 		for _, v := range row {
-			if !KILLC02Finite(v) {
+			if !kilLC02Finite(v) {
 				return 0, KILLC02ErrInvalid
 			}
 		}
 	}
 	total := new(big.Rat)
 	for i, row := range C {
-		res := new(big.Rat).Neg(KILLC02Rat(r[i]))
+		res := new(big.Rat).Neg(kilLC02Rat(r[i]))
 		for j, v := range row {
-			res.Add(res, new(big.Rat).Mul(KILLC02Rat(v), KILLC02Rat(weights[j])))
+			res.Add(res, new(big.Rat).Mul(kilLC02Rat(v), kilLC02Rat(weights[j])))
 		}
 		total.Add(total, new(big.Rat).Mul(res, res))
 	}
-	return KILLC02Float(total)
+	return kilLC02Float(total)
 }
 func KILLC02ResidualSumSquared(weights []float64, C [][]float64, r []float64) (float64, error) {
 	return KILLC02NormalEquationResidualSumSquared(weights, C, r)
@@ -393,22 +393,22 @@ func KILLC02RowWiseIdentity(n int) [][]float64 {
 	return mat
 }
 
-func KILLC02Direct(days []KILLC02Day, dateWeights, weights []float64) *big.Rat {
+func kilLC02Direct(days []KILLC02Day, dateWeights, weights []float64) *big.Rat {
 	w := make([]*big.Rat, len(weights))
 	for i, v := range weights {
-		w[i] = KILLC02Rat(v)
+		w[i] = kilLC02Rat(v)
 	}
 	total := new(big.Rat)
 	for t, d := range days {
 		sse := new(big.Rat)
 		for i, row := range d.KILLC02LC01Day.KILLC01Rows {
-			res := new(big.Rat).Neg(KILLC02Rat(d.KILLC02LC01Day.KILLC01Target[i]))
+			res := new(big.Rat).Neg(kilLC02Rat(d.KILLC02LC01Day.KILLC01Target[i]))
 			for j, v := range row {
-				res.Add(res, new(big.Rat).Mul(KILLC02Rat(v), w[j]))
+				res.Add(res, new(big.Rat).Mul(kilLC02Rat(v), w[j]))
 			}
 			sse.Add(sse, new(big.Rat).Mul(res, res))
 		}
-		total.Add(total, new(big.Rat).Mul(sse, KILLC02Rat(dateWeights[t])))
+		total.Add(total, new(big.Rat).Mul(sse, kilLC02Rat(dateWeights[t])))
 	}
 	return total
 }
@@ -419,13 +419,13 @@ func KILLC02Direct(days []KILLC02Day, dateWeights, weights []float64) *big.Rat {
 // cancelling operands: meaningful loss disagreement must not be hidden.
 func KILLC02Reconcile(p KILLC02Plan, days []KILLC02Day, weights KILLC02Weights, m KILLC02Matrix, tol KILLC02Tolerance) (KILLC02Result, error) {
 	ar, rr := tol.KILLC02Absolute, tol.KILLC02Relative
-	if !KILLC02Finite(ar) || !KILLC02Finite(rr) || ar < 0 || rr < 0 || ar > KILLC02MaxTolerance || rr > KILLC02MaxTolerance ||
+	if !kilLC02Finite(ar) || !kilLC02Finite(rr) || ar < 0 || rr < 0 || ar > KILLC02MaxTolerance || rr > KILLC02MaxTolerance ||
 		len(weights.KILLC02FactorIDs) <= 0 || len(weights.KILLC02FactorIDs) > KILLC02MaxFactors ||
-		!KILLC02IDs(weights.KILLC02FactorIDs, len(weights.KILLC02FactorIDs)) ||
-		!KILLC02IDs(weights.KILLC02FactorValueIDs, len(weights.KILLC02FactorIDs)) ||
-		!KILLC02ID(weights.KILLC02NormalizationID) || !KILLC02ID(weights.KILLC02TargetID) || !KILLC02ID(weights.KILLC02TargetNormalizationID) ||
-		!KILLC02SameIDs(weights.KILLC02FactorIDs, p.KILLC02LC01Plan.KILLC01FactorIDs) ||
-		!KILLC02SameIDs(weights.KILLC02FactorValueIDs, p.KILLC02FactorValueIDs) ||
+		!kilLC02IDs(weights.KILLC02FactorIDs, len(weights.KILLC02FactorIDs)) ||
+		!kilLC02IDs(weights.KILLC02FactorValueIDs, len(weights.KILLC02FactorIDs)) ||
+		!kilLC02ID(weights.KILLC02NormalizationID) || !kilLC02ID(weights.KILLC02TargetID) || !kilLC02ID(weights.KILLC02TargetNormalizationID) ||
+		!kilLC02SameIDs(weights.KILLC02FactorIDs, p.KILLC02LC01Plan.KILLC01FactorIDs) ||
+		!kilLC02SameIDs(weights.KILLC02FactorValueIDs, p.KILLC02FactorValueIDs) ||
 		weights.KILLC02NormalizationID != p.KILLC02NormalizationID ||
 		weights.KILLC02TargetID != p.KILLC02TargetID ||
 		weights.KILLC02TargetNormalizationID != p.KILLC02TargetNormalizationID ||
@@ -433,7 +433,7 @@ func KILLC02Reconcile(p KILLC02Plan, days []KILLC02Day, weights KILLC02Weights, 
 		return KILLC02Result{}, KILLC02ErrInvalid
 	}
 	for _, v := range weights.KILLC02Values {
-		if !KILLC02Finite(v) {
+		if !kilLC02Finite(v) {
 			return KILLC02Result{}, KILLC02ErrInvalid
 		}
 	}
@@ -441,25 +441,25 @@ func KILLC02Reconcile(p KILLC02Plan, days []KILLC02Day, weights KILLC02Weights, 
 	if err != nil {
 		return KILLC02Result{}, err
 	}
-	if expected.KILLC02CohortDigest != m.KILLC02CohortDigest || !KILLC02SameStats(expected.KILLC02LC01Stats, m.KILLC02LC01Stats) {
+	if expected.KILLC02CohortDigest != m.KILLC02CohortDigest || !kilLC02SameStats(expected.KILLC02LC01Stats, m.KILLC02LC01Stats) {
 		return KILLC02Result{}, KILLC02ErrMismatch
 	}
 	stats := expected.KILLC02LC01Stats
-	direct, err := KILLC02Float(KILLC02Direct(days, stats.KILLC01Weights, weights.KILLC02Values))
+	direct, err := kilLC02Float(kilLC02Direct(days, stats.KILLC01Weights, weights.KILLC02Values))
 	if err != nil {
 		return KILLC02Result{}, err
 	}
-	matrixRat, err := KILLC02QuadraticRat(weights.KILLC02Values, stats.KILLC01C, stats.KILLC01R, stats.KILLC01Q)
+	matrixRat, err := kilLC02QuadraticRat(weights.KILLC02Values, stats.KILLC01C, stats.KILLC01R, stats.KILLC01Q)
 	if err != nil {
 		return KILLC02Result{}, err
 	}
-	matrix, err := KILLC02Float(matrixRat)
+	matrix, err := kilLC02Float(matrixRat)
 	if err != nil {
 		return KILLC02Result{}, err
 	}
 	limit := ar + rr*math.Max(math.Abs(matrix), direct)
 	delta := math.Abs(matrix - direct)
-	if !KILLC02Finite(limit) || !KILLC02Finite(delta) || matrix < -limit || delta > limit {
+	if !kilLC02Finite(limit) || !kilLC02Finite(delta) || matrix < -limit || delta > limit {
 		return KILLC02Result{}, fmt.Errorf("%w: direct=%g matrix=%g error=%g tolerance=%g", KILLC02ErrMismatch, direct, matrix, delta, limit)
 	}
 	// Copy the exact applied coefficient roster separately from the matrix

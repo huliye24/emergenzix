@@ -115,7 +115,7 @@ func TestKILLC02FrozenCohortIdentityAndImmutability(t *testing.T) {
 		t.Fatal(err)
 	}
 	m2, err := KILLC02BuildMatrix(p, d)
-	if err != nil || !KILLC02SameStats(m.KILLC02LC01Stats, m2.KILLC02LC01Stats) || m.KILLC02CohortDigest != m2.KILLC02CohortDigest {
+	if err != nil || !kilLC02SameStats(m.KILLC02LC01Stats, m2.KILLC02LC01Stats) || m.KILLC02CohortDigest != m2.KILLC02CohortDigest {
 		t.Fatal("non-deterministic receipt")
 	}
 	r, err := KILLC02Reconcile(p, d, w, m, KILLC02Tolerance{})
@@ -140,7 +140,7 @@ func TestKILLC02FrozenCohortIdentityAndImmutability(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n.KILLC02CohortDigest == m.KILLC02CohortDigest || !KILLC02SameStats(n.KILLC02LC01Stats, m.KILLC02LC01Stats) {
+	if n.KILLC02CohortDigest == m.KILLC02CohortDigest || !kilLC02SameStats(n.KILLC02LC01Stats, m.KILLC02LC01Stats) {
 		t.Fatal("raw cohort not separately bound")
 	}
 	out, err := KILLC02Reconcile(p, d, w, m, KILLC02Tolerance{})
@@ -342,5 +342,23 @@ func TestKILLC02CoefficientScopeAndBounds(t *testing.T) {
 	w.KILLC02FactorValueIDs = make([]string, KILLC02MaxFactors+1)
 	if out, err := KILLC02Reconcile(p, d, w, m, KILLC02Tolerance{}); err == nil || !reflect.DeepEqual(out, KILLC02Result{}) {
 		t.Fatal("oversized coefficient identity roster accepted")
+	}
+}
+
+func TestKILLC02MalformedPublicEntryGuard(t *testing.T) {
+	p, d, w := KILLC02Fixture()
+	m, err := KILLC02BuildMatrix(p, d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Exact malformed row/target shape previously dangerous through the
+	// unvalidated standalone direct helper. The public entries validate first.
+	d[0].KILLC02LC01Day.KILLC01Rows = [][]float64{{1}}
+	d[0].KILLC02LC01Day.KILLC01Target = nil
+	if got, err := KILLC02BuildMatrix(p, d); err == nil || !reflect.DeepEqual(got, KILLC02Matrix{}) {
+		t.Fatal("malformed matrix input accepted")
+	}
+	if got, err := KILLC02Reconcile(p, d, w, m, KILLC02Tolerance{}); err == nil || !reflect.DeepEqual(got, KILLC02Result{}) {
+		t.Fatal("malformed reconciliation accepted")
 	}
 }
