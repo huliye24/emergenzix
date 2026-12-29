@@ -136,3 +136,56 @@ func TestEvaluateVantaChallenge_DuplicateTimestamp(t *testing.T) {
 		t.Fatalf("expected error for duplicate timestamp")
 	}
 }
+
+func TestEvaluateVantaChallengeV2(t *testing.T) {
+	const day = int64(86400000)
+	base := VantaChallengeV2Input{InitialEquity: 100, DayOpen: map[int64]float64{0: 100, day: 110}, MaxSampleIntervalMillis: 90000, NetOfFees: true}
+	cases := []struct {
+		name   string
+		points []Snapshot
+		want   string
+	}{
+		{"179", []Snapshot{{1000, 110}, {90000, 110}, {180000, 110}}, "incomplete"},
+		{"180", []Snapshot{{1000, 110}, {91000, 110}, {181000, 110}}, "passed"},
+		{"gap", []Snapshot{{1000, 120}, {91001, 120}, {181000, 120}}, "incomplete"},
+		{"reset", []Snapshot{{1000, 120}, {61000, 120}, {121000, 109}, {181000, 120}, {241000, 120}}, "incomplete"},
+		{"risk_first", []Snapshot{{1000, 110}, {91000, 110}, {181000, 94}}, "eliminated"},
+		{"intraday_loss", []Snapshot{{1000, 100}, {2000, 97}}, "eliminated"},
+		{"cross_day", []Snapshot{{day - 60000, 110}, {day, 110}, {day + 60000, 110}, {day + 120000, 110}}, "passed"},
+		{"day2_loss", []Snapshot{{day - 1000, 110}, {day, 110}, {day + 1000, 106.7}}, "eliminated"},
+		{"initial_loss", []Snapshot{{1000, 95}}, "eliminated"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := base
+			in.Snapshots = tc.points
+			r, e := EvaluateVantaChallengeV2(in)
+			if e != nil || r.Status != tc.want {
+				t.Fatal(r, e)
+			}
+		})
+	}
+	missing := base
+	missing.Snapshots = []Snapshot{{day*2 + 1000, 110}}
+	if r, e := EvaluateVantaChallengeV2(missing); e == nil || r.Status != "incomplete" {
+		t.Fatal("missing day open must remain unknown", r, e)
+	}
+	for _, points := range [][]Snapshot{{{1000, 100}, {1000, 100}}, {{2000, 100}, {1000, 100}}, {{1000, math.Inf(1)}}, {{-1, 100}}, {{0, 120}}} {
+		in := base
+		in.Snapshots = points
+		if _, e := EvaluateVantaChallengeV2(in); e == nil {
+			t.Fatal("invalid samples accepted", points)
+		}
+	}
+	in := base
+	in.Snapshots = []Snapshot{{1000, 100}}
+	in.InitialEquity = 0
+	if _, e := EvaluateVantaChallengeV2(in); e == nil {
+		t.Fatal("invalid initial accepted")
+	}
+	in.InitialEquity = 100
+	in.MaxSampleIntervalMillis = 0
+	if _, e := EvaluateVantaChallengeV2(in); e == nil {
+		t.Fatal("missing interval accepted")
+	}
+}
