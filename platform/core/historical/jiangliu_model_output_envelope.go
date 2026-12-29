@@ -6,6 +6,7 @@ package historical
 // data access, rights admission or model promotion is performed here.
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -223,6 +224,43 @@ func JLM1501Digest(e JLM1501Envelope) (string, error) {
 	return hex.EncodeToString(sum[:]), nil
 }
 
+// Wire times use canonical RFC3339Nano UTC spelling. Go's ordinary parser
+// may silently truncate a fractional part beyond nanoseconds, collapsing a
+// late input into the cutoff; require exact wire roundtrip before decoding.
+func jlm1501WireTime(raw json.RawMessage) bool {
+	var s string
+	if json.Unmarshal(raw, &s) != nil || len(s) < 20 || len(s) > 30 {
+		return false
+	}
+	t, err := time.Parse(time.RFC3339Nano, s)
+	return err == nil && jlm01UTC(t) && t.Format(time.RFC3339Nano) == s
+}
+
+// Reject a lexically nonzero metric that underflows to floating zero.
+// Ordinary finite float64 rounding remains the declared metric domain.
+func jlm1501WireMetric(raw json.RawMessage) bool {
+	raw = bytes.TrimSpace(raw)
+	if bytes.Equal(raw, []byte("null")) {
+		return true
+	}
+	var v float64
+	if json.Unmarshal(raw, &v) != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+		return false
+	}
+	if v != 0 {
+		return true
+	}
+	for _, c := range raw {
+		if c == 'e' || c == 'E' {
+			break
+		}
+		if c >= '1' && c <= '9' {
+			return false
+		}
+	}
+	return true
+}
+
 // Decode uses the existing strict JLM01 object reader for every versioned
 // object, rejecting duplicate, missing, unknown, case-aliased and null
 // required fields. Arrays are bounded before validating nested entries.
@@ -234,6 +272,11 @@ func JLM1501Decode(raw []byte) (JLM1501Envelope, error) {
 	fields, err := jlm01Object(raw, []string{"schema_version", "model_id", "model_version", "run_id", "instrument", "timeframe", "event_at", "observed_at", "as_of", "computed_at", "available_at", "decision_at", "input_snapshot_sha256", "payload_schema", "payload_ref", "payload_sha256", "status", "reason", "evidence_refs", "channels", "metrics"})
 	if err != nil {
 		return JLM1501Envelope{}, err
+	}
+	for _, key := range []string{"event_at", "observed_at", "as_of", "computed_at", "available_at", "decision_at"} {
+		if !jlm1501WireTime(fields[key]) {
+			return JLM1501Envelope{}, bad
+		}
 	}
 	for _, spec := range []struct {
 		name     string
@@ -252,6 +295,16 @@ func JLM1501Decode(raw []byte) (JLM1501Envelope, error) {
 			f, err := jlm01Object(row, spec.keys, spec.nullable...)
 			if err != nil {
 				return JLM1501Envelope{}, err
+			}
+			if spec.name == "evidence_refs" {
+				for _, key := range []string{"event_at", "observed_at", "available_at"} {
+					if !jlm1501WireTime(f[key]) {
+						return JLM1501Envelope{}, bad
+					}
+				}
+			}
+			if spec.name == "metrics" && !jlm1501WireMetric(f["value"]) {
+				return JLM1501Envelope{}, bad
 			}
 			if ids, ok := f["evidence_ids"]; ok {
 				var vals []json.RawMessage

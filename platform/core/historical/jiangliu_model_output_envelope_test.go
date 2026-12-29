@@ -181,3 +181,43 @@ func TestJLM1501CanonicalAndStrictJSON(t *testing.T) {
 		}
 	}
 }
+
+func TestJLM1501WirePrecision(t *testing.T) {
+	b, err := JLM1501Encode(jlm1501Fixture())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ old, replacement string }{
+		{`"available_at":"2026-01-01T12:00:04Z"`, `"available_at":"2026-01-01T12:00:05.0000000001Z"`},
+		{`"available_at":"2026-01-01T12:00:01Z"`, `"available_at":"2026-01-01T12:00:02.0000000001Z"`},
+		{`"decision_at":"2026-01-01T12:00:05Z"`, `"decision_at":"2026-01-01T12:00:05+00:00"`},
+		{`"decision_at":"2026-01-01T12:00:05Z"`, `"decision_at":"2026-01-01T12:00:05,1Z"`},
+		{`"value":0`, `"value":1e-999`},
+		{`"value":0`, `"value":-1e-999`},
+	} {
+		if !strings.Contains(string(b), c.old) {
+			t.Fatal("fixture mismatch")
+		}
+		raw := strings.Replace(string(b), c.old, c.replacement, 1)
+		if _, err := JLM1501Decode([]byte(raw)); err == nil {
+			t.Fatalf("wire precision collapsed: %s", c.replacement)
+		}
+	}
+	for _, value := range []string{"0", "-0", "0.000", "0e-999"} {
+		raw := strings.Replace(string(b), `"value":0`, `"value":`+value, 1)
+		got, err := JLM1501Decode([]byte(raw))
+		if err != nil || got.Metrics[0].Value == nil || *got.Metrics[0].Value != 0 {
+			t.Fatalf("legitimate zero rejected: %s %v", value, err)
+		}
+	}
+	e := jlm1501Fixture()
+	e.DecisionAt = e.DecisionAt.Add(time.Nanosecond)
+	wire, err := JLM1501Encode(e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := JLM1501Decode(wire)
+	if err != nil || !got.DecisionAt.Equal(e.DecisionAt) {
+		t.Fatal("valid nanos precision lost")
+	}
+}
