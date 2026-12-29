@@ -2,16 +2,21 @@ package paper
 
 import "github.com/huliye24/emergenzix/platform/core/domain"
 
-// ProcessKSLClosedObservation returns a descriptive, non-executable decision
-// from the shared validated contract. Source is provenance metadata only;
-// neither a "paper" source nor a valid direction establishes runtime evidence,
-// position, or order authority. The caller may independently record the result.
+const kslClosedObservationInvalidReason = "invalid closed observation"
+
+// ProcessKSLClosedObservation is a pure, read-only adapter that converts a
+// validated shared closed observation into an existing paper.Decision.
+// It never interprets raw State as a direction and never emits an order.
 func ProcessKSLClosedObservation(obs domain.KSLClosedObservation) Decision {
-	fail := Decision{Type: "FAILURE", Info: "invalid closed observation"}
 	if err := obs.Validate(); err != nil {
-		return fail
+		return Decision{
+			Instrument: obs.Instrument,
+			Timestamp:  obs.CloseMs,
+			Type:       "FAILURE",
+			Info:       kslClosedObservationInvalidReason,
+		}
 	}
-	var info string
+	info := "hold"
 	switch obs.Side {
 	case domain.Long:
 		info = "long"
@@ -20,7 +25,17 @@ func ProcessKSLClosedObservation(obs domain.KSLClosedObservation) Decision {
 	case domain.Flat:
 		info = "hold"
 	default:
-		return fail
+		return Decision{
+			Instrument: obs.Instrument,
+			Timestamp:  obs.CloseMs,
+			Type:       "FAILURE",
+			Info:       kslClosedObservationInvalidReason,
+		}
 	}
-	return Decision{Instrument: obs.Instrument, Timestamp: obs.CloseMs, Type: "DECISION", Info: info}
+	return Decision{
+		Instrument: obs.Instrument,
+		Timestamp:  obs.CloseMs,
+		Type:       "DECISION",
+		Info:       info,
+	}
 }
