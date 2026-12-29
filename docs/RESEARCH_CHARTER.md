@@ -31,6 +31,10 @@ Reho is an experimental model investigating temporal representations, emergent t
 
 Research priority: distinguish dominant direction and its drivers from noise, while evaluating direction, position risk and execution separately.
 
+## 2027 priority
+
+[Reho Research Program 2027](REHO_RESEARCH_PROGRAM_2027.md) is the primary research program: Temporal Intelligence, Chronos as technical reference, and four controlled experimental arms A/B/C/D. R01–R07 support this program; synthetic-wave transfer is a hypothesis, not established evidence.
+
 ## Research program
 
 | Track | Scientific question | Evidence |
