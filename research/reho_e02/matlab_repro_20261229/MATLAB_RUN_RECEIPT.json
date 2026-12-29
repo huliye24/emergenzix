@@ -1,0 +1,21 @@
+{
+  "host": "moodify-cpu",
+  "engine": "MATLAB 23.2.0.3097123 (R2023b) Update 11",
+  "command": "cd('/home/ubuntu/reho-research-staging/e02-repro-20261229T1345Z'); diary('matlab_run.log'); disp(version); addpath(pwd); plot_e02(pwd, fullfile(pwd,'figures_matlab')); diary off;",
+  "success_marker": "REHO_E02_MATLAB_PLOTS_OK",
+  "script": "plot_e02.m",
+  "script_sha256": "6f028d395ce5c53ca043584d08b0c4716686bfaeb3d564865cd43d1d128fc105",
+  "inputs": {
+    "alert_summary.csv": "418a0e1b56351d322a9abbaddbf717fe91845cda3cf82b4666aef9a3eba9f5ad",
+    "metrics.csv": "217ad349b3d9663153f6048edd17e9ee55512fcf18ba7db9572566c7be9f00f1",
+    "contrasts.csv": "b1b70e48292183601be7f1a11b0a80e65043faf02e3685ab393ecead99923b50",
+    "example_paths.csv": "961e82ebb8a2d256423c068187f5580a97bcb797aedd611aff84734db4661cde"
+  },
+  "outputs": {
+    "fig01_surprise.png": "9285e9cd780a861da04ac68fc601ccf09111f07043ecfca1e3abe938498eb399",
+    "fig02_detection.png": "7c7dcdbbafdb2b473d9e15f9695487c3a9e7f3333cda1f00465c3a93a9084df7",
+    "fig03_adaptation.png": "2dff107a6139274ee50653da9e1cd21ea49a996abb94221683075792e9fe2b94",
+    "fig04_scenario_paths.png": "3641da4391099de06fe63651d156c55cf8e3e3fb55900faa4f23b114971c5c1b"
+  },
+  "log": "23.2.0.3097123 (R2023b) Update 11\nREHO_E02_MATLAB_PLOTS_OK"
+}

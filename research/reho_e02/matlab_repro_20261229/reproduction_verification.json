@@ -1,0 +1,151 @@
+{
+  "historical_receipt_sha256": "788ee1ca368c9aab08dcef4a26df1ed594796d89307b1dbc5717b22ab25a7e2e",
+  "reproduction_receipt_sha256": "a06fa85ba335246560a7b8a811295c02e6827b33979471f9bc87223f903f3475",
+  "archive_sha256": "64419c4c1265035bed8414ef4d3c0fea7f76cd64dbd4d02ee3dd8198eef10e98",
+  "prereg_sha256": "2106c6f481facecd5b7f382906f6e480f54596d51a6971936cdfc53386d0e851",
+  "run_e02_sha256": "05f25daaf07de08edfa31e41fe9d82e2231818f1e916ceadebf35bbb3d80728f",
+  "e01_reference_sha256": "632f08f0ff691aa670beebbb0a7a655e2ee8a0cdedc2b6326d01202d8de4ff89",
+  "plot_e02_sha256": "6f028d395ce5c53ca043584d08b0c4716686bfaeb3d564865cd43d1d128fc105",
+  "historical_environment": {
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "numpy": "2.3.5",
+    "wall_s": 35.50533679800003,
+    "peak_rss_kib": 175816
+  },
+  "reproduction_environment": {
+    "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+    "numpy": "1.26.4",
+    "wall_s": 12.329206780996174,
+    "peak_rss_kib": 182224
+  },
+  "checks": {
+    "worlds": 112,
+    "expected_rows": 4032,
+    "actual_rows": 4032,
+    "failures": 0,
+    "threshold_historical": 1.93980684449173,
+    "threshold_reproduction": 1.9398068444915886,
+    "threshold_abs_diff": 1.4144241333724494e-13,
+    "H1_historical": false,
+    "H1_reproduction": false,
+    "H2_historical": false,
+    "H2_reproduction": false,
+    "alert_summary_identical": true,
+    "text_mismatches": 0
+  },
+  "max_numeric_diffs_by_file": {
+    "metrics.csv": {
+      "world": 0,
+      "origin": 0,
+      "gate_flag": 0,
+      "es": 2.3652546587982215e-10,
+      "mae_h1": 1.1435297153639112e-13,
+      "mae_h4": 5.186961971048731e-13,
+      "mae_h16": 2.568611989772762e-12,
+      "coverage90": 0,
+      "width90": 1.397104654188297e-12,
+      "event_actual": 0,
+      "event_prob": 0,
+      "event_brier": 0,
+      "origin_state_actual": 0,
+      "terminal_state_actual": 0,
+      "flip_actual": 0,
+      "p01_fit": 1.2290168882600483e-13,
+      "p10_fit": 1.4838130724115217e-13,
+      "mu_fit": 2.1063706334700782e-13,
+      "var_fit": 2.2315482794965646e-13,
+      "origin_state_pplus": 3.988476215965875e-13,
+      "origin_state_brier": 3.6609604237014537e-13,
+      "terminal_state_pplus": 3.740896481474465e-13,
+      "terminal_state_brier": 4.085620730620576e-13,
+      "flip_prob": 5.667688540711424e-13,
+      "flip_brier": 6.414868636284154e-13
+    },
+    "summary.csv": {
+      "expected": 0,
+      "passed": 0,
+      "failed": 0,
+      "es": 1.3940848475613166e-11,
+      "mae_h1": 1.4432899320127035e-15,
+      "mae_h4": 1.709743457922741e-14,
+      "mae_h16": 5.950795411990839e-14,
+      "coverage90": 0,
+      "width90": 1.1723955140041653e-13,
+      "event_brier": 0,
+      "origin_state_brier": 2.949029909160572e-14,
+      "terminal_state_brier": 1.5265566588595902e-13,
+      "flip_brier": 4.353184479555239e-13
+    },
+    "contrasts.csv": {
+      "paired": 0,
+      "worlds": 0,
+      "worlds_better": 0,
+      "improvement": 4.218847493575595e-15,
+      "delta": 6.394884621840902e-14,
+      "ci_low": 9.059419880941277e-14,
+      "ci_high": 7.105427357601002e-14
+    },
+    "world_contrasts.csv": {
+      "world": 0,
+      "paired": 0,
+      "es_candidate": 2.3092638912203256e-13,
+      "es_frozen": 2.1316282072803006e-14,
+      "delta": 2.3803181647963356e-13
+    },
+    "alert_summary.csv": {
+      "expected": 0,
+      "any_alarms": 0,
+      "pre_alarms": 0,
+      "detected32": 0,
+      "clean_detected32": 0,
+      "miss32": 0,
+      "late_first": 0,
+      "mean_late_alert_slots": 0,
+      "median_delay": 0
+    },
+    "world_alerts.csv": {
+      "world": 0,
+      "any_alarm": 0,
+      "pre_alarm": 0,
+      "detected32": 0,
+      "clean_detected32": 0,
+      "miss32": 0,
+      "late_first": 0,
+      "late_alarm_count": 0,
+      "first_alarm": 0,
+      "first_post": 0,
+      "delay": 0
+    },
+    "monitor_trace.csv": {
+      "world": 0,
+      "t": 0,
+      "nll": 1.1661782650662644e-12,
+      "threshold": 1.4144241333724494e-13,
+      "flag": 0,
+      "frozen_pplus": 3.044231533522179e-13,
+      "rolling16": 5.373479439185758e-13
+    }
+  },
+  "matlab": {
+    "host": "moodify-cpu",
+    "engine": "MATLAB 23.2.0.3097123 (R2023b) Update 11",
+    "command": "cd('/home/ubuntu/reho-research-staging/e02-repro-20261229T1345Z'); diary('matlab_run.log'); disp(version); addpath(pwd); plot_e02(pwd, fullfile(pwd,'figures_matlab')); diary off;",
+    "success_marker": "REHO_E02_MATLAB_PLOTS_OK",
+    "script": "plot_e02.m",
+    "script_sha256": "6f028d395ce5c53ca043584d08b0c4716686bfaeb3d564865cd43d1d128fc105",
+    "inputs": {
+      "alert_summary.csv": "418a0e1b56351d322a9abbaddbf717fe91845cda3cf82b4666aef9a3eba9f5ad",
+      "metrics.csv": "217ad349b3d9663153f6048edd17e9ee55512fcf18ba7db9572566c7be9f00f1",
+      "contrasts.csv": "b1b70e48292183601be7f1a11b0a80e65043faf02e3685ab393ecead99923b50",
+      "example_paths.csv": "961e82ebb8a2d256423c068187f5580a97bcb797aedd611aff84734db4661cde"
+    },
+    "outputs": {
+      "fig01_surprise.png": "9285e9cd780a861da04ac68fc601ccf09111f07043ecfca1e3abe938498eb399",
+      "fig02_detection.png": "7c7dcdbbafdb2b473d9e15f9695487c3a9e7f3333cda1f00465c3a93a9084df7",
+      "fig03_adaptation.png": "2dff107a6139274ee50653da9e1cd21ea49a996abb94221683075792e9fe2b94",
+      "fig04_scenario_paths.png": "3641da4391099de06fe63651d156c55cf8e3e3fb55900faa4f23b114971c5c1b"
+    },
+    "log": "23.2.0.3097123 (R2023b) Update 11\nREHO_E02_MATLAB_PLOTS_OK"
+  },
+  "conclusion": "Reproduction matches historical evidence within floating-point tolerance; both H1 and H2 remain NOT SUPPORTED."
+}
