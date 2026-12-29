@@ -221,3 +221,45 @@ func TestJLM08InvalidStageAndFrozenRoster(t *testing.T) {
 		t.Fatal("gap in frozen roster passed")
 	}
 }
+
+func TestJLM08LeftPostCycleDenominatorAndFirstTerminal(t *testing.T) {
+	p, r := jlm08Fixture([]string{JLM08PostPullback, JLM08PostHeld, JLM08Reconfirmed, JLM08Continuation, JLM08PostPullback, JLM08PostHeld, JLM08Reconfirmed, JLM08Ended}, nil, true)
+	out := jlm08Run(t, p, r)
+	for _, kind := range []string{"POST_CONFIRM_PULLBACK_WAIT", "POST_CONFIRM_PULLBACK_DURATION", "RECONFIRM_INTERVAL"} {
+		found := false
+		for _, d := range out.Measures {
+			if d.Kind == kind {
+				found = true
+				if d.Expected != 2 || d.Complete != 1 || d.LeftCensored != 1 {
+					t.Fatalf("lost left cycle %+v", d)
+				}
+			}
+		}
+		if !found {
+			t.Fatalf("missing %s", kind)
+		}
+		for _, m := range out.Episodes[0].Measures {
+			if m.Kind == kind && m.Status == JLM08Left && (m.Elapsed != nil || m.Bars != nil || m.Start != nil) {
+				t.Fatalf("invented left boundary %+v", m)
+			}
+		}
+	}
+	p, r = jlm08Fixture([]string{JLM08Failed}, nil, true)
+	e := jlm08Run(t, p, r).Episodes[0]
+	f := jlm08Metric(t, e, "CONFIRMATION_FAILURE_TIME")
+	if e.Status != JLM08Left || f.Status != JLM08Left || f.Start != nil || f.End != nil || f.Elapsed != nil || e.TerminalEvidence == nil {
+		t.Fatalf("left terminal %+v %+v", e, f)
+	}
+	p, r = jlm08Fixture([]string{JLM08Continuation, JLM08Continuation}, nil, true)
+	e = jlm08Run(t, p, r).Episodes[0]
+	if m := jlm08Metric(t, e, "TREND_DURATION"); m.Status != JLM08Both || m.Start != nil || m.End != nil || m.Elapsed != nil {
+		t.Fatalf("both trend %+v", m)
+	}
+	p, r = jlm08Fixture([]string{JLM08PostPullback, JLM08PostPullback}, nil, true)
+	e = jlm08Run(t, p, r).Episodes[0]
+	for _, kind := range []string{"POST_CONFIRM_PULLBACK_DURATION", "RECONFIRM_INTERVAL"} {
+		if m := jlm08Metric(t, e, kind); m.Status != JLM08Both || m.Start != nil || m.End != nil || m.Elapsed != nil {
+			t.Fatalf("open left post %+v", m)
+		}
+	}
+}

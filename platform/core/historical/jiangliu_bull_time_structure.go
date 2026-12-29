@@ -334,6 +334,32 @@ func jlm08Episode(p JLM08EpisodePlan, rows []JLM08Row) JLM08EpisodeReport {
 	br, initial, held, confirm, fail := -1, -1, -1, -1, -1
 	previousConfirm, post, postHeld := -1, -1, -1
 	var postMeasures []JLM08Measure
+	// The first visible post-confirm cycle can already be in progress. Its
+	// unknown onset must remain in the denominator even if a later cycle
+	// has complete endpoints. A left-censored first RECONFIRMED label is
+	// not a witnessed reconfirm event.
+	leftPost := p.LeftCensored && (points[0].Phase == JLM08PostPullback || points[0].Phase == JLM08PostHeld || points[0].Phase == JLM08Reconfirmed)
+	leftHeld := -1
+	flushLeftPost := func(reconfirmed, through int, open bool) {
+		if !leftPost {
+			return
+		}
+		st := JLM08Left
+		durStatus := JLM08Left
+		if open && reconfirmed < 0 {
+			st = JLM08Both
+		}
+		if open && leftHeld < 0 && points[0].Phase == JLM08PostPullback {
+			durStatus = JLM08Both
+		}
+		postMeasures = append(postMeasures, jlm08Measure(jlm08Kinds[3], JLM08Left, points, -1, -1, -1))
+		postMeasures = append(postMeasures, jlm08Measure(jlm08Kinds[4], durStatus, points, -1, leftHeld, through))
+		postMeasures = append(postMeasures, jlm08Measure(jlm08Kinds[5], st, points, -1, reconfirmed, through))
+		leftPost = false
+	}
+	if leftPost && points[0].Phase == JLM08Reconfirmed {
+		flushLeftPost(-1, -1, false)
+	}
 	pendingPost := func(st string, end int) {
 		if post < 0 {
 			return
@@ -379,8 +405,13 @@ func jlm08Episode(p JLM08EpisodePlan, rows []JLM08Row) JLM08EpisodeReport {
 			}
 			postMeasures = append(postMeasures, jlm08Measure(jlm08Kinds[3], st, points, previousConfirm, post, -1))
 		case JLM08PostHeld:
-			postHeld = i
+			if leftPost {
+				leftHeld = i
+			} else {
+				postHeld = i
+			}
 		case JLM08Reconfirmed:
+			flushLeftPost(i, -1, false)
 			if post >= 0 {
 				st := JLM08Complete
 				if postHeld < 0 {
@@ -397,12 +428,15 @@ func jlm08Episode(p JLM08EpisodePlan, rows []JLM08Row) JLM08EpisodeReport {
 			}
 			previousConfirm = i
 		case JLM08Failed:
+			flushLeftPost(-1, i, false)
 			fail = i
 			pendingPost(JLM08Failure, i)
 		case JLM08Ended:
+			flushLeftPost(-1, i, false)
 			pendingPost(JLM08Failure, i)
 		}
 	}
+	flushLeftPost(-1, last, e.RightCensored)
 	if post >= 0 {
 		pendingPost(JLM08Right, last)
 	} else if e.RightCensored && previousConfirm >= 0 {
@@ -417,6 +451,9 @@ func jlm08Episode(p JLM08EpisodePlan, rows []JLM08Row) JLM08EpisodeReport {
 		switch {
 		case a < 0 && p.LeftCensored:
 			st = JLM08Left
+			if b < 0 && e.RightCensored {
+				st = JLM08Both
+			}
 		case a < 0 && b < 0:
 			st = JLM08NA
 		case a < 0:
@@ -459,7 +496,11 @@ func jlm08Episode(p JLM08EpisodePlan, rows []JLM08Row) JLM08EpisodeReport {
 			}
 		}
 	}
-	trend := endpoint(jlm08Kinds[6], confirm, firstTerminal)
+	terminalBoundary := firstTerminal
+	if p.LeftCensored && firstTerminal == 0 {
+		terminalBoundary = -1
+	}
+	trend := endpoint(jlm08Kinds[6], confirm, terminalBoundary)
 	if confirm < 0 && !p.LeftCensored {
 		trend = JLM08Measure{Kind: jlm08Kinds[6], Status: JLM08NA}
 	}
@@ -467,7 +508,7 @@ func jlm08Episode(p JLM08EpisodePlan, rows []JLM08Row) JLM08EpisodeReport {
 	fs := JLM08NA
 	if fail >= 0 && br >= 0 {
 		fs = JLM08Complete
-	} else if fail >= 0 && p.LeftCensored {
+	} else if p.LeftCensored && (fail >= 0 || e.TerminalLabel == JLM08Failed) {
 		fs = JLM08Left
 	}
 	e.Measures = append(e.Measures, jlm08Measure(jlm08Kinds[7], fs, points, br, fail, -1))
