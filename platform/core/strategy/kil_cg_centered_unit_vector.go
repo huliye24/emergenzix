@@ -84,6 +84,48 @@ func KILCG01CompensatedAdd(s, c, x float64) (float64, float64) {
 	return next, (next - s) - y
 }
 
+// Correct the approximate quotient at subnormal midpoints by an exact
+// integer inequality. For k lattice units of 2^-1074, the upper midpoint
+// is (2*k+1)*2^-1075. Squaring compares c²*2^2150 with norm²*(2*k+1)².
+// The 256-bit relative quotient error is far below one lattice spacing in
+// this range, so the approximate round differs by at most one lattice unit.
+// Ties select even k, including zero. Work is limited to at most two
+// comparisons and bounded ~6400-bit integers per row.
+func KILCG01RoundSubnormal(v float64, c, norm2 *big.Int) float64 {
+	sign := uint64(0)
+	if c.Sign() < 0 {
+		sign = uint64(1) << 63
+	}
+	k := math.Float64bits(v) &^ (uint64(1) << 63)
+	if k > (uint64(1)<<52)+1 {
+		return v
+	}
+	if c.Sign() == 0 {
+		return 0
+	}
+	scaled := new(big.Int).Mul(c, c)
+	scaled.Lsh(scaled, 2150)
+	midpoint := new(big.Int)
+	threshold := new(big.Int)
+	if k > 0 {
+		midpoint.SetUint64(2*k - 1)
+		threshold.Mul(midpoint, midpoint)
+		threshold.Mul(threshold, norm2)
+		cmp := scaled.Cmp(threshold)
+		if cmp < 0 || (cmp == 0 && k&1 != 0) {
+			return math.Float64frombits(sign | (k - 1))
+		}
+	}
+	midpoint.SetUint64(2*k + 1)
+	threshold.Mul(midpoint, midpoint)
+	threshold.Mul(threshold, norm2)
+	cmp := scaled.Cmp(threshold)
+	if cmp > 0 || (cmp == 0 && k&1 != 0) {
+		k++
+	}
+	return math.Float64frombits(sign | k)
+}
+
 // KILCG01CenteredUnitVector is the legacy mathematical-only entry point.
 // It retains the old signature; it does not certify row/source identity.
 // The manifest-bound interface below is required for research provenance.
@@ -131,6 +173,7 @@ func KILCG01CenteredUnitVector(x []float64) ([]float64, error) {
 		numerator.SetInt(c)
 		quotient.Quo(numerator, denominator)
 		v, _ := quotient.Float64()
+		v = KILCG01RoundSubnormal(v, c, norm2)
 		if !KILCG01Finite(v) || math.Abs(v) > 1 {
 			return nil, KILCG01ErrInvalid
 		}

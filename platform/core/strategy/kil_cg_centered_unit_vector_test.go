@@ -205,3 +205,15 @@ func TestKILCG01RedRegression(t *testing.T) {
 		}
 	}
 }
+
+// At the binary64 zero/min-subnormal midpoint, even 256-bit division
+// loses the perturbation: exact rational centered numerator is necessary.
+func TestKILCG01SubnormalMidpoint(t *testing.T) {
+	m, a, s := math.Ldexp(1, 1023), math.Ldexp(1, -51), math.SmallestNonzeroFloat64
+	x := []float64{m, m, -m, -m, a, -a, -s}
+	KILCG01AssertReference(t, x)
+	u, e := KILCG01CenteredUnitVector(x)
+	if e != nil || u[4] != s || u[5] != 0 {
+		t.Fatalf("midpoint: %v %v", u, e)
+	}
+}
