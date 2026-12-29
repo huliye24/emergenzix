@@ -1,0 +1,27 @@
+{
+  "schema": "REHO-E03-FREEZE-v1",
+  "base_seed": 20261231,
+  "preregister_sha256": "7217e052ae12d840a17803226ea95a40e582570b11faa5ca79719b05cef893a3",
+  "code_sha256": "3fee50d2aa9298a6830fceb7bd2021137951dfafbbe0e6388aa0e44de8ed9077",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "numpy": "2.4.6",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "files_sha256": {
+    "dataset_exp1.npz": "20b82f8f4f6d2f1083f7d172b733dc39cbeb5cd7a98601dcd5caa47905e1487c",
+    "dataset_exp2.npz": "f5f904c4723c2937be07d56762c6078139548bba025db4de372db38c1331147e",
+    "raw_trajectories_exp1.csv": "0dffba688a1aedb17a447b384e7d9749001fd2b0023edf580ed8146643e4866a",
+    "raw_trajectories_exp2.csv": "7e3e6d9d36f6814fb043c9be9704a717b606071e27629c42c1d7d9688111cb1e",
+    "models_exp1.json": "8b04b5be1eb23672993003c42a67e3d4fd6564c5e640780444afe4f73e658732",
+    "models_exp2.json": "75fa20334fa2976ec928ca9e1e37dc02fc2f2cfc4539eb557c858a9ce21f3da3",
+    "exp1_validation_metrics.csv": "0cc176b368d457a4a11a903c39b7a14d031cfa6349e0d6e39c0505be047937d4",
+    "exp1_validation_summary.csv": "885b352475d62b009cd498e62e52f1c01903daf02fdeb72707ea47b742b02c17",
+    "scenario_paths_validation.npz": "be0d0a0824705773081fbfc03e58a0af8120be2c43c7d3104022c161fc1b9e04",
+    "exp2_valid_diagnostics.csv": "49274ed6ab056a100f2b62c61fbc2f2cc20faaac1e8c2cef87fb0a1a0a8d2a9d",
+    "dataset_manifest_exp1.json": "f77000499b8fec49a02b1467b45f3a99887f1b8db3939aade79051aff261b3a2",
+    "dataset_manifest_exp2.json": "dfb0604ff7e167ba2930423b47ff33d9d870d127180b6da7a40a42565933527c",
+    "world_manifest_exp1.csv": "c8ce3af3eb9fc990bde4d06facd26da852c99e3e8e750380fb2511c1f77282fa",
+    "world_manifest_exp2.csv": "65f63bc80afbaeccb10a026fbdad2d7399cab243c888ffa0a4a70a24942437ed"
+  },
+  "freeze_note": "All models and thresholds fitted/calibrated on TRAIN/VALID only; sealed outcomes not evaluated before this manifest. E01 and E02 untouched.",
+  "sealed_evaluated": false
+}

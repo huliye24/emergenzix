@@ -1,0 +1,99 @@
+{
+  "H2_supported": false,
+  "criteria": "G1/G2 timely correct >=12/16; G3/G4 timely structural misattribution <=2/16; G5/G7 wrong-confident structural <=2/16",
+  "checks": {
+    "G1_timely_correct": false,
+    "G2_timely_correct": false,
+    "G3_structural_misattribution": true,
+    "G4_structural_misattribution": true,
+    "G5_wrong_confident": true,
+    "G7_wrong_confident": true
+  },
+  "groups": {
+    "G0_stable": {
+      "n": 16,
+      "timely_correct": 16,
+      "timely_structural": 0,
+      "wrong_confident_structural": 0,
+      "timely_unknown_trajectories": 0,
+      "post_unknown_trajectories": 0,
+      "majority_correct": 16,
+      "post_structural_trajectories": 2
+    },
+    "G1_fast": {
+      "n": 16,
+      "timely_correct": 0,
+      "timely_structural": 0,
+      "wrong_confident_structural": 0,
+      "timely_unknown_trajectories": 0,
+      "post_unknown_trajectories": 1,
+      "majority_correct": 4,
+      "post_structural_trajectories": 14
+    },
+    "G2_asymmetric": {
+      "n": 16,
+      "timely_correct": 0,
+      "timely_structural": 0,
+      "wrong_confident_structural": 0,
+      "timely_unknown_trajectories": 0,
+      "post_unknown_trajectories": 0,
+      "majority_correct": 0,
+      "post_structural_trajectories": 2
+    },
+    "G3_noise": {
+      "n": 16,
+      "timely_correct": 16,
+      "timely_structural": 2,
+      "wrong_confident_structural": 2,
+      "timely_unknown_trajectories": 0,
+      "post_unknown_trajectories": 0,
+      "majority_correct": 16,
+      "post_structural_trajectories": 5
+    },
+    "G4_transient": {
+      "n": 16,
+      "timely_correct": 16,
+      "timely_structural": 0,
+      "wrong_confident_structural": 0,
+      "timely_unknown_trajectories": 0,
+      "post_unknown_trajectories": 0,
+      "majority_correct": 0,
+      "post_structural_trajectories": 1
+    },
+    "G5_signal_loss": {
+      "n": 16,
+      "timely_correct": 1,
+      "timely_structural": 1,
+      "wrong_confident_structural": 1,
+      "timely_unknown_trajectories": 0,
+      "post_unknown_trajectories": 0,
+      "majority_correct": 0,
+      "post_structural_trajectories": 5
+    },
+    "G6_combined": {
+      "n": 16,
+      "timely_correct": 1,
+      "timely_structural": 1,
+      "wrong_confident_structural": 0,
+      "timely_unknown_trajectories": 0,
+      "post_unknown_trajectories": 0,
+      "majority_correct": 1,
+      "post_structural_trajectories": 5
+    },
+    "G7_heavy_tail": {
+      "n": 16,
+      "timely_correct": 1,
+      "timely_structural": 0,
+      "wrong_confident_structural": 0,
+      "timely_unknown_trajectories": 0,
+      "post_unknown_trajectories": 3,
+      "majority_correct": 1,
+      "post_structural_trajectories": 2
+    }
+  },
+  "timely_origins": [
+    175,
+    191
+  ],
+  "unknown_definition": "timely label UNKNOWN at origin 175 or 191; structural = FAST/ASYM/COMBINED"
+}

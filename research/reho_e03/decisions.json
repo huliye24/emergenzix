@@ -1,0 +1,203 @@
+{
+  "schema": "REHO-E03-DECISIONS-v1",
+  "seed": 20261231,
+  "H1": {
+    "H1_base_supported": true,
+    "H1_systematic_decline_supported": true,
+    "H1_practical_disappearance_supported": false,
+    "definition": "H1 base supported if p=0.025,sigma=1 cell passes grid support; systematic decline requires base supported and both direct contrasts (fast p=0.20,sigma=1 and noise p=0.025,sigma=3) have positive decline with bootstrap CI lower>0; practical disappearance additionally requires both stressed cells BELOW_PRACTICAL.",
+    "base": {
+      "gain": 0.24163053844418791,
+      "wins": 15,
+      "class": "SUPPORTED",
+      "ci_low": 0.15885113592602648,
+      "ci_high": 0.32487084133820165
+    },
+    "fast": {
+      "gain": -0.0001407617377395809,
+      "wins": 7,
+      "class": "BELOW_PRACTICAL",
+      "ci_low": -0.031669129383317035,
+      "ci_high": 0.031587573755811026
+    },
+    "noise": {
+      "gain": 0.0536525573906691,
+      "wins": 12,
+      "class": "SUPPORTED",
+      "ci_low": 0.007296670533876984,
+      "ci_high": 0.09700710749198824
+    },
+    "delta_fast": {
+      "point": 0.24177130018192727,
+      "ci_low": 0.1537415927311625,
+      "ci_high": 0.33146998034865055,
+      "support_decline": true
+    },
+    "delta_noise": {
+      "point": 0.1879779810535186,
+      "ci_low": 0.0948372865321585,
+      "ci_high": 0.2803794113179446,
+      "support_decline": true
+    },
+    "negative_controls": [
+      {
+        "group": "NEG_p025",
+        "gain": 0.010313929510630815,
+        "wins": 9,
+        "support_flag": 0
+      },
+      {
+        "group": "NEG_p020",
+        "gain": -0.00620463292455109,
+        "wins": 8,
+        "support_flag": 0
+      },
+      {
+        "group": "NEG_p050",
+        "gain": 0.01032188379583987,
+        "wins": 9,
+        "support_flag": 0
+      }
+    ],
+    "negative_control_false_advantage": false
+  },
+  "H2": {
+    "H2_supported": false,
+    "criteria": "G1/G2 timely correct >=12/16; G3/G4 timely structural misattribution <=2/16; G5/G7 wrong-confident structural <=2/16",
+    "checks": {
+      "G1_timely_correct": false,
+      "G2_timely_correct": false,
+      "G3_structural_misattribution": true,
+      "G4_structural_misattribution": true,
+      "G5_wrong_confident": true,
+      "G7_wrong_confident": true
+    },
+    "groups": {
+      "G0_stable": {
+        "n": 16,
+        "timely_correct": 16,
+        "timely_structural": 0,
+        "wrong_confident_structural": 0,
+        "timely_unknown_trajectories": 0,
+        "post_unknown_trajectories": 0,
+        "majority_correct": 16,
+        "post_structural_trajectories": 2
+      },
+      "G1_fast": {
+        "n": 16,
+        "timely_correct": 0,
+        "timely_structural": 0,
+        "wrong_confident_structural": 0,
+        "timely_unknown_trajectories": 0,
+        "post_unknown_trajectories": 1,
+        "majority_correct": 4,
+        "post_structural_trajectories": 14
+      },
+      "G2_asymmetric": {
+        "n": 16,
+        "timely_correct": 0,
+        "timely_structural": 0,
+        "wrong_confident_structural": 0,
+        "timely_unknown_trajectories": 0,
+        "post_unknown_trajectories": 0,
+        "majority_correct": 0,
+        "post_structural_trajectories": 2
+      },
+      "G3_noise": {
+        "n": 16,
+        "timely_correct": 16,
+        "timely_structural": 2,
+        "wrong_confident_structural": 2,
+        "timely_unknown_trajectories": 0,
+        "post_unknown_trajectories": 0,
+        "majority_correct": 16,
+        "post_structural_trajectories": 5
+      },
+      "G4_transient": {
+        "n": 16,
+        "timely_correct": 16,
+        "timely_structural": 0,
+        "wrong_confident_structural": 0,
+        "timely_unknown_trajectories": 0,
+        "post_unknown_trajectories": 0,
+        "majority_correct": 0,
+        "post_structural_trajectories": 1
+      },
+      "G5_signal_loss": {
+        "n": 16,
+        "timely_correct": 1,
+        "timely_structural": 1,
+        "wrong_confident_structural": 1,
+        "timely_unknown_trajectories": 0,
+        "post_unknown_trajectories": 0,
+        "majority_correct": 0,
+        "post_structural_trajectories": 5
+      },
+      "G6_combined": {
+        "n": 16,
+        "timely_correct": 1,
+        "timely_structural": 1,
+        "wrong_confident_structural": 0,
+        "timely_unknown_trajectories": 0,
+        "post_unknown_trajectories": 0,
+        "majority_correct": 1,
+        "post_structural_trajectories": 5
+      },
+      "G7_heavy_tail": {
+        "n": 16,
+        "timely_correct": 1,
+        "timely_structural": 0,
+        "wrong_confident_structural": 0,
+        "timely_unknown_trajectories": 0,
+        "post_unknown_trajectories": 3,
+        "majority_correct": 1,
+        "post_structural_trajectories": 2
+      }
+    },
+    "timely_origins": [
+      175,
+      191
+    ],
+    "unknown_definition": "timely label UNKNOWN at origin 175 or 191; structural = FAST/ASYM/COMBINED"
+  },
+  "H3": {
+    "H3_supported": false,
+    "primary_arm": "M2_selective",
+    "G0_wrong_adaptation_worlds": 2,
+    "G0_wrong_adaptation_world_ids": [
+      14,
+      15
+    ],
+    "G0_wrong_adaptation_guard": "<=1/16 trajectories",
+    "G0_wrong_adaptation_pass": false,
+    "G0_all_origin_es_degradation_M2": 0.01580562215616932,
+    "G0_degradation_guard": "<=5%",
+    "G0_degradation_pass": true,
+    "structural_pairs": {
+      "G1_fast": {
+        "improvement": 0.041502156016999026,
+        "worlds_better": 11,
+        "n": 16,
+        "pass": false
+      },
+      "G2_asymmetric": {
+        "improvement": 0.009348207132262032,
+        "worlds_better": 1,
+        "n": 16,
+        "pass": false
+      },
+      "G6_combined": {
+        "improvement": 0.011315456900609644,
+        "worlds_better": 4,
+        "n": 16,
+        "pass": false
+      }
+    },
+    "always_adaptive_comparison": {
+      "G0_all_origin_degradation": 0.06044180111655084,
+      "G1_post_gain": 0.10731576568823353,
+      "G2_post_gain": 0.04429806515153345,
+      "G6_post_gain": 0.07461696369601822
+    }
+  }
+}

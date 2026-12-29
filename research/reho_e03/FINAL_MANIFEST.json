@@ -1,0 +1,502 @@
+{
+  "schema": "REHO-E03-FINAL-MANIFEST-v1",
+  "date": "2026-12-29",
+  "seed_base": 20261231,
+  "decisions": {
+    "H1_systematic_decline": true,
+    "H1_practical_disappearance": false,
+    "H2": false,
+    "H3": false
+  },
+  "H2": false,
+  "H3": false,
+  "files": [
+    {
+      "path": "build_workbook.py",
+      "bytes": 15889,
+      "sha256": "dd1cbc33c14877b9218de8e57977c3406f71aaad5ab1b7da0a62e7d3b4c512da"
+    },
+    {
+      "path": "dataset_exp1.npz",
+      "bytes": 2804462,
+      "sha256": "20b82f8f4f6d2f1083f7d172b733dc39cbeb5cd7a98601dcd5caa47905e1487c"
+    },
+    {
+      "path": "dataset_exp2.npz",
+      "bytes": 418739,
+      "sha256": "f5f904c4723c2937be07d56762c6078139548bba025db4de372db38c1331147e"
+    },
+    {
+      "path": "dataset_manifest_exp1.json",
+      "bytes": 461,
+      "sha256": "f77000499b8fec49a02b1467b45f3a99887f1b8db3939aade79051aff261b3a2"
+    },
+    {
+      "path": "dataset_manifest_exp2.json",
+      "bytes": 541,
+      "sha256": "dfb0604ff7e167ba2930423b47ff33d9d870d127180b6da7a40a42565933527c"
+    },
+    {
+      "path": "decisions.json",
+      "bytes": 6220,
+      "sha256": "05ce2ddc68347c5fba89043e60362617735ab678a76b0371d148d2ecf8b804ec"
+    },
+    {
+      "path": "develop_stdout.log",
+      "bytes": 2330,
+      "sha256": "31739d5e616f1f0ed64a1e3eb8e78dabfe1517081371ac06498a9eb9c6226730"
+    },
+    {
+      "path": "develop_summary.json",
+      "bytes": 1107,
+      "sha256": "aba3491a6415283c79686e2e4a55e58d5f8a30a30fdc844b89db431282d15d3d"
+    },
+    {
+      "path": "excel_check.json",
+      "bytes": 2594,
+      "sha256": "59843f4bb29780978d7a5db97ede015df9cb141d58a4cd2adcf0e59b17f3c36a"
+    },
+    {
+      "path": "exp1_example_paths.csv",
+      "bytes": 51046,
+      "sha256": "c6dcd3b0277e03fe59b2f750efd9c189495bd96823b2e9c3c943f75b463db740"
+    },
+    {
+      "path": "exp1_grid_summary.csv",
+      "bytes": 21270,
+      "sha256": "b870b60f3a542a25ca2c821898910e41d3af89e35dc274d2333ced351951659c"
+    },
+    {
+      "path": "exp1_metrics_sealed.csv",
+      "bytes": 3732166,
+      "sha256": "7199917b5d3dd12a178371c55761a82de24ea0ea931f0d3b7acbc99dc9bc51b3"
+    },
+    {
+      "path": "exp1_metrics_sealed_full.csv",
+      "bytes": 6619443,
+      "sha256": "ab757e35e7779aff5a4b3f8fb31c8f5affc9c34eec910fb09d787a42a61baa95"
+    },
+    {
+      "path": "exp1_state_calibration.csv",
+      "bytes": 2364,
+      "sha256": "bbe5556f97069c86dde3eb2cbffc76fd62ac29802c3ad08c84219118e224be59"
+    },
+    {
+      "path": "exp1_state_probabilities_sealed.csv",
+      "bytes": 770142,
+      "sha256": "ed62680922c067e79f4e8297402011632db97f5388f84c5353f95f2508c2b842"
+    },
+    {
+      "path": "exp1_trajectory_summary.csv",
+      "bytes": 129674,
+      "sha256": "5ed72b166e79eab1dc5692cda65d170314f6a62a7f5a3881c0c1049cc3032f5a"
+    },
+    {
+      "path": "exp1_transition_events_sealed.csv",
+      "bytes": 3978974,
+      "sha256": "1d6570a07b9d9718ea1adec6690df5db65493e0eaea01a59e972cf4aa17bd4d8"
+    },
+    {
+      "path": "exp1_transition_summary.csv",
+      "bytes": 33883,
+      "sha256": "b3b5549b55dd9651bf3e19d6d7980269c32feabd0c22ac39fc4b4ee4e4a7a9df"
+    },
+    {
+      "path": "exp1_validation_metrics.csv",
+      "bytes": 1854039,
+      "sha256": "0cc176b368d457a4a11a903c39b7a14d031cfa6349e0d6e39c0505be047937d4"
+    },
+    {
+      "path": "exp1_validation_summary.csv",
+      "bytes": 16060,
+      "sha256": "885b352475d62b009cd498e62e52f1c01903daf02fdeb72707ea47b742b02c17"
+    },
+    {
+      "path": "exp1_validation_trajectory_summary.csv",
+      "bytes": 64677,
+      "sha256": "63128d97d2926d2d2ed789a20745d36096b5cb1584faa08a5d27dea68ad2b917"
+    },
+    {
+      "path": "exp2_alert_summary.csv",
+      "bytes": 425,
+      "sha256": "e3d963b52d174d6c8bd542aa51c5c70d8f7cbaa125b5549a1940a4f48c890f27"
+    },
+    {
+      "path": "exp2_confusion_by_group.csv",
+      "bytes": 380,
+      "sha256": "e63983fb7efcc74b5a0af3f490746414ea56112b1a35183e22c4896bc776429e"
+    },
+    {
+      "path": "exp2_confusion_matrix.csv",
+      "bytes": 297,
+      "sha256": "a32346d3e68e26ac418f736dda1d63e9a3b6bdab8402795c80ed6cacdf7eefe0"
+    },
+    {
+      "path": "exp2_contrasts.csv",
+      "bytes": 9247,
+      "sha256": "aebfa94f97e3dafca45560f66f5d815cba1f648a68822b4e9616d814010d6a96"
+    },
+    {
+      "path": "exp2_diagnostics_sealed.csv",
+      "bytes": 572894,
+      "sha256": "e6ecc38e7fae4997c1acd7da42c0d4f4f11336c1290bea72bc8b6e49ecd2a3e6"
+    },
+    {
+      "path": "exp2_example_paths.csv",
+      "bytes": 20351,
+      "sha256": "d975cd4b5bc8dada986eff96e38226c1dd0d1d45ac7a03c5aa6b23e35818863f"
+    },
+    {
+      "path": "exp2_failures.csv",
+      "bytes": 63,
+      "sha256": "814b90ed1d6335e514732b7b6d0be4cb2b576cc9286dab5a528d485509d6c26a"
+    },
+    {
+      "path": "exp2_metrics_sealed.csv",
+      "bytes": 770952,
+      "sha256": "8a0f844f416ddceb252c2555073b4a9e88cc63c798e62e4d52ebd3c93ed91562"
+    },
+    {
+      "path": "exp2_monitor_trace_sealed.csv",
+      "bytes": 4224628,
+      "sha256": "8774b5be61c2013784d2bc67748dbf06b4bc590f8de0c28a4060e53110336235"
+    },
+    {
+      "path": "exp2_risk_coverage.csv",
+      "bytes": 1271,
+      "sha256": "b6282f611dc8ecb1ceb1ed9668fbd9170e535c18d180d569ab5d21fdf8fc3927"
+    },
+    {
+      "path": "exp2_summary.csv",
+      "bytes": 10889,
+      "sha256": "3e37a7ef99d28c1c18540706bf6116d93744194e6760e55ddb859fde72bb2c58"
+    },
+    {
+      "path": "exp2_trajectory_diagnosis.csv",
+      "bytes": 8623,
+      "sha256": "6d81c2890eaa140cc46adc012ff3ffd9fae92bb818ca7fb11a8e8fe7bd27189e"
+    },
+    {
+      "path": "exp2_valid_diagnostics.csv",
+      "bytes": 60300,
+      "sha256": "49274ed6ab056a100f2b62c61fbc2f2cc20faaac1e8c2cef87fb0a1a0a8d2a9d"
+    },
+    {
+      "path": "exp2_world_alerts.csv",
+      "bytes": 5597,
+      "sha256": "79ddcabb3b5bf363099f79c9fdcdd263dda109f95ae914082cb6d0424546cd88"
+    },
+    {
+      "path": "exp2_world_contrasts.csv",
+      "bytes": 127616,
+      "sha256": "302bcb55e3b0285779945a65bd9505682bdfa7ed3173b6375ad5210f249d5124"
+    },
+    {
+      "path": "failure_records.csv",
+      "bytes": 70,
+      "sha256": "fbd9bf98e5101896e81565c60b62f2cf3ca343fffc5b1f17d867ec9756f9baf6"
+    },
+    {
+      "path": "freeze_manifest.json",
+      "bytes": 2021,
+      "sha256": "1e24f016eadadfda0cf88b326afbcee40afa7f89ce33f319c97d500b0a274419"
+    },
+    {
+      "path": "h1_decision.json",
+      "bytes": 1744,
+      "sha256": "8233673d4885149f403191f9db10579e88ad5204083f50ea1db11a3cf1dda741"
+    },
+    {
+      "path": "h2_decision.json",
+      "bytes": 2946,
+      "sha256": "1dae16cae6cf25058287ce3210feae554dc1afdd5586936473a9bb5d0ecedced"
+    },
+    {
+      "path": "h3_decision.json",
+      "bytes": 1043,
+      "sha256": "c5e8cc839149940ddf92074e3a07d8b55c8a29d050a3ba780bb06c40321941c6"
+    },
+    {
+      "path": "INDEPENDENT_REVIEW.md",
+      "bytes": 1633,
+      "sha256": "4f67823c1466a3ddefed3ce94b4009e1fade870d3991537f460f638522ac9a91"
+    },
+    {
+      "path": "matlab_run.log",
+      "bytes": 604,
+      "sha256": "36c690898923aa975de656229ac2cffef9c6979070d4e537a5e64cfcf0278680"
+    },
+    {
+      "path": "matlab_run_final.log",
+      "bytes": 177,
+      "sha256": "55329afc3fb979c6729617ad5369d5ad17f0129596e3887bf1ac1eb76778d3e0"
+    },
+    {
+      "path": "MATLAB_RUN_RECEIPT.json",
+      "bytes": 2088,
+      "sha256": "7bbfc5c5ec2c0e43e014aa028eb9c688ce48c9655536fa411483aa4dbe84a35e"
+    },
+    {
+      "path": "models_exp1.json",
+      "bytes": 44624,
+      "sha256": "8b04b5be1eb23672993003c42a67e3d4fd6564c5e640780444afe4f73e658732"
+    },
+    {
+      "path": "models_exp2.json",
+      "bytes": 2031,
+      "sha256": "75fa20334fa2976ec928ca9e1e37dc02fc2f2cfc4539eb557c858a9ce21f3da3"
+    },
+    {
+      "path": "plot_e03.m",
+      "bytes": 7381,
+      "sha256": "eca6a4c2e56feac6f81adca95cd4f1a7af2fb09a6c4783b5d459af933c0daf87"
+    },
+    {
+      "path": "preregistration.json",
+      "bytes": 202,
+      "sha256": "4b853dead167679b0fcb55f5704c47a8a260e047a6700dfd08d4e2edb7e92d87"
+    },
+    {
+      "path": "PREREGISTRATION.md",
+      "bytes": 16543,
+      "sha256": "7217e052ae12d840a17803226ea95a40e582570b11faa5ca79719b05cef893a3"
+    },
+    {
+      "path": "raw_trajectories_exp1.csv",
+      "bytes": 21419598,
+      "sha256": "0dffba688a1aedb17a447b384e7d9749001fd2b0023edf580ed8146643e4866a"
+    },
+    {
+      "path": "raw_trajectories_exp2.csv",
+      "bytes": 3980155,
+      "sha256": "7e3e6d9d36f6814fb043c9be9704a717b606071e27629c42c1d7d9688111cb1e"
+    },
+    {
+      "path": "REHO_E03_20261231_Results.xlsx",
+      "bytes": 4355627,
+      "sha256": "d692e97da6cc882e558d5772c5ae2309a9289a115ddf732cb69a14ce8cf861cb"
+    },
+    {
+      "path": "REHO_E03_WORK_REPORT.md",
+      "bytes": 10018,
+      "sha256": "7137f8ccc37266d29ba25f5f18c99c006e4fdb2ecb448a6f5392ba14d80411b9"
+    },
+    {
+      "path": "run_e03.py",
+      "bytes": 91081,
+      "sha256": "3fee50d2aa9298a6830fceb7bd2021137951dfafbbe0e6388aa0e44de8ed9077"
+    },
+    {
+      "path": "scenario_paths_exp2_sealed.npz",
+      "bytes": 13740510,
+      "sha256": "b0e9feb654e68a310346de3c932ec7df5f82a0fe0b54628bc883c170a6f5b89b"
+    },
+    {
+      "path": "scenario_paths_sealed.npz",
+      "bytes": 116172309,
+      "sha256": "c4a22836aa1b9df70d46c3a176072f7b6ccebe942398944cedd64657ddf119f8"
+    },
+    {
+      "path": "scenario_paths_validation.npz",
+      "bytes": 58067645,
+      "sha256": "be0d0a0824705773081fbfc03e58a0af8120be2c43c7d3104022c161fc1b9e04"
+    },
+    {
+      "path": "sealed_stdout.log",
+      "bytes": 894,
+      "sha256": "6edd49d28450897cb5a3b024edec20e5701178715a57a34b323650feea46b312"
+    },
+    {
+      "path": "sealed_test_results.json",
+      "bytes": 11998,
+      "sha256": "1e63a1086ff21f1993461297e979b309a5b6165e70aba41c91c42eb092a288f3"
+    },
+    {
+      "path": "stage_develop.json",
+      "bytes": 1350,
+      "sha256": "50d70449a99b3cd6414e88aaf81ff393760296b777b86fb852207782ac0e4e0f"
+    },
+    {
+      "path": "stage_sealed.json",
+      "bytes": 628,
+      "sha256": "b2880c69989653520b10cbd438a2ee9bffd3cb447b524bc3a72bf4c78a4a8852"
+    },
+    {
+      "path": "test_e03.py",
+      "bytes": 8321,
+      "sha256": "6f0b112f8ac2e92b2f59cbd5a31e51de2c492c3ca50c39417568854978b829dd"
+    },
+    {
+      "path": "verification_report.json",
+      "bytes": 11439,
+      "sha256": "b2015cf827bb9d6eebcf6d2dc33fd6bc9aa10f0b9439cddacf4fb945055177ab"
+    },
+    {
+      "path": "verify_e03.py",
+      "bytes": 15552,
+      "sha256": "610e497fa7d45f770caf29398f5065fdc1afe6c1f66ca363b118281478a1ab81"
+    },
+    {
+      "path": "verify_stdout.log",
+      "bytes": 488,
+      "sha256": "4fd718c1aade94dbb7b9bd2b2ece1d1dc8ed9ba2b4468393cc9bd120fa943ff0"
+    },
+    {
+      "path": "world_manifest_exp1.csv",
+      "bytes": 8517,
+      "sha256": "c8ce3af3eb9fc990bde4d06facd26da852c99e3e8e750380fb2511c1f77282fa"
+    },
+    {
+      "path": "world_manifest_exp2.csv",
+      "bytes": 1119,
+      "sha256": "65f63bc80afbaeccb10a026fbdad2d7399cab243c888ffa0a4a70a24942437ed"
+    },
+    {
+      "path": "figures_matlab/fig01_boundary_heatmap.png",
+      "bytes": 128477,
+      "sha256": "6cef07bdca36685d7e3ba1079c96194c8ac584bd498d70e272bf789e96c4b29d"
+    },
+    {
+      "path": "figures_matlab/fig02_snr_curves.png",
+      "bytes": 146099,
+      "sha256": "7a304b7369728902706fd91541d5bb80835ac927f19f2bddde75c1136005df94"
+    },
+    {
+      "path": "figures_matlab/fig03_persistence_curves.png",
+      "bytes": 165451,
+      "sha256": "897414232f163fafa68bbce3ed088c2adc4c42307ab32661f6a71d6816b17da1"
+    },
+    {
+      "path": "figures_matlab/fig04_mechanism_confusion.png",
+      "bytes": 97379,
+      "sha256": "ae84c566afdc0f3485237b062e395161ef2802a727f1fc8fcdb88d75ab39edef"
+    },
+    {
+      "path": "figures_matlab/fig05_risk_coverage.png",
+      "bytes": 86499,
+      "sha256": "cbf6000c859fbf8f9146bc81f6ece22f20d0b2e219cf49dfa629a3c8a1c476a2"
+    },
+    {
+      "path": "figures_matlab/fig06_typical_failure_path.png",
+      "bytes": 167940,
+      "sha256": "2dc8b94ca829e3a75cd0683e6db7006eb91e7aa37819e40ea4f23d8beb32a605"
+    },
+    {
+      "path": "paper/fig01_boundary_heatmap.png",
+      "bytes": 128477,
+      "sha256": "6cef07bdca36685d7e3ba1079c96194c8ac584bd498d70e272bf789e96c4b29d"
+    },
+    {
+      "path": "paper/fig02_snr_curves.png",
+      "bytes": 146099,
+      "sha256": "7a304b7369728902706fd91541d5bb80835ac927f19f2bddde75c1136005df94"
+    },
+    {
+      "path": "paper/fig03_persistence_curves.png",
+      "bytes": 165451,
+      "sha256": "897414232f163fafa68bbce3ed088c2adc4c42307ab32661f6a71d6816b17da1"
+    },
+    {
+      "path": "paper/fig04_mechanism_confusion.png",
+      "bytes": 97379,
+      "sha256": "ae84c566afdc0f3485237b062e395161ef2802a727f1fc8fcdb88d75ab39edef"
+    },
+    {
+      "path": "paper/fig05_risk_coverage.png",
+      "bytes": 86499,
+      "sha256": "cbf6000c859fbf8f9146bc81f6ece22f20d0b2e219cf49dfa629a3c8a1c476a2"
+    },
+    {
+      "path": "paper/fig06_typical_failure_path.png",
+      "bytes": 167940,
+      "sha256": "2dc8b94ca829e3a75cd0683e6db7006eb91e7aa37819e40ea4f23d8beb32a605"
+    },
+    {
+      "path": "paper/REHO_E03_WORK_REPORT.aux",
+      "bytes": 840,
+      "sha256": "f3986bda05df5b2df7722f7920ea4abd92917ce90f09826f34d99eec8dedfb75"
+    },
+    {
+      "path": "paper/REHO_E03_WORK_REPORT.log",
+      "bytes": 44036,
+      "sha256": "4e267bc484f0e871fbd7f3d4a9b6449cd2b009c013e4f0cb3a2dc6a975715c42"
+    },
+    {
+      "path": "paper/REHO_E03_WORK_REPORT.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "paper/REHO_E03_WORK_REPORT.pdf",
+      "bytes": 198119,
+      "sha256": "50ba5c2a7ae764c1db565e0470773bcb333e7c612e8ee92653cf4b989ab001df"
+    },
+    {
+      "path": "paper/REHO_E03_WORK_REPORT.tex",
+      "bytes": 7883,
+      "sha256": "bce0f319de4eef92d6b925c44b78dd77176d736b5bae243e8edb7d855821c88d"
+    },
+    {
+      "path": "paper/Reho_E03_WorkingPaper_v0.1.aux",
+      "bytes": 9583,
+      "sha256": "443f4879154b6704357b4e5d4190bc44e4fa73cc1dae4a3220b695f46763b118"
+    },
+    {
+      "path": "paper/Reho_E03_WorkingPaper_v0.1.log",
+      "bytes": 24790,
+      "sha256": "a9e8d3f0ff5b844aa5533e17f6aa3b3579baec490a8d18d411f0eaec36d81304"
+    },
+    {
+      "path": "paper/Reho_E03_WorkingPaper_v0.1.out",
+      "bytes": 4618,
+      "sha256": "1dccd9762a1e8e968e3af9d4db7575800316b6fe2297e3f45a2413f643728a73"
+    },
+    {
+      "path": "paper/Reho_E03_WorkingPaper_v0.1.pdf",
+      "bytes": 862896,
+      "sha256": "33e39d804571f85b23053af4eb3606eb4a73086dfed283315d1db3156403b0ee"
+    },
+    {
+      "path": "paper/Reho_E03_WorkingPaper_v0.1.tex",
+      "bytes": 37677,
+      "sha256": "9149452f3a2309645cc74a0a3e71324dedd18678f16fb87555aec94658445a2f"
+    },
+    {
+      "path": "paper/rep-1.png",
+      "bytes": 197231,
+      "sha256": "1ee2fc22214b61fc18f7e4033ca4db36c4040299f8fdb85b9e5220be5ff31925"
+    },
+    {
+      "path": "matlab_data/confusion_by_group.csv",
+      "bytes": 380,
+      "sha256": "e63983fb7efcc74b5a0af3f490746414ea56112b1a35183e22c4896bc776429e"
+    },
+    {
+      "path": "matlab_data/confusion_matrix.csv",
+      "bytes": 297,
+      "sha256": "a32346d3e68e26ac418f736dda1d63e9a3b6bdab8402795c80ed6cacdf7eefe0"
+    },
+    {
+      "path": "matlab_data/example_paths.csv",
+      "bytes": 51046,
+      "sha256": "c6dcd3b0277e03fe59b2f750efd9c189495bd96823b2e9c3c943f75b463db740"
+    },
+    {
+      "path": "matlab_data/exp2_contrasts.csv",
+      "bytes": 9247,
+      "sha256": "aebfa94f97e3dafca45560f66f5d815cba1f648a68822b4e9616d814010d6a96"
+    },
+    {
+      "path": "matlab_data/grid_summary.csv",
+      "bytes": 21270,
+      "sha256": "b870b60f3a542a25ca2c821898910e41d3af89e35dc274d2333ced351951659c"
+    },
+    {
+      "path": "matlab_data/risk_coverage.csv",
+      "bytes": 1271,
+      "sha256": "b6282f611dc8ecb1ceb1ed9668fbd9170e535c18d180d569ab5d21fdf8fc3927"
+    }
+  ],
+  "files_count": 97,
+  "note": "Sealed evidence was evaluated once; original sealed artifacts unchanged. Derived files: exp1_metrics_sealed_full.csv, exp2_confusion_by_group.csv. Same-machine code-path verification; not external KTB/human."
+}
