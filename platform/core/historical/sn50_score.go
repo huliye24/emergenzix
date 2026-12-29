@@ -403,14 +403,15 @@ func SN50PairedDifference(m SN50MetricSpec, base, candidate float64) (SN50Differ
 }
 
 const (
-	SN50MaxLabelRows = 256 // transport bound includes retrospective unavailable rows
-	SN50MaxCohort    = 64  // JLM1471/KRAEX07 frozen fixture bound
-	SN50MaxExternal  = 64
-	SN50MinExternal  = 20
-	SN50MaxBootstrap = 256
-	SN50Hold         = "HOLD"
-	SN50FixtureOnly  = "FIXTURE_ONLY"
-	SN50Unavailable  = "UNAVAILABLE"
+	SN50MaxEconomicRows = 2048 // independent transport cap (no predictive evidence authority)
+	SN50MaxLabelRows    = 256  // transport bound includes retrospective unavailable rows
+	SN50MaxCohort       = 64   // JLM1471/KRAEX07 frozen fixture bound
+	SN50MaxExternal     = 64
+	SN50MinExternal     = 20
+	SN50MaxBootstrap    = 256
+	SN50Hold            = "HOLD"
+	SN50FixtureOnly     = "FIXTURE_ONLY"
+	SN50Unavailable     = "UNAVAILABLE"
 )
 
 type SN50Permutation struct{ SampleID, DonorID string }
@@ -699,6 +700,7 @@ type SN50StratumResult struct {
 type SN50Comparison struct {
 	Status, Reason, PlanSHA, LogicalExperimentKey, MetricKind, MetricDirection, MetricClass string
 	Expected, Matched                                                                       int
+	EconomicEnvelopeReasons                                                                 map[string]int
 	Strata                                                                                  []SN50StratumResult
 }
 
@@ -738,6 +740,11 @@ func sn50PredictCell(p SN50CohortPlan, k SN50Key, ev, status, reason string, pre
 	if source == p.Manifest.Request.Source && pred.FeatureAvailableAt > p.Manifest.Request.DataCutoff {
 		c.Status = SN50Invalid
 		c.Reason = "FROZEN_FEATURE_CUTOFF"
+		return c
+	}
+	if gate := sn50PredictionGate(p.Metric, *pred); gate.Status != SN50Complete {
+		c.Status = gate.Status
+		c.Reason = gate.Reason
 		return c
 	}
 	if p.ReviewAt < k.TargetAt {
@@ -1010,7 +1017,7 @@ func sn50ExternalSummary(p SN50CohortPlan, rows []sn50Case, sources []SN50Extern
 // a separate economic ledger panel never feeds predictive scores.
 func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Label, receipts []SN50ArmReceipt, external []SN50ExternalReceipt, economic []SN50EconomicReceipt) (SN50Comparison, error) {
 	b, err := sn50BindPlan(p)
-	if err != nil || expectedSHA != b.sha || len(labels) > SN50MaxLabelRows || len(receipts) > len(b.keys)*8 || len(external) > len(b.keys)*len(b.sources) || len(economic) > len(b.keys)*8 {
+	if err != nil || expectedSHA != b.sha || len(labels) > SN50MaxLabelRows || len(receipts) > len(b.keys)*8 || len(external) > len(b.keys)*len(b.sources) {
 		return SN50Comparison{Status: "INVALID", Reason: "PLAN_OR_ENVELOPE"}, errors.New("invalid frozen comparison envelope")
 	}
 	invalid := func(reason string) (SN50Comparison, error) {
@@ -1062,16 +1069,6 @@ func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Lab
 		}
 		armMap[id] = r
 	}
-	for _, r := range economic {
-		if !armOK(r.Key, r.Mask, r.PlanSHA, r.ArmID, r.ArmSpecSHA, r.EvidenceSHA) {
-			return invalid("ECONOMIC_BINDING")
-		}
-		id := sn50MaskKey{r.Key.SampleID, r.Mask}
-		if _, ok := econMap[id]; ok {
-			return invalid("DUPLICATE_ECONOMIC_RECEIPT")
-		}
-		econMap[id] = r
-	}
 	sourceMap := map[string]SN50ExternalSource{}
 	for _, s := range b.sources {
 		sourceMap[s.SourceID] = s
@@ -1086,6 +1083,67 @@ func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Lab
 			return invalid("DUPLICATE_EXTERNAL_RECEIPT")
 		}
 		extMap[id] = r
+	}
+	// Economic evidence is a separate, optional, retrospective panel. First
+	// exclude all not-yet-visible rows, then audit visible identities in
+	// its own ledger. A duplicate/colliding or malformed economic receipt
+	// can make economic evidence unavailable, never invalidate valid
+	// prediction labels/forecast receipts or manufacture an economic score.
+	econBad := map[sn50MaskKey]string{}
+	econSlots := map[sn50MaskKey]bool{}
+	econOwners := map[string]sn50MaskKey{}
+	var econEnvelope map[string]int
+	addEconEnvelope := func(reason string, n int) {
+		if econEnvelope == nil {
+			econEnvelope = map[string]int{}
+		}
+		econEnvelope[reason] += n
+	}
+	if len(economic) > SN50MaxEconomicRows {
+		addEconEnvelope("ECONOMIC_TRANSPORT_BOUND", len(economic))
+	} else {
+		for _, r := range economic {
+			if r.AvailableAt == 0 || (SN50UnixSecond(r.AvailableAt) && r.AvailableAt > p.ReviewAt) {
+				continue
+			}
+			if expected, ok := b.wanted[r.Key.SampleID]; ok && expected.TargetAt > p.ReviewAt {
+				continue
+			}
+			if SN50UnixSecond(r.Key.TargetAt) && r.Key.TargetAt > p.ReviewAt {
+				continue
+			}
+			if !keyOK(r.Key) || r.Mask < 0 || r.Mask >= 8 {
+				addEconEnvelope("ECONOMIC_UNREGISTERED_KEY_OR_MASK", 1)
+				continue
+			}
+			id := sn50MaskKey{r.Key.SampleID, r.Mask}
+			if econSlots[id] {
+				econBad[id] = "DUPLICATE_ECONOMIC_RECEIPT"
+				delete(econMap, id)
+				continue
+			}
+			econSlots[id] = true
+			if !SN50UnixSecond(r.AvailableAt) || r.AvailableAt < r.Key.TargetAt {
+				econBad[id] = "INVALID_ECONOMIC_AVAILABILITY"
+				continue
+			}
+			if r.PlanSHA != b.sha || r.ArmID != p.MaskArmIDs[r.Mask] || r.ArmSpecSHA != b.armSpec[r.Mask] {
+				econBad[id] = "ECONOMIC_BINDING"
+				continue
+			}
+			if !SN50Digest(r.EvidenceSHA) || seen[r.EvidenceSHA] {
+				econBad[id] = "ECONOMIC_EVIDENCE_IDENTITY"
+				continue
+			}
+			if prev, ok := econOwners[r.EvidenceSHA]; ok {
+				econBad[id] = "DUPLICATE_ECONOMIC_EVIDENCE"
+				econBad[prev] = "DUPLICATE_ECONOMIC_EVIDENCE"
+				delete(econMap, prev)
+				continue
+			}
+			econOwners[r.EvidenceSHA] = id
+			econMap[id] = r
+		}
 	}
 	getLabel := func(id string) *SN50Label {
 		l, ok := labelMap[id]
@@ -1107,8 +1165,12 @@ func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Lab
 				r.primary[mask] = sn50Empty(k, SN50Missing, "ABSENT_MASK_RECEIPT")
 				r.control[mask] = r.primary[mask]
 			}
-			if a, ok := econMap[id]; ok {
+			if reason, ok := econBad[id]; ok {
+				r.economic[mask] = sn50Empty(k, SN50Invalid, reason)
+			} else if a, ok := econMap[id]; ok {
 				r.economic[mask] = sn50EconomicCell(p, k, a)
+			} else if p.ReviewAt < k.TargetAt {
+				r.economic[mask] = sn50Empty(k, SN50Pending, "ECONOMIC_HORIZON_PENDING")
 			} else {
 				r.economic[mask] = sn50Empty(k, SN50Missing, "ABSENT_ECONOMIC_RECEIPT")
 			}
@@ -1122,7 +1184,7 @@ func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Lab
 		}
 		all = append(all, r)
 	}
-	out := SN50Comparison{Status: SN50FixtureOnly, PlanSHA: b.sha, LogicalExperimentKey: b.manifestKey, MetricKind: p.Metric.Kind, MetricDirection: p.Metric.Direction, MetricClass: p.Metric.Class(), Expected: len(all)}
+	out := SN50Comparison{Status: SN50FixtureOnly, PlanSHA: b.sha, LogicalExperimentKey: b.manifestKey, MetricKind: p.Metric.Kind, MetricDirection: p.Metric.Direction, MetricClass: p.Metric.Class(), Expected: len(all), EconomicEnvelopeReasons: econEnvelope}
 	for i := 0; i < len(all); {
 		stratum := sn50Stratum(all[i].key)
 		j := i + 1
@@ -1143,7 +1205,7 @@ func CompareSynthScoresV2(p SN50CohortPlan, expectedSHA string, labels []SN50Lab
 			x.ControlStatus = SN50Hold
 			out.Status = SN50Hold
 		}
-		if x.EconomicMatched != len(rows) {
+		if x.EconomicMatched != len(rows) || len(econEnvelope) != 0 {
 			x.EconomicStatus = SN50Unavailable
 		}
 		out.Matched += x.Matched

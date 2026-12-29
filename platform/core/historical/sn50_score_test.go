@@ -647,3 +647,74 @@ func TestSN50PairWireGoldenCrossPackageDigest(t *testing.T) {
 		t.Fatalf("cross-package wire digest mismatch %s %v raw=%s", sha, e, raw)
 	}
 }
+
+func TestSN50UnavailableEconomicAppendInvariance(t *testing.T) {
+	p := sn50TestPlan(t, SN50DirectionAccuracy, nil, 0)
+	x := sn50TestInputs(t, p)
+	// Remove one legitimately expected economic cell; its future replacement
+	// may be malformed or share a valid forecast digest, but is not as-of data.
+	late := x.economic[0]
+	x.economic = x.economic[1:]
+	before := sn50Compare(t, p, x)
+	if before.Status != SN50FixtureOnly || before.Strata[0].EconomicStatus != SN50Unavailable || before.Strata[0].Economic[0].Cells[0].EvidenceSHA != "" {
+		t.Fatalf("absent economic receipt mishandled %+v", before)
+	}
+	late.AvailableAt = p.ReviewAt + 1
+	late.EvidenceSHA = x.arms[0].EvidenceSHA
+	late.CostModelSHA = "invalid-later-cost"
+	late.NetReturn = sn50TF(math.NaN())
+	unavailable := late
+	unavailable.AvailableAt = 0
+	unavailable.Key.WindowID = "invalid-unavailable-window"
+	x.economic = append(x.economic, late, unavailable, late)
+	after := sn50Compare(t, p, x)
+	if !reflect.DeepEqual(before, after) {
+		t.Fatalf("unavailable economic evidence contaminated as-of prediction/ledger")
+	}
+	// Visible collision is confined to the economic panel, never a
+	// synthetic authorization of a forecast evidence digest as net return.
+	colliding := sn50TestInputs(t, p).economic[0]
+	colliding.EvidenceSHA = x.arms[0].EvidenceSHA
+	x.economic = append(x.economic, colliding)
+	after = sn50Compare(t, p, x)
+	if after.Status != SN50FixtureOnly || !reflect.DeepEqual(after.Strata[0].Masks, before.Strata[0].Masks) ||
+		after.Strata[0].EconomicStatus != SN50Unavailable || after.Strata[0].Economic[0].Cells[0].Reason != "ECONOMIC_EVIDENCE_IDENTITY" ||
+		after.Strata[0].Economic[0].Cells[0].Known {
+		t.Fatalf("visible economic collision poisoned forecast %+v", after)
+	}
+	p2 := sn50TestPlan(t, SN50DirectionAccuracy, nil, 0)
+	p2.ReviewAt = p2.Keys[len(p2.Keys)-1].DecisionAt
+	y := sn50TestInputs(t, p2)
+	early := sn50Compare(t, p2, y)
+	for _, c := range early.Strata[0].Economic[0].Cells {
+		if c.Status != SN50Pending || c.EvidenceSHA != "" || c.Known {
+			t.Fatalf("immature economic receipt exposed %+v", c)
+		}
+	}
+}
+func TestSN50MalformedForecastPrecedesUnavailableLabel(t *testing.T) {
+	p := sn50TestPlan(t, SN50DirectionAccuracy, nil, 0)
+	p.ReviewAt = p.Keys[len(p.Keys)-1].DecisionAt
+	x := sn50TestInputs(t, p)
+	x.arms[0].Prediction.Return = sn50TF(math.NaN())
+	x.arms[1].Prediction.FeatureObservedAt = x.arms[1].Prediction.FeatureEventAt - 1
+	r := sn50Compare(t, p, x)
+	for _, m := range []int{0, 1} {
+		c := r.Strata[0].Masks[m].Cells[0]
+		if c.Status != SN50Invalid || c.Known || c.LabelEvidenceSHA != "" {
+			t.Fatalf("invalid forecast hidden as pending or label leakage %+v", c)
+		}
+	}
+}
+
+func TestSN50EconomicTransportBoundIsSeparate(t *testing.T) {
+	p := sn50TestPlan(t, SN50DirectionAccuracy, nil, 0)
+	x := sn50TestInputs(t, p)
+	before := sn50Compare(t, p, x)
+	x.economic = make([]SN50EconomicReceipt, SN50MaxEconomicRows+1)
+	after := sn50Compare(t, p, x)
+	if after.Status != before.Status || !reflect.DeepEqual(after.Strata[0].Masks, before.Strata[0].Masks) ||
+		after.Strata[0].EconomicStatus != SN50Unavailable || after.EconomicEnvelopeReasons["ECONOMIC_TRANSPORT_BOUND"] != SN50MaxEconomicRows+1 {
+		t.Fatal("economic transport failure contaminated predictive ledger")
+	}
+}
