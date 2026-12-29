@@ -2,18 +2,11 @@
 
 These rules apply to Codex, Claude Code, other coding agents, and human contributors.
 
-## 1. Start with the product boundary
+## 1. Research-first boundary and Dot handoff (2026-12-29)
 
-Before changing code, read:
+Owner decision: GPT-OSS workers are stopped. Dot is the intended primary research coordinator and executor, using authorized tools only. Do not enqueue new work for GPT-OSS or restart its services without a new owner decision. Existing engineering infrastructure remains a support layer; research and model evidence are the priority. Read [Research Charter](docs/RESEARCH_CHARTER.md) and [Dot research handoff](docs/DOT_RESEARCH_HANDOFF.md) before planning Reho work.
 
-- [README.md](README.md)
-- [Product scope](docs/PRODUCT_SCOPE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Provisional architecture](docs/ARCHITECTURE.md)
-- [Strategy lifecycle](docs/STRATEGY_LIFECYCLE.md)
-- [Security policy](SECURITY.md)
-
-Emergenzix is the product repository. NEMT remains the research and experiment repository. Do not move research notebooks, raw datasets, GPU artifacts, MATLAB experiments, or unrelated prototypes here without an explicit decision.
+Do not assume Dot has GitHub write access, cloud access, or a running scheduler. Verify capabilities and report blockers before attempting work. Preserve the existing trading safety rules and research data rights. Historical NEMT and Kairos boundaries remain intact unless separately reviewed.
 
 ## 2. Mandatory micro-task protocol
 
