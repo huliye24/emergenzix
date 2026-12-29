@@ -43,6 +43,16 @@
 | T324.6 | P1 | staged | WORKER-HIST | [T324.6-capital-survival-envelope.md](T324.6-capital-survival-envelope.md) |
 | T324.7 | P1 | staged | VERIFIER | [T324.7-trend-persistence-benchmark.md](T324.7-trend-persistence-benchmark.md) |
 
+| T326.1 | P1 | staged | WORKER-HIST | [T326.1-frozen-experiment-manifest.md](T326.1-frozen-experiment-manifest.md) |
+| T326.2 | P1 | staged | WORKER-HIST | [T326.2-sn8-equity-risk-audit.md](T326.2-sn8-equity-risk-audit.md) |
+| T326.3 | P1 | staged | WORKER-HIST | [T326.3-sn50-forecast-scoring.md](T326.3-sn50-forecast-scoring.md) |
+| T326.4 | P1 | staged | WORKER-HIST | [T326.4-sn10-allocation-turnover-repair.md](T326.4-sn10-allocation-turnover-repair.md) |
+| T326.5 | P1 | staged | WORKER-HIST | [T326.5-bull-bear-asymmetry-experiment.md](T326.5-bull-bear-asymmetry-experiment.md) |
+| T326.6 | P1 | staged | WORKER-HIST | [T326.6-trend-persistence-exit-experiment.md](T326.6-trend-persistence-exit-experiment.md) |
+| T326.7 | P1 | staged | VERIFIER | [T326.7-recurring-experiment-battery-runner.md](T326.7-recurring-experiment-battery-runner.md) |
+
 机器可读来源：`../board.json`。
+
+T326 cards are staged in GitHub but are not intake-eligible until the live runtime board has the exact T900 dependency graph and the dependency gate is verified. Do not count them in the existing 52-card sprint.
 
 T324 cards are staged in GitHub but are not intake-eligible until the runtime board has the exact T900 dependency graph. Do not count them in the existing 52-card sprint.
