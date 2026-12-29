@@ -60,6 +60,8 @@ func (l *Ledger) Apply(e Event) (EventResult, error) {
 
 	next := l.Position
 	next.Tranches = append([]Tranche(nil), l.Position.Tranches...)
+	nextCash := l.Cash
+	nextRealizedPnL := l.RealizedPnL
 	realized := 0.0
 
 	switch e.Kind {
@@ -94,7 +96,7 @@ func (l *Ledger) Apply(e Event) (EventResult, error) {
 			ID: e.TrancheID, Side: e.Side, Quantity: e.Quantity,
 			EntryPrice: e.Price, StopPrice: e.StopPrice,
 		})
-		l.Cash -= e.Fee
+		nextCash -= e.Fee
 
 	case EventReduce, EventTakeProfit, EventExit:
 		if len(next.Tranches) == 0 || next.Instrument != e.Instrument {
@@ -113,22 +115,16 @@ func (l *Ledger) Apply(e Event) (EventResult, error) {
 		remaining := e.Quantity
 		kept := make([]Tranche, 0, len(next.Tranches))
 		for _, t := range next.Tranches {
-			closeQty := math.Min(remaining, t.Quantity)
-			if closeQty > 0 {
-				realized += float64(t.Side.Sign()) * (e.Price-t.EntryPrice) * closeQty
-				t.Quantity -= closeQty
-				remaining -= closeQty
+			if remaining <= quantityEpsilon {
+				kept = append(kept, t)
+				continue
 			}
+			closeQty := math.Min(remaining, t.Quantity)
+			realized += float64(t.Side.Sign()) * (e.Price-t.EntryPrice) * closeQty
+			t.Quantity -= closeQty
+			remaining -= closeQty
 			if t.Quantity > quantityEpsilon {
 				kept = append(kept, t)
-			}
-			if remaining <= quantityEpsilon {
-				// Keep all remaining tranches unchanged.
-				for _, rest := range next.Tranches[len(kept):] {
-					if rest.ID == t.ID {
-						continue
-					}
-				}
 			}
 		}
 		if remaining > quantityEpsilon {
@@ -138,8 +134,8 @@ func (l *Ledger) Apply(e Event) (EventResult, error) {
 		if len(kept) == 0 {
 			next = Position{Side: domain.Flat}
 		}
-		l.Cash += realized - e.Fee
-		l.RealizedPnL += realized
+		nextCash += realized - e.Fee
+		nextRealizedPnL += realized
 
 	case EventStopUpdate:
 		if len(next.Tranches) == 0 || next.Instrument != e.Instrument ||
@@ -176,10 +172,12 @@ func (l *Ledger) Apply(e Event) (EventResult, error) {
 	if err := next.Validate(); err != nil {
 		return EventResult{}, err
 	}
-	if !finite(l.Cash) || !finite(l.RealizedPnL+realized) {
+	if !finite(nextCash) || !finite(nextRealizedPnL) {
 		return EventResult{}, errors.New("ledger arithmetic became non-finite")
 	}
 	l.Position = next
+	l.Cash = nextCash
+	l.RealizedPnL = nextRealizedPnL
 	l.lastTimestamp = e.TimestampMS
 	l.seenIDs[e.ID] = struct{}{}
 	l.Events = append(l.Events, e)
