@@ -1,6 +1,7 @@
 import unittest
 
 import reho_r02 as model
+import reho_r02_verify as check
 
 
 class StateFilterTests(unittest.TestCase):
@@ -36,3 +37,15 @@ class StateFilterTests(unittest.TestCase):
                        for x in (1., -1.)]
         self.assertGreater(plus[0], minus[0])
         self.assertEqual(plus[1], minus[1])
+
+    def test_independent_replay_and_corruption(self):
+        xs, labels = zip(*model.trajectory(440001, True))
+        rows = [list(p) + [s] for p, s in zip(model.filter_online(xs, self.params), labels)][32:]
+        params = check.train()
+        _, difference = check.check_path(440001, rows, params, True)
+        self.assertLess(difference, 1e-9)
+        with self.assertRaises(ValueError):
+            check.check_path(440001, rows[:-1], params, True)
+        rows[0][0] = 2
+        with self.assertRaises(ValueError):
+            check.check_path(440001, rows, params, True)
