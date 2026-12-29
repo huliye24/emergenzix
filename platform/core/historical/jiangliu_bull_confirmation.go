@@ -261,26 +261,41 @@ func JLM02Audit(p JLM02Plan, rows []JLM02Evidence) (JLM02Report, error) {
 			missing := false
 			negative := false
 			var next JLM02Stage
+			active := out.Stage != JLM02ObserveStage
+			retained := false
+			// Evaluate repeated relevant evidence even when it is not the next
+			// advancing event: a known contradiction must invalidate; missing
+			// evidence cannot silently preserve a qualifying path.
 			switch {
-			case out.Stage == JLM02ObserveStage && x.Kind == JLM02Breakout:
+			case x.Kind == JLM02Breakout:
 				missing = jlm02Missing(x.ClosePosition)
 				if !missing {
 					if *x.ClosePosition >= q.MinBreakoutClose {
-						next = JLM02CandidateStage
-						breakoutAt = x.EventAt
+						if !active {
+							next = JLM02CandidateStage
+							breakoutAt = x.EventAt
+						} else {
+							retained = true
+						}
+					} else if active {
+						negative = true
 					} else {
 						d.Reason = "BREAKOUT_CLOSE_BELOW_THRESHOLD"
 					}
 				}
-			case out.Stage == JLM02CandidateStage && x.Kind == JLM02Support:
+			case active && x.Kind == JLM02Support:
 				missing = jlm02Missing(x.Participation) || (q.RequireDepthRecovery && jlm02Missing(x.DepthRecovery))
 				if !missing {
 					negative = *x.Participation < q.MinParticipation || (q.RequireDepthRecovery && *x.DepthRecovery < q.MinDepthRecovery)
 					if !negative {
-						next = JLM02WaitingStage
+						if out.Stage == JLM02CandidateStage {
+							next = JLM02WaitingStage
+						} else {
+							retained = true
+						}
 					}
 				}
-			case out.Stage == JLM02WaitingStage && x.Kind == JLM02Pullback:
+			case active && x.Kind == JLM02Pullback:
 				missing = jlm02Missing(x.ClosePosition, x.PullbackDepth) || x.PullbackDuration == nil
 				if !missing {
 					if breakoutAt.IsZero() || *x.PullbackDuration > x.EventAt.Sub(breakoutAt) {
@@ -288,7 +303,13 @@ func JLM02Audit(p JLM02Plan, rows []JLM02Evidence) (JLM02Report, error) {
 					}
 					negative = *x.ClosePosition < q.MinPullbackClose || *x.PullbackDepth > q.MaxPullbackDepth || *x.PullbackDuration < q.MinPullbackDuration || *x.PullbackDuration > q.MaxPullbackDuration
 					if !negative {
-						next = JLM02HeldStage
+						if out.Stage == JLM02WaitingStage {
+							next = JLM02HeldStage
+						} else if out.Stage != JLM02CandidateStage {
+							retained = true
+						} else {
+							d.Reason = "NO_ORDERED_STAGE_TRANSITION"
+						}
 					}
 				}
 			case (out.Stage == JLM02HeldStage || out.Stage == JLM02DemandStage || out.Stage == JLM02ConfirmedStage) && x.Kind == JLM02Demand:
@@ -314,10 +335,6 @@ func JLM02Audit(p JLM02Plan, rows []JLM02Evidence) (JLM02Report, error) {
 						}
 					}
 				}
-			case (out.Stage == JLM02DemandStage || out.Stage == JLM02ConfirmedStage) && x.Kind != JLM02Demand:
-				d.Outcome = "UNKNOWN"
-				d.Reason = "DEMAND_SEQUENCE_INTERRUPTED"
-				setUnknown(d.Reason)
 			default:
 				d.Reason = "NO_ORDERED_STAGE_TRANSITION"
 			}
@@ -330,9 +347,19 @@ func JLM02Audit(p JLM02Plan, rows []JLM02Evidence) (JLM02Report, error) {
 				d.Outcome = "UNKNOWN"
 				d.Reason = "REQUIRED_MEASUREMENT_MISSING"
 				setUnknown(d.Reason)
+			} else if (out.Stage == JLM02DemandStage || out.Stage == JLM02ConfirmedStage) && x.Kind != JLM02Demand {
+				// Valid repeated support/pullback is not a demand observation;
+				// it cannot fill a required contiguous demand sample.
+				d.Outcome = "UNKNOWN"
+				d.Reason = "DEMAND_SEQUENCE_INTERRUPTED"
+				setUnknown(d.Reason)
 			} else if next != "" && !blocked {
 				advance(x, next)
 				d.Outcome = "ADVANCED"
+			} else if retained && !blocked {
+				advance(x, out.Stage)
+				d.Outcome = "RETAINED"
+				d.Reason = "REPEATED_STRENGTH_NO_STAGE_CHANGE"
 			}
 		}
 		d.StageAfter = out.Stage

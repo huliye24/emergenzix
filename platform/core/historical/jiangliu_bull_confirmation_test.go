@@ -204,3 +204,45 @@ func TestJLM02MalformedVisible(t *testing.T) {
 		t.Fatal("duplicate roster event", r, e)
 	}
 }
+
+// Insert an independently identified, chronologically valid additional event.
+func jlm02Insert(p *JLM02Plan, rows []JLM02Evidence, i int, x JLM02Evidence) []JLM02Evidence {
+	at := rows[i-1].EventAt.Add(5 * time.Second)
+	x.ID = "extra"
+	x.EventAt = at
+	x.ObservedAt = at
+	x.AvailableAt = at
+	x.ValidUntil = at.Add(time.Hour)
+	p.Expected = append(append(append([]JLM02Expected(nil), p.Expected[:i]...), JLM02Expected{ID: x.ID, EventAt: at}), p.Expected[i:]...)
+	return append(append(append([]JLM02Evidence(nil), rows[:i]...), x), rows[i:]...)
+}
+
+func TestJLM02RepeatedSupportPullbackContradictions(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		index, source int
+		mut           func(*JLM02Evidence)
+		want          JLM02Stage
+	}{
+		{"held then loss", 4, 3, func(x *JLM02Evidence) { x.PullbackDepth = jlm02Float(.9); x.ClosePosition = jlm02Float(.1) }, JLM02InvalidatedStage},
+		{"waiting then weak support", 3, 2, func(x *JLM02Evidence) { x.Participation = jlm02Float(.1) }, JLM02InvalidatedStage},
+		{"held then missing pullback", 4, 3, func(x *JLM02Evidence) { x.PullbackDepth = nil }, JLM02UnknownStage},
+		{"waiting then missing support", 3, 2, func(x *JLM02Evidence) { x.Participation = nil }, JLM02UnknownStage},
+		{"repeated strong support", 3, 2, func(x *JLM02Evidence) {}, JLM02ConfirmedStage},
+		{"repeated held pullback", 4, 3, func(x *JLM02Evidence) {}, JLM02ConfirmedStage},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p, rows := jlm02Fixture()
+			x := rows[tc.source]
+			tc.mut(&x)
+			rows = jlm02Insert(&p, rows, tc.index, x)
+			r, e := JLM02Audit(p, rows)
+			if e != nil || r.Stage != tc.want {
+				t.Fatal(r.Stage, r.Reason, e)
+			}
+			if tc.want == JLM02ConfirmedStage && r.Slots[tc.index].Outcome != "RETAINED" {
+				t.Fatal("strong repeated evidence must retain stage only", r.Slots[tc.index])
+			}
+		})
+	}
+}
