@@ -26,7 +26,8 @@ def manifest():
     return {k:sha(k) for k in CODE}
 def verify_source():
     m=json.loads((PARENT/'freeze_manifest.json').read_bytes())
-    assert sha(PARENT/'run_e03.py')==m['code_sha256']
+    source=(PARENT/'run_e03.py').read_bytes()
+    assert hashlib.sha256(source.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')).hexdigest()==m['code_sha256']
     for i in [1,2]:
         name=f'models_exp{i}.json'
         assert sha(P('configs')/name)==m['files_sha256'][name]
