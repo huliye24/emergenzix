@@ -116,6 +116,7 @@ type KILRL14TrialResult struct {
 	Trial                                                        int
 	Status, Reason, TraceSHA, ProgramSHA, ReceiptSHA, ArchiveSHA string
 	CandidatePoolSHA, EvidenceSHA                                string
+	ClaimedOutcome, ClaimedReason                                string
 	ClaimedScore                                                 float64
 	AttemptedActions, EvaluationWork                             int
 	EvaluationWorkKnown                                          bool
@@ -522,6 +523,8 @@ func kilRL14Trial(p KILRL14Plan, planSHA, arm string, ordinal int, t KILRL14Tria
 		x.WorkUnits < 0 || x.WorkUnits > p.MaxEvaluationWork {
 		return kilRL14Fail(r, "MISBOUND_OR_STALE_RECEIPT")
 	}
+	r.ClaimedOutcome = x.Outcome
+	r.ClaimedReason = x.Reason
 	switch x.Outcome {
 	case KILRL14Evaluated:
 		if x.Reason != "" || x.WorkUnits == 0 || !kilRL14SHA(x.CandidatePoolSHA) || x.CandidatePoolSHA == p.BaselinePoolSHA ||
@@ -552,13 +555,14 @@ func kilRL14Trial(p KILRL14Plan, planSHA, arm string, ordinal int, t KILRL14Tria
 }
 
 // Reject all sides of contradictory linked claims, regardless of arm order.
-// Candidate formula and pool each bind a single score and evidence digest in
-// the frozen deterministic plan; the same evidence digest may not be reused
-// to assert different candidate or score identities.
+// Candidate formula and pool bind a single outcome/reason/score-presence and
+// evidence digest in the frozen deterministic plan; the same evidence digest
+// may not be reused to assert a different program or terminal outcome.
 func kilRL14ReconcileEvaluations(report *KILRL14Report) {
 	type signature struct {
-		Program, Pool, Evidence string
-		Score                   uint64
+		Program, Pool, Evidence, Outcome, Reason string
+		ScorePresent                             bool
+		Score                                    uint64
 	}
 	programs, pools, evidence := map[string]signature{}, map[string]signature{}, map[string]signature{}
 	badProgram, badPool, badEvidence := map[string]bool{}, map[string]bool{}, map[string]bool{}
@@ -569,20 +573,29 @@ func kilRL14ReconcileEvaluations(report *KILRL14Report) {
 			m[key] = s
 		}
 	}
+	// Include every structurally bound terminal receipt, even one reporting
+	// INVALID or UNKNOWN. Malformed/unlinked claims never participate.
 	for _, a := range report.Arms {
 		for _, r := range a.Trials {
-			if r.Status != KILRL14Evaluated {
+			if !r.EvaluationWorkKnown {
 				continue
 			}
-			sig := signature{r.ProgramSHA, r.CandidatePoolSHA, r.EvidenceSHA, math.Float64bits(r.ClaimedScore)}
+			sig := signature{Program: r.ProgramSHA, Pool: r.CandidatePoolSHA, Evidence: r.EvidenceSHA, Outcome: r.ClaimedOutcome, Reason: r.ClaimedReason, ScorePresent: r.RewardKnown}
+			if sig.ScorePresent {
+				sig.Score = math.Float64bits(r.ClaimedScore)
+			}
 			observe(programs, badProgram, r.ProgramSHA, sig)
-			observe(pools, badPool, r.CandidatePoolSHA, sig)
+			if r.CandidatePoolSHA != "" {
+				observe(pools, badPool, r.CandidatePoolSHA, sig)
+			}
 			observe(evidence, badEvidence, r.EvidenceSHA, sig)
 		}
 	}
 	for i := range report.Arms {
 		for j, r := range report.Arms[i].Trials {
-			if r.Status == KILRL14Evaluated && (badProgram[r.ProgramSHA] || badPool[r.CandidatePoolSHA] || badEvidence[r.EvidenceSHA]) {
+			if r.EvaluationWorkKnown && (badProgram[r.ProgramSHA] || badPool[r.CandidatePoolSHA] || badEvidence[r.EvidenceSHA]) {
+				// Claimed outcome, reason, score and work remain available in the
+				// archived conflict record; none qualifies as a reconciled reward/work.
 				report.Arms[i].Trials[j] = kilRL14Fail(r, "CONFLICTING_EVALUATION")
 				report.Status = KILRL14Hold
 			}

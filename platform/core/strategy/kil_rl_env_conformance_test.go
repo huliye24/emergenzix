@@ -410,3 +410,62 @@ func TestKILRL14ClaimedAndBoundWorkAreDistinct(t *testing.T) {
 		t.Fatalf("bound negative outcome work lost: %+v", r)
 	}
 }
+
+func TestKILRL14NegativeOutcomeEvidenceCollision(t *testing.T) {
+	for _, outcome := range []string{KILRL14Unknown, KILRL14Invalid} {
+		t.Run(outcome, func(t *testing.T) {
+			p := kilRL14TestPlan(1)
+			a := kilRL14TestArms(t, p)
+			x := a[0].Trials[0].Receipt
+			x.Outcome = outcome
+			x.Reason = "DATA_MISSING"
+			x.CandidatePoolSHA = ""
+			x.CandidateScore = 0
+			x.EvidenceSHA = a[1].Trials[0].Receipt.EvidenceSHA
+			x.ReceiptSHA = KILRL14ReceiptSHA(*x)
+			r := kilRL14TestAudit(t, p, a)
+			if r.Status != KILRL14Hold || !r.Arms[0].Trials[0].RewardKnown {
+				t.Fatalf("unrelated arm not isolated: %+v", r)
+			}
+			for _, i := range []int{1, 2} {
+				a := r.Arms[i]
+				z := a.Trials[0]
+				if z.Reason != "CONFLICTING_EVALUATION" || z.RewardKnown || z.EvaluationWorkKnown || a.EvaluationWork != 0 || z.ClaimedEvaluationWork != 12 || z.ArchiveSHA == "" {
+					t.Fatalf("collision accepted or lost: %+v", a)
+				}
+			}
+			if z := r.Arms[2].Trials[0]; z.ClaimedOutcome != outcome || z.ClaimedReason != "DATA_MISSING" {
+				t.Fatalf("claimed negative evidence lost: %+v", z)
+			}
+		})
+	}
+	// Identical negative terminal claims across a repeated deterministic formula
+	// and distinct trace receipts are retained; changing the reason conflicts.
+	p := kilRL14TestPlan(1)
+	a := kilRL14TestArms(t, p)
+	trace := kilRL14TestTrace()
+	for i := 0; i < 2; i++ {
+		x := kilRL14TestReceipt(t, p, a[i].Kind, 1, trace, 0)
+		x.Outcome = KILRL14Invalid
+		x.Reason = "DATA_MISSING"
+		x.CandidatePoolSHA = ""
+		x.CandidateScore = 0
+		x.ReceiptSHA = KILRL14ReceiptSHA(*x)
+		a[i].Trials[0] = KILRL14Trial{Actions: trace, Receipt: x}
+	}
+	// Random arm uses a different legal program so the repeated negatives are
+	// tested without a conflicting deterministic evaluated outcome.
+	randomTrace := kilRL14TestTrace()
+	randomTrace[3] = KILRL14Action{KILRL14TokenAdd, []KILRL14Token{KILRL14TokenAdd}}
+	a[2].Trials[0] = KILRL14Trial{Actions: randomTrace, Receipt: kilRL14TestReceipt(t, p, KILRL14Random, 1, randomTrace, 0.5)}
+	r := kilRL14TestAudit(t, p, a)
+	if r.Status != KILRL14FixtureOnly || r.Arms[1].Trials[0].Reason != "DATA_MISSING" || !r.Arms[1].Trials[0].EvaluationWorkKnown || !r.Arms[2].Trials[0].EvaluationWorkKnown {
+		t.Fatalf("identical negative claims lost: %+v", r)
+	}
+	a[0].Trials[0].Receipt.Reason = "OTHER_FAILURE"
+	a[0].Trials[0].Receipt.ReceiptSHA = KILRL14ReceiptSHA(*a[0].Trials[0].Receipt)
+	r = kilRL14TestAudit(t, p, a)
+	if r.Status != KILRL14Hold || r.Arms[1].Trials[0].EvaluationWorkKnown || r.Arms[2].Trials[0].EvaluationWorkKnown {
+		t.Fatalf("inconsistent terminal failure reason accepted: %+v", r)
+	}
+}
