@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"sort"
 	"time"
 )
 
@@ -58,7 +59,7 @@ type JLM10Point struct {
 }
 type JLM10Interval struct {
 	FromID, ToID                 string
-	ElapsedSeconds               float64 // exact frozen clock gap, not bar count
+	ElapsedSeconds               float64 // wall-clock seconds rounded for rates, not bar count
 	Gap                          bool
 	Velocity, Acceleration, Jerk JLM04Value
 	Elapsed                      time.Duration // exact nanosecond span
@@ -70,6 +71,9 @@ type JLM10Phase struct {
 	Evidence                                    []JLM03Evidence
 	// A known joint liquidity condition is independent of price kinematics.
 	LiquidityKnown, JointLiquidity bool
+	// A reused caller-claimed raw source lineage does not create an
+	// independent observation. Contradictions are quarantined across owners.
+	ReusedEvidenceSHA256, ConflictingEvidenceSHA256 []string
 }
 type JLM10Transition struct {
 	FromID, ToID, FromStage, ToStage string
@@ -102,6 +106,11 @@ type JLM10Report struct {
 	// Recovery is first observed price >= onset reference after the observed
 	// end. Not a reversal call; no estimate through missing/gapped samples.
 	RecoverySeconds, RecoveryObservedLowerBoundSeconds JLM04Value
+	// Generic observed prefix span and signed net log displacement do
+	// not imply a downside episode. Net direction is only an endpoint
+	// description, never a claim about all intermediate prices.
+	ObservedEpisodeSpanSeconds, ObservedNetDownsideLog JLM04Value
+	DirectionStatus                                    string
 }
 
 func jlm10Finite(v float64) bool        { return !math.IsNaN(v) && !math.IsInf(v, 0) }
@@ -249,6 +258,85 @@ func jlm10ProfilePriceClock(r JLM03Report, name string, points []JLM10Point, fir
 	}
 	return false
 }
+
+type jlm10LineageClaim struct {
+	phase  int
+	record JLM03Observation
+}
+
+// JLM03 EvidenceSHA256 is a caller-claimed source/measurement lineage.
+// Within one axis multiple derived metrics may share a raw observation.
+// Across phases the same hash must retain source identity, axis and every
+// physical clock. The same normalized metric must also retain value, unit
+// and definition. Prior/current velocity may lawfully reuse an exact
+// physical measurement. These claims are never counted as independent.
+func jlm10LineageMetric(m string) string {
+	if m == JLM03PriorVelocity {
+		return JLM03Velocity
+	}
+	return m
+}
+func jlm10SameLineage(a, b JLM03Observation) bool {
+	if jlm03Axis(a.Metric) != jlm03Axis(b.Metric) || a.SourceID != b.SourceID || a.SourceVersion != b.SourceVersion || a.IndependenceGroup != b.IndependenceGroup ||
+		!a.EventAt.Equal(b.EventAt) || !a.ObservedAt.Equal(b.ObservedAt) || !a.AvailableAt.Equal(b.AvailableAt) {
+		return false
+	}
+	if jlm10LineageMetric(a.Metric) == jlm10LineageMetric(b.Metric) {
+		return a.DefinitionID == b.DefinitionID && a.Unit == b.Unit && a.Value != nil && b.Value != nil && *a.Value == *b.Value
+	}
+	return true
+}
+func jlm10Lineages(reports []JLM03Report, valid []bool) ([]map[string]bool, []map[string]bool) {
+	owners := map[string][]jlm10LineageClaim{}
+	for i, r := range reports {
+		if !valid[i] {
+			continue
+		}
+		for _, e := range r.Evidence {
+			if e.Status == "KNOWN" && e.Observed != nil && e.Observed.Value != nil {
+				d := e.Observed.EvidenceSHA256
+				owners[d] = append(owners[d], jlm10LineageClaim{i, *e.Observed})
+			}
+		}
+	}
+	repeated, conflicting := make([]map[string]bool, len(reports)), make([]map[string]bool, len(reports))
+	for i := range reports {
+		repeated[i] = map[string]bool{}
+		conflicting[i] = map[string]bool{}
+	}
+	for hash, claims := range owners {
+		cross, bad := false, false
+		for i, a := range claims {
+			for _, b := range claims[:i] {
+				if a.phase != b.phase {
+					cross = true
+					if !jlm10SameLineage(a.record, b.record) {
+						bad = true
+					}
+				}
+			}
+		}
+		if !cross {
+			continue
+		}
+		for _, c := range claims {
+			if bad {
+				conflicting[c.phase][hash] = true
+			} else {
+				repeated[c.phase][hash] = true
+			}
+		}
+	}
+	return repeated, conflicting
+}
+func jlm10SortedHashes(m map[string]bool) []string {
+	var out []string
+	for h := range m {
+		out = append(out, h)
+	}
+	sort.Strings(out)
+	return out
+}
 func jlm10Phases(p JLM10Plan, rows []JLM03Observation, out *JLM10Report) {
 	by := map[string]int{}
 	for i, s := range p.Phases {
@@ -272,16 +360,26 @@ func jlm10Phases(p JLM10Plan, rows []JLM03Observation, out *JLM10Report) {
 		}
 		groups[i] = append(groups[i], o)
 	}
+	reports := make([]JLM03Report, len(p.Phases))
+	valid := make([]bool, len(p.Phases))
+	for i, q := range p.Phases {
+		r, e := JLM03Audit(q.Plan, q.PlanSHA256, groups[i])
+		reports[i] = r
+		valid[i] = e == nil
+	}
+	reused, conflicts := jlm10Lineages(reports, valid)
 	out.PhaseCoverage = jlm10Coverage(len(p.Phases))
 	out.LiquidityCoverage = jlm10Coverage(len(p.Phases))
 	for i, s := range p.Phases {
 		k := i + 2
 		sample := p.Window.Expected[k]
 		r := JLM10Phase{SampleID: sample.ID, PlanSHA256: s.PlanSHA256, Status: "UNKNOWN", Stage: "UNKNOWN", Reason: "profile_unavailable", EventAt: sample.EventTime, DecisionAt: s.Plan.DecisionAt}
-		base, e := JLM03Audit(s.Plan, s.PlanSHA256, groups[i])
+		base := reports[i]
+		r.ReusedEvidenceSHA256 = jlm10SortedHashes(reused[i])
+		r.ConflictingEvidenceSHA256 = jlm10SortedHashes(conflicts[i])
 		// Preserve the declared JLM03 evidence denominator even on malformed rows.
 		r.Coverage, r.RequiredCoverage = base.Coverage, base.RequiredCoverage
-		if e != nil {
+		if !valid[i] {
 			r.Reason = base.Reason
 			r.Coverage.Expected = uint32(len(s.Plan.Metrics))
 			for _, m := range s.Plan.Metrics {
@@ -290,10 +388,27 @@ func jlm10Phases(p JLM10Plan, rows []JLM03Observation, out *JLM10Report) {
 				}
 			}
 		} else {
-			r.Evidence = base.Evidence
+			r.Evidence = append([]JLM03Evidence(nil), base.Evidence...)
+			liquidityConflict := false
+			for j, a := range r.Evidence {
+				if a.Status == "KNOWN" && a.Observed != nil && conflicts[i][a.Observed.EvidenceSHA256] {
+					// Keep the visible raw observation for audit, but quarantine its
+					// eligibility/trigger and remove it from admitted known coverage.
+					r.Evidence[j].Status = "INVALID"
+					r.Evidence[j].Reason = "CROSS_PHASE_EVIDENCE_CONFLICT"
+					r.Evidence[j].Triggered = nil
+					r.Coverage.Observed--
+					if a.Spec.Required {
+						r.RequiredCoverage.Observed--
+					}
+					if a.Spec.Metric == JLM03Spread || a.Spec.Metric == JLM03Depth {
+						liquidityConflict = true
+					}
+				}
+			}
 			_, spread := jlm10KnownProfileMetric(base, JLM03Spread)
 			_, depth := jlm10KnownProfileMetric(base, JLM03Depth)
-			if spread != nil && depth != nil && !unexpected {
+			if spread != nil && depth != nil && !unexpected && !liquidityConflict {
 				r.LiquidityKnown = true
 				r.JointLiquidity = *spread && *depth
 				out.LiquidityCoverage.Known++
@@ -305,6 +420,8 @@ func jlm10Phases(p JLM10Plan, rows []JLM03Observation, out *JLM10Report) {
 			switch {
 			case unexpected:
 				r.Reason = "unexpected_visible_profile"
+			case len(conflicts[i]) > 0:
+				r.Reason = "cross_phase_evidence_conflict"
 			case !current.Velocity.Known || !current.Acceleration.Known || !prior.Velocity.Known || !jlm10PriceAtDecision(out.Points, k-2, k, s.Plan.DecisionAt):
 				r.Reason = "price_kinematics_unavailable_at_phase_cutoff"
 			case v == nil || a == nil || *v != current.Velocity.Value || *a != current.Acceleration.Value || pv != nil && *pv != prior.Velocity.Value || !jlm10ProfilePriceClock(base, JLM03Velocity, out.Points, k-1, k) || !jlm10ProfilePriceClock(base, JLM03Acceleration, out.Points, k-2, k) || pv != nil && !jlm10ProfilePriceClock(base, JLM03PriorVelocity, out.Points, k-2, k-1):
@@ -348,6 +465,7 @@ func jlm10Boundary(p JLM10Plan, key string, ends []JLM10End, out *JLM10Report) {
 	out.EndStatus = "UNKNOWN"
 	out.EndReason = "missing_end_receipt"
 	out.RecoveryStatus = "UNKNOWN"
+	out.DirectionStatus = "UNKNOWN"
 	var visible []JLM10End
 	for _, e := range ends {
 		if !jlm10Future(e.Clocks, p.Window.DecisionAt) {
@@ -394,6 +512,17 @@ func jlm10Boundary(p JLM10Plan, key string, ends []JLM10End, out *JLM10Report) {
 		}
 	}
 	span, _ := jlm07Elapsed(p.Window.Expected[0].EventTime, e.Clocks.EventTime)
+	out.ObservedEpisodeSpanSeconds = jlm10Value(span.Seconds())
+	out.ObservedNetDownsideLog = jlm10Value(jlm04LogRatio(*out.Points[0].Observation.Price, *out.Points[index].Observation.Price))
+	if !out.ObservedNetDownsideLog.Known {
+		return
+	}
+	if out.ObservedNetDownsideLog.Value <= 0 {
+		out.DirectionStatus = "NO_OBSERVED_NET_DOWNSIDE"
+		out.RecoveryStatus = "NOT_APPLICABLE_NO_OBSERVED_NET_DOWNSIDE"
+		return
+	}
+	out.DirectionStatus = "OBSERVED_NET_DOWNSIDE"
 	out.ObservedDownsideSpanSeconds = jlm10Value(span.Seconds())
 	if p.Onset != JLM10OnsetObserved || e.Status != JLM10EndObserved {
 		return
@@ -488,8 +617,15 @@ func JLM10Audit(plan JLM10Plan, expectedPlanSHA string, prices []JLM10Price, pro
 	jlm10Intervals(p, out.Points, &out)
 	jlm10Phases(p, profiles, &out)
 	jlm10Boundary(p, key, ends, &out)
-	if out.PointCoverage.Known == out.PointCoverage.Expected && out.VelocityCoverage.Known == out.VelocityCoverage.Expected && out.AccelerationCoverage.Known == out.AccelerationCoverage.Expected && out.JerkCoverage.Known == out.JerkCoverage.Expected && out.PhaseCoverage.Known == out.PhaseCoverage.Expected && out.TransitionCoverage.Known == out.TransitionCoverage.Expected && out.ObservedDownsideSpanSeconds.Known {
-		if out.Onset == JLM10LeftCensored || out.EndStatus == JLM10RightCensored {
+	if out.PointCoverage.Known == out.PointCoverage.Expected && out.VelocityCoverage.Known == out.VelocityCoverage.Expected && out.AccelerationCoverage.Known == out.AccelerationCoverage.Expected && out.JerkCoverage.Known == out.JerkCoverage.Expected && out.PhaseCoverage.Known == out.PhaseCoverage.Expected && out.TransitionCoverage.Known == out.TransitionCoverage.Expected && out.ObservedEpisodeSpanSeconds.Known {
+		censored := out.Onset == JLM10LeftCensored || out.EndStatus == JLM10RightCensored
+		if out.DirectionStatus == "NO_OBSERVED_NET_DOWNSIDE" {
+			if censored {
+				out.Status = "CENSORED_NO_OBSERVED_NET_DOWNSIDE"
+			} else {
+				out.Status = "NO_NET_DOWNSIDE_SYNTHETIC_EPISODE"
+			}
+		} else if censored && out.ObservedDownsideSpanSeconds.Known {
 			out.Status = "CENSORED_SYNTHETIC_EPISODE"
 		} else if out.DownsideDurationSeconds.Known {
 			out.Status = "COMPLETE_SYNTHETIC_EPISODE"

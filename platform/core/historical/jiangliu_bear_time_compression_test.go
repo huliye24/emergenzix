@@ -109,7 +109,7 @@ func jlm10Eval(t *testing.T, p JLM10Plan, k string, v []JLM10Price, s []JLM03Obs
 }
 func jlm10Near(t *testing.T, v JLM04Value, want float64) {
 	t.Helper()
-	if !v.Known || math.Abs(v.Value-want) > 1e-11*math.Max(1, math.Abs(want)) {
+	if !v.Known || !jlm10Finite(v.Value) || !jlm10Finite(want) || math.Abs(v.Value-want) > 1e-11*math.Max(1, math.Abs(want)) {
 		t.Fatalf("value %+v != %g", v, want)
 	}
 }
@@ -204,12 +204,18 @@ func TestJLM10RecoveryAndCensoring(t *testing.T) {
 		t.Fatalf("left censor %+v", r)
 	}
 	jlm10Near(t, r.ObservedDownsideSpanSeconds, 3)
-	p, k, v, s, e = jlm10Fixture(t, prices, steps, press, JLM10OnsetObserved, JLM10RightCensored, 4, 4*time.Second)
+	p, k, v, s, e = jlm10Fixture(t, []float64{100, 90, 70, 80, 60}, steps, press, JLM10OnsetObserved, JLM10RightCensored, 4, 4*time.Second)
 	r = jlm10Eval(t, p, k, v, s, e)
-	if r.Status != "CENSORED_SYNTHETIC_EPISODE" || r.DownsideDurationSeconds.Known || r.RecoverySeconds.Known {
+	if r.Status != "CENSORED_SYNTHETIC_EPISODE" || r.DownsideDurationSeconds.Known || r.RecoverySeconds.Known || r.DirectionStatus != "OBSERVED_NET_DOWNSIDE" {
 		t.Fatalf("right censor %+v", r)
 	}
 	jlm10Near(t, r.ObservedDownsideSpanSeconds, 7)
+	p, k, v, s, e = jlm10Fixture(t, prices, steps, press, JLM10OnsetObserved, JLM10RightCensored, 4, 4*time.Second)
+	r = jlm10Eval(t, p, k, v, s, e)
+	if r.Status != "CENSORED_NO_OBSERVED_NET_DOWNSIDE" || r.DownsideDurationSeconds.Known || r.ObservedDownsideSpanSeconds.Known || r.RecoverySeconds.Known {
+		t.Fatalf("censored non-downside %+v", r)
+	}
+	jlm10Near(t, r.ObservedEpisodeSpanSeconds, 7)
 	r = jlm10Eval(t, p, k, v, s, nil)
 	if r.EndStatus != "UNKNOWN" || r.DownsideDurationSeconds.Known || r.ObservedDownsideSpanSeconds.Known {
 		t.Fatal("missing end was fabricated")
@@ -295,6 +301,9 @@ func TestJLM10ExtremeFloatsAndInvalidPlans(t *testing.T) {
 	prices := []float64{math.SmallestNonzeroFloat64, math.MaxFloat64, math.SmallestNonzeroFloat64, math.MaxFloat64}
 	p, k, v, s, e := jlm10Fixture(t, prices, steps, []jlm10TestPressure{{}, {}}, JLM10OnsetObserved, JLM10EndObserved, 3, 2*time.Second)
 	r := jlm10Eval(t, p, k, v, s, e)
+	if r.Status != "NO_NET_DOWNSIDE_SYNTHETIC_EPISODE" || r.DownsideDurationSeconds.Known || r.RecoverySeconds.Known {
+		t.Fatalf("extreme net ascending mislabeled %+v", r.Status)
+	}
 	for _, x := range r.Intervals {
 		if !x.Velocity.Known || !jlm10Finite(x.Velocity.Value) || x.Acceleration.Known && !jlm10Finite(x.Acceleration.Value) || x.Jerk.Known && !jlm10Finite(x.Jerk.Value) {
 			t.Fatalf("extreme %+v", x)
@@ -314,5 +323,54 @@ func TestJLM10ExtremeFloatsAndInvalidPlans(t *testing.T) {
 	p.Phases[1].PlanSHA256 = h
 	if _, err := JLM10PlanSHA(p); err == nil {
 		t.Fatal("phase threshold drift accepted")
+	}
+}
+
+func TestJLM10NegativeControlNotCompleteDownside(t *testing.T) {
+	for _, prices := range [][]float64{{100, 110, 120, 130}, {100, 100, 100, 100}, {100, 90, 80, 100}} {
+		p, k, v, s, e := jlm10Fixture(t, prices, []time.Duration{time.Second, time.Second, time.Second}, []jlm10TestPressure{{}, {}}, JLM10OnsetObserved, JLM10EndObserved, 3, 2*time.Second)
+		r := jlm10Eval(t, p, k, v, s, e)
+		if r.Status != "NO_NET_DOWNSIDE_SYNTHETIC_EPISODE" || r.DirectionStatus != "NO_OBSERVED_NET_DOWNSIDE" || r.DownsideDurationSeconds.Known || r.ObservedDownsideSpanSeconds.Known || r.RecoverySeconds.Known || r.RecoveryStatus != "NOT_APPLICABLE_NO_OBSERVED_NET_DOWNSIDE" || r.PointCoverage.Known != 4 || r.PhaseCoverage.Known != 2 {
+			t.Fatalf("non-downside control mislabeled: prices=%v status=%s duration=%+v recovery=%+v", prices, r.Status, r.DownsideDurationSeconds, r.RecoverySeconds)
+		}
+		jlm10Near(t, r.ObservedEpisodeSpanSeconds, 3)
+		jlm10Near(t, r.ObservedNetDownsideLog, math.Log(prices[0]/prices[len(prices)-1]))
+	}
+}
+
+func TestJLM10CrossPhaseContradictoryEvidenceLineage(t *testing.T) {
+	steps := []time.Duration{time.Second, time.Second, time.Second}
+	prices := jlm10RatesToPrices([]float64{.2, .4, .8}, steps)
+	p, k, v, s, e := jlm10Fixture(t, prices, steps, []jlm10TestPressure{{sell: .2, spread: .2, depth: .2}, {sell: .3, spread: .3, depth: .3}}, JLM10OnsetObserved, JLM10EndObserved, 3, 2*time.Second)
+	a := jlm10ProfileMetric(t, s, "phase-2", JLM03Spread)
+	b := jlm10ProfileMetric(t, s, "phase-3", JLM03Spread)
+	b.EvidenceSHA256 = a.EvidenceSHA256
+	r := jlm10Eval(t, p, k, v, s, e)
+	if r.Phases[0].Stage != "UNKNOWN" || r.Phases[1].Stage != "UNKNOWN" || r.Phases[0].LiquidityKnown || r.Phases[1].LiquidityKnown {
+		t.Fatalf("contradictory bound cross-phase spread lineage was accepted: %+v %+v", r.Phases[0].Stage, r.Phases[1].Stage)
+	}
+}
+
+func TestJLM10LawfulPriorVelocityLineageReuseAndUnboundClaims(t *testing.T) {
+	steps := []time.Duration{time.Second, time.Second, time.Second}
+	prices := jlm10RatesToPrices([]float64{.2, .4, .8}, steps)
+	p, k, v, s, e := jlm10Fixture(t, prices, steps, []jlm10TestPressure{{sell: .2, spread: .2, depth: .2}, {sell: .3, spread: .3, depth: .3}}, JLM10OnsetObserved, JLM10EndObserved, 3, 2*time.Second)
+	current := jlm10ProfileMetric(t, s, "phase-2", JLM03Velocity)
+	prior := jlm10ProfileMetric(t, s, "phase-3", JLM03PriorVelocity)
+	prior.EvidenceSHA256 = current.EvidenceSHA256
+	// Both observations use exactly the same price interval and physical
+	// clocks; enclosing phase plan IDs/window differ legitimately.
+	r := jlm10Eval(t, p, k, v, s, e)
+	if r.PhaseCoverage.Known != 2 || len(r.Phases[0].ReusedEvidenceSHA256) != 1 || len(r.Phases[1].ReusedEvidenceSHA256) != 1 || len(r.Phases[0].ConflictingEvidenceSHA256) != 0 {
+		t.Fatalf("lawful prior measurement was treated as independent/invalid %+v %+v", r.Phases[0].Reason, r.Phases[1].Reason)
+	}
+	// A malformed unbound profile cannot mint conflicting ownership in
+	// another otherwise bound phase.
+	bad := jlm10ProfileMetric(t, s, "phase-3", JLM03Spread)
+	bad.EvidenceSHA256 = jlm10ProfileMetric(t, s, "phase-2", JLM03Spread).EvidenceSHA256
+	bad.SourceID = "misbound"
+	r = jlm10Eval(t, p, k, v, s, e)
+	if r.Phases[0].Stage != "CASCADE_PRESSURE" || r.Phases[1].Stage != "UNKNOWN" || len(r.Phases[0].ConflictingEvidenceSHA256) != 0 {
+		t.Fatalf("unbound owner poisoned prior phase %+v %+v", r.Phases[0].Reason, r.Phases[1].Reason)
 	}
 }
