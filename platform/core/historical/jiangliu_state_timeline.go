@@ -35,7 +35,7 @@ type JLM1503Snapshot struct {
 }
 
 type JLM1503Receipt struct {
-	Row                 int
+	Row                 int // zero-based visible input projection, excludes future and pre-window rows
 	SnapshotSHA256      string
 	RunID               string
 	InputSnapshotSHA256 string
@@ -52,7 +52,7 @@ type JLM1503Receipt struct {
 }
 
 type JLM1503Diagnostic struct {
-	Row       int
+	Row       int    // zero-based visible input projection
 	ChannelID string // empty means whole input row
 	Reason    string
 }
@@ -147,7 +147,8 @@ func jlm1503Break(c *JLM1503Channel, run *jlm1503Run, status, reason string) {
 
 // Replay validates the frozen plan, content digest, and assessment (by
 // independently reapplying only the existing freshness gate at row DecisionAt).
-// Invalid, duplicate, clock-regressing or out-of-window rows break every run;
+// Demonstrably future or pre-window events are ignored before content access.
+// Invalid, duplicate or clock-regressing visible rows break every run;
 // caller arrival order is retained and high-water clocks never move backward.
 // Valid rows with missing/stale/unknown channel state break only that channel.
 // No state classifier, price replay, probability, or market action is invoked.
@@ -179,9 +180,21 @@ func JLM1503Replay(p JLM1503Window, expectedWindowSHA string, rows []JLM1503Snap
 			jlm1503Break(&out.Channels[i], &runs[i], JLM1502Unknown, reason)
 		}
 	}
-	for idx := range rows {
-		row := &rows[idx]
+	visibleIndex := 0
+	for i := range rows {
+		row := &rows[i]
 		e := &row.Envelope
+		// A demonstrably post-cutoff receipt is unavailable to this replay,
+		// even if its content is malformed. Do not inspect its identity, hash,
+		// assessment or any payload/evidence field, and keep no future
+		// diagnostics or position gaps in the visible projection.
+		if (jlm01UTC(e.EventAt) && (!e.EventAt.Before(p.EndAt) || e.EventAt.Before(p.StartAt))) ||
+			(jlm01UTC(e.AvailableAt) && e.AvailableAt.After(p.EndAt)) ||
+			(jlm01UTC(e.DecisionAt) && e.DecisionAt.After(p.EndAt)) {
+			continue
+		}
+		idx := visibleIndex
+		visibleIndex++
 		if e.ModelID != p.ModelID || e.ModelVersion != p.ModelVersion || e.Instrument != p.Instrument || e.Timeframe != p.Timeframe {
 			breakAll(idx, "SNAPSHOT_IDENTITY_MISMATCH")
 			continue
@@ -189,10 +202,6 @@ func JLM1503Replay(p JLM1503Window, expectedWindowSHA string, rows []JLM1503Snap
 		sha, err := JLM1501Digest(*e)
 		if err != nil || !KILDA13SHA(row.SnapshotSHA256) || sha != row.SnapshotSHA256 {
 			breakAll(idx, "INVALID_SNAPSHOT_BINDING")
-			continue
-		}
-		if e.EventAt.Before(p.StartAt) || !e.EventAt.Before(p.EndAt) || e.DecisionAt.After(p.EndAt) {
-			breakAll(idx, "OUTSIDE_WINDOW")
 			continue
 		}
 		if seen[sha] {

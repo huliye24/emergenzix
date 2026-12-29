@@ -153,14 +153,14 @@ func TestJLM1503GapStaleAndBoundary(t *testing.T) {
 	c = jlm1503Row(t, p, 25*time.Second, JLM01Observe, JLM01Observe, nil)
 	r = jlm1503ReplayFixture(t, p, a, b, c)
 	jlm1503CheckState(t, jlm1503Channel(t, r, "bull"), JLM01Observe, c.Envelope.EventAt, 0, 0)
-	// Half-open source event boundary; prior row can't be carried on invalid latest.
+	// Half-open source event boundary; out-of-window rows are not samples.
 	p = jlm1503Fixture()
 	a = jlm1503Row(t, p, 0, JLM01Confirmed, JLM01Observe, nil)
 	before := jlm1503Row(t, p, -time.Second, JLM01Confirmed, JLM01Observe, nil)
 	end := jlm1503Row(t, p, 30*time.Second, JLM01Confirmed, JLM01Observe, nil)
 	r = jlm1503ReplayFixture(t, p, before, a, end)
-	if len(r.Receipts) != 1 || len(r.Diagnostics) < 2 || r.Diagnostics[0].Reason != "OUTSIDE_WINDOW" || r.Freshness != JLM1502Unknown || jlm1503Channel(t, r, "bull").CurrentState != nil {
-		t.Fatal("window boundary failed")
+	if len(r.Receipts) != 1 || len(r.Diagnostics) != 0 || r.Receipts[0].Row != 0 || !r.Receipts[0].EventAt.Equal(p.StartAt) {
+		t.Fatal("half-open projection failed")
 	}
 	// A trailing sampling gap may invalidate an otherwise fresh observation.
 	p.MaxEventAge = 60 * time.Second
@@ -230,5 +230,36 @@ func TestJLM1503FrozenPlanAndDeterminism(t *testing.T) {
 	}
 	if r := jlm1503ReplayFixture(t, jlm1503Fixture()); r.Freshness != JLM1502Unknown || r.Reason != "NO_SNAPSHOTS" {
 		t.Fatal("empty data invented state")
+	}
+}
+
+func TestJLM1503FutureAppendAndInsertionInvariance(t *testing.T) {
+	p := jlm1503Fixture()
+	a := jlm1503Row(t, p, 0, JLM01Confirmed, JLM01Observe, nil)
+	b := jlm1503Row(t, p, 10*time.Second, JLM01Confirmed, JLM01Observe, nil)
+	c := jlm1503Row(t, p, 20*time.Second, JLM01Confirmed, JLM01Observe, nil)
+	baseline := jlm1503ReplayFixture(t, p, a, b, c)
+	// Valid later event, and malformed identity/hash whose only trusted
+	// clock establishes it was unavailable at the window cutoff.
+	future := jlm1503Row(t, p, 30*time.Second, JLM01Observe, JLM01Confirmed, nil)
+	late := jlm1503Row(t, p, 29*time.Second, JLM01Observe, JLM01Confirmed, nil)
+	late.Envelope.ModelID = "unverified future model"
+	late.SnapshotSHA256 = "future-must-not-be-read"
+	decisionFuture := jlm1503Row(t, p, 20*time.Second, JLM01Confirmed, JLM01Observe, func(e *JLM1501Envelope) { e.DecisionAt = p.EndAt.Add(time.Nanosecond) })
+	decisionFuture.SnapshotSHA256 = "unverified future decision"
+	for _, rows := range [][]JLM1503Snapshot{
+		{a, b, c, future, late, decisionFuture},
+		{future, a, late, b, decisionFuture, c},
+	} {
+		r := jlm1503ReplayFixture(t, p, rows...)
+		if !reflect.DeepEqual(r, baseline) {
+			t.Fatalf("future changed as-of report: %+v", r)
+		}
+	}
+	bad := c
+	bad.SnapshotSHA256 = "bad visible hash"
+	r := jlm1503ReplayFixture(t, p, a, b, bad)
+	if r.Freshness != JLM1502Unknown || r.Reason != "INVALID_SNAPSHOT_BINDING" || jlm1503Channel(t, r, "bull").CurrentState != nil || len(r.Diagnostics) != 1 {
+		t.Fatal("visible malformed was incorrectly filtered")
 	}
 }
