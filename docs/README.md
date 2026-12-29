@@ -43,6 +43,7 @@
 - [T323_CONSENSUS_REFLEXIVITY.md](T323_CONSENSUS_REFLEXIVITY.md) — BTC long / ETH short consensus-divergence-reflexivity research
 - [T324_TREND_PERSISTENCE.md](T324_TREND_PERSISTENCE.md) — trend persistence, noise materiality, pullback tolerance, terminal wealth and capital survival
 - [T326_JIANGLIU_EXPERIMENT_BATTERY.md](T326_JIANGLIU_EXPERIMENT_BATTERY.md) — recurring SN8/SN50/SN10, Bull/Bear asymmetry, trend-persistence, negative-control and feedback experiments
+- [T327_JIANGLIU_POSITION_MANAGEMENT_LAB.md](T327_JIANGLIU_POSITION_MANAGEMENT_LAB.md) — position sizing, pyramiding, exposure reduction, stops, profit realization, runner persistence and portfolio validation
 - [KRA_SOURCE_UNIFICATION.md](KRA_SOURCE_UNIFICATION.md) — manual + AI-generated KRA source unification (existing cards)
 - [KRA_EXISTING_LIBRARY.md](KRA_EXISTING_LIBRARY.md) — existing theories and strategies catalog for KRA — manual + AI-generated KRA source unification (existing cards)
 - [KHS_DEPLOYMENT.md](KHS_DEPLOYMENT.md) — KHS historical simulator node deployment status
