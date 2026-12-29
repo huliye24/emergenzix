@@ -16,16 +16,17 @@ type LegacyState64Descriptor struct {
 	AsOf         string    `json:"as_of"`
 	Availability string    `json:"availability"`
 
-	DescriptiveOnly                       bool      `json:"descriptive_only"`
-	NotT328Validated                      bool      `json:"not_t328_validated"`
-	NoIndependentBullBearModel            bool      `json:"no_independent_bull_bear_model"`
-	NoStateProbabilities                  bool      `json:"no_state_probabilities"`
-	NoFullOrderBookLiquidityDynamics      bool      `json:"no_full_order_book_liquidity_dynamics"`
-	NoValidatedCausalVelocityAcceleration bool      `json:"no_validated_causal_velocity_acceleration"`
+	DescriptiveOnly                       bool `json:"descriptive_only"`
+	NotT328Validated                      bool `json:"not_t328_validated"`
+	NoIndependentBullBearModel            bool `json:"no_independent_bull_bear_model"`
+	NoStateProbabilities                  bool `json:"no_state_probabilities"`
+	NoFullOrderBookLiquidityDynamics      bool `json:"no_full_order_book_liquidity_dynamics"`
+	NoValidatedCausalVelocityAcceleration bool `json:"no_validated_causal_velocity_acceleration"`
 }
 
 // DescribeLegacyState64 returns a value snapshot of the legacy baseline's
-// metadata. BitNames is copied by value from the package's canonical ordering.
+// metadata. BitNames is copied by value from the package's canonical ordering,
+// which callers must treat as read-only.
 func DescribeLegacyState64() LegacyState64Descriptor {
 	return LegacyState64Descriptor{
 		ModelID:                               "state64",
@@ -39,7 +40,7 @@ func DescribeLegacyState64() LegacyState64Descriptor {
 		TakerBuy:                              "Latest closed 4h quote volume > 0 and taker-buy quote volume / quote volume > 0.5; a zero bit alone is not a missing-data verdict.",
 		Volatility:                            "ATR14 uses the arithmetic mean of the most recent up to 14 true ranges (first bar high-low; subsequent max of high-low and absolute distances from previous close). Bit is 1 only when latest closed 4h ATR14 exceeds median of the preceding 20 ATR14 values.",
 		AsOf:                                  "Compute requires positive asOfMs, filters each input to CloseTime <= asOfMs before sorting by close time, and errors if either has fewer than 220 closed bars; exactly 220 bars do not yet establish a known trend.",
-		Availability:                          "Compute checks close time, not source ingestion or per-feature availability. ObservedState is a separate contract validating positive BarEnd and each Inputs timestamp <= cutoff; direction is independent of packed bits. State64 alone does not establish point-in-time data availability.",
+		Availability:                          "Compute checks close time, not source ingestion or per-feature availability. ObservedState is a separate contract validating 0 < BarEnd <= cutoff and each 0 < Inputs timestamp <= cutoff; direction is independent of packed bits. State64 alone does not establish point-in-time data availability.",
 		DescriptiveOnly:                       true,
 		NotT328Validated:                      true,
 		NoIndependentBullBearModel:            true,

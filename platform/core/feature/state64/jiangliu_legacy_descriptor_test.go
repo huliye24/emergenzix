@@ -40,7 +40,7 @@ func TestLegacyState64DescriptorExistingRules(t *testing.T) {
 		{d.TakerBuy, []string{"quote volume > 0", "> 0.5", "not a missing-data verdict"}},
 		{d.Volatility, []string{"ATR14", "arithmetic mean", "14 true ranges", "previous close", "median", "preceding 20"}},
 		{d.AsOf, []string{"positive asOfMs", "CloseTime <= asOfMs", "fewer than 220", "exactly 220"}},
-		{d.Availability, []string{"not source ingestion", "ObservedState", "Inputs timestamp <= cutoff", "direction is independent"}},
+		{d.Availability, []string{"not source ingestion", "ObservedState", "0 < BarEnd <= cutoff", "0 < Inputs timestamp <= cutoff", "direction is independent"}},
 	} {
 		for _, want := range c.want {
 			if !strings.Contains(c.field, want) {
