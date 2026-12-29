@@ -1,0 +1,20 @@
+{
+  "schema": "REHO-E01-FREEZE-v1",
+  "prereg_sha256": "8ee86970c93756598e48b48b386178bd5a5e4e8afc1fcb6649454e362879c36b",
+  "dataset_sha256": "e4aecc0f5d8eeaa81f37dbf0bfea14aa03a8db3ff6b736e0a40364d8a37e8af3",
+  "models_sha256": "e3c1f3af98c762f190e070a1511d2b887b8597fd640225698b7c23285fb0975b",
+  "selected_worlds": [
+    "E01-A",
+    "E01-B",
+    "E01-C",
+    "E01-D",
+    "NEG-NP",
+    "NEG-NSI"
+  ],
+  "n_validation_origins": 2304,
+  "freeze_note": "All model parameters fitted on training only; validation used for finite/format checks; sealed test not evaluated before this manifest.",
+  "code_file": "research/historical/reho_e01.py",
+  "numpy_version": "2.3.5",
+  "python_version": "3.12.14",
+  "manifest_sha256": "374552400c1a870cfeeaf18f23e9b74c417fc4ec46af24d5a92008241137f238"
+}
