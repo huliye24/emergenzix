@@ -10,6 +10,7 @@ import (
 // channel timelines; JLM05 combines only their descriptive context.
 const JLM05Schema = "jiangliu-regime-transition-v1"
 const JLM05MaxSlots = 4096
+const JLM05MaxRows = 2 * JLM05MaxSlots
 
 type JLM05Context string
 
@@ -24,7 +25,9 @@ const (
 
 // The inclusive grid starts at StartAt, with Slots evenly spaced bar closes.
 // Only grid closes <= Cutoff are due. MaxAge bounds both event-to-decision
-// latency and the final context's age at Cutoff. ConfirmationBars is the
+// latency and the final context's age at Cutoff. Each JLM01 source
+// MaxAge additionally constrains its own decision and is an upper bound on
+// how long the latest snapshot can support the current context. ConfirmationBars is the
 // caller's fixed consecutive-observation hysteresis, not a fitted parameter.
 type JLM05Plan struct {
 	Schema, ID, Symbol, Timeframe, DataID, FeatureSetID, FeatureVersion string
@@ -127,6 +130,12 @@ func JLM05Audit(p JLM05Plan, expectedPlanSHA string, rows []JLM01Snapshot) (JLM0
 	}
 	r.Due = len(times)
 	r.NotDue = p.Slots - r.Due
+	// Bound transport independently of due slots; over-cap envelopes are not
+	// sampled or partially counted. Within the cap future rows remain invisible.
+	if len(rows) > JLM05MaxRows {
+		r.Reason = "ROW_LIMIT_EXCEEDED"
+		return r, nil
+	}
 	bySlot := make(map[int]JLM01Snapshot, r.Due)
 	last := -1
 	var lastDecision time.Time
@@ -149,7 +158,9 @@ func JLM05Audit(p JLM05Plan, expectedPlanSHA string, rows []JLM01Snapshot) (JLM0
 		bySlot[i] = s
 	}
 	var pending JLM05Context
+	contextMaxAge := p.MaxAge
 	for i, t := range times {
+		contextMaxAge = p.MaxAge
 		r.LatestBarClose = t
 		r.LatestSnapshotSHA256 = ""
 		r.RawContext = JLM05Unknown
@@ -178,6 +189,9 @@ func JLM05Audit(p JLM05Plan, expectedPlanSHA string, rows []JLM01Snapshot) (JLM0
 			return JLM05Report{}, hashErr
 		}
 		r.LatestSnapshotSHA256 = hash
+		if s.MaxAge < contextMaxAge {
+			contextMaxAge = s.MaxAge
+		}
 		elapsed, valid := jlm07Elapsed(t, s.DecisionAt)
 		if !valid || elapsed > p.MaxAge {
 			r.Stale++
@@ -236,7 +250,7 @@ func JLM05Audit(p JLM05Plan, expectedPlanSHA string, rows []JLM01Snapshot) (JLM0
 	}
 	if r.Due > 0 {
 		age, valid := jlm07Elapsed(r.LatestBarClose, p.Cutoff)
-		if !valid || age > p.MaxAge {
+		if !valid || age > contextMaxAge {
 			r.Context, r.RawContext = JLM05Unknown, JLM05Unknown
 			r.Conflict = false
 			r.Consecutive = 0

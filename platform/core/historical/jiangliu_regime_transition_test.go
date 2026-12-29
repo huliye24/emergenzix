@@ -191,3 +191,30 @@ func TestJLM05FrozenPlan(t *testing.T) {
 		t.Fatalf("not due %+v", got)
 	}
 }
+
+func TestJLM05TransportBoundAndSourceExpiry(t *testing.T) {
+	p := jlm05Fixture()
+	p.Slots = 2
+	p.Cutoff = p.StartAt.Add(time.Minute + time.Second)
+	c, o := JLM01Confirmed, JLM01Observe
+	rows := []JLM01Snapshot{jlm05Row(p, 0, c, o), jlm05Row(p, 1, c, o)}
+	rows[1].MaxAge = time.Second
+	want := jlm05Run(t, p, rows)
+	if want.Context != JLM05Bull {
+		t.Fatalf("source boundary %+v", want)
+	}
+	future := jlm05Row(p, 2, c, c)
+	for len(rows) < JLM05MaxRows {
+		rows = append(rows, future)
+	}
+	if got := jlm05Run(t, p, rows); !reflect.DeepEqual(got, want) {
+		t.Fatalf("bounded future %+v", got)
+	}
+	if got := jlm05Run(t, p, append(rows, future)); got.Context != JLM05Unknown || got.Reason != "ROW_LIMIT_EXCEEDED" || got.Observed != 0 || got.Missing != 0 {
+		t.Fatalf("overflow %+v", got)
+	}
+	p.Cutoff = p.Cutoff.Add(time.Nanosecond)
+	if got := jlm05Run(t, p, rows[:2]); got.Context != JLM05Unknown || got.Reason != "EXPIRED_CONTEXT" {
+		t.Fatalf("short source TTL %+v", got)
+	}
+}
