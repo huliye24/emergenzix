@@ -149,6 +149,9 @@ func KILMT04LowerRegisterProgram(p KILMT04RegisterProgram) (*KILMT04Dag, error) 
 		edges += len(ins.Srcs)
 		n := KILMT04DagNode{Definition: KILMT04Ref{ins.Dest, i + 1}, Op: ins.Op, OpVersion: ins.OpVersion, Type: ins.Type, LiteralBits: ins.LiteralBits, Window: ins.Window, Warmup: 1}
 		for _, src := range ins.Srcs {
+			if !KILMT04Text(src.Register) {
+				return nil, KILMT04Invalid
+			}
 			ix, ok := defs[src.Register]
 			if !ok || src.Version != ix+1 {
 				return nil, KILMT04Invalid
@@ -242,6 +245,9 @@ func KILMT04LowerRegisterProgram(p KILMT04RegisterProgram) (*KILMT04Dag, error) 
 		}
 		nodes = append(nodes, n)
 		defs[ins.Dest] = i
+	}
+	if !KILMT04Text(p.Output.Register) {
+		return nil, KILMT04Invalid
 	}
 	output, ok := defs[p.Output.Register]
 	if !ok || p.Output.Version != output+1 {

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -162,5 +163,22 @@ func TestKILMT04OrphanPolicyAndIdentity(t *testing.T) {
 	b, e := KILMT04LowerRegisterProgram(p)
 	if e != nil || a.KILMT04Digest() == b.KILMT04Digest() {
 		t.Fatal("signed-zero identity")
+	}
+}
+
+func TestKILMT04BoundedReferenceNames(t *testing.T) {
+	for _, target := range []string{"source", "output"} {
+		t.Run(target, func(t *testing.T) {
+			p := KILMT04Fixture()
+			tooLong := strings.Repeat("x", KILMT04MaxText+1)
+			if target == "source" {
+				p.Instructions[1].Srcs[0].Register = tooLong
+			} else {
+				p.Output.Register = tooLong
+			}
+			if d, e := KILMT04LowerRegisterProgram(p); d != nil || !errors.Is(e, KILMT04Invalid) {
+				t.Fatal("overlong reference accepted")
+			}
+		})
 	}
 }
