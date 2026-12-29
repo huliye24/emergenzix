@@ -1,0 +1,3 @@
+# No third-party dependencies for the CPU-only preparation.
+# CPython 3.12.3 (stdlib), Linux; use the isolated environment in README.md.
+# No GPU dependencies are authorized, resolved or installed by this file.
