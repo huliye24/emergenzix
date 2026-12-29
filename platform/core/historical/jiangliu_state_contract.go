@@ -77,7 +77,10 @@ func jlm01Identifier(s string) bool {
 		return false
 	}
 	for _, r := range s {
-		if unicode.IsControl(r) {
+		// Reject the replacement rune: Go's JSON decoder can turn an
+		// unpaired UTF-16 surrogate into U+FFFD, silently collapsing
+		// distinct opaque identities to the same string.
+		if r == unicode.ReplacementChar || unicode.IsControl(r) {
 			return false
 		}
 	}

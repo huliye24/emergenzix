@@ -259,3 +259,46 @@ func TestJLM01RejectMalformedJSON(t *testing.T) {
 		})
 	}
 }
+
+func TestJLM01RejectSurrogateIdentityCollision(t *testing.T) {
+	s := jlm01Fixture()
+	b, err := JLM01Encode(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Distinct malformed UTF-16 lone surrogate escapes are distinct input
+	// identifiers but a permissive JSON decoder substitutes the same U+FFFD.
+	// Neither a mismatched channel nor matching replacement-rune IDs qualify.
+	in := string(b)
+	parts := strings.Split(in, `"data_id":"frozen-data-01"`)
+	if len(parts) != 4 {
+		t.Fatal("fixture no longer has exactly three identity fields")
+	}
+	collision := parts[0] + `"data_id":"\ud800"` + parts[1] +
+		`"data_id":"\ud801"` + parts[2] + `"data_id":"\ud802"` + parts[3]
+	if rt, err := JLM01Decode([]byte(collision)); err == nil || rt.Schema != "" {
+		t.Fatal("distinct malformed UTF-16 identifiers collapsed into a valid snapshot")
+	}
+	s.Identity.DataID = "\uFFFD"
+	s.Bull.Identity.DataID = s.Identity.DataID
+	s.Bear.Identity.DataID = s.Identity.DataID
+	if err := JLM01Validate(s); err == nil {
+		t.Fatal("literal replacement-rune identity was accepted")
+	}
+	// A legitimate non-BMP Unicode identifier remains roundtrippable.
+	s.Identity.DataID = "fixture-\U0001F680"
+	s.Bull.Identity.DataID = s.Identity.DataID
+	s.Bear.Identity.DataID = s.Identity.DataID
+	encoded, err := JLM01Encode(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	escaped := strings.ReplaceAll(string(encoded), "\U0001F680", `\ud83d\ude80`)
+	if escaped == string(encoded) {
+		t.Fatal("fixture did not replace the valid non-BMP scalar")
+	}
+	rt, err := JLM01Decode([]byte(escaped))
+	if err != nil || rt.Identity.DataID != s.Identity.DataID {
+		t.Fatalf("valid surrogate pair was not preserved: %+v %v", rt.Identity, err)
+	}
+}
