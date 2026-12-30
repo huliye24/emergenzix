@@ -1,1 +1,2 @@
 * text=auto eol=lf
+frozen.json -text whitespace=cr-at-eol

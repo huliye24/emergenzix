@@ -1,0 +1,19 @@
+{
+  "status": "PASS_INDEPENDENT_SYNTHETIC_ACCOUNTING",
+  "node_digest": "72604f595489dac717cd9971821e454741e6a59ee4da4cdaf86b809c30116f7a",
+  "reference_values": 180,
+  "jobs": 896,
+  "events": 215040,
+  "numeric_checks": 2383848,
+  "max_abs_error": 2.2737367544323206e-13,
+  "input_sha256": "ef8c414b6d6022f189e18f4f97357ef3e84eafaa8ccb78d4e05e950d8cdffbf7",
+  "reference_sha256": "24bd2892dd7fde91a424d333c7dfcf7fc282f8f411361e8e2c37ee50fb4197dd",
+  "verifier_sha256": "d018cabe953ec8176c67e8a83b36b94f3d3e647151a33f04f1ac1d87e38744de",
+  "started": "2026-12-30T13:18:21.600789+00:00",
+  "finished": "2026-12-30T13:18:24.356571+00:00",
+  "excluded": [
+    "private policy",
+    "market data",
+    "live execution"
+  ]
+}
