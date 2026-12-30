@@ -1,0 +1,16 @@
+Reho BTC-D01 audit figures | MATLAB 23.2.0.3097123 (R2023b) Update 11 | 30-Dec-2026 11:13:03 UTC
+D01_Figure_01_coverage_timeline saved
+D01_Figure_02_gap_distribution saved
+D01_Figure_03_late_availability saved
+{Error using plot
+Vectors must be the same length.
+
+Error in plot_d01 (line 21)
+ nexttile; hold on; m=k==kinds(j); [xx,o]=sort(x(m)); plot(xx,u(m(o)),'-o','MarkerFaceColor','auto'); xlabel(titles(j)); ylabel('unknown fraction'); title('Synthetic-only D01-C sensitivity'); grid on;
+} 
+cd('/home/ubuntu/reho-d01/matlab'); plot_d01('inputs','figures')
+Reho BTC-D01 audit figures | MATLAB 23.2.0.3097123 (R2023b) Update 11 | 30-Dec-2026 11:13:27 UTC
+D01_Figure_01_coverage_timeline saved
+D01_Figure_02_gap_distribution saved
+D01_Figure_03_late_availability saved
+D01_Figure_04_synthetic_sensitivity saved

@@ -1,0 +1,20 @@
+{
+  "schema": "REHO-BTC-D01-TEMPORAL-v1",
+  "created_utc": "2026-12-30T11:12:20Z",
+  "candidate_sha256": "7e5c8e94547f2b1c4c74473e3c1fca22ad50846b72ac5d09bfcf9ebcad76632f",
+  "rows": 20108,
+  "segments": 32,
+  "gaps_gt_4h": 31,
+  "late_available_after_close": 11,
+  "duplicates": 0,
+  "closed_true": 20108,
+  "imputed_true": 0,
+  "warmup_bars": 220,
+  "label_horizon_bars": 1,
+  "eligible_observations": 15058,
+  "mature_labels": 15058,
+  "max_gap_hours": 60.0,
+  "status": "AUDIT_ONLY_WITH_DECLARED_GAPS",
+  "price_values_exported": false,
+  "note": "Only timestamp/availability metadata used; no training, no real replay; rights HOLD blocks D01-D/F01."
+}

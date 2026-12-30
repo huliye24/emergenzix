@@ -1,0 +1,64 @@
+\documentclass[10pt,fontset=windows]{ctexart}
+\usepackage[margin=0.9in]{geometry}\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,enumitem}
+\graphicspath{{../figures/}}\setlength{\parskip}{0.3em}\setlength{\parindent}{0pt}
+\title{\textbf{真实 BTC 历史数据准入、时间完整性与缺失鲁棒性}\\Reho BTC-D01 科研报告}
+\author{Reho Extreme Events Research Program / Emergenzix}\date{2026 年 12 月 30 日 UTC}
+\begin{document}\maketitle
+\begin{abstract}
+D01 要回答的问题不是“能否回测出收益”，而是“能否建立一份有明确使用权、无未来信息泄漏、能被 KHS 与 KTB 独立复现的真实 BTC 历史数据集”。本轮只读清点了本地、KHS 与 KIL 的 BTC 数据：本地候选有 20,108 根闭合 4h K 线，KHS 有 15,952/63,806/2,660 根 4h/1h/1d 数据；KIL 未发现 BTC 原始行情数据。所有候选数据均缺少数据集绑定的权利许可/授权凭据；公开 Binance 归档或“研究数据”标签不等于研究、训练、自动化交易或商业使用授权。D01-A 因此 HOLD。D01-B 仅用时间戳/可用性元数据审计了 20,108 根候选数据：32 个连续区段、31 个大于 4h 的缺口、11 条晚于收盘可用记录；220 根预热、1 根标签窗口下，15,058 个可用观察机会；在 60/20/20 的区段边界提案下，train/validation/sealed 分别有 4,350/3,025/7,683 个观察机会，但明确是“未冻结提案”，因为权利 HOLD。D01-C 在独立合成数据上验证 State64 与 90/30 双趋势对完整、随机缺失、连续缺失、延迟到达的处理：无重复决策、无未来泄漏、无缺失错误成交、无前向填补；但 220 根连续预热要求使随机缺失 5\% 时全部决策 UNKNOWN，延迟 1 根即全部 UNKNOWN。该结果是 fail-closed 的设计事实，不是真实市场结论。D01-D 与 F01 均未启动，KHS/KTB 同哈希复验未运行；F01 preflight 仍返回 HOLD。没有真实财务结果，也没有“Reho 更好”的结论。
+\end{abstract}
+\section{问题、边界与口径}
+D01 不重复合成动力学论文，也不生成新的盈利结论。它解决 BTC-F01 的前置问题：数据有没有明确的使用权？时间与缺失是否足以支持因果回放？State64/趋势基线在缺口和迟到下是否仍然 fail-closed？本轮不下载、混合新数据，不训练真实市场模型，不执行真实回放，不访问交易账户或生产服务。权利与时间审计只使用现有元数据和凭据证据；未授权数据价格不进入模型实验。
+
+\section{D01-A：来源、权利与独立使用权限}
+本地候选为 20,108 根 4h K 线（2017-08-17 04:00 至 2026-10-31 20:00 UTC，SHA256 \texttt{7e5c8e...}），来源清单标注 Binance public spot archive；KHS 有 4h/1h/1d 三档（SHA256 \texttt{7f5b98...}/\texttt{4edbe7...}/\texttt{6e379c...}），其中 4h 为 2019-09-08 至 2026-12-19，共 15,952 根；KIL 的 \texttt{/data/kairos-lab/kil} 与 \texttt{/home/ubuntu/reho-offline} 未发现 BTC 原始市场数据，仅有权利政策与发布门模板。KHS README 明确写明这些是研究数据、不是 live authority；KHS 输入清单只列哈希，没有许可或授权凭据。
+
+\begin{table}[h]\centering\small
+\caption{D01-A 权利矩阵摘要；任何未给出的权限都不是“默认允许”。}
+\begin{tabular}{p{3.2cm}p{2.0cm}p{2.0cm}p{2.2cm}p{2.2cm}p{2.2cm}}\toprule
+数据资产 & 研究使用 & 模型训练 & 自动化交易 & 商业使用 & 总判定 \\\midrule
+本地 4h 20,108 & HOLD & HOLD & HOLD & HOLD & HOLD \\
+KHS 4h 15,952 & HOLD & HOLD & HOLD & HOLD & HOLD \\
+KHS 1h 63,806 & HOLD & HOLD & HOLD & HOLD & HOLD \\
+KHS 1d 2,660 & HOLD & HOLD & HOLD & HOLD & HOLD \\
+KIL BTC 数据 & 无数据 & 无数据 & 无数据 & 无数据 & NO\_DATA \\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{D01-A 判定：HOLD。}没有找到 dataset-SHA256 绑定的权利许可、owner/legal 授权、自动化交易授权或商业授权；没有效凭据。公开下载、研究文档、哈希清单、KHS“approved inputs”描述均不能替代授权证据。按照 \texttt{DATA\_RIGHTS\_POLICY.md} 和 \texttt{KIL\_DAP\_RIGHTS\_DELIVERY.md}，未知权利仅可内部审计、不得发布；本报告仅做审计，不训练、不回放。
+
+\section{D01-B：时间完整性、连续区段与封存边界}
+候选 20,108 根 4h 数据的时间结构不是一条连续序列：相邻时间戳差值大于 4h 的位置有 31 个，因而形成 32 个连续区段；最大缺口 60h；11 条记录的 \texttt{available\_at} 晚于 \texttt{close\_time}（最大约 14.6h）。审计只保存时间戳、收盘、可用与决策时间，不保存价格。设第 \(i\) 根 bar 的观察开盘时间、收盘时间、实际可用时间为 \(O_i,C_i,A_i\)，决策时间为 \(D_i=C_i\)；若 \(A_i>D_i\)，该 bar 在决策时不可用。
+
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{D01_Figure_01_coverage_timeline.pdf}
+\caption{20,108 根 4h 数据的 32 个连续区段与 31 个缺口（days since 2017-08-17）。}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{D01_Figure_02_gap_distribution.pdf}
+\caption{缺口长度分布；不做插值、不做前向填补。}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{D01_Figure_03_late_availability.pdf}
+\caption{11 条 available\_at 晚于 close\_time 的记录；延迟最高约 14.6h。}\end{figure}
+
+定义预热窗口 \(w=220\)、标签窗口 \(h=1\)。连续区段 \(g\) 的可用观察机会与成熟标签为
+\[N_g^{obs}=\max(0,n_g-w-h),\qquad N_g^{label}=\max(0,n_g-w-h).\]
+32 个区段合计 \(N^{obs}=N^{label}=15{,}058\)。以区段为最小单位、按累计 bar 数的 60\%/20\%/20\% 做时序切分，提案为：train 区段 1--30（4,350 机会，2017-08-17 至 2021-09-29），validation 区段 31（3,025 机会，2021-09-29 至 2023-03-24），sealed 区段 32（7,683 机会，2023-03-24 至 2026-11-01）。该提案只是元数据审计；**不是**授权使用的冻结切分。D01-D 才允许在权利与时间合同通过后冻结；当前状态为 \texttt{PROPOSED\_NOT\_FROZEN\_RIGHTS\_HOLD}。任何跨缺口或跨分区的窗口都必须排除；purge 采用 \(w+h=221\) 根，embargo=0；不能因为缺口而插值或前向填补。
+
+\section{D01-C：合成缺失鲁棒性}
+在独立合成 OHLCV（种子 20270420，1000 根 4h）上，使用与实盘同形的 State64 六位状态与 90/30 双趋势基线，测试完整、随机缺失 10\%、连续缺失 40 根和 8\% 记录延迟 2 根四种条件。State64 六位为
+\[
+\begin{aligned}
+b_1&=\mathbf 1[T(200,20)=\text{up}],& b_2&=\mathbf 1[T(50,5)=\text{up}],\\
+b_3&=\mathbf 1[C_i>C_{i-1}],& b_4&=\mathbf 1[V_i>\mathrm{median}(V_{i-20:i})],\\
+b_5&=\mathbf 1[\mathrm{takerBuyQuote}_i/\mathrm{quoteVolume}_i>0.5],& b_6&=\mathbf 1[ATR_i>\mathrm{median}(ATR_{i-20:i})],
+\end{aligned}
+\]
+并且任一当前 bar 缺失、未到可用时间、或连续段内不足 \(w=220\) 根时，状态必须为 UNKNOWN。结果：四组均无重复决策、无未来泄漏、无缺失/未知上的错误成交、无前向填补；但完整组 State64 已知 781/1000、UNKNOWN 219（预热）；随机缺失 10\% 全部 UNKNOWN；连续缺失 40 根有 478/1000 UNKNOWN；延迟 2 根全部 UNKNOWN。随机缺失 5\% 起 UNKNOWN 已接近 1，说明“任意随机洞都会打断 220 根连续预热”的强 fail-closed 设计。若未来要在缺失下保留覆盖，只能通过预注册的 gap-aware 特征/状态定义并明确 UNKNOWN，不能偷偷前向填补或使用未来 bar。
+
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{D01_Figure_04_synthetic_sensitivity.pdf}
+\caption{D01-C 合成敏感性：随机缺失率、连续缺口长度、延迟 bar 数对 UNKNOWN 比例的影响；仅合成验证。}\end{figure}
+
+\section{D01-D、F01 与结论}
+D01-D 仅在 D01-A 权利与 D01-B 数据合同均通过后，由 KHS 与 KTB 使用同一冻结数据与时间窗口独立复核。本轮 D01-A 为 HOLD，因此 D01-D 未启动，KHS/KTB 同哈希复验未执行；KHS 现有输入不能替代 D01-D。重新运行 BTC-F01 preflight 仍返回退出码 2/HOLD，F01 未启动，F02--F04 不启动。没有真实财务结果，不能回答“Reho 是否比不使用更好”。
+
+\textbf{准确障碍：}缺少 dataset-SHA256 绑定的数据权利/许可与 owner/legal 授权；缺少真实市场回放许可；KHS 输入来源/许可未在数据资产内明确；KHS/KIL 没有可绑定到本地 20,108 根数据的同一冻结授权 artifact；KHS/KTB 同哈希 D01-D 尚未运行。下一项最小实验是先取得授权与回验凭据，再执行 D01-D；在此之前 D01/F01 保持 HOLD。
+
+\section*{交付}
+\texttt{data\_rights\_matrix.xlsx}、\texttt{rights\_clearance.json}、\texttt{audit/}（inventory、temporal、synthetic、verification）、四张 MATLAB 图、科学报告、工作报告与证据包。所有 PASS 仅指审计/合成不变量，不是真实市场有效性或盈利结论。
+\end{document}

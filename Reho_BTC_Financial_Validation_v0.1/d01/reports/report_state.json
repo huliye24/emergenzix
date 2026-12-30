@@ -1,0 +1,23 @@
+{
+  "schema": "REHO-BTC-D01-REPORT-STATE-v1",
+  "created_utc": "2026-12-30T11:12:43Z",
+  "status": "HOLD",
+  "question": "Can a rights-clear, leak-free, independently reproducible BTC dataset be built?",
+  "answer": "No dataset currently has a dataset_bound rights clearance and real-market replay authorization; D01 stands HOLD.",
+  "passed": [
+    "D01-A inventory completed",
+    "D01-B temporal metadata audit completed",
+    "D01-C synthetic-only invariants completed"
+  ],
+  "hold": [
+    "D01-A rights clearance",
+    "D01-D KHS/KTB same-hash verification",
+    "F01 real-data preflight"
+  ],
+  "next_evidence": [
+    "dataset_sha256-bound rights/license receipt",
+    "owner/legal approval",
+    "KHS and KTB same-hash replay receipt",
+    "frozen cost/funding/unknown conditions"
+  ]
+}

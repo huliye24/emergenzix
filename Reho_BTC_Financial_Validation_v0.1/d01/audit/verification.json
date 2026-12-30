@@ -1,0 +1,13 @@
+{
+  "schema": "REHO-BTC-D01-VERIFICATION-v1",
+  "created_utc": "2026-12-30T11:12:42Z",
+  "D01_A_rights": "HOLD",
+  "D01_B_temporal": "AUDIT_ONLY_WITH_DECLARED_GAPS",
+  "D01_C_synthetic": "SYNTHETIC_ONLY",
+  "D01_D_independent_verify": "HOLD",
+  "KHS_KTB_same_hash_verify": "NOT_RUN",
+  "F01_preflight_returncode": 2,
+  "F01_started": false,
+  "status": "HOLD",
+  "reason": "D01-A rights/license HOLD; no independent KHS/KTB real-data verification; F01 remains HOLD."
+}

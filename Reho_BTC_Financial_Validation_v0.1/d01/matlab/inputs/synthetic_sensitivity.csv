@@ -1,0 +1,16 @@
+kind,parameter,unknown_fraction,known,fills
+random_missing,0.0,0.219,781,154
+random_missing,0.05,1.0,0,0
+random_missing,0.1,1.0,0,0
+random_missing,0.2,1.0,0,0
+random_missing,0.3,1.0,0,0
+contiguous_gap,0.0,0.219,781,154
+contiguous_gap,1.0,0.439,561,154
+contiguous_gap,4.0,0.442,558,154
+contiguous_gap,16.0,0.454,546,154
+contiguous_gap,64.0,0.502,498,154
+delay_bars,0.0,0.219,781,154
+delay_bars,1.0,1.0,0,0
+delay_bars,2.0,1.0,0,0
+delay_bars,4.0,1.0,0,0
+delay_bars,8.0,1.0,0,0

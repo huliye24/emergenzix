@@ -1,0 +1,111 @@
+{
+  "schema": "REHO-BTC-FINANCIAL-PREFLIGHT-v1",
+  "created_utc": "2026-12-30T11:12:41Z",
+  "status": "HOLD",
+  "checks": {
+    "data_rights": {
+      "status": "HOLD",
+      "detail": "No data_sha256-bound rights clearance receipt exists; Binance public-archive provenance is not a rights clearance."
+    },
+    "real_market_replay_license": {
+      "status": "HOLD",
+      "detail": "No real-market replay license receipt exists. #1140 latest review records replay license/actual availability/forward replay/fees-risk gates unmet."
+    },
+    "referenced_gates": {
+      "status": "HOLD",
+      "detail": "#83, #1140, #955, #1463 remain OPEN with real-data/replay gates HOLD; #1141/#1144 are code-only merges with data/rights/HOLD statements."
+    },
+    "data_integrity": {
+      "path": "E:\\emergenzix\\.deploy\\emergenzix-docs-v16-cointegration\\public\\research\\tsmom-path-distribution-v1\\frozen-btcusdt-4h.parquet",
+      "exists": true,
+      "bytes": 1777434,
+      "sha256": "7e5c8e94547f2b1c4c74473e3c1fca22ad50846b72ac5d09bfcf9ebcad76632f",
+      "sha_match": true,
+      "rows": 20108,
+      "first_utc": "2017-08-17 04:00:00+00:00",
+      "last_utc": "2026-10-31 20:00:00+00:00",
+      "duplicates": 0,
+      "closed_true": 20108,
+      "imputed_true": 0,
+      "timeframe_hours": 4,
+      "required_columns": [
+        "available_at",
+        "base_volume",
+        "close",
+        "close_time",
+        "high",
+        "is_closed",
+        "is_imputed",
+        "low",
+        "open",
+        "quote_volume",
+        "taker_buy_base_volume",
+        "taker_buy_quote_volume",
+        "timestamp",
+        "trade_count"
+      ],
+      "gaps_gt_4h": 31,
+      "gaps_lt_4h": 0,
+      "available_after_close": 11,
+      "ohlc_incoherent": 0,
+      "nonpositive_price": 0,
+      "status": "PASS_WITH_DECLARED_GAPS"
+    },
+    "toolchain": {
+      "status": "PASS",
+      "go": "C:\\Program Files (x86)\\Go\\bin\\go.EXE",
+      "go_version": "go version go1.26.2 windows/386",
+      "python": "3.11.9"
+    },
+    "existing_modules": {
+      "status": "PASS_WITH_HOLD",
+      "files": {
+        "platform/core/historical/rheo_trend_baseline.go": {
+          "exists": true,
+          "sha256": "f15e02fad7149889aa3db69c0990154930c502eaf95495aa598fa434896819f8"
+        },
+        "platform/core/historical/rheo_trend_baseline_test.go": {
+          "exists": true,
+          "sha256": "688a0cf3fe1eebe6e8b229d0a9ec2d2b5362168534612d9ed7fdc4d3dc4ee5ab"
+        },
+        "platform/core/historical/btc_readiness.go": {
+          "exists": true,
+          "sha256": "6af96fbab095dcca7bd9fb55e75a6d6492887677bbbdc9ddcd0698c31fe28fda"
+        },
+        "platform/core/historical/btc_readiness_test.go": {
+          "exists": true,
+          "sha256": "d3ba7b784ed5f640cdda6dc49ed2005ae4027931342ef8465e163d4a96471506"
+        },
+        "platform/core/historical/rheo_belief.go": {
+          "exists": true,
+          "sha256": "a5b52c069e8eb2025189f8d5f2f9cdd68a321a4411da02390e04d03100148849"
+        },
+        "platform/core/historical/rheo_belief_test.go": {
+          "exists": true,
+          "sha256": "11a0b36dc11fcc450b65b540ae5dc09438eff592c04f124634b0902221d8b318"
+        },
+        "platform/core/historical/trend_persistence_benchmark.go": {
+          "exists": false,
+          "sha256": null
+        }
+      },
+      "note": "#83 readiness and #1140 trend baseline contracts exist; #1463 benchmark was not found on this base. Existing code is not a real-data replay."
+    },
+    "safety": {
+      "status": "PASS",
+      "detail": "offline only; no account, order, deployment or production mutation performed"
+    },
+    "disk": {
+      "free_gb": 539.45,
+      "status": "PASS"
+    }
+  },
+  "blocking": [
+    "data_rights",
+    "real_market_replay_license",
+    "referenced_gates",
+    "data_integrity",
+    "existing_modules"
+  ],
+  "decision": "HOLD at preflight; F01 is not executed, F02-F04 are not started. No ledger or financial figure is produced."
+}
