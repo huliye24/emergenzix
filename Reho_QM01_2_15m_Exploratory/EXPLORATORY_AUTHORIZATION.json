@@ -1,0 +1,14 @@
+{
+  "schema": "REHO-QM01.2-EXPLORATORY-AUTHORIZATION-v1",
+  "date_utc": "2026-12-30T00:00:00Z",
+  "owner_directive": "10 accounts each 1000 USDT, total 10000 USDT; exploratory only; use only existing local 2026 30-day 15m data; no download; no mixing; mark EXPLORATORY_NOT_PROMOTABLE; preserve failed params and versions; no real official evidence.",
+  "status": "EXPLORATORY_NOT_PROMOTABLE",
+  "d01_a_rights": "HOLD",
+  "license_cleared": false,
+  "data_downloaded": false,
+  "data_mixed": false,
+  "real_exchange_account": false,
+  "live_orders": false,
+  "production_change": false,
+  "promotion": false
+}
