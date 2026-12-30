@@ -1,0 +1,59 @@
+{
+  "schema": "REHO-EE03A-V02-PRE-RUN-v1",
+  "created_utc": "2026-12-30T10:18:56Z",
+  "phase": "PRE_RUN",
+  "seed": 20270415,
+  "files": {
+    "PREREGISTRATION_EE03A_V02.md": {
+      "sha256": "30606c559b4ac1e33ff737d5681df2269feeab97f6c1afa22f3ec245b1117620",
+      "bytes": 7660
+    },
+    "configs/ee03a_v02.yaml": {
+      "sha256": "a315a18ec2436bca1c4eabfa9790bd106b4eea30833d6314f94a4e48131d7823",
+      "bytes": 3812
+    },
+    "scripts/build_manifests_v02.py": {
+      "sha256": "87f0d77ce878c303c826842915a7d0c780c70e1c53966becbb369e163a123c96",
+      "bytes": 2485
+    },
+    "scripts/ee03a_common.py": {
+      "sha256": "7f4ec9a6794e309951202f3b919b9897b596f1e884b258c9fe1395405baf0dcc",
+      "bytes": 11284
+    },
+    "scripts/evaluate_v02.py": {
+      "sha256": "fbeab0325e0bf34348b2a604811c4e6426c04b014a722e9067ce8081bdf75ebc",
+      "bytes": 7582
+    },
+    "scripts/run_ee03a.py": {
+      "sha256": "88a739bfa577833b8497747a2b115772fabff34d7be5b655196997dffd4fa129",
+      "bytes": 21340
+    },
+    "scripts/simulate_ee03a.py": {
+      "sha256": "c7dc48b13839466685f6f91acb220625de8ea37597d81a7d6131725b80b7403d",
+      "bytes": 5538
+    },
+    "scripts/v02_calibrate.py": {
+      "sha256": "86fc8d3a16122d1bdcf981b32593750dbd7d04c7fed72216bbeeb1415a016cf3",
+      "bytes": 7328
+    },
+    "scripts/v02_core.py": {
+      "sha256": "40130bc5d0f3c57725703aaae6f67781457f6c66a9c871de34648c87676a7476",
+      "bytes": 2882
+    },
+    "scripts/v02_select.py": {
+      "sha256": "106bb99af5922a28307e7202d232ea8a08752e9fba8f91a86362fd7296171936",
+      "bytes": 10412
+    },
+    "tests/test_v02_core.py": {
+      "sha256": "b64fc9c173897078115c44043494103217e6be02edf8f2dd0c6392e33a012823",
+      "bytes": 1124
+    },
+    "repro/red_green_check.py": {
+      "sha256": "b7d52327dc63de8669c28a01ad6915a1fa766786d60780bdf532faadf61907a0",
+      "bytes": 2435
+    }
+  },
+  "note": "Frozen before EE03-A v0.2 new data generation and SEALED inference; results files are absent from this manifest.",
+  "v0.1_parent": "d270523642f8c1c414dca20e326fbb06e13afca9",
+  "gpu_jobs": false
+}

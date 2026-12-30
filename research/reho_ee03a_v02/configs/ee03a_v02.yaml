@@ -1,0 +1,97 @@
+study: REHO-EE03A-v0.2
+seed: 20270415
+paths: {data: data/frozen, results: results, figures: figures}
+
+split_contract:
+  S01: {train: 96, tune: 48, calibration: 48, sealed: 128}
+  S02: {train: 96, tune: 48, calibration: 48, sealed: 128}
+  S03: {dev: 128, sealed: 128}
+
+systems:
+  S01:
+    name: Lorenz-63
+    dt: 0.01
+    burn_in_steps: 2000
+    n_obs: 4096
+    params: {sigma: 10.0, rho: 28.0, beta: 2.6666666666666665}
+    observable: z
+    init: {kind: normal, mean: [0.0, 0.0, 20.0], std: [8.0, 8.0, 8.0]}
+    counts: {train: 96, tune: 48, calibration: 48, sealed: 128}
+  S02:
+    name: Forced Duffing
+    dt: 0.01
+    burn_in_steps: 5000
+    n_obs: 4096
+    params: {delta: 0.2, alpha: -1.0, beta: 1.0, gamma: 0.3, omega: 1.2}
+    observable: abs_x
+    init: {kind: normal, mean: [0.0, 0.0], std: [0.4, 0.4]}
+    counts: {train: 96, tune: 48, calibration: 48, sealed: 128}
+  S03:
+    name: Lorenz-96
+    dt: 0.01
+    burn_in_steps: 5000
+    n_obs: 4096
+    params: {N: 40, F: 8.0}
+    observable: mean_energy
+    init: {kind: normal, mean: [8.0], std: [0.5], n: 40}
+    counts: {dev: 128, sealed: 128}
+
+thresholds:
+  quantiles: [0.95, 0.99]
+  primary_quantile: 0.99
+  s03: {u95: 21.834264041964882, u99: 23.219380025098264, scale: 1.8838371830979734}
+
+noise:
+  levels: [0.0, 0.05, 0.10, 0.25, 0.50]
+  primary: 0.0
+  primary_noisy: 0.25
+  tag: 930
+
+mechanism:
+  S01: {mild: {rho: 26.0}, severe: {rho: 30.0}}
+  S02: {mild: {gamma: 0.33}, severe: {gamma: 0.36}}
+
+evaluation:
+  primary: {L: 64, h: 16, noise: 0.0, quantile: 0.99}
+  L: 64
+  h: 16
+  origin_scheme: "all non-overlapping future windows start=L+k*h; context y[start-L:start]; future y[start:start+h]; origin=start-1"
+  current_extreme_definition: "clean true reference y[start-1] > threshold excluded; fixed across noise levels"
+  event_definition: "1[max(clean future)>threshold]"
+  event_process_gap_steps: 16
+  min_sealed_processes: 30
+  min_paired_coverage: 0.90
+  bootstrap_resamples: 2000
+  bootstrap_seed: 20270402
+  fpr_budget: 0.05
+  review_budget: 0.20
+  fewshot_labels: [16, 64, 256, 1024]
+  calibration_seeds: [20270415, 20270416, 20270417, 20270418]
+  target_prior_from: DEV
+  balanced_attempt_note: "balanced up to available positives; 1024 may be unbalanced; record actual pi_sample"
+
+models:
+  R0: {type: constant_train_rate}
+  R1: {type: phase_knn, lags: [0, 4, 8], k: 50}
+  R2: {type: chronos_native, status: HOLD_NO_APPROVED_GPU_WINDOW}
+  R3: {type: chronos_embed_head, status: HOLD_NO_APPROVED_GPU_WINDOW}
+  R4: {type: robust_delay_logistic, lags: [0, 1, 2, 4, 8, 16], windows: [4, 16], C: 1.0, augment_noise_levels: [0.05, 0.10, 0.25, 0.50]}
+  R5: {type: target_platt_of_R4, status: R5_R4_ONLY, R3_based: HOLD, budgets: [16, 64, 256]}
+calibration:
+  C0: raw
+  C1: {type: platt_logistic, C: 1.0, source: CLEAN_CALIBRATION, frozen_under_noise: true}
+selection:
+  U0: no_abstention
+  U1: confidence_lowest_20pct_fallback_R0
+  U2: combined_ood_disagreement_stability_lowest_20pct_fallback_R0
+  U3: U2_lowest_20pct_review_by_R1_else_R0
+  review_budget: 0.20
+hypotheses:
+  H1: "at N3 0.25 sigma, R4-C1 vs R1-C1 relative Brier skill >=5%, paired bootstrap 95% CI lower>0, AP not worse by >0.02, both S01 and S02"
+  H2: "S03 zero-shot per source S01/S02, R4-C1 vs R1-C1 relative Brier skill >=5%, CI lower>0, AP not worse by >0.02; R5-R4 few-shot secondary"
+  H3: "selection H1 holds in S01 and S02 and calibration H2 holds on target S03; aggregate replication"
+hold:
+  R2: HOLD_NO_APPROVED_GPU_WINDOW
+  R3: HOLD_NO_APPROVED_GPU_WINDOW
+  R5_chronos: HOLD_NO_APPROVED_GPU_WINDOW
+  note: "E08/E09 CPU drivers running; GPU idle but no explicit approved window; EE02 release has no raw embedding cache; no preemption, no fake Chronos results."

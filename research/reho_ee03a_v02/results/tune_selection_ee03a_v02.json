@@ -1,0 +1,46 @@
+{
+  "S01|0.0": {
+    "ood_mean": 0.8908400458733563,
+    "ood_std": 0.5656508411047613,
+    "stab_mean": 0.0178345008213157,
+    "stab_std": 0.0832529808698948,
+    "v2_threshold_q80": -0.49977237962025783,
+    "v3_threshold_q80": 0.7260539194544434,
+    "v5_random_threshold": 0.8,
+    "n_tune": 11985,
+    "note": "calibration only from TUNE; no SEALED normalization"
+  },
+  "S01|0.25": {
+    "ood_mean": 1.0554593778718069,
+    "ood_std": 0.5305706410902006,
+    "stab_mean": 0.02297195341222407,
+    "stab_std": 0.09416598761951196,
+    "v2_threshold_q80": -0.49975133590221027,
+    "v3_threshold_q80": 0.7246833649342364,
+    "v5_random_threshold": 0.8,
+    "n_tune": 11985,
+    "note": "calibration only from TUNE; no SEALED normalization"
+  },
+  "S02|0.0": {
+    "ood_mean": 0.5944194800840327,
+    "ood_std": 0.8402173614605332,
+    "stab_mean": 0.006013912717144091,
+    "stab_std": 0.049835654228401256,
+    "v2_threshold_q80": -0.48765565039976555,
+    "v3_threshold_q80": 0.15828178353981817,
+    "v5_random_threshold": 0.8,
+    "n_tune": 11974,
+    "note": "calibration only from TUNE; no SEALED normalization"
+  },
+  "S02|0.25": {
+    "ood_mean": 4.608471238744984,
+    "ood_std": 2.12568539201132,
+    "stab_mean": 0.010582046973255528,
+    "stab_std": 0.06505689741189791,
+    "v2_threshold_q80": -0.49990572814657386,
+    "v3_threshold_q80": 0.9521192562181436,
+    "v5_random_threshold": 0.8,
+    "n_tune": 11974,
+    "note": "calibration only from TUNE; no SEALED normalization"
+  }
+}
