@@ -1,0 +1,32 @@
+{
+  "schema": "EMX-STRATEGY-VERSION-v1",
+  "strategy_id": "state64_ladder",
+  "canonical_name_en": "State64 Ladder",
+  "canonical_name_zh": "State64 阶梯策略",
+  "short_code": "S64L",
+  "version": "v0.2.0-rc.1",
+  "parent_version": "v0.1.0",
+  "release_type": "research_candidate",
+  "created_utc": "2026-12-30T00:00:00Z",
+  "lifecycle": "CANDIDATE",
+  "authority": "NOT_DEPLOYED_NO_LIVE_APPROVAL",
+  "validation": "SYNTHETIC_ONLY_REAL_BTC_HOLD",
+  "description": "A1 research candidate: separated reference risk ledger (initial R, remaining risk, locked profit; partial-reduction accounting). Does not change production approval, leverage, risk limits or execution path.",
+  "changes": [
+    "Use initial stop/risk for take-profit R semantics in the reference ledger.",
+    "Separate remaining risk max(0, sign*(entry-stop)) and locked profit.",
+    "Keep partial-reduction accounting explicit in reference ledger."
+  ],
+  "source_hashes": {
+    "reference_ledger_implementation": "A1 research implementation in H01/H02 synthetic work; not a production patch"
+  },
+  "config_sha256": "f7df9d7d1804cc9e4ca09fa87a7a1d4f7953e1d08cdee1e6a86ed323463048bc",
+  "evidence": ["H01 KTB ledger 9/9", "H02 KTB ledger 9/9", "H01/H02 synthetic only"],
+  "known_issues": [
+    "Not deployed; no production patch.",
+    "Owner approval and independent risk review required before PAPER/LIVE.",
+    "Real BTC data, costs and OOS evidence HOLD."
+  ],
+  "approval": null,
+  "rollback": "v0.1.0"
+}
