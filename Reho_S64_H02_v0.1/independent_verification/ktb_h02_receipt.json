@@ -1,0 +1,45 @@
+{
+  "schema": "REHO-S64-H02-KTB-VERIFY-v1",
+  "ledger_rows": 9,
+  "ledger_ok": 9,
+  "ledger_bad": 0,
+  "sn50_rows": 64,
+  "sn50_masks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "sn50_mask0_reads": [
+    "0"
+  ],
+  "sn50_splits": [
+    "cal",
+    "sealed",
+    "train",
+    "valid"
+  ],
+  "sn8_survival_rows": 1024,
+  "sn8_summary_rows": 16,
+  "sn8_diagnostics": [
+    {
+      "case": "missing_day_open",
+      "status": "incomplete",
+      "reason": "missing_utc_day_open",
+      "end": 86400000
+    },
+    {
+      "case": "sample_gap",
+      "status": "incomplete",
+      "reason": "sample_gap",
+      "end": 122580000
+    }
+  ],
+  "status": "PASS",
+  "synthetic_only": true,
+  "no_real_market": true
+}

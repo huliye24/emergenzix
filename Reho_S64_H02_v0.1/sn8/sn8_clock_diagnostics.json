@@ -1,0 +1,14 @@
+[
+  {
+    "case": "missing_day_open",
+    "status": "incomplete",
+    "reason": "missing_utc_day_open",
+    "end": 86400000
+  },
+  {
+    "case": "sample_gap",
+    "status": "incomplete",
+    "reason": "sample_gap",
+    "end": 122580000
+  }
+]

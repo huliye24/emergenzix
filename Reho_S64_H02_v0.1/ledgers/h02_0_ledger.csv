@@ -1,0 +1,10 @@
+event,side,qty,entry,initial_stop,current_stop,mark,initial_risk,current_protective_distance,A0_remaining_risk,A1_remaining_risk,A1_locked_profit,A0_minus_A1,net_equity,fee,fill_status,duplicate_ignored
+long_entry,1,1.0,100.0,90.0,90.0,100.0,10.0,-10.0,10.0,10.0,0.0,0.0,999.95,0.05,FILLED,False
+long_trailing_stop_to_101,1,1.0,100.0,90.0,101.0,112.0,10.0,1.0,1.0,0.0,1.0,1.0,1011.95,0.05,FILLED,False
+long_partial_reduce_40pct,1,0.6,100.0,90.0,101.0,112.0,6.0,1.0,0.6,0.0,0.6,0.6,1007.13,0.07,FILLED,False
+long_gap_fill_failed,1,0.6,100.0,90.0,101.0,88.0,6.0,1.0,0.6,0.0,0.6,0.6,992.7299999999999,0.07,FAILED,False
+long_duplicate_event_ignored,1,0.6,100.0,90.0,101.0,88.0,6.0,1.0,0.6,0.0,0.6,0.6,992.7299999999999,0.07,FILLED,True
+short_entry,-1,-1.0,100.0,110.0,110.0,100.0,10.0,-10.0,10.0,10.0,0.0,0.0,999.95,0.05,FILLED,False
+short_trailing_stop_to_99,-1,-1.0,100.0,110.0,99.0,90.0,10.0,1.0,1.0,0.0,1.0,1.0,1009.95,0.05,FILLED,False
+short_partial_reduce_40pct,-1,-0.6,100.0,110.0,99.0,90.0,6.0,1.0,0.6,0.0,0.6,0.6,1005.93,0.07,FILLED,False
+short_gap_fill_failed,-1,-0.6,100.0,110.0,99.0,112.0,6.0,1.0,0.6,0.0,0.6,0.6,992.7299999999999,0.07,FAILED,False

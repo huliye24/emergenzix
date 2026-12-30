@@ -1,0 +1,23 @@
+{
+  "btc_daily_label": "101110",
+  "btc_daily_bits": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    0
+  ],
+  "btc_daily_reference_match": true,
+  "eth_4h_label": "110011",
+  "eth_4h_bits": [
+    1,
+    1,
+    0,
+    0,
+    1,
+    1
+  ],
+  "eth_4h_reference_match": true,
+  "semantics_note": "BTC daily uses close-location and 200/20+50/5 daily trends; ETH 4h uses taker-flow and 200/20+4h trends; labels are not interchangeable."
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "H02-PREFLIGHT-CHRONOS-MARGINAL-JOINT-v1",
+  "created_utc": "2026-12-30T11:55:03Z",
+  "paths_same_marginals": {
+    "A": [
+      [
+        98,
+        98
+      ],
+      [
+        102,
+        102
+      ]
+    ],
+    "B": [
+      [
+        98,
+        102
+      ],
+      [
+        102,
+        98
+      ]
+    ]
+  },
+  "marginals_A": [
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "marginals_B": [
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "joint_breach_prob_A": 0.5,
+  "joint_breach_prob_B": 1.0,
+  "marginals_equal": true,
+  "joint_breach_differs": true,
+  "status": "PASS",
+  "note": "Marginal quantiles are not joint path distributions; C/D evaluation must use joint paths or mark joint path inference HOLD. Origins must not leak across starts."
+}

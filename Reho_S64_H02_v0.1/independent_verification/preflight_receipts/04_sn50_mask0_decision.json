@@ -1,0 +1,54 @@
+{
+  "schema": "H02-PREFLIGHT-SN50-MASK0-v1",
+  "created_utc": "2026-12-30T11:55:03Z",
+  "mask0_features": {
+    "features": [
+      null,
+      null,
+      null
+    ],
+    "state64_reads": 0
+  },
+  "mask1_features": {
+    "features": [
+      0.7,
+      null,
+      null
+    ],
+    "state64_reads": 1
+  },
+  "mask0_state64_reads": 0,
+  "mask1_state64_reads": 1,
+  "same_action_ledger_change": {
+    "A0": {
+      "entry": 100,
+      "stop": 101,
+      "qty": 1,
+      "ledger": "abs",
+      "open_risk": 1
+    },
+    "A1": {
+      "entry": 100,
+      "stop": 101,
+      "qty": 1,
+      "ledger": "separated",
+      "open_risk": 0
+    },
+    "same_action": true,
+    "decision_differs": false
+  },
+  "corrected_decision_change": {
+    "A0": {
+      "decision": "take_profit",
+      "basis": "current_stop_R=2"
+    },
+    "A1": {
+      "decision": "hold",
+      "basis": "initial_R=10"
+    },
+    "same_action": false,
+    "decision_differs": true
+  },
+  "status": "PASS",
+  "note": "mask=0 baseline reads no State64; same action with a different ledger is not a decision change; a changed decision must be reported separately."
+}

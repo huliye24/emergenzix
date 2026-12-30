@@ -1,0 +1,6 @@
+{
+  "best_mask_by_valid_brier": 3,
+  "valid_brier": 0.6157820671043073,
+  "selection_split": "valid",
+  "sealed_used_for_selection": false
+}
