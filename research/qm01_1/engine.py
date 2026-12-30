@@ -60,6 +60,10 @@ def simulate(contract,market,spec,arm,cost):
     for j,bars in enumerate(market):
         stamp=START+(j+1)*H-1
         actions=[];fills=[];flags=[];reconciled=set();schedule=[]
+        # All open marks are observable together. A later close cannot size an earlier order.
+        for s,(bar,_) in bars.items():
+            if bar:
+                marks[s]=bar['open']
         for k,s in enumerate(SYMS):
             st=symbols[s];ts=st['tranches'];bar,signal=bars[s]
             if not bar:
@@ -84,7 +88,10 @@ def simulate(contract,market,spec,arm,cost):
                         pending.pop(s,None)
                         if not ts:
                             reconciled.add(s)
-            if s in pending and pending[s][0]==j:
+        for k,s in enumerate(SYMS):
+            bar=bars[s][0]
+            st=symbols[s];ts=st['tranches']
+            if bar is not None and s in pending and pending[s][0]==j:
                 _,p,origin,atr=pending.pop(s)
                 px=bar['open'];kind=p['kind'];q=float(contract._fmt_qty(s,p['qty']))
                 if draws[j,k,0]<cost['fail'] or q<=0:
@@ -112,6 +119,11 @@ def simulate(contract,market,spec,arm,cost):
                     st['scale_out_done']=True
                 else:
                     raise ValueError('stale reduction')
+        for s in SYMS:
+            bar=bars[s][0]
+            ts=symbols[s]['tranches']
+            if bar is None:
+                continue
             if not fixed:
                 for t in list(ts):
                     px=stop_fill(t,bar)
@@ -153,6 +165,15 @@ def simulate(contract,market,spec,arm,cost):
                 if p:
                     pending[s]=(j+cost['delay'],p,stamp,sig['atr'])
                     schedule.append([s,stamp,stamp+1+(cost['delay']-1)*H,p['kind']])
+                    if p['kind']=='plan_exit':
+                        policy=cfg['plans'][s]
+                        side=1 if st['tranches'][-1]['qty']>0 else -1
+                        if sig['side']!=side:
+                            flags.append('EXIT_SIDE_OR_TREND')
+                        elif policy.get('time_stop_hours') and stamp-min(t['entry_bar_ms'] for t in st['tranches'])>=policy['time_stop_hours']*3600000:
+                            flags.append('EXIT_TIME')
+                        else:
+                            flags.append('EXIT_PROFIT')
                 actions.append([s,sig['label'],sig['side'],act or (p['kind'] if p else 'WAIT')])
         lots=[[s,t['qty'],t['entry'],t['stop'],t['initial_stop']] for s in SYMS for t in symbols[s]['tranches']]
         measures=risk_values(tranches())

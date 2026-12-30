@@ -31,6 +31,19 @@ class Model(unittest.TestCase):
     def test_original(self):
         self.assertEqual(len(plan_cases(self.c)),8)
 
+    def test_shared_open_clock(self):
+        spec=dict(seed=204060,kind='trend')
+        w=world(spec)
+        a=simulate(self.c,w,spec,'A0',BASE)
+        for j,x in enumerate(a):
+            if any(t[0]=='ETHUSDT' and t[-1]=='probe' for t in x['fills']):
+                # A current BTC close may not change this ETH market execution.
+                w[j]['BTCUSDT'][0]['close']*=.01
+                b=simulate(self.c,w,spec,'A0',BASE)
+                self.assertEqual(x['fills'],b[j]['fills'])
+                return
+        self.fail('missing probe fixture')
+
     def test_no_future(self):
         spec=dict(seed=204060,kind='trend')
         w=world(spec)

@@ -19,7 +19,7 @@ from engine import ARMS, BASE, STRESS, simulate, rebook, metrics
 REPO=ROOT.parents[1]
 D01=REPO/'Reho_BTC_Financial_Validation_v0.1/d01'
 OLD=REPO/'Reho_QM01_v0.1'
-FILES=['contract.py','market.py','engine.py','checks.py','test_runner.py','ktb_audit.py','run_qm01_1.py','run_qm01_1.m','summary_stats.py']
+FILES=['contract.py','market.py','engine.py','checks.py','test_runner.py','ktb_audit.py','run_qm01_1.py','run_qm01_1.m','summary_stats.py','summarize.py']
 PLAN=OUT/'frozen.json'
 
 
