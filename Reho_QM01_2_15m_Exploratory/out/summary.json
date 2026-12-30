@@ -1,0 +1,53 @@
+{
+  "schema": "REHO-QM01.2-15M-EXPLORATORY-v0",
+  "created_utc": "2026-12-30T14:04:20Z",
+  "status": "EXPLORATORY_NOT_PROMOTABLE",
+  "data": "local 2026 BTC 15m bars-2026-11/12 + decisions_15m_btc; no download; D01-A rights HOLD",
+  "rows": 2733,
+  "data_first": "2026-11-17T12:00:00+00:00",
+  "data_last": "2026-12-15T23:00:00+00:00",
+  "split": {
+    "train_n": 1639,
+    "test_n": 1094
+  },
+  "hmm_transition_counts": [
+    [
+      31.0,
+      1.0,
+      0.0
+    ],
+    [
+      1.0,
+      1539.0,
+      3.0
+    ],
+    [
+      0.0,
+      3.0,
+      45.0
+    ]
+  ],
+  "hmm_transition_matrix": [
+    [
+      0.9541984732824428,
+      0.03816793893129771,
+      0.007633587786259542
+    ],
+    [
+      0.0008097165991902834,
+      0.997085020242915,
+      0.002105263157894737
+    ],
+    [
+      0.005128205128205128,
+      0.06666666666666667,
+      0.9282051282051282
+    ]
+  ],
+  "accounts": 10,
+  "total_capital_usdt": 10000,
+  "per_account_usdt": 1000,
+  "no_real_account": true,
+  "no_live": true,
+  "note": "15m adapter; State64 daily/4h full QM01.1 replay cannot be computed from 30 days; no full-year 15m data; not official."
+}

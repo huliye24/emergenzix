@@ -1,0 +1,22 @@
+{
+  "schema": "REHO-QM01.2-15M-DATA-MANIFEST-v1",
+  "created_utc": "2026-12-30T14:04:46Z",
+  "status": "EXPLORATORY_NOT_PROMOTABLE",
+  "d01_a_rights": "HOLD",
+  "license_cleared": false,
+  "source": "local existing 2026 files only; no download; no mixing",
+  "files": {
+    "outputs/trace-web-2026-12-v1/data/BTCUSDT/bars-2026-11.jsonl": {
+      "sha256": "cffde9b0e61467eca45fe4ee2badcaa1b801f8dcc16144e839e59d17e03c2303",
+      "bytes": 1712813
+    },
+    "outputs/trace-web-2026-12-v1/data/BTCUSDT/bars-2026-12.jsonl": {
+      "sha256": "57a2a80e8bfa2a918f9350eac62089f82ac00bf111119e013974f39158d9a21f",
+      "bytes": 1825207
+    },
+    "outputs/decisions_15m_btc.jsonl": {
+      "sha256": "8155ba795484232e68d5c89ac1434a2ea703f23180d6faeae09d6dcba45ad494",
+      "bytes": 5915890
+    }
+  }
+}
