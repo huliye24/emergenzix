@@ -1,0 +1,20 @@
+{
+  "version": "E08.1",
+  "system": "synthetic only, source other=stochastic rotation, wave=periodic linear travelling waves, adaptation/validation/calibration=forced pendulum, sealed=forced Duffing and Lorenz63",
+  "seeds": [801,802,803,804],
+  "groups": ["A","B","C","D"],
+  "pilot": {"pre":65,"adapt":0},
+  "architecture": "9 x 448, 7 heads, FF1792, 16 patches x 8, Gaussian low rank 4 + diagonal, state and observation noise change heads",
+  "allocation": "B/C/D same draws, D half each; at most 24000 source updates and 800 adaptation, sized at 80% of slower post-warmup throughput times 4800 active seconds per task, source in 100-step units; A only adaptation",
+  "active_seconds_per_task":4800,
+  "adapt":800,
+  "batch":128,
+  "max_reserved_mib": 16384,
+  "hours":72,
+  "boot_seed":80808,
+  "replicates":10000,
+  "horizons":[4,8,16,32],
+  "primary": "C versus B; both unseen systems separately, terminal H32 joint Energy Score, state Brier and mean across worlds of absolute deviation from 0.8 of each world's observed coverage over 32 leads. Require all six paired lower bounds above zero. D vs B and all vs A descriptive. Negative differences retained. State = positive clean last increment. Change = persistent sensor noise tripling in context. Never infer financial skill.",
+  "interval": "Average corresponding seeds within world; paired percentile bootstrap, two-sided 95%, worlds only, no pooling systems. Conditional on these seeds and equations.",
+  "stopping":"Wall deadline includes pilot, waits and retries. No seed or hyperparameter changes. Two consecutive unexpected failures stop dispatch. Completion requires 16 tasks and independent checks."
+}
