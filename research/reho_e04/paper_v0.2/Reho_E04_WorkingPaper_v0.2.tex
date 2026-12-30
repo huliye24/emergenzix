@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\graphicspath{{figures_matlab_v02/}{../figures_matlab_v02/}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\title{\textbf{Information Lifetime and State Identifiability}\\[2mm]\large What Limits Forecasting When the State Is Hard to See?}
+\author{Reho Extreme Events Research Program\\Emergenzix Research Working Paper E04 v0.2\\\texttt{research/reho\_e04}}
+\date{30 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A poor forecast can have three different causes: the current state may be hidden by noise, or the information in that state may decay before the forecast horizon. A third possibility is mechanism change: an observation can reveal that something changed long before its cause is identifiable. We separate these explanations in a controlled two-state hidden-Markov system with 640 sealed synthetic worlds, pre-registered gates, a frozen E03 filter, information-theoretic references, mechanism-attribution models, a second-channel sensor experiment, and an adaptive horizon policy. Four hypotheses are assessed. H1 (information lifetime) is \textbf{INSUFFICIENT}: slow switching with high noise strongly benefits from observing the true state (A3 vs A1 ES gain 12.65\%, 95\% CI [7.35\%, 17.85\%], 25/32 wins), but the fast low-noise A3-vs-A0 interval upper bound is 5.80\%, which includes the 5\% relevance boundary. H2 (mechanism attribution) is \textbf{NOT SUPPORTED}: the candidate-bank method M2 diagnoses fast switching, asymmetric switching, and combined fast switching plus noise in only 2, 0, and 0 of 32 worlds within 32 steps, versus a required 24. H3 (second channel) is \textbf{NOT SUPPORTED}: an independent sensor reduces state Brier score by 0.05005 [0.02427, 0.07758] and improves path ES by 3.42\% [1.28\%, 5.86\%] with 25/32 wins, but does not reach the pre-registered 5\% ES threshold; duplicate and correlated sensors behave as predicted. H4 (adaptive horizon policy) is \textbf{NOT SUPPORTED}: all 640 primary origins are scored, but active coverage under D3 is 41.9\%--83.1\%, below the required 90\%, and the missed-interval reduction is not positive in a majority of cells. We report all failures, fallbacks, and sensitivity results. No real-market, deployment, or financial claim is made. This v0.2 is an editorial and MATLAB-figure rebuild of the frozen v0.1 study; the sealed data and decisions are unchanged.
+\end{abstract}
+
+\section{Introduction}
+A forecast is a joint object: it depends on the present state, on how long that state remains informative, and on whether the data-generating mechanism has changed. When a model forecasts badly, it is tempting to attribute the failure to one cause. A noisy observation can hide a useful state, while a fast transition can make even a perfectly known state irrelevant by the endpoint. Conversely, a change may be visible as an anomaly before its mechanism can be identified. These situations call for different remedies: better state estimation, a different forecast horizon, additional sensing, or a refusal to attribute.
+
+This paper reports the Reho E04 study of information lifetime and state identifiability. The design is synthetic and pre-registered. A two-state Markov chain switches with probability $p$ per step; its latent state is observed through a noisy scalar signal with mean effect $\mu=0.8$ and noise standard deviation $\sigma$. The expected state duration is $1/p$ (40, 20, 10, or 5 steps). We compare a future-resampling baseline A0, a frozen observation-only filter A1, longer-history variants A2, an oracle-state reference A3, and a known-mechanism filter A4. We then ask whether an independent sensor improves a joint path forecast, whether a candidate mechanism bank can attribute a structural change, and whether an adaptive horizon policy can use confidence to abstain.
+
+The study is deliberately falsifiable. Before the sealed run, the four hypotheses were given explicit gates. H1 asks whether information lifetime and observability can be separated: the fast low-noise A3 gain must be bounded below 5\% on both endpoints, while slow quiet A1 and slow noisy A3 must clear the 5\% gate. H2 requires at least 24 of 32 timely structural diagnoses in each of three changed groups, positive paired lower bounds over M1, and controlled false structural calls. H3 requires at least a 5\% path-ES improvement from an independent second channel, positive paired Brier reduction, and the predicted attenuation for correlated controls. H4 requires every primary cell to retain at least 90\% active coverage, positive interval-miss reduction, positive utility over D1, and no severe stable-grid degradation.
+
+The sealed outcomes are negative or unresolved, and we preserve them: H1 is INSUFFICIENT, H2 is NOT SUPPORTED, H3 is NOT SUPPORTED, and H4 is NOT SUPPORTED. The scientific value is in what these outcomes separate. A state can be highly informative in a slow, noisy regime and nearly irrelevant in a fast regime. A detector can alarm on every world while the mechanism attribution remains unknown. A second channel can reduce state error substantially yet still miss the pre-registered path-score threshold. Adaptive abstention can reduce risk on retained samples while losing too much coverage. These are boundaries of predictability and identifiability, not an argument that the underlying problems are mathematically impossible.
+
+This is a revision (v0.2) of the frozen E04 v0.1 report. All data, seeds, thresholds, gates, and decisions are unchanged. The revision expands the v0.1 report into a standard working paper with a fuller introduction, related work, formal design, discussion of negative evidence, reproducibility record, and seven MATLAB figures regenerated from the frozen inputs. The original v0.1 files remain in the repository.
+
+\section{Related Work}
+Hidden Markov models provide the canonical probabilistic language for a latent discrete state observed through noisy emissions \cite{rabiner1989}. Filtering and smoothing give the posterior of the current state given the observation history; the Kalman filter is the analogous linear-Gaussian recursion for continuous states \cite{welch1995}. Identifying whether an observation is informative about the current state is different from identifying whether a model can forecast a future path: a state may be estimated accurately while its effect on the endpoint decays, and a forecast may be good even when the exact mechanism is unknown.
+
+Path forecasts are naturally evaluated with proper scoring rules. The Brier score assesses binary state probabilities \cite{brier1950}; log loss and the Energy Score assess probabilistic forecasts of a path \cite{gneiting2007}. The Energy Score is a distance-based, strictly proper score for multivariate distributions and is therefore useful when the target is a joint cumulative path rather than a marginal state \cite{szekely2013}. Our E04 study uses a fixed ensemble size of 64 paths, unbiased Energy Score, paired world-level bootstraps, and pre-registered point estimates and intervals.
+
+Mechanism-change detection is related to change-point and sequential hypothesis testing. A detector that sounds an alarm is not the same as an attribution method that identifies which alternative mechanism replaced the stable one. In this study, M0 is a rolling anomaly score, M1 is a short local HMM, and M2 and M3 maintain candidate mechanism families with a single possible break; M2 uses frozen known candidates while M3 fits transitions and emissions from independent labeled pure-regime training worlds. The distinction between detection and attribution is central to the H2 negative result.
+
+This study is a synthetic companion to the Reho research program and builds on the frozen E03 filter; the E03 inputs are treated as immutable. All observations are synthetic, and no market, production, or financial claims are made.
+
+\section{Problem Formulation}
+\subsection{State, observation, and forecast target}
+Let $s_t\in\{-1,+1\}$ be a symmetric two-state Markov chain. At each step a switch occurs with probability $p$; the expected state duration is $1/p$. The scalar observation is
+\begin{equation}
+y_t = \mu s_t + \sigma \varepsilon_t,\qquad \varepsilon_t\sim\mathcal{N}(0,1),\quad \mu=0.8.
+\end{equation}
+We consider $p\in\{0.025,0.05,0.10,0.20\}$ (expected durations 40, 20, 10, 5) and $\sigma\in\{1,3,5\}$. At positive lag $k$, the state correlation is $(1-2p)^k$. The half-life $\log(0.5)/\log|1-2p|$ is 13.51 steps at $p=0.025$ and 1.36 steps at $p=0.20$. The path target from an origin is the vector of future observations at horizons $4,8,16,32,64$ steps. The primary comparison uses horizon 32 steps.
+
+\subsection{Path score}
+For an observed future path $Y$ and an ensemble $X_1,\ldots,X_M$ ($M=64$), the unbiased Energy Score is
+\begin{equation}
+\mathrm{ES} = \frac{1}{M}\sum_{m=1}^{M}\lVert X_m-Y\rVert_2
+ - \frac{1}{2M(M-1)}\sum_{m\ne m'}\lVert X_m-X_{m'}\rVert_2.
+\end{equation}
+Scores are scaled by the frozen E03 training standard deviation. Lower is better. The ES gain of model $M$ relative to reference $R$ at the same origin and horizon is $1-\mathrm{ES}_M/\mathrm{ES}_R$. Brier score is computed for the state probability; expected calibration error (ECE) is reported from ten equal-width bins; interval miss is the fraction of realizations outside the central 80\% interval.
+
+\subsection{Forecast arms}
+A0 samples contiguous 64-step TRAIN futures uniformly with replacement. A1 is the frozen E03 observation-only filter using 64 observations. A2 repeats A1 with observation histories 96, 128, or 256, as a length sensitivity check. A3 observes the true present state and mechanism parameters; A4 knows the mechanism parameters but filters the observations. A3 and A4 are research references rather than deployable predictors. The identifiability gap is $\mathrm{ES}(A4)-\mathrm{ES}(A3)$ and the estimation gap is $\mathrm{ES}(A1)-\mathrm{ES}(A4)$.
+
+For the sensor experiment, C1 is A4; C2 adds an independent Gaussian sensor pair through its sufficient mean; C4 uses the equivalent fused likelihood; C3 duplicates the first channel and counts it once; C5 uses correlated sensors with $\rho=0.5$ or $0.9$. Predictions always target the future of $y_1$ with unchanged noise. The invariant is that two synchronous equal-variance channels with error correlation $\rho$ have mean variance proportional to $(1+\rho)/2$.
+
+For the mechanism experiment, G0 is stable; G1 has faster switching ($p=0.2$); G2 asymmetric switching ($a=0.15,b=0.01$); G3 sustained higher noise ($\sigma=3$); G4 injects $\sigma=5$ for 16 steps and then recovers; G5 loses signal ($\mu=0$); G6 combines faster switching with $\sigma=3$; G7 has heavier-tailed noise. A change occurs at hidden step $t=320$ for the structural groups. M0 is a rolling 16-step negative-log-likelihood alarm without attribution; M1 is a 96-step local HMM; M2 uses the candidate bank with a single break and a per-step hazard of $1/512$; M3 estimates class-specific transition counts and emissions from an independent labeled pure-regime TRAIN bank. Calls are made at $t=95,111,\ldots,639$; a call is UNKNOWN when the maximum class probability is below 0.80. A timely structural diagnosis must be correct within the window (32, 64, or 128 steps) and must not follow an earlier structural call.
+
+For the horizon policy, D0 scores every horizon. D1 selects a horizon per grid cell on VALID. D2 stratifies VALID by state and mechanism confidence and optimizes utility within strata. D3 uses D2 but falls back to A0 when maximum state confidence is below 0.65 or maximum mechanism evidence is below 0.80. Utility is the paired ES saving divided by mean VALID A0 ES at the chosen horizon, plus $0.05\log_2(h/4)$, minus $0.25$ for a central 80\% endpoint interval miss. All fallbacks remain in the denominator.
+
+\section{Experimental Design and Frozen Gates}
+The primary grid is $p\in\{0.025,0.05,0.10,0.20\}$ crossed with $\sigma\in\{1,3,5\}$ (12 cells). The primary contrast is 32 steps; other horizons and the longer A2 histories are sensitivity evidence. Each grid cell has 24 TRAIN, 16 VALID, and 32 SEALED worlds of 640 steps, with origins at 255, 335, 415, 495, and 575. This gives 384 sealed grid worlds (12 cells times 32) and 256 sealed diagnostic worlds (8 mechanism groups times 32), 640 sealed worlds in total; the complete archive contains 1,632 trajectories across training, validation, and sealed arrays. All five origins of a world remain in the same split. The 64 scenario paths share innovations across conditional arms where applicable.
+
+At every origin, each conditional arm generates 64 cumulative paths. ES gains are averaged within worlds and then paired-bootstrapped by whole worlds 10,000 times with a fixed seed; intervals are percentile intervals. A gain gate requires at least 5\% point improvement, at least 24 of 32 wins, and a positive paired lower bound. Pair coverage must be at least 90\%. No post-test threshold or seed adjustment was allowed. The E04 protocol was frozen at commit \texttt{bd7be4ee...}; the parent E03 filter and models were byte-copied and verified. The KHS and KTB CPU nodes executed the same frozen source separately; all 52 development and 38 sealed files matched, and an independent checker recomputed 2,160 path scores, 816 paired intervals, and 864 confusion cells. The source includes a failed pre-registration smoke traceback in the evidence archive; it did not affect the sealed run.
+
+\begin{table}[h]
+\centering\small
+\caption{Pre-registered decisions and the evidence that controls them.}
+\label{tab:decisions}
+\begin{tabular}{p{0.72cm}p{1.55cm}p{8.9cm}}
+\toprule
+Hyp. & Decision & Controlling evidence \\
+\midrule
+H1 & INSUFFICIENT & Slow noisy A3 vs A1 passes (12.65\%, 25/32); slow quiet A1 vs A0 passes; fast low-noise A3-vs-A0 upper bound is 5.80\%, overlapping the 5\% boundary. \\
+H2 & NOT SUPPORTED & M2 timely in G1/G2/G6 is 2/0/0 of 32, versus required 24 each; M1 not beaten in G1; false-call constraints alone are insufficient. \\
+H3 & NOT SUPPORTED & C2 reduces state Brier by 0.05005 but improves ES by 3.42\% [1.28\%, 5.86\%], below the 5\% path gate; correlated attenuation and C3/C4 equalities hold. \\
+H4 & NOT SUPPORTED & D3 active coverage is 41.9\%--83.1\%, below 90\% in every primary cell; missed-interval reductions are not positive in a majority of cells. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\subsection{H1: Information lifetime and observability}
+Table~\ref{tab:h1} reports the primary 32-step gains relative to A0. At expected duration 40 and noise SD 1, A1 gains 29.25\%, A3 gains 38.15\%, and A3 improves over A1 by 12.57\% [8.80\%, 16.78\%] with 30/32 wins. At duration 40 and SD 3, A1 gains only 4.76\%, while A3 gains 16.80\%; A3 improves over A1 by 12.65\% [7.35\%, 17.85\%] with 25/32 wins. In that slow noisy cell the identifiability gap $\mathrm{ES}(A4)-\mathrm{ES}(A3)$ is 2.085 and the estimation gap $\mathrm{ES}(A1)-\mathrm{ES}(A4)$ is 0.352; revealing the current state mattered more than supplying parameters. At duration 5 and SD 3, A3 improves over A1 by only 0.81\% [$-0.34\%$, 1.94\%] and its gain over A0 is 0.65\% [$-1.30\%$, 2.50\%].
+
+The H1 equivalence condition fails at the fast low-noise corner: at duration 5 and SD 1, A3's gain over A0 is 3.34\% with interval [0.78\%, 5.80\%], whose upper bound exceeds 5\%. The slow noisy A3-vs-A1 contrast and the slow quiet A1-vs-A0 contrast both pass, but H1 is conjunctive and the fast-side equivalence is unresolved. H1 is therefore INSUFFICIENT, not supported. This is an evidence limitation, not a claim that the fast-regime effect is exactly zero. The longer-history A2 arms (96, 128, 256 observations) produced the same 32-step gains as A1 in the tested cells; finite-ensemble equality of scores is not a claim that the underlying posteriors are identical.
+
+\begin{table}[h]
+\centering\small
+\caption{Primary 32-step Energy Score gains relative to A0. Entries are percent gains; A3-vs-A1 is the paired contrast with 95\% world-bootstrap CI. Slow means duration 40; fast means duration 5.}
+\label{tab:h1}
+\begin{tabular}{lrrrrrr}
+\toprule
+Mean / SD & A1 gain & A3 gain & A4 gain & A3 vs A1 gain & 95\% CI & Wins \\
+\midrule
+40 / 1 & 29.25\% & 38.15\% & 30.75\% & 12.57\% & [8.80\%, 16.78\%] & 30/32 \\
+40 / 3 & 4.76\% & 16.80\% & 6.49\% & 12.65\% & [7.35\%, 17.85\%] & 25/32 \\
+5 / 1 & 2.61\% & 3.34\% & 2.56\% & 0.75\% & [$-1.37\%$, 2.88\%] & 20/32 \\
+5 / 3 & $-0.17\%$ & 0.65\% & 0.89\% & 0.81\% & [$-0.34\%$, 1.94\%] & 19/32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{Figure_01.pdf}
+\caption{Left: latent state correlation $(1-2p)^h$ for the four expected durations. Right: A1 ES gain relative to A0 at $\sigma=1$ as a function of horizon. Colors denote mean duration.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{Figure_02.pdf}
+\caption{H1 sensitivity across the primary grid at 32 steps: A1, A3, and A4 gains relative to A0, and the identifiability gap A4 minus A3 (raw ES). Each panel has its own color scale; values are printed in the cells.}
+\end{figure}
+
+\subsection{H2: Detection is not attribution}
+Table~\ref{tab:h2} reports timely mechanism calls at the primary 32-step window. M2 correctly identifies fast switching, asymmetric switching, and the combined fast-plus-noise group in only 2, 0, and 0 of 32 worlds, compared with the required 24 each. M3 is essentially the same (2/0/0). M1 is also weak in those groups, but H2 additionally requires M2 to beat M1 with a positive paired lower bound; the diagnostic-pair estimates in G1 and G6 are negative or include no positive lower bound. The false-structural-call constraints are met in G0, G3, and G4 for M2 (zero false structural calls), but they cannot compensate for missed diagnoses.
+
+The failure is not that the system is always uninformative. M2 detects the 16-step transient noise in G4 in 31 of 32 worlds, and it is stable in G0 (31/32 timely), but G4's recovery is a 16-step transient, not a permanent structural diagnosis. In G6, M0 alarms on all 32 worlds, while M2 and M3 end at UNKNOWN in all 32: an anomaly can be visible while its cause remains unidentified. M2's maximum-class-probability rule therefore behaves as designed: it abstains rather than issuing a wrong structural label. H2 is NOT SUPPORTED. This is a statement about this candidate bank, this clock, and this finite training bank; it does not prove absolute non-identifiability or rule out a different prior or a longer evidence window.
+
+\begin{table}[h]
+\centering\small
+\caption{Timely mechanism calls at 32 steps (out of 32 sealed worlds). M0 is an alarm-only detector and has no attribution; M2 is the known-candidate bank and M3 is the fitted bank. UNKNOWN is the residual M2 endpoint decision.}
+\label{tab:h2}
+\begin{tabular}{lrrrrrr}
+\toprule
+Group & M0 alarm & M1 & M2 & M3 & M2 UNKNOWN & M2 at 128 \\
+\midrule
+G0 stable & 0 & 0 & 31 & 30 & 3 & 31 \\
+G1 faster switching & 0 & 3 & 2 & 2 & 14 & 27 \\
+G2 asymmetric switching & 0 & 0 & 0 & 0 & 11 & 6 \\
+G3 sustained noise & 32 & 25 & 3 & 4 & 29 & 10 \\
+G4 transient noise (16 steps) & 32 & 0 & 31 & 31 & 0 & 31 \\
+G5 signal loss & 0 & 0 & 6 & 6 & 24 & 32 \\
+G6 faster switching + noise & 32 & 2 & 0 & 0 & 32 & 10 \\
+G7 heavy tails & 1 & 2 & 7 & 7 & 14 & 29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{Figure_03.pdf}
+\caption{Timely mechanism calls for M2 (known candidates) and M3 (fitted candidates) at 32, 64, and 128 steps. The dashed line marks the 24/32 requirement.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{Figure_04.pdf}
+\caption{Mean posterior trajectories for the true mechanism class (M2 and M3) and the stable class in G1, G2, G3, and G6. The dotted line marks the hidden change at step 320; the dashed line marks the 0.80 confidence threshold.}
+\end{figure}
+
+\subsection{H3: A second channel improves state estimation more than path ES}
+Table~\ref{tab:h3} compares the slow, high-noise cell ($p=0.025$, $\sigma=3$). C2 adds an independent Gaussian sensor; C4 is its equivalent fused likelihood. Both reduce state Brier from 0.16710 (C1=A4) to 0.11705, a reduction of 0.05005 [0.02427, 0.07758], with 24/32 wins. The path ES improvement is 3.42\% [1.28\%, 5.86\%] with 25/32 wins. The Brier gate and the positive lower bound pass, and correlated controls attenuate as predicted: $\rho=0.5$ gives a Brier reduction of 0.02052 and $\rho=0.9$ gives 0.00384; duplicating the channel (C3) gives exactly zero gain; C4 matches C2. The order C2 $<$ C5\_50 $<$ C5\_90 $<$ C1 holds.
+
+The H3 gate requires the ES gain itself to reach 5\%. It does not: the point estimate is 3.42\%, although its lower bound is positive. H3 is therefore NOT SUPPORTED. The evidence supports a measurable second-channel benefit and the variance-attenuation mechanism, but not the pre-registered path-improvement threshold. This is exactly the distinction between a statistically supported improvement and a practically relevant one.
+
+\begin{table}[h]
+\centering\small
+\caption{H3 sensor experiment in the slow high-noise cell ($p=0.025$, $\sigma=3$, 32 steps). C1=A4; C2 independent pair by sufficient mean; C4 equivalent fused likelihood; C3 duplicated channel; C5\_50/C5\_90 correlated channels with $\rho=0.5/0.9$.}
+\label{tab:h3}
+\begin{tabular}{lrrrr}
+\toprule
+Arm & State Brier & State Brier reduction vs C1 & ES & ES gain vs C1 \\
+\midrule
+C1 (A4) & 0.167099 & -- & 18.914822 & -- \\
+C2 (pair) & 0.117051 & 0.050049 [0.024269, 0.077581] & 18.266995 & 3.425\% [1.277\%, 5.858\%] \\
+C4 (fusion) & 0.117051 & 0.050049 [0.024269, 0.077581] & 18.266995 & 3.425\% [1.277\%, 5.858\%] \\
+C3 (copy) & 0.167099 & 0.000000 & 18.914822 & 0.000\% \\
+C5\_50 ($\rho=0.5$) & 0.146583 & 0.020516 [0.002564, 0.039066] & 18.523683 & 2.068\% [0.457\%, 3.926\%] \\
+C5\_90 ($\rho=0.9$) & 0.163263 & 0.003837 [$-0.003801$, 0.011316] & 18.770581 & 0.763\% [0.022\%, 1.552\%] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{Figure_05.pdf}
+\caption{Left: state Brier score by sensor arm. Right: path ES gain relative to C1. The dashed line is the 5\% gate.}
+\end{figure}
+
+\subsection{H4: Adaptive horizons and the cost of abstention}
+D3 actively forecasts on 402 of 640 primary origins; the remaining 238 fall back to A0 and are still scored. Active coverage is 78.75\% at 40/1, 47.50\% at 40/3, 83.125\% at 5/1, and 41.875\% at 5/3, below the required 90\% in every cell. In the 40/1 cell, the D3 ES gain over same-horizon A0 is 24.14\% [18.07\%, 30.58\%] and the paired gain gate is true, but the interval-miss reduction relative to D1 is $-0.0375$ [$-0.10$, 0.01875] and the utility gain is $-0.0287$. The other three cells fail the ES gate, the interval-miss gate, or both. H4 is NOT SUPPORTED.
+
+The risk-coverage sweep in Figure~\ref{fig:risk} shows why a low average miss rate can hide weak coverage: retained fractions below about 0.6 are unstable in several cells, and the confidence strata select different horizons. The 64-step endpoint is frequently chosen in the fast cells, so fallback and horizon choice are entangled. The pre-registered rule correctly requires coverage, interval-miss reduction, utility improvement, and stable-grid degradation together; no cell rescues the others. We report abstention as a denominator decision, not as a free improvement.
+
+\begin{table}[h]
+\centering\small
+\caption{H4 primary D3 results. Covered is the number of actively forecast origins out of 160 per cell; the remaining origins fall back to A0 and stay in all denominators. Miss gain is the paired central-80\% interval-miss reduction versus D1; utility gain is versus D1.}
+\label{tab:h4}
+\begin{tabular}{lrrrrrr}
+\toprule
+$p$ / $\sigma$ & D3 active & Active coverage & Miss & Interval-miss gain & Utility gain & H4 gate \\
+\midrule
+0.025 / 1 & 126/160 & 78.75\% & 19.38\% & $-0.0375$ & $-0.0287$ & fail \\
+0.025 / 3 & 76/160 & 47.50\% & 27.50\% & $-0.0125$ & $-0.0217$ & fail \\
+0.200 / 1 & 133/160 & 83.13\% & 21.25\% & $-0.0125$ & $-0.0026$ & fail \\
+0.200 / 3 & 67/160 & 41.88\% & 24.38\% & $+0.0250$ & $+0.0058$ & fail \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{Figure_06.pdf}
+\caption{Left: D3 horizon assignments including A0 fallback for the four primary cells. Right: D2 risk-coverage curves under confidence cuts. Each retained set is scored with the same denominator policy.}
+\label{fig:risk}
+\end{figure}
+
+\subsection{Sensitivity and negative results}
+The sensitivity tables include horizons 4, 8, 16, and 64, observation histories 96, 128, and 256, and additional grid cells. They are not used to rescue or overturn a primary gate. Two patterns are informative. First, longer histories do not change the 32-step A1 scores in the tested cells; finite-ensemble equality should not be read as posterior equality. Second, in fast switching with high noise, even A3 (true state) has small gains; revealing a state cannot create information that has already decayed. The sensitivity results reinforce the H1 interpretation rather than changing it.
+
+The negative results should be read together. H1 is unresolved at one corner but strongly positive in the slow noisy cell; H2 fails for a candidate-bank predictor that abstains correctly in an ambiguous group; H3 has a positive state and path improvement that misses the pre-registered path gate; H4 improves utility in one cell but loses coverage and interval quality in the required policy. The distinctions are the contribution.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{Figure_07.pdf}
+\caption{Representative descriptive cases: a correct G1 diagnosis, a wrong G2 diagnosis, a G3 UNKNOWN, and a G6 miss through 128 steps. The observation and latent state are shown; the hidden state is used here only for explanation, never for inference.}
+\end{figure}
+
+\section{Discussion}
+\paragraph{Information lifetime is not the same as state observability.}
+A state can be estimated well and still have little effect at the forecast endpoint. The slow noisy cell shows that revealing the current state can be much more valuable than supplying parameters (identifiability gap 2.085 versus estimation gap 0.352). The fast corners show the opposite: when the state correlation decays quickly, even an oracle state provides little path improvement. This is a statement about the forecast target and horizon, not about the mathematical identifiability of the state process.
+
+\paragraph{Detection is not attribution.}
+M0 alarm counts and M2 timely attribution diverge sharply in G6: every world is alarmed, yet all 32 end UNKNOWN. A forecast or monitoring system that reports an alarm without a mechanism label may be useful for some decisions, but it should not be described as having diagnosed the cause. The candidate bank's abstention is a feature: it avoids confident wrong structural labels, at the cost of coverage. H2's failure is a failure to meet a pre-registered attribution requirement, not evidence that no possible method can ever attribute the cause.
+
+\paragraph{Additional channels have diminishing path returns.}
+An independent sensor cuts state Brier substantially, but the path forecast is not simply a function of state accuracy. The target depends on future state transitions and noise, so a better current-state estimate need not translate into a 5\% path improvement. The correlated-sensor attenuation and the duplication null result confirm that the effect is information, not merely more input dimension.
+
+\paragraph{Abstention is a denominator policy.}
+When the confidence gate triggers, the sample is scored with A0 rather than removed. This is the right accounting for an adaptive policy: a selective system that silently drops hard cases can otherwise appear excellent. D3 fails the coverage requirement in every primary cell, and its interval-miss improvement is not robust. Future work could test different confidence thresholds or utility weights, but doing so on the same SEALED data would be post-selection; it would require a new pre-registration and seal.
+
+\paragraph{What this does not show.}
+The study does not prove that the fast-regime true-state effect is zero, that no attribution method can work, that a second channel can never pass a 5\% path gate, or that adaptive horizons are useless. It shows that the pre-registered evidence for these claims is insufficient or negative in this synthetic design. The system is a binary Markov chain with a small candidate bank; external validity to real extreme-event forecasting requires a new study with real or independently specified dynamics.
+
+\section{Limitations}
+(i) The state space is binary and the emission model is simple; the results are not a general theorem about nonlinear systems. (ii) The truth for G7 uses a heavy-tailed distribution, and the candidate bank's Gaussian and heavy-tailed emissions are a deliberate restriction. (iii) H1's equivalence test is limited by 32 sealed worlds per cell; a finite bootstrap interval can straddle a relevance boundary, and INSUFFICIENT is the correct pre-registered label. (iv) The M2 and M3 candidate banks share the E03 parent and are not exhaustive; M3's supplementary labeled pure-regime training is a different information budget from M2. (v) H2's 32-step clock may be too short for some mechanisms; longer windows are reported only as sensitivity. (vi) H3's sensor model is Gaussian and synchronous; asynchronous or non-Gaussian channels are outside scope. (vii) H4's utility weights are pre-registered choices, not universal preferences. (viii) The independent verification is by AI implementation and a same-machine checker plus the KHS/KTB replay; there was no human peer review. (ix) The v0.2 revision does not add new data, seeds, or gates; it rebuilds the report and figures only. (x) No real-market data or financial inference is involved.
+
+\section{Reproducibility and Verification}
+The E04 protocol, parent E03 commit, frozen commit, thresholds, models, and sealed files are recorded in \texttt{research/reho\_e04}. The parent E03 filter and model files were byte-copied and verified against the parent manifest. The KHS and KTB CPU nodes ran the same frozen source independently; all 52 development and 38 sealed file hashes match. The local audit checks 1,632 trajectories, 2,160 direct path scores, 816 paired intervals, 864 confusion cells, and all stored gate calculations; eight tests pass on the reproduction environment. The original v0.1 run used 24/16/32 worlds per cell, 64 scenarios, 10,000 world-bootstrap resamples, and a fixed seed of 20270104. The full evidence archive (including the original 24 path archives) is distributed separately; the PR carries compact summaries.
+
+The seven figures in this version were regenerated with MATLAB R2023b from the frozen \texttt{results/sealed} inputs and the original \texttt{figure\_inputs.py}; no data, labels, thresholds, or model outputs were changed. The MATLAB outputs are saved as FIG, 600-DPI PNG, and vector PDF, with a diary. The English paper and Chinese report are newly typeset in v0.2. The original v0.1 PDFs and source remain unchanged. The revision does not rerun the sealed experiment.
+
+\section{Conclusion}
+E04 tested three distinctions that are often conflated in forecasting failures: information lifetime, state observability, and mechanism attribution. The preserved sealed outcomes are H1 INSUFFICIENT, H2 NOT SUPPORTED, H3 NOT SUPPORTED, and H4 NOT SUPPORTED. In slow noisy worlds, the true state is highly valuable; in fast worlds its value is small or unresolved; detection can occur without attribution; and a second channel can improve state estimation without clearing the pre-registered path threshold. These boundaries are useful precisely because they are negative or unresolved. They should guide what a new study can claim and what it must leave as UNKNOWN.
+
+\section*{Data and Evidence Availability}
+Synthetic data, sealed outputs, scripts, protocol, models, MATLAB inputs, and verification receipts are in \texttt{research/reho\_e04/} of \url{https://github.com/huliye24/emergenzix}; the complete large archive is distributed separately. No real market data are used.
+
+\section*{Ethics Declaration}
+No human subjects, animals, personal data, live trading, or production deployment are involved. All data are synthetic.
+
+\section*{Author Contributions}
+Reho Extreme Events Research Program: conceptualization, methodology, software, validation, formal analysis, data curation, visualization, writing (original draft), and writing (review and editing). This v0.2 revision adds editorial structure and regenerated MATLAB figures; the sealed scientific results are unchanged.
+
+\section*{Conflict of Interest}
+No competing financial or non-financial interests; no deployment or trading-profit claim.
+
+\section*{Funding}
+No external funding; internal CPU and MATLAB research infrastructure.
+
+\section*{AI Disclosure}
+AI tools assisted with the v0.2 manuscript restructuring, figure regeneration orchestration, and verification scripting under human direction. All scientific numbers, HOLD/negative decisions, and reproducibility checks were produced by the frozen E04 pipeline and the provided receipts. The program is responsible for the final content.
+
+\begin{thebibliography}{99}
+\bibitem{rabiner1989} L. R. Rabiner. A tutorial on hidden Markov models and selected applications in speech recognition. \emph{Proceedings of the IEEE}, 77(2):257--286, 1989.
+\bibitem{welch1995} G. Welch and G. Bishop. An introduction to the Kalman filter. Technical Report TR 95-041, University of North Carolina at Chapel Hill, 1995.
+\bibitem{brier1950} G. W. Brier. Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1):1--3, 1950.
+\bibitem{gneiting2007} T. Gneiting and A. E. Raftery. Strictly proper scoring rules, prediction, and estimation. \emph{Journal of the American Statistical Association}, 102(477):359--378, 2007.
+\bibitem{szekely2013} G. J. Sz\'ekely and M. L. Rizzo. Energy statistics: A class of statistics based on distances. \emph{Journal of Statistical Planning and Inference}, 143(8):1249--1272, 2013.
+\bibitem{cover2006} T. M. Cover and J. A. Thomas. \emph{Elements of Information Theory}, 2nd edition. Wiley, 2006.
+\bibitem{e03} Reho Extreme Events Research Program. E03 working paper and evidence release, 2026. \url{https://github.com/huliye24/emergenzix/releases/tag/reho-e03-20261231-v0.1}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,46 @@
+{
+  "schema": "REHO-E04-REVISION-v02",
+  "created_utc": "2026-12-30T05:27:00Z",
+  "note": "Editorial/typesetting revision and MATLAB figure rebuild of the frozen E04 v0.1 study. No new data, seeds, thresholds, gates, models, or decisions; sealed outputs unchanged.",
+  "sealed_decisions": {
+    "H1": "INSUFFICIENT",
+    "H2": "NOT SUPPORTED",
+    "H3": "NOT SUPPORTED",
+    "H4": "NOT SUPPORTED"
+  },
+  "sealed_decisions_sha256": "3afb8f68c0b6d5c1065c96d156a7386a28489e361b036b530b6724c8a5d4a285",
+  "sealed_grid_sha256": "5707cbb7a90823d68198dcf4a5922501b8fcbba12c6211919c3307d4984b64c2",
+  "old_pdf_sha256": {
+    "Reho_E04_WorkingPaper_v0.1.pdf": "e554b6f8840795826ca6eb036ac157d5232ec5f7e182bf8701d5cc4339d23719",
+    "Reho_E04_\u5de5\u4f5c\u62a5\u544a.pdf": "0065f7faf5616ad199de45b2dd78016db50e8ddf1175303dd04f5911decb5867"
+  },
+  "new_pdfs": {
+    "english": {
+      "path": "outputs/E04-20270104/Reho_E04_WorkingPaper_v0.2.pdf",
+      "sha256": "c52ed8c9ba3a7115cf062461ee1f4dd2b0bbc80e877271e230a27267213ae3bf",
+      "pages": 14
+    },
+    "chinese": {
+      "path": "outputs/E04-20270104/Reho_E04_\u5de5\u4f5c\u62a5\u544a_v0.2.pdf",
+      "sha256": "c121c06531c43ec7d6594d5294feaceed7a617b5ac57f86e66ec66f0e97025c5",
+      "pages": 11
+    }
+  },
+  "english_compile": {
+    "engine": "pdflatex",
+    "returncode": 0,
+    "pdf_bytes": 368637,
+    "pdf_sha256": "c52ed8c9ba3a7115cf062461ee1f4dd2b0bbc80e877271e230a27267213ae3bf"
+  },
+  "chinese_compile": {
+    "engine": "xelatex",
+    "returncode": 0,
+    "pdf_bytes": 247383,
+    "pdf_sha256": "c121c06531c43ec7d6594d5294feaceed7a617b5ac57f86e66ec66f0e97025c5"
+  },
+  "matlab_manifest": "figures_matlab_v02/manifest_v02.json",
+  "source_files": {
+    "paper": "paper_v0.2/Reho_E04_WorkingPaper_v0.2.tex",
+    "report": "report_v0.2/Reho_E04_\u5de5\u4f5c\u62a5\u544a_v0.2.tex"
+  }
+}
