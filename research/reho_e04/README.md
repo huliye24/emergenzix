@@ -2,6 +2,10 @@
 
 Information lifetime and state identifiability. Synthetic research only. Related to #1562 and #1563. This work depends on the open E03 branch, with no changes outside research/reho_e04.
 
+## v0.2 revision (2026-12-30)
+
+The v0.2 revision rewrites the English paper as a full working paper (14 pages) and the Chinese report (11 pages), and regenerates all seven figures with MATLAB R2023b from the frozen v0.1 inputs. The v0.1 PDFs and source are preserved. No data, seed, threshold, gate, model, or decision was changed: H1 remains INSUFFICIENT and H2--H4 remain NOT SUPPORTED. New files are under `paper_v0.2/`, `report_v0.2/`, `figures_matlab_v02/`, and `outputs/E04-20270104/Reho_E04_*_v0.2.pdf`; see `outputs/E04-20270104/revision_v0.2_manifest.json`.
+
 ## What the seal established
 
 | Test | Decision | Key observation |

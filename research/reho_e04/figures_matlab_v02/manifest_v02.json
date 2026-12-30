@@ -1,0 +1,134 @@
+{
+  "schema": "REHO-E04-MATLAB-v02-v1",
+  "created_utc": "2026-12-30T05:27:00Z",
+  "matlab_version": "23.2.0.3097123 (R2023b) Update 11",
+  "script": "plot_e04_v02.m",
+  "script_sha256": "c0f2ac3827a2b9ff016a2e7571383e2348af26e55e57ffbc9494892846475a8d",
+  "input_files": {
+    "confusion.csv": {
+      "sha256": "11ff408570f9d172e9d34a91a52a0653f61193736339d6209aa1a6def5a8b674",
+      "bytes": 11662
+    },
+    "contrasts.csv": {
+      "sha256": "c0c4eb4a61a4cfc37a9405cf5b34324126b6e529eb92f147255a97e01ad777fa",
+      "bytes": 74798
+    },
+    "diagnosis.csv": {
+      "sha256": "940ac29a833453a5e3016a934032b90a32c2bee4dfa90912bac0f0834be66909",
+      "bytes": 8396
+    },
+    "diagnostic_pairs.csv": {
+      "sha256": "a94d815842f818f0497f15333237042f5c069176213607602a76128df673acbf",
+      "bytes": 641
+    },
+    "grid.csv": {
+      "sha256": "5707cbb7a90823d68198dcf4a5922501b8fcbba12c6211919c3307d4984b64c2",
+      "bytes": 164905
+    },
+    "mechanism_calibration.csv": {
+      "sha256": "448486a588b58b8cd49b807fdbcbe692f1a457e9856b8840fa23cdcfb68e3f92",
+      "bytes": 12781
+    },
+    "policy.csv": {
+      "sha256": "95add7047f0cebfde3ad11d065ac954dded48dde3d5b81c4a33b33f543f50f4b",
+      "bytes": 24554
+    },
+    "risk.csv": {
+      "sha256": "40caa16bd50c336337d874c6eac915f58b21303ea9301cc96ce331f548250f14",
+      "bytes": 4982
+    },
+    "state_calibration.csv": {
+      "sha256": "d8089057c75b604f473e8cf7867fb65b4fb263516f4a5aa555aa8d7a89959479",
+      "bytes": 62654
+    }
+  },
+  "diary": "diary.txt",
+  "diary_sha256": "3ff489c5f61acc557620fe249a19a8f5d91c5049724d31057e9cb31d2a304cd8",
+  "figures": {
+    "Figure_01.fig": {
+      "sha256": "e7dd35985ea0d41f2c184a8fabe12184005438a3fa7386cdcc4c6dcd71d47cbe",
+      "bytes": 30987
+    },
+    "Figure_01.pdf": {
+      "sha256": "ca5b91e4663e811e1e0f5ea5648b7869e2adfda7ca8f85b87679a0f4e4a9e856",
+      "bytes": 12318
+    },
+    "Figure_01.png": {
+      "sha256": "419ccb0f15fb9dfe2bbdeacaf455f165cbff7021e418906ea9a7514162913446",
+      "bytes": 539918
+    },
+    "Figure_02.fig": {
+      "sha256": "caae6498b41bf7cd874340fc3ed7684bcd45fa286a3f1aa1e7ab2a0f79d40268",
+      "bytes": 54523
+    },
+    "Figure_02.pdf": {
+      "sha256": "7e1edb956fb8f7985ec097b57cee880ed17ae7c46168f6d84ecf97769b469959",
+      "bytes": 6570
+    },
+    "Figure_02.png": {
+      "sha256": "802a092e957dc29dff8664441825f6164036dec99de610ce81574e0aadf2b0f9",
+      "bytes": 341626
+    },
+    "Figure_03.fig": {
+      "sha256": "3eda834ed39a963cb5619948fb91fb732a9edf0029d2fcf78fda3f639da2df4d",
+      "bytes": 26069
+    },
+    "Figure_03.pdf": {
+      "sha256": "80c928c80f9f63f31c988a997f17c7199ea574e484dc5a04e890b8d698604f72",
+      "bytes": 4740
+    },
+    "Figure_03.png": {
+      "sha256": "0d3269454e75a3cd90f728e93120b31156fabbfbaa6e022d6e2aa6953dded22c",
+      "bytes": 165350
+    },
+    "Figure_04.fig": {
+      "sha256": "78bed1e7c720c4bdf53aa0e53230abd7c7e351d1b31521c3592fe7c2aa39e657",
+      "bytes": 44955
+    },
+    "Figure_04.pdf": {
+      "sha256": "24e2b699f3545f381701d832b5d6f1bb000c787eb2c70725d76650c709d2c780",
+      "bytes": 7068
+    },
+    "Figure_04.png": {
+      "sha256": "23e857222ff3675ea6dae9e2554eef6becc43e43fc692e225b967a8f2735ba8c",
+      "bytes": 413238
+    },
+    "Figure_05.fig": {
+      "sha256": "acc029cc45732b3c02d51ffceb8a141cbfb4315bbbbd4c99a269631053bcf72c",
+      "bytes": 24470
+    },
+    "Figure_05.pdf": {
+      "sha256": "7b4132e160794b079f99398dab5c31d63479911c0a69d66190e63871f06d9ecc",
+      "bytes": 9194
+    },
+    "Figure_05.png": {
+      "sha256": "555884e5fc859f96704e70f40268fded873704ce095281959f68a0bd99295db1",
+      "bytes": 190291
+    },
+    "Figure_06.fig": {
+      "sha256": "83c3c5754eaff38bfe1637463002d3a58d283d6e4c2537b84a42c0ef001a9acd",
+      "bytes": 29257
+    },
+    "Figure_06.pdf": {
+      "sha256": "41acb2557a51effc24e188908674a0d0a6cc2b949bba4f5d113de7f53b51f0b8",
+      "bytes": 6194
+    },
+    "Figure_06.png": {
+      "sha256": "8e47d19a3e3db30156763b0f3042c33376a881bdc6dd3c95ac137ac258534659",
+      "bytes": 394604
+    },
+    "Figure_07.fig": {
+      "sha256": "f30e6113a7820c131bb613a24c613d8c467c5a456af8b71f3d5074570810eea0",
+      "bytes": 52252
+    },
+    "Figure_07.pdf": {
+      "sha256": "4c3046501a906922947c1adfc4883973946de4be74e9dc21ce03a31fcd3b3c5f",
+      "bytes": 16521
+    },
+    "Figure_07.png": {
+      "sha256": "378f7b61dd45036ecb171c9ee2b46f41e4e97c1f7f1dd3cf4d3d7bbfdbb78a10",
+      "bytes": 733232
+    }
+  },
+  "status": "REHO_E04_V02_MATLAB_OK"
+}
