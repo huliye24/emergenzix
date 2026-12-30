@@ -1,0 +1,68 @@
+\documentclass[10pt,fontset=windows]{ctexart}
+\usepackage[margin=0.88in]{geometry}\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,enumitem}
+\graphicspath{{figures/}}\setlength{\parskip}{0.3em}\setlength{\parindent}{0pt}
+\title{\textbf{Reho: A State-Aware Quantitative Model for Market Dynamics and Risk-Constrained Decision Research}\\[2mm]\large 《江流模型：面向市场动力学与风险约束决策研究的状态感知量化模型》}
+\author{Reho Extreme Events Research Program / Emergenzix}\date{2026 年 12 月 30 日 UTC · QM01 v0.1}
+\begin{document}\maketitle
+\begin{abstract}
+QM01 is the first unified quantitative model candidate joining State64 observed state, Reho state probability/duration/failure, a bounded decision function, independent risk/executability gates, and a self-financing event ledger. This version is explicitly a research contract and synthetic validation, not a live strategy. Four preflight primitives inherited from H02 pass: version reuse, SN8 decision/risk clocks, Chronos marginal-vs-joint paths, and SN50 mask-0/ledger-vs-decision separation. Real BTC data remain HOLD under D01-A; D (Chronos) and E (Reho+Chronos) remain HOLD because no H02/H01 GPU authorization exists. QM01 B/C use the contract's auditable HMM/duration implementation, not an E08 checkpoint.
+
+On 256 new QM01 synthetic worlds (4 classes; 8 TRAIN/4 CAL/2 VALID/2 SEALED per class; daily/4h half), MAT\-LAB and Python reference vectors agree and KTB recomputes the probability/ledger checks. On SEALED synthetic worlds, B improves state Brier (0.727 vs 1.195 for A1) and C has the lowest turnover, but B's event-ledger final wealth is 996.17 vs A1 999.91, C is 1000.36 with only 4.16 fills and almost no trend retention, and F (kNN) has the best probability/trend score but final wealth 869.39 and max drawdown 0.166. Cash C0 is 1000. Monte Carlo (64 more synthetic worlds) shows F's risk-breach rate 43.75\% and mean terminal wealth 839.05. No QM01 candidate demonstrates a robust post-cost economic improvement over A1 without risk/turnover deterioration. The result is \textbf{NOT\_SUPPORTED / HOLD for real evidence}; no promotion. The scientific value is the unified model contract, reference vectors, event ledgers and negative evidence—not a profit claim.
+\end{abstract}
+\section{Problem and boundary}
+The model answers one question: under identical visible information, complete costs and equal risk budgets, does a unified State64 + Reho state/duration model retain profitable trends and control hypothesis-failure losses better than the corrected-ledger State64 baseline A1? The live State64 Ladder remains the incumbent; QM01 is a candidate research model. It does not access exchange/account, place orders, change approval, leverage or risk limits, or increase exposure. Reho/Jiangliu and Chronos are research models outside the live strategy version; a research feature enters the strategy only after a new version, independent validation and owner gate.
+\section{Mathematical model}
+Let visible information be \(\mathcal I_t=\sigma\{y_i:\operatorname{event\_at}_i\le t,\operatorname{available\_at}_i\le t\}\), and State64 \(b_t=\phi_{64}(\mathcal I_t)\in\{0,1\}^6\). BTC daily and ETH 4h semantics are versioned separately. Latent state \(z_t\in\{\mathrm{down},\mathrm{range},\mathrm{up}\}\); posterior \(p_t(k)=\Pr(z_t=k\mid\mathcal I_t)\). With transition \(A_{jk}\) and emission likelihood \(\ell_k(y_t|\mathcal I_{t-1};\theta)\):
+\[
+\tilde p_t(k)=\sum_j p_{t-1}(j)A_{jk},\qquad
+p_t(k)=\frac{\ell_k(y_t)\tilde p_t(k)}{\sum_m \ell_m(y_t)\tilde p_t(m)}.
+\]
+B uses a fixed HMM fitted on TRAIN. C adds duration hazard \(h_k(d)\) estimated from TRAIN state-run lengths:
+\[
+A_{jk}(d)=\begin{cases}1-h_j(d),&k=j,\\ \dfrac{A_{jk}}{1-A_{jj}}h_j(d),&k\ne j,\end{cases}\qquad f_t=h_{\hat z_t}(d_t).
+\]
+B/C/F use the shared decision \(p(\mathrm{up})-p(\mathrm{down})>0.15\) or the reverse; C vetoes when \(f_t>0.5\). A0/A1 use the frozen State64 side rule. The independent gate \(G\) applies the same risk/executability contract; it does not increase leverage or the original risk envelope. F is a phase-space kNN baseline (TRAIN library, \(k=15\)); C0 is cash.
+
+The self-financing event ledger is
+\[
+B_t=B_{t-1}-\Delta Q_tP^{fill}_t-C_t,\qquad Q_t=Q_{t-1}+\Delta Q_t,\qquad W_t=B_t+Q_tP^{mark}_t.
+\]
+A signal at close \(t\) fills at open \(t+1\) and marks at close \(t\); no four-bar prediction is counted as four overlapping returns. The fixed-hold reference 100,101,102,103,104,105 with one initial fill and zero cost yields final wealth 1.05 and cash benchmark 1.0. A1 separates initial risk, remaining risk and locked profit:
+\[
+R_0=|q||P_{entry}-P^{stop}_0|,\quad R^{A1}_{rem}=|q|\max(0,s(P_{entry}-P^{stop})),\quad L^{A1}=|q|\max(0,s(P^{stop}-P_{entry})).
+\]
+A0 uses \(|q||P_{entry}-P^{stop}|\). Partial reductions, gaps, fill failures and duplicate events are retained.
+
+\section{Method and groups}
+Groups: A0 original State64; A1 corrected ledger; B HMM state; C duration/failure; D Chronos (HOLD); E Reho+Chronos (HOLD); F kNN; C0 cash. The 64 new QM01 worlds use seeds 1200000+class\(\times\)1000+\(j\times\)29+11; four classes trend/range/switch/noisy; daily/4h half; 8 TRAIN, 4 CAL, 2 VALID, 2 SEALED per class. Fit only on TRAIN; no H01/H02 sealed reuse. Event ledger uses 1000 synthetic capital, 5 bps per side, 1\% risk budget, 2.5 ATR scaling; min-notional rejection is recorded. Metrics are separate: SN50-like state probability (Brier, ECE, log loss, trend retention, wrong exit), SN8-like survival (not faked from coarse bars), and economic event-ledger wealth/drawdown/turnover. Monte Carlo uses 64 additional synthetic worlds; it is not a set of independent market samples.
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{QM01 SEALED synthetic means (32 worlds); \(1000/1.0\) initial capital; 5 bps/side. Cash C0=1000. No real BTC.}
+\begin{tabular}{lrrrrrr}\toprule
+组 & Brier & ECE & 趋势保持 & 错误退出 & 终值财富 & 最大回撤 \\\midrule
+A0/A1 & 1.1945 & 0.5973 & 0.1726 & 0.6490 & 999.91 & 0.0524 \\
+B & 0.7271 & 0.1956 & 0.0757 & 0.8321 & 996.17 & 0.0203 \\
+C & 0.8983 & 0.3984 & 0.0010 & 0.9960 & 1000.36 & 0.0016 \\
+F & \textbf{0.6137} & \textbf{0.1690} & \textbf{0.6732} & \textbf{0.1501} & 869.39 & 0.1663 \\
+C0 & 0.6667 & 0.1019 & 0.0000 & 1.0000 & 1000.00 & 0.0000 \\\bottomrule
+\end{tabular}\end{table}
+B improves probability calibration and Brier versus A1, but its final wealth is lower (996.17 vs 999.91) and wrong-exit rate is higher (0.832 vs 0.649); it is not an economic improvement. C is close to cash because its duration/failure veto is too conservative: only 4.16 fills and trend retention 0.001; this is a negative result for that preregistered threshold. F has strong probability/trend metrics but by far the highest turnover (289,578) and max drawdown 0.166; its final wealth is 869.39. No candidate beats A1 on net wealth without risk/turnover cost; C's tiny 1000.36 edge is essentially cash and does not retain trends. Monte Carlo reinforces the risk result: F mean terminal 839.05 with 43.75\% risk-breach rate; B 992.08; C 1000.33; A1 984.92. The joint D/E model is untested and cannot claim value.
+
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{QM01_Figure_01_state_probability_timeline.pdf}\caption{QM01 state probability timeline (synthetic; true state normalized).}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.7\linewidth]{QM01_Figure_02_transition_64x64.pdf}\caption{State64 64-state transition heatmap (synthetic).}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{QM01_Figure_04_calibration.pdf}\caption{Calibration curves (synthetic).}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{QM01_Figure_05_counterexample.pdf}\caption{Prediction vs true mechanism counterexample.}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{QM01_Figure_06_event_ledger_net_wealth.pdf}\caption{Event-ledger net wealth (synthetic sample).}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{QM01_Figure_07_drawdown_risk.pdf}\caption{Drawdown and risk touch.}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{QM01_Figure_09_mc_terminal.pdf}\caption{Monte Carlo terminal wealth distribution.}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{QM01_Figure_10_paired_net_utility.pdf}\caption{Paired synthetic net utility with 95\% bootstrap intervals.}\end{figure}
+
+\section{Historical, verification and limits}
+Historical BTC replay is HOLD under D01-A/D01-D; no real data were downloaded, mixed or used. MATLAB and Python reference vectors match; KTB independently recomputes the probability/ledger reference and checks 1536 synthetic rows and 384 Monte Carlo rows. Preflight Go tests for SN8/SN50 V2 pass from H02. D/E remain HOLD; no GPU/Chronos use. Coarse daily/4h event ledgers are not fine-grained 180-second SN8 trajectories; real SN8 survival remains HOLD. Real costs, execution, funding and licensed data remain unverified. D/E and historical QM01 are not evidence of success.
+
+\textbf{Conclusion.} QM01 v0.1 establishes the mathematical contract, reference vectors, event ledger and independent evidence chain. It does not establish a profitable strategy: B has probability skill without economic gain, C over-vetoes trend exposure, F has high risk/turnover, and the real-market historical stage is HOLD. Decision: \textbf{NOT\_SUPPORTED / HOLD}, no promotion; retain A1 as the simpler reference. Future work requires licensed PIT data, official Reho/Jiangliu and Chronos checkpoints with authorized GPU, real fine-grained SN8 paths and a pre-registered OOS test. AI-assisted research does not substitute for data feedback, capital survival and independent evidence.
+
+\section*{Data Availability, Ethics, Funding, Conflicts, AI Disclosure}
+Data Availability: only synthetic QM01 worlds and audit artifact metadata; no real BTC data, no source/config secrets. Ethics: no human subjects, no exchange/account/order/live action. Funding: no external funding. Conflicts: none known. AI Disclosure: AI assisted code, synthetic experiments and writing; all calculations are reproducible from the scripts and manifests.
+\end{document}

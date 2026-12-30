@@ -1,0 +1,89 @@
+{
+  "schema": "REHO-QM01-SYNTHETIC-v1",
+  "created_utc": "2026-12-30T12:47:05Z",
+  "rows": 1536,
+  "worlds": 256,
+  "sealed_groups": {
+    "A0": {
+      "brier": 1.1945413403310792,
+      "ece": 0.5972706701655397,
+      "accuracy": 0.4027293298344604,
+      "trend_retention": 0.1725656840794022,
+      "wrong_exit": 0.6489897481577463,
+      "final_wealth": 999.9076883223489,
+      "max_drawdown": 0.05239906579324076,
+      "turnover": 8541.646755347716,
+      "fills": 278.28125,
+      "rejects": 11.1875,
+      "halted": 0.0
+    },
+    "A1": {
+      "brier": 1.1945413403310792,
+      "ece": 0.5972706701655397,
+      "accuracy": 0.4027293298344604,
+      "trend_retention": 0.1725656840794022,
+      "wrong_exit": 0.6489897481577463,
+      "final_wealth": 999.9076883223489,
+      "max_drawdown": 0.05239906579324076,
+      "turnover": 8541.646755347716,
+      "fills": 278.28125,
+      "rejects": 11.1875,
+      "halted": 0.0
+    },
+    "B": {
+      "brier": 0.7271424166492503,
+      "ece": 0.1955830912619015,
+      "accuracy": 0.3808789507671938,
+      "trend_retention": 0.07574229822278172,
+      "wrong_exit": 0.832077924215717,
+      "final_wealth": 996.1741718991119,
+      "max_drawdown": 0.020335603395771788,
+      "turnover": 4512.476951107392,
+      "fills": 49.125,
+      "rejects": 3.09375,
+      "halted": 0.0
+    },
+    "C": {
+      "brier": 0.8982642346417271,
+      "ece": 0.39841715247576887,
+      "accuracy": 0.3956562244744232,
+      "trend_retention": 0.0010122116490867616,
+      "wrong_exit": 0.9960309442831108,
+      "final_wealth": 1000.3557310241604,
+      "max_drawdown": 0.00157311230626826,
+      "turnover": 992.5206539945669,
+      "fills": 4.15625,
+      "rejects": 0.09375,
+      "halted": 0.0
+    },
+    "F": {
+      "brier": 0.6136619446474518,
+      "ece": 0.1690086009456704,
+      "accuracy": 0.47794253541235043,
+      "trend_retention": 0.6731948362660706,
+      "wrong_exit": 0.15013147091979195,
+      "final_wealth": 869.3943351428692,
+      "max_drawdown": 0.16632418027507068,
+      "turnover": 289578.3833582507,
+      "fills": 792.1875,
+      "rejects": 18.65625,
+      "halted": 0.0
+    },
+    "C0": {
+      "brier": 0.6666666666666667,
+      "ece": 0.10193967950284955,
+      "accuracy": 0.2557115875175665,
+      "trend_retention": 0.0,
+      "wrong_exit": 1.0,
+      "final_wealth": 1000.0,
+      "max_drawdown": 0.0,
+      "turnover": 0.0,
+      "fills": 0.0,
+      "rejects": 0.0,
+      "halted": 0.0
+    }
+  },
+  "D": "HOLD_CHRONOS",
+  "E": "HOLD_CHRONOS",
+  "note": "QM01 new seeds; H01/H02 sealed not reused; synthetic only"
+}

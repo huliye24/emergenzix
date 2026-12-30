@@ -1,0 +1,56 @@
+{
+  "schema": "REHO-QM01-MC-v1",
+  "created_utc": "2026-12-30T12:49:27Z",
+  "worlds": 64,
+  "groups": {
+    "A0": {
+      "n": 64,
+      "terminal_mean": 984.9187541832916,
+      "terminal_p05": 905.2154822191216,
+      "terminal_p95": 1069.3088277536845,
+      "risk_breach_rate": 0.0,
+      "mean_max_dd": 0.06013721747423387
+    },
+    "A1": {
+      "n": 64,
+      "terminal_mean": 984.9187541832916,
+      "terminal_p05": 905.2154822191216,
+      "terminal_p95": 1069.3088277536845,
+      "risk_breach_rate": 0.0,
+      "mean_max_dd": 0.06013721747423387
+    },
+    "B": {
+      "n": 64,
+      "terminal_mean": 992.0780954077711,
+      "terminal_p05": 942.0244442835599,
+      "terminal_p95": 1014.314884343885,
+      "risk_breach_rate": 0.0,
+      "mean_max_dd": 0.019236407951879884
+    },
+    "C": {
+      "n": 64,
+      "terminal_mean": 1000.3320855200478,
+      "terminal_p05": 998.1238186209133,
+      "terminal_p95": 1006.980002367006,
+      "risk_breach_rate": 0.0,
+      "mean_max_dd": 0.001712210719158636
+    },
+    "F": {
+      "n": 64,
+      "terminal_mean": 839.0493744884769,
+      "terminal_p05": 599.4796986615258,
+      "terminal_p95": 1011.6806227010397,
+      "risk_breach_rate": 0.4375,
+      "mean_max_dd": 0.18875051000454027
+    },
+    "C0": {
+      "n": 64,
+      "terminal_mean": 1000.0,
+      "terminal_p05": 1000.0,
+      "terminal_p95": 1000.0,
+      "risk_breach_rate": 0.0,
+      "mean_max_dd": 0.0
+    }
+  },
+  "note": "synthetic Monte Carlo; not new independent market samples"
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "REHO-QM01-HISTORICAL-v1",
+  "created_utc": "2026-12-30T12:47:22Z",
+  "status": "HOLD",
+  "reason": "D01-A data rights HOLD; no rights-cleared frozen real BTC historical data; no real OOS replay executed",
+  "D01": "HOLD",
+  "C/D": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED"
+}

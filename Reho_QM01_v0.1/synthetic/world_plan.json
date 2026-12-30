@@ -1,0 +1,1794 @@
+[
+  {
+    "world_id": "Q_trend_00",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200011
+  },
+  {
+    "world_id": "Q_trend_01",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200040
+  },
+  {
+    "world_id": "Q_trend_02",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200069
+  },
+  {
+    "world_id": "Q_trend_03",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200098
+  },
+  {
+    "world_id": "Q_trend_04",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200127
+  },
+  {
+    "world_id": "Q_trend_05",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200156
+  },
+  {
+    "world_id": "Q_trend_06",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200185
+  },
+  {
+    "world_id": "Q_trend_07",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200214
+  },
+  {
+    "world_id": "Q_trend_08",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200243
+  },
+  {
+    "world_id": "Q_trend_09",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200272
+  },
+  {
+    "world_id": "Q_trend_10",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200301
+  },
+  {
+    "world_id": "Q_trend_11",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200330
+  },
+  {
+    "world_id": "Q_trend_12",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200359
+  },
+  {
+    "world_id": "Q_trend_13",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200388
+  },
+  {
+    "world_id": "Q_trend_14",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200417
+  },
+  {
+    "world_id": "Q_trend_15",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200446
+  },
+  {
+    "world_id": "Q_trend_16",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200475
+  },
+  {
+    "world_id": "Q_trend_17",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200504
+  },
+  {
+    "world_id": "Q_trend_18",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200533
+  },
+  {
+    "world_id": "Q_trend_19",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200562
+  },
+  {
+    "world_id": "Q_trend_20",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200591
+  },
+  {
+    "world_id": "Q_trend_21",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200620
+  },
+  {
+    "world_id": "Q_trend_22",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200649
+  },
+  {
+    "world_id": "Q_trend_23",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200678
+  },
+  {
+    "world_id": "Q_trend_24",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200707
+  },
+  {
+    "world_id": "Q_trend_25",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200736
+  },
+  {
+    "world_id": "Q_trend_26",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200765
+  },
+  {
+    "world_id": "Q_trend_27",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200794
+  },
+  {
+    "world_id": "Q_trend_28",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200823
+  },
+  {
+    "world_id": "Q_trend_29",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200852
+  },
+  {
+    "world_id": "Q_trend_30",
+    "class": "trend",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1200881
+  },
+  {
+    "world_id": "Q_trend_31",
+    "class": "trend",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1200910
+  },
+  {
+    "world_id": "Q_trend_32",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1200939
+  },
+  {
+    "world_id": "Q_trend_33",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1200968
+  },
+  {
+    "world_id": "Q_trend_34",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1200997
+  },
+  {
+    "world_id": "Q_trend_35",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1201026
+  },
+  {
+    "world_id": "Q_trend_36",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1201055
+  },
+  {
+    "world_id": "Q_trend_37",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1201084
+  },
+  {
+    "world_id": "Q_trend_38",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1201113
+  },
+  {
+    "world_id": "Q_trend_39",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1201142
+  },
+  {
+    "world_id": "Q_trend_40",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1201171
+  },
+  {
+    "world_id": "Q_trend_41",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1201200
+  },
+  {
+    "world_id": "Q_trend_42",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1201229
+  },
+  {
+    "world_id": "Q_trend_43",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1201258
+  },
+  {
+    "world_id": "Q_trend_44",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1201287
+  },
+  {
+    "world_id": "Q_trend_45",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1201316
+  },
+  {
+    "world_id": "Q_trend_46",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1201345
+  },
+  {
+    "world_id": "Q_trend_47",
+    "class": "trend",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1201374
+  },
+  {
+    "world_id": "Q_trend_48",
+    "class": "trend",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1201403
+  },
+  {
+    "world_id": "Q_trend_49",
+    "class": "trend",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1201432
+  },
+  {
+    "world_id": "Q_trend_50",
+    "class": "trend",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1201461
+  },
+  {
+    "world_id": "Q_trend_51",
+    "class": "trend",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1201490
+  },
+  {
+    "world_id": "Q_trend_52",
+    "class": "trend",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1201519
+  },
+  {
+    "world_id": "Q_trend_53",
+    "class": "trend",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1201548
+  },
+  {
+    "world_id": "Q_trend_54",
+    "class": "trend",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1201577
+  },
+  {
+    "world_id": "Q_trend_55",
+    "class": "trend",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1201606
+  },
+  {
+    "world_id": "Q_trend_56",
+    "class": "trend",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1201635
+  },
+  {
+    "world_id": "Q_trend_57",
+    "class": "trend",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1201664
+  },
+  {
+    "world_id": "Q_trend_58",
+    "class": "trend",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1201693
+  },
+  {
+    "world_id": "Q_trend_59",
+    "class": "trend",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1201722
+  },
+  {
+    "world_id": "Q_trend_60",
+    "class": "trend",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1201751
+  },
+  {
+    "world_id": "Q_trend_61",
+    "class": "trend",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1201780
+  },
+  {
+    "world_id": "Q_trend_62",
+    "class": "trend",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1201809
+  },
+  {
+    "world_id": "Q_trend_63",
+    "class": "trend",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1201838
+  },
+  {
+    "world_id": "Q_range_00",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201011
+  },
+  {
+    "world_id": "Q_range_01",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201040
+  },
+  {
+    "world_id": "Q_range_02",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201069
+  },
+  {
+    "world_id": "Q_range_03",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201098
+  },
+  {
+    "world_id": "Q_range_04",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201127
+  },
+  {
+    "world_id": "Q_range_05",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201156
+  },
+  {
+    "world_id": "Q_range_06",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201185
+  },
+  {
+    "world_id": "Q_range_07",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201214
+  },
+  {
+    "world_id": "Q_range_08",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201243
+  },
+  {
+    "world_id": "Q_range_09",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201272
+  },
+  {
+    "world_id": "Q_range_10",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201301
+  },
+  {
+    "world_id": "Q_range_11",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201330
+  },
+  {
+    "world_id": "Q_range_12",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201359
+  },
+  {
+    "world_id": "Q_range_13",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201388
+  },
+  {
+    "world_id": "Q_range_14",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201417
+  },
+  {
+    "world_id": "Q_range_15",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201446
+  },
+  {
+    "world_id": "Q_range_16",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201475
+  },
+  {
+    "world_id": "Q_range_17",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201504
+  },
+  {
+    "world_id": "Q_range_18",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201533
+  },
+  {
+    "world_id": "Q_range_19",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201562
+  },
+  {
+    "world_id": "Q_range_20",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201591
+  },
+  {
+    "world_id": "Q_range_21",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201620
+  },
+  {
+    "world_id": "Q_range_22",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201649
+  },
+  {
+    "world_id": "Q_range_23",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201678
+  },
+  {
+    "world_id": "Q_range_24",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201707
+  },
+  {
+    "world_id": "Q_range_25",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201736
+  },
+  {
+    "world_id": "Q_range_26",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201765
+  },
+  {
+    "world_id": "Q_range_27",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201794
+  },
+  {
+    "world_id": "Q_range_28",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201823
+  },
+  {
+    "world_id": "Q_range_29",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201852
+  },
+  {
+    "world_id": "Q_range_30",
+    "class": "range",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1201881
+  },
+  {
+    "world_id": "Q_range_31",
+    "class": "range",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1201910
+  },
+  {
+    "world_id": "Q_range_32",
+    "class": "range",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1201939
+  },
+  {
+    "world_id": "Q_range_33",
+    "class": "range",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1201968
+  },
+  {
+    "world_id": "Q_range_34",
+    "class": "range",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1201997
+  },
+  {
+    "world_id": "Q_range_35",
+    "class": "range",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1202026
+  },
+  {
+    "world_id": "Q_range_36",
+    "class": "range",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1202055
+  },
+  {
+    "world_id": "Q_range_37",
+    "class": "range",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1202084
+  },
+  {
+    "world_id": "Q_range_38",
+    "class": "range",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1202113
+  },
+  {
+    "world_id": "Q_range_39",
+    "class": "range",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1202142
+  },
+  {
+    "world_id": "Q_range_40",
+    "class": "range",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1202171
+  },
+  {
+    "world_id": "Q_range_41",
+    "class": "range",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1202200
+  },
+  {
+    "world_id": "Q_range_42",
+    "class": "range",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1202229
+  },
+  {
+    "world_id": "Q_range_43",
+    "class": "range",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1202258
+  },
+  {
+    "world_id": "Q_range_44",
+    "class": "range",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1202287
+  },
+  {
+    "world_id": "Q_range_45",
+    "class": "range",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1202316
+  },
+  {
+    "world_id": "Q_range_46",
+    "class": "range",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1202345
+  },
+  {
+    "world_id": "Q_range_47",
+    "class": "range",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1202374
+  },
+  {
+    "world_id": "Q_range_48",
+    "class": "range",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1202403
+  },
+  {
+    "world_id": "Q_range_49",
+    "class": "range",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1202432
+  },
+  {
+    "world_id": "Q_range_50",
+    "class": "range",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1202461
+  },
+  {
+    "world_id": "Q_range_51",
+    "class": "range",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1202490
+  },
+  {
+    "world_id": "Q_range_52",
+    "class": "range",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1202519
+  },
+  {
+    "world_id": "Q_range_53",
+    "class": "range",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1202548
+  },
+  {
+    "world_id": "Q_range_54",
+    "class": "range",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1202577
+  },
+  {
+    "world_id": "Q_range_55",
+    "class": "range",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1202606
+  },
+  {
+    "world_id": "Q_range_56",
+    "class": "range",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1202635
+  },
+  {
+    "world_id": "Q_range_57",
+    "class": "range",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1202664
+  },
+  {
+    "world_id": "Q_range_58",
+    "class": "range",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1202693
+  },
+  {
+    "world_id": "Q_range_59",
+    "class": "range",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1202722
+  },
+  {
+    "world_id": "Q_range_60",
+    "class": "range",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1202751
+  },
+  {
+    "world_id": "Q_range_61",
+    "class": "range",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1202780
+  },
+  {
+    "world_id": "Q_range_62",
+    "class": "range",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1202809
+  },
+  {
+    "world_id": "Q_range_63",
+    "class": "range",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1202838
+  },
+  {
+    "world_id": "Q_switch_00",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202011
+  },
+  {
+    "world_id": "Q_switch_01",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202040
+  },
+  {
+    "world_id": "Q_switch_02",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202069
+  },
+  {
+    "world_id": "Q_switch_03",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202098
+  },
+  {
+    "world_id": "Q_switch_04",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202127
+  },
+  {
+    "world_id": "Q_switch_05",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202156
+  },
+  {
+    "world_id": "Q_switch_06",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202185
+  },
+  {
+    "world_id": "Q_switch_07",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202214
+  },
+  {
+    "world_id": "Q_switch_08",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202243
+  },
+  {
+    "world_id": "Q_switch_09",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202272
+  },
+  {
+    "world_id": "Q_switch_10",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202301
+  },
+  {
+    "world_id": "Q_switch_11",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202330
+  },
+  {
+    "world_id": "Q_switch_12",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202359
+  },
+  {
+    "world_id": "Q_switch_13",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202388
+  },
+  {
+    "world_id": "Q_switch_14",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202417
+  },
+  {
+    "world_id": "Q_switch_15",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202446
+  },
+  {
+    "world_id": "Q_switch_16",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202475
+  },
+  {
+    "world_id": "Q_switch_17",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202504
+  },
+  {
+    "world_id": "Q_switch_18",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202533
+  },
+  {
+    "world_id": "Q_switch_19",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202562
+  },
+  {
+    "world_id": "Q_switch_20",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202591
+  },
+  {
+    "world_id": "Q_switch_21",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202620
+  },
+  {
+    "world_id": "Q_switch_22",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202649
+  },
+  {
+    "world_id": "Q_switch_23",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202678
+  },
+  {
+    "world_id": "Q_switch_24",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202707
+  },
+  {
+    "world_id": "Q_switch_25",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202736
+  },
+  {
+    "world_id": "Q_switch_26",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202765
+  },
+  {
+    "world_id": "Q_switch_27",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202794
+  },
+  {
+    "world_id": "Q_switch_28",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202823
+  },
+  {
+    "world_id": "Q_switch_29",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202852
+  },
+  {
+    "world_id": "Q_switch_30",
+    "class": "switch",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1202881
+  },
+  {
+    "world_id": "Q_switch_31",
+    "class": "switch",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1202910
+  },
+  {
+    "world_id": "Q_switch_32",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1202939
+  },
+  {
+    "world_id": "Q_switch_33",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1202968
+  },
+  {
+    "world_id": "Q_switch_34",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1202997
+  },
+  {
+    "world_id": "Q_switch_35",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1203026
+  },
+  {
+    "world_id": "Q_switch_36",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1203055
+  },
+  {
+    "world_id": "Q_switch_37",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1203084
+  },
+  {
+    "world_id": "Q_switch_38",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1203113
+  },
+  {
+    "world_id": "Q_switch_39",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1203142
+  },
+  {
+    "world_id": "Q_switch_40",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1203171
+  },
+  {
+    "world_id": "Q_switch_41",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1203200
+  },
+  {
+    "world_id": "Q_switch_42",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1203229
+  },
+  {
+    "world_id": "Q_switch_43",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1203258
+  },
+  {
+    "world_id": "Q_switch_44",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1203287
+  },
+  {
+    "world_id": "Q_switch_45",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1203316
+  },
+  {
+    "world_id": "Q_switch_46",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1203345
+  },
+  {
+    "world_id": "Q_switch_47",
+    "class": "switch",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1203374
+  },
+  {
+    "world_id": "Q_switch_48",
+    "class": "switch",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1203403
+  },
+  {
+    "world_id": "Q_switch_49",
+    "class": "switch",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1203432
+  },
+  {
+    "world_id": "Q_switch_50",
+    "class": "switch",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1203461
+  },
+  {
+    "world_id": "Q_switch_51",
+    "class": "switch",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1203490
+  },
+  {
+    "world_id": "Q_switch_52",
+    "class": "switch",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1203519
+  },
+  {
+    "world_id": "Q_switch_53",
+    "class": "switch",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1203548
+  },
+  {
+    "world_id": "Q_switch_54",
+    "class": "switch",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1203577
+  },
+  {
+    "world_id": "Q_switch_55",
+    "class": "switch",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1203606
+  },
+  {
+    "world_id": "Q_switch_56",
+    "class": "switch",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1203635
+  },
+  {
+    "world_id": "Q_switch_57",
+    "class": "switch",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1203664
+  },
+  {
+    "world_id": "Q_switch_58",
+    "class": "switch",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1203693
+  },
+  {
+    "world_id": "Q_switch_59",
+    "class": "switch",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1203722
+  },
+  {
+    "world_id": "Q_switch_60",
+    "class": "switch",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1203751
+  },
+  {
+    "world_id": "Q_switch_61",
+    "class": "switch",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1203780
+  },
+  {
+    "world_id": "Q_switch_62",
+    "class": "switch",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1203809
+  },
+  {
+    "world_id": "Q_switch_63",
+    "class": "switch",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1203838
+  },
+  {
+    "world_id": "Q_noisy_00",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203011
+  },
+  {
+    "world_id": "Q_noisy_01",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203040
+  },
+  {
+    "world_id": "Q_noisy_02",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203069
+  },
+  {
+    "world_id": "Q_noisy_03",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203098
+  },
+  {
+    "world_id": "Q_noisy_04",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203127
+  },
+  {
+    "world_id": "Q_noisy_05",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203156
+  },
+  {
+    "world_id": "Q_noisy_06",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203185
+  },
+  {
+    "world_id": "Q_noisy_07",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203214
+  },
+  {
+    "world_id": "Q_noisy_08",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203243
+  },
+  {
+    "world_id": "Q_noisy_09",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203272
+  },
+  {
+    "world_id": "Q_noisy_10",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203301
+  },
+  {
+    "world_id": "Q_noisy_11",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203330
+  },
+  {
+    "world_id": "Q_noisy_12",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203359
+  },
+  {
+    "world_id": "Q_noisy_13",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203388
+  },
+  {
+    "world_id": "Q_noisy_14",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203417
+  },
+  {
+    "world_id": "Q_noisy_15",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203446
+  },
+  {
+    "world_id": "Q_noisy_16",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203475
+  },
+  {
+    "world_id": "Q_noisy_17",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203504
+  },
+  {
+    "world_id": "Q_noisy_18",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203533
+  },
+  {
+    "world_id": "Q_noisy_19",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203562
+  },
+  {
+    "world_id": "Q_noisy_20",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203591
+  },
+  {
+    "world_id": "Q_noisy_21",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203620
+  },
+  {
+    "world_id": "Q_noisy_22",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203649
+  },
+  {
+    "world_id": "Q_noisy_23",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203678
+  },
+  {
+    "world_id": "Q_noisy_24",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203707
+  },
+  {
+    "world_id": "Q_noisy_25",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203736
+  },
+  {
+    "world_id": "Q_noisy_26",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203765
+  },
+  {
+    "world_id": "Q_noisy_27",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203794
+  },
+  {
+    "world_id": "Q_noisy_28",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203823
+  },
+  {
+    "world_id": "Q_noisy_29",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203852
+  },
+  {
+    "world_id": "Q_noisy_30",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "daily",
+    "seed": 1203881
+  },
+  {
+    "world_id": "Q_noisy_31",
+    "class": "noisy",
+    "split": "train",
+    "semantic": "4h",
+    "seed": 1203910
+  },
+  {
+    "world_id": "Q_noisy_32",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1203939
+  },
+  {
+    "world_id": "Q_noisy_33",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1203968
+  },
+  {
+    "world_id": "Q_noisy_34",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1203997
+  },
+  {
+    "world_id": "Q_noisy_35",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1204026
+  },
+  {
+    "world_id": "Q_noisy_36",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1204055
+  },
+  {
+    "world_id": "Q_noisy_37",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1204084
+  },
+  {
+    "world_id": "Q_noisy_38",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1204113
+  },
+  {
+    "world_id": "Q_noisy_39",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1204142
+  },
+  {
+    "world_id": "Q_noisy_40",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1204171
+  },
+  {
+    "world_id": "Q_noisy_41",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1204200
+  },
+  {
+    "world_id": "Q_noisy_42",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1204229
+  },
+  {
+    "world_id": "Q_noisy_43",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1204258
+  },
+  {
+    "world_id": "Q_noisy_44",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1204287
+  },
+  {
+    "world_id": "Q_noisy_45",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1204316
+  },
+  {
+    "world_id": "Q_noisy_46",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "daily",
+    "seed": 1204345
+  },
+  {
+    "world_id": "Q_noisy_47",
+    "class": "noisy",
+    "split": "cal",
+    "semantic": "4h",
+    "seed": 1204374
+  },
+  {
+    "world_id": "Q_noisy_48",
+    "class": "noisy",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1204403
+  },
+  {
+    "world_id": "Q_noisy_49",
+    "class": "noisy",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1204432
+  },
+  {
+    "world_id": "Q_noisy_50",
+    "class": "noisy",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1204461
+  },
+  {
+    "world_id": "Q_noisy_51",
+    "class": "noisy",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1204490
+  },
+  {
+    "world_id": "Q_noisy_52",
+    "class": "noisy",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1204519
+  },
+  {
+    "world_id": "Q_noisy_53",
+    "class": "noisy",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1204548
+  },
+  {
+    "world_id": "Q_noisy_54",
+    "class": "noisy",
+    "split": "valid",
+    "semantic": "daily",
+    "seed": 1204577
+  },
+  {
+    "world_id": "Q_noisy_55",
+    "class": "noisy",
+    "split": "valid",
+    "semantic": "4h",
+    "seed": 1204606
+  },
+  {
+    "world_id": "Q_noisy_56",
+    "class": "noisy",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1204635
+  },
+  {
+    "world_id": "Q_noisy_57",
+    "class": "noisy",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1204664
+  },
+  {
+    "world_id": "Q_noisy_58",
+    "class": "noisy",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1204693
+  },
+  {
+    "world_id": "Q_noisy_59",
+    "class": "noisy",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1204722
+  },
+  {
+    "world_id": "Q_noisy_60",
+    "class": "noisy",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1204751
+  },
+  {
+    "world_id": "Q_noisy_61",
+    "class": "noisy",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1204780
+  },
+  {
+    "world_id": "Q_noisy_62",
+    "class": "noisy",
+    "split": "sealed",
+    "semantic": "daily",
+    "seed": 1204809
+  },
+  {
+    "world_id": "Q_noisy_63",
+    "class": "noisy",
+    "split": "sealed",
+    "semantic": "4h",
+    "seed": 1204838
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "schema": "REHO-QM01-PREFLIGHT-v1",
+  "created_utc": "2026-12-30T12:41:36Z",
+  "h02_preflight_receipts": {
+    "01_version_reuse.json": "PASS",
+    "02_sn8_clocks.json": "PASS",
+    "03_chronos_marginal_vs_joint.json": "PASS",
+    "04_sn50_mask0_decision.json": "PASS"
+  },
+  "h02_preflight_pass": true,
+  "data_rights": "HOLD",
+  "real_btc_allowed": false,
+  "groups": {
+    "A0": "SYNTHETIC",
+    "A1": "SYNTHETIC",
+    "B": "SYNTHETIC_HMM",
+    "C": "SYNTHETIC_DURATION",
+    "D": "HOLD_CHRONOS",
+    "E": "HOLD_CHRONOS",
+    "F": "SYNTHETIC_KNN",
+    "C0": "CASH_REFERENCE"
+  },
+  "status": "READY_SYNTHETIC_ONLY"
+}
