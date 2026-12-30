@@ -1,0 +1,15 @@
+﻿__pycache__/
+*.pyc
+.pytest_cache/
+*.aux
+*.log
+*.out
+*.toc
+REHO_EXTREME_EVENTS_EE02_v0.2.zip
+results/predictions_ee02_S01.csv
+results/predictions_ee02_S02.csv
+results/predictions_ee02_S03.csv
+results/chronos_ee02_S01.csv
+results/chronos_ee02_S02.csv
+results/chronos_ee02_S03.csv
+figures/_preview/

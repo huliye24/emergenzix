@@ -1,0 +1,153 @@
+{
+  "schema": "REHO-EE02-MATLAB-v1",
+  "created_utc": "2026-12-30T05:07:29Z",
+  "matlab_version": "23.2.0.3097123 (R2023b) Update 11",
+  "host": "moodify-cpu",
+  "licensed_session": "jiangliu-matlab",
+  "command": "cd('/home/ubuntu/reho-extreme-ee02'); addpath('matlab'); reproduce_all_ee02('results','figures');",
+  "script": "matlab/reproduce_all_ee02.m",
+  "script_sha256": "0124135c06d67809a115066c32656dd0c5847b4ce8051234f23394c29b7b38cf",
+  "diary": "figures/matlab_ee02_diary.txt",
+  "diary_sha256": "c624756838d95c95ce71a42f67ca7439998394f43d9754e69246d1b73d6fc60a",
+  "status": "REHO_EE02_MATLAB_PLOTS_OK",
+  "figures": {
+    "figures/Figure1_phase_events.fig": {
+      "sha256": "3ce3c55a9eb296e8849da2df075370f482ff81cf7672a3900606ee5e7e1edd4d",
+      "bytes": 180007
+    },
+    "figures/Figure1_phase_events.pdf": {
+      "sha256": "2c2e56f1fc465dc130e2b310c9dbd868851a8503593aea9a17e3929fb865c6e7",
+      "bytes": 123864
+    },
+    "figures/Figure1_phase_events.png": {
+      "sha256": "0c8fbe4697d3b2927931297bb20341daf4fce3c713724969c911317955e3b547",
+      "bytes": 2201828
+    },
+    "figures/Figure2_representation_discrimination.fig": {
+      "sha256": "ced5cf5f46b5c24f58c661092ace149d7f22bee6ea0d66f397c76c5884de9964",
+      "bytes": 37503
+    },
+    "figures/Figure2_representation_discrimination.pdf": {
+      "sha256": "97fcd8477d264ee6af487ecdc73cff291e63b9a16a7211d715d0462c88db5321",
+      "bytes": 10860
+    },
+    "figures/Figure2_representation_discrimination.png": {
+      "sha256": "5ffa40101c233aa53319192a5d4b241b20c5929c17415f2bb44d4270710b1c5c",
+      "bytes": 443311
+    },
+    "figures/Figure3_brier_logloss.fig": {
+      "sha256": "023a246050c3047b8bd2fce28388b70c0a2dd02d1477718e7ee0cc2a10d5164b",
+      "bytes": 46771
+    },
+    "figures/Figure3_brier_logloss.pdf": {
+      "sha256": "d4d1d0bc56466806a8ea15adff085a68aa5589ae168648bfecb3e078c62b682b",
+      "bytes": 15383
+    },
+    "figures/Figure3_brier_logloss.png": {
+      "sha256": "c27bc4b23c5287e71e9047c13acd8742f662b50beccc266799d09f0919bd86ad",
+      "bytes": 509208
+    },
+    "figures/Figure4_reliability_calibration.fig": {
+      "sha256": "b77041930942485711e87fdc32ddd2f544dc980b0d2d80735eb643ff14ae145a",
+      "bytes": 49418
+    },
+    "figures/Figure4_reliability_calibration.pdf": {
+      "sha256": "941ceedf698b7215a2c77aa5163757df42573d8e2fdd475ebaadc094179825e5",
+      "bytes": 13839
+    },
+    "figures/Figure4_reliability_calibration.png": {
+      "sha256": "b273f7d0133cdcc2b7f226fc235d6eb8257cd87f6b845e5557f7875e781587b2",
+      "bytes": 1258854
+    },
+    "figures/Figure5_window_representation.fig": {
+      "sha256": "732ff32319958fd3b742416e2fc335235d4d4b0ac49b92e6bc543e88b1835127",
+      "bytes": 51083
+    },
+    "figures/Figure5_window_representation.pdf": {
+      "sha256": "a2e04226261c51c806dc0a837e74146e6b1705c72cf33f95eea3a0b8fe29d616",
+      "bytes": 119732
+    },
+    "figures/Figure5_window_representation.png": {
+      "sha256": "880e2d327a295dcd7c1bac10cf06f03d4e53e21d0f9adaa7cdc1e24d56e91432",
+      "bytes": 399328
+    },
+    "figures/Figure6_noise_mechanism.fig": {
+      "sha256": "021a5369818c91b718ba9d130bc281ac21e6cff66479f363a80866825212270f",
+      "bytes": 36718
+    },
+    "figures/Figure6_noise_mechanism.pdf": {
+      "sha256": "403f1e8cd94a2f29a8d814d06f94575612e652a670b393784985e00632d0ded6",
+      "bytes": 7986
+    },
+    "figures/Figure6_noise_mechanism.png": {
+      "sha256": "a7a880100def997bf26ddf00cf437abe234d1bc3b78477c789bf76d3e2c0b2b6",
+      "bytes": 875975
+    },
+    "figures/Figure7_risk_leadtime.fig": {
+      "sha256": "6006db532a3e3356345b074d8431a03813ab9578e99c4b37597b4777396fc59a",
+      "bytes": 47094
+    },
+    "figures/Figure7_risk_leadtime.pdf": {
+      "sha256": "dd8b3a87a4b74eecc136f066a0e096d7fb498e928e7c1651adcbcf689c531b92",
+      "bytes": 15935
+    },
+    "figures/Figure7_risk_leadtime.png": {
+      "sha256": "67c0604367ef9bbb918d2357a400b5b837995965437c112929bfb1a6242c9315",
+      "bytes": 676603
+    },
+    "figures/Figure8_cross_system_transfer.fig": {
+      "sha256": "f42fca888102802163c385fa08856eb69c680edc93e651dcd0778e5e625c8e88",
+      "bytes": 27192
+    },
+    "figures/Figure8_cross_system_transfer.pdf": {
+      "sha256": "f665f5bcb2d9224d9671ed9e2106ae15e66b4adbc34f96ed1d1add5f975d7450",
+      "bytes": 6461
+    },
+    "figures/Figure8_cross_system_transfer.png": {
+      "sha256": "dcfd5e0184ad198acee21b8191e8e38c83f345a3da0a888c756c2e8291b9d914",
+      "bytes": 348287
+    }
+  },
+  "inputs": {
+    "results/matlab_data/fig1_phase.csv": {
+      "sha256": "b75f924c5185bf6b99c444e27d7cff754f847b8ab712c8f6ff97bea3a44fe2f6",
+      "bytes": 387841
+    },
+    "results/matlab_data/fig1_series.csv": {
+      "sha256": "da07b3ac08bce1db6e1080c0a4317852bc69e8f452bbc691ddbff00fe85f9a04",
+      "bytes": 219659
+    },
+    "results/matlab_data/fig2_discrimination.csv": {
+      "sha256": "9c64a94b88385f8e39a13fbbad2714971b68cc9026a90b084193f03e24fa2270",
+      "bytes": 774
+    },
+    "results/matlab_data/fig3_brier_logloss.csv": {
+      "sha256": "c9cdb6a9487f56ae482ad441d1f60a32738d9b2704f2f3e4975b2b0aa94c7eac",
+      "bytes": 2987
+    },
+    "results/matlab_data/fig4_reliability.csv": {
+      "sha256": "d301f9b004c50f8b6677de00cc7fba51c73f9345c61a0c92c279cf90ce6ee8cd",
+      "bytes": 5377
+    },
+    "results/matlab_data/fig5_window_heatmap.csv": {
+      "sha256": "a59bf2806e82e794e54cfe39a75a42beecd9b4188a0c5a9117417abed6f76ad6",
+      "bytes": 2152
+    },
+    "results/matlab_data/fig6_shift.csv": {
+      "sha256": "ee2f3fe80700dc3999673348caddee771f08d658ec18b40a7eb865c397201362",
+      "bytes": 2277
+    },
+    "results/matlab_data/fig7_lead_time.csv": {
+      "sha256": "914d82cb5053929ebdd39976f9cd705e5cdd6b024461e98f47de59b88db71e2f",
+      "bytes": 334
+    },
+    "results/matlab_data/fig7_risk_coverage.csv": {
+      "sha256": "3aadf0d4251c928064d6ad56ca39f756c3d0195a7eb0531800adb7cc4d8d2251",
+      "bytes": 6408
+    },
+    "results/matlab_data/fig8_transfer.csv": {
+      "sha256": "e03b97b7dc5bacc82b070ea983e2a3958f9d98ab5c50340ab646189c1269b133",
+      "bytes": 909
+    }
+  }
+}

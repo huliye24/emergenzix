@@ -1,0 +1,69 @@
+\documentclass[11pt,fontset=windows]{ctexart}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{enumitem}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\title{\textbf{基于时序基础模型的非线性动力系统极端事件学习研究\\EE02：时序表征与极端事件概率校准（中文报告 v0.2）}}
+\author{Reho Extreme Events Research Program}
+\date{2026 年 12 月 30 日}
+\begin{document}
+\maketitle
+
+\section*{一、范围与总体结论}
+本报告对应 EE02 首版真实结果。EE00/EE01 证据链保持不变（PR \#1571，提交 \texttt{4afa1060}）；EE02 使用独立新数据、独立预注册和单独的 Draft PR。仅使用合成动力系统，不涉及真实行情、交易账户、订单、金融数据训练、实盘或生产部署。
+
+EE02 的核心是把三件事拆开：\textbf{表征是否提供信息}、\textbf{概率是否校准}、\textbf{模型是否知道自己不知道}。结论不是“Chronos 全面胜出”，而是：
+\begin{itemize}[leftmargin=1.5em]
+\item 独立复现 EE01 通过：ZIP/数据/配置/模型 SHA、38,021 行预测、22 项独立 CPU 统计检查、38,021 行独立 GPU 推理（最大概率差 0.0，覆盖 100\%）、6 项测试和 MATLAB 重跑均通过；但这是事后独立复现，原 EE01 冻结时间未被改写。
+\item H1 表征：两个主系统均支持，但原因不同。S01 上原生 R3 很差（相对 R1 的 Brier 技能 $-687\%$，95\% CI $[-870\%,-556\%]$），而冻结 Chronos REG 嵌入 + L2 逻辑头 R4 相对 R1 提升 $+77.0\%$（CI $[65.9\%,85.3\%]$）；S02 上 R3 与 R4 均优于 R1（$+79.5\%$、$+54.2\%$）。因此“Chronos 表征含额外信息”成立，但“原生 Chronos 概率也好”不成立。
+\item H2 校准：支持。S01 上 R3 原始 Brier 0.07059、ECE 0.1254、过度自信错误 320 个；C1 将 Brier 降到 0.02376、Log Loss 降到 0.07965、ECE 降到 0.00332；C2 进一步降 Brier 到 0.02340。S02 上 R3 C1 将 Brier 从 0.001674 降到 0.000450，Log Loss 从 0.02488 降到 0.001627。S02 的 R1 校准未可靠通过（C1 Brier 改善 3.4\%，CI 含 0；C2 Log Loss 退化 22.8\%）。
+\item H3 跨系统：S01/S02 源的 R3 迁移到 S03 均通过（相对 R1 +34.3\%/+62.5\%，相对 R0 +43.0\%/+62.3\%）；R4 出现明显负迁移（源 S01 -19.3\%，源 S02 -556.8\% vs R1）。S03 目标封存标签从未参与阈值、头或校准器拟合；S03 阈值来自 EE01 独立参考集，其部署可获得性是明确限制。
+\item H4 选择性判断：按预注册风险规则通过，但实际意义很弱：80\% 覆盖率下，S01 的 R3-C1 弃掉 507/514 个事件（98.6\%），S02 弃掉 76/91 个事件（83.5\%）。因此只能记为“规则通过、实用性存疑”，不能据此宣称可靠早期预警。
+\end{itemize}
+
+\section*{二、EE02-0 独立复现}
+复现对象为 PR \#1571 / 提交 \texttt{4afa1060}，ZIP SHA256 \texttt{3062aeb1...}。冻结清单核对 ZIP 的 114 项 SHA256 全部通过；Chronos-3-base 快照/配置/权重 SHA256 与 EE01 一致。独立 CPU 统计（不导入 EE01 评分函数）重建全部 38,021 行、410 个事件，Brier/Log Loss/PR-AUC/Recall@5\% 最大误差约 $10^{-16}$；H1 bootstrap 点估计和 CI 一致。独立 GPU 推理在 A10G 上耗时 47.4 秒，38,021 行概率、上下界与 EE01 完全一致（最大差 0.0，覆盖 100\%）。EE01 的 6 项测试通过；27 个图件、12 个 MATLAB 输入哈希通过；隔离目录中重新运行 MATLAB R2023b 的 9 图脚本成功。
+
+历史缺口被明确记录：这是事后独立复现，不是盲复制；不声称 EE01 脚本属于 EE02-0 冻结；EE01 工作树有 70 个文件因 Windows CRLF 与 Git blob 哈希不同，但权威 ZIP 的 114 项哈希全部通过。
+
+\section*{三、新数据与预注册设计}
+种子基数为 \texttt{20270202}。S01/S02 各 256 条新独立轨迹，按 96 TRAIN / 48 TUNE / 48 CALIBRATION / 64 SEALED 划分；S03 为 128 条独立 SEALED，完全不用于拟合。主设置 $L=64,h=16$、清洁观测、名义机制、99\% 阈值；次级单因素层为 $L=32,128$、$h=4,64$、噪声 0.25/0.50 训练标准差、机制扰动（S01 $\rho=26,30$；S02 $\gamma=0.33,0.36$）。阈值只由 S01/S02 新 TRAIN 或 S03 的 EE01 参考集确定；未来窗口不重叠，当前已极端样本剔除，极端过程间隔 16 步合并。S01/S02/S03 的主封存极端过程数分别为 524/92/151，主正例 514/91/149，均超过 30；无事后扩样，无配对覆盖不足。
+
+\section*{四、表征与校准臂}
+R0：TRAIN 历史事件频率。R1：EE01 B3 相空间 kNN（延迟 0/4/8，$k=50$）。R2：多尺度延迟（0,1,2,4,8,16）+ 4/16 步滚动均值/标准差，标准化，$k=50$，与 R1 相同训练样本和近邻预算。R3：冻结 Chronos-3-base 官方 \texttt{predict\_quantiles(..., aggregation="max")} 原生概率。R4：冻结 Chronos-3-base 官方 \texttt{embed()} 的 REG token（索引 $-2$），标准化后用 L2 逻辑头（$C=1.0$）在 TRAIN 上训练；Chronos 权重未更新。C0 原始概率；C1 Platt；C2 单调 Isotonic；C1/C2 仅在 CALIBRATION 拟合。报警阈值只在 TUNE 上按 5\% FPR 预算选一次；SEALED 不参与阈值/校准拟合。统计推断为轨迹聚类 2,000 次 bootstrap（种子 20270301）；S01/S02 分开；H1/H2 做 Holm 校正。
+
+\section*{五、主要结果}
+\paragraph{1. 原生 R3 的判别/校准问题与 R4 的表征信号。}
+S01 原始 R3 的 AP 仅 0.410、Brier 0.0706、Log Loss 0.2295、ECE 0.1254，且过度自信错误 320 个；C1 能显著改善概率质量，但 AP 仍是 0.410，说明校准不能修复排序。R4 则达到 AP 0.9964、C1 Brier 0.000693。S02 的 R3 C1 Brier 0.000450、AP 0.9931，R4 C1 Brier 0.001004；两者都优于 R1（0.002193）。
+
+\paragraph{2. H1 与 H2。}
+H1 在两系统均支持：S01 通过 R4，S02 通过 R3 与 R4。R3 在 S01 的负结果被保留，并未被 R4 的通过掩盖。H2 在 S01 的 R1/R3 四个校准臂全部通过；S02 仅 R3 的 C1/C2 通过，R1 C1 Brier 改善 3.4\%（未达 5\% 且 CI 含 0），R1 C2 Log Loss 退化 22.8\%，均记为不支持。C2 不比 C1 在所有指标上更好：S02 的 R3 C2 虽然 Brier 更低，但 Log Loss 高于 C1；S01 的 R1 C2 的 Log Loss 也略差于 C1。
+
+\paragraph{3. 噪声与机制边界。}
+观测噪声是主导失效因素。S01 的 R1 Brier 从干净 0.0030 上升到 0.25 SD 噪声下的 0.0685 和 0.50 SD 下的 0.1855；R3 C1 从 0.0238 上升到 0.0809/0.1860。S02 的 R1 从 0.0022 上升到 0.0829/0.2417；R3 C1 从 0.00045 上升到 0.0339/0.0889。机制扰动具有系统依赖性：S01 轻度 $\rho=26$ 时 R3 Brier 0.00690、R1 0.0304；S02 机制变化对两模型影响较小。以上为单因素结果，不外推为完整噪声×机制×horizon 交互。
+
+\paragraph{4. H3 与负迁移。}
+源 S01 的 R3 迁移到 S03：Brier 0.003070 vs R1 0.004670、R0 0.005382（+34.3\%/+43.0\%）；源 S02 的 R3：0.001754 vs 0.004670、0.004651（+62.5\%/+62.3\%），均通过 H3。R4 迁移为负：源 S01 R4 0.005573（-19.3\% vs R1），源 S02 R4 0.030672（-556.8\% vs R1）；源 S02 的 R2 同样负迁移（0.017920）。源 R1/R2 的阈值迁移到 S03 多数变成零报警，这是明确的迁移失败，不能通过 S03 调阈值来“修复”。
+
+\paragraph{5. H4 的代价。}
+预注册规则只检查接受样本的 Brier 风险下降，不检查漏检事件。S01 的 R3-C1 在 80\% 覆盖率下接受样本 Brier 从 0.02376 降到 0.000549（97.7\% 下降），但拒掉 98.6\% 事件；S02 从 0.000450 降到接近 0（100\% 下降），拒掉 83.5\% 事件。该结果作为“规则通过但实用性存疑”记录，不能解释为可靠预警。
+
+\section*{六、可预测性边界与解释}
+EE02 首次在同一数据、同一阈值、同一 horizon 下把“表征信号”和“原生概率”分开。Chronos 的冻结 REG 嵌入确实包含可被线性头提取的极端事件信息（R4 强于 R1），但这一结论不等于其原生 max 分位数概率已经校准或最优（R3 在 S01 的 AP 仅 0.410，且原始概率严重过度自信）。校准能显著改善 R3 的 Brier/Log Loss，但不能修复排序。跨系统转移也是非对称的：原生 R3 能迁移到 S03，而 R4 头负迁移，说明“表征有信息”和“表征可迁移”是两个不同命题。
+
+噪声层的退化远大于机制层；这说明极端事件概率对观测分辨率高度敏感。后续 EE03–EE08 应继续做 lead time、跨参数、负对照和联合路径；当前不将 EE02 的结果外推为真实市场有效性，也不做交易收益宣称。
+
+\section*{七、局限}
+（1）单种子、单 checkpoint；R4 头训练和 Chronos 推理未做多随机种子不确定性估计。（2）S03 无目标验证/校准，阈值来自 EE01 参考集，部署需预先参考数据。（3）R4 只使用 REG token 和线性头，未探索其他池化/概率头。（4）C2 受校准样本量限制（S01 377 事件、S02 71 事件，虽超过预注册 30 的下限）。（5）噪声/机制为单因素层，未执行噪声重校准或完整交互矩阵。（6）H4 按规则通过但漏检率 98.6\%/83.5\%。（7）H3 的 R1/R2 源阈值零报警降低了 R1 参照质量，H3 依据 R3 的通过需结合该失败解释。（8）独立核验为同机 KTB 风格代码路径，不是外部人工/KTB 审查。（9）未使用真实数据、未训练金融数据、未发布交易信号、未实盘。（10）EE02-0 是事后独立复现，记录历史缺口，不改变 EE01 原冻结。
+
+\section*{八、复现与文件}
+工作目录为 \texttt{research/reho\_extreme\_events/ee02/}。主要文件：\texttt{PREREGISTRATION\_EE02-0.md}、\texttt{PREREGISTRATION\_EE02.md}、\texttt{freeze\_manifest.json}、\texttt{scripts/simulate\_ee02.py}、\texttt{scripts/run\_chronos\_ee02.py}（R3/R4，GPU 1036.1 s）、\texttt{scripts/run\_cpu\_ee02.py}（R0--R2 与校准）、\texttt{scripts/evaluate\_ee02.py}、\texttt{scripts/verify\_ee02.py}（114/114 通过）、\texttt{REHO\_EXTREME\_EVENTS\_EE02\_Results.xlsx}、8 张 MATLAB 图（R2023b，PDF/600-DPI PNG/.fig/diary）、英文工作论文 v0.2、本中文报告、README 与 ZIP。EE02-0 独立复现回执在 \texttt{ee02/repro/}；EE01 的 PR \#1571 原证据链保持不变，不被自动合并。
+
+\section*{九、数据与声明}
+数据为合成数值实验；无人类受试者、动物、个人数据、实盘交易或生产部署。贡献：Reho Extreme Events Research Program 负责概念、方法、软件、验证、形式分析、数据管理、可视化与写作；AI 工具在人工指导下辅助编码与起草，所有实验、校验及 HOLD/UNKNOWN 均实际执行并留痕。无外部资助，无利益冲突。论文/报告中的 HOLD、UNKNOWN 与失败臂均保留，不将校准改善或数学干净混同为真实市场有效性。
+\end{document}

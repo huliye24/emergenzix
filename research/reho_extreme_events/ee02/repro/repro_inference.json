@@ -1,0 +1,78 @@
+{
+  "schema": "REHO-EE02-0-INDEPENDENT-INFERENCE-v1",
+  "created_utc": "2026-12-30T04:09:19Z",
+  "info": {
+    "model_id": "amazon/chronos-3-base",
+    "snapshot": "b65dbfd2bd25406babf520e5da5a13a5e94beca2",
+    "torch": "2.16.0+cu132",
+    "cuda_device": "NVIDIA A10G",
+    "config_sha256": "1ddbfda3e4cdd21e7c00868d15e23a2d4ae7ec2c6afef832cd487518b246322b",
+    "weights_sha256": "ff8ec0605f8fa6114fa8b9a379a016babb547c7dada91c007ac9bea7643a8ccc",
+    "weights_bytes": 946782092,
+    "cuda_available": true
+  },
+  "levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95,
+    0.99,
+    0.995,
+    0.999
+  ],
+  "batch_size": 64,
+  "context_length": 256,
+  "prediction_length": 16,
+  "aggregation": "max",
+  "cross_learning": false,
+  "rows": 38021,
+  "per_system": {
+    "S01": {
+      "n": 7600,
+      "source_rows": 7600,
+      "wall_seconds": 8.714,
+      "matched_rows": 7600,
+      "max_abs_p": 0.0,
+      "mean_abs_p": 0.0,
+      "max_abs_lower": 0.0,
+      "max_abs_upper": 0.0,
+      "bound_status_agreement": 1.0,
+      "coverage_fraction": 1.0
+    },
+    "S02": {
+      "n": 15211,
+      "source_rows": 15211,
+      "wall_seconds": 15.428,
+      "matched_rows": 15211,
+      "max_abs_p": 0.0,
+      "mean_abs_p": 0.0,
+      "max_abs_lower": 0.0,
+      "max_abs_upper": 0.0,
+      "bound_status_agreement": 1.0,
+      "coverage_fraction": 1.0
+    },
+    "S03": {
+      "n": 15210,
+      "source_rows": 15210,
+      "wall_seconds": 15.515,
+      "matched_rows": 15210,
+      "max_abs_p": 0.0,
+      "mean_abs_p": 0.0,
+      "max_abs_lower": 0.0,
+      "max_abs_upper": 0.0,
+      "bound_status_agreement": 1.0,
+      "coverage_fraction": 1.0
+    }
+  },
+  "wall_seconds": 47.399,
+  "max_origins_arg": 0,
+  "tolerance": {
+    "mean_abs_p": 1e-06,
+    "bound_status_agreement": 0.999
+  },
+  "all_within_tolerance": true
+}

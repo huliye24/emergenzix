@@ -1,0 +1,635 @@
+{
+  "schema": "REHO-EE02-DATA-MANIFEST-v1",
+  "seed": 20270202,
+  "config": "configs\\ee02_v01.yaml",
+  "config_sha256": "36c81335cd79b3dc740d49e11458a36e823f6e403579b6607fa07bf419989cb5",
+  "created_utc": "2026-12-30T04:11:53Z",
+  "files": {
+    "S01.npz": {
+      "sha256": "864e38f22116035a82265d18a1b56459a64e1fa14305d820a52d7840463ac0a4",
+      "bytes": 15728763
+    },
+    "S02.npz": {
+      "sha256": "5b2572cb618954aa520fa7ccb737a4c611e2c96d57baff065b95a350d297fd3c",
+      "bytes": 15777890
+    },
+    "S03.npz": {
+      "sha256": "0e07ac04dd962235079f150336bd8b3ae60d6956a7ebe1d5a1c57c53eaec0c16",
+      "bytes": 7889669
+    }
+  },
+  "thresholds": {
+    "S01": {
+      "q95": 38.06151064974686,
+      "q99": 41.40985026266266,
+      "scale": 8.643300632604273
+    },
+    "S02": {
+      "q95": 1.3483933362712501,
+      "q99": 1.4236779985996157,
+      "scale": 0.3863158758325591
+    },
+    "S03": {
+      "q95": 21.834264041964882,
+      "q99": 23.219380025098264,
+      "scale": 1.8838371830979734
+    }
+  },
+  "event_stats": {
+    "S01": {
+      "thresholds": {
+        "q95": 38.06151064974686,
+        "q99": 41.40985026266266,
+        "scale": 8.643300632604273
+      },
+      "primary": {
+        "n_origins": 16128,
+        "n_eligible": 15982,
+        "n_events": 514,
+        "event_rate": 0.03216118132899512,
+        "event_trajectories": 64
+      },
+      "primary_processes": {
+        "processes": 524,
+        "trajectories_with_event": 64,
+        "per_trajectory": [
+          8,
+          5,
+          9,
+          8,
+          9,
+          7,
+          10,
+          7,
+          6,
+          7,
+          7,
+          8,
+          6,
+          9,
+          9,
+          9,
+          9,
+          7,
+          9,
+          10,
+          8,
+          10,
+          9,
+          8,
+          12,
+          8,
+          9,
+          7,
+          6,
+          8,
+          9,
+          7,
+          12,
+          8,
+          7,
+          12,
+          5,
+          6,
+          9,
+          8,
+          7,
+          5,
+          8,
+          10,
+          10,
+          8,
+          5,
+          10,
+          11,
+          8,
+          8,
+          9,
+          8,
+          8,
+          10,
+          7,
+          9,
+          8,
+          8,
+          7,
+          9,
+          7,
+          9,
+          8
+        ]
+      },
+      "tune_primary": {
+        "n_origins": 12096,
+        "n_eligible": 11967,
+        "n_events": 400,
+        "event_rate": 0.033425252778474135,
+        "event_trajectories": 48
+      },
+      "calibration_primary": {
+        "n_origins": 12096,
+        "n_eligible": 11981,
+        "n_events": 377,
+        "event_rate": 0.031466488606961024,
+        "event_trajectories": 48
+      },
+      "extra": {
+        "primary": {
+          "sealed": {
+            "n_origins": 16128,
+            "n_eligible": 15982,
+            "n_events": 514,
+            "event_rate": 0.03216118132899512,
+            "event_trajectories": 64
+          },
+          "calibration": {
+            "n_origins": 12096,
+            "n_eligible": 11981,
+            "n_events": 377,
+            "event_rate": 0.031466488606961024,
+            "event_trajectories": 48
+          },
+          "tune": {
+            "n_origins": 12096,
+            "n_eligible": 11967,
+            "n_events": 400,
+            "event_rate": 0.033425252778474135,
+            "event_trajectories": 48
+          }
+        },
+        "L32": {
+          "sealed": {
+            "n_origins": 16256,
+            "n_eligible": 16108,
+            "n_events": 519,
+            "event_rate": 0.032220014899428856,
+            "event_trajectories": 64
+          },
+          "calibration": {
+            "n_origins": 12192,
+            "n_eligible": 12076,
+            "n_events": 381,
+            "event_rate": 0.031550182179529644,
+            "event_trajectories": 48
+          },
+          "tune": {
+            "n_origins": 12192,
+            "n_eligible": 12063,
+            "n_events": 403,
+            "event_rate": 0.03340794163972478,
+            "event_trajectories": 48
+          }
+        },
+        "L128": {
+          "sealed": {
+            "n_origins": 15872,
+            "n_eligible": 15727,
+            "n_events": 506,
+            "event_rate": 0.032173968334711006,
+            "event_trajectories": 64
+          },
+          "calibration": {
+            "n_origins": 11904,
+            "n_eligible": 11790,
+            "n_events": 373,
+            "event_rate": 0.03163698049194232,
+            "event_trajectories": 48
+          },
+          "tune": {
+            "n_origins": 11904,
+            "n_eligible": 11776,
+            "n_events": 394,
+            "event_rate": 0.03345788043478261,
+            "event_trajectories": 48
+          }
+        },
+        "h4": {
+          "sealed": {
+            "n_origins": 64512,
+            "n_eligible": 63864,
+            "n_events": 514,
+            "event_rate": 0.008048352749592884,
+            "event_trajectories": 64
+          },
+          "calibration": {
+            "n_origins": 48384,
+            "n_eligible": 47913,
+            "n_events": 377,
+            "event_rate": 0.007868428192766055,
+            "event_trajectories": 48
+          },
+          "tune": {
+            "n_origins": 48384,
+            "n_eligible": 47893,
+            "n_events": 400,
+            "event_rate": 0.008351951224604848,
+            "event_trajectories": 48
+          }
+        },
+        "h64": {
+          "sealed": {
+            "n_origins": 4032,
+            "n_eligible": 3997,
+            "n_events": 514,
+            "event_rate": 0.12859644733550163,
+            "event_trajectories": 64
+          },
+          "calibration": {
+            "n_origins": 3024,
+            "n_eligible": 2997,
+            "n_events": 377,
+            "event_rate": 0.12579245912579246,
+            "event_trajectories": 48
+          },
+          "tune": {
+            "n_origins": 3024,
+            "n_eligible": 2997,
+            "n_events": 400,
+            "event_rate": 0.1334668001334668,
+            "event_trajectories": 48
+          }
+        }
+      },
+      "sealed_trajectories": {
+        "train": 96,
+        "tune": 48,
+        "calibration": 48,
+        "sealed": 64
+      }
+    },
+    "S02": {
+      "thresholds": {
+        "q95": 1.3483933362712501,
+        "q99": 1.4236779985996157,
+        "scale": 0.3863158758325591
+      },
+      "primary": {
+        "n_origins": 16128,
+        "n_eligible": 15968,
+        "n_events": 91,
+        "event_rate": 0.005698897795591182,
+        "event_trajectories": 50
+      },
+      "primary_processes": {
+        "processes": 92,
+        "trajectories_with_event": 50,
+        "per_trajectory": [
+          2,
+          2,
+          1,
+          0,
+          2,
+          4,
+          0,
+          2,
+          2,
+          1,
+          1,
+          2,
+          1,
+          0,
+          3,
+          1,
+          3,
+          1,
+          1,
+          0,
+          0,
+          3,
+          2,
+          1,
+          3,
+          3,
+          4,
+          1,
+          1,
+          2,
+          2,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          0,
+          1,
+          1,
+          0,
+          2,
+          1,
+          0,
+          3,
+          2,
+          0,
+          1,
+          2,
+          2,
+          3,
+          4,
+          0,
+          1,
+          1,
+          1,
+          0,
+          3,
+          0,
+          2,
+          1,
+          0
+        ]
+      },
+      "tune_primary": {
+        "n_origins": 12096,
+        "n_eligible": 11991,
+        "n_events": 75,
+        "event_rate": 0.006254691018263698,
+        "event_trajectories": 36
+      },
+      "calibration_primary": {
+        "n_origins": 12096,
+        "n_eligible": 11979,
+        "n_events": 71,
+        "event_rate": 0.005927038984890225,
+        "event_trajectories": 38
+      },
+      "extra": {
+        "primary": {
+          "sealed": {
+            "n_origins": 16128,
+            "n_eligible": 15968,
+            "n_events": 91,
+            "event_rate": 0.005698897795591182,
+            "event_trajectories": 50
+          },
+          "calibration": {
+            "n_origins": 12096,
+            "n_eligible": 11979,
+            "n_events": 71,
+            "event_rate": 0.005927038984890225,
+            "event_trajectories": 38
+          },
+          "tune": {
+            "n_origins": 12096,
+            "n_eligible": 11991,
+            "n_events": 75,
+            "event_rate": 0.006254691018263698,
+            "event_trajectories": 36
+          }
+        },
+        "L32": {
+          "sealed": {
+            "n_origins": 16256,
+            "n_eligible": 16096,
+            "n_events": 92,
+            "event_rate": 0.005715705765407555,
+            "event_trajectories": 50
+          },
+          "calibration": {
+            "n_origins": 12192,
+            "n_eligible": 12075,
+            "n_events": 71,
+            "event_rate": 0.0058799171842650105,
+            "event_trajectories": 38
+          },
+          "tune": {
+            "n_origins": 12192,
+            "n_eligible": 12087,
+            "n_events": 75,
+            "event_rate": 0.0062050136510300325,
+            "event_trajectories": 36
+          }
+        },
+        "L128": {
+          "sealed": {
+            "n_origins": 15872,
+            "n_eligible": 15717,
+            "n_events": 88,
+            "event_rate": 0.005599032894318254,
+            "event_trajectories": 50
+          },
+          "calibration": {
+            "n_origins": 11904,
+            "n_eligible": 11792,
+            "n_events": 68,
+            "event_rate": 0.005766621438263229,
+            "event_trajectories": 37
+          },
+          "tune": {
+            "n_origins": 11904,
+            "n_eligible": 11806,
+            "n_events": 69,
+            "event_rate": 0.005844485854650178,
+            "event_trajectories": 35
+          }
+        },
+        "h4": {
+          "sealed": {
+            "n_origins": 64512,
+            "n_eligible": 63891,
+            "n_events": 91,
+            "event_rate": 0.0014243007622356826,
+            "event_trajectories": 50
+          },
+          "calibration": {
+            "n_origins": 48384,
+            "n_eligible": 47925,
+            "n_events": 71,
+            "event_rate": 0.0014814814814814814,
+            "event_trajectories": 38
+          },
+          "tune": {
+            "n_origins": 48384,
+            "n_eligible": 47976,
+            "n_events": 75,
+            "event_rate": 0.00156328164082041,
+            "event_trajectories": 36
+          }
+        },
+        "h64": {
+          "sealed": {
+            "n_origins": 4032,
+            "n_eligible": 3986,
+            "n_events": 91,
+            "event_rate": 0.02282990466633216,
+            "event_trajectories": 50
+          },
+          "calibration": {
+            "n_origins": 3024,
+            "n_eligible": 2996,
+            "n_events": 71,
+            "event_rate": 0.02369826435246996,
+            "event_trajectories": 38
+          },
+          "tune": {
+            "n_origins": 3024,
+            "n_eligible": 2993,
+            "n_events": 75,
+            "event_rate": 0.02505846976277982,
+            "event_trajectories": 36
+          }
+        }
+      },
+      "sealed_trajectories": {
+        "train": 96,
+        "tune": 48,
+        "calibration": 48,
+        "sealed": 64
+      }
+    },
+    "S03": {
+      "thresholds": {
+        "q95": 21.834264041964882,
+        "q99": 23.219380025098264,
+        "scale": 1.8838371830979734
+      },
+      "primary": {
+        "n_origins": 32256,
+        "n_eligible": 31905,
+        "n_events": 149,
+        "event_rate": 0.004670114402131328,
+        "event_trajectories": 82
+      },
+      "primary_processes": {
+        "processes": 151,
+        "trajectories_with_event": 83,
+        "per_trajectory": [
+          1,
+          0,
+          2,
+          2,
+          3,
+          0,
+          2,
+          2,
+          2,
+          0,
+          6,
+          0,
+          1,
+          1,
+          4,
+          0,
+          1,
+          1,
+          2,
+          1,
+          1,
+          0,
+          1,
+          0,
+          2,
+          3,
+          0,
+          0,
+          2,
+          0,
+          3,
+          0,
+          2,
+          1,
+          2,
+          3,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0,
+          2,
+          3,
+          0,
+          0,
+          2,
+          3,
+          3,
+          2,
+          1,
+          2,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          2,
+          2,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          3,
+          4,
+          0,
+          0,
+          3,
+          2,
+          1,
+          1,
+          2,
+          0,
+          2,
+          0,
+          1,
+          2,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          3,
+          0,
+          3,
+          0,
+          0,
+          4,
+          1,
+          3,
+          1,
+          0,
+          3,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          4,
+          0,
+          1,
+          1,
+          3,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1
+        ]
+      },
+      "sealed_trajectories": {
+        "sealed": 128
+      },
+      "note": "threshold from EE01 isolated reference; no S03 target fitting"
+    }
+  },
+  "wall_seconds": 33.802
+}

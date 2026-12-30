@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\graphicspath{{figures/}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\title{\textbf{Learning Extreme Events in Nonlinear Dynamical Systems\\with Time-Series Foundation Models}\\[2mm]
+\large EE02: Temporal Representation and Probabilistic Calibration --- Working Paper v0.2}
+\author{Reho Extreme Events Research Program\\Emergenzix Research Working Paper v0.2\\\texttt{research/reho\_extreme\_events/ee02}}
+\date{30 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+EE01 found a boundary: phase-space kNN beat Chronos-3-base on Lorenz-63, while Chronos improved Brier on the forced Duffing system but had worse log loss. EE02 separates event representation from probability calibration in a new, pre-registered experiment. We first independently reproduce EE01 (PR \#1571, commit \texttt{4afa1060}): all 38,021 rows and 410 events, ZIP/model hashes, 22 independent CPU checks, 38,021 independent Chronos inferences (max absolute probability difference 0.0, coverage 100\%), 6 tests and a fresh MATLAB re-render pass. We then generate new data: S01/S02 256 trajectories each (96 TRAIN, 48 TUNE, 48 CALIBRATION, 64 SEALED), S03 128 sealed trajectories only, with all thresholds fitted outside SEALED and no target fitting on S03. Five representation arms (R0 historical frequency, R1 phase-space kNN, R2 multi-scale kNN, R3 frozen Chronos-3-base native max probability, R4 frozen official Chronos REG embedding plus an L2 logistic head) are crossed with C0 raw, C1 Platt and C2 isotonic calibration. H1 is supported for both primary systems, but for different reasons: on S01 the native R3 is much worse than R1 (relative Brier skill $-687\%$), while R4 beats R1 by $+77.0\%$ (95\% trajectory-cluster bootstrap CI $[65.9\%,85.3\%]$); on S02 both R3 and R4 beat R1 ($+79.5\%$ and $+54.2\%$). H2 calibration is supported: native R3 on S01 improves Brier by 66.4\% (C1) and 66.9\% (C2), and on S02 by 73.1\% and 80.9\%; S02 R1 calibration does not reliably pass. H3 cross-system transfer is supported only through R3, while R4 exhibits negative transfer. H4 passes the pre-registered risk reduction rule but is operationally weak: at 80\% coverage the S01 R3-C1 abstains on 98.6\% of events and S02 on 83.5\%. The evidence separates representation, calibration and selective uncertainty rather than supporting a generic foundation-model advantage. No real-market or trading-profit claim is made.
+\end{abstract}
+
+\section{Introduction}
+A time-series foundation model can fail an extreme-event task in at least three distinct ways: its representation may not carry information beyond a strong local method, its probability may be miscalibrated even when ranking is good, or the system/horizon may simply not be identifiable enough. EE01 compared Chronos-3-base with traditional baselines and observed both a negative and a positive case. On S01, phase-space kNN B3 had Brier 0.00559 versus Chronos 0.01546. On S02, Chronos improved Brier by about 20.1\% but its log loss was worse than the selected logistic baseline, indicating that ranking and probability quality need to be separated.
+
+EE02 asks four questions. H1: does Chronos temporal representation provide information beyond phase-space kNN? H2: can probability calibration reduce overconfidence and underestimation? H3: do representation and calibration improvements transfer to a new system and to noise/mechanism shifts? H4: can the model identify when evidence is insufficient? The study follows EE01's leakage rules but uses independent new trajectories; EE01's SEALED set is used only for the EE02-0 reproduction, not for EE02 model selection.
+
+The main result is deliberately decomposed. The frozen Chronos REG embedding with a simple L2 logistic head (R4) is a strong representation on both primary systems and passes H1. The native Chronos max-quantile probability (R3) is badly calibrated and badly ranked on S01, but Platt/isotonic calibration repairs much of its probability quality (H2). Cross-system transfer (H3) succeeds for R3 but fails for R4. Selective abstention (H4) reduces Brier by an extreme amount only by withholding almost all events; we therefore report it as pre-registered support with a serious practical caveat. This is a study of when extreme events are learnable/calibratable and when they must be declared unknown, not a search for a winning score.
+
+\section{Related Work}
+Chronos tokenizes scalar time series and provides probabilistic forecasts, including zero-shot forecasting \cite{ansari2024chronos}. The official Chronos-3 API supports max aggregation and model embeddings; the same documentation states that Chronos-3 fine-tuning is not supported \cite{chronos3api}. We therefore freeze the checkpoint and never update its weights. Lorenz-63 and Lorenz-96 provide chaotic low- and high-dimensional testbeds \cite{lorenz1963,lorenz1996}; the forced Duffing oscillator is a classic nonlinear oscillator \cite{guckenheimer1983,kovaic2011}. Extreme-event mechanisms and limits are reviewed by Farazmand and Sapsis \cite{farazmand2019}. Proper scoring and calibration follow Brier and Gneiting--Raftery \cite{brier1950,gneiting2007}.
+
+\section{EE02-0 independent reproduction of EE01}
+A new post-hoc reproduction protocol was frozen before reproduction. The target is PR \#1571, head \texttt{4afa1060dd120d861865d02e8eb0a6ba0cabd7ee}. The ZIP SHA256 is \texttt{3062aeb1...}; all 114 entries in its \texttt{SHA256SUMS.txt} verify and \texttt{testzip} is clean. The frozen Chronos-3-base snapshot/config/weights hashes verify. We explicitly record that this is not a blind replication and does not alter EE01's original freeze; 70 EE01 working-tree files differ from Git blobs because of Windows CRLF checkout, while the authoritative ZIP hashes all pass.
+
+Independent CPU statistics (22/22 checks) reconstruct all 38,021 rows and 410 events and reproduce Brier, log-loss, PR-AUC and recall-at-5\%-FPR with maximum absolute error $\leq 1.1\times10^{-16}$; the H1 bootstrap point and CI match EE01. A separate GPU inference script reran all 38,021 contexts with the official max aggregation and matched probabilities, lower/upper bounds and bound statuses exactly (max absolute difference 0.0, coverage 100\%, 47.4 s). The six EE01 tests pass; all 27 EE01 figure files and 12 MATLAB input CSVs verify; a fresh MATLAB R2023b re-render in an isolated directory produced all nine figures. The reproduction therefore passes, subject to the recorded historical gap.
+
+\section{Mathematical formulation and new data}
+Let $M(t,h)=\max_{j=1}^{h}y(t+j)$ and $E(t,h)=\mathbf{1}\{M(t,h)>u\}$, with target $P(E=1\mid H_t)$. Primary setting: $L=64$, $h=16$, clean observations, nominal mechanism, upper 99\% threshold. Secondary one-factor settings: $L=32,128$; $h=4,64$; observation noise 0.25/0.50 training SD; mechanism shifts (S01 $\rho=26,30$; S02 $\gamma=0.33,0.36$). S03 uses the frozen EE01 reference threshold $u_{99}=23.219380$ and scale 1.883837 and no S03 fitting. Thresholds for S01/S02 use new TRAIN only. New seed base is 20270202. Future windows are non-overlapping, current-extreme origins are excluded, and extreme processes merge exceedances separated by fewer than 16 steps.
+
+\begin{table}[h]\centering\small
+\caption{EE02 new data and primary-event counts. S03 is sealed-only; no representation, head, threshold or calibrator is fitted on S03.}
+\label{tab:data}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+System & TRAIN & TUNE & CALIB & SEALED & q99 processes & primary events & trajectories \\
+\midrule
+S01 & 96 & 48 & 48 & 64 & 524 & 514 & 64 \\
+S02 & 96 & 48 & 48 & 64 & 92 & 91 & 64 \\
+S03 & -- & -- & -- & 128 & 151 & 149 & 128 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Representation and calibration arms}
+R0 is TRAIN historical event frequency. R1 preserves EE01 B3: delay coordinates $(y_t,y_{t-4},y_{t-8})$, $k=50$ neighbor event frequency. R2 uses lags 0,1,2,4,8,16 plus trailing means/SDs over 4/16 steps, standardized, $k=50$; it uses the same TRAIN trajectories and neighbor budget as R1. R3 uses the official Chronos-3-base \texttt{predict\_quantiles(..., aggregation="max")} CDF rule. R4 uses the official \texttt{embed()} REG token (index $-2$) with an L2 logistic head (C=1.0) fit on TRAIN; no Chronos weights are updated. C0 is raw, C1 is Platt logistic, C2 is monotone isotonic; C1/C2 fit on CALIBRATION only. If calibration has fewer than 30 events or 500 eligible origins, C1/C2 are HOLD (no primary cell triggered this). Alarm cutoffs are selected on TUNE at 5\% FPR and applied once to SEALED. Metrics include AP, event recall, Brier, BSS, log loss, ECE, calibration intercept/slope, overconfident errors, lead time, risk-coverage and interval-bound width. Inference uses 2,000 trajectory-cluster bootstrap resamples (seed 20270301); S01/S02 are separate and H families use Holm correction.
+
+\section{Results}
+\subsection{Primary discrimination and probability quality}
+Table~\ref{tab:primary} gives the primary C0/C1 results and Table~\ref{tab:h} gives H decisions. On S01, raw R3 is poor: Brier 0.0706, log loss 0.2295, AP 0.410, ECE 0.1254 and 320 overconfident errors. C1 reduces R3 Brier to 0.0238 and log loss to 0.0797 while leaving its ranking unchanged; C2 gives 0.0234. Even after calibration R3 remains far worse than R1 (C1 Brier 0.00302) and R2 (0.00218). R4, the frozen embedding plus a linear head, obtains C1 Brier 0.000693, AP 0.9964 and ECE 0.00054. On S02, native R3 C1 obtains Brier 0.000450 vs R1 C1 0.002193 and R4 C1 0.001004; R3 and R4 both beat R1. H1 is supported for both systems under the pre-registered family: R4 passes on S01, and both R3 and R4 pass on S02. R3's S01 relative Brier skill is $-687\%$ (CI $[-870\%,-556\%]$), so H1 is not evidence that native Chronos probability is uniformly good.
+
+\begin{table}[h]\centering\small
+\caption{Primary SEALED metrics (raw C0 and Platt C1). Recall/FPR use the TUNE-selected cutoff.}
+\label{tab:primary}
+\begin{tabular}{llrrrrrr}
+\toprule
+System & Arm & Cal & Brier & Log loss & AP & Recall & ECE \\
+\midrule
+S01 & R1 & C0 & 0.004848 & 0.017829 & 0.9845 & 0.998 & 0.00783 \\
+S01 & R1 & C1 & 0.003017 & 0.012746 & 0.9845 & 0.998 & 0.00292 \\
+S01 & R3 & C0 & 0.070595 & 0.229480 & 0.4104 & 0.675 & 0.12544 \\
+S01 & R3 & C1 & 0.023755 & 0.079654 & 0.4104 & 0.675 & 0.00332 \\
+S01 & R4 & C1 & 0.000693 & 0.003684 & 0.9964 & 0.996 & 0.00054 \\
+S02 & R1 & C0 & 0.002270 & 0.007240 & 0.8465 & 0.978 & 0.00200 \\
+S02 & R1 & C1 & 0.002193 & 0.006993 & 0.8465 & 0.978 & 0.00157 \\
+S02 & R3 & C0 & 0.001674 & 0.024876 & 0.9931 & 0.967 & 0.02344 \\
+S02 & R3 & C1 & 0.000450 & 0.001627 & 0.9931 & 0.967 & 0.00077 \\
+S02 & R4 & C1 & 0.001004 & 0.003110 & 0.9579 & 0.978 & 0.00071 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Pre-registered H decisions. H1 compares R3-C1 and R4-C1 to R1-C1 (2-test Holm); H2 compares R1/R3 C1/C2 to C0 (4-test Holm).}
+\label{tab:h}
+\begin{tabular}{llrrrr}
+\toprule
+Family & System & Arm & Relative Brier skill & 95\% CI & Supported \\
+\midrule
+H1 & S01 & R3 & $-6.875$ & $[-8.703,-5.563]$ & no \\
+H1 & S01 & R4 & 0.770 & $[0.659,0.853]$ & yes \\
+H1 & S02 & R3 & 0.795 & $[0.695,0.880]$ & yes \\
+H1 & S02 & R4 & 0.542 & $[0.375,0.696]$ & yes \\
+H2 & S01 & R1-C1 & 0.378 & $[0.290,0.468]$ & yes \\
+H2 & S01 & R1-C2 & 0.373 & $[0.270,0.477]$ & yes \\
+H2 & S01 & R3-C1 & 0.664 & $[0.645,0.681]$ & yes \\
+H2 & S01 & R3-C2 & 0.669 & $[0.651,0.686]$ & yes \\
+H2 & S02 & R1-C1 & 0.034 & $[-0.004,0.081]$ & no \\
+H2 & S02 & R1-C2 & 0.213 & $[0.074,0.358]$ & no \\
+H2 & S02 & R3-C1 & 0.731 & $[0.614,0.841]$ & yes \\
+H2 & S02 & R3-C2 & 0.809 & $[0.694,0.906]$ & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cross-system transfer and negative transfer}
+Freezing the source system and evaluating on S03 (no S03 fitting), source S01 R3-C1 has Brier 0.003070 vs R1 0.004670 and R0 0.005382 (relative +34.3\% vs R1, +43.0\% vs R0); source S02 R3-C1 has Brier 0.001754 vs R1 0.004670 and R0 0.004651 (+62.5\% vs R1, +62.3\% vs R0). Both source R3 transfers pass H3. R4 transfers are negative: source S01 R4 Brier 0.005573 ($-19.3\%$ vs R1) and source S02 R4 Brier 0.030672 ($-556.8\%$ vs R1); R2 from S02 is also negative. R1/R2 source thresholds transferred to S03 mostly yield no alarms because their source probability scale does not match the target; this is a genuine negative-transfer finding, not a target-tuned fix. S03 target labels are used only for evaluation; the S03 threshold is an EE01 reference threshold, and its real-deployment availability caveat remains.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure1_phase_events.pdf}
+\caption{EE02 delay phase space, typical trajectories and extreme regions.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure2_representation_discrimination.pdf}
+\caption{Representation discrimination at C1 on SEALED primary.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure3_brier_logloss.pdf}
+\caption{Brier and log loss by representation and calibration.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure4_reliability_calibration.pdf}
+\caption{Reliability before/after calibration for R1 and R3.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure5_window_representation.pdf}
+\caption{Window-length and representation Brier heat map.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure6_noise_mechanism.pdf}
+\caption{Noise and mechanism-shift degradation boundary (single-factor layers).}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure7_risk_leadtime.pdf}
+\caption{Risk-coverage and extreme-event lead time.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure8_cross_system_transfer.pdf}
+\caption{Cross-system transfer to S03; R4 shows negative transfer.}
+\end{figure}
+
+\subsection{Noise and mechanism boundaries}
+Noise is the dominant failure mode. On S01 R1 Brier rises from 0.0030 (nominal) to 0.0685 (0.25 SD noise) and 0.1855 (0.50 SD); R3 C1 rises from 0.0238 to 0.0809 and 0.1860. On S02 R1 rises from 0.0022 to 0.0829 and 0.2417, while R3 rises from 0.00045 to 0.0339 and 0.0889. Mechanism shifts are system-dependent: S01 mild $\rho=26$ changes the event rate and weakens both models relative to nominal, while S02 mild/severe $\gamma$ changes produce only modest changes. These single-factor results show that calibration on clean nominal data does not transfer automatically to observation noise; they do not support full noise$\times$mechanism$\times$horizon extrapolation.
+
+\subsection{Selective abstention (H4)}
+At the pre-registered 80\% coverage, R3-C1 accepted Brier risk falls from 0.02376 to 0.000549 on S01 (97.7\% reduction) and from 0.000450 to approximately 0 on S02. The pre-registered H4 rule therefore passes. However, the abstained 20\% contains 507 of 514 S01 events (98.6\%) and 76 of 91 S02 events (83.5\%). A selective policy that suppresses almost every event is not a practically useful warning system, even if its conditional Brier score on accepted samples is excellent. We retain H4 as rule-supported but operationally questionable; the missed-event cost is mandatory context.
+
+\section{Predictability limits and interpretation}
+The primary scientific statement is conditional: Chronos's frozen temporal representation (R4) contains information beyond phase-space kNN in these systems, but native Chronos event probabilities (R3) are not automatically competitive. On S01, R3's event ranking is poor (AP 0.410 vs R1 0.984), and calibration cannot repair ranking: C1 improves its Brier by 66\% but leaves AP at 0.410. R4's head learns a usable event score from the frozen embedding and achieves AP 0.996. This separates ``representation contains signal'' from ``the model's native probability is good''.
+
+Calibration is real but bounded. R3 on S01 is badly overconfident (ECE 0.125, 320 overconfident errors); C1 cuts Brier by 66.4\% and C2 by 66.9\%, and S02 R3 C1 cuts log loss by 93.5\%. C2 is not uniformly better than C1: on S02 R3 C2 improves Brier but worsens log loss relative to C1, and on S01 R1 C2 slightly worsens log loss. Calibration is representation- and system-specific, not a universal monotone fix.
+
+Cross-system results are asymmetric. R3's native probability transfers positively to S03 from both sources, while R4's embedding head transfers negatively, especially from S02. This is a concrete negative-transfer result and warns against claiming that a representation head trained on one system automatically transfers. R1/R2 source thresholds transferred as zero-alarm policies; fixing this by target tuning would violate the no-target-fitting rule.
+
+\section{Limitations}
+(i) EE02 is a single seed for the new data and one fixed Chronos checkpoint; no multi-seed uncertainty of R4 head training or Chronos inference is estimated. (ii) S03 has no target validation/calibration and uses an EE01 reference threshold; deployment would require a pre-existing reference set, and this cost should be explicit. (iii) R4 uses a single REG-token embedding and a linear head; other pooling/heads were not explored. (iv) C2 is sample-limited; primary cells had 377 (S01) and 71 (S02) calibration events, which is adequate for the pre-registered minimum but still small. (v) The noise/mechanism layers are single-factor; no full factorial and no noise-specific recalibration were run. (vi) H4's rule support is not practical: missed-event rates are 98.6\% and 83.5\%. (vii) The H3 comparisons include source R1/R2 zero-alarm transfer; H3 support via R3 should be read with that baseline failure. (viii) Independent verification is a same-machine KTB-style code path, not external human/KTB review. (ix) No real-market data, financial training or trading-profit claim is involved. (x) EE01-0 reproduction is post-hoc and records its historical gap; EE01 PR \#1571 remains separate and was not merged.
+
+\section{Reproducibility and declarations}
+The EE02 workflow is \texttt{research/reho\_extreme\_events/ee02}: \texttt{PREREGISTRATION\_EE02-0.md}, \texttt{PREREGISTRATION\_EE02.md}, \texttt{freeze\_manifest.json}, new simulation (\texttt{scripts/simulate\_ee02.py}), GPU R3/R4 (\texttt{scripts/run\_chronos\_ee02.py}, official Chronos-3.0.0, offline cached \texttt{amazon/chronos-3-base} snapshot \texttt{b65dbfd2...}, weights \texttt{ff8ec060...}), CPU R0--R2/calibration (\texttt{scripts/run\_cpu\_ee02.py}), evaluation (\texttt{evaluate\_ee02.py}), independent verification (\texttt{verify\_ee02.py}, 114/114 checks), workbook and 8 MATLAB figures. GPU wall time was 1,036 s on one A10G (budget 3,600 s); EE02-0 independent inference was 47.4 s; data simulation 33.8 s. All data/prediction/calibration/threshold files retain unique keys. The new package, EE01 PR \#1571 and the EE02-0 reproduction receipt are separate; no EE01 evidence was edited.
+
+\section{Conclusion}
+EE02 found a representation signal that a frozen Chronos embedding plus a linear head can exploit (H1, via R4; R3 on S02), a major calibration problem in native Chronos probabilities that Platt/isotonic calibration partly repairs (H2, strongly for R3 on S01/S02), a limited and asymmetric transfer result (H3 via R3, negative for R4), and a selective-abstention rule that passes only by missing most events (H4 caveat). The defensible conclusion is not that foundation models are universally better; it is a map of when representation, calibration and abstention help, and when they must be reported as limited or failed.
+
+\section*{Data Availability}
+Synthetic data, predictions, calibrated probabilities, unique-key tables, figures and SHA256 manifests are in \texttt{research/reho\_extreme\_events/ee02/} of \url{https://github.com/huliye24/emergenzix}. No real market data are used.
+
+\section*{Ethics Declaration}
+No human subjects, animals, personal data, live trading or production deployment are involved; all systems are synthetic numerical experiments.
+
+\section*{Author Contributions}
+Reho Extreme Events Research Program: conceptualization, methodology, software, validation, formal analysis, data curation, visualization, writing (original draft) and writing (review and editing). AI-assisted coding/drafting tools were used under human direction; all experiments and checks were actually executed and traceable to receipts.
+
+\section*{Conflict of Interest}
+No competing financial or non-financial interests; no trading-profit claim.
+
+\section*{Funding}
+No external funding; internal CPU and existing GPU/MATLAB research infrastructure.
+
+\section*{AI Disclosure}
+DeepSeek Harness and the academic-paper skill assisted with implementation, figure/analysis orchestration and drafting. They did not replace executed experiments, independent checks or HOLD/UNKNOWN reporting. The program is responsible for final content.
+
+\begin{thebibliography}{99}
+\bibitem{ansari2024chronos} A. F. Ansari et al. Chronos: Learning the Language of Time Series. arXiv:2403.07815, 2024. \url{https://arxiv.org/abs/2403.07815}.
+\bibitem{chronos3api} Amazon Science. Chronos-3 API pipeline documentation. \url{https://amazon-science.github.io/chronos-forecasting/3.0/chronos-3/api-pipeline/} (accessed 2026-12-29).
+\bibitem{farazmand2019} M. Farazmand and T. P. Sapsis. Extreme events: Mechanisms and prediction. \emph{Applied Mechanics Reviews}, 71(5), 2019. arXiv:1803.06277.
+\bibitem{lorenz1963} E. N. Lorenz. Deterministic Nonperiodic Flow. \emph{Journal of the Atmospheric Sciences}, 20(2):130--141, 1963. \url{https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2}.
+\bibitem{lorenz1996} E. N. Lorenz. Predictability: a problem partly solved. \emph{Proc. ECMWF Seminar on Predictability}, 1996.
+\bibitem{guckenheimer1983} J. Guckenheimer and P. Holmes. \emph{Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields}. Springer, 1983.
+\bibitem{kovaic2011} I. Kovacic and M. J. Brennan. \emph{The Duffing Equation: Nonlinear Oscillators and Their Behaviour}. Wiley, 2011.
+\bibitem{brier1950} G. W. Brier. Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1):1--3, 1950.
+\bibitem{gneiting2007} T. Gneiting and A. E. Raftery. Strictly proper scoring rules, prediction, and estimation. \emph{JASA}, 102(477):359--378, 2007.
+\end{thebibliography}
+\end{document}

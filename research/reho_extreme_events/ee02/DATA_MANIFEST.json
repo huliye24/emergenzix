@@ -1,0 +1,88 @@
+{
+  "schema": "REHO-EE02-DATA-v1",
+  "created_utc": "2026-12-30T05:07:29Z",
+  "seed": 20270202,
+  "files": {
+    "data/frozen/event_stats.json": {
+      "sha256": "e468c8aa73139831a623e071fa48cb7df76b09a4a0448c8ac51b236ba23b4219",
+      "bytes": 12113
+    },
+    "data/frozen/S01.npz": {
+      "sha256": "864e38f22116035a82265d18a1b56459a64e1fa14305d820a52d7840463ac0a4",
+      "bytes": 15728763
+    },
+    "data/frozen/S02.npz": {
+      "sha256": "5b2572cb618954aa520fa7ccb737a4c611e2c96d57baff065b95a350d297fd3c",
+      "bytes": 15777890
+    },
+    "data/frozen/S03.npz": {
+      "sha256": "0e07ac04dd962235079f150336bd8b3ae60d6956a7ebe1d5a1c57c53eaec0c16",
+      "bytes": 7889669
+    },
+    "data/frozen/simulation_manifest.json": {
+      "sha256": "f7c7dce1b8f4f4acd21bf985fdede971d74355937981693dcdfcf456efceb9b8",
+      "bytes": 14408
+    },
+    "data/frozen/thresholds.json": {
+      "sha256": "f91f4450e629adec063fd9d371082ac69c9f68d810003298c68aac1f64fc2f24",
+      "bytes": 345
+    }
+  },
+  "split_contract": {
+    "S01": {
+      "train": 96,
+      "tune": 48,
+      "calibration": 48,
+      "sealed": 64
+    },
+    "S02": {
+      "train": 96,
+      "tune": 48,
+      "calibration": 48,
+      "sealed": 64
+    },
+    "S03": {
+      "sealed": 128
+    }
+  },
+  "thresholds": {
+    "S01": {
+      "q95": 38.06151064974686,
+      "q99": 41.40985026266266,
+      "scale": 8.643300632604273
+    },
+    "S02": {
+      "q95": 1.3483933362712501,
+      "q99": 1.4236779985996157,
+      "scale": 0.3863158758325591
+    },
+    "S03": {
+      "q95": 21.834264041964882,
+      "q99": 23.219380025098264,
+      "scale": 1.8838371830979734
+    }
+  },
+  "event_counts": {
+    "S01": {
+      "n_origins": 16128,
+      "n_eligible": 15982,
+      "n_events": 514,
+      "event_rate": 0.03216118132899512,
+      "event_trajectories": 64
+    },
+    "S02": {
+      "n_origins": 16128,
+      "n_eligible": 15968,
+      "n_events": 91,
+      "event_rate": 0.005698897795591182,
+      "event_trajectories": 50
+    },
+    "S03": {
+      "n_origins": 32256,
+      "n_eligible": 31905,
+      "n_events": 149,
+      "event_rate": 0.004670114402131328,
+      "event_trajectories": 82
+    }
+  }
+}

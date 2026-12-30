@@ -1,0 +1,80 @@
+{
+  "format": "xlsx",
+  "verdict": "pass",
+  "checks": [
+    {
+      "id": "package",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "sheets": [
+      {
+        "name": "EE02\u5b9e\u9a8c\u6e05\u5355",
+        "cells": 30,
+        "formulas": 0
+      },
+      {
+        "name": "\u9884\u6ce8\u518c\u4e0e\u51bb\u7ed3",
+        "cells": 26,
+        "formulas": 0
+      },
+      {
+        "name": "\u65b0\u6570\u636e\u4e0e\u4e8b\u4ef6\u7edf\u8ba1",
+        "cells": 36,
+        "formulas": 0
+      },
+      {
+        "name": "\u5168\u90e8\u6a21\u578b\u6307\u6807",
+        "cells": 9663,
+        "formulas": 0
+      },
+      {
+        "name": "H1_H4\u51b3\u7b56",
+        "cells": 261,
+        "formulas": 0
+      },
+      {
+        "name": "\u6821\u51c6\u6458\u8981",
+        "cells": 95,
+        "formulas": 0
+      },
+      {
+        "name": "\u53ef\u9760\u6027",
+        "cells": 19847,
+        "formulas": 0
+      },
+      {
+        "name": "\u98ce\u9669\u8986\u76d6\u7387",
+        "cells": 30010,
+        "formulas": 0
+      },
+      {
+        "name": "\u63d0\u524d\u91cf",
+        "cells": 236,
+        "formulas": 0
+      },
+      {
+        "name": "\u5931\u8d25\u6837\u672c",
+        "cells": 1290,
+        "formulas": 0
+      },
+      {
+        "name": "UNKNOWN\u4e0eHOLD",
+        "cells": 9,
+        "formulas": 0
+      },
+      {
+        "name": "\u8ba1\u7b97\u6210\u672c",
+        "cells": 21,
+        "formulas": 0
+      },
+      {
+        "name": "\u6570\u636e\u6a21\u578b\u4ee3\u7801\u6e05\u5355",
+        "cells": 20,
+        "formulas": 0
+      }
+    ],
+    "formulas_evaluated": false
+  }
+}

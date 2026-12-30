@@ -1,0 +1,82 @@
+{
+  "schema": "REHO-EE02-RUN-MANIFEST-v1",
+  "created_utc": "2026-12-30T05:07:29Z",
+  "seed": 20270202,
+  "ee02_0_target": {
+    "pr": 1571,
+    "commit": "4afa1060dd120d861865d02e8eb0a6ba0cabd7ee",
+    "zip_sha256": "3062aeb146016385209c0fbc54805edb873719894e23e4971f5b4e5a28a6ccd5"
+  },
+  "compute": {
+    "simulation_wall_s": 33.802,
+    "gpu_matrix_wall_s": 1036.063,
+    "gpu_budget_s": 3600,
+    "gpu_host": "kairos-r1",
+    "gpu": "A10G",
+    "ee02_0_inference_wall_s": 47.399,
+    "matlab_host": "moodify-cpu"
+  },
+  "ee02_0": {
+    "checks_cpu": true,
+    "checks_cpu_count": 22,
+    "rows": 38021,
+    "events": 410,
+    "independent_inference": true,
+    "inference_rows": 38021,
+    "matlab_rerun": "REHO_EE_MATLAB_PLOTS_OK"
+  },
+  "verification": {
+    "checks": 114,
+    "total": 114,
+    "all_pass": true
+  },
+  "h_decisions": {
+    "H1": {
+      "S01": true,
+      "S02": true
+    },
+    "H2": {
+      "S01": true,
+      "S02": true
+    },
+    "H3": {
+      "S01": true,
+      "S02": true
+    },
+    "H4": {
+      "S01": true,
+      "S02": true
+    }
+  },
+  "files": {
+    "english_paper": "paper/Reho_Extreme_Events_EE02_WorkingPaper_v0.2.pdf",
+    "chinese_report": "report/Reho_EE02_\u4e2d\u6587\u62a5\u544a_v0.2.pdf",
+    "workbook": "REHO_EXTREME_EVENTS_EE02_Results.xlsx",
+    "figures": "figures/Figure1..Figure8",
+    "predictions": [
+      "results/predictions_ee02_S01.csv",
+      "results/predictions_ee02_S02.csv",
+      "results/predictions_ee02_S03.csv"
+    ],
+    "chronos_predictions": [
+      "results/chronos_ee02_S01.csv",
+      "results/chronos_ee02_S02.csv",
+      "results/chronos_ee02_S03.csv"
+    ]
+  },
+  "known_implementation_corrections": [
+    "EE02-0 first CPU-stat script failed on a dict key before any output; corrected and manifest refreshed before independent inference.",
+    "CPU kNN call used n_jobs in kneighbors (unsupported in sklearn 1.8); removed and reran.",
+    "Constant R0 Platt Newton Hessian omitted N; R0-C1 erroneously returned 1.0; corrected before final evaluation; independent C1/C2 refits pass.",
+    "Threshold selection was vectorized from O(n^2) to cumulative sums with identical semantics.",
+    "MATLAB/export empty UNKNOWN CSV handled; no primary UNKNOWN cells."
+  ],
+  "caveats": [
+    "H4 rule passes but misses 98.6% S01 and 83.5% S02 events",
+    "R4 negative transfer to S03",
+    "S03 threshold from EE01 reference; no target fitting",
+    "same-machine KTB-style verification, not external KTB/human review"
+  ],
+  "no_real_market": true,
+  "no_trading_claim": true
+}

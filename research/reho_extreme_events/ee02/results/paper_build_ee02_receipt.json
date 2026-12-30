@@ -1,0 +1,20 @@
+{
+  "schema": "REHO-EE02-PAPER-BUILD-v1",
+  "utc": "2026-12-30T04:57:11Z",
+  "english_paper": {
+    "engine": "pdflatex",
+    "tex": "paper\\Reho_Extreme_Events_EE02_WorkingPaper_v0.2.tex",
+    "pdf": "paper\\Reho_Extreme_Events_EE02_WorkingPaper_v0.2.pdf",
+    "pdf_bytes": 597526,
+    "pdf_sha256": "79b0c391dea3a3feb6c7548b7803371011f345d43dc57988ec8f80f01b0555e8",
+    "last_returncode": 0
+  },
+  "chinese_report": {
+    "engine": "xelatex",
+    "tex": "report\\Reho_EE02_\u4e2d\u6587\u62a5\u544a_v0.2.tex",
+    "pdf": "report\\Reho_EE02_\u4e2d\u6587\u62a5\u544a_v0.2.pdf",
+    "pdf_bytes": 143889,
+    "pdf_sha256": "d45edb9eaba76932eeeeccad840be54963ead59757601680159ad62a78f84d4c",
+    "last_returncode": 0
+  }
+}

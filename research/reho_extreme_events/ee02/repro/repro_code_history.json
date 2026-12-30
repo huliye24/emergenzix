@@ -1,0 +1,7 @@
+{
+  "old_repro_stats": {
+    "sha256": "015e30fdcba2e978a78b1bc0bcccf3445008e68829de674ac0ca7a0b1bd2c60d",
+    "bytes": 9354
+  },
+  "note": "First repro_stats attempt failed on a dict-key name before writing any metrics; script corrected and manifest refreshed before independent inference."
+}

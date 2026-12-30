@@ -1,0 +1,32 @@
+{
+  "schema": "REHO-EE02-MODEL-v1",
+  "created_utc": "2026-12-30T05:07:29Z",
+  "model_id": "amazon/chronos-3-base",
+  "snapshot": "b65dbfd2bd25406babf520e5da5a13a5e94beca2",
+  "config_sha256": "1ddbfda3e4cdd21e7c00868d15e23a2d4ae7ec2c6afef832cd487518b246322b",
+  "weights_sha256": "ff8ec0605f8fa6114fa8b9a379a016babb547c7dada91c007ac9bea7643a8ccc",
+  "weights_bytes": 946782092,
+  "interface": {
+    "R3": "official predict_quantiles aggregation=max",
+    "R4": "official embed REG token index -2; frozen; L2 logistic head C=1.0"
+  },
+  "weights_updated": false,
+  "hold": [
+    "Chronos-2 C0",
+    "chronos-3-mini C3",
+    "fine-tuning C1/C2",
+    "external KTB"
+  ],
+  "r4_heads": [
+    "r4_head_S01_L128.npz",
+    "r4_head_S01_L32.npz",
+    "r4_head_S01_h4.npz",
+    "r4_head_S01_h64.npz",
+    "r4_head_S01_primary.npz",
+    "r4_head_S02_L128.npz",
+    "r4_head_S02_L32.npz",
+    "r4_head_S02_h4.npz",
+    "r4_head_S02_h64.npz",
+    "r4_head_S02_primary.npz"
+  ]
+}

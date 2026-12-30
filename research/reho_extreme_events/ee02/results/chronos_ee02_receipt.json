@@ -1,0 +1,379 @@
+{
+  "schema": "REHO-EE02-CHRONOS-RUN-v1",
+  "created_utc": "2026-12-30T04:31:15Z",
+  "model_id": "amazon/chronos-3-base",
+  "snapshot": "b65dbfd2bd25406babf520e5da5a13a5e94beca2",
+  "aggregation": "max",
+  "context_lengths": [
+    32,
+    64,
+    128
+  ],
+  "horizons": [
+    4,
+    16,
+    64
+  ],
+  "batch_size": 64,
+  "embed_batch_size": 128,
+  "cross_learning": false,
+  "quantile_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95,
+    0.99,
+    0.995,
+    0.999
+  ],
+  "wall_seconds": 1036.063,
+  "systems": {
+    "S01": {
+      "system": "S01",
+      "settings": {
+        "primary": {
+          "tune": {
+            "n": 11967,
+            "events": 400,
+            "wall_s": 27.66
+          },
+          "calibration": {
+            "n": 11981,
+            "events": 377,
+            "wall_s": 41.41
+          },
+          "sealed": {
+            "n": 15982,
+            "events": 514,
+            "wall_s": 59.61,
+            "q": true
+          },
+          "wall_s": 59.61
+        },
+        "L32": {
+          "tune": {
+            "n": 12063,
+            "events": 403,
+            "wall_s": 27.08
+          },
+          "calibration": {
+            "n": 12076,
+            "events": 381,
+            "wall_s": 41.05
+          },
+          "sealed": {
+            "n": 16108,
+            "events": 519,
+            "wall_s": 59.47,
+            "q": true
+          },
+          "wall_s": 59.47
+        },
+        "L128": {
+          "tune": {
+            "n": 11776,
+            "events": 394,
+            "wall_s": 27.33
+          },
+          "calibration": {
+            "n": 11790,
+            "events": 373,
+            "wall_s": 41.73
+          },
+          "sealed": {
+            "n": 15727,
+            "events": 506,
+            "wall_s": 60.62,
+            "q": true
+          },
+          "wall_s": 60.62
+        },
+        "h4": {
+          "tune": {
+            "n": 47893,
+            "events": 400,
+            "wall_s": 104.19
+          },
+          "calibration": {
+            "n": 47913,
+            "events": 377,
+            "wall_s": 158.45
+          },
+          "sealed": {
+            "n": 63864,
+            "events": 514,
+            "wall_s": 231.51,
+            "q": true
+          },
+          "wall_s": 231.51
+        },
+        "h64": {
+          "tune": {
+            "n": 2997,
+            "events": 400,
+            "wall_s": 7.11
+          },
+          "calibration": {
+            "n": 2997,
+            "events": 377,
+            "wall_s": 10.82
+          },
+          "sealed": {
+            "n": 3997,
+            "events": 514,
+            "wall_s": 15.79,
+            "q": true
+          },
+          "wall_s": 15.79
+        },
+        "noise025": {
+          "sealed": {
+            "n": 15853,
+            "events": 1463
+          }
+        },
+        "noise050": {
+          "sealed": {
+            "n": 15605,
+            "events": 3224
+          }
+        },
+        "mech_mild": {
+          "sealed": {
+            "n": 16119,
+            "events": 46
+          }
+        },
+        "mech_severe": {
+          "sealed": {
+            "n": 15493,
+            "events": 1410
+          }
+        }
+      },
+      "heads": [
+        {
+          "setting": "primary",
+          "head": "r4_head_S01_primary.npz",
+          "n_train": 23947,
+          "n_events": 781,
+          "train_brier": 0.00044110267774975174
+        },
+        {
+          "setting": "L32",
+          "head": "r4_head_S01_L32.npz",
+          "n_train": 24137,
+          "n_events": 786,
+          "train_brier": 0.00037643818684036457
+        },
+        {
+          "setting": "L128",
+          "head": "r4_head_S01_L128.npz",
+          "n_train": 23566,
+          "n_events": 768,
+          "train_brier": 0.00026004529925169746
+        },
+        {
+          "setting": "h4",
+          "head": "r4_head_S01_h4.npz",
+          "n_train": 95797,
+          "n_events": 781,
+          "train_brier": 0.00012364854664824134
+        },
+        {
+          "setting": "h64",
+          "head": "r4_head_S01_h64.npz",
+          "n_train": 5984,
+          "n_events": 781,
+          "train_brier": 0.014668488564237163
+        }
+      ],
+      "rows": 352201
+    },
+    "S02": {
+      "system": "S02",
+      "settings": {
+        "primary": {
+          "tune": {
+            "n": 11991,
+            "events": 75,
+            "wall_s": 26.26
+          },
+          "calibration": {
+            "n": 11979,
+            "events": 71,
+            "wall_s": 40.05
+          },
+          "sealed": {
+            "n": 15968,
+            "events": 91,
+            "wall_s": 58.37,
+            "q": true
+          },
+          "wall_s": 58.37
+        },
+        "L32": {
+          "tune": {
+            "n": 12087,
+            "events": 75,
+            "wall_s": 26.96
+          },
+          "calibration": {
+            "n": 12075,
+            "events": 71,
+            "wall_s": 41.11
+          },
+          "sealed": {
+            "n": 16096,
+            "events": 92,
+            "wall_s": 59.72,
+            "q": true
+          },
+          "wall_s": 59.72
+        },
+        "L128": {
+          "tune": {
+            "n": 11806,
+            "events": 69,
+            "wall_s": 27.14
+          },
+          "calibration": {
+            "n": 11792,
+            "events": 68,
+            "wall_s": 41.05
+          },
+          "sealed": {
+            "n": 15717,
+            "events": 88,
+            "wall_s": 60.22,
+            "q": true
+          },
+          "wall_s": 60.22
+        },
+        "h4": {
+          "tune": {
+            "n": 47976,
+            "events": 75,
+            "wall_s": 104.21
+          },
+          "calibration": {
+            "n": 47925,
+            "events": 71,
+            "wall_s": 158.75
+          },
+          "sealed": {
+            "n": 63891,
+            "events": 91,
+            "wall_s": 231.77,
+            "q": true
+          },
+          "wall_s": 231.77
+        },
+        "h64": {
+          "tune": {
+            "n": 2993,
+            "events": 75,
+            "wall_s": 7.31
+          },
+          "calibration": {
+            "n": 2996,
+            "events": 71,
+            "wall_s": 11.08
+          },
+          "sealed": {
+            "n": 3986,
+            "events": 91,
+            "wall_s": 15.94,
+            "q": true
+          },
+          "wall_s": 15.94
+        },
+        "noise025": {
+          "sealed": {
+            "n": 15675,
+            "events": 1375
+          }
+        },
+        "noise050": {
+          "sealed": {
+            "n": 15220,
+            "events": 3754
+          }
+        },
+        "mech_mild": {
+          "sealed": {
+            "n": 15922,
+            "events": 95
+          }
+        },
+        "mech_severe": {
+          "sealed": {
+            "n": 15790,
+            "events": 127
+          }
+        }
+      },
+      "heads": [
+        {
+          "setting": "primary",
+          "head": "r4_head_S02_primary.npz",
+          "n_train": 23943,
+          "n_events": 159,
+          "train_brier": 0.0007435320155697795
+        },
+        {
+          "setting": "L32",
+          "head": "r4_head_S02_L32.npz",
+          "n_train": 24129,
+          "n_events": 161,
+          "train_brier": 0.0007008646689915268
+        },
+        {
+          "setting": "L128",
+          "head": "r4_head_S02_L128.npz",
+          "n_train": 23575,
+          "n_events": 152,
+          "train_brier": 0.0006637373485120612
+        },
+        {
+          "setting": "h4",
+          "head": "r4_head_S02_h4.npz",
+          "n_train": 95813,
+          "n_events": 159,
+          "train_brier": 0.00039174308795818675
+        },
+        {
+          "setting": "h64",
+          "head": "r4_head_S02_h64.npz",
+          "n_train": 5982,
+          "n_events": 159,
+          "train_brier": 0.002729035707493818
+        }
+      ],
+      "rows": 351885
+    },
+    "S03": {
+      "system": "S03",
+      "settings": {
+        "primary": {
+          "sealed": {
+            "n": 31905,
+            "events": 149
+          }
+        }
+      },
+      "heads": [],
+      "rows": 31905
+    }
+  },
+  "outputs": [
+    "chronos_ee02_S01.csv",
+    "chronos_ee02_S02.csv",
+    "chronos_ee02_S03.csv"
+  ],
+  "note": "R3 native max quantile probability; R4 frozen REG embedding + L2 logistic head trained on TRAIN only; no Chronos weight updates."
+}

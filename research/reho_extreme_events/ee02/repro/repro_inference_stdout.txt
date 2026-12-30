@@ -1,0 +1,49 @@
+Loading weights:   0%|          | 0/544 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 313/544 [00:00<00:00, 3129.68it/s]Loading weights: 100%|██████████| 544/544 [00:00<00:00, 2880.78it/s]
+/home/ubuntu/emergenzix-chronos-v3/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+S01 {'n': 7600, 'source_rows': 7600, 'wall_seconds': 8.714}
+S02 {'n': 15211, 'source_rows': 15211, 'wall_seconds': 15.428}
+S03 {'n': 15210, 'source_rows': 15210, 'wall_seconds': 15.515}
+{
+  "all_within_tolerance": true,
+  "rows": 38021,
+  "wall_s": 47.399,
+  "per_system": {
+    "S01": {
+      "n": 7600,
+      "source_rows": 7600,
+      "wall_seconds": 8.714,
+      "matched_rows": 7600,
+      "max_abs_p": 0.0,
+      "mean_abs_p": 0.0,
+      "max_abs_lower": 0.0,
+      "max_abs_upper": 0.0,
+      "bound_status_agreement": 1.0,
+      "coverage_fraction": 1.0
+    },
+    "S02": {
+      "n": 15211,
+      "source_rows": 15211,
+      "wall_seconds": 15.428,
+      "matched_rows": 15211,
+      "max_abs_p": 0.0,
+      "mean_abs_p": 0.0,
+      "max_abs_lower": 0.0,
+      "max_abs_upper": 0.0,
+      "bound_status_agreement": 1.0,
+      "coverage_fraction": 1.0
+    },
+    "S03": {
+      "n": 15210,
+      "source_rows": 15210,
+      "wall_seconds": 15.515,
+      "matched_rows": 15210,
+      "max_abs_p": 0.0,
+      "mean_abs_p": 0.0,
+      "max_abs_lower": 0.0,
+      "max_abs_upper": 0.0,
+      "bound_status_agreement": 1.0,
+      "coverage_fraction": 1.0
+    }
+  }
+}

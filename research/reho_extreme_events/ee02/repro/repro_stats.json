@@ -1,0 +1,334 @@
+{
+  "schema": "REHO-EE02-0-INDEPENDENT-CPU-STATS-v1",
+  "created_utc": "2026-12-30T04:07:56Z",
+  "checks": {
+    "threshold_S01": {
+      "pass": true,
+      "detail": {
+        "q99": 41.436505790457886,
+        "scale": 8.61516828927331
+      }
+    },
+    "threshold_S02": {
+      "pass": true,
+      "detail": {
+        "q99": 1.4202997984783299,
+        "scale": 0.3866674309764362
+      }
+    },
+    "threshold_S03": {
+      "pass": true,
+      "detail": {
+        "q99": 23.219380025098264,
+        "scale": 1.8838371830979734
+      }
+    },
+    "labels_S01": {
+      "pass": true,
+      "detail": {
+        "labels": 250,
+        "events_expected": 250
+      }
+    },
+    "current_S01": {
+      "pass": true,
+      "detail": null
+    },
+    "eligible_count_S01": {
+      "pass": true,
+      "detail": null
+    },
+    "qprob_S01": {
+      "pass": true,
+      "detail": {
+        "max_abs_diff": 1.1102230246251565e-16,
+        "bad_status": 0
+      }
+    },
+    "labels_S02": {
+      "pass": true,
+      "detail": {
+        "labels": 93,
+        "events_expected": 93
+      }
+    },
+    "current_S02": {
+      "pass": true,
+      "detail": null
+    },
+    "eligible_count_S02": {
+      "pass": true,
+      "detail": null
+    },
+    "qprob_S02": {
+      "pass": true,
+      "detail": {
+        "max_abs_diff": 1.1102230246251565e-16,
+        "bad_status": 0
+      }
+    },
+    "labels_S03": {
+      "pass": true,
+      "detail": {
+        "labels": 67,
+        "events_expected": 67
+      }
+    },
+    "current_S03": {
+      "pass": true,
+      "detail": null
+    },
+    "eligible_count_S03": {
+      "pass": true,
+      "detail": null
+    },
+    "qprob_S03": {
+      "pass": true,
+      "detail": {
+        "max_abs_diff": 1.1102230246251565e-16,
+        "bad_status": 0
+      }
+    },
+    "rows_total": {
+      "pass": true,
+      "detail": 38021
+    },
+    "events_total": {
+      "pass": true,
+      "detail": 410
+    },
+    "metric_error_tolerance": {
+      "pass": true,
+      "detail": {
+        "brier": 9.93129189996722e-17,
+        "log_loss": 9.8879238130678e-17,
+        "pr_auc": 1.1102230246251565e-16,
+        "recall_at_fpr05": 5.551115123125783e-17
+      }
+    },
+    "paired_coverage_S01": {
+      "pass": true,
+      "detail": {
+        "merged": 7600,
+        "chron": 7600,
+        "base": 7600
+      }
+    },
+    "H1_boot_S01": {
+      "pass": true,
+      "detail": {
+        "new": {
+          "point": -1.7629900213418224,
+          "ci_low": -2.2331057115504365,
+          "ci_high": -1.419591426316613,
+          "n_boot": 1000,
+          "clusters": 32
+        },
+        "old": {
+          "point": -1.7629900213418224,
+          "ci_low": -2.2331057115504365,
+          "ci_high": -1.419591426316613,
+          "n_boot": 1000,
+          "trajectory_clusters": 32
+        }
+      }
+    },
+    "paired_coverage_S02": {
+      "pass": true,
+      "detail": {
+        "merged": 15211,
+        "chron": 15211,
+        "base": 15211
+      }
+    },
+    "H1_boot_S02": {
+      "pass": true,
+      "detail": {
+        "new": {
+          "point": 0.2009861691680941,
+          "ci_low": 0.08022585425682625,
+          "ci_high": 0.28984820109041004,
+          "n_boot": 1000,
+          "clusters": 64
+        },
+        "old": {
+          "point": 0.2009861691680941,
+          "ci_low": 0.08022585425682625,
+          "ci_high": 0.28984820109041004,
+          "n_boot": 1000,
+          "trajectory_clusters": 64
+        }
+      }
+    }
+  },
+  "all_checks_pass": true,
+  "rows_total": 38021,
+  "events_total": 410,
+  "per_system": {
+    "S01": {
+      "rows": 7600,
+      "events": 250,
+      "event_rate": 0.03289473684210526
+    },
+    "S02": {
+      "rows": 15211,
+      "events": 93,
+      "event_rate": 0.006113996449937546
+    },
+    "S03": {
+      "rows": 15210,
+      "events": 67,
+      "event_rate": 0.00440499671268902
+    }
+  },
+  "max_metric_abs_error": {
+    "brier": 9.93129189996722e-17,
+    "log_loss": 9.8879238130678e-17,
+    "pr_auc": 1.1102230246251565e-16,
+    "recall_at_fpr05": 5.551115123125783e-17
+  },
+  "recomputed_metrics": [
+    {
+      "system": "S01",
+      "model": "B0",
+      "brier": 0.03181273566740776,
+      "log_loss": 0.14466584225772613,
+      "pr_auc": 0.03289473684210526,
+      "recall_at_fpr05": 0.0
+    },
+    {
+      "system": "S01",
+      "model": "B1",
+      "brier": 0.037934602436266444,
+      "log_loss": 0.5181376236617199,
+      "pr_auc": 0.06324854342886979,
+      "recall_at_fpr05": 0.156
+    },
+    {
+      "system": "S01",
+      "model": "B2",
+      "brier": 0.012011977587662745,
+      "log_loss": 0.0427397688329173,
+      "pr_auc": 0.8026246055205722,
+      "recall_at_fpr05": 0.972
+    },
+    {
+      "system": "S01",
+      "model": "B3",
+      "brier": 0.005593684210526316,
+      "log_loss": 0.019015434859695292,
+      "pr_auc": 0.9891437832220623,
+      "recall_at_fpr05": 1.0
+    },
+    {
+      "system": "S01",
+      "model": "C3_base_available",
+      "brier": 0.01545529365622152,
+      "log_loss": 0.06830641636727161,
+      "pr_auc": 0.8084532267435867,
+      "recall_at_fpr05": 0.92
+    },
+    {
+      "system": "S02",
+      "model": "B0",
+      "brier": 0.006076721307313533,
+      "log_loss": 0.03726840141531781,
+      "pr_auc": 0.006113996449937546,
+      "recall_at_fpr05": 0.0
+    },
+    {
+      "system": "S02",
+      "model": "B1",
+      "brier": 0.005733621151017356,
+      "log_loss": 0.10346886445983629,
+      "pr_auc": 0.18230188720838403,
+      "recall_at_fpr05": 0.43010752688172044
+    },
+    {
+      "system": "S02",
+      "model": "B2",
+      "brier": 0.0027646085413643995,
+      "log_loss": 0.009495883917808963,
+      "pr_auc": 0.8595198255949222,
+      "recall_at_fpr05": 1.0
+    },
+    {
+      "system": "S02",
+      "model": "B3",
+      "brier": 0.003037170468739728,
+      "log_loss": 0.009289540564756098,
+      "pr_auc": 0.7510798031739216,
+      "recall_at_fpr05": 1.0
+    },
+    {
+      "system": "S02",
+      "model": "C3_base_available",
+      "brier": 0.0022089604613861765,
+      "log_loss": 0.029840334209607185,
+      "pr_auc": 0.9950399465089532,
+      "recall_at_fpr05": 1.0
+    },
+    {
+      "system": "S03",
+      "model": "B0",
+      "brier": 0.004385697280965279,
+      "log_loss": 0.028304993213040176,
+      "pr_auc": 0.00440499671268902,
+      "recall_at_fpr05": 0.0
+    },
+    {
+      "system": "S03",
+      "model": "B1",
+      "brier": 0.004052349143244576,
+      "log_loss": 0.05526679841045496,
+      "pr_auc": 0.22547560870285482,
+      "recall_at_fpr05": 0.6119402985074627
+    },
+    {
+      "system": "S03",
+      "model": "B2",
+      "brier": 0.0031384894153470007,
+      "log_loss": 0.011415436193068824,
+      "pr_auc": 0.48897017679606636,
+      "recall_at_fpr05": 1.0
+    },
+    {
+      "system": "S03",
+      "model": "B3",
+      "brier": 0.0033160815253122943,
+      "log_loss": 0.016935359622475644,
+      "pr_auc": 0.5497532066439274,
+      "recall_at_fpr05": 0.9402985074626866
+    },
+    {
+      "system": "S03",
+      "model": "C3_base_available",
+      "brier": 0.0023125496963473566,
+      "log_loss": 0.02429097688222214,
+      "pr_auc": 0.8057640235234482,
+      "recall_at_fpr05": 1.0
+    }
+  ],
+  "h1_bootstrap": [
+    {
+      "system": "S01",
+      "baseline": "B3",
+      "point": -1.7629900213418224,
+      "ci_low": -2.2331057115504365,
+      "ci_high": -1.419591426316613,
+      "n_boot": 1000,
+      "clusters": 32
+    },
+    {
+      "system": "S02",
+      "baseline": "B2",
+      "point": 0.2009861691680941,
+      "ci_low": 0.08022585425682625,
+      "ci_high": 0.28984820109041004,
+      "n_boot": 1000,
+      "clusters": 64
+    }
+  ],
+  "wall_seconds": 8.78,
+  "note": "Independent CPU implementation; no import of EE01 scoring functions. Uses EE01 frozen files read-only."
+}

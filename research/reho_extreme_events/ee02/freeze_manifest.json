@@ -1,0 +1,169 @@
+{
+  "schema": "REHO-EE02-FREEZE-v1",
+  "created_utc": "2026-12-30T04:13:30Z",
+  "seed": 20270202,
+  "config": "configs\\ee02_v01.yaml",
+  "preregistration": [
+    "PREREGISTRATION_EE02-0.md",
+    "PREREGISTRATION_EE02.md"
+  ],
+  "files": {
+    "PREREGISTRATION_EE02-0.md": {
+      "sha256": "d32d817608ec67e58421ef2fad9494d301181a8c6b6c8393c6e7f8407e62171b",
+      "bytes": 5927
+    },
+    "PREREGISTRATION_EE02.md": {
+      "sha256": "bc6d46b1a666324f273673eedecde5170b57a17644b7e93443c2fe93dd06fa6b",
+      "bytes": 12256
+    },
+    "configs\\ee02_v01.yaml": {
+      "sha256": "36c81335cd79b3dc740d49e11458a36e823f6e403579b6607fa07bf419989cb5",
+      "bytes": 5212
+    },
+    "data\\frozen\\event_stats.json": {
+      "sha256": "e468c8aa73139831a623e071fa48cb7df76b09a4a0448c8ac51b236ba23b4219",
+      "bytes": 12113
+    },
+    "data\\frozen\\S01.npz": {
+      "sha256": "864e38f22116035a82265d18a1b56459a64e1fa14305d820a52d7840463ac0a4",
+      "bytes": 15728763
+    },
+    "data\\frozen\\S02.npz": {
+      "sha256": "5b2572cb618954aa520fa7ccb737a4c611e2c96d57baff065b95a350d297fd3c",
+      "bytes": 15777890
+    },
+    "data\\frozen\\S03.npz": {
+      "sha256": "0e07ac04dd962235079f150336bd8b3ae60d6956a7ebe1d5a1c57c53eaec0c16",
+      "bytes": 7889669
+    },
+    "data\\frozen\\simulation_manifest.json": {
+      "sha256": "f7c7dce1b8f4f4acd21bf985fdede971d74355937981693dcdfcf456efceb9b8",
+      "bytes": 14408
+    },
+    "data\\frozen\\thresholds.json": {
+      "sha256": "f91f4450e629adec063fd9d371082ac69c9f68d810003298c68aac1f64fc2f24",
+      "bytes": 345
+    },
+    "repro\\ee01_frozen_manifest.json": {
+      "sha256": "7e2bb5b38ee50445a6d1cc5036a89d702b044ec15bdb0ccf21653b34944924aa",
+      "bytes": 41107
+    },
+    "repro\\Figure1_phase_space_trajectories.pdf": {
+      "sha256": "c1b88b389325adb76b8512ab19941810f17c7c62c39975c094d13385f56b239d",
+      "bytes": 126800
+    },
+    "repro\\matlab_diary.txt": {
+      "sha256": "db60040d6762a78eb68f53eab6533edc0c83189c80d8f12a21afd6f427958ffa",
+      "bytes": 457
+    },
+    "repro\\repro_chronos_predictions.csv": {
+      "sha256": "663d3a69b5d761128f99962f79a588bd4809d1ab57959e1499cee8bf22ea3948",
+      "bytes": 4083133
+    },
+    "repro\\repro_code_history.json": {
+      "sha256": "2e91528867ca714b68ee5608b68cc6cb04ca34ee21b4e476f36ac706d16dd318",
+      "bytes": 299
+    },
+    "repro\\repro_inference.json": {
+      "sha256": "f56bc645910f4bb8986767289365a28765ce3c13824a8e31021400605ce7e40d",
+      "bytes": 1858
+    },
+    "repro\\repro_inference.py": {
+      "sha256": "c55466765c77f9b5d77377dfe6439550308d2007da7786d53a49bcb3f1ec01ee",
+      "bytes": 6002
+    },
+    "repro\\repro_inference_stdout.txt": {
+      "sha256": "352ac710e06b376b72786b169f1b62d6de8fe73bafef1a84666048ac481fee15",
+      "bytes": 1819
+    },
+    "repro\\repro_manifest.py": {
+      "sha256": "9bd199e0e421f5865012e788dd03e2722bab30f6e4952d7028e8233d704af822",
+      "bytes": 5065
+    },
+    "repro\\repro_manifest_stdout.txt": {
+      "sha256": "4ae9a76ecf288cec9828119f7326e265efe5768fec3204d39944a665787e4750",
+      "bytes": 650
+    },
+    "repro\\repro_metrics.csv": {
+      "sha256": "7e7e59bbafbc65b6722dd30cbb7361a9eb98ed4622217333cc8fded3e2caf29e",
+      "bytes": 1244
+    },
+    "repro\\repro_stats.json": {
+      "sha256": "dbf05bf32fa68016d5aaa859f1800c18cc946f7190459bbbf73e967854f9bb0e",
+      "bytes": 8087
+    },
+    "repro\\repro_stats.py": {
+      "sha256": "f3234db62c6f4fd497c2e7be97c2d79419085e1817169138a0097fdfb443f601",
+      "bytes": 9516
+    },
+    "repro\\repro_stats_stdout.txt": {
+      "sha256": "d6c84c8ffde85545d2fd23736a8ffd30881d8f2cc9b94bb8a3e597101208304c",
+      "bytes": 574
+    },
+    "repro\\repro_verify.json": {
+      "sha256": "91aa3b65b89b20c53649e41704849591ad524db11b487bcd6bef647229c98e4a",
+      "bytes": 704
+    },
+    "repro\\repro_verify.py": {
+      "sha256": "f3876a96ca992fc3671a6d1c5109242fbf6eabea2f0f7c34c32ccff173b8b931",
+      "bytes": 2191
+    },
+    "repro\\repro_verify_stdout.txt": {
+      "sha256": "da1b5827e15888e58fab59c64ae5e12f152497664a8db11cbd38294b8e598281",
+      "bytes": 1414
+    },
+    "repro\\REPRODUCTION_REPORT.md": {
+      "sha256": "803e2b7c8688f696816a39e090ed742602832703be9ad56dd2ca715681aafd29",
+      "bytes": 4303
+    }
+  },
+  "code_sha256": {
+    "scripts/ee02_common.py": {
+      "sha256": "c0f4d52c3acee235d6965be4649d13736cf030a4e72a48b57168699a532f3562",
+      "bytes": 11273
+    },
+    "scripts/freeze_ee02.py": {
+      "sha256": "37bb8da09d93125a8841645db643ae4ef228748190f2f5a23b4c6da2ec7463f9",
+      "bytes": 3144
+    },
+    "scripts/run_chronos_ee02.py": {
+      "sha256": "6afc118b1e3c2c0b6b83913651863e9df05a58d4c7cac407cdf16403fec13caf",
+      "bytes": 14729
+    },
+    "scripts/simulate_ee02.py": {
+      "sha256": "5331fddc1f1d8d4cd65b0cd5d6d6233709539047a2ed36a2c82d7abdf56357bd",
+      "bytes": 6528
+    }
+  },
+  "event_counts": {
+    "S01": {
+      "n_origins": 16128,
+      "n_eligible": 15982,
+      "n_events": 514,
+      "event_rate": 0.03216118132899512,
+      "event_trajectories": 64
+    },
+    "S02": {
+      "n_origins": 16128,
+      "n_eligible": 15968,
+      "n_events": 91,
+      "event_rate": 0.005698897795591182,
+      "event_trajectories": 50
+    },
+    "S03": {
+      "n_origins": 32256,
+      "n_eligible": 31905,
+      "n_events": 149,
+      "event_rate": 0.004670114402131328,
+      "event_trajectories": 82
+    }
+  },
+  "sample_adequacy": {
+    "S01_processes>=30": true,
+    "S02_processes>=30": true,
+    "S03_processes>=30": true
+  },
+  "data_and_protocol_frozen_before_model_outcomes": true,
+  "note": "EE02-1 data and pre-registration frozen exactly once before model inference/fitting; no sample expansion after sealed results. Code hashes are extended in final CODE_MANIFEST after implementation; this freeze binds protocol/data.",
+  "status": "FROZEN"
+}
