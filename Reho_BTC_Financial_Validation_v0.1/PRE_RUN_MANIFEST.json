@@ -1,0 +1,11 @@
+{
+  "schema": "REHO-BTC-PRE-RUN-v1",
+  "status": "HOLD_NOT_FROZEN",
+  "created_utc": "2026-12-30T10:47:53Z",
+  "is_execution_authorization": false,
+  "reason": "preflight HOLD: data rights, real-market replay license, referenced data gates, declared-gap continuity and #1463 benchmark module; F01 not started",
+  "protocol_sha256": "a150921782e864ca24c1204999a3908a05112fef0bb49424ad1109eaf289dbdb",
+  "runner_sha256": "c972cd7e3e4b654932aaed7e88331cac45aa86f992153dc8df8bb9b17ea88cec",
+  "data_artifact_sha256": "7e5c8e94547f2b1c4c74473e3c1fca22ad50846b72ac5d09bfcf9ebcad76632f",
+  "note": "This is an audit-stage manifest, NOT an authorized PRE_RUN_MANIFEST for an executed experiment. The freeze stage refused because preflight was HOLD."
+}

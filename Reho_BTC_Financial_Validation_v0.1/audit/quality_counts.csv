@@ -1,0 +1,7 @@
+metric,value
+rows,20108
+closed_true,20108
+imputed_true,0
+duplicates,0
+gaps_gt_4h,31
+available_after_close,11

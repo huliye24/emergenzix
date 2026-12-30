@@ -1,0 +1,40 @@
+{
+  "schema": "REHO-BTC-FROZEN-BASELINES-v1",
+  "status": "HOLD_NOT_RUN",
+  "created_utc": "2026-12-30T10:47:53Z",
+  "note": "Existing Go contracts audited; no real-market baseline replay, no ledger, no headline financial baseline metrics.",
+  "contracts": {
+    "run_reho_btc_financial.py": {
+      "sha256": "c972cd7e3e4b654932aaed7e88331cac45aa86f992153dc8df8bb9b17ea88cec",
+      "bytes": 9330
+    },
+    "experiment_protocol.md": {
+      "sha256": "a150921782e864ca24c1204999a3908a05112fef0bb49424ad1109eaf289dbdb",
+      "bytes": 5909
+    },
+    "matlab/plot_hold_audit.m": {
+      "sha256": "610f00f238e28fc086ca30a717cd443cd8ba570a8991c51241d171db10cde9af",
+      "bytes": 4401
+    },
+    "independent_verification/ktb_preflight_audit.py": {
+      "sha256": "16653eeda4a4f606af816a248333fe78834274359ea6a0a80c819b9f50a8076a",
+      "bytes": 1393
+    },
+    "platform/core/historical/rheo_trend_baseline.go": {
+      "exists": false,
+      "sha256": null
+    },
+    "platform/core/historical/btc_readiness.go": {
+      "exists": false,
+      "sha256": null
+    },
+    "platform/core/historical/rheo_belief.go": {
+      "exists": false,
+      "sha256": null
+    },
+    "platform/core/historical/trend_persistence_benchmark.go": {
+      "exists": false,
+      "sha256": null
+    }
+  }
+}

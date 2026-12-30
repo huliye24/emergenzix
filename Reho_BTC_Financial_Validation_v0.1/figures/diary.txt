@@ -1,0 +1,32 @@
+Reho BTC-F preflight HOLD audit | MATLAB 23.2.0.3097123 (R2023b) Update 11 | 30-Dec-2026 10:46:15 UTC
+Hold_Figure_01_coverage_years saved
+{Error using .
+Unrecognized table variable name 'gap_hours'.
+
+Error in plot_hold_audit (line 15)
+t = readtable(fullfile(input_dir,'gap_hist.csv'),'TextType','string'); f=figure('Position',[60 60 850 430]); bar(t.gap_hours,t.count); xlabel('Gap length (hours)'); ylabel('Count'); title('HOLD audit: declared gaps > 4h (no fill)'); grid on; save_fig(f,out_dir,'Hold_Figure_02_declared_gaps');
+} 
+cd('/home/ubuntu/reho-btc-hold/matlab'); plot_hold_audit('/home/ubuntu/reho-btc-hold/audit','/home/ubuntu/reho-btc-hold/figures')
+Reho BTC-F preflight HOLD audit | MATLAB 23.2.0.3097123 (R2023b) Update 11 | 30-Dec-2026 10:46:21 UTC
+Hold_Figure_01_coverage_years saved
+Hold_Figure_02_declared_gaps saved
+Hold_Figure_03_availability_lag saved
+[Warning: Column headers from the file were modified to make them valid MATLAB identifiers before creating variable names for
+the table. The original column headers are saved in the VariableDescriptions property.
+Set 'VariableNamingRule' to 'preserve' to use the original column headers as table variable names.] 
+{Error using tabular/dotParenReference
+Unrecognized table variable name 'status'.
+
+Error in plot_hold_audit (line 21)
+t = readtable(fullfile(input_dir,'gate_status.csv'),'TextType','string'); map=containers.Map({'HOLD','PASS_WITH_GAPS','PASS'},{0,0.5,1}); v=zeros(height(t),1); for i=1:height(t), v(i)=map(char(t.status(i))); end
+} 
+cd('/home/ubuntu/reho-btc-hold/matlab'); plot_hold_audit('/home/ubuntu/reho-btc-hold/audit','/home/ubuntu/reho-btc-hold/figures')
+Reho BTC-F preflight HOLD audit | MATLAB 23.2.0.3097123 (R2023b) Update 11 | 30-Dec-2026 10:47:00 UTC
+Hold_Figure_01_coverage_years saved
+Hold_Figure_02_declared_gaps saved
+Hold_Figure_03_availability_lag saved
+Hold_Figure_04_gate_status saved
+Hold_Figure_05_reference_status saved
+Hold_Figure_06_stage_status saved
+Hold_Figure_07_quality_counts saved
+Hold_Figure_08_deliverables saved

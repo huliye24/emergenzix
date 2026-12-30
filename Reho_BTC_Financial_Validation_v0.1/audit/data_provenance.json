@@ -1,0 +1,30 @@
+{
+  "schema": "REHO-BTC-DATA-PROVENANCE-v1",
+  "artifact": "E:\\emergenzix\\.deploy\\emergenzix-docs-v16-cointegration\\public\\research\\tsmom-path-distribution-v1\\frozen-btcusdt-4h.parquet",
+  "bytes": 1777434,
+  "sha256": "7e5c8e94547f2b1c4c74473e3c1fca22ad50846b72ac5d09bfcf9ebcad76632f",
+  "expected_sha256": "7e5c8e94547f2b1c4c74473e3c1fca22ad50846b72ac5d09bfcf9ebcad76632f",
+  "sha_match": true,
+  "source": "Binance public spot BTCUSDT 4h archive; manifest snapshot c9b190d23a9597620ab98960164a443b420eab74656ba0b1a9c888e4362c925c",
+  "coverage": {
+    "first_utc": "2017-08-17 04:00:00+00:00",
+    "last_utc": "2026-10-31 20:00:00+00:00",
+    "rows": 20108,
+    "timeframe": "4h"
+  },
+  "quality": {
+    "duplicates": 0,
+    "closed_true": 20108,
+    "imputed_true": 0,
+    "gaps_gt_4h": 31,
+    "gaps_lt_4h": 0,
+    "available_after_close": 11,
+    "ohlc_incoherent": 0,
+    "nonpositive_price": 0
+  },
+  "rights_status": "HOLD_UNRESOLVED",
+  "rights_note": "Binance public-archive provenance and docs/BTC_DATA_INGESTION legal-public-data claim do not constitute a data_sha256-bound rights clearance. PR #1141 says source-derived artifacts withheld pending source-specific rights review; issue #1140 latest review is HOLD.",
+  "replay_license_status": "HOLD",
+  "replay_note": "No real-market replay license receipt; issue #1140 2026-12-28 review records replay license, original actual availability, forward replay and fee/risk gates unmet.",
+  "verification": "Local read-only audit; no modeling, no ledger, no orders, no deployment. Raw artifact not placed in the evidence ZIP."
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "REHO-BTC-REFERENCE-AUDIT-v1",
+  "created_utc": "2026-12-30T00:00:00Z",
+  "source": "local audit of GitHub issue/PR evidence captured 2026-12-30 (not a live API snapshot)",
+  "references": [
+    {
+      "id": 83,
+      "kind": "issue",
+      "title": "E0 BTC data readiness and chronological evaluation contract",
+      "state": "OPEN",
+      "gate": "real-data audit/SEALED freeze open",
+      "note": "Go readiness contract exists (btc_readiness.go/tests); comments say leaving open pending original E0 real-data readiness gate."
+    },
+    {
+      "id": 1140,
+      "kind": "issue",
+      "title": "RHEO-BASE v0 dual-trend offline decision and cost replay baseline",
+      "state": "OPEN",
+      "gate": "HOLD",
+      "note": "PR #1141 merged code; latest 2026-12-28 research review: HOLD, real-market replay license, original actual availability, forward replay and fee/risk gates unmet."
+    },
+    {
+      "id": 955,
+      "kind": "issue",
+      "title": "VI03 KHS independent historical replay and real frozen-data gate",
+      "state": "OPEN",
+      "gate": "HOLD",
+      "note": "Depends on real frozen-data gate; no actual empirical replay accepted."
+    },
+    {
+      "id": 1463,
+      "kind": "issue",
+      "title": "T324.7 trend-persistence financial benchmark comparison",
+      "state": "OPEN",
+      "gate": "HOLD",
+      "note": "Allowed Go benchmark files are not present in this base; no accepted real-data comparison."
+    },
+    {
+      "id": 1141,
+      "kind": "pr",
+      "title": "RHEO-BASE v0 deterministic dual-trend research replay",
+      "state": "MERGED",
+      "gate": "code only",
+      "note": "PR body says Binance-derived numerical results/source-derived artifacts withheld pending source-specific rights review; actual data rights/oos remain HOLD."
+    },
+    {
+      "id": 1144,
+      "kind": "pr",
+      "title": "RHEO-BELIEF v0 Bayesian thesis filter and risk veto",
+      "state": "MERGED",
+      "gate": "code only / HOLD",
+      "note": "Real likelihoods, transitions, evidence independence, thresholds, rights-cleared PIT data, OOS and forward evidence remain HOLD."
+    }
+  ],
+  "any_open_data_gate": true,
+  "summary": "#83, #1140, #955, #1463 remain OPEN with real-data/replay gates HOLD; #1141/#1144 are code-only merges with data/rights/HOLD statements."
+}

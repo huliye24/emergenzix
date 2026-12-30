@@ -1,0 +1,9 @@
+gate,status,detail
+data_rights,HOLD,no rights clearance
+replay_license,HOLD,#1140 HOLD
+e0_freeze,HOLD,#83 open
+khs_integration,HOLD,#955 open
+trend_benchmark,HOLD,#1463 open/absent
+data_integrity,PASS_WITH_GAPS,31 declared gaps
+toolchain,PASS,go/python
+safety,PASS,offline

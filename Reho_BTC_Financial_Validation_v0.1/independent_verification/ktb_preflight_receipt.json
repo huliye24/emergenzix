@@ -1,0 +1,16 @@
+{
+  "schema": "REHO-BTC-PREFLIGHT-KTB-RECEIPT-v1",
+  "host": "kairos-ktb-01",
+  "created_utc": "2026-12-30T10:45:57Z",
+  "parquet_sha256": "7e5c8e94547f2b1c4c74473e3c1fca22ad50846b72ac5d09bfcf9ebcad76632f",
+  "expected_sha256": "7e5c8e94547f2b1c4c74473e3c1fca22ad50846b72ac5d09bfcf9ebcad76632f",
+  "sha_match": true,
+  "rows": 20108,
+  "duplicates": 0,
+  "gaps_gt_4h": 31,
+  "gaps_lt_4h": 0,
+  "closed_true": 20108,
+  "imputed_true": 0,
+  "status": "PASS",
+  "note": "Pure Python, timestamp metadata only; no prices, modeling, ledger, orders or rights grant."
+}

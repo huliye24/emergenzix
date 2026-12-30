@@ -1,0 +1,5 @@
+stage,status,reason
+F01,HOLD,data-rights/replay gate
+F02,HOLD,blocked by F01
+F03,HOLD,blocked by F01
+F04,HOLD,blocked by F01
