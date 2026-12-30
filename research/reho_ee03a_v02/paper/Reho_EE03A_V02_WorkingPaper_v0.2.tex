@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}\usepackage{booktabs,amsmath,graphicx,caption,hyperref,url,enumitem}
+\usepackage{xcolor}
+\graphicspath{{../figures/}}\setlength{\parskip}{0.30em}\setlength{\parindent}{0pt}
+\title{\textbf{Causal Selective Inference and Prior-Corrected Few-Shot Calibration for Extreme Events in Nonlinear Dynamical Systems}}
+\author{Reho Extreme Events Research Program\\Emergenzix Working Paper EE03-A v0.2}\date{30 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+EE03-A v0.1 reported negative selection results and a failed few-shot calibration, but its implementation contained three concrete defects: U1 selected the most confident rows, U2/U3 used global SEALED ranking and future review budget, and R5 calibrated a balanced sample without correcting to the target extreme-event prevalence. v0.2 freezes v0.1, records deterministic red tests for all three defects, and reruns a CPU-only experiment on new seed-20270415 worlds with $L=64,h=16$: S01/S02 each 96/48/48/128 trajectories, S03 128 DEV/128 SEALED, history-only noise 0--0.50$\sigma$, fixed clean labels and full denominators. A0 reproduction of EE02 remains PASS (Release ZIP `3f119d73...`, all 130 entries and SHA256SUMS, 5 tests, independent label/metric recomputation). **H1 (causal selection) is NOT SUPPORTED.** At N3, V4's missed event fraction is 0.244 (S01) and 0.868 (S02); V4 is better than V2/V3 on S01 but is not better than random V5 (0.239 S01, 0.804 S02), and its full-sample LogLoss is worse than V2/V3/V5 in S01 and worse than V2/V3 in S02. The old V0 selected mean $|p-0.5|=0.500$ (most confident), while the fixed V2 selected 0.430/0.498 and V3/V4 selected high OOD rows; review costs 63--95 ms for 6,148--6,387 reviewed rows, with a causal cap. **H2 (target prior correction) is SUPPORTED** but only as calibration, not discrimination: at 1024 labels, C1's balanced sample had 144 positives ($\hat\pi_{sample}=0.140625$ for both sources) and mean predicted probability 0.1406/0.1388, while C4's mean is 0.00451/0.00451 against a DEV target prevalence 0.004514; C4 reduces Brier by 82.9\%/83.6\% and LogLoss by 83.9\%/84.0\% relative to C1 (both bootstrap lower bounds >0), while AP is unchanged (S01 0.003881; S02 0.004923) and recall is unchanged (0/0 and 0.024/0.024). **H3 is NOT SUPPORTED** because H1 fails despite H2. C2 natural sampling is UNKNOWN at 16/64 labels; C3/C4 are near-identical; C5 constant prior is a base-rate reference only. R2/R3/R5-Chronos remain HOLD; no new GPU job. PRE\_RUN and POST\_RUN manifests are separate. Synthetic only; no real-market, deployment or financial claim.
+\end{abstract}
+
+\section{What changed from v0.1}
+The v0.1 commit `d2705236` and PR \#1578 are preserved. Three implementation defects were confirmed by deterministic failing tests: (i) U1 used `conf=-|p-0.5|` and selected the smallest `conf`, i.e. the most confident rows; (ii) U2/U3 selected the lowest uncertainty and standardized/ranked on the whole SEALED set, borrowing future budget; (iii) R5 fit Platt on a balanced sample without a target-prior correction. Red/green logs are \texttt{repro/red\_evidence.txt} and \texttt{repro/green\_evidence.txt}; the fixed tests pass 4/4. v0.2 uses new seed 20270415; v0.1 SEALED is historical only and is not used for v0.2 fitting, thresholding or selection.
+
+\section{Causal selection (Experiment A)}
+All rows are processed in chronological order (start, trajectory) with a causal counter capped at 20\% per system/condition. TUNE alone supplies normalization and score thresholds. V0 is the historical bug; V1 is no abstention; V2 uses uncertainty $=-|p-0.5|$ and selects the largest values; V3 uses $z(\mathrm{OOD})-z(\mathrm{stability})$ (higher distance and higher neighbor-label variance mean more uncertainty); V4 reviews V3's selected rows with R1-C1; V5 is random review with the same budget. R1 query cost is measured only on selected rows; V3 does not run R1 on every row. A review completes in one step; completion steps are saved, and no timeout backfill occurred. Full-sample Brier/LogLoss and missed fraction at TUNE-selected 5\% FPR are reported.
+
+\begin{table}[h]\centering\small
+\caption{N3 selection results (full denominator, 20\% budget).}
+\label{tab:sel}
+\begin{tabular}{llrrrrrr}\toprule System & Mode & Brier & LogLoss & Recall & Missed & FPR & Reviewed \\\midrule
+S01 & V0 historical & 0.01628 & 0.06399 & 0.782 & 0.218 & 0.023 & 0.200 \\
+S01 & V1 no abstain & 0.01608 & 0.05764 & 0.782 & 0.218 & 0.023 & 0.000 \\
+S01 & V2 & 0.02635 & 0.10254 & 0.003 & 0.997 & 0.000 & 0.200 \\
+S01 & V3 & 0.02466 & 0.09429 & 0.493 & 0.507 & 0.035 & 0.193 \\
+S01 & V4 & 0.01878 & 0.22098 & 0.756 & 0.244 & 0.025 & 0.193 \\
+S01 & V5 random & 0.01979 & 0.13462 & 0.761 & 0.239 & 0.025 & 0.199 \\
+S02 & V1 no abstain & 0.00686 & 0.06855 & 0.064 & 0.936 & 0.025 & 0.000 \\
+S02 & V2 & 0.00682 & 0.06153 & 0.000 & 1.000 & 0.000 & 0.198 \\
+S02 & V3 & 0.00686 & 0.06886 & 0.027 & 0.973 & 0.005 & 0.200 \\
+S02 & V4 & 0.00742 & 0.08789 & 0.132 & 0.868 & 0.045 & 0.200 \\
+S02 & V5 random & 0.00825 & 0.08702 & 0.196 & 0.804 & 0.048 & 0.200 \\\bottomrule
+\end{tabular}\end{table}
+
+H1 is **NOT SUPPORTED**. V4 reduces missed events relative to V2 and V3 in S01 (0.244 vs 0.997/0.507) and S02 (0.868 vs 1.000/0.973), but V5 random matches or beats V4 on missed events (0.239 S01, 0.804 S02), and V4's full LogLoss is worse than V2/V3/V5 in S01 (0.221 vs 0.103/0.094/0.135) and worse than V2/V3 in S02. V2 selects the high-confidence tail too often: its mean selected $|p-0.5|$ is 0.430 in S01 (all 0.486) and 0.498 in S02 (all 0.500). V3/V4 instead select high-OOD, overconfident rows (mean $|p-0.5|$ 0.481/0.499). The bug was not that review was absent; it was that the uncertainty geometry and the review budget did not target the missed-event tail. Review counts in SEALED are 6,148 (S01 V4), 6,353 (S01 V5), 6,387 (S02 V4/V5); measured R1 queries took 63--95 ms. These are actual selected-row costs, excluding the baseline fit.
+
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_01.pdf}\caption{Uncertainty direction: V0 historical selects the most confident rows (mean $|p-0.5|=0.500$); fixed V2 selects less confident rows; V3/V4 select high-OOD rows.}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_02.pdf}\caption{N3 risk--coverage--missed-event curves for V1--V5; every fallback stays in the denominator.}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_03.pdf}\caption{Causal review budget timeline. The counter never exceeds 20\% and does not read future rows.}\end{figure}
+
+\section{Prior-corrected calibration (Experiment B)}
+Target S03 DEV prevalence is $\pi_{target}=0.0045138$. At N=1024 balanced attempts only 144 positives are available, so actual $\pi_{sample}=0.140625$; this is reported, not hidden. C1 calibrates this balanced sample to mean 0.1406/0.1388, far above the target. C4 applies $\mathrm{logit}(p_{target})=\mathrm{logit}(p_{sample})+\mathrm{logit}(\pi_{target})-\mathrm{logit}(\pi_{sample})$, giving mean 0.00451/0.00451. C3 weighted regression and C4 are nearly identical; C2 natural sampling has 2 positives at 1024 and is UNKNOWN at 16/64; C5 is a constant base-rate reference with zero variance. Table~\ref{tab:cal} and Figure~\ref{fig:cal} show all.
+
+\begin{table}[h]\centering\small
+\caption{S03 target calibration at 1024 labels, primary seed 20270415. AP and recall are target SEALED metrics at DEV-selected 5\% FPR.}
+\label{tab:cal}
+\begin{tabular}{llrrrrrr}\toprule Source & Group & Mean p & SD p & Brier & LogLoss & AP & Recall \\\midrule
+S01 & C1 balanced & 0.1406 & 0.0000 & 0.02257 & 0.15858 & 0.003881 & 0.000 \\
+S01 & C2 natural & 0.00197 & 0.0000 & 0.00387 & 0.02614 & 0.003881 & 0.000 \\
+S01 & C3 weighted & 0.00452 & 0.0000 & 0.003866 & 0.025467 & 0.003881 & 0.000 \\
+S01 & C4 prior-corrected & 0.00451 & 0.0000 & 0.003866 & 0.025466 & 0.003881 & 0.000 \\
+S01 & C5 base rate & 0.00451 & 0.0000 & 0.003866 & 0.025466 & 0.003881 & 0.000 \\
+S02 & C1 balanced & 0.1388 & 0.0405 & 0.02358 & 0.15718 & 0.004923 & 0.024 \\
+S02 & C2 natural & 0.00190 & 0.0015 & 0.00387 & 0.02626 & 0.004923 & 0.024 \\
+S02 & C3 weighted & 0.00450 & 0.0014 & 0.003864 & 0.025128 & 0.004923 & 0.024 \\
+S02 & C4 prior-corrected & 0.00451 & 0.0015 & 0.003864 & 0.025122 & 0.004923 & 0.024 \\
+S02 & C5 base rate & 0.00451 & 0.0000 & 0.003866 & 0.025466 & 0.003881 & 0.000 \\\bottomrule
+\end{tabular}\end{table}
+
+H2 is **SUPPORTED** under the pre-registered rule: C4 improves Brier and LogLoss by 82.9\%/83.6\% and 83.9\%/84.0\% over C1 in S01/S02 (paired trajectory-bootstrap lower bounds $>0$), with AP and recall unchanged. This is a prior/calibration repair, not a ranking repair: AP is 0.003881 in S01 and 0.004923 in S02 for both C1 and C4, and probability SD for S01 collapses to $8.7\times10^{-19}$; the source score S01 is constant. The result validates the prior-correction formula when class-conditional sampling is the only distortion; it does not create discrimination from a collapsed representation. H3 is **NOT SUPPORTED** because H1 fails even though H2 passes.
+
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_04.pdf}\caption{Calibration distributions before/after at 1024 labels: C1 is near 0.14; C4 is near the DEV target prevalence 0.0045.}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_05.pdf}\caption{Calibration learning curves C1--C5 (C2 UNKNOWN at 16/64 labels).}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_06.pdf}\caption{True target prevalence versus mean predicted probability; C5 is a constant reference and has zero ranking information.}\end{figure}
+
+\section{Replication, HOLD and evidence}
+H3 is the conjunction rule: H1 selection must hold in S01/S02 and H2 calibration must hold on S03 for both sources. H2 holds; H1 does not; H3 is NOT SUPPORTED. Figure~\ref{fig:noise} shows noise robustness; Figure~\ref{fig:compare} compares v0.1 and v0.2 primary Brier. R2/R3/R5-Chronos remain HOLD: no explicit new GPU window, no preemption of E08/E09/JL\_CUDA, and no raw embedding cache in the EE02 release. No fabricated Chronos result is used.
+
+PRE\_RUN\_MANIFEST.json was written before new data generation and sealed inference (12 code/protocol files). POST\_RUN\_MANIFEST.json records results, runtime artifacts, code hashes and the KTB receipt separately; it is not represented as pre-freeze. During execution, a typo in the evaluation unpacking and missing TUNE trajectory/start metadata in an intermediate CSV were found; the TUNE rows were deterministically re-keyed from frozen data, and the evaluation typo was fixed after predictions but before any scoring output. Both are recorded in the post-run record; predictions, calibration samples, thresholds and model fits were unaffected. The v0.1 scripts and outputs are retained. KTB (`kairos-ktb-01`) independently reconstructed labels (0 mismatches) and recomputed H1/H2 metrics with pure Python (max metric error $8.1\times10^{-8}$; PASS).
+
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_07.pdf}\caption{v0.2 R4-C1 Brier robustness across N0--N4.}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_08.pdf}\caption{v0.1 versus v0.2 primary N3 Brier for R1/R4 in S01/S02 (different seeds; descriptive comparison).}\end{figure}
+
+\section{Limitations and conclusion}
+The causal budget fix is genuine, but H1 still fails: V4 does not beat V2/V3/V5 on both missed events and full-sample LogLoss, and random review V5 is a strong control. V2's high-uncertainty definition still selects overconfident extreme rows because the R4 probability distribution is highly polarized. H2 passes only because prior correction fixes the mean calibration; AP and variance show that it cannot repair ranking or constant scores. The 1024-label balanced sample is not 50/50 (144 positives), and this is reported; natural sampling C2 is UNKNOWN at 16/64 because it has too few positives. The prior correction assumes class-conditional sampling; it is not a universal domain-shift remedy. Synthetic only; no real-market, live-order, deployment or financial claim.
+
+R2/R3/R5-Chronos remain HOLD; no new GPU job was run. The original v0.1 evidence and PR \#1578 are untouched. The next step is representation-level target adaptation and a GPU-authorized Chronos arm; neither is claimed here.
+
+\section*{Data and evidence}
+Code, PRE/POST manifests, new data, predictions, selection/calibration tables, 8 MATLAB figures, workbook, PDFs, KTB receipt and the evidence ZIP are under \texttt{research/reho\_ee03a\_v02/} and \texttt{outputs/EE03A\_V02-20270415/}.
+
+\begin{thebibliography}{9}
+\bibitem{rabiner} L. R. Rabiner. A tutorial on hidden Markov models and selected applications in speech recognition. \emph{Proc. IEEE}, 77(2):257--286, 1989.
+\bibitem{brier} G. W. Brier. Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1):1--3, 1950.
+\bibitem{gneiting} T. Gneiting and A. E. Raftery. Strictly proper scoring rules, prediction, and estimation. \emph{JASA}, 102(477):359--378, 2007.
+\bibitem{ee03a} Reho Extreme Events Research Program. EE03-A v0.1, PR \#1578, commit d2705236, 2026. \url{https://github.com/huliye24/emergenzix/pull/1578}.
+\bibitem{ee02} Reho Extreme Events Research Program. EE02 release and PR \#1575, 2026. \url{https://github.com/huliye24/emergenzix/pull/1575}.
+\end{thebibliography}
+\end{document}

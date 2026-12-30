@@ -1,0 +1,121 @@
+{
+  "S01": {
+    "thresholds": {
+      "q95": 37.99724426770478,
+      "q99": 41.429543960880295,
+      "scale": 8.615117139025724
+    },
+    "primary": {
+      "origins": 32256,
+      "eligible": 31912,
+      "events": 1030,
+      "event_rate": 0.032276259714214085
+    },
+    "sealed_processes": 1044,
+    "sealed_event_trajectories": 128,
+    "tune": {
+      "origins": 12096,
+      "eligible": 11985,
+      "events": 387,
+      "event_rate": 0.032290362953692114
+    },
+    "calibration": {
+      "origins": 12096,
+      "eligible": 11970,
+      "events": 374,
+      "event_rate": 0.031244778613199665
+    },
+    "mechanism": {
+      "mild": {
+        "origins": 32256,
+        "eligible": 32243,
+        "events": 93,
+        "event_rate": 0.0028843469900443506
+      },
+      "severe": {
+        "origins": 32256,
+        "eligible": 31107,
+        "events": 2758,
+        "event_rate": 0.08866171601247308
+      }
+    },
+    "sealed_trajectories": {
+      "train": 96,
+      "tune": 48,
+      "calibration": 48,
+      "sealed": 128
+    }
+  },
+  "S02": {
+    "thresholds": {
+      "q95": 1.3457350619671973,
+      "q99": 1.4216425557685093,
+      "scale": 0.38276328368574464
+    },
+    "primary": {
+      "origins": 32256,
+      "eligible": 31936,
+      "events": 219,
+      "event_rate": 0.006857464929859719
+    },
+    "sealed_processes": 222,
+    "sealed_event_trajectories": 110,
+    "tune": {
+      "origins": 12096,
+      "eligible": 11974,
+      "events": 70,
+      "event_rate": 0.0058459996659428765
+    },
+    "calibration": {
+      "origins": 12096,
+      "eligible": 11962,
+      "events": 89,
+      "event_rate": 0.007440227386724628
+    },
+    "mechanism": {
+      "mild": {
+        "origins": 32256,
+        "eligible": 31713,
+        "events": 221,
+        "event_rate": 0.006968750985400309
+      },
+      "severe": {
+        "origins": 32256,
+        "eligible": 31589,
+        "events": 243,
+        "event_rate": 0.007692551204533223
+      }
+    },
+    "sealed_trajectories": {
+      "train": 96,
+      "tune": 48,
+      "calibration": 48,
+      "sealed": 128
+    }
+  },
+  "S03": {
+    "thresholds": {
+      "q95": 21.834264041964882,
+      "q99": 23.219380025098264,
+      "scale": 1.8838371830979734
+    },
+    "primary": {
+      "origins": 32256,
+      "eligible": 31951,
+      "events": 124,
+      "event_rate": 0.003880942693499421
+    },
+    "dev": {
+      "origins": 32256,
+      "eligible": 31902,
+      "events": 144,
+      "event_rate": 0.00451382358472823
+    },
+    "sealed_processes": 128,
+    "sealed_event_trajectories": 75,
+    "sealed_trajectories": {
+      "dev": 128,
+      "sealed": 128
+    }
+  }
+}

@@ -1,0 +1,75 @@
+\documentclass[11pt,fontset=windows]{ctexart}
+\usepackage[margin=1in]{geometry}\usepackage{booktabs,amsmath,graphicx,hyperref,url,enumitem}
+\graphicspath{{../figures/}}\setlength{\parskip}{0.3em}\setlength{\parindent}{0pt}
+\title{\textbf{因果选择性推理与先验修正少样本校准\\Reho EE03-A 工作报告 v0.2}}
+\author{Reho Extreme Events Research Program}\date{2026 年 12 月 30 日}
+\begin{document}\maketitle
+\begin{abstract}
+v0.1 有三处具体实现缺陷：U1 用负置信距离后取最小，实际选中了最有信心的样本；U2/U3 取低不确定性样本并在整个 SEALED 集上排序、借用未来预算；R5 从未纠正平衡抽样的先验比例。v0.2 保留 v0.1 并建立确定性红绿测试（legacy 三个检查全 FAIL；fixed 4/4 通过），用新种子 20270415 重跑 CPU 实验：S01/S02 各 96/48/48/128 轨迹，S03 128 DEV/128 SEALED，$L=64,h=16$，历史噪声 0--0.50$\sigma$，固定真实标签与完整分母。结果：**H1 NOT SUPPORTED，H2 SUPPORTED（仅校准，不恢复排序），H3 NOT SUPPORTED**。H2 在 1024 标签、主种子下，C4 相对 C1 的 Brier 改善 S01 82.9\%、S02 83.6\%，LogLoss 改善 83.9\%/84.0\%，区间下界均大于 0；AP 与召回不变（S01 AP 0.003881、召回 0；S02 AP 0.004923、召回 0.024）。但 C1 平衡样本实际正例 144/1024（$\hat\pi_{sample}=0.140625$），C4 才回到目标 DEV 先验 0.004514；源 S01 的预测仍为常数，所以 H2 只修复概率水平，不创造事件排序。H1 中 V4 没有同时击败 V2/V3/V5；随机复核 V5 在漏检上不劣于 V4，V4 的完整 LogLoss 更差。R2/R3/R5-Chronos 保持 HOLD，没有新增 GPU 作业。仅合成数据，不作真实市场、实盘、部署或金融收益推断。
+\end{abstract}
+\section{v0.1 缺陷与红绿证据}
+v0.1 代码、数据和结果保持原样；本分支只新增 v0.2。三个确定性检查见 \verb|repro/red_evidence.txt| 与 \verb|repro/green_evidence.txt|：
+\begin{itemize}[leftmargin=1.4em]
+\item U1 方向：legacy 选中的平均 $|p-0.5|=0.490$；fixed 选中 0.005。固定版本用 $u=-|p-0.5|$ 取最大。
+\item 因果性：legacy 的前缀选择随未来分数变化（prefix A=[1,1,0,0,0]，B=[0,0,0,0,0]）；fixed 前缀相同。v0.2 按 (start,trajectory) 顺序处理，TUNE 归一化与阈值，因果计数器限制 20\%。
+\item 先验：legacy 平衡样本校准后均值 0.500；fixed 的 C4 在 $\pi_{target}=0.005,\pi_{sample}=0.5$ 时均值 0.005。
+\end{itemize}
+\section{数据、A0 与冻结}
+种子 20270415；S01/S02 各 96 TRAIN/48 TUNE/48 CALIBRATION/128 SEALED，S03 128 TARGET-DEV/128 SEALED；4096 步，$L=64,h=16$。阈值来自 TRAIN $q_{99}$；S03 用 EE01/EE02 固定物理阈值 23.219380025098264；目标先验只由 S03 DEV 估计（$\pi_{target}=0.0045138$）。噪声 N0--N4 只加在历史窗口，未来、原点和标签固定。v0.1 的 EE02 A0 复现继续有效：Release ZIP SHA256 \verb|3f119d73...|、130 个文件、SHA256SUMS 全一致、5 项测试通过、标签和主指标独立复算最大误差 $<10^{-9}$；历史 4 对 22 代码清单缺口保留。PRE\_RUN\_MANIFEST 在 v0.2 新数据和封存推理前固定；POST\_RUN\_MANIFEST 单独记录结果、哈希、运行时间和 KTB 回执，不用事后清单冒充事前。
+
+\section{实验 A：因果选择性推理}
+V0 是 v0.1 历史错误策略；V1 不弃权；V2 用 $-|p-0.5|$ 选最高不确定性；V3 用 TUNE 标准化的 $z(\mathrm{OOD})-z(\mathrm{stability})$；V4 在 V3 选中的 20\% 上执行 R1 复核；V5 同预算随机复核。只对复核行执行 R1 查询，实际成本测量；复核一步完成，完成步被保存；没有超时回填。阈值在 TUNE 按 5\% FPR 选定，SEALED 只用一次。
+
+N3 上，V4 的漏检 S01 为 0.244、S02 为 0.868；V4 在 S01 优于 V2（0.997）与 V3（0.507），但 S02 的 V5 随机复核漏检 0.804，优于 V4；S01 V5 为 0.239，也略优于 V4。完整样本 LogLoss 上，V4 在 S01 为 0.221，差于 V2（0.103）、V3（0.094）、V5（0.135）；S02 V4（0.0879）也差于 V2（0.0615）、V3（0.0689）。因此 H1 NOT SUPPORTED。V2 选中平均 $|p-0.5|$ 为 S01 0.430（全体 0.486）、S02 0.498（全体 0.500）；V3/V4 选中的高 OOD 行仍然过度自信（0.481/0.499）。复核预算量：S01 V4 6148 行、V5 6353 行；S02 V4/V5 6387 行；R1 查询 63--95 ms。问题是“什么样本值得复核”，而不是计数器没有修好。
+
+\begin{table}[h]\centering\small
+\caption{N3 选择策略（完整样本分母，20\% 预算）。}
+\begin{tabular}{llrrrrrr}\toprule 系统 & 策略 & Brier & LogLoss & 召回 & 漏检 & FPR & 复核比例 \\\midrule
+S01 & V0 历史 & 0.01628 & 0.06399 & 0.782 & 0.218 & 0.023 & 0.200 \\
+S01 & V1 不弃权 & 0.01608 & 0.05764 & 0.782 & 0.218 & 0.023 & 0.000 \\
+S01 & V2 & 0.02635 & 0.10254 & 0.003 & 0.997 & 0.000 & 0.200 \\
+S01 & V3 & 0.02466 & 0.09429 & 0.493 & 0.507 & 0.035 & 0.193 \\
+S01 & V4 & 0.01878 & 0.22098 & 0.756 & 0.244 & 0.025 & 0.193 \\
+S01 & V5 随机 & 0.01979 & 0.13462 & 0.761 & 0.239 & 0.025 & 0.199 \\
+S02 & V2 & 0.00682 & 0.06153 & 0.000 & 1.000 & 0.000 & 0.198 \\
+S02 & V3 & 0.00686 & 0.06886 & 0.027 & 0.973 & 0.005 & 0.200 \\
+S02 & V4 & 0.00742 & 0.08789 & 0.132 & 0.868 & 0.045 & 0.200 \\
+S02 & V5 随机 & 0.00825 & 0.08702 & 0.196 & 0.804 & 0.048 & 0.200 \\\bottomrule
+\end{tabular}\end{table}
+
+\section{实验 B：目标域先验修正}
+C0 冻结源概率；C1 平衡样本 Platt；C2 自然随机抽样 Platt（正例不足报告 UNKNOWN）；C3 平衡样本＋逆抽样权重；C4 平衡样本 Platt 后加先验对数几率修正；C5 仅用目标基准率常数。1024 标签时，目标 DEV 只有 144 个正例可用，平衡尝试实际正例 144/1024，$\hat\pi_{sample}=0.140625$，不是 50/50；C1 的均值因此为 0.1406/0.1388。C4 用实际 $\hat\pi_{sample}$ 后均值回到 0.00451，接近 $\pi_{target}=0.004514$。C2 在 16/64 标签正例为 0，判定 UNKNOWN（不强行拟合）；1024 时自然抽样仅 2 个正例也可拟合，Brier 0.00387，但 C2 与 C4 的 AP 相同。C3 与 C4 几乎一致；C5 概率方差为 0，只是基准参考。
+
+H2 在预注册规则下 **SUPPORTED**：C4 相对 C1 的 Brier 改善 82.9\%/83.6\%、LogLoss 改善 83.9\%/84.0\%（轨迹级 bootstrap 下界均 $>0$），AP 与召回没有下降。但这是一项校准修正，不是排序恢复：源 S01 的 AP 仍 0.003881、概率方差 $8.7\times10^{-19}$，源 S02 的 AP 仍 0.004923；C4 没有创造事件区分能力。该修正依赖类别条件抽样假设，不能当作所有域偏移的万能解。H3 要求 H1 与 H2 同时成立，故 H3 NOT SUPPORTED。
+
+\begin{table}[h]\centering\small
+\caption{1024 标签、主种子 20270415 的 S03 校准结果（AP、召回为 SEALED 指标）。}
+\begin{tabular}{llrrrrrr}\toprule 源 & 组 & 概率均值 & 概率SD & Brier & LogLoss & AP & 召回 \\\midrule
+S01 & C1 & 0.1406 & 0.0000 & 0.02257 & 0.15858 & 0.003881 & 0.000 \\
+S01 & C2 & 0.0020 & 0.0000 & 0.00387 & 0.02614 & 0.003881 & 0.000 \\
+S01 & C3 & 0.0045 & 0.0000 & 0.003866 & 0.025467 & 0.003881 & 0.000 \\
+S01 & C4 & 0.0045 & 0.0000 & 0.003866 & 0.025466 & 0.003881 & 0.000 \\
+S01 & C5 & 0.0045 & 0.0000 & 0.003866 & 0.025466 & 0.003881 & 0.000 \\
+S02 & C1 & 0.1388 & 0.0405 & 0.02358 & 0.15718 & 0.004923 & 0.024 \\
+S02 & C2 & 0.0019 & 0.0015 & 0.00387 & 0.02626 & 0.004923 & 0.024 \\
+S02 & C3 & 0.0045 & 0.0014 & 0.003864 & 0.025128 & 0.004923 & 0.024 \\
+S02 & C4 & 0.0045 & 0.0015 & 0.003864 & 0.025122 & 0.004923 & 0.024 \\
+S02 & C5 & 0.0045 & 0.0000 & 0.003866 & 0.025466 & 0.003881 & 0.000 \\\bottomrule
+\end{tabular}\end{table}
+
+\section{图件、复现与结论}
+图 1--8 分别给出：不确定性方向、风险—覆盖率—漏检、因果预算时间线、校准前后概率分布、校准学习曲线、目标真实/预测发生率、噪声鲁棒性矩阵、v0.1/v0.2 主结果对照。KTB（\verb|kairos-ktb-01|）用纯 Python 独立重建标签（0 个不一致）并复算 H1/H2 指标（最大误差 $8.1\times10^{-8}$，PASS）。R2/R3/R5-Chronos 仍 HOLD，没有新的批准 GPU 窗口，没有抢占 E08/E09/JL\_CUDA。没有人工同行评审；1024 标签无法精确 50/50，C2 在 16/64 UNKNOWN；这些限制均保留。
+
+\textbf{结论：}因果选择修复了方向、未来泄漏和预算计数器，但 H1 仍失败——V4 没有在漏检与完整 LogLoss 上同时击败 V2/V3/V5，随机 V5 是强负对照。先验修正成功修复 C1 的校准偏差（H2 SUPPORTED），但没有恢复事件排序（AP 不变、S01 方差为 0）；H3 因此失败。下一步应做表征层面的目标域适配，并在有批准 GPU 窗口时加入 Chronos 臂，但不能把 H2 的校准成功误写成识别能力恢复。
+
+\section*{数据与证据}
+代码、PRE/POST 清单、新数据、预测、选择/校准表、8 张 MATLAB 图、工作簿、PDF、KTB 回执和完整 ZIP 在 \verb|research/reho_ee03a_v02/| 与 \verb|outputs/EE03A_V02-20270415/|。v0.1 证据与 PR \#1578 未修改。
+
+\begin{thebibliography}{9}
+\bibitem{rabiner} L. R. Rabiner. A tutorial on hidden Markov models and selected applications in speech recognition. \emph{Proc. IEEE}, 77(2):257--286, 1989.
+\bibitem{brier} G. W. Brier. Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1):1--3, 1950.
+\bibitem{gneiting} T. Gneiting and A. E. Raftery. Strictly proper scoring rules, prediction, and estimation. \emph{JASA}, 102(477):359--378, 2007.
+\bibitem{ee03a} Reho Extreme Events Research Program. EE03-A v0.1, PR \#1578, 2026. \url{https://github.com/huliye24/emergenzix/pull/1578}.
+\bibitem{ee02} Reho Extreme Events Research Program. EE02 release and PR \#1575, 2026. \url{https://github.com/huliye24/emergenzix/pull/1575}.
+\end{thebibliography}
+\end{document}
