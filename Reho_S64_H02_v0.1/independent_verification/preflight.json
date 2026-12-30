@@ -1,0 +1,18 @@
+{
+  "schema": "REHO-S64-H02-PREFLIGHT-v1",
+  "created_utc": "2026-12-30T11:55:03Z",
+  "base_commit": "fab6e7ef",
+  "head_commit": "0faed03be892e427edc884b38dff8adbc6c52c62",
+  "preflight_receipts": {
+    "01_version_reuse.json": "PASS",
+    "02_sn8_clocks.json": "PASS",
+    "03_chronos_marginal_vs_joint.json": "PASS",
+    "04_sn50_mask0_decision.json": "PASS"
+  },
+  "all_cpu_preflight_pass": true,
+  "real_btc_allowed": false,
+  "data_rights": "HOLD_D01_A",
+  "C": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+  "D": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+  "status": "PASS_SYNTHETIC_ONLY"
+}

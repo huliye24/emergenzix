@@ -1,0 +1,12 @@
+{
+  "schema": "REHO-S64-H02-LEDGER-v1",
+  "created_utc": "2026-12-30T11:50:29Z",
+  "rows": 9,
+  "max_abs_A0_minus_A1": 1.0,
+  "long": 5,
+  "short": 4,
+  "fill_failures": 2,
+  "duplicate_events": 1,
+  "btc_daily_eth_4h_semantics_separate": true,
+  "status": "SYNTHETIC_ONLY"
+}

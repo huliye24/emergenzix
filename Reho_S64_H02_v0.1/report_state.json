@@ -1,0 +1,59 @@
+{
+  "schema": "REHO-S64-H02-REPORT-v1",
+  "created_utc": "2026-12-30T11:54:32Z",
+  "status": "SYNTHETIC_ONLY",
+  "group_final": [
+    {
+      "group": "A0",
+      "brier": 1.2497921077511094,
+      "ece": 0.6248960538755548,
+      "net_wealth": 1.006551551508293,
+      "max_drawdown": 0.17930359449662767,
+      "tail_loss": -0.007524231610027194,
+      "trend_retention": -0.006913999883423576
+    },
+    {
+      "group": "A1",
+      "brier": 1.2497921077511094,
+      "ece": 0.6248960538755548,
+      "net_wealth": 1.006551551508293,
+      "max_drawdown": 0.17930359449662767,
+      "tail_loss": -0.007524231610027194,
+      "trend_retention": -0.006913999883423576
+    },
+    {
+      "group": "B",
+      "brier": 1.133099701986907,
+      "ece": 0.5555600597428944,
+      "net_wealth": 1.0160133419862984,
+      "max_drawdown": 0.1806037587163931,
+      "tail_loss": -0.007816238808792826,
+      "trend_retention": -0.007588374054640123
+    },
+    {
+      "group": "E",
+      "brier": 0.6038745244060282,
+      "ece": 0.17267669798609925,
+      "net_wealth": 0.7743313098906756,
+      "max_drawdown": 0.2459881388388594,
+      "tail_loss": -0.004823142276755775,
+      "trend_retention": 0.0005424198203508566
+    }
+  ],
+  "sn50_masks": 8,
+  "sn50_selected": {
+    "best_mask_by_valid_brier": 3,
+    "valid_brier": 0.6157820671043073,
+    "selection_split": "valid",
+    "sealed_used_for_selection": false
+  },
+  "sn8_rows": 16,
+  "C": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+  "D": "HOLD",
+  "real_btc": "HOLD_D01_A",
+  "answer": {
+    "more_information": "SN50 synthetic feature masks select a mask on VALID; no real BTC evidence; C/D HOLD; B proxy is not official Reho.",
+    "risk_survival": "SN8 synthetic risk ledgers exercise day-open/180s clock; actual H01 fine-grained trajectory absent, so real SN8 complete survival HOLD.",
+    "net_economic_value": "No reproducible real-cost incremental economic value; H01 final sealed synthetic B/E mixed; no joint C/D; NOT_SUPPORTED."
+  }
+}

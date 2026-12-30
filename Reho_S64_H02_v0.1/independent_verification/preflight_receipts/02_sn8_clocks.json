@@ -1,0 +1,29 @@
+{
+  "schema": "H02-PREFLIGHT-SN8-CLOCK-v1",
+  "created_utc": "2026-12-30T11:55:03Z",
+  "go_test_paper": {
+    "returncode": 0,
+    "stdout": "ok  \tgithub.com/huliye24/emergenzix/platform/core/paper\t0.041s\n",
+    "stderr": ""
+  },
+  "go_test_risk": {
+    "returncode": 0,
+    "stdout": "ok  \tgithub.com/huliye24/emergenzix/platform/core/risk\t0.098s\n",
+    "stderr": ""
+  },
+  "python_contract": {
+    "decision_cycles": {
+      "BTC_DAILY_seconds": 86400,
+      "ETH_4H_seconds": 14400
+    },
+    "risk_observation_max_seconds": 180,
+    "tests": {
+      "samples_60s_with_4h_decision": "ok",
+      "samples_181s_gap": "incomplete",
+      "btc_daily_decision_does_not_replace_risk_samples": "incomplete",
+      "day_open_missing": "incomplete"
+    },
+    "note": "SN8 V2 consumes actual risk snapshots and UTC day-open equity; it never interpolates missing risk observations or substitutes the 4h decision clock for risk samples."
+  },
+  "status": "PASS"
+}

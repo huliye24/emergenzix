@@ -1,0 +1,14 @@
+{
+  "schema": "REHO-S64-H01-LEDGER-v1",
+  "status": "SYNTHETIC_ONLY",
+  "rule": "A0=abs(entry-current_stop); A1=remaining max(0,sign*(entry-stop))+locked max(0,sign*(stop-entry)); initial risk uses initial stop; net equity is mark-to-market minus fees.",
+  "rows": 9,
+  "max_A0_minus_A1": 1.0,
+  "long_short_rows": {
+    "long": 5,
+    "short": 4
+  },
+  "fill_failure_rows": 2,
+  "duplicate_rows": 1,
+  "synthetic_only": true
+}

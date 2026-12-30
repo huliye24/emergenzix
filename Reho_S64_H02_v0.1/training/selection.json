@@ -1,0 +1,24 @@
+{
+  "schema": "REHO-S64-H02-SELECTION-v1",
+  "created_utc": "2026-12-30T11:55:00Z",
+  "selection_split": "VALID",
+  "sn50": {
+    "selected_mask_by_valid_brier": 3,
+    "sealed_does_not_confirm_mask3": true,
+    "note": "Mask 3 is a VALID-selected candidate only; sealed Brier for mask 3 is worse than mask 0 for 4h and not better for daily. No SN50 feature increment is promoted; mask 0 baseline retained."
+  },
+  "sn8": {
+    "status": "SYNTHETIC_ONLY",
+    "real_fine_grained_trajectory": "HOLD",
+    "note": "H02 SN8 paths are synthetic risk ledgers reconstructed from H01 final aggregate metrics; day-open missing/sample gap diagnostics return incomplete. Real SN8 complete survival is HOLD."
+  },
+  "economic": {
+    "source": "H01 final sealed synthetic results",
+    "groups": ["A0", "A1", "B", "E"],
+    "C": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+    "D": "HOLD",
+    "note": "No independent real-cost incremental economic value; B vs A1 small positive synthetic net wealth but tail slightly worse; E worse net wealth. No joint C/D."
+  },
+  "decision": "NO_PROMOTION; retain simpler A1/E references; C/D HOLD; real BTC HOLD_D01_A",
+  "separate_evidence_required": ["SN50", "SN8", "economic"]
+}

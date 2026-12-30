@@ -1,0 +1,34 @@
+{
+  "schema": "REHO-S64-H02-PRE-RUN-v1",
+  "created_utc": "2026-12-30T11:50:41Z",
+  "base_commit": "fab6e7ef",
+  "reused_h01_plan": "research/reho_s64_hybrid/h01/world_plan.json",
+  "pilot_worlds": 64,
+  "final_sealed_worlds": 64,
+  "four_cpu_preflight_receipts": [
+    "01_version_reuse.json",
+    "02_sn8_clocks.json",
+    "03_chronos_marginal_vs_joint.json",
+    "04_sn50_mask0_decision.json"
+  ],
+  "groups": [
+    "A0",
+    "A1",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "run_groups": [
+    "A0",
+    "A1",
+    "B",
+    "E"
+  ],
+  "C_D": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+  "sn50_masks": "0..7; 1=State64, 2=consensus divergence, 4=funding flow",
+  "sn8_clock": "UTC day-open; max 180s risk samples; decisions daily/4h separate",
+  "no_real_btc": true,
+  "no_live_or_exchange": true,
+  "no_gpu_launched": true
+}

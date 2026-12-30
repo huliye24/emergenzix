@@ -1,0 +1,28 @@
+{
+  "schema": "REHO-S64-H02-SN8-v1",
+  "created_utc": "2026-12-30T11:51:38Z",
+  "rows": 1024,
+  "groups": [
+    "A0",
+    "A1",
+    "B",
+    "E"
+  ],
+  "clock": "UTC day-open; 60s synthetic risk samples; max 180s; no interpolation",
+  "diagnostics": [
+    {
+      "case": "missing_day_open",
+      "status": "incomplete",
+      "reason": "missing_utc_day_open",
+      "end": 86400000
+    },
+    {
+      "case": "sample_gap",
+      "status": "incomplete",
+      "reason": "sample_gap",
+      "end": 122580000
+    }
+  ],
+  "status": "SYNTHETIC_ONLY",
+  "note": "H01 final metrics are aggregated; SN8 paths here are synthetic risk ledgers reconstructed for the SN8 survival study, not actual H01 fine-grained trajectories. Real SN8 evidence remains HOLD."
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "REHO-S64-H02-SEALED-v1",
+  "created_utc": "2026-12-30T11:51:24Z",
+  "sealed_worlds": 64,
+  "groups": [
+    "A0",
+    "A1",
+    "B",
+    "E"
+  ],
+  "C": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+  "D": "HOLD",
+  "economic_source": "H01 final sealed synthetic results",
+  "sn50": {
+    "schema": "REHO-S64-H02-SN50-v1",
+    "created_utc": "2026-12-30T11:51:17Z",
+    "rows": 64,
+    "masks": 8,
+    "selection": {
+      "best_mask_by_valid_brier": 3,
+      "valid_brier": 0.6157820671043073,
+      "selection_split": "valid",
+      "sealed_used_for_selection": false
+    },
+    "metric_version": "H02-SN50-v1",
+    "horizon_bars": 1,
+    "time_scale": "daily/4h decision; next valid state",
+    "cost_bps_per_side": 5.0,
+    "negative_controls": [
+      {
+        "control": "time_shuffle",
+        "semantic": "daily",
+        "brier": 0.6410801260669413,
+        "ece": 0.03752459608274089,
+        "logloss": 1.0631770048903029
+      },
+      {
+        "control": "time_shuffle",
+        "semantic": "4h",
+        "brier": 0.6607329405805293,
+        "ece": 0.10530420689787534,
+        "logloss": 1.0885936673378125
+      },
+      {
+        "control": "delayed_feature",
+        "semantic": "daily",
+        "brier": 0.6413487192540845,
+        "ece": 0.04139881675023025,
+        "logloss": 1.063796754763319
+      },
+      {
+        "control": "delayed_feature",
+        "semantic": "4h",
+        "brier": 0.6603707523574082,
+        "ece": 0.10724294915416796,
+        "logloss": 1.0881475536662433
+      },
+      {
+        "control": "label_permutation",
+        "semantic": "daily",
+        "brier": 0.6402296588393551,
+        "ece": 0.04078817834421144,
+        "logloss": 1.0618577505580167
+      },
+      {
+        "control": "label_permutation",
+        "semantic": "4h",
+        "brier": 0.6605744852611675,
+        "ece": 0.10708001155936257,
+        "logloss": 1.0883419333045172
+      }
+    ],
+    "status": "SYNTHETIC_ONLY",
+    "mask0_state64_reads": 0
+  },
+  "sn8": {
+    "schema": "REHO-S64-H02-SN8-v1",
+    "created_utc": "2026-12-30T11:51:22Z",
+    "rows": 1024,
+    "groups": [
+      "A0",
+      "A1",
+      "B",
+      "E"
+    ],
+    "clock": "UTC day-open; 60s synthetic risk samples; max 180s; no interpolation",
+    "diagnostics": [
+      {
+        "case": "missing_day_open",
+        "status": "incomplete",
+        "reason": "missing_utc_day_open",
+        "end": 86400000
+      },
+      {
+        "case": "sample_gap",
+        "status": "incomplete",
+        "reason": "not_resolved",
+        "end": 172740000
+      }
+    ],
+    "status": "SYNTHETIC_ONLY",
+    "note": "H01 final metrics are aggregated; SN8 paths here are synthetic risk ledgers reconstructed for the SN8 survival study, not actual H01 fine-grained trajectories. Real SN8 evidence remains HOLD."
+  },
+  "status": "SYNTHETIC_ONLY",
+  "no_promotion": true
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "REHO-S64-H02-PILOT-v1",
+  "created_utc": "2026-12-30T11:50:35Z",
+  "pilot_worlds": 64,
+  "pilot_train_cal_valid_rows": 56,
+  "trained_rows": 9304,
+  "wall_seconds": 2.0212,
+  "final_plan": "64 independent sealed worlds (H01 final_sealed)",
+  "recorded_budget_hours": 24,
+  "used_hours": 0.000561,
+  "status": "SYNTHETIC_ONLY"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "H02-PREFLIGHT-VERSION-v1",
+  "created_utc": "2026-12-30T11:54:58Z",
+  "base_commit": "fab6e7ef",
+  "head_commit": "0faed03be892e427edc884b38dff8adbc6c52c62",
+  "fab6e7ef_is_ancestor": true,
+  "files": {
+    "platform/core/paper/sn8_challenge.go": {
+      "sha256": "fe1b2dc00aa33cde9638f7840b926d1f1e190af6ad537e56556d04655881fb48",
+      "bytes": 7841
+    },
+    "platform/core/risk/sn8_performance.go": {
+      "sha256": "c126632fd16bee2b812b573aa856d5f9ac65de81c59f9204b1ebb1561de5b773",
+      "bytes": 10017
+    },
+    "platform/core/historical/sn50_score.go": {
+      "sha256": "dbe4bf52ac35cd1c84ef4e36a4c5d1faa6041c2a2375122c0d48fa39d50eb39e",
+      "bytes": 51313
+    },
+    "platform/core/ktb/sn50_comparison.go": {
+      "sha256": "e09a33eb2810b115680a52644d78d59f2247038231cbf1d7887555f63bc0fe2f",
+      "bytes": 10367
+    }
+  },
+  "status": "PASS"
+}
