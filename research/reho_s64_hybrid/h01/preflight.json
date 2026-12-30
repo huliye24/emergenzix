@@ -1,0 +1,38 @@
+{
+  "schema": "REHO-S64-H01-PREFLIGHT-v1",
+  "created_utc": "2026-12-30T11:35:24Z",
+  "data_rights": "HOLD",
+  "real_btc_allowed": false,
+  "s64_preflight": "PASS_SYNTHETIC_ONLY",
+  "chronos": {
+    "model_id": "amazon/chronos-3-base",
+    "cache": "/home/ubuntu/emergenzix-chronos-v3/hf-cache",
+    "snapshot": "b65dbfd2bd25406babf520e5da5a13a5e94beca2",
+    "config_sha256": "1ddbfda3e4cdd21e7c00868d15e23a2d4ae7ec2c6afef832cd487518b246322b",
+    "weights_sha256": "ff8ec0605f8fa6114fa8b9a379a016babb547c7dada91c007ac9bea7643a8ccc",
+    "weights_bytes": 946782092,
+    "torch": "2.16.0+cu132",
+    "device": "NVIDIA A10G",
+    "gpu_audit": "A10G idle 0 MiB at 2026-12-30T11:31Z, but E08/E09 active (HOLD_WINDOW) and no H01 authorization; do not disturb E08/E09/JL_CUDA",
+    "status": "HOLD_GPU_NOT_AUTHORIZED_E08_E09_ACTIVE"
+  },
+  "reho": {
+    "e08_model": "Reho (9x448 transformer, 21,827,650 params)",
+    "e08_input": "128 steps x 8 features; 7 heads / path distribution",
+    "e08_status": "ACTIVE_E08_E09; different task (extreme-event path benchmark), not a frozen State64 state representation",
+    "h01_b_model": "RehoStateFilter-H01-v0.1 (CPU, transparent online Bayesian filter; independent proxy, not E08 checkpoint)",
+    "status": "H01_PROXY_CPU_ALLOWED; E08_CHECKPOINT_HOLD"
+  },
+  "groups": {
+    "A0": "RUN_SYNTHETIC",
+    "A1": "RUN_SYNTHETIC",
+    "B": "RUN_SYNTHETIC_H01_REHO_PROXY",
+    "C": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+    "D": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+    "E": "RUN_SYNTHETIC_KNN"
+  },
+  "live_executor_started": false,
+  "exchange_or_account_access": false,
+  "gpu_launched": false,
+  "status": "READY_SYNTHETIC_ONLY"
+}

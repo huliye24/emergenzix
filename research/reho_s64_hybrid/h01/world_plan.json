@@ -1,0 +1,919 @@
+{
+  "schema": "REHO-S64-H01-WORLDS-v1",
+  "pilot": [
+    {
+      "world_id": "P_trend_00",
+      "class": "trend",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 700013
+    },
+    {
+      "world_id": "P_trend_01",
+      "class": "trend",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 700030
+    },
+    {
+      "world_id": "P_trend_02",
+      "class": "trend",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 700047
+    },
+    {
+      "world_id": "P_trend_03",
+      "class": "trend",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 700064
+    },
+    {
+      "world_id": "P_trend_04",
+      "class": "trend",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 700081
+    },
+    {
+      "world_id": "P_trend_05",
+      "class": "trend",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 700098
+    },
+    {
+      "world_id": "P_trend_06",
+      "class": "trend",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 700115
+    },
+    {
+      "world_id": "P_trend_07",
+      "class": "trend",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 700132
+    },
+    {
+      "world_id": "P_trend_08",
+      "class": "trend",
+      "split": "cal",
+      "semantic": "daily",
+      "seed": 700149
+    },
+    {
+      "world_id": "P_trend_09",
+      "class": "trend",
+      "split": "cal",
+      "semantic": "4h",
+      "seed": 700166
+    },
+    {
+      "world_id": "P_trend_10",
+      "class": "trend",
+      "split": "cal",
+      "semantic": "daily",
+      "seed": 700183
+    },
+    {
+      "world_id": "P_trend_11",
+      "class": "trend",
+      "split": "cal",
+      "semantic": "4h",
+      "seed": 700200
+    },
+    {
+      "world_id": "P_trend_12",
+      "class": "trend",
+      "split": "valid",
+      "semantic": "daily",
+      "seed": 700217
+    },
+    {
+      "world_id": "P_trend_13",
+      "class": "trend",
+      "split": "valid",
+      "semantic": "4h",
+      "seed": 700234
+    },
+    {
+      "world_id": "P_trend_14",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 700251
+    },
+    {
+      "world_id": "P_trend_15",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 700268
+    },
+    {
+      "world_id": "P_range_00",
+      "class": "range",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 701013
+    },
+    {
+      "world_id": "P_range_01",
+      "class": "range",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 701030
+    },
+    {
+      "world_id": "P_range_02",
+      "class": "range",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 701047
+    },
+    {
+      "world_id": "P_range_03",
+      "class": "range",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 701064
+    },
+    {
+      "world_id": "P_range_04",
+      "class": "range",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 701081
+    },
+    {
+      "world_id": "P_range_05",
+      "class": "range",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 701098
+    },
+    {
+      "world_id": "P_range_06",
+      "class": "range",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 701115
+    },
+    {
+      "world_id": "P_range_07",
+      "class": "range",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 701132
+    },
+    {
+      "world_id": "P_range_08",
+      "class": "range",
+      "split": "cal",
+      "semantic": "daily",
+      "seed": 701149
+    },
+    {
+      "world_id": "P_range_09",
+      "class": "range",
+      "split": "cal",
+      "semantic": "4h",
+      "seed": 701166
+    },
+    {
+      "world_id": "P_range_10",
+      "class": "range",
+      "split": "cal",
+      "semantic": "daily",
+      "seed": 701183
+    },
+    {
+      "world_id": "P_range_11",
+      "class": "range",
+      "split": "cal",
+      "semantic": "4h",
+      "seed": 701200
+    },
+    {
+      "world_id": "P_range_12",
+      "class": "range",
+      "split": "valid",
+      "semantic": "daily",
+      "seed": 701217
+    },
+    {
+      "world_id": "P_range_13",
+      "class": "range",
+      "split": "valid",
+      "semantic": "4h",
+      "seed": 701234
+    },
+    {
+      "world_id": "P_range_14",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 701251
+    },
+    {
+      "world_id": "P_range_15",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 701268
+    },
+    {
+      "world_id": "P_switch_00",
+      "class": "switch",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 702013
+    },
+    {
+      "world_id": "P_switch_01",
+      "class": "switch",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 702030
+    },
+    {
+      "world_id": "P_switch_02",
+      "class": "switch",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 702047
+    },
+    {
+      "world_id": "P_switch_03",
+      "class": "switch",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 702064
+    },
+    {
+      "world_id": "P_switch_04",
+      "class": "switch",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 702081
+    },
+    {
+      "world_id": "P_switch_05",
+      "class": "switch",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 702098
+    },
+    {
+      "world_id": "P_switch_06",
+      "class": "switch",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 702115
+    },
+    {
+      "world_id": "P_switch_07",
+      "class": "switch",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 702132
+    },
+    {
+      "world_id": "P_switch_08",
+      "class": "switch",
+      "split": "cal",
+      "semantic": "daily",
+      "seed": 702149
+    },
+    {
+      "world_id": "P_switch_09",
+      "class": "switch",
+      "split": "cal",
+      "semantic": "4h",
+      "seed": 702166
+    },
+    {
+      "world_id": "P_switch_10",
+      "class": "switch",
+      "split": "cal",
+      "semantic": "daily",
+      "seed": 702183
+    },
+    {
+      "world_id": "P_switch_11",
+      "class": "switch",
+      "split": "cal",
+      "semantic": "4h",
+      "seed": 702200
+    },
+    {
+      "world_id": "P_switch_12",
+      "class": "switch",
+      "split": "valid",
+      "semantic": "daily",
+      "seed": 702217
+    },
+    {
+      "world_id": "P_switch_13",
+      "class": "switch",
+      "split": "valid",
+      "semantic": "4h",
+      "seed": 702234
+    },
+    {
+      "world_id": "P_switch_14",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 702251
+    },
+    {
+      "world_id": "P_switch_15",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 702268
+    },
+    {
+      "world_id": "P_noisy_00",
+      "class": "noisy",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 703013
+    },
+    {
+      "world_id": "P_noisy_01",
+      "class": "noisy",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 703030
+    },
+    {
+      "world_id": "P_noisy_02",
+      "class": "noisy",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 703047
+    },
+    {
+      "world_id": "P_noisy_03",
+      "class": "noisy",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 703064
+    },
+    {
+      "world_id": "P_noisy_04",
+      "class": "noisy",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 703081
+    },
+    {
+      "world_id": "P_noisy_05",
+      "class": "noisy",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 703098
+    },
+    {
+      "world_id": "P_noisy_06",
+      "class": "noisy",
+      "split": "train",
+      "semantic": "daily",
+      "seed": 703115
+    },
+    {
+      "world_id": "P_noisy_07",
+      "class": "noisy",
+      "split": "train",
+      "semantic": "4h",
+      "seed": 703132
+    },
+    {
+      "world_id": "P_noisy_08",
+      "class": "noisy",
+      "split": "cal",
+      "semantic": "daily",
+      "seed": 703149
+    },
+    {
+      "world_id": "P_noisy_09",
+      "class": "noisy",
+      "split": "cal",
+      "semantic": "4h",
+      "seed": 703166
+    },
+    {
+      "world_id": "P_noisy_10",
+      "class": "noisy",
+      "split": "cal",
+      "semantic": "daily",
+      "seed": 703183
+    },
+    {
+      "world_id": "P_noisy_11",
+      "class": "noisy",
+      "split": "cal",
+      "semantic": "4h",
+      "seed": 703200
+    },
+    {
+      "world_id": "P_noisy_12",
+      "class": "noisy",
+      "split": "valid",
+      "semantic": "daily",
+      "seed": 703217
+    },
+    {
+      "world_id": "P_noisy_13",
+      "class": "noisy",
+      "split": "valid",
+      "semantic": "4h",
+      "seed": 703234
+    },
+    {
+      "world_id": "P_noisy_14",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 703251
+    },
+    {
+      "world_id": "P_noisy_15",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 703268
+    }
+  ],
+  "final_sealed": [
+    {
+      "world_id": "F_trend_00",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 900007
+    },
+    {
+      "world_id": "F_trend_01",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 900026
+    },
+    {
+      "world_id": "F_trend_02",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 900045
+    },
+    {
+      "world_id": "F_trend_03",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 900064
+    },
+    {
+      "world_id": "F_trend_04",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 900083
+    },
+    {
+      "world_id": "F_trend_05",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 900102
+    },
+    {
+      "world_id": "F_trend_06",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 900121
+    },
+    {
+      "world_id": "F_trend_07",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 900140
+    },
+    {
+      "world_id": "F_trend_08",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 900159
+    },
+    {
+      "world_id": "F_trend_09",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 900178
+    },
+    {
+      "world_id": "F_trend_10",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 900197
+    },
+    {
+      "world_id": "F_trend_11",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 900216
+    },
+    {
+      "world_id": "F_trend_12",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 900235
+    },
+    {
+      "world_id": "F_trend_13",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 900254
+    },
+    {
+      "world_id": "F_trend_14",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 900273
+    },
+    {
+      "world_id": "F_trend_15",
+      "class": "trend",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 900292
+    },
+    {
+      "world_id": "F_range_00",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 901007
+    },
+    {
+      "world_id": "F_range_01",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 901026
+    },
+    {
+      "world_id": "F_range_02",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 901045
+    },
+    {
+      "world_id": "F_range_03",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 901064
+    },
+    {
+      "world_id": "F_range_04",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 901083
+    },
+    {
+      "world_id": "F_range_05",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 901102
+    },
+    {
+      "world_id": "F_range_06",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 901121
+    },
+    {
+      "world_id": "F_range_07",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 901140
+    },
+    {
+      "world_id": "F_range_08",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 901159
+    },
+    {
+      "world_id": "F_range_09",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 901178
+    },
+    {
+      "world_id": "F_range_10",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 901197
+    },
+    {
+      "world_id": "F_range_11",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 901216
+    },
+    {
+      "world_id": "F_range_12",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 901235
+    },
+    {
+      "world_id": "F_range_13",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 901254
+    },
+    {
+      "world_id": "F_range_14",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 901273
+    },
+    {
+      "world_id": "F_range_15",
+      "class": "range",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 901292
+    },
+    {
+      "world_id": "F_switch_00",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 902007
+    },
+    {
+      "world_id": "F_switch_01",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 902026
+    },
+    {
+      "world_id": "F_switch_02",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 902045
+    },
+    {
+      "world_id": "F_switch_03",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 902064
+    },
+    {
+      "world_id": "F_switch_04",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 902083
+    },
+    {
+      "world_id": "F_switch_05",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 902102
+    },
+    {
+      "world_id": "F_switch_06",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 902121
+    },
+    {
+      "world_id": "F_switch_07",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 902140
+    },
+    {
+      "world_id": "F_switch_08",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 902159
+    },
+    {
+      "world_id": "F_switch_09",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 902178
+    },
+    {
+      "world_id": "F_switch_10",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 902197
+    },
+    {
+      "world_id": "F_switch_11",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 902216
+    },
+    {
+      "world_id": "F_switch_12",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 902235
+    },
+    {
+      "world_id": "F_switch_13",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 902254
+    },
+    {
+      "world_id": "F_switch_14",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 902273
+    },
+    {
+      "world_id": "F_switch_15",
+      "class": "switch",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 902292
+    },
+    {
+      "world_id": "F_noisy_00",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 903007
+    },
+    {
+      "world_id": "F_noisy_01",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 903026
+    },
+    {
+      "world_id": "F_noisy_02",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 903045
+    },
+    {
+      "world_id": "F_noisy_03",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 903064
+    },
+    {
+      "world_id": "F_noisy_04",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 903083
+    },
+    {
+      "world_id": "F_noisy_05",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 903102
+    },
+    {
+      "world_id": "F_noisy_06",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 903121
+    },
+    {
+      "world_id": "F_noisy_07",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 903140
+    },
+    {
+      "world_id": "F_noisy_08",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 903159
+    },
+    {
+      "world_id": "F_noisy_09",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 903178
+    },
+    {
+      "world_id": "F_noisy_10",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 903197
+    },
+    {
+      "world_id": "F_noisy_11",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 903216
+    },
+    {
+      "world_id": "F_noisy_12",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 903235
+    },
+    {
+      "world_id": "F_noisy_13",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 903254
+    },
+    {
+      "world_id": "F_noisy_14",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "daily",
+      "seed": 903273
+    },
+    {
+      "world_id": "F_noisy_15",
+      "class": "noisy",
+      "split": "sealed",
+      "semantic": "4h",
+      "seed": 903292
+    }
+  ],
+  "pilot_n": 64,
+  "final_n": 64,
+  "classes": [
+    "trend",
+    "range",
+    "switch",
+    "noisy"
+  ],
+  "semantics": [
+    "daily",
+    "4h"
+  ],
+  "horizon": 4,
+  "cost_bps_per_side": 5.0,
+  "warmup": 221,
+  "fusion_contract": "If C is authorized: mean of Reho and Chronos probabilities, frozen before sealed; no test-set tuning. C/D HOLD here."
+}

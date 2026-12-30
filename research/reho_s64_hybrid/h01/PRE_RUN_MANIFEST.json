@@ -1,0 +1,37 @@
+{
+  "schema": "REHO-S64-H01-PRE-RUN-v1",
+  "created_utc": "2026-12-30T11:36:12Z",
+  "plan_sha256": "8ac622a32ac84a3c1a99711f4c89134d04e9544aa320c933deee8b59ee095bad",
+  "pilot_n": 64,
+  "final_n": 64,
+  "groups": [
+    "A0",
+    "A1",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "C_D_STATE": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+  "disallowed": [
+    "real BTC",
+    "exchange",
+    "account",
+    "live executor",
+    "adjust approval/leverage/risk"
+  ],
+  "files": {
+    "run_s64_hybrid.py": {
+      "sha256": "c739070ef6f57109bea0fddeeb151c6ee65aacaec633f5029551e8419d323844",
+      "bytes": 9501
+    },
+    "h01_core.py": {
+      "sha256": "daae74f5854c3209e29c19ca0883089a1d49e885aeb9b1202620d8cf0c9875aa",
+      "bytes": 19441
+    },
+    "S64_H01_PREREGISTRATION.md": {
+      "sha256": "4db7d3228cba42c8933668e45cf2adeb52beb8a8446dffc639e198b78aa064a9",
+      "bytes": 3613
+    }
+  }
+}
