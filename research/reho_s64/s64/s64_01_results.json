@@ -1,0 +1,53 @@
+{
+  "schema": "REHO-S64-01-v1",
+  "created_utc": "2026-12-30T11:22:24Z",
+  "baseline_zip_sha256": "e15cc6de2ec0d1e7f89e4d39f28d4a8d62519cb49089f655562e39faa9f0f98a",
+  "separate_definitions": {
+    "btc_daily_label": "101110",
+    "btc_daily_bits": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "btc_daily_reference_match": true,
+    "eth_4h_label": "110011",
+    "eth_4h_bits": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "eth_4h_reference_match": true,
+    "semantics_note": "BTC daily uses close-location and 200/20+50/5 daily trends; ETH 4h uses taker-flow and 200/20+4h trends; labels are not interchangeable."
+  },
+  "causal_checks": {
+    "eth_4h_future_bar_ignored": true,
+    "daily_function_has_no_internal_cutoff": true,
+    "note": "_daily_state64 uses supplied rows; caller must provide only rows with close_ms<=decision cutoff. state64 itself filters close_ms<=now_ms."
+  },
+  "counterexamples": {
+    "plan_exit_long_original": true,
+    "plan_exit_long_reference_initial_R": false,
+    "plan_exit_short_original": true,
+    "plan_exit_short_reference_initial_R": false,
+    "open_risk_long_original": 1.0,
+    "open_risk_long_reference": 0.0,
+    "open_risk_short_original": 1.0,
+    "open_risk_short_reference": 0.0,
+    "trailing_after_partial_original": null,
+    "trailing_after_partial_reference_expected": 100.0,
+    "scale_out_after_partial_original": false,
+    "notes": [
+      "plan_exit_required take-profit R is computed from current stops; trailing stop above entry shrinks weighted_risk and changes the initial R threshold.",
+      "open_risk_usdt uses abs(entry-stop); a stop beyond entry is counted as positive open risk, while reference remaining risk is max(0, sign*(entry-stop)).",
+      "trailing_stop_target and scale_out_last_tranche divide tranche risk by current qty; after partial reductions the per-unit risk changes."
+    ]
+  },
+  "ledger_rows": 6,
+  "synthetic_only": true
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "REHO-S64-VERIFY-v1",
+  "created_utc": "2026-12-30T11:24:35Z",
+  "synthetic_outputs": {
+    "s64_01_results.json": true,
+    "s64_04_results.json": true
+  },
+  "ktb_receipt": {
+    "schema": "REHO-S64-KTB-VERIFY-v1",
+    "status": "PASS",
+    "ledger_rows": 6,
+    "ledger_ok": 6,
+    "ledger_bad": 0,
+    "feasibility_rows": 48,
+    "feasibility_ok": 48,
+    "feasibility_bad": 0,
+    "cost_rows": 24,
+    "cost_ok": 24,
+    "cost_bad": 0,
+    "current_equity_executable_assets": [],
+    "synthetic_only": true,
+    "no_real_market": true
+  },
+  "status": "PASS_SYNTHETIC_ONLY",
+  "real_market_experiments": {
+    "S64-02": "HOLD_DATA_RIGHTS",
+    "S64-03": "HOLD_DATA_RIGHTS",
+    "S64-05": "HOLD_DATA_RIGHTS"
+  },
+  "live_executor_started": false,
+  "no_exchange_or_account": true
+}

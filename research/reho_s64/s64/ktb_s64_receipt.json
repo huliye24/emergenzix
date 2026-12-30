@@ -1,0 +1,16 @@
+{
+  "schema": "REHO-S64-KTB-VERIFY-v1",
+  "status": "PASS",
+  "ledger_rows": 6,
+  "ledger_ok": 6,
+  "ledger_bad": 0,
+  "feasibility_rows": 48,
+  "feasibility_ok": 48,
+  "feasibility_bad": 0,
+  "cost_rows": 24,
+  "cost_ok": 24,
+  "cost_bad": 0,
+  "current_equity_executable_assets": [],
+  "synthetic_only": true,
+  "no_real_market": true
+}
