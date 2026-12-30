@@ -1,0 +1,16 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+*.npz
+*.log
+/*.png
+sheets.json
+previews/
+*.inspect.ndjson
+*.zip
+*.zip.sha256
+khs/study.jsonl
+results/valid/*.csv
+results/sealed/choices.csv
+results/sealed/worlds.csv
+results/sealed/alerts.csv

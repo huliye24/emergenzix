@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-29T23:57:00.261520+00:00",
+  "git": "bd7be4ee8eb5b9a46c98e3aeb6763ad79ad72f72",
+  "protocol": "e6c32beb90b8a1ac6b60561c488acdd6647d9dc63b03d29aac01d40872281d82",
+  "verification_sha": "e99ab383f31b3c50dfd888edfa2448b034189c398ef7c174978fce1fb14f0e5c",
+  "sealed_manifest": "e9eb9071d116af728808daa09812a58ec32aa81e45e6b25f3ed59041e3d8d0a1",
+  "trajectories": 1632,
+  "direct_es": 2160,
+  "grid_intervals": 720,
+  "policy_intervals": 96,
+  "confusion_cells": 864,
+  "elapsed": 3.655962107004598
+}
