@@ -1,0 +1,1846 @@
+{
+  "arms": [
+    "A0",
+    "A1",
+    "B_risk",
+    "B_R",
+    "B",
+    "C0_cash",
+    "C0_hold"
+  ],
+  "clock_ms": 14400000,
+  "code": {
+    "checks.py": "7f7700c5955ec3c13c8357a18663a28d8dbc240aa003e72184caec78db3e4e85",
+    "contract.py": "dbc24674679046fcda0c19790a505fe4858fd1511fb2b50c13a13aa0a4bfe342",
+    "engine.py": "eac1a20df6e4311a91f63a4191cd6efbca88ec1f13768d1fe5f7f29b02f4d896",
+    "ktb_audit.py": "d018cabe953ec8176c67e8a83b36b94f3d3e647151a33f04f1ac1d87e38744de",
+    "market.py": "b414be9fae75677f44df5a72ce7adb9b8b82624e9065be420b9b5cb0edebdde9",
+    "run_qm01_1.m": "0e06b08ec12fc6a4df97c71a017ae192839d4bbfc00bb6929809bafbcba8267a",
+    "run_qm01_1.py": "474561a959a485264c233f27e370006c821e7053bae08fe7bd816da83179ffec",
+    "summarize.py": "9ce469c49646e81bb7cc821f188b21480a2cbf1e6c1af42ba6c291039d5d76bb",
+    "summary_stats.py": "538b4078e90083333ab609437ab353a717c04a2f0e435e98e1667be5bad51f7b",
+    "test_runner.py": "d68b802677b12ab5bbf936a115f9a368ea2c4432ca4845cb652723e7d1ad4ad5"
+  },
+  "events": 240,
+  "gate": "No promotion. Sealed mean net wealth gain over A1 with positive paired 95% lower bound, no worse mean DD, tail or breach in sealed and MC.",
+  "git": "6e41ec433397143484e786e31cf29773c9db5acf",
+  "inputs": {
+    "Reho_BTC_Financial_Validation_v0.1\\d01\\D01_MANIFEST.json": "7bd2c454319ad92f9a615a94e23344b88ae904b9f072e53d8a0c0c208f4ce398",
+    "Reho_BTC_Financial_Validation_v0.1\\d01\\audit\\verification.json": "32bd18efbd5c65a126982887caf60a50873bde847069b5d41612239b50e513b8",
+    "Reho_QM01_v0.1\\POST_RUN_MANIFEST.json": "aa84273c15292c7b518ad8770a3a0c8deec94a9d6d58758d8b035cd23f0971da",
+    "Reho_QM01_v0.1\\negative_results.md": "5293d71be71f0fc04052b9b914cb69b71de5c922540598d9a61aa24502fa0ea3",
+    "Reho_QM01_v0.1\\python\\qm01_core.py": "bd4f4dda444c3011b5c970482b245890181d1fc377836206e128ff61331540f9"
+  },
+  "jobs": [
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-000",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110000,
+      "split": "train",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-001",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110001,
+      "split": "train",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-002",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110002,
+      "split": "valid",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-003",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110003,
+      "split": "valid",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-004",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110004,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-005",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110005,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-006",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110006,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-007",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110007,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-008",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110008,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-009",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110009,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-010",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110010,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-011",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110011,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-012",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110012,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-013",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110013,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-014",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110014,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-trend-015",
+      "kind": "trend",
+      "phase": "synthetic",
+      "seed": 64110015,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-000",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111000,
+      "split": "train",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-001",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111001,
+      "split": "train",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-002",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111002,
+      "split": "valid",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-003",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111003,
+      "split": "valid",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-004",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111004,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-005",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111005,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-006",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111006,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-007",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111007,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-008",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111008,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-009",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111009,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-010",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111010,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-011",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111011,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-012",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111012,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-013",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111013,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-014",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111014,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-range-015",
+      "kind": "range",
+      "phase": "synthetic",
+      "seed": 64111015,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-000",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112000,
+      "split": "train",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-001",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112001,
+      "split": "train",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-002",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112002,
+      "split": "valid",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-003",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112003,
+      "split": "valid",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-004",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112004,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-005",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112005,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-006",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112006,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-007",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112007,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-008",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112008,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-009",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112009,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-010",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112010,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-011",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112011,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-012",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112012,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-013",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112013,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-014",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112014,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-switch-015",
+      "kind": "switch",
+      "phase": "synthetic",
+      "seed": 64112015,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-000",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113000,
+      "split": "train",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-001",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113001,
+      "split": "train",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-002",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113002,
+      "split": "valid",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-003",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113003,
+      "split": "valid",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-004",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113004,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-005",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113005,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-006",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113006,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-007",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113007,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-008",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113008,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-009",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113009,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-010",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113010,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-011",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113011,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-012",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113012,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-013",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113013,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-014",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113014,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "synthetic-shock-015",
+      "kind": "shock",
+      "phase": "synthetic",
+      "seed": 64113015,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-trend-000",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120000,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-trend-001",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120001,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-trend-002",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120002,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-trend-003",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120003,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-trend-004",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120004,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-trend-005",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120005,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-trend-006",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120006,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-trend-007",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120007,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-trend-008",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120008,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-trend-009",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120009,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-trend-010",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120010,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-trend-011",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120011,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-trend-012",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120012,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-trend-013",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120013,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-trend-014",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120014,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-trend-015",
+      "kind": "trend",
+      "phase": "monte-carlo",
+      "seed": 64120015,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-range-000",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121000,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-range-001",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121001,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-range-002",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121002,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-range-003",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121003,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-range-004",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121004,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-range-005",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121005,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-range-006",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121006,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-range-007",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121007,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-range-008",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121008,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-range-009",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121009,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-range-010",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121010,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-range-011",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121011,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-range-012",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121012,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-range-013",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121013,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-range-014",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121014,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-range-015",
+      "kind": "range",
+      "phase": "monte-carlo",
+      "seed": 64121015,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-switch-000",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122000,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-switch-001",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122001,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-switch-002",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122002,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-switch-003",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122003,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-switch-004",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122004,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-switch-005",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122005,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-switch-006",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122006,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-switch-007",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122007,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-switch-008",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122008,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-switch-009",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122009,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-switch-010",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122010,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-switch-011",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122011,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-switch-012",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122012,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-switch-013",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122013,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-switch-014",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122014,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-switch-015",
+      "kind": "switch",
+      "phase": "monte-carlo",
+      "seed": 64122015,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-shock-000",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123000,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-shock-001",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123001,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-shock-002",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123002,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-shock-003",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123003,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-shock-004",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123004,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-shock-005",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123005,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-shock-006",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123006,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-shock-007",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123007,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-shock-008",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123008,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-shock-009",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123009,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-shock-010",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123010,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-shock-011",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123011,
+      "split": "sealed",
+      "stress": 3
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-shock-012",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123012,
+      "split": "sealed",
+      "stress": 0
+    },
+    {
+      "cost": {
+        "delay": 1,
+        "fail": 0.0,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-shock-013",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123013,
+      "split": "sealed",
+      "stress": 1
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.0005,
+        "slip": 0.0002
+      },
+      "id": "monte-carlo-shock-014",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123014,
+      "split": "sealed",
+      "stress": 2
+    },
+    {
+      "cost": {
+        "delay": 2,
+        "fail": 0.12,
+        "fee": 0.001,
+        "slip": 0.0015
+      },
+      "id": "monte-carlo-shock-015",
+      "kind": "shock",
+      "phase": "monte-carlo",
+      "seed": 64123015,
+      "split": "sealed",
+      "stress": 3
+    }
+  ],
+  "pilot_seconds": [
+    0.2001118000007409,
+    0.13952530000096885,
+    0.13163100000019767,
+    0.19709460000012768
+  ],
+  "private_files": {
+    "config/state64-live-config.json": "f7df9d7d1804cc9e4ca09fa87a7a1d4f7953e1d08cdee1e6a86ed323463048bc",
+    "effective": "5d3d1a6737fd91814f746b461826e1702dc9f9b900406d5f552fc5f91c57f078",
+    "source/ai_monitor_executor.py": "c63ad542511891a51e1f88a4c6c2e2a57b61a5bb3bc262967a5875b594ea04b6",
+    "source/position_management.py": "70b5d014e2a1ed7eb4e33d0f0d383261876506ef2262d05eaef95b584b157cd0",
+    "source/state64_live.py": "9844d20eae135f088ee6f7be39fa005b266372867daa3198f49ee2c85d8d3884"
+  },
+  "reference": "24bd2892dd7fde91a424d333c7dfcf7fc282f8f411361e8e2c37ee50fb4197dd",
+  "source": "e15cc6de2ec0d1e7f89e4d39f28d4a8d62519cb49089f655562e39faa9f0f98a",
+  "timestamp": "2026-12-30T13:17:31.158934+00:00",
+  "training": "none",
+  "version": "QM01.1"
+}
