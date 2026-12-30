@@ -1,0 +1,21 @@
+{
+  "schema": "EMX-STRATEGY-REGISTRY-v1",
+  "strategy_id": "state64_ladder",
+  "canonical_name_en": "State64 Ladder",
+  "canonical_name_zh": "State64 阶梯策略",
+  "short_code": "S64L",
+  "current": "v0.1.0",
+  "latest_candidate": "v0.2.0-rc.1",
+  "versions": [
+    "v0.1.0",
+    "v0.2.0-rc.1"
+  ],
+  "research_models": {
+    "Reho / Jiangliu": "external research model lineage; not part of the strategy version; no live authority",
+    "Chronos": "external research model; C/D HOLD without H02 GPU authorization",
+    "SN50": "feature-mask research evaluator; not a trading strategy version",
+    "SN8": "capital-survival research evaluator; not a trading strategy version"
+  },
+  "promotion_rule": "Only explicit owner gate plus frozen evidence can move RESEARCH/CANDIDATE to PAPER/LIVE. HOLD overrides positive backtests.",
+  "source": "docs/STRATEGY_VERSIONING.md"
+}
