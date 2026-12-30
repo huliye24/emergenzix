@@ -1,0 +1,31 @@
+{
+  "schema": "REHO-QM01-FREEZE-v1",
+  "created_utc": "2026-12-30T12:36:03Z",
+  "synthetic_worlds": 256,
+  "per_class": 64,
+  "splits": {
+    "train": 32,
+    "cal": 16,
+    "valid": 8,
+    "sealed": 8
+  },
+  "semantics": "daily / 4h half",
+  "groups": [
+    "A0",
+    "A1",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "C0"
+  ],
+  "HOLD": [
+    "D",
+    "E",
+    "historical real BTC"
+  ],
+  "preflight": "4/4 H02 receipts + D01 HOLD",
+  "budget_hours": 24,
+  "note": "H01/H02 sealed results are not reused as QM01 independent tests; QM01 synthetic has new seeds."
+}

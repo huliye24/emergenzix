@@ -1,0 +1,29 @@
+{
+  "schema": "REHO-QM01-KTB-VERIFY-v1",
+  "probability_python_matlab_match": true,
+  "posterior": [
+    0.05059096432121949,
+    0.25129791229426707,
+    0.6981111233845134
+  ],
+  "ledger": {
+    "initial_risk": 10,
+    "remaining_risk": 0,
+    "locked_profit": 1,
+    "A0_remaining_risk": 1
+  },
+  "synthetic_rows": 1536,
+  "synthetic_groups": [
+    "A0",
+    "A1",
+    "B",
+    "C",
+    "C0",
+    "F"
+  ],
+  "mc_rows": 384,
+  "historical_hold": true,
+  "status": "PASS",
+  "synthetic_only": true,
+  "no_real_market": true
+}

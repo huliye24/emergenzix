@@ -1,0 +1,19 @@
+{
+  "schema": "REHO-QM01-PRE-RUN-v1",
+  "created_utc": "2026-12-30T12:41:36Z",
+  "base": "#1582 fab6e7ef; H02 #1584",
+  "plan": "256 new QM01 synthetic worlds (4 classes x 64); 64 Monte Carlo worlds",
+  "groups": {
+    "A0": "SYNTHETIC",
+    "A1": "SYNTHETIC",
+    "B": "SYNTHETIC_HMM",
+    "C": "SYNTHETIC_DURATION",
+    "D": "HOLD_CHRONOS",
+    "E": "HOLD_CHRONOS",
+    "F": "SYNTHETIC_KNN",
+    "C0": "CASH_REFERENCE"
+  },
+  "real_btc": "HOLD_D01",
+  "no_gpu": true,
+  "no_live": true
+}

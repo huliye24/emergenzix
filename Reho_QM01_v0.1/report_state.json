@@ -1,0 +1,12 @@
+{
+  "schema": "REHO-QM01-REPORT-v1",
+  "created_utc": "2026-12-30T12:53:52Z",
+  "status": "SYNTHETIC_ONLY",
+  "historical": "HOLD_D01_A",
+  "D_E": "HOLD_CHRONOS_GPU_NOT_AUTHORIZED",
+  "answer": {
+    "information": "QM01 synthetic HMM/duration/kNN groups compared on new seeds; no real-market claim.",
+    "survival": "event-ledger drawdown/turnover and Monte Carlo synthetic; SN8 real fine-grained trajectory HOLD.",
+    "economic": "synthetic event-ledger net wealth; no real cost/OOS; no promotion."
+  }
+}

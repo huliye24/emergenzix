@@ -1,0 +1,62 @@
+{
+  "probability": {
+    "prior": [
+      0.2,
+      0.5,
+      0.3
+    ],
+    "transition": [
+      [
+        0.9,
+        0.07,
+        0.03
+      ],
+      [
+        0.08,
+        0.84,
+        0.08
+      ],
+      [
+        0.03,
+        0.07,
+        0.9
+      ]
+    ],
+    "predicted": [
+      0.22900000000000004,
+      0.455,
+      0.316
+    ],
+    "likelihood": [
+      0.2,
+      0.5,
+      2.0
+    ],
+    "posterior": [
+      0.05059096432121949,
+      0.2512979122942671,
+      0.6981111233845134
+    ],
+    "posterior_sum": 1.0
+  },
+  "ledger": {
+    "final_wealth": 1.05,
+    "cash_benchmark": 1.0,
+    "overlapping_h4_extra_compounding": 0.0,
+    "initial_risk": 10.0,
+    "remaining_risk": 0.0,
+    "locked_profit": 1.0,
+    "A0_remaining_risk": 1.0
+  },
+  "fixed_hold_100_105": {
+    "final_wealth": 1.05,
+    "cash_benchmark": 1.0,
+    "overlapping_h4_extra_compounding": 0.0,
+    "initial_risk": 10.0,
+    "remaining_risk": 0.0,
+    "locked_profit": 1.0,
+    "A0_remaining_risk": 1.0
+  },
+  "duplicate_event_count": 1,
+  "invalid_input": "UNKNOWN"
+}
