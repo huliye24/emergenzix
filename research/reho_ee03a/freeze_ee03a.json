@@ -1,0 +1,121 @@
+{
+  "schema": "REHO-EE03A-FREEZE-v1",
+  "created_utc": "2026-12-30T05:55:28Z",
+  "seed": 20270303,
+  "protocol": "PREREGISTRATION_EE03A.md",
+  "a0": "PREREGISTRATION_EE03A0.md",
+  "files": {
+    "PREREGISTRATION_EE03A0.md": {
+      "sha256": "1b4d521877b7df94f915bda0e4f3fc5b6e36be5da2ef9db6c8a9d9623af6ecb6",
+      "bytes": 3664
+    },
+    "PREREGISTRATION_EE03A.md": {
+      "sha256": "a79b8c9249908f7e030c6fb9f18ecd5e517e0167bd76c57f83d523c3e00d3215",
+      "bytes": 8049
+    },
+    "configs/ee03a_v01.yaml": {
+      "sha256": "ca9a3bc57fcdae3dd219f7c45011dc5fccd284852c9665af40f285cccec3b831",
+      "bytes": 3674
+    },
+    "scripts/analyze_ee03a.py": {
+      "sha256": "7c8de553d71663ee673f689b26c4455e58caad57f039ec6bce132baf639dd9f0",
+      "bytes": 6742
+    },
+    "scripts/ee03a_common.py": {
+      "sha256": "7f4ec9a6794e309951202f3b919b9897b596f1e884b258c9fe1395405baf0dcc",
+      "bytes": 11284
+    },
+    "scripts/evaluate_ee03a.py": {
+      "sha256": "77b5f20f2dd221a156fc66edc1722f26d0f619ed6938fa4d900c9e178e16d336",
+      "bytes": 9920
+    },
+    "scripts/run_ee03a.py": {
+      "sha256": "9638a4f24697eeac8a837c293aadd4690032e58979ef7bb8393209a853a2c2f9",
+      "bytes": 19645
+    },
+    "scripts/simulate_ee03a.py": {
+      "sha256": "90e356327a1b632916a745b4a0062bca5881e09acc221e47367106bef5e44ef4",
+      "bytes": 5465
+    },
+    "repro/ee02_manifest.py": {
+      "sha256": "00c3ffab05d78f573e18f0e458e9117ecea3bc04de6831a3f73f0870b5d53796",
+      "bytes": 4034
+    },
+    "repro/ee02_repro.py": {
+      "sha256": "c124348416e28a8140cf99b8ff2517adf53ad69bc928d45bc8d0fbb67b387ce5",
+      "bytes": 4696
+    },
+    "repro/ee02_manifest.json": {
+      "sha256": "0bfe593ab34aacc9d90bf78fbd6cc0cc3e680d5c8e22886f7a53799655fdd950",
+      "bytes": 23114
+    },
+    "repro/ee02_repro.json": {
+      "sha256": "1bf5056053b8ba7d8aca1c3519ce9e976ba6cba91c82c5f047371b5ea3f330b5",
+      "bytes": 22751
+    },
+    "repro/EE02_REPRODUCTION_REPORT.md": {
+      "sha256": "82192288644c0da7626a82456dc7521e2a070cde4640833d3065b70fa78fd6a0",
+      "bytes": 2502
+    },
+    "data/frozen/event_stats.json": {
+      "sha256": "138c5256e371e061cbb256023d1f703543900dde1a76b042b3cca8150d5113c5",
+      "bytes": 2764
+    },
+    "data/frozen/thresholds.json": {
+      "sha256": "60fdd2a2531316090e58fb040f620f9443de8acce91f1251c00bcf7cdbc2a39e",
+      "bytes": 347
+    },
+    "data/frozen/simulation_manifest.json": {
+      "sha256": "b8c70ea2b32495e169af1522c8d39efd0c62019b0366e10710e47716da1961db",
+      "bytes": 4142
+    },
+    "results/bootstrap_ee03a.json": {
+      "sha256": "db6ed75ca2547f372b6bb2ce61e9c63398b86a34544c8979347b47d020fcf4aa",
+      "bytes": 4649
+    },
+    "results/calibration_ee03a.json": {
+      "sha256": "8f8cb1bd78de4e67d28f78091a5750ee6c4b980973202256d065f60acc748e84",
+      "bytes": 2773
+    },
+    "results/h_decisions_ee03a.json": {
+      "sha256": "e821c491450e23f53b4461a8c565a11bbcb7194066104ace8f1b123113eb9ac5",
+      "bytes": 5674
+    },
+    "results/selected_thresholds_ee03a.json": {
+      "sha256": "8474703f5360baaef8392d6c921bb8ab73a6880409483e8d2b0d1d9330918372",
+      "bytes": 1239
+    },
+    "results/fewshot_ee03a.csv": {
+      "sha256": "e55ef472a1731428120fc76fc5ad3185cd53ee52e8d16b97652633a6da5898c1",
+      "bytes": 686
+    },
+    "results/metrics_ee03a.csv": {
+      "sha256": "4448a8c218737044fb6b355b2c7e44e28acceddcdd702d043a047d0038371d7f",
+      "bytes": 12760
+    },
+    "results/noise_curve_ee03a.csv": {
+      "sha256": "fbafa8319da88aa74974dc087ba6ce2eddf03e6891e4565d919b55a4a3b721fd",
+      "bytes": 5599
+    },
+    "results/predictions_ee03a_S01.csv": {
+      "sha256": "1a6d3935e1c9b6c2a9bf6c8e0dbdbd2416e496cdee28913db27098476eeb8ada",
+      "bytes": 65531706
+    },
+    "results/predictions_ee03a_S02.csv": {
+      "sha256": "45b3210c1df1646fc4c6f71f90058c7d70da07ea78417dbb79320289b2b5052d",
+      "bytes": 65035448
+    },
+    "results/predictions_ee03a_S03.csv": {
+      "sha256": "a016836b99be19bac5ba8cf633d5ead0e24e774a3f832c1a9a1f90dd07c47c67",
+      "bytes": 8465224
+    }
+  },
+  "HOLD": {
+    "R2": "HOLD_NO_APPROVED_GPU_WINDOW",
+    "R3": "HOLD_NO_APPROVED_GPU_WINDOW",
+    "R5_chronos": "HOLD_NO_APPROVED_GPU_WINDOW"
+  },
+  "historical_limit": "EE02 freeze code list 4 vs final 22; recorded in A0",
+  "new_gpu_embeddings": false,
+  "gpu_preempted": false
+}

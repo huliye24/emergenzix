@@ -1,0 +1,9 @@
+﻿__pycache__/
+*.pyc
+figures/_preview/
+*.aux
+*.log
+*.out
+*.toc
+outputs/EE03A-20270303/*.zip
+results/predictions_ee03a_*.csv
