@@ -1,0 +1,171 @@
+{
+  "schema": "REHO-BTC-D01-EVIDENCE-v1",
+  "created_utc": "2026-12-30T11:15:27Z",
+  "base_pr": "#1580",
+  "base_commit": "de90fb82",
+  "status": "HOLD_D01_A",
+  "no_raw_market_data": true,
+  "raw_prices_exported": false,
+  "files": {
+    "d01/__pycache__/test_d01.cpython-311-pytest-9.0.3.pyc": {
+      "sha256": "55eac6a4d19951ddb6334b537d6baa3d024945db517ff40299231043e0d059cd",
+      "bytes": 13095
+    },
+    "d01/audit/gap_events.csv": {
+      "sha256": "38687d0b8a548d35956814b72fc2f75e8fab037498aa3501ac35c5d75ce94ca2",
+      "bytes": 3647
+    },
+    "d01/audit/inventory.json": {
+      "sha256": "09f95d3fb16cec5a5a71f2a202e91162df717471c0faf0a665682e988866f041",
+      "bytes": 8817
+    },
+    "d01/audit/late_events.csv": {
+      "sha256": "0a94b9db18d0935e81b68c53780cb50183093b62aa200e530c0566312fb6d3dd",
+      "bytes": 1203
+    },
+    "d01/audit/partition_proposal.json": {
+      "sha256": "c9fec57f8b50056820faabe296a018e0b41ee521f9d9a993fa0661d38773db66",
+      "bytes": 1596
+    },
+    "d01/audit/preflight_recheck.json": {
+      "sha256": "e24bd22a47dee7ef3982d7a7eef90eef0dc82c0abd0fbde2d4097ea1243aec45",
+      "bytes": 4094
+    },
+    "d01/audit/synthetic_gap_results.json": {
+      "sha256": "984c762253d225b28a6e07c022a5c2f5feee0032823dd5c22c731ffc8d0fac30",
+      "bytes": 2378
+    },
+    "d01/audit/synthetic_sensitivity.csv": {
+      "sha256": "1ce2f41cb4b33d5deb10731bc0be9214538d6f43df55daceb5d46691aab6d7b5",
+      "bytes": 470
+    },
+    "d01/audit/temporal_audit.json": {
+      "sha256": "7a0a05831d0db4aee5fbf934922e6d3996f29d890cb12fe483df276c57cc34ee",
+      "bytes": 675
+    },
+    "d01/audit/temporal_metadata.csv": {
+      "sha256": "17d490527083a2b5b3d3f9087b2a0da432c3a26b747d011d0035c90bfeef2b3f",
+      "bytes": 2191929
+    },
+    "d01/audit/temporal_segments.csv": {
+      "sha256": "553500bafa0cc3be4d28ca63c8f8f7aa6814d830811fece6fa27ff9d6d8add22",
+      "bytes": 5145
+    },
+    "d01/audit/verification.json": {
+      "sha256": "32bd18efbd5c65a126982887caf60a50873bde847069b5d41612239b50e513b8",
+      "bytes": 480
+    },
+    "d01/data_rights_matrix.xlsx": {
+      "sha256": "1aedabbde8699c4a70947e0802b808cdac622136efaf2292c1b3c633b49407f3",
+      "bytes": 10093
+    },
+    "d01/figures/D01_Figure_01_coverage_timeline.fig": {
+      "sha256": "16d0c5a021c1e571985f81d359badc930f9e3d545cc095ca2aa21d70f40ae606",
+      "bytes": 35507
+    },
+    "d01/figures/D01_Figure_01_coverage_timeline.pdf": {
+      "sha256": "7a547185d7efe3ac7fed60e394579ffc9f5c259455e09ddc5d9798016c8b8eef",
+      "bytes": 4687
+    },
+    "d01/figures/D01_Figure_01_coverage_timeline.png": {
+      "sha256": "89b473ea1aad333b203afb9a139f460d3da4555befd67a34433544c724b76d63",
+      "bytes": 193129
+    },
+    "d01/figures/D01_Figure_02_gap_distribution.fig": {
+      "sha256": "0d1c24f2848f57f9d28d703a78057d464f32084d65cd365e7014e021ee49a887",
+      "bytes": 24562
+    },
+    "d01/figures/D01_Figure_02_gap_distribution.pdf": {
+      "sha256": "371ade844cbdf2c3f3afd04f59705147d3f4a0bd1c5cfa62b15e10ee4f9728e3",
+      "bytes": 4092
+    },
+    "d01/figures/D01_Figure_02_gap_distribution.png": {
+      "sha256": "d1e58abd3eb4b22e7f6e1f6eda0c8413881c90e22ee58efb76872e15bd5ad809",
+      "bytes": 141969
+    },
+    "d01/figures/D01_Figure_03_late_availability.fig": {
+      "sha256": "61862a35cde8723588221c8ae1e8a7f7d42b1b1562bcbbbe743df7d7a5a25fd0",
+      "bytes": 21235
+    },
+    "d01/figures/D01_Figure_03_late_availability.pdf": {
+      "sha256": "cb8e9487f980be7a9b97b1b9b7b3e027baa0a5a54b27333e63cb32d8b3c3f6b3",
+      "bytes": 4133
+    },
+    "d01/figures/D01_Figure_03_late_availability.png": {
+      "sha256": "5e39ede1ee5d792ac55da8cd82af734e0abde77ab9660b20ba796014c60548b7",
+      "bytes": 156253
+    },
+    "d01/figures/D01_Figure_04_synthetic_sensitivity.pdf": {
+      "sha256": "2f82bdfbaa3e46ed1152ef8346c1d0f180a89600b7b069fd5c5b494342684fb6",
+      "bytes": 8368
+    },
+    "d01/figures/D01_Figure_04_synthetic_sensitivity.png": {
+      "sha256": "833c71b7f31e52f616604e795a9ff7652b33701d841179ad5f248cd19dbfde51",
+      "bytes": 587254
+    },
+    "d01/figures/diary.txt": {
+      "sha256": "d26bbee1fd5cb5ec3a19133fefca3fc7adb8b0175d69e901f1201b1e0ec8794d",
+      "bytes": 813
+    },
+    "d01/inventory_snapshot.json": {
+      "sha256": "92ab313e5a76385b78357826826dfe1573443f7aef902b2217a318c161a9a802",
+      "bytes": 8166
+    },
+    "d01/matlab/inputs/coverage_segments.csv": {
+      "sha256": "191095633b0e14ab7a72e90fd06459958ba80794ec9eb520761612e2eaa6833d",
+      "bytes": 1173
+    },
+    "d01/matlab/inputs/gap_events_matlab.csv": {
+      "sha256": "bc3eaccc047041f19456d2c6bc7630f4e4c71933ce46c7bf30a4a64048d07e0c",
+      "bytes": 749
+    },
+    "d01/matlab/inputs/late_events_matlab.csv": {
+      "sha256": "69ce13fc33c028e0f601fea206500f29e5dd539e2459ca13883448ea0aeb5bab",
+      "bytes": 260
+    },
+    "d01/matlab/inputs/synthetic_sensitivity.csv": {
+      "sha256": "ea1940ab01b2064247ec8b4e7c704f1c1ff747ad76bbd262f58ec7753c849183",
+      "bytes": 490
+    },
+    "d01/matlab/plot_d01.m": {
+      "sha256": "52e23ef20ea5474b659263bb6b265a9198a35bcf5a7c554622d462dc75c82aab",
+      "bytes": 2832
+    },
+    "d01/README.md": {
+      "sha256": "21f7f85bb0956ef2c0d864e07df20d916780f6a9452dedc55cb4515db5948dc3",
+      "bytes": 2413
+    },
+    "d01/reports/D01_Scientific_Report.pdf": {
+      "sha256": "f5a5a5c72873841f9d763cc1164ec51a8d051077bd81f98b104baab9f9b2278b",
+      "bytes": 154573
+    },
+    "d01/reports/D01_Scientific_Report.tex": {
+      "sha256": "d2b8f07deb5499269bd7503af3e003aa6c7c6e4bce9181e88f6fc1f2ac41ec88",
+      "bytes": 9151
+    },
+    "d01/reports/D01_Work_Report.md": {
+      "sha256": "a27c7a6df8be64162dee4075fcec32aad10d289668f51c0aa314963e742e5355",
+      "bytes": 5125
+    },
+    "d01/reports/report_state.json": {
+      "sha256": "fe513c391a199cd08107df7f26176d12e576bc04c778e36d2d0e2d72bcb38c05",
+      "bytes": 816
+    },
+    "d01/rights_clearance.json": {
+      "sha256": "3ab3f582e079d44bd9793be374dfd7d7bdce878a2dd58cf99b419d5c9e0c37f7",
+      "bytes": 9081
+    },
+    "d01/test_d01.py": {
+      "sha256": "e21ce0b883c1fad668684f6f9c887451fb46ab7fea11967419ced4b39d28f367",
+      "bytes": 1429
+    },
+    "run_reho_btc_data_readiness.py": {
+      "sha256": "8e3cdd89177e2e0eb7fdd07e43b6ef37f3321921fb52d658b0d60d667cf137c9",
+      "bytes": 16060
+    },
+    "run_reho_btc_financial.py": {
+      "sha256": "c972cd7e3e4b654932aaed7e88331cac45aa86f992153dc8df8bb9b17ea88cec",
+      "bytes": 9330
+    }
+  }
+}

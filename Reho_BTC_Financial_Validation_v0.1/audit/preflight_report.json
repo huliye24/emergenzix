@@ -1,6 +1,6 @@
 {
   "schema": "REHO-BTC-FINANCIAL-PREFLIGHT-v1",
-  "created_utc": "2026-12-30T10:44:47Z",
+  "created_utc": "2026-12-30T11:12:41Z",
   "status": "HOLD",
   "checks": {
     "data_rights": {
@@ -96,7 +96,7 @@
       "detail": "offline only; no account, order, deployment or production mutation performed"
     },
     "disk": {
-      "free_gb": 539.5,
+      "free_gb": 539.45,
       "status": "PASS"
     }
   },
