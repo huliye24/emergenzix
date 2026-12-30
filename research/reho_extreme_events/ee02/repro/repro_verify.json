@@ -1,0 +1,21 @@
+{
+  "schema": "REHO-EE02-0-REPRO-TESTS-v1",
+  "created_utc": "2026-12-30T04:09:34Z",
+  "pytest": {
+    "returncode": 0,
+    "tail": "......                                                                   [100%]\n6 passed in 0.79s\n",
+    "stderr_tail": ""
+  },
+  "tests_pass": true,
+  "matlab": {
+    "manifest": "MATLAB_MANIFEST.json",
+    "figures_checked": 27,
+    "figure_hash_errors": [],
+    "inputs_checked": 12,
+    "input_hash_errors": [],
+    "diary_present": true,
+    "diary_ok": true,
+    "status": "ARTIFACT_HASHES_VERIFIED; original MATLAB session was used for EE01; a fresh MATLAB re-render receipt is recorded separately by EE02-0 if run."
+  },
+  "all_pass": true
+}

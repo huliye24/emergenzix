@@ -1,0 +1,94 @@
+{
+  "schema": "REHO-EE02-CODE-v1",
+  "created_utc": "2026-12-30T05:07:29Z",
+  "files": {
+    "scripts/build_paper_ee02.py": {
+      "sha256": "263f893ef4351b9f17aaf1a1f594f6f60f2950540ba3b9051e370ef6a73009cb",
+      "bytes": 1863
+    },
+    "scripts/ee02_common.py": {
+      "sha256": "c0f4d52c3acee235d6965be4649d13736cf030a4e72a48b57168699a532f3562",
+      "bytes": 11273
+    },
+    "scripts/evaluate_ee02.py": {
+      "sha256": "e4b8718499dcd5558d2a2123d2e982606b3f361a296aadd919e412f2fb5e7751",
+      "bytes": 27251
+    },
+    "scripts/export_workbook_ee02.py": {
+      "sha256": "8e2207d901dffd52ade2f4a7859338e2cf9b196102db981504823fc5238c33a6",
+      "bytes": 11086
+    },
+    "scripts/finalize_ee02.py": {
+      "sha256": "f48738e2be7cf7dcd316e6929ccc3b6ae951989d26d9c1857f8cc80e2fd9c5b1",
+      "bytes": 8579
+    },
+    "scripts/freeze_ee02.py": {
+      "sha256": "37bb8da09d93125a8841645db643ae4ef228748190f2f5a23b4c6da2ec7463f9",
+      "bytes": 3144
+    },
+    "scripts/prepare_matlab_ee02.py": {
+      "sha256": "d197f89e8903d53ae9dae611258f874dd4f50684efc5ca2eb882753d1396e4be",
+      "bytes": 3757
+    },
+    "scripts/run_chronos_ee02.py": {
+      "sha256": "6afc118b1e3c2c0b6b83913651863e9df05a58d4c7cac407cdf16403fec13caf",
+      "bytes": 14729
+    },
+    "scripts/run_cpu_ee02.py": {
+      "sha256": "8c2ebdf990865e8bc4ca81c45310154ddcdb99e8f30773fb4d0634f6aa2c36b0",
+      "bytes": 15674
+    },
+    "scripts/simulate_ee02.py": {
+      "sha256": "5331fddc1f1d8d4cd65b0cd5d6d6233709539047a2ed36a2c82d7abdf56357bd",
+      "bytes": 6528
+    },
+    "scripts/verify_ee02.py": {
+      "sha256": "65785e21afddf3702511f5824b2dff7204591ed3866d552d192ec366d5c0eb1b",
+      "bytes": 11628
+    },
+    "tests/test_ee02.py": {
+      "sha256": "78384950e5d7ab9df9afe1e07e67dfee6a7d7df54a0f236e23e0c643fe9f0058",
+      "bytes": 1822
+    },
+    "repro/repro_inference.py": {
+      "sha256": "c55466765c77f9b5d77377dfe6439550308d2007da7786d53a49bcb3f1ec01ee",
+      "bytes": 6002
+    },
+    "repro/repro_manifest.py": {
+      "sha256": "9bd199e0e421f5865012e788dd03e2722bab30f6e4952d7028e8233d704af822",
+      "bytes": 5065
+    },
+    "repro/repro_stats.py": {
+      "sha256": "f3234db62c6f4fd497c2e7be97c2d79419085e1817169138a0097fdfb443f601",
+      "bytes": 9516
+    },
+    "repro/repro_verify.py": {
+      "sha256": "f3876a96ca992fc3671a6d1c5109242fbf6eabea2f0f7c34c32ccff173b8b931",
+      "bytes": 2191
+    },
+    "matlab/reproduce_all_ee02.m": {
+      "sha256": "0124135c06d67809a115066c32656dd0c5847b4ce8051234f23394c29b7b38cf",
+      "bytes": 9915
+    },
+    "configs/ee02_v01.yaml": {
+      "sha256": "36c81335cd79b3dc740d49e11458a36e823f6e403579b6607fa07bf419989cb5",
+      "bytes": 5212
+    },
+    "INDEPENDENT_KTB_REPORT.md": {
+      "sha256": "671eabc196d068d893bdebcca640ec744d3bcd028856fc542005ad39e119e1c8",
+      "bytes": 3174
+    },
+    "PREREGISTRATION_EE02-0.md": {
+      "sha256": "d32d817608ec67e58421ef2fad9494d301181a8c6b6c8393c6e7f8407e62171b",
+      "bytes": 5927
+    },
+    "PREREGISTRATION_EE02.md": {
+      "sha256": "bc6d46b1a666324f273673eedecde5170b57a17644b7e93443c2fe93dd06fa6b",
+      "bytes": 12256
+    },
+    "README_EE02.md": {
+      "sha256": "ae3ee657e91043bbe6dc20ab5f38765823ff4aad115e5c1f5f4c2da0cf54cf33",
+      "bytes": 7158
+    }
+  }
+}

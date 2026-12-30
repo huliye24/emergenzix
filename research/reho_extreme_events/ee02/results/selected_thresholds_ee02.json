@@ -1,0 +1,2102 @@
+{
+  "S01|primary|R0|C0": {
+    "threshold": 0.0326136895622416,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|primary|R0|C1": {
+    "threshold": 0.031751736343112,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|primary|R0|C2": {
+    "threshold": 0.031466489606961,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|primary|R1|C0": {
+    "threshold": 0.02,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R1|C1": {
+    "threshold": 6.96780791509796e-05,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R1|C2": {
+    "threshold": 0.0260869565217391,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.01893317195469871,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R2|C0": {
+    "threshold": 0.04,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R2|C1": {
+    "threshold": 0.0002810584183582,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R2|C2": {
+    "threshold": 0.0161290322580645,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R3|C0": {
+    "threshold": 0.7826707455485227,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R3|C1": {
+    "threshold": 0.1640170839172982,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R3|C2": {
+    "threshold": 0.2485875706214689,
+    "tune_recall": 0.565,
+    "tune_fpr": 0.04409094838765453,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R4|C0": {
+    "threshold": 0.243274986743927,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R4|C1": {
+    "threshold": 0.1595444619701171,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|primary|R4|C2": {
+    "threshold": 0.3333333333333333,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.0009509812397337252,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R0|C0": {
+    "threshold": 0.0325641141872229,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|L32|R0|C1": {
+    "threshold": 0.0318329673958138,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|L32|R0|C2": {
+    "threshold": 0.0315501831795296,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|L32|R1|C0": {
+    "threshold": 0.02,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0225557461406518,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R1|C1": {
+    "threshold": 6.164189475075048e-05,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0225557461406518,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R1|C2": {
+    "threshold": 0.0260869565217391,
+    "tune_recall": 0.9950372208436724,
+    "tune_fpr": 0.018867924528301886,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R2|C0": {
+    "threshold": 0.04,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.01346483704974271,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R2|C1": {
+    "threshold": 0.0002841119181826,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.01346483704974271,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R2|C2": {
+    "threshold": 0.0161290322580645,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.01346483704974271,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R3|C0": {
+    "threshold": 0.5358509068624541,
+    "tune_recall": 0.6426799007444168,
+    "tune_fpr": 0.0483704974271012,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R3|C1": {
+    "threshold": 0.1206377345713435,
+    "tune_recall": 0.6426799007444168,
+    "tune_fpr": 0.0483704974271012,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R3|C2": {
+    "threshold": 0.1041666666666666,
+    "tune_recall": 0.607940446650124,
+    "tune_fpr": 0.03284734133790738,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R4|C0": {
+    "threshold": 0.2674335837364197,
+    "tune_recall": 0.9975186104218362,
+    "tune_fpr": 0.0011149228130360206,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R4|C1": {
+    "threshold": 0.1904311954707598,
+    "tune_recall": 0.9975186104218362,
+    "tune_fpr": 0.0011149228130360206,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L32|R4|C2": {
+    "threshold": 0.125,
+    "tune_recall": 0.9975186104218362,
+    "tune_fpr": 0.0017152658662092624,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R0|C0": {
+    "threshold": 0.0325893246017992,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|L128|R0|C1": {
+    "threshold": 0.031926368761389996,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|L128|R0|C2": {
+    "threshold": 0.0316369814919423,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|L128|R1|C0": {
+    "threshold": 0.02,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02284308557371288,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R1|C1": {
+    "threshold": 4.197882393060497e-05,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02284308557371288,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R1|C2": {
+    "threshold": 0.0181818181818181,
+    "tune_recall": 0.9949238578680203,
+    "tune_fpr": 0.019153048673343876,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R2|C0": {
+    "threshold": 0.04,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.014145141451414513,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R2|C1": {
+    "threshold": 0.0001010304425721,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.014145141451414513,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R2|C2": {
+    "threshold": 0.0277777777777777,
+    "tune_recall": 0.9898477157360406,
+    "tune_fpr": 0.009049376208047796,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R3|C0": {
+    "threshold": 0.3970524770989542,
+    "tune_recall": 0.7385786802030457,
+    "tune_fpr": 0.049991214197856265,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R3|C1": {
+    "threshold": 0.1042266550192436,
+    "tune_recall": 0.7385786802030457,
+    "tune_fpr": 0.049991214197856265,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R3|C2": {
+    "threshold": 0.1153846153846153,
+    "tune_recall": 0.6903553299492385,
+    "tune_fpr": 0.03523106659638025,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R4|C0": {
+    "threshold": 0.0003353412030264,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.01686874011597259,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R4|C1": {
+    "threshold": 0.0004443336046991,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.01686874011597259,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|L128|R4|C2": {
+    "threshold": 0.0033898305084745,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.024336671938147952,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R0|C0": {
+    "threshold": 0.0081526571374573,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|h4|R0|C1": {
+    "threshold": 0.0079691154546287,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|h4|R0|C2": {
+    "threshold": 0.007868429192765999,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|h4|R1|C0": {
+    "threshold": 0.08,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0033689175246878486,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R1|C1": {
+    "threshold": 0.0121555730402914,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0033689175246878486,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R1|C2": {
+    "threshold": 0.0357142857142857,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0040427010296254185,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R2|C0": {
+    "threshold": 0.28,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009896195228770556,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R2|C1": {
+    "threshold": 0.2123045706328271,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009896195228770556,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R2|C2": {
+    "threshold": 0.0655737704918032,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0021476849219885037,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R3|C0": {
+    "threshold": 0.6312319470642649,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0025477438780451855,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R3|C1": {
+    "threshold": 0.192255770570021,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0025477438780451855,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R3|C2": {
+    "threshold": 0.1212121212121212,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.002589855347103784,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R4|C0": {
+    "threshold": 0.3297229707241058,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00016844587623439245,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R4|C1": {
+    "threshold": 0.2560232817000412,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00016844587623439245,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h4|R4|C2": {
+    "threshold": 0.4180268357630058,
+    "tune_recall": 0.9975,
+    "tune_fpr": 0.00010527867264649527,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R0|C0": {
+    "threshold": 0.1305147068823529,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|h64|R0|C1": {
+    "threshold": 0.1264373825933752,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|h64|R0|C2": {
+    "threshold": 0.1257924601257924,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|h64|R1|C0": {
+    "threshold": 0.28,
+    "tune_recall": 0.84,
+    "tune_fpr": 0.045051983057373894,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R1|C1": {
+    "threshold": 0.3364569656992413,
+    "tune_recall": 0.84,
+    "tune_fpr": 0.045051983057373894,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R1|C2": {
+    "threshold": 0.3023255813953488,
+    "tune_recall": 0.84,
+    "tune_fpr": 0.045051983057373894,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R2|C0": {
+    "threshold": 0.3,
+    "tune_recall": 0.895,
+    "tune_fpr": 0.04081632653061224,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R2|C1": {
+    "threshold": 0.3029922286335414,
+    "tune_recall": 0.895,
+    "tune_fpr": 0.04081632653061224,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R2|C2": {
+    "threshold": 0.4090909090909091,
+    "tune_recall": 0.855,
+    "tune_fpr": 0.025413939160569887,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R3|C0": {
+    "threshold": 0.8383331210110446,
+    "tune_recall": 0.1425,
+    "tune_fpr": 0.04928763958413554,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R3|C1": {
+    "threshold": 0.1609015472166866,
+    "tune_recall": 0.125,
+    "tune_fpr": 0.04928763958413554,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R3|C2": {
+    "threshold": 0.2840236686390532,
+    "tune_recall": 0.1375,
+    "tune_fpr": 0.047362341162880246,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R4|C0": {
+    "threshold": 0.1868745982646942,
+    "tune_recall": 0.9975,
+    "tune_fpr": 0.041971505583365425,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R4|C1": {
+    "threshold": 0.1738583237447599,
+    "tune_recall": 0.9975,
+    "tune_fpr": 0.041971505583365425,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|h64|R4|C2": {
+    "threshold": 0.1923076923076923,
+    "tune_recall": 0.9975,
+    "tune_fpr": 0.04620716211012707,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R0|C0": {
+    "threshold": 0.0326136895622416,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R0|C1": {
+    "threshold": 0.031751736343112,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R0|C2": {
+    "threshold": 0.031466489606961,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R1|C0": {
+    "threshold": 0.02,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R1|C1": {
+    "threshold": 6.96780791509796e-05,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R1|C2": {
+    "threshold": 0.0260869565217391,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.01893317195469871,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R2|C0": {
+    "threshold": 0.04,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R2|C1": {
+    "threshold": 0.0002810584183582,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R2|C2": {
+    "threshold": 0.0161290322580645,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R3|C0": {
+    "threshold": 0.7826707455485227,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R3|C1": {
+    "threshold": 0.1640170839172982,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R3|C2": {
+    "threshold": 0.2485875706214689,
+    "tune_recall": 0.565,
+    "tune_fpr": 0.04409094838765453,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R4|C0": {
+    "threshold": 0.243274986743927,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R4|C1": {
+    "threshold": 0.1595444619701171,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise025|R4|C2": {
+    "threshold": 0.3333333333333333,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.0009509812397337252,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R0|C0": {
+    "threshold": 0.0326136895622416,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R0|C1": {
+    "threshold": 0.031751736343112,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R0|C2": {
+    "threshold": 0.031466489606961,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R1|C0": {
+    "threshold": 0.02,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R1|C1": {
+    "threshold": 6.96780791509796e-05,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R1|C2": {
+    "threshold": 0.0260869565217391,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.01893317195469871,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R2|C0": {
+    "threshold": 0.04,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R2|C1": {
+    "threshold": 0.0002810584183582,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R2|C2": {
+    "threshold": 0.0161290322580645,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R3|C0": {
+    "threshold": 0.7826707455485227,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R3|C1": {
+    "threshold": 0.1640170839172982,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R3|C2": {
+    "threshold": 0.2485875706214689,
+    "tune_recall": 0.565,
+    "tune_fpr": 0.04409094838765453,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R4|C0": {
+    "threshold": 0.243274986743927,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R4|C1": {
+    "threshold": 0.1595444619701171,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|noise050|R4|C2": {
+    "threshold": 0.3333333333333333,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.0009509812397337252,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R0|C0": {
+    "threshold": 0.0326136895622416,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R0|C1": {
+    "threshold": 0.031751736343112,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R0|C2": {
+    "threshold": 0.031466489606961,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R1|C0": {
+    "threshold": 0.02,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R1|C1": {
+    "threshold": 6.96780791509796e-05,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R1|C2": {
+    "threshold": 0.0260869565217391,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.01893317195469871,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R2|C0": {
+    "threshold": 0.04,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R2|C1": {
+    "threshold": 0.0002810584183582,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R2|C2": {
+    "threshold": 0.0161290322580645,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R3|C0": {
+    "threshold": 0.7826707455485227,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R3|C1": {
+    "threshold": 0.1640170839172982,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R3|C2": {
+    "threshold": 0.2485875706214689,
+    "tune_recall": 0.565,
+    "tune_fpr": 0.04409094838765453,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R4|C0": {
+    "threshold": 0.243274986743927,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R4|C1": {
+    "threshold": 0.1595444619701171,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_mild|R4|C2": {
+    "threshold": 0.3333333333333333,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.0009509812397337252,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R0|C0": {
+    "threshold": 0.0326136895622416,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R0|C1": {
+    "threshold": 0.031751736343112,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R0|C2": {
+    "threshold": 0.031466489606961,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R1|C0": {
+    "threshold": 0.02,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R1|C1": {
+    "threshold": 6.96780791509796e-05,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R1|C2": {
+    "threshold": 0.0260869565217391,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.01893317195469871,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R2|C0": {
+    "threshold": 0.04,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R2|C1": {
+    "threshold": 0.0002810584183582,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R2|C2": {
+    "threshold": 0.0161290322580645,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R3|C0": {
+    "threshold": 0.7826707455485227,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R3|C1": {
+    "threshold": 0.1640170839172982,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R3|C2": {
+    "threshold": 0.2485875706214689,
+    "tune_recall": 0.565,
+    "tune_fpr": 0.04409094838765453,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R4|C0": {
+    "threshold": 0.243274986743927,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R4|C1": {
+    "threshold": 0.1595444619701171,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S01|mech_severe|R4|C2": {
+    "threshold": 0.3333333333333333,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.0009509812397337252,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R0|C0": {
+    "threshold": 0.0066407728331036005,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|primary|R0|C1": {
+    "threshold": 0.006348870637065801,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|primary|R0|C2": {
+    "threshold": 0.0059270399848902,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|primary|R1|C0": {
+    "threshold": 0.12,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R1|C1": {
+    "threshold": 0.0643235144586636,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R1|C2": {
+    "threshold": 0.1428571428571428,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R2|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R2|C1": {
+    "threshold": 0.0609162370810008,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R2|C2": {
+    "threshold": 0.0294117647058823,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R3|C0": {
+    "threshold": 0.4912046518740275,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R3|C1": {
+    "threshold": 0.3907929053396697,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R3|C2": {
+    "threshold": 0.3,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R4|C0": {
+    "threshold": 0.3435507714748382,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R4|C1": {
+    "threshold": 0.1440338453387364,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|primary|R4|C2": {
+    "threshold": 0.2,
+    "tune_recall": 0.9733333333333334,
+    "tune_fpr": 0.0025176233635448137,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R0|C0": {
+    "threshold": 0.0066724698134609005,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|L32|R0|C1": {
+    "threshold": 0.0062990517133677,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|L32|R0|C2": {
+    "threshold": 0.005879918184265,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|L32|R1|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.007659007659007659,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R1|C1": {
+    "threshold": 0.0872719608443337,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.007659007659007659,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R1|C2": {
+    "threshold": 0.131578947368421,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.008325008325008326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R2|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006743256743256743,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R2|C1": {
+    "threshold": 0.0465448065025874,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006743256743256743,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R2|C2": {
+    "threshold": 0.0384615384615384,
+    "tune_recall": 0.9733333333333334,
+    "tune_fpr": 0.006160506160506161,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R3|C0": {
+    "threshold": 0.5231297872324151,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0001665001665001665,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R3|C1": {
+    "threshold": 0.5971767033281582,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0001665001665001665,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R3|C2": {
+    "threshold": 0.0698875038833728,
+    "tune_recall": 0.9866666666666667,
+    "tune_fpr": 0.0001665001665001665,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R4|C0": {
+    "threshold": 0.2221650630235672,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00357975357975358,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R4|C1": {
+    "threshold": 0.0624165045520636,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00357975357975358,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L32|R4|C2": {
+    "threshold": 0.1,
+    "tune_recall": 0.9866666666666667,
+    "tune_fpr": 0.00333000333000333,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R0|C0": {
+    "threshold": 0.0064475089533404,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|L128|R0|C1": {
+    "threshold": 0.0061972059203342,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|L128|R0|C2": {
+    "threshold": 0.0057666224382632,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|L128|R1|C0": {
+    "threshold": 0.1,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00860526540001704,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R1|C1": {
+    "threshold": 0.0630555593582866,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00860526540001704,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R1|C2": {
+    "threshold": 0.1481481481481481,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00860526540001704,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R2|C0": {
+    "threshold": 0.18,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006475249211894011,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R2|C1": {
+    "threshold": 0.0912257213495882,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006475249211894011,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R2|C2": {
+    "threshold": 0.0333333333333333,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0068160518019936955,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R3|C0": {
+    "threshold": 0.5664610287437382,
+    "tune_recall": 1.0,
+    "tune_fpr": 8.520064752492119e-05,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R3|C1": {
+    "threshold": 0.5668224973231896,
+    "tune_recall": 1.0,
+    "tune_fpr": 8.520064752492119e-05,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R3|C2": {
+    "threshold": 0.1314176170940766,
+    "tune_recall": 1.0,
+    "tune_fpr": 8.520064752492119e-05,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R4|C0": {
+    "threshold": 0.3664577603340149,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.002726420720797478,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R4|C1": {
+    "threshold": 0.171725025776367,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.002726420720797478,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|L128|R4|C2": {
+    "threshold": 0.0769230769230769,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0037488284910965324,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R0|C0": {
+    "threshold": 0.0016594835336854,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|h4|R0|C1": {
+    "threshold": 0.0016155763211880998,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|h4|R0|C2": {
+    "threshold": 0.0014814824814814,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|h4|R1|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0015239765349366401,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R1|C1": {
+    "threshold": 0.1470518903349202,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0015239765349366401,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R1|C2": {
+    "threshold": 0.0689655172413793,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0021502682616229307,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R2|C0": {
+    "threshold": 0.12,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.002755683597419678,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R2|C1": {
+    "threshold": 0.0929623235732162,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.002755683597419678,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R2|C2": {
+    "threshold": 0.1111111111111111,
+    "tune_recall": 0.9733333333333334,
+    "tune_fpr": 0.0024842905158556187,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R3|C0": {
+    "threshold": 0.6456336781621566,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.003966514269013173,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R3|C1": {
+    "threshold": 0.015021400461678,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.003966514269013173,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R3|C2": {
+    "threshold": 0.3497536945812808,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.003966514269013173,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R4|C0": {
+    "threshold": 0.2965611219406128,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009185611991398926,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R4|C1": {
+    "threshold": 0.1656582453209851,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009185611991398926,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h4|R4|C2": {
+    "threshold": 0.0714285714285714,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.001294336235151667,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R0|C0": {
+    "threshold": 0.0265797402176529,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|h64|R0|C1": {
+    "threshold": 0.0249221506535183,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|h64|R0|C2": {
+    "threshold": 0.0236982653524699,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|h64|R1|C0": {
+    "threshold": 0.14,
+    "tune_recall": 0.9333333333333333,
+    "tune_fpr": 0.04592186429061001,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R1|C1": {
+    "threshold": 0.1216308319584521,
+    "tune_recall": 0.9333333333333333,
+    "tune_fpr": 0.04592186429061001,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R1|C2": {
+    "threshold": 0.09375,
+    "tune_recall": 0.92,
+    "tune_fpr": 0.037011651816312545,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R2|C0": {
+    "threshold": 0.14,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.027416038382453736,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R2|C1": {
+    "threshold": 0.075898159690369,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.027416038382453736,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R2|C2": {
+    "threshold": 0.0285714285714285,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.027416038382453736,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R3|C0": {
+    "threshold": 0.5688238394918429,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02467443454420836,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R3|C1": {
+    "threshold": 0.1430068762601238,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02467443454420836,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R3|C2": {
+    "threshold": 0.2816901408450704,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02467443454420836,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R4|C0": {
+    "threshold": 0.4703089296817779,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.009938313913639479,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R4|C1": {
+    "threshold": 0.2151519871069728,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.009938313913639479,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|h64|R4|C2": {
+    "threshold": 0.1578947368421052,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.011309115832762166,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R0|C0": {
+    "threshold": 0.0066407728331036005,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R0|C1": {
+    "threshold": 0.006348870637065801,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R0|C2": {
+    "threshold": 0.0059270399848902,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R1|C0": {
+    "threshold": 0.12,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R1|C1": {
+    "threshold": 0.0643235144586636,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R1|C2": {
+    "threshold": 0.1428571428571428,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R2|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R2|C1": {
+    "threshold": 0.0609162370810008,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R2|C2": {
+    "threshold": 0.0294117647058823,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R3|C0": {
+    "threshold": 0.4912046518740275,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R3|C1": {
+    "threshold": 0.3907929053396697,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R3|C2": {
+    "threshold": 0.3,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R4|C0": {
+    "threshold": 0.3435507714748382,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R4|C1": {
+    "threshold": 0.1440338453387364,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise025|R4|C2": {
+    "threshold": 0.2,
+    "tune_recall": 0.9733333333333334,
+    "tune_fpr": 0.0025176233635448137,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R0|C0": {
+    "threshold": 0.0066407728331036005,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R0|C1": {
+    "threshold": 0.006348870637065801,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R0|C2": {
+    "threshold": 0.0059270399848902,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R1|C0": {
+    "threshold": 0.12,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R1|C1": {
+    "threshold": 0.0643235144586636,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R1|C2": {
+    "threshold": 0.1428571428571428,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R2|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R2|C1": {
+    "threshold": 0.0609162370810008,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R2|C2": {
+    "threshold": 0.0294117647058823,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R3|C0": {
+    "threshold": 0.4912046518740275,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R3|C1": {
+    "threshold": 0.3907929053396697,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R3|C2": {
+    "threshold": 0.3,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R4|C0": {
+    "threshold": 0.3435507714748382,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R4|C1": {
+    "threshold": 0.1440338453387364,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|noise050|R4|C2": {
+    "threshold": 0.2,
+    "tune_recall": 0.9733333333333334,
+    "tune_fpr": 0.0025176233635448137,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R0|C0": {
+    "threshold": 0.0066407728331036005,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R0|C1": {
+    "threshold": 0.006348870637065801,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R0|C2": {
+    "threshold": 0.0059270399848902,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R1|C0": {
+    "threshold": 0.12,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R1|C1": {
+    "threshold": 0.0643235144586636,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R1|C2": {
+    "threshold": 0.1428571428571428,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R2|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R2|C1": {
+    "threshold": 0.0609162370810008,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R2|C2": {
+    "threshold": 0.0294117647058823,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R3|C0": {
+    "threshold": 0.4912046518740275,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R3|C1": {
+    "threshold": 0.3907929053396697,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R3|C2": {
+    "threshold": 0.3,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R4|C0": {
+    "threshold": 0.3435507714748382,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R4|C1": {
+    "threshold": 0.1440338453387364,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_mild|R4|C2": {
+    "threshold": 0.2,
+    "tune_recall": 0.9733333333333334,
+    "tune_fpr": 0.0025176233635448137,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R0|C0": {
+    "threshold": 0.0066407728331036005,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R0|C1": {
+    "threshold": 0.006348870637065801,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R0|C2": {
+    "threshold": 0.0059270399848902,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R1|C0": {
+    "threshold": 0.12,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R1|C1": {
+    "threshold": 0.0643235144586636,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R1|C2": {
+    "threshold": 0.1428571428571428,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R2|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R2|C1": {
+    "threshold": 0.0609162370810008,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R2|C2": {
+    "threshold": 0.0294117647058823,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R3|C0": {
+    "threshold": 0.4912046518740275,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R3|C1": {
+    "threshold": 0.3907929053396697,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R3|C2": {
+    "threshold": 0.3,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R4|C0": {
+    "threshold": 0.3435507714748382,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R4|C1": {
+    "threshold": 0.1440338453387364,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S02|mech_severe|R4|C2": {
+    "threshold": 0.2,
+    "tune_recall": 0.9733333333333334,
+    "tune_fpr": 0.0025176233635448137,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R0|C0": {
+    "threshold": 0.0326136895622416,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S03|S01|R0|C1": {
+    "threshold": 0.031751736343112,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S03|S01|R0|C2": {
+    "threshold": 0.031466489606961,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S03|S01|R1|C0": {
+    "threshold": 0.02,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R1|C1": {
+    "threshold": 6.96780791509796e-05,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.02265064407365782,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R1|C2": {
+    "threshold": 0.0260869565217391,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.01893317195469871,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R2|C0": {
+    "threshold": 0.04,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R2|C1": {
+    "threshold": 0.0002810584183582,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R2|C2": {
+    "threshold": 0.0161290322580645,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.013659548716175326,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R3|C0": {
+    "threshold": 0.7826707455485227,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R3|C1": {
+    "threshold": 0.1640170839172982,
+    "tune_recall": 0.6125,
+    "tune_fpr": 0.04988328866603268,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R3|C2": {
+    "threshold": 0.2485875706214689,
+    "tune_recall": 0.565,
+    "tune_fpr": 0.04409094838765453,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R4|C0": {
+    "threshold": 0.243274986743927,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R4|C1": {
+    "threshold": 0.1595444619701171,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0011238869196853116,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S01|R4|C2": {
+    "threshold": 0.3333333333333333,
+    "tune_recall": 0.995,
+    "tune_fpr": 0.0009509812397337252,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R0|C0": {
+    "threshold": 0.0066407728331036005,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S03|S02|R0|C1": {
+    "threshold": 0.006348870637065801,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S03|S02|R0|C2": {
+    "threshold": 0.0059270399848902,
+    "tune_recall": 0.0,
+    "tune_fpr": 0.0,
+    "feasible": false,
+    "status": "SELECTED"
+  },
+  "S03|S02|R1|C0": {
+    "threshold": 0.12,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R1|C1": {
+    "threshold": 0.0643235144586636,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R1|C2": {
+    "threshold": 0.1428571428571428,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.00847599865726754,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R2|C0": {
+    "threshold": 0.16,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R2|C1": {
+    "threshold": 0.0609162370810008,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R2|C2": {
+    "threshold": 0.0294117647058823,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.006797583081570997,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R3|C0": {
+    "threshold": 0.4912046518740275,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R3|C1": {
+    "threshold": 0.3907929053396697,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R3|C2": {
+    "threshold": 0.3,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0009231285666330984,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R4|C0": {
+    "threshold": 0.3435507714748382,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R4|C1": {
+    "threshold": 0.1440338453387364,
+    "tune_recall": 1.0,
+    "tune_fpr": 0.0027693856998992953,
+    "feasible": true,
+    "status": "SELECTED"
+  },
+  "S03|S02|R4|C2": {
+    "threshold": 0.2,
+    "tune_recall": 0.9733333333333334,
+    "tune_fpr": 0.0025176233635448137,
+    "feasible": true,
+    "status": "SELECTED"
+  }
+}

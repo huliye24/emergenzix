@@ -1,0 +1,132 @@
+study: REHO-EXTREME-EVENTS-EE02-v0.1
+seed: 20270202
+paths:
+  data: data/frozen
+  results: results
+  figures: figures
+
+split_contract:
+  S01: {train: 96, tune: 48, calibration: 48, sealed: 64}
+  S02: {train: 96, tune: 48, calibration: 48, sealed: 64}
+  S03: {sealed: 128}
+
+systems:
+  S01:
+    name: Lorenz-63
+    solver: rk4
+    dt: 0.01
+    burn_in_steps: 2000
+    n_obs: 4096
+    params: {sigma: 10.0, rho: 28.0, beta: 2.6666666666666665}
+    observable: z
+    init: {kind: normal, mean: [0.0, 0.0, 20.0], std: [8.0, 8.0, 8.0]}
+    counts: {train: 96, tune: 48, calibration: 48, sealed: 64}
+  S02:
+    name: Forced Duffing oscillator
+    solver: rk4
+    dt: 0.01
+    burn_in_steps: 5000
+    n_obs: 4096
+    params: {delta: 0.2, alpha: -1.0, beta: 1.0, gamma: 0.3, omega: 1.2}
+    observable: abs_x
+    init: {kind: normal, mean: [0.0, 0.0], std: [0.4, 0.4]}
+    counts: {train: 96, tune: 48, calibration: 48, sealed: 64}
+  S03:
+    name: Lorenz-96
+    solver: rk4
+    dt: 0.01
+    burn_in_steps: 5000
+    n_obs: 4096
+    params: {N: 40, F: 8.0}
+    observable: mean_energy
+    init: {kind: normal, mean: [8.0], std: [0.5], n: 40}
+    counts: {sealed: 128}
+
+thresholds:
+  quantiles: [0.95, 0.99]
+  primary_quantile: 0.99
+  source: "new TRAIN clean observations for S01/S02; frozen EE01 isolated reference for S03; no S03 target labels"
+  s03: {u95: 21.834264041964882, u99: 23.219380025098264, scale: 1.8838371830979734}
+
+noise:
+  levels_std_multiplier: [0.0, 0.25, 0.5]
+  primary: 0.0
+  shifted: [0.25, 0.5]
+  tag: 920
+
+mechanism:
+  S01: {nominal: {}, mild: {rho: 26.0}, severe: {rho: 30.0}}
+  S02: {nominal: {}, mild: {gamma: 0.33}, severe: {gamma: 0.36}}
+  S03: {nominal: {}}
+
+evaluation:
+  primary: {context_length: 64, horizon: 16, noise: 0.0, mechanism: nominal, quantile: 0.99}
+  context_lengths: [32, 64, 128]
+  horizons: [4, 16, 64]
+  origin_scheme: "all non-overlapping future windows: start=L + k*h; context y[start-L:start]; future y[start:start+h]; origin start-1"
+  exclude_current_extreme: true
+  event_definition: "1[max(future)>threshold]"
+  event_process_gap_steps: 16
+  min_sealed_processes: 30
+  min_paired_coverage: 0.90
+  bootstrap_resamples: 2000
+  bootstrap_seed: 20270301
+  fpr_budget: 0.05
+  calibration_bins: 10
+  calibration_min_events: 30
+  calibration_min_eligible: 500
+  h4_coverage: 0.80
+  h4_risk_reduction: 0.05
+  settings:
+    primary: {L: 64, h: 16, noise: 0.0, mechanism: nominal, shift: false}
+    L32: {L: 32, h: 16, noise: 0.0, mechanism: nominal, shift: false}
+    L128: {L: 128, h: 16, noise: 0.0, mechanism: nominal, shift: false}
+    h4: {L: 64, h: 4, noise: 0.0, mechanism: nominal, shift: false}
+    h64: {L: 64, h: 64, noise: 0.0, mechanism: nominal, shift: false}
+    noise025: {L: 64, h: 16, noise: 0.25, mechanism: nominal, shift: true, base: primary}
+    noise050: {L: 64, h: 16, noise: 0.50, mechanism: nominal, shift: true, base: primary}
+    mech_mild: {L: 64, h: 16, noise: 0.0, mechanism: mild, shift: true, base: primary}
+    mech_severe: {L: 64, h: 16, noise: 0.0, mechanism: severe, shift: true, base: primary}
+  s03_setting: primary
+
+arms:
+  R0: {type: constant_train_rate}
+  R1: {type: phase_knn, lags: [0, 4, 8], k: 50, standardize: false}
+  R2: {type: multiscale_knn, lags: [0, 1, 2, 4, 8, 16], windows: [4, 16], k: 50, standardize: true}
+  R3: {type: chronos3_native, aggregation: max, cross_learning: false, quantile_levels: [0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.99, 0.995, 0.999]}
+  R4: {type: chronos3_embed_head, embedding: "REG token index -2", head: logistic_l2, C: 1.0, standardize: true, allow_hold: true}
+calibration:
+  arms: [C0, C1, C2]
+  C1: {type: platt_logistic, C: 1.0}
+  C2: {type: isotonic}
+  min_calibration_events: 30
+  min_calibration_eligible: 500
+
+chronos:
+  package: chronos-forecasting 3.0.0
+  cache_dir: "/home/ubuntu/emergenzix-chronos-v3/hf-cache"
+  model_id: "amazon/chronos-3-base"
+  snapshot: "b65dbfd2bd25406babf520e5da5a13a5e94beca2"
+  config_sha256: "1ddbfda3e4cdd21e7c00868d15e23a2d4ae7ec2c6afef832cd487518b246322b"
+  weights_sha256: "ff8ec0605f8fa6114fa8b9a379a016babb547c7dada91c007ac9bea7643a8ccc"
+  weights_bytes: 946782092
+  batch_size: 64
+  embed_batch_size: 128
+  cross_learning: false
+  quantile_levels: [0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.99, 0.995, 0.999]
+  budget_seconds: 3600
+  host: kairos-r1
+  venv: "/home/ubuntu/emergenzix-chronos-v3/.venv/bin/python"
+
+hypotheses:
+  H1: "per primary system, R3-C1 and R4-C1 vs R1-C1; 2-test Holm; >=5% relative Brier skill, adjusted 95% CI lower>0, AP not worse than R1 by >0.02 absolute"
+  H2: "per primary system, family R1/R3 x C1/C2 vs C0 (4 tests, Holm); >=5% improvement in Brier or LogLoss, paired CI lower>0, other metric not worse by >5% relative, recall at TUNE cutoff not down >0.05 absolute"
+  H3: "per source system S01/S02, frozen R3-C1/R4-C1 transfer to S03 vs R1 and R0; no S03 fitting; >=5% Brier improvement vs R1 with CI lower>0 and improvement over R0"
+  H4: "primary R3-C1 at 0.80 coverage: accepted Brier risk <=0.95 x all-sample Brier; report abstention and missed-event cost"
+
+hardware:
+  cpu_host: local Windows
+  gpu_host: kairos-r1
+  matlab_host: moodify-cpu
+  no_service_restart: true
+  no_preemption: true
