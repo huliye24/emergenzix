@@ -1,0 +1,7 @@
+event,mark,position_qty,entry,initial_stop,current_stop,initial_risk,original_open_risk,reference_remaining_risk,risk_difference,net_equity,fees_paid,duplicate_ignored,fill_status
+entry_long,100.0,1.0,100.0,90.0,90.0,10.0,10.0,10.0,0.0,999.95,0.05,False,FILLED
+trail_stop_to_locked_profit,112.0,1.0,100.0,90.0,101.0,10.0,1.0,0.0,1.0,1011.95,0.05,False,FILLED
+partial_reduction_40pct,112.0,0.6,100.0,90.0,101.0,6.0,0.6,0.0,0.6,1011.93,0.07,False,FILLED
+gap_fill_failed_no_change,88.0,0.6,100.0,90.0,101.0,6.0,0.6,0.0,0.6,997.5299999999999,0.07,False,FAILED
+duplicate_partial_ignored,88.0,0.6,100.0,90.0,101.0,6.0,0.6,0.0,0.6,997.5299999999999,0.07,True,FILLED
+gap_stop_retry_filled,88.0,0.0,100.0,90.0,101.0,0.0,0.0,0.0,0.0,997.5,0.1,False,FILLED

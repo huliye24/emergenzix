@@ -1,0 +1,14 @@
+{
+  "schema": "REHO-S64-04-v1",
+  "created_utc": "2026-12-30T11:22:29Z",
+  "baseline_zip_sha256": "e15cc6de2ec0d1e7f89e4d39f28d4a8d62519cb49089f655562e39faa9f0f98a",
+  "current_equity_usdt": 9.69909972,
+  "feasibility_rows": 48,
+  "current_equity_executable_any": false,
+  "current_equity_note": "At current equity (9.6991 USDT) and 1%/4h ATR, the risk-sized quantity is below the exchange minimum notional on both BTC and ETH at 2.5 ATR stop; no minimum is reduced and no size is forced.",
+  "cost_grid_note": "Costs are synthetic assumptions; real fee/slippage/funding evidence is HOLD and not claimed.",
+  "synthetic_path_note": "One deterministic synthetic R sequence, 120 opportunities; fill failures 10%, gap losses on every 17th loss; not new market samples and not real performance.",
+  "feasibility_csv": "s64/s64_04_feasibility.csv",
+  "cost_csv": "s64/s64_04_cost_sensitivity.csv",
+  "summary_csv": "s64/s64_04_summary.csv"
+}

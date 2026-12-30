@@ -1,0 +1,10 @@
+{
+  "schema": "REHO-S64-PREREG-v1",
+  "experiment": "S64-02",
+  "created_utc": "2026-12-30T11:22:30Z",
+  "status": "HOLD_DATA_RIGHTS",
+  "executed": false,
+  "data_rights": "HOLD",
+  "pre_registered": true,
+  "reason": "S64-02/03/05 require licensed real BTC data and D01-D; only S64-01/S64-04 synthetic fixtures are authorized in this run."
+}

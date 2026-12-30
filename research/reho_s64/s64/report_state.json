@@ -1,0 +1,16 @@
+{
+  "schema": "REHO-S64-REPORT-STATE-v1",
+  "created_utc": "2026-12-30T11:24:36Z",
+  "status": "PARTIAL_SYNTHETIC_ONLY",
+  "executed": [
+    "S64-01 synthetic ledger",
+    "S64-04 synthetic capital/execution"
+  ],
+  "pre_registered_hold": [
+    "S64-02",
+    "S64-03",
+    "S64-05"
+  ],
+  "real_market_conclusion": "HOLD: D01-A rights not cleared; no real BTC financial claim.",
+  "key_finding": "S64-01 found plan_exit_required changes the take-profit R threshold when the current trailing stop crosses entry, and open_risk_usdt overstates remaining risk when a stop is beyond entry. S64-04 found current equity 9.6991 USDT cannot support minimum notional for either asset at 2.5*ATR under the existing risk caps."
+}

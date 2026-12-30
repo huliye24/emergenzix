@@ -1,0 +1,68 @@
+\documentclass[10pt,fontset=windows]{ctexart}
+\usepackage[margin=0.9in]{geometry}\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,enumitem}
+\graphicspath{{../figures/}}\setlength{\parskip}{0.3em}\setlength{\parindent}{0pt}
+\title{\textbf{State64 风险账本、退出结构与执行可行性}\\Reho S64-01～S64-05 科研论文（合成夹具版）}
+\author{Reho Extreme Events Research Program / Emergenzix}\date{2026 年 12 月 30 日 UTC}
+\begin{document}\maketitle
+\begin{abstract}
+本文以用户提供的 \texttt{Live\_Strategy\_State64\_Export\_20261230.zip} 为冻结基准（SHA256 \texttt{e15cc6de...}），在完全隔离的合成环境中审计 State64 的风险账本、状态定义、退出和交易执行可行性。真实 BTC 数据尚无明确许可（D01-A HOLD），故只执行 S64-01（合成参考路径与账本审计）和 S64-04（合成资金/执行夹具）；S64-02、S64-03、S64-05 仅预注册，不报告真实市场收益。\textbf{核心发现：}（1）BTC 日线与 ETH 4h 两套 State64 定义在合成夹具上分别复现一致，但语义不同，标签整数不可互换；（2）\texttt{plan\_exit\_required} 的 take-profit R 用\textbf{当前 stop} 计算权重风险，追踪止损越过入场后初始 R 阈值漂移（长/空夹具均出现原版触发、初始 R 参考不触发的反例）；（3）\texttt{open\_risk\_usdt} 使用 \texttt{abs(entry-stop)}，把越过入场价的保护单计为正的开仓风险，正确剩余风险应为 \(\max(0,s(entry-stop))\)；（4）部分减仓后 \texttt{trailing\_stop\_target}/\texttt{scale\_out\_last\_tranche} 以当前数量除总风险，改变每单位初始风险，属于需要独立风险审查的问题；（5）当前权益 9.6991 USDT、2.5 ATR 止损与最小名义价值下，BTC 和 ETH 的合成最小单位均不可执行，S64-04 显示资金/执行可行性是独立于信号质量的硬约束。上述只证明合成账本/执行不变量，不是真实市场有效或盈利结论；S64-03 的趋势保持问题仍须等待权利与 D01-D 冻结数据。
+\end{abstract}
+\section{问题与隔离边界}
+S64 的目标不是再生成合成动力学论文，而是冻结现有策略、证明账本一致、再允许收益测试；同时检验小资本下风险预算能否支持最小可执行单位。基准 ZIP 的 SHA256 为 \texttt{e15cc6de2ec0d1e7f89e4d39f28d4a8d62519cb49089f655562e39faa9f0f98a}。S64-01 分别加载 BTC 日线 \texttt{\_daily\_state64} 与 ETH 4h \texttt{state64} 原函数，使用假 adapter/合成 K 线，不连接交易所或账户，不启动原实盘执行器，不改变审批/杠杆/风控/生产配置。真实源码与脱敏配置不进入公共仓库；公共 PR 只放独立参考研究代码、预注册和可公开审计材料。
+
+\section{S64-01：两套 State64 与因果时间轴}
+BTC 日线 6 位为：200/20 日趋势、50/5 日趋势、收盘上涨、成交量高于前 20 日中位、收盘高于当日高低中位、ATR 高于前 20 日中位；ETH 4h 为：1d 200/20 与 4h 200/20 双趋势、收盘上涨、成交量、taker-buy 占比、ATR。两者均有 6 位和同一整数编码空间，但位语义不同。合成夹具结果：BTC 日线标签 101110，ETH 4h 标签 110011，独立参考均一致；向 4h adapter 注入未来 bar 后 \texttt{state64} 输出不变（它按 \texttt{close\_ms <= now\_ms} 过滤）。但 \texttt{\_daily\_state64} 自身没有时间过滤：调用者必须提供截至决策时已收盘的行，否则未来数据会改变状态；这是明确的调用合同，而不是两套定义可以合并。
+
+\section{风险账本反例}
+设多头 \texttt{qty}=1、entry=100、初始 stop=90、初始风险 \(R_0=10\)、当前追踪 stop=101。\texttt{plan\_exit\_required} 的 take-profit 条件使用当前 tranche stop：
+\[
+G_t=(C_t-\bar P_t)\operatorname{sign}(s),\qquad
+R^{current}_t=\sum_i |P_i-P^{stop,current}_i|q_i,\qquad
+\text{TP}\iff G_t\ge k_{tp}R^{current}_t.
+\]
+在价格 112、\texttt{take\_profit\_r=2} 时，原版当前风险为 1，阈值 2，因此 \texttt{plan\_exit\_required=True}；按初始 stop 的参考风险 10，阈值 20，应为 False。空头 entry=100、初始 stop=110、当前 stop=99、价格 90 同样出现 True vs False。更一般地，追踪 stop 越过入场后 \texttt{abs(entry-stop)} 不再代表风险，take-profit 阈值缩小，可能触发“看似 2R、实际不是初始 2R”的退出。
+
+\begin{table}[h]\centering\small
+\caption{合成反例（非真实市场）。}
+\begin{tabular}{lrrl}\toprule
+项目 & 原版 & 正确参考 & 说明 \\\midrule
+long 当前 stop 101 / 初始 90 / 价格 112 & TP=True & TP=False & 当前 stop 风险 1，初始 R 风险 10 \\
+short 当前 stop 99 / 初始 110 / 价格 90 & TP=True & TP=False & 当前 stop 风险 1，初始 R 风险 10 \\
+long open risk, stop 101 & 1.0 & 0.0 & 保护单已越过入场，剩余风险为 0 \\
+short open risk, stop 99 & 1.0 & 0.0 & 同上 \\
+部分减仓后 trailing & None & 100.0 & 用当前 qty 除总 risk 改变每单位风险 \\
+部分减仓后 scale-out & False & True & 同上 \\\bottomrule
+\end{tabular}\end{table}
+
+\texttt{open\_risk\_usdt} 的正确参考应为
+\[
+R^{open}_{ref}=\sum_i |q_i|\max(0,s_i(P_i-P^{stop}_i)),
+\]
+而代码为 \(\sum_i |q_i||P_i-P^{stop}_i|\)。因此在长 stop>entry 或短 stop<entry 时高估开仓风险；在部分减仓后仍按剩余数量乘保护距离，数量本身正确，但“保护单已锁利”部分被错误计入风险预算。代码级修复应保留初始 stop/初始 R，单独记录锁定利润与剩余风险；当前任务只报告反例，不修改原审批或执行路径。
+
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{S64_Figure_03_exit_counterexample.pdf}
+\caption{S64-01 合成退出反例：当前 stop 风险阈值与初始 R 阈值。}\end{figure}
+
+\section{S64-04：小资本与执行可行性}
+使用原配置风险上限而不放大：单笔风险 \(\min(5,2\%E)\)，开仓风险 \(\min(7.45,4\%E)\)，loss limit \(\min(6.9,6\%E)\)，stop=2.5 ATR，步长 0.001，最小名义 BTC 50 / ETH 20 USDT。合成资金梯度 5、9.6991、29.5、100、1000、10000 USDT。当前权益 9.6991、ATR 1\% 时，BTC raw qty 0.000172，ETH raw qty 0.005173；四舍五入后 BTC 数量为 0、ETH 0.005 名义 7.5 USDT，低于 20 USDT；两者均不可执行。权益 29.5 时，BTC 仍低于最小步长/名义，ETH 0.015 名义 22.5 可执行；权益 100 时 BTC 0.001 名义 45<50 仍不可执行，ETH 可执行。提高权益到 1000 后 BTC 0.004 名义 180 才可执行。不能通过提高风险上限、忽略步长或强行放大单来“解决”这种不可执行。
+
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{S64_Figure_04_net_wealth_drawdown_synthetic.pdf}
+\caption{S64-04 合成路径（1000 USDT 起始、7 bps/边、10\% 未成交、缺口损失）；不是真实收益。}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{S64_Figure_05_risk_cost_sensitivity_synthetic.pdf}
+\caption{S64-04 合成最小名义/资金可行性与成本敏感性；费用/滑点为假设，真实证据 HOLD。}\end{figure}
+合成路径使用同一条确定性 R 序列（120 个机会，10\% 未成交，17 次中一次缺口损失）并针对不同资金/成本重放；5、9.6991、29.5、100 USDT 因最小名义/步长全部跳过，1000 USDT、7 bps 路径最终 1096.77（+9.68\%），1000 USDT、20 bps 因成本/风险路径在第 2 笔触及 session loss limit 而停机。该路径仅用于测试执行/风险边界，不能当成新市场样本或收益证明。S64-04 还显示：真实费用、滑点、资金费率、最小名义维护规则和交易所拒单行为仍未知，应作为 S64-05/真实回放的准入条件。
+
+\section{S64-02/03/05：预注册与 HOLD}
+S64-02（64 状态信息价值）、S64-03（退出与趋势保持）和 S64-05（Reho 增量终局）均因 D01-A 权利 HOLD 而只预注册、不执行。S64-02 需要 64 状态样本、64×64 转换、持续期、未来收益/MFE/MAE、成本后效用和置信区间，稀疏状态标 UNKNOWN；S64-03 冻结同一批入场/风险/成交，只比较退出，测量趋势捕捉、反转损失、过早退出、重复切换成本、净财富和回撤；S64-05 使用同一市场、成本、风险预算与配对机会。无法在无授权的真实数据上回答“原策略能否保留趋势利润”。本轮提供的 64×64 与状态持续期图是 \textbf{合成 fixture}，明确标注不是 S64-02 真实结果。
+
+\begin{figure}[h]\centering\includegraphics[width=0.8\linewidth]{S64_Figure_01_transition_64x64_synthetic.pdf}
+\caption{S64-02 合成 fixture 的 64×64 转移热图；不是真实市场状态统计。}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{S64_Figure_02_state_duration_synthetic.pdf}
+\caption{S64-02 合成 fixture 的状态持续期分布；不是真实市场状态统计。}\end{figure}
+
+\section{独立验证与结论}
+KTB 独立重算了 6 行参考账本、48 行资金可行性、24 行成本敏感性：全部一致，PASS；未发现当前权益下的可执行 BTC/ETH 最小单位。KTB 回执只验证合成数学/账本一致性，不验证真实市场许可或收益。S64-03 是最值得期待的真实数据实验，但在 D01-A/D01-D 通过前保持 HOLD；没有真实趋势保持结论，也没有 Reho 增量优势结论。下一阶段应先补齐数据权利与 KHS/KTB 同哈希复验，再冻结 S64-03 的进入/退出/封存边界，禁止在封存集调参。
+
+\section*{数据与伦理声明}
+Data Availability: 本轮仅合成夹具与脱敏审计元数据；真实带许可数据未取得，原始源码/脱敏配置保持私有，公共仓库只放可公开研究材料。Ethics: 无人类受试者；无交易账户/下单/生产服务操作。Funding: 无外部资助。Conflicts: 无已知利益冲突。AI Disclosure: 本文使用 AI 辅助代码审计、合成测试与排版；所有计算与验证结果由可复现脚本产生，作者对最终内容负责。
+\end{document}
