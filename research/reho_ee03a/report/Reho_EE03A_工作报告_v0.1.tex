@@ -1,0 +1,116 @@
+\documentclass[11pt,fontset=windows]{ctexart}
+\usepackage[margin=1in]{geometry}\usepackage{booktabs,amsmath,graphicx,hyperref,url,enumitem}
+\usepackage{xcolor}
+\graphicspath{{../figures/}}\setlength{\parskip}{0.3em}\setlength{\parindent}{0pt}
+\title{\textbf{鲁棒时序表征、跨系统迁移与极端事件选择性判断\\Reho EE03-A 工作报告 v0.1}}
+\author{Reho Extreme Events Research Program}\date{2026 年 12 30 日}
+\begin{document}\maketitle
+\begin{abstract}
+EE02 显示冻结 Chronos 嵌入在同域很强、跨系统迁移明显退化，但噪声实验同时改变了输入和未来事件标签。EE03-A 用全新独立世界检验三条假设：H1 在真实事件不变时，历史观测噪声在哪个边界使表征失效；H2 噪声增强、尺度归一化的延迟坐标表征（R4）能否减少跨系统负迁移；H3 在相同 20\% 复核预算下，独立不确定性复核（U3）能否比置信度弃权（U1）和组合不确定性弃权（U2）减少极端事件漏检。A0 先完成 EE02 Release 核对和独立 CPU 复算：ZIP SHA256 为 \verb|3f119d73b7e9c49beaf82cc6cbb54bccdc114f2c237896e6a9ec97bbb5f76532|，130 个文件及 SHA256SUMS 全部一致，EE02 的 5 项测试通过，独立复算 S01/S02/S03 主指标和标签全部一致（最大误差 $<10^{-9}$）；EE02 事前冻结代码清单只有 4 个文件、最终清单 22 个文件的历史缺口已记录。结果：**H1、H2、H3 均不支持**。R2/R3/R5-Chronos 因没有新的批准 GPU 窗口、且 EE02 发布包不含原始嵌入缓存而记为 **HOLD**，不抢占 E08/E09/JL\_CUDA，不伪造 Chronos 结果。所有失败、负迁移和完整分母均保留。实验仅使用合成数据，不作真实市场、交易、部署或金融收益推断。
+\end{abstract}
+\section{A0：EE02 证据冻结与独立复现}
+EE02 Release ZIP 为 \verb|reho-ee02-20261230-v0.2|，SHA256 为上述值，130 个条目，\verb|SHA256SUMS.txt| 全部匹配；模型为 \verb|amazon/chronos-3-base|，快照 \verb|b65dbfd2...|，权重 \verb|ff8ec060...3a8ccc|。EE02 事前冻结清单只有 4 个代码文件，最终代码清单 22 个；这一历史限制不追溯修改。发布包中没有 Chronos 原始嵌入缓存，只有概率和 R4 头文件。
+
+新的 A0 实现独立复算 Brier、Log Loss、Average Precision 和 TUNE 选定的 5\% FPR 召回，并从封存轨迹和阈值重建主 SEALED 标签/当前观测：S01 15,982 行、505 事件；S02 15,968 行、110 事件；S03 31,905 行、149 事件；标签和覆盖率为 1.000，所有主指标最大误差 $<10^{-9}$。EE02 原有 5 项 pytest 全部通过。EE02 GPU 推理没有重跑（没有新的批准 GPU 窗口）；其历史独立推理回执只作为历史证据引用。EE02 的决策不变，PR \#1575 未修改。
+
+\section{新数据、固定标签与实验组}
+新世界种子基数为 20270303。S01 Lorenz-63、S02 受迫 Duffing 各有 96 TRAIN / 48 TUNE / 48 CALIBRATION / 128 SEALED 轨迹（4096 步）；S03 Lorenz-96 有 128 DEV / 128 SEALED。主实验固定 $L=64,h=16$，所有不重叠未来窗口；S01/S02 阈值来自 TRAIN 的 $q_{99}$；S03 使用 EE01/EE02 的固定物理阈值 23.219380025098264、尺度 1.8838371830979734，S03 封存标签不参与拟合。主标签为干净未来 16 步是否超过阈值；当前观测用干净参考 $y_{start-1}\le u$ 固定一次，不随噪声重新删选；模型输入只含加噪历史。
+
+噪声 N0--N4 为 0、0.05、0.10、0.25、0.50 倍干净 TRAIN 标准差，只注入历史窗口；未来真实轨迹、阈值、原点和标签完全不变，全部 N 使用同一批事件和原点。机制层 M\_mild/M\_severe 取 S01 rho=26/30、S02 gamma=0.33/0.36，各 128 条 SEALED、名义阈值固定，单独报告。
+
+R0 为 TRAIN 事件频率；R1 为 EE02 同规格相空间 kNN（lag 0/4/8，k=50）；R2/R3 为 HOLD；R5 只执行 R5-R4（目标域 Platt 校准）。R4 使用历史 lag 0/1/2/4/8/16 与 4/16 步滚动均值/标准差，全部除以窗口内标准差；在 TRAIN 上叠加 N1--N4 历史噪声（标签不变、不用封存标签），L2 逻辑回归 $C=1$。主概率为在干净 CALIBRATION 上拟合的 C1 Platt 校准；噪声和跨系统时冻结源校准器。R5-R4 在 S03 DEV 上按 16/64/256 个平衡标签（种子 20270304）做目标 Platt 校准，不使用 S03 SEALED。
+
+选择策略：U0 全部输出 R4-C1；U1 把 $|p-0.5|$ 最低的 20\% 回退到 R0；U2 把 OOD 距离、R4-R1 分歧和 R1 kNN 稳定性组合不确定性最高的 20\% 回退到 R0；U3 把同一批 20\% 交给 R1 邻域复核。回退/复核样本保留在分母，复核比例固定 0.20；阈值在 TUNE 上按 5\% FPR 选择后只应用于 SEALED 一次。轨迹簇配对 bootstrap 2,000 次（种子 20270401）。
+
+\section{结果}
+\subsection{H1：噪声边界与表征失效}
+N0 时 R4 在两个系统都不如 R1：S01 R1/R4 Brier 0.00229/0.01132、AP 0.992/0.866；S02 Brier 0.00161/0.00654、AP 0.925/0.031。N3（0.25$\sigma$）时 S01 R4 反超：Brier 0.01771 对 0.03593，相对 Brier 技能 50.7\%（95\% CI 47.5\%--53.9\%），AP 0.749 对 0.483；S02 Brier 0.00654 对 0.01342（相对技能 51.3\%，CI 44.9\%--57.2\%），但 AP 只有 0.0111，比 R1 的 0.0666 低 0.0555，没有通过预注册 AP 保护条件。N4 时 R4 的 Brier 在两个系统仍低于 R1，但 S02 AP 仍远低于 R1。H1 是两系统合取，判定 **NOT SUPPORTED**。这是条件性正结果与明确失败边界，不是普适鲁棒性证明。
+
+\begin{table}[h]\centering\small
+\caption{H1 代表噪声点（Brier / PR-AUC）。}
+\begin{tabular}{llrrrr}\toprule 系统 & 噪声 & R1 Brier & R4 Brier & R1 AP & R4 AP \\\midrule
+S01 & N0 & 0.00229 & 0.01132 & 0.992 & 0.866 \\
+S01 & N3 & 0.03593 & 0.01771 & 0.483 & 0.749 \\
+S01 & N4 & 0.08140 & 0.03004 & 0.191 & 0.627 \\
+S02 & N0 & 0.00161 & 0.00654 & 0.925 & 0.031 \\
+S02 & N3 & 0.01342 & 0.00654 & 0.067 & 0.011 \\
+S02 & N4 & 0.01949 & 0.00654 & 0.039 & 0.016 \\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{H2：跨系统迁移与少样本失败}
+S03 SEALED 上，源 S01 的 R0/R1/R4 的 AP 都等于基准率、无召回，R4-C1 退化为常数 $1.77\times10^{-11}$；源 S02 的 R4 也是负迁移：Brier 0.005070，高于 R0 的 0.004657 和 R1 的 0.004671，相对 R1 的 Brier 技能为 $-8.56\%$（CI $-10.47\%$ 至 $-7.15\%$）。H2 两个源均 **NOT SUPPORTED**。
+
+少样本 R5-R4 也失败。源 S01 的 R4 在 S03 上是常数，目标 Platt 校准无法区分，输出无信息的 0.5；源 S02 的 R5 Brier 为 0.255--0.261，召回 1、FPR 1。对一个塌缩或无判别力的分数做校准不能创造迁移；需要表征层面的目标适配，留作后续预注册工作。图 3--5 与表 3 给出完整点。
+
+\begin{table}[h]\centering\small
+\caption{S03 零样本与 R5-R4 少样本结果。}
+\begin{tabular}{llrrrr}\toprule 臂 & 源 & Brier & Log Loss & PR-AUC & 召回 \\\midrule
+R1 零样本 & S01 & 0.004671 & 0.12905 & 0.004671 & 0.000 \\
+R4 零样本 & S01 & 0.004671 & 0.11564 & 0.004671 & 0.000 \\
+R4 零样本 & S02 & 0.005070 & 0.04940 & 0.004088 & 0.020 \\
+R5-R4 16 & S01 & 0.25000 & 0.69315 & 0.004671 & 1.000 \\
+R5-R4 256 & S01 & 0.25000 & 0.69315 & 0.004671 & 1.000 \\
+R5-R4 16 & S02 & 0.26061 & 0.71506 & 0.004662 & 1.000 \\
+R5-R4 256 & S02 & 0.25333 & 0.69984 & 0.004662 & 1.000 \\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{H3：选择性判断与极端事件漏检}
+N3 时，S01 的 U1 已经有召回 0.88996、漏检 0.11004、Brier 0.01792；U3 召回 0.86583、漏检 0.13417、Brier 0.01955，反而不如 U1。U2 更保守：召回 0.68243、漏检 0.31757。S02 的 U1/U2 召回均为 0，U3 把召回提高到 0.26794（漏检 0.73206），但 Brier 0.00710 差于 U1 的 0.00655 和 U2 的 0.00651。H3 要求 U3 在两系统都减少漏检且不恶化完整样本 Brier，因此 **NOT SUPPORTED**。复核对 S02 有帮助，但对 S01 有代价；U1 是很强的基线。N0 二次分析同样不支持：U1 在 S01 召回 0.992，U3 在 S02 召回 0.244（U1 0.057）。
+
+\begin{table}[h]\centering\small
+\caption{H3 N3（相同 20\% 预算，完整分母）。}
+\begin{tabular}{llrrrr}\toprule 系统 & 策略 & Brier & 召回 & 漏检 & FPR \\\midrule
+S01 & U1 & 0.01792 & 0.890 & 0.110 & 0.051 \\
+S01 & U2 & 0.02073 & 0.682 & 0.318 & 0.042 \\
+S01 & U3 & 0.01955 & 0.866 & 0.134 & 0.049 \\
+S02 & U1 & 0.00655 & 0.000 & 1.000 & 0.000 \\
+S02 & U2 & 0.00651 & 0.000 & 1.000 & 0.000 \\
+S02 & U3 & 0.00710 & 0.268 & 0.732 & 0.043 \\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{机制层、负迁移与图件}
+机制层进一步显示系统不对称：S01 R4 的 AP 在 mild/severe 为 0.641/0.934，高于 R1 的 0.196/0.576；S02 R4 仅 0.017/0.021，远低于 R1 的 0.842/0.911。尺度归一化丢掉 S02 需要的绝对幅度信息，这是具体失败，不是调参脚注。没有事后替换模型或阈值。
+
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{Figure_01.pdf}
+\caption{S01 干净轨迹与 N3 加噪观测；右图固定原点，历史加噪，未来标签相同。}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{Figure_02.pdf}
+\caption{H1 噪声边界：R4 对 R1 的相对 Brier 技能与 AP 差；S02 的 AP 保护条件失败。}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{Figure_03.pdf}
+\caption{同域 N0 与 S03 零样本 Brier；跨系统由基准率失败主导。}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{Figure_04.pdf}
+\caption{R4 延迟特征的 PCA；标准化质心距离 S01--S02 1.75、S01--S03 3.32、S02--S03 1.69。}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{Figure_05.pdf}
+\caption{R5-R4 少样本 Brier；源分数常数/弱判别使目标 Platt 校准无信息。}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{Figure_06.pdf}
+\caption{N0 校准可靠性；R1 两系统均接近对角，R4 在 S02 严重失准。}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{Figure_07.pdf}
+\caption{N3 风险—覆盖率—漏检三维关系；回退保留在完整分母。}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.96\linewidth]{Figure_08.pdf}
+\caption{N3 复核前后提前量分布；复核改变报警集合，但不产生统一提前量改善。}
+\end{figure}
+
+\section{讨论、局限与结论}
+最强的正结果是条件性的：R4 在 S01 中高噪声下改善 Brier 和 AP，但在低噪声更差，且 S02 的 AP 保护失败。跨系统是本轮最硬的失败：R4 在 S03 上源 S01 概率塌缩，源 S02 负迁移；对塌缩/无判别力分数做少样本 Platt 校准无法修复表征不匹配，输出无信息 0.5 或高召回高 FPR 的极端。选择性也不免费：U3 帮助 S02 但在 S01 不如 U1，U2 过于保守；U1 仍是强基线。这些负结果说明“对一种扰动鲁棒”不等于“跨机制不变”，复核必须和完整分母、预算一起比较。
+
+局限：（1）R2/R3/R5-Chronos 为 HOLD，不对 Chronos 在 EE03-A 新世界作结论；（2）R4 特征固定未调参，S02 失败可能来自丢弃尺度信息；（3）R5 使用平衡目标标签和 Platt 校准，表征级目标头未在本次预注册；（4）机制层用名义阈值，是次要结果；（5）没有人工同行评审；（6）样本过程数充足（S01 1054、S02 212、S03 152，均大于 30），未因样本量强制 UNKNOWN；（7）不使用真实市场数据，不作金融推断。
+
+结论：EE03-A 在全新独立世界中分离噪声、表征与复核，H1/H2/H3 均不支持；A0 通过 EE02 复现并记录了 4 对 22 的代码清单历史缺口。R4 的帮助是条件性的、迁移很差，少样本目标校准和 U3 复核都没有达到预注册要求；R2/R3/R5-Chronos 保持 HOLD。下一步应预注册表征层面的目标适配，并在有批准 GPU 窗口时加入 Chronos 臂，而不能把这些失败重新标记为成功。
+
+\section*{数据与证据}
+全部合成数据、预测、指标、MATLAB 图件、Excel 工作簿、论文与报告位于 \verb|research/reho_ee03a/| 与 \verb|outputs/EE03A-20270303/|；完整证据 ZIP 单独交付。EE01/EE02 证据未修改。不使用真实市场、实盘或部署。
+
+\begin{thebibliography}{9}
+\bibitem{rabiner} L. R. Rabiner. A tutorial on hidden Markov models and selected applications in speech recognition. \emph{Proc. IEEE}, 77(2):257--286, 1989.
+\bibitem{brier} G. W. Brier. Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1):1--3, 1950.
+\bibitem{gneiting} T. Gneiting and A. E. Raftery. Strictly proper scoring rules, prediction, and estimation. \emph{JASA}, 102(477):359--378, 2007.
+\bibitem{ee02} Reho Extreme Events Research Program. EE02 release and PR \#1575, 2026. \url{https://github.com/huliye24/emergenzix/pull/1575}.
+\bibitem{ee01} Reho Extreme Events Research Program. EE01 release and PR \#1571, 2026. \url{https://github.com/huliye24/emergenzix/pull/1571}.
+\end{thebibliography}
+\end{document}

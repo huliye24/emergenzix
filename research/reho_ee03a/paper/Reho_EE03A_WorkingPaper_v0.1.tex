@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}\usepackage{booktabs,amsmath,graphicx,caption,xcolor,enumitem,microtype}
+\usepackage[hidelinks]{hyperref}\usepackage{url}
+\graphicspath{{../figures/}}
+\setlength{\parskip}{0.3em}\setlength{\parindent}{0pt}
+\title{\textbf{Robust Temporal Representation, Cross-System Transfer and Selective Inference for Extreme Events in Nonlinear Dynamical Systems}}
+\author{Reho Extreme Events Research Program\\Emergenzix Working Paper EE03-A v0.1}\date{30 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+EE02 showed that frozen Chronos embeddings are strong in-domain but degrade under cross-system transfer, while its noise experiment changed both inputs and future labels. EE03-A now separates representation, observation noise and the event target in new independent worlds. We use Lorenz-63 (S01), Duffing (S02) and Lorenz-96 (S03), with 96/48/48/128 TRAIN/TUNE/CALIBRATION/SEALED trajectories for S01/S02 and 128 DEV/128 SEALED for S03; primary $L=64,h=16$. Noise is injected only into history windows, while the clean future trajectories, origins, thresholds and labels stay fixed. The pre-registered H1 tests R4 (noise-augmented, scale-normalized delay representation plus a logistic head) against R1 (phase-space kNN) at $0.25\sigma$ in both source systems; H2 tests R4 zero-shot on S03 from each source; H3 tests whether a 20\% second-model review (U3) reduces missed extreme events relative to confidence (U1) and combined-uncertainty (U2) abstention. A0 passed: the EE02 Release ZIP SHA256 matches, all 130 entries and SHA256SUMS verify, all primary metrics and labels reproduce independently, and EE02's 5 tests pass; the historical gap between 4 pre-freeze and 22 final code files is recorded. **All three primary hypotheses are NOT SUPPORTED.** At N3, R4's relative Brier skill over R1 is 50.7\% in S01 and 51.3\% in S02, but S02's AP difference is $-0.056$, failing the pre-registered guard; S02 R4 is also poor at low noise. Cross-system, S03 is not predicted: source S01 R4 collapses to a constant and S02 R4 has negative Brier skill ($-8.56\%$). R5 few-shot calibration fails (Brier 0.25--0.26; constant/weak source scores). At N3, U1 already has 0.890 recall in S01 while U3 has 0.866; U3 improves S02 (0.268 vs 0.000) but not both systems. **R2/R3/R5-Chronos are HOLD**, not failed: no approved new GPU window was available and EE02 contains no raw embedding cache; E08/E09/JL\_CUDA were not preempted. All failures, negative transfer, HOLD and full-sample denominators are preserved. Synthetic only; no real-market, deployment or financial claim.
+\end{abstract}
+
+\section{Introduction}
+Extreme-event prediction in nonlinear dynamics is limited by what the history still tells us. If an observation model is noisy, the representation can fail even when the future event is unchanged; if the system itself changes, a representation learned in one domain may transfer poorly; and if a selective system abstains or spends a limited review budget, it may miss the very events it was meant to protect. EE02 established a strong in-domain Chronos baseline and a cross-system degradation, but its noise experiment changed input and future labels together. EE03-A isolates the three mechanisms.
+
+The design is deliberately falsifiable. H1 asks whether a robust, noise-augmented, scale-normalized delay representation preserves event scoring at $0.25\sigma$ in both S01 and S02, including an AP safeguard. H2 asks whether that representation transfers zero-shot to S03 and whether few-shot target calibration repairs it. H3 asks whether an independent uncertainty review reduces missed extremes at the same 20\% budget and full-sample scoring, without hiding abstention in the denominator. A0 first reproduces EE02 under a new, complete freeze.
+
+\section{A0: EE02 evidence and historical limitation}
+EE02's release ZIP (`reho-ee02-20261230-v0.2`) has SHA256 `3f119d73b7e9c49beaf82cc6cbb54bccdc114f2c237896e6a9ec97bbb5f76532`, 130 entries, and all `SHA256SUMS.txt` entries match. Its model is `amazon/chronos-3-base` snapshot `b65dbfd2bd25406babf520e5da5a13a5e94beca2`, weights `ff8ec060...3a8ccc`; no weights changed. EE02's original `freeze\_manifest.json` listed 4 code files while the final code manifest lists 22; the additional scoring, calibration, verification, workbook, figure and packaging files were added after the pre-freeze. This gap is recorded, not retroactively hidden. The release contains no raw Chronos embedding cache.
+
+The new A0 implementation independently recomputes Brier, Log Loss, Average Precision and recall at the TUNE 5\% FPR cutoff and reconstructs primary SEALED labels/current observations from the release trajectories. Table~\ref{tab:a0} shows all checks pass; EE02's 5 tests pass. EE02 GPU inference was not rerun (no approved new GPU window); its historical independent inference receipt is cited as historical evidence. EE02 decisions are unchanged and its PR \#1575 was not modified.
+
+\begin{table}[h]\centering\small
+\caption{EE03-A0 independent reproduction. Metric max error is over R1/R3/R4 C1 primary SEALED.}
+\label{tab:a0}
+\begin{tabular}{lrrrr}
+\toprule System & Rows & Events & Label/coverage & Max metric error \\\midrule
+S01 & 15,982 & 505 & exact / 1.000 & $<10^{-9}$ \\
+S02 & 15,968 & 110 & exact / 1.000 & $<10^{-9}$ \\
+S03 & 31,905 & 149 & exact / 1.000 & $<10^{-9}$ \\\bottomrule
+\end{tabular}\end{table}
+
+\section{Design}
+\subsection{New worlds, fixed labels and noise}
+New worlds use seed base 20270303 and the EE01/EE02 equations. S01/S02 have 96 TRAIN, 48 TUNE, 48 CALIBRATION and 128 SEALED trajectories (4096 observations); S03 has 128 DEV and 128 SEALED. The S03 threshold is the fixed EE01/EE02 physical reference $u_{99}=23.219380025098264$, scale $1.8838371830979734$; S03 SEALED labels are never used for fitting. S01/S02 thresholds are TRAIN $q_{99}$. Primary $L=64,h=16$, with all non-overlapping future windows; eligibility uses the clean current observation at the origin $y_{start-1}\le u$, and fixed clean future label $1[\max(y_{start:start+16})>u]$.
+
+Noise N0--N4 ($0,0.05,0.10,0.25,0.50$ of clean TRAIN SD) is injected only into history contexts; the future trajectories, origins and event labels are unchanged. Thus every N level scores the same events and origins. No noise-dependent sample deletion was allowed. Mechanism layers M\_mild/M\_severe use nominal S01 rho 26/30 and S02 gamma 0.33/0.36, with 128 SEALED trajectories each and a fixed nominal threshold; they are reported separately.
+
+\subsection{Arms, calibration, transfer and selection}
+R0 is the clean TRAIN event frequency. R1 is the EE02-style phase-space kNN (lags 0/4/8, $k=50$). R2 (Chronos-native) and R3 (Chronos embedding + head) are **HOLD**; R5 is only R5-R4 (target Platt recalibration of R4). R4 uses context lags 0/1/2/4/8/16 and rolling mean/std over 4/16 steps, each divided by the context standard deviation; it is trained on clean TRAIN plus N1--N4 history-noise augmentation (same labels, no sealed data) with an L2 logistic head $C=1$. All primary probabilities are C1 Platt-calibrated on clean CALIBRATION; source calibrators are frozen under noise and target transfer. R5-R4 uses nested balanced 16/64/256 target-DEV labels (seed 20270304) and Platt recalibration; no target SEALED labels.
+
+At N0/N3, U0 outputs R4-C1 everywhere. U1 replaces the lowest 20\% $|p-0.5|$ with R0; U2 replaces the top 20\% combined OOD distance, R4--R1 disagreement and R1 kNN stability with R0; U3 uses the same 20\% top-uncertainty set but replaces it with R1 as a phase-space review. All fallbacks remain in every denominator; review fraction is exactly 0.20. Thresholds are chosen on TUNE at 5\% FPR and applied once to SEALED. Trajectory-cluster paired bootstrap uses 2,000 resamples (seed 20270401).
+
+\section{Results}
+\subsection{H1: noise boundary and representation}
+N0--N4 primary results are in Table~\ref{tab:h1}. At N0, S01 R1 is excellent (Brier 0.00229, AP 0.992) while R4 is worse (0.01132, AP 0.866); S02 R4 is much worse (Brier 0.00654, AP 0.031 vs R1 0.00161, 0.925). At N3, R4 reverses S01 (Brier 0.01771 vs 0.03593; relative skill 50.7\%, 95\% CI 47.5\%--53.9\%; AP 0.749 vs 0.483), but S02 fails the AP guard: R4 Brier 0.00654 vs 0.01342 (relative skill 51.3\%, CI 44.9\%--57.2\%) yet AP 0.0111 vs 0.0666 (difference $-0.0555$). At N4, R4 is again better in Brier for both systems, but S02 AP remains far below R1. H1 is conjunctive over both systems and is **NOT SUPPORTED**. The result is a real failure boundary, not a universal claim: the robust delay representation can help one system under moderate noise while harming another, especially at low noise and in ranking.
+
+\begin{table}[h]\centering\small
+\caption{H1 primary noise points (Brier / PR-AUC). N0 and N3 are primary; N4 is the required high-noise boundary; N1/N2 are in the workbook.}
+\label{tab:h1}
+\begin{tabular}{llrrrr}\toprule System & Noise & R1 Brier & R4 Brier & R1 AP & R4 AP \\\midrule
+S01 & N0 & 0.00229 & 0.01132 & 0.992 & 0.866 \\
+S01 & N2 & 0.01062 & 0.01214 & 0.878 & 0.844 \\
+S01 & N3 & 0.03593 & 0.01771 & 0.483 & 0.749 \\
+S01 & N4 & 0.08140 & 0.03004 & 0.191 & 0.627 \\
+S02 & N0 & 0.00161 & 0.00654 & 0.925 & 0.031 \\
+S02 & N2 & 0.00875 & 0.00649 & 0.233 & 0.020 \\
+S02 & N3 & 0.01342 & 0.00654 & 0.067 & 0.011 \\
+S02 & N4 & 0.01949 & 0.00654 & 0.039 & 0.016 \\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_01.pdf}
+\caption{Left: S01 clean trajectory and N3 noisy observation with the q99 threshold. Right: one fixed origin, history noise only, and the same clean future label=1.}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_02.pdf}
+\caption{Noise boundary: relative Brier skill and AP difference of R4 vs R1 over N0--N4. S01 improves at N3/N4; S02 fails the AP guard at all noise levels.}
+\end{figure}
+
+\subsection{H2: cross-system transfer and few-shot failure}
+On S03 SEALED, source S01 R0/R1/R4 all have AP equal to the base rate and no recall at the source threshold; R4-C1 collapses to a constant $1.77\times10^{-11}$. Source S02 R4 is also negative: Brier 0.005070 vs R0 0.004657 and R1 0.004671; relative Brier skill versus R1 is $-8.56\%$ (95\% CI $-10.47\%$ to $-7.15\%$), AP 0.00409. H2 is **NOT SUPPORTED** for either source. Negative transfer is observed, not hidden.
+
+The few-shot R5-R4 curve also fails. Because the source S01 R4 output is constant on S03, target Platt calibration cannot separate classes and returns an uninformative 0.5; S02 R5 is similarly poor (Brier 0.255--0.261, recall 1.0 and FPR 1.0). The failure is informative: recalibrating a collapsed or non-discriminative score cannot create transfer; representation-level adaptation is needed and is left as future work. Table~\ref{tab:s03} and Figure~\ref{fig:trans} report all points.
+
+\begin{table}[h]\centering\small
+\caption{S03 zero-shot and R5-R4 few-shot. Source models are trained on S01 or S02 separately; no target sealed labels are used.}
+\label{tab:s03}
+\begin{tabular}{llrrrr}\toprule Arm & Source & Brier & Log Loss & PR-AUC & Recall \\\midrule
+R1 zero-shot & S01 & 0.004671 & 0.12905 & 0.004671 & 0.000 \\
+R4 zero-shot & S01 & 0.004671 & 0.11564 & 0.004671 & 0.000 \\
+R4 zero-shot & S02 & 0.005070 & 0.04940 & 0.004088 & 0.020 \\
+R5-R4 16 & S01 & 0.25000 & 0.69315 & 0.004671 & 1.000 \\
+R5-R4 64 & S01 & 0.25000 & 0.69315 & 0.004671 & 1.000 \\
+R5-R4 256 & S01 & 0.25000 & 0.69315 & 0.004671 & 1.000 \\
+R5-R4 16 & S02 & 0.26061 & 0.71506 & 0.004662 & 1.000 \\
+R5-R4 256 & S02 & 0.25333 & 0.69984 & 0.004662 & 1.000 \\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_03.pdf}
+\caption{Same-domain N0 Brier (R1/R4) and S03 zero-shot Brier. Cross-domain scores are dominated by base-rate failure; R4 does not repair transfer.}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_04.pdf}
+\caption{R4 delay-feature PCA for S01, S02 and S03. Standardized centroid distances: S01--S02 1.75, S01--S03 3.32, S02--S03 1.69. Separation does not imply calibrated transfer.}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_05.pdf}
+\caption{R5-R4 few-shot Brier on S03 SEALED. Constant source S01 scores and weak source S02 scores make target Platt recalibration uninformative; the zero-shot baseline is dotted.}
+\end{figure}
+
+\subsection{H3: selective inference and missed extremes}
+Table~\ref{tab:h3} reports the primary N3 comparison. In S01, U1 (confidence abstention) already achieves recall 0.88996 and missed fraction 0.11004 with Brier 0.01792; U3 reduces recall to 0.86583 and raises missed fraction to 0.13417 (Brier 0.01955). U2 is much more conservative (recall 0.68243, missed 0.31757, Brier 0.02073). In S02, U1 and U2 have zero recall (missed 1.0); U3 improves recall to 0.26794 (missed 0.73206) but has worse full-sample Brier (0.00710) than U1 (0.00655) and U2 (0.00651). H3 requires U3 to beat both U1 and U2 in missed events and not worsen full Brier in both systems; it is **NOT SUPPORTED**. The review channel helps S02 but costs S01 and does not dominate; the confidence baseline is strong. At N0 the same qualitative pattern holds (U1 S01 recall 0.992; U3 S02 recall 0.244 vs U1 0.057).
+
+\begin{table}[h]\centering\small
+\caption{H3 at N3: same 20\% budget, all rows scored with fallbacks. Thresholds are TUNE-selected at 5\% FPR.}
+\label{tab:h3}
+\begin{tabular}{llrrrr}\toprule System & Strategy & Brier & Recall & Missed & FPR \\\midrule
+S01 & U1 & 0.01792 & 0.890 & 0.110 & 0.051 \\
+S01 & U2 & 0.02073 & 0.682 & 0.318 & 0.042 \\
+S01 & U3 & 0.01955 & 0.866 & 0.134 & 0.049 \\
+S02 & U1 & 0.00655 & 0.000 & 1.000 & 0.000 \\
+S02 & U2 & 0.00651 & 0.000 & 1.000 & 0.000 \\
+S02 & U3 & 0.00710 & 0.268 & 0.732 & 0.043 \\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_06.pdf}
+\caption{Calibration reliability at N0 for R1-C1 and R4-C1. R1 is well calibrated in both systems; R4 is severely miscalibrated in S02 despite lower Brier at higher noise.}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_07.pdf}
+\caption{N3 risk--coverage--missed-event curves for U1/U2/U3. Fallbacks remain in the full-sample denominator; U2 over-abstains in S01 and U1 already captures most S02 events poorly.}
+\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.97\linewidth]{Figure_08.pdf}
+\caption{Lead-time distributions at N3 before (U0) and after review (U3) for event rows. Review changes which events alarm; it does not create a uniform lead-time improvement.}
+\end{figure}
+
+\subsection{Mechanism layers and negative transfer}
+Mechanism results reinforce the system asymmetry (Table~\ref{tab:mech}). S01 R4 AP 0.641 (mild) and 0.934 (severe) beats R1 0.196/0.576; S02 R4 AP 0.017/0.021 is far below R1 0.842/0.911. R4 is not a universal robust representation. The scale-normalized delay features discard system-specific absolute amplitude that S02 needs; this is a concrete failure, not a tuning footnote. No post-hoc arm or threshold was substituted.
+
+\begin{table}[h]\centering\small
+\caption{Mechanism layers: Brier and PR-AUC for R0/R1/R4-C1, clean history, nominal threshold.}
+\label{tab:mech}
+\begin{tabular}{llrrrr}\toprule System & Layer & R0 Brier & R1 Brier & R4 Brier & R1/R4 AP \\\midrule
+S01 & mild & 0.0041 & 0.0295 & 0.0221 & 0.196 / 0.641 \\
+S01 & severe & 0.0866 & 0.0611 & 0.0536 & 0.576 / 0.934 \\
+S02 & mild & 0.0064 & 0.0026 & 0.0067 & 0.842 / 0.017 \\
+S02 & severe & 0.0075 & 0.0029 & 0.0077 & 0.911 / 0.021 \\\bottomrule
+\end{tabular}\end{table}
+
+\section{Discussion and limitations}
+The strongest positive result is conditional: R4 helps S01 under moderate-to-high history noise, where its scale-normalized delay features and noise augmentation recover Brier and AP; it is worse at low noise and fails S02's AP guard. Cross-system transfer is the hardest failure: R4's source S01 output is constant on S03, and source S02 transfers negatively. Few-shot Platt recalibration of a collapsed or non-discriminative score cannot repair representation mismatch; it yields an uninformative 0.5 or a high-recall/high-FPR extremum. Selection is also not free: U3's second-model review helps S02 but costs S01 relative to U1, and U2's combined uncertainty is over-conservative. U1 remains a strong baseline. These negative results are informative: a representation that is robust to one perturbation is not automatically invariant across mechanisms, and review must be judged against the same full-sample denominator and budget.
+
+Limitations: (i) R2/R3/R5-Chronos are HOLD; no conclusion about Chronos on EE03-A new worlds is made. (ii) R4 feature design is fixed and not tuned; its S02 failure may reflect discarded scale information. (iii) The few-shot R5 design uses balanced target labels and Platt recalibration; a representation-level target head may behave differently but was not pre-registered here. (iv) Mechanism layers use a nominal threshold and are secondary. (v) No human peer review; independent checks are code/AI-based. (vi) The 30-process adequacy rule passes (S01 1054, S02 212, S03 152); no UNKNOWN was forced by sample size. (vii) No real-market or deployment inference.
+
+\section{Conclusion}
+EE03-A separated noise, representation and selective review in new worlds and preserved all outcomes. H1, H2 and H3 are NOT SUPPORTED. A0 passed the EE02 reproduction with the historical 4-versus-22 code-list gap recorded. R4's robust delay representation is helpful only in a conditional setting and transfers poorly; the few-shot target calibration fails; U3's review does not dominate confidence abstention. R2/R3/R5-Chronos remain HOLD because no approved new GPU window was available and no raw embedding cache exists in the EE02 release. The next study should test representation-level target adaptation and a GPU-authorized Chronos arm, without relabeling these failures.
+
+\section*{Data and evidence}
+Synthetic data, predictions, metrics, MATLAB figures, workbook, paper, report and the full evidence ZIP are under \texttt{research/reho\_ee03a/} and `outputs/EE03A-20270303/`. EE01/EE02 evidence is untouched. No real-market data, live orders or deployment.
+
+\section*{AI disclosure}
+AI tools assisted with implementation, verification, manuscript and figure workflow under human direction; all scientific numbers and negative decisions come from the frozen CPU pipeline and receipts.
+
+\begin{thebibliography}{9}
+\bibitem{rabiner} L. R. Rabiner. A tutorial on hidden Markov models and selected applications in speech recognition. \emph{Proc. IEEE}, 77(2):257--286, 1989.
+\bibitem{brier} G. W. Brier. Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1):1--3, 1950.
+\bibitem{gneiting} T. Gneiting and A. E. Raftery. Strictly proper scoring rules, prediction, and estimation. \emph{JASA}, 102(477):359--378, 2007.
+\bibitem{ee02} Reho Extreme Events Research Program. EE02 release and PR \#1575, 2026. \url{https://github.com/huliye24/emergenzix/pull/1575}.
+\bibitem{ee01} Reho Extreme Events Research Program. EE01 release and PR \#1571, 2026. \url{https://github.com/huliye24/emergenzix/pull/1571}.
+\end{thebibliography}
+\end{document}
