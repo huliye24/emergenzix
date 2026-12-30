@@ -1,0 +1,12 @@
+*.json -text
+*.csv -text
+*.jsonl -text
+*.lock -text
+*.py text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.m text eol=lf
+*.mjs text eol=lf
+*.fig binary
+*.xlsx binary
+*.pdf binary
