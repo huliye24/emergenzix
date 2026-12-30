@@ -1,0 +1,7 @@
+{
+  "manifest": "5afe0d8e6e541ae21bea9a14f00e5ddb141a6e0e2bd6938e519759c9007320fa",
+  "predecessor": "e8000000",
+  "hours_after_handoff": 72,
+  "queue": "reho-e09-v1",
+  "command": "./run_reho_e09 --after-e08"
+}
