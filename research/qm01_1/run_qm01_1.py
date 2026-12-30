@@ -161,6 +161,7 @@ def historical(c):
 def independent(c):
     plan=validate(c)
     r=read(OUT/'ktb_receipt.json')
+    require(r['node_digest']=='72604f595489dac717cd9971821e454741e6a59ee4da4cdaf86b809c30116f7a','expected KTB node')
     require(r['input_sha256']==sha(OUT/'audit.jsonl.gz') and r['verifier_sha256']==sha(ROOT/'ktb_audit.py')
             and r['reference_sha256']==plan['reference'] and r['status']=='PASS_INDEPENDENT_SYNTHETIC_ACCOUNTING'
             and r['jobs']==len(plan['jobs'])*len(ARMS))

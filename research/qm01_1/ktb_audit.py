@@ -1,4 +1,5 @@
 """One-shot independent arithmetic replay. Only anonymised synthetic numerical tapes."""
+import socket
 import csv
 import gzip
 import hashlib
@@ -58,8 +59,9 @@ def verify():
     pairs={}
     with gzip.open('audit.jsonl.gz','rt') as f:
         for line in f:
-            head=json.loads(line)
-            if isinstance(head,dict):
+            item=json.loads(line)
+            if isinstance(item,dict):
+                head=item
                 if jobs:
                     check(remaining==0)
                 jobs+=1
@@ -72,7 +74,7 @@ def verify():
                 prior=None
                 tape=hashlib.sha256()
                 continue
-            tm,avail,prices,fills,lots,expected=head
+            tm,avail,prices,fills,lots,expected=item
             check(avail==tm+1 and (prior is None or tm-prior==14400000))
             prior=tm
             tape.update(json.dumps(fills).encode())
@@ -116,7 +118,7 @@ def verify():
                 if head['arm']=='A1':
                     check(pairs.pop(head['id'])==tape.digest())
     check(jobs>0 and remaining==0 and not pairs)
-    result=dict(status='PASS_INDEPENDENT_SYNTHETIC_ACCOUNTING',host='KTB',reference_values=180,
+    result=dict(status='PASS_INDEPENDENT_SYNTHETIC_ACCOUNTING',node_digest=hashlib.sha256(socket.gethostname().encode()).hexdigest(),reference_values=180,
                 jobs=jobs,events=events,numeric_checks=count,max_abs_error=worst,
                 input_sha256=digest('audit.jsonl.gz'),reference_sha256=digest('reference.csv'),
                 verifier_sha256=digest(__file__),started=start.isoformat(),finished=datetime.now(timezone.utc).isoformat(),
