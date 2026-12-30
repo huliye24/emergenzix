@@ -1,0 +1,8 @@
+Reho S64-H01 figures | MATLAB 23.2.0.3097123 (R2023b) Update 11 | 30-Dec-2026 11:41:12 UTC
+H01_Figure_01_transition_heatmap saved
+H01_Figure_02_metric_intervals saved
+H01_Figure_03_calibration_curves saved
+H01_Figure_04_trend_retention saved
+H01_Figure_05_ledger_counterexample_timeline saved
+H01_Figure_06_paired_net_utility saved
+H01_Figure_07_drawdown_cost_sensitivity saved

@@ -1,0 +1,74 @@
+\documentclass[10pt,fontset=windows]{ctexart}
+\usepackage[margin=0.9in]{geometry}\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,enumitem}
+\graphicspath{{../figures/}}\setlength{\parskip}{0.3em}\setlength{\parindent}{0pt}
+\title{\textbf{Hybrid Temporal Intelligence for State-Aware Decision Making under Market Uncertainty}\\Reho S64-H01 v0.1 合成研究报告}
+\author{Reho Extreme Events Research Program / Emergenzix}\date{2026 年 12 月 30 日 UTC}
+\begin{document}\maketitle
+\begin{abstract}
+H01 检验 State64、Reho 状态表征、Chronos 概率路径与简单相空间近邻基线能否在相同风险、成本与决策机会下改善状态判断、趋势保持与假设失效识别。真实 BTC 数据仍受 D01-A 权利 HOLD；本轮全部为合成世界。H01-0 以独立版本复用 S64-01 反例：A0 的 \texttt{abs(entry-stop)} 在保护单越过入场后高估剩余风险，A1 将初始风险、剩余风险与已锁定收益分离，KTB 重算 9/9 行一致。模型审计发现 Chronos-3-base 快照与权重哈希存在，但 A10G 上 E08/E09 任务活动且没有 H01 的 GPU 授权；C/D 因此 HOLD，未抢占 E08/E09/JL\_CUDA。Reho E08 checkpoint 是不同任务（128×8 输入、极端事件路径基准）的 9×448 模型，不能当作 State64 状态表征；本文 B 组使用独立 CPU 的 \texttt{RehoStateFilter-H01-v0.1} 代理，明确不是 E08 checkpoint。合成 64 个 pilot 世界（每类 16）及 64 个独立 final sealed 世界（每类 16；8 daily + 8 4h）显示：B 相对 A1 的状态 Brier 改善（final：1.1331 vs 1.2498，配对差 -0.1167，95\% CI [-0.1425,-0.0921]），净财富小幅改善（+0.0095，CI [0.0017,0.0179]），但尾部损失略差（-0.0003）、趋势保持仍接近零、错误退出仍高；E 的 Brier 最好（0.6039）、校准最好，但换手和净财富显著更差。B 没有优于最佳概率基线 E，D 未运行，联合模型不能宣称成功/改进；结论保持 \texttt{NOT\_TESTABLE\_JOINT}，不晋升模型、不生成实盘白名单。上述仅为合成不变量与负面控制，不是真实收益或交易指令。
+\end{abstract}
+\section{H01-0 风险账本一致性}
+A0 原版把当前保护距离直接计为开仓风险：
+\[
+R^{A0}_{rem}=\sum_i |q_i|\,|P_i-P^{stop}_i|.
+\]
+A1 参考账本区分初始风险、剩余风险与锁定收益：
+\[
+R^{A1}_{rem}=\sum_i |q_i|\max(0,s_i(P_i-P^{stop}_i)),\qquad
+L^{A1}=\sum_i |q_i|\max(0,s_i(P^{stop}_i-P_i)).
+\]
+在长/空、追踪、部分减仓、跳空与成交失败合成路径上，A0 与 A1 的最大差异为 1.0 USDT（long stop 101 / entry 100 / qty 1：A0=1，A1=0；short 对称）；A1 同时报告锁定收益 1.0。重复事件在参考账本中忽略；成交失败不改变仓位。A1 的 KTB 独立重算 9/9 行通过后，才进入模型比较；本任务没有修改原审批、原执行路径或风险配置。
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{H01_Figure_05_ledger_counterexample_timeline.pdf}
+\caption{H01-0 合成账本时间轴：A0 剩余风险 vs A1 剩余风险/已锁定收益。}\end{figure}
+\section{模型审计与组别}
+\begin{table}[h]\centering\small
+\caption{冻结组别与真实可执行状态。}
+\begin{tabular}{lll}\toprule
+组 & 内容 & 状态 \\\midrule
+A0 & State64 + 原始账本 & 合成运行 \\
+A1 & State64 + A1 参考账本（主财务基准） & 合成运行 \\
+B & A1 + RehoStateFilter-H01-v0.1 CPU 代理 & 合成运行（代理，不是 E08 checkpoint） \\
+C & A1 + Chronos 概率路径 & \textbf{HOLD\_CHRONOS\_GPU\_NOT\_AUTHORIZED} \\
+D & A1 + Reho + Chronos & \textbf{HOLD} \\
+E & A1 + 相空间 kNN 简单概率基线 & 合成运行（强算法对照） \\\bottomrule
+\end{tabular}\end{table}
+Chronos 审计：model `amazon/chronos-3-base`，snapshot `b65dbfd2...`，config SHA `1ddbfda3...`，weights SHA `ff8ec060...`（946,782,092 bytes）；A10G 在 2026-12-30T11:31Z 显存空闲，但 E08/E09 进程处于活动/HOLD\_WINDOW，且没有 H01 GPU 授权。Reho E08 为 9×448、21,827,650 参数、7 heads 的路径分布模型，输入 128×8、任务为极端事件路径基准；它与 H01 的 State64 状态概率/假设失效语义不兼容，且 E08/E09 正在使用。Jiangliu JL 0.2 是 8 状态、32,768 组联合扰动的合成路径模拟器，不是 H01 的冻结状态表征 checkpoint；本轮没有把它伪装成 Reho 模型。因此 C/D 保持 HOLD；B 只是 H01 独立 CPU 代理，不能代替官方 E08/JL 状态模型。
+
+\section{合成世界与度量}
+四类世界：持续趋势及局部扰动、震荡与假突破、机制转换与短反、高噪声及缺失/延迟（保守 timely 可见掩码，不填补、不回填）。每类 16 个 pilot 世界按 8 train/4 calibration/2 validation/2 sealed 冻结；另冻结 64 个 final sealed 世界（16/类）；每日线与 4h 语义各半，标签语义不合并。所有组使用相同可见数据、相同预热 221、相同 forward H=4、5 bps/边、1\% 风险预算/2.5 ATR 缩放。度量包括状态 Brier/log loss/ECE、转换检测延迟、尾部漏判/误报、拒判覆盖、趋势保持、错误退出、净财富、回撤、尾部损失、换手；置信区间用独立世界的配对 bootstrap。融合合同预注册为 \(P_D=0.5P_{Reho}+0.5P_{Chronos}\)，但 C/D 未运行，不能在测试集调权。
+
+\section{结果}
+\begin{table}[h]\centering\small
+\caption{final sealed 64 世界（16/类）均值。C/D HOLD；A0/A1 在本合成财务仿真中信号相同，差异集中在 H01-0 账本。}
+\begin{tabular}{lrrrr}\toprule
+指标 & A0/A1 & B & E & 说明 \\\midrule
+状态 Brier & 1.2498 & 1.1331 & \textbf{0.6039} & 越低越好 \\
+log loss & 12.9499 & 2.9922 & \textbf{1.0962} & 越低越好 \\
+ECE & 0.6249 & 0.5556 & \textbf{0.1727} & 越低越好 \\
+转换检测延迟 & 2.998 & 2.981 & \textbf{1.044} & bars \\
+趋势保持 & -0.0069 & -0.0076 & 0.0005 & 近零 \\
+错误退出 & 0.5954 & \textbf{0.5563} & 0.6608 & 越低越好 \\
+尾部漏判 & 0.8524 & \textbf{0.8461} & 0.8669 & 越低越好 \\
+尾部误报 & \textbf{0.1816} & 0.1962 & 0.1371 & 越低越好 \\
+净财富 & 1.0066 & \textbf{1.0160} & 0.7743 & 1=不亏不赚 \\
+最大回撤 & 0.1793 & 0.1806 & 0.2460 & 越低越好 \\
+尾部损失 & -0.0075 & -0.0078 & \textbf{-0.0048} & 越接近 0 越好 \\
+换手 & 0.0309 & \textbf{0.0279} & 0.4295 & 越低越好 \\\bottomrule
+\end{tabular}\end{table}
+B 相对 A1 的 Brier 配对差为 -0.1167（95\% CI [-0.1425,-0.0921]），净财富差 +0.0095（CI [0.0017,0.0179]），尾部损失差 -0.0003（CI [-0.0005,-0.0002]）；收益改善幅度很小，尾部略差，不能称为稳健改善。E 的概率评分/校准最好，但换手 0.4295 远高于 B，净财富显著低于 A1（-0.2322，CI [-0.3154,-0.1639]），说明“更好的状态概率”不自动等于更好的扣成本财务效用。B 的校准仍差（ECE 0.5556），趋势保持没有正贡献；没有证据支持“Reho 代理保留了趋势利润”。D 未运行，联合模型相对最佳单模型或 E 的增量不可检验，不能宣称成功。
+
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{H01_Figure_03_calibration_curves.pdf}
+\caption{final sealed 合成世界的概率校准；B/E 仍明显偏离对角线。}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{H01_Figure_06_paired_net_utility.pdf}
+\caption{合成配对净效用差（final sealed，95\% CI）；B 相对 A1 小幅正，E 显著负。}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{H01_Figure_07_drawdown_cost_sensitivity.pdf}
+\caption{合成回撤与成本敏感性；C/D HOLD，成本仅 5 bps/边假设，非真实费用证据。}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{H01_Figure_01_transition_heatmap.pdf}
+\caption{合成 final sealed 的 64×64 State64 转换热图；不是真实 BTC 统计。}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{H01_Figure_04_trend_retention.pdf}
+\caption{合成趋势保持；四组均无稳定正贡献。}\end{figure}
+\section{结论与下一步}
+本轮最重要的结果不是联合模型先进，而是：A1 账本在 KTB 独立重算后通过；Reho 代理在合成状态概率上优于 A0/A1，但净财富与尾部/趋势指标只给出混合小效应；E 的概率评分更好但财务代价大；C/D 因无 H01 GPU 授权及 E08/E09 活动保持 HOLD，联合增量无法检验。因此 \textbf{联合模型 NOT\_SUPPORTED / NOT\_TESTABLE\_JOINT}；不晋升模型、不生成实盘白名单、不把合成结果当真实收益。下一步：取得 Chronos/H01 明确 GPU 授权或待到 E08/E09 空闲窗口、使用官方 Reho/JL 冻结状态表征；再在相同合同下重跑 C/D；真实 BTC 仍需 D01-A/D01-D 权利与时点冻结。
+\section*{声明}
+Data Availability: 仅合成世界与审计元数据；真实 BTC 数据未取得许可，源码/配置未公开。Ethics: 无人类受试者；无交易账户/下单/生产服务操作。Funding: 无外部资助。Conflicts: 无已知利益冲突。AI Disclosure: AI 辅助代码审计、合成实验与排版；计算由可复现脚本产生。
+\end{document}

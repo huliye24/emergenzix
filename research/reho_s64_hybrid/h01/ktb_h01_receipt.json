@@ -1,0 +1,31 @@
+{
+  "schema": "REHO-S64-H01-KTB-VERIFY-v1",
+  "ledger_rows": 9,
+  "ledger_ok": 9,
+  "ledger_bad": 0,
+  "pilot_results": {
+    "rows": 256,
+    "groups": [
+      "A0",
+      "A1",
+      "B",
+      "E"
+    ],
+    "worlds": 64,
+    "finite": 256
+  },
+  "final_results": {
+    "rows": 256,
+    "groups": [
+      "A0",
+      "A1",
+      "B",
+      "E"
+    ],
+    "worlds": 64,
+    "finite": 256
+  },
+  "status": "PASS",
+  "synthetic_only": true,
+  "no_real_market": true
+}
